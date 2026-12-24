@@ -2708,7 +2708,8 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
     gl_Position= on>0.5 ? vec4(p*2.-1., 0., 1.) : vec4(2.,2.,0.,1.); }`;
   // ((v83f) the same stage in WGSL. P: the numbers; q cells hold (depth, discharge x, discharge y, bed)
   const K_HEAD = `
-struct PP { n: vec2<i32>, bn: vec2<i32>, stage: f32, dx: f32, eps: f32, mann: f32, d84: f32, qv: f32, fallsC: f32, time: f32, all: f32, rad: f32, falls: f32, wk: f32, nu: f32, hc: f32, pb: f32, pc: f32 } // (stage: how much of the kept state this stage mixes in, 0 none; wk: how much of this stage is in the end result; rad: how many cells water can move in this step)
+struct PP { n: vec2<i32>, bn: vec2<i32>, stage: f32, dx: f32, eps: f32, mann: f32, d84: f32, qv: f32, fallsC: f32, time: f32, all: f32, rad: f32, falls: f32, wk: f32, nu: f32, hc: f32, at: f32, pc: f32 } // (at: which stage of the step this is, from 1)
+// (stage: how much of the kept state this stage mixes in, 0 none; wk: how much of this stage is in the end result; rad: how many cells water can move in this step)
 @group(0) @binding(0) var<uniform> P: PP;
 const G = 9.81; const HDRY = 1e-5;
 `, K_LIB = K_HEAD + `
@@ -2779,7 +2780,7 @@ var<workgroup> tp: array<vec4<f32>, 144>; var<workgroup> sx: array<vec4<f32>, 80
 fn at(x: i32, y: i32) -> i32 { return (y + 2) * 12 + x + 2; }
 @compute @workgroup_size(64) fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) li: u32) {
   if (wid.x >= list[0]) { return; }
-  let e = list[wid.x + 4u]; let b = i32(e & 0xffffffu); let fl = (e >> 24u) != 0u; let o = vec2<i32>(b % P.bn.x, b / P.bn.x) * 8; let dt = textureLoad(tClk, vec2<i32>(0), 0).x;
+  let e = list[wid.x + 4u]; if (f32(e >> 25u) > P.at) { return; } let b = i32(e & 0xffffffu); let fl = ((e >> 24u) & 1u) != 0u; let o = vec2<i32>(b % P.bn.x, b / P.bn.x) * 8; let dt = textureLoad(tClk, vec2<i32>(0), 0).x;
   for (var i = i32(li); i < 144; i = i + 64) { tp[i] = prim(Qf(o + vec2<i32>(i % 12, i / 12) - 2)); }
   workgroupBarrier();
   for (var i = i32(li); i < 160; i = i + 64) { if (i < 80) { let x = i % 10 - 1; let y = i / 10; let k = at(x, y); sx[i] = slope(tp[k - 1], tp[k], tp[k + 1]); } else { let j = i - 80; let x = j % 8; let y = j / 8 - 1; let k = at(x, y); sy[j] = slope(tp[k - 12], tp[k], tp[k + 12]); } }
@@ -2797,7 +2798,7 @@ fn at(x: i32, y: i32) -> i32 { return (y + 2) * 12 + x + 2; }
   K_STRIP = K_LIB + `
 @compute @workgroup_size(64) fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) li: u32) {
   let w = wid.x * 8u + li / 8u; if (w >= list[0]) { return; }
-  let e = list[w + 4u]; let b = i32(e & 0xffffffu); let fl = (e >> 24u) != 0u; let o = vec2<i32>(b % P.bn.x, b / P.bn.x) * 8 + vec2<i32>(0, i32(li % 8u)); if (o.y >= P.n.y) { return; } let dt = textureLoad(tClk, vec2<i32>(0), 0).x;
+  let e = list[w + 4u]; if (f32(e >> 25u) > P.at) { return; } let b = i32(e & 0xffffffu); let fl = ((e >> 24u) & 1u) != 0u; let o = vec2<i32>(b % P.bn.x, b / P.bn.x) * 8 + vec2<i32>(0, i32(li % 8u)); if (o.y >= P.n.y) { return; } let dt = textureLoad(tClk, vec2<i32>(0), 0).x;
   let X = vec2<i32>(1, 0); let Y = vec2<i32>(0, 1); var q = Qf(o); var p = prim(q); var pm = prim(Qf(o - X)); var q1 = Qf(o + X); var p1 = prim(q1);
   var s = slope(pm, p, p1); var fW = vec4<f32>(0.0); if (o.x > 0 && max(pm.x, p.x) > HDRY) { fW = face(o - X, X, pm + slope(prim(Qf(o - 2 * X)), pm, p), p - s, pm.x, p.x, min(pace(pm, dt), pace(p, dt)), dt, fl); }
   for (var i = 0; i < 8; i = i + 1) { let c = o + vec2<i32>(i, 0); if (c.x >= P.n.x) { break; }
@@ -2841,7 +2842,7 @@ fn frOf(dt: f32) -> vec2<f32> { if (P.d84 > 0.0) { return vec2<f32>(dt * P.d84 *
   K_STRIP1 = `
 @compute @workgroup_size(64) fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) li: u32) {
   let w = wid.x * 8u + li / 8u; if (w >= list[0]) { return; }
-  let e = list[w + 4u]; let b = i32(e & 0xffffffu); let fl = (e >> 24u) != 0u; let o = vec2<i32>(b % P.bn.x, b / P.bn.x) * 8 + vec2<i32>(0, i32(li % 8u)); if (o.y >= P.n.y) { return; } let dt = textureLoad(tClk, vec2<i32>(0), 0).x;
+  let e = list[w + 4u]; if (f32(e >> 25u) > P.at) { return; } let b = i32(e & 0xffffffu); let fl = ((e >> 24u) & 1u) != 0u; let o = vec2<i32>(b % P.bn.x, b / P.bn.x) * 8 + vec2<i32>(0, i32(li % 8u)); if (o.y >= P.n.y) { return; } let dt = textureLoad(tClk, vec2<i32>(0), 0).x;
   let lim = 0.5 * P.dx / dt; let idx = 1.0 / P.dx; let fr = frOf(dt);
   let X = vec2<i32>(1, 0); let Y = vec2<i32>(0, 1); var q = Qf(o); var p = prim(q); var pm = prim(Qf(o - X)); var q1 = Qf(o + X); var p1 = prim(q1); var pc = paceL(p, lim);
   var s = slope(pm, p, p1); var fW = vec4<f32>(0.0); if (o.x > 0 && max(pm.x, p.x) > HDRY) { fW = faceL(o - X, X, pm + slope(prim(Qf(o - 2 * X)), pm, p), p - s, pm.x, p.x, min(paceL(pm, lim), pc), lim, fl); }
@@ -2858,7 +2859,7 @@ fn frOf(dt: f32) -> vec2<f32> { if (P.d84 > 0.0) { return vec2<f32>(dt * P.d84 *
   K_PAIR = `
 @compute @workgroup_size(64) fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) li: u32) {
   let w = wid.x * 16u + li / 4u; if (w >= list[0]) { return; }
-  let e = list[w + 4u]; let bk = i32(e & 0xffffffu); let fl = (e >> 24u) != 0u; let o = vec2<i32>(bk % P.bn.x, bk / P.bn.x) * 8 + vec2<i32>(0, 2 * i32(li % 4u)); if (o.y >= P.n.y) { return; } let dt = textureLoad(tClk, vec2<i32>(0), 0).x;
+  let e = list[w + 4u]; if (f32(e >> 25u) > P.at) { return; } let bk = i32(e & 0xffffffu); let fl = ((e >> 24u) & 1u) != 0u; let o = vec2<i32>(bk % P.bn.x, bk / P.bn.x) * 8 + vec2<i32>(0, 2 * i32(li % 4u)); if (o.y >= P.n.y) { return; } let dt = textureLoad(tClk, vec2<i32>(0), 0).x;
   let lim = 0.5 * P.dx / dt; let idx = 1.0 / P.dx; let fr = frOf(dt); let X = vec2<i32>(1, 0); let Y = vec2<i32>(0, 1); let two = o.y + 1 < P.n.y; let ey = o.y + 2 < P.n.y;
   var a = prim(Qf(o)); var a1 = prim(Qf(o + X)); var ca = paceL(a, lim); var b = prim(Qf(o + Y)); var b1 = prim(Qf(o + X + Y)); var cb = paceL(b, lim);
   var sa: vec4<f32>; var sb: vec4<f32>; var wa = vec4<f32>(0.0); var wb = vec4<f32>(0.0);
@@ -2884,14 +2885,16 @@ fn frOf(dt: f32) -> vec2<f32> { if (P.d84 > 0.0) { return vec2<f32>(dt * P.d84 *
   if (hi.x >= 0) { textureStore(oR, bc, vec4<f32>(a, 8.0, g, f32(lo.x + 8 * hi.x + 64 * lo.y + 512 * hi.y))); } else { textureStore(oR, bc, vec4<f32>(0.0, max(textureLoad(tP, bc, 0).y - 1.0, 0.0), 0.0, 0.0)); } }`,
   // the list: every block that has water in it, had it a few steps ago, or that water could get into in this step (P.rad
   // cells, counted along the grid's lines; P.all: every block), with a mark on the blocks where a lip or a falling sheet's curtain touches (kept in fbit by K_FALL). list[0]: how many
+  // ((v106) from bit 25: how many cells away the water still is, 0 where a block holds some or did a few steps ago. Water moves one cell a stage, so
+  // a stage leaves the blocks alone that it can't have reached: dry in every copy of the state, or they would still be counted as wet)
   K_LIST = K_HEAD + `
 @group(1) @binding(0) var tR: texture_2d<f32>; @group(1) @binding(1) var<storage, read_write> list: array<u32>; @group(1) @binding(2) var<storage, read> fbit: array<u32>;
 var<workgroup> wn: atomic<u32>;
 @compute @workgroup_size(256) fn main(@builtin(local_invocation_index) li: u32) { let nb = P.bn.x * P.bn.y; let reach = i32(P.rad); let r = (reach + 7) / 8;
-  for (var b = i32(li); b < nb; b = b + 256) { let c = vec2<i32>(b % P.bn.x, b / P.bn.x); var on = P.all > 0.5 || textureLoad(tR, c, 0).y > 0.5;
-    for (var j = -r; j <= r && !on; j = j + 1) { for (var i = -r; i <= r; i = i + 1) { let m = c + vec2<i32>(i, j); if (all(m >= vec2<i32>(0)) && all(m < P.bn)) { let t = textureLoad(tR, m, 0);
-      if (t.y > 7.5) { let w = i32(t.w); let z = vec2<i32>(0); let gap = max(z, max(m * 8 + vec2<i32>(w & 7, (w >> 6u) & 7) - c * 8 - 7, c * 8 - m * 8 - vec2<i32>((w >> 3u) & 7, (w >> 9u) & 7))); if (gap.x + gap.y <= reach) { on = true; } } } } }
-    if (on) { list[atomicAdd(&wn, 1u) + 4u] = u32(b) | select(0u, 1u << 24u, P.falls > 0.5 && fbit[b] != 0u); } }
+  for (var b = i32(li); b < nb; b = b + 256) { let c = vec2<i32>(b % P.bn.x, b / P.bn.x); var far = select(99, 0, P.all > 0.5 || textureLoad(tR, c, 0).y > 0.5);
+    for (var j = -r; j <= r && far > 0; j = j + 1) { for (var i = -r; i <= r; i = i + 1) { let m = c + vec2<i32>(i, j); if (all(m >= vec2<i32>(0)) && all(m < P.bn)) { let t = textureLoad(tR, m, 0);
+      if (t.y > 7.5) { let w = i32(t.w); let z = vec2<i32>(0); let gap = max(z, max(m * 8 + vec2<i32>(w & 7, (w >> 6u) & 7) - c * 8 - 7, c * 8 - m * 8 - vec2<i32>((w >> 3u) & 7, (w >> 9u) & 7))); far = min(far, gap.x + gap.y); } } } }
+    if (far <= reach) { list[atomicAdd(&wn, 1u) + 4u] = u32(b) | (u32(far) << 25u) | select(0u, 1u << 24u, P.falls > 0.5 && fbit[b] != 0u); } }
   workgroupBarrier(); if (li == 0u) { list[0] = atomicLoad(&wn); } }`,
   K_FALL = K_HEAD + `
 @group(1) @binding(0) var tCur: texture_2d<f32>; @group(1) @binding(1) var tLip: texture_2d<f32>; @group(1) @binding(2) var<storage, read_write> fbit: array<u32>;
@@ -3026,9 +3029,9 @@ var<workgroup> wn: atomic<u32>;
         E.runKernel(K.list, KN.u8, [NC1.r1.a, KN.list, KN.fbit], 1);
         const st1 = K[KN.way];
         // (three states of the grid: the one read, the one kept while it is needed, and one free to write)
-        let q = L.q.a, t = 0; const T = [L.q.a, L.q.b, L.q1];
+        let q = L.q.a, t = 0, at = 0; const T = [L.q.a, L.q.b, L.q1];
         for (const [e, n, m0, m1, w] of pl.g) { let kept = null;
-          for (let j = 1; j <= n; j++) { if (j === m0 + 1) kept = q; const mix = j === m1; Fv[4] = mix ? w : 0; Fv[15] = j > m0 && j <= m1 ? 1 - w : 1; Fv[11] = L.time + (t + e * (j - 1) / n) * dt / k;
+          for (let j = 1; j <= n; j++) { if (j === m0 + 1) kept = q; const mix = j === m1; Fv[18] = NC1.gap === false ? 99 : ++at; Fv[4] = mix ? w : 0; Fv[15] = j > m0 && j <= m1 ? 1 - w : 1; Fv[11] = L.time + (t + e * (j - 1) / n) * dt / k;
             const to = T.find(x => x !== q && x !== kept);
             E.runKernel(st1, KN.u8, [q, mix ? kept : KN.z, clk, cur, lip, L.impB, KN.list, KN.lk, to], wg); q = to; if (mix) kept = null; }
           t += e; }
