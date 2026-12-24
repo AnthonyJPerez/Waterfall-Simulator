@@ -638,23 +638,48 @@
   let compHold = false;
   const WAYS = { draw: 'drawing', comp: 'compute', tile: 'tiles', strip: 'strips', lean: 'lean strips', pair: 'double strips', two: 'split strips' };
   const stepsOf = (def, simDt) => Math.max(1, Math.min(def.maxSteps || 22, Math.round((def.speed || 1) / 30 / simDt)));
-  // every way in turn, rounds times, after each has run once and the chip has been busy for hot ms; go() is one run.
-  // The smallest time of each, in ms; a way that raises a graphics error counts as endless
-  async function raceWays(kn, go, rounds, hot, alive, every) { // ((v96d) every: no way drops out)
-    const ws = Object.keys(WAYS), t = {}, one = async (w, k = 1) => { const e0 = E.gpuErrors.length; kn.way = w; try { await E.sync(); const a = performance.now(); for (let i = 0; i < k; i++) { go(); E.flush(); } await E.sync(); const ms = (performance.now() - a) / k; return E.gpuErrors.length > e0 ? 1e9 : ms; } catch (e) { console.warn(w, e); return 1e9; } };
-    for (const w of ws) { t[w] = await one(w) >= 1e9 ? 1e9 : 0; if (!alive()) return null; }
+  // every way in turn, after each has run once and the chip has been busy for hot ms; go() is one run. The ms a run of each,
+  // and in t.clock whose time that is; a way that raises a graphics error counts as endless. every: no way drops out.
+  // ((v107) The time is the graphics chip's own where the browser tells it (E.chipTimes: span). By the page's clock a quick
+  // card's time was mostly the page's own work of asking for it, and the choice fell on ways that cost the chip more.
+  // A chip also changes its speed while it is timed, so the ways are compared within each round, every second round goes
+  // through them backwards, and the middle one of the rounds counts. window.PICK_CLOCK = 'page': the page's clock)
+  const middle = a => { const b = a.slice().sort((x, y) => x - y), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
+  async function raceWays(kn, go, rounds, hot, alive, every) {
+    const ONE = { get: () => 'water' }, best = {}, ratio = {}, size = []; let chip = false;
+    const run = () => { kn.dirty = true; go(); }; // (dirty: in a picture the landings make the list of blocks under falls stale)
+    const one = async (w, k = 1) => { const e0 = E.gpuErrors.length; kn.way = w; let ms;
+      try {
+        if (chip) { const r = await E.chipTimes(ONE, run, k); ms = r && r.span > 0 ? r.span : NaN; }
+        else { await E.sync(); const a = performance.now(); for (let i = 0; i < k; i++) { run(); E.flush(); } await E.sync(); ms = (performance.now() - a) / k; }
+      } catch (e) { console.warn(w, e); return Infinity; }
+      return E.gpuErrors.length > e0 ? Infinity : ms; };
+    let on = []; for (const w of Object.keys(WAYS)) { if (await one(w) < Infinity) on.push(w); else best[w] = 1e9; if (!alive()) return null; }
     kn.way = 'draw'; for (const a = performance.now(); performance.now() - a < hot;) { go(); await E.sync(); if (!alive()) return null; }
-    const best = {}; let on = ws, k = 1; for (let r = 0; r < rounds; r++) {
-      for (let i = 0; i < on.length; i++) { const w = on[(i + r) % on.length]; if (t[w] >= 1e9) { best[w] = 1e9; continue; } const x = await one(w, k); if (!alive()) return null; best[w] = x >= 1e9 || best[w] >= 1e9 ? 1e9 : Math.min(best[w] || 1e8, x); }
-      if (r === 0 && rounds > 1) { let m = Math.min(...ws.map(w => best[w])); for (const w of ws) if (best[w] < 1e9 && best[w] > 1.6 * m) { const x = await one(w); if (!alive()) return null; best[w] = x >= 1e9 ? 1e9 : Math.min(best[w], x); } m = Math.min(...ws.map(w => best[w])); // ((v106) one slow run is no reason to drop a way: it gets a second)
-        k = clamp(Math.ceil((window.RACE_MS || 24) / m), 1, 8); if (!every) on = ws.filter(w => best[w] <= 1.6 * m); if (k > 1) for (const w of on) if (best[w] < 1e9) best[w] = 0; } } // (one run at a time and several are not compared)
-    for (const w of ws) if (on.includes(w) === false && best[w] < 1e9) best[w] = Math.max(best[w], 1.001 * Math.min(...on.map(o => best[o])));
-    return best; }
+    if (window.PICK_CLOCK !== 'page') { chip = true; const x = await one('draw'); chip = x > 0 && x < Infinity; if (!alive()) return null; }
+    // the first round, one run each: a way far behind gets a second run, and is out if that is slow too
+    const quickest = () => Math.min(...on.map(w => best[w]));
+    for (const w of on) { best[w] = await one(w) || 1e9; if (!alive()) return null; }
+    for (const w of on) if (best[w] > 1.6 * quickest()) { best[w] = Math.min(best[w], await one(w) || 1e9); if (!alive()) return null; }
+    const m = quickest(), k = clamp(Math.ceil((window.RACE_MS || 24) / m), 1, 8); on = on.filter(w => best[w] < 1e9 && (every || best[w] <= 1.6 * m));
+    // the rounds that count: as many as asked for, and on a quick chip more, for 0.3 s
+    const t0 = performance.now();
+    for (let r = 1; r < rounds || (r > 1 && r < 3 * rounds && performance.now() - t0 < 300); r++) {
+      const turn = on.map((_, i) => on[(i + r) % on.length]), t = {}; if (r % 2) turn.reverse();
+      for (const w of turn) { t[w] = await one(w, k); if (!alive()) return null; }
+      for (const w of turn) if (t[w] === Infinity) { best[w] = 1e9; on = on.filter(o => o !== w); }
+      if (!on.length || on.some(w => !(t[w] > 0))) continue;
+      const g = Math.exp(on.reduce((s, w) => s + Math.log(t[w]), 0) / on.length); size.push(g); for (const w of on) (ratio[w] || (ratio[w] = [])).push(t[w] / g); }
+    if (size.length) { const g = middle(size); for (const w of on) best[w] = g * middle(ratio[w]); const q = quickest(); for (const w in best) if (!on.includes(w) && best[w] < 1e9) best[w] = Math.max(best[w], 1.001 * q); }
+    Object.defineProperty(best, 'clock', { value: chip ? 'chip' : 'page' }); return best; }
+  // ((v107) ways within a twentieth of the quickest are as good as level: of those the first in this list, so that a scene
+  // opens the same way each time. window.PICK_LEVEL = 1: always the quickest)
+  const STEADY = ['comp', 'strip', 'tile', 'lean', 'pair', 'two', 'draw'];
   async function pickWay(simDt) {
     const c = cur, kn = c.L.nc1 && c.L.nc1.on && c.L.nc1.kn; if (!kn || c.L.core !== 'new') return;
     const n = stepsOf(c.def, simDt), soft = window.PICK_ROUNDS; c.L.nc1.allOn = 0; const was = kn.way;
     const t = await raceWays(kn, () => c.water.stepSolver(n, simDt), soft || 5, soft ? 0 : 250, () => cur === c && !dead); if (!t) { kn.way = was; return; }
-    let best = 'draw'; for (const w in t) if (t[w] < t[best]) best = w;
+    const q = Math.min(...Object.values(t)) * (window.PICK_LEVEL || 1.05), best = STEADY.find(w => t[w] <= q) || 'draw';
     kn.way = E.simWay = best; c.L.wayPick = t; }
   // lifts the veil (a fill done, or a switch with nothing to fill) and shows the tool's hint, or the notice held for it
   // ((v105) the first picture may have to wait for its shaders (E.sent): the veil stays until it is out)
@@ -817,7 +842,7 @@
         { const nm = new Map(); for (const o of [L, P, S]) if (o && o.tmNames) for (const [p, w] of o.tmNames()) if (p) nm.set(p, w); r.tm = await E.chipTimes(nm, all, 10); }
         if (E.chipTest) r.chip = await E.chipTest();
         const tmt = !r.tm ? ' (This browser gives no chip timer.)' : r.tm.err ? ' (Chip timer: ' + r.tm.err + ')' : ' Chip, pass by pass, ' + f(r.tm.all) + ' ms: ' + r.tm.by.filter(x => x[1] >= 0.05).slice(0, 26).map(x => x[0] + ' ' + x[1].toFixed(2) + (x[2] > 1.05 ? ' (' + Math.round(x[2]) + ')' : '')).join(', ') + '.';
-        const wy = r.w && r.w.draw ? ' Water each way: ' + Object.keys(WAYS).map(w => WAYS[w] + ' ' + f(r.w[w].ms)).join(', ') + ' (' + r.w.draw.sub + ' steps in ' + r.w.draw.stg + ' stages, wave ' + (L.coreStats.amax || 0).toFixed(1) + ' of ' + (L.coreStats.top || 0).toFixed(1) + ' m/s, room ' + (L.coreStats.room || 0).toFixed(2) + ', wet ' + (n1.wet || 0) + ' of ' + (n1.kn.nb || L.q.a.w * L.q.a.h / 64 | 0) + '); using ' + WAYS[n1.kn.way] + (L.wayPick && L.wayPick.draw ? ' (picked from ' + Object.keys(WAYS).map(w => f(L.wayPick[w])).join(', ') + ')' : '') + '. Falls and foam as compute ' + f(r.rC.ms) + ', small passes only ' + f(r.rD.ms) + ', as drawing ' + f(r.rN.ms) + '; drawing as in v81 ' + f(r.dO.ms) + ', with all the ground ' + f(r.dG.ms) + (r.dB ? ', ground alone ' + f(r.dB.ms) : '') + (r.cp ? ', putting the kept ground back ' + f(r.cp.ms) : '') + '.' : '';
+        const wy = r.w && r.w.draw ? ' Water each way: ' + Object.keys(WAYS).map(w => WAYS[w] + ' ' + f(r.w[w].ms)).join(', ') + ' (' + r.w.draw.sub + ' steps in ' + r.w.draw.stg + ' stages, wave ' + (L.coreStats.amax || 0).toFixed(1) + ' of ' + (L.coreStats.top || 0).toFixed(1) + ' m/s, room ' + (L.coreStats.room || 0).toFixed(2) + ', wet ' + (n1.wet || 0) + ' of ' + (n1.kn.nb || L.q.a.w * L.q.a.h / 64 | 0) + '); using ' + WAYS[n1.kn.way] + (L.wayPick && L.wayPick.draw ? ' (picked from ' + Object.keys(WAYS).map(w => f(L.wayPick[w])).join(', ') + ' by the ' + L.wayPick.clock + "'s clock)" : '') + '. Falls and foam as compute ' + f(r.rC.ms) + ', small passes only ' + f(r.rD.ms) + ', as drawing ' + f(r.rN.ms) + '; drawing as in v81 ' + f(r.dO.ms) + ', with all the ground ' + f(r.dG.ms) + (r.dB ? ', ground alone ' + f(r.dB.ms) : '') + (r.cp ? ', putting the kept ground back ' + f(r.cp.ms) : '') + '.' : '';
         profText = 'Simple look, ' + (E.OW || W0) + '×' + (E.OH || H0) + ' on screen, drawn at ' + W0 + '×' + H0 + ', now ' + fps.toFixed(0) + ' fps. One frame at 30 fps: ' + f(r.all.ms) + ' ms, at the end ' + f(r.allB.ms) + '; at 15 fps ' + f(r.all15.ms) + ' (page ' + f(r.all.js) + ', ' + r.all.np + ' passes).' + tmt + ' Water ' + f(r.sim.ms) + ', falling water ' + f(r.par.ms) + (r.par6 ? ' (a pass for each step ' + f(r.par6.ms) + ')' : '') + ', air and foam ' + f(r.oth.ms) + ', drawing ' + f(r.draw.ms) + ' (v80 meshes ' + f(r.draw0.ms) + '; at ' + W1 + '×' + H1 + ' ' + f(r.big.ms) + r.no.map(x => '; without the ' + x[0] + ' ' + f(x[1])).join('') + (r.h0 ? '; without the full-size ground ' + f(r.h0.ms) + ', while it is drawn in ' + f(r.hF.ms) : '') + ').' + wy + (r.chip ? ' Chip: ' + r.chip + '.' : '');
         const c1 = L.fastCheck, c2 = S.liteCheck; profText += ' Checks here: water step ' + (c1 ? (c1.ok ? 'same as v80' : 'WRONG, off') + ' (' + c1.mm.toFixed(4) + ' mm of ' + c1.deep.toFixed(0) + ')' : 'not run') + ', mesh lists ' + (c2 ? (c2.ok ? 'right' : 'WRONG, off') + ' (' + c2.n.join(', ') + ')' : 'not run') + '.';
         profText += sheetText; window.PROF = r; if (!busy) { hint.textContent = profText; hint.classList.remove('quiet'); clearTimeout(hintTimer); }
