@@ -295,7 +295,7 @@ precision highp float; precision highp sampler2D;
   int fcOx(int l){ int o=0; ivec2 d=(uSN+3)/4; for(int i=1;i<l;i++){ o+=d.x; d=(d+3)/4; } return o; }
   float fcW(int l, ivec2 c){ return l==0 ? max(texelFetch(uAcc,c,0).x,0.) : texelFetch(uFP,ivec2(fcOx(l)+c.x,c.y),0).x; }
   uniform vec2 uChn;
-  float chG(float qn, float U){ return 1.-smoothstep(10.,30.,13736.*1.4*pow(9.81*max(qn,1e-9),0.33333333)*qn*U*U); }
+  float chG(float qn, float U){ return 1.-smoothstep(15.,45.,13736.*1.4*pow(9.81*max(qn,1e-9),0.33333333)*qn*U*U); }
   float nz(vec3 p){ return clamp(0.5+1.6*(noise3(p)-0.5),0.,1.); }
   float chX(float ag, float qn, float U){ float a=ag*sqrt(U); return 4.905*a*a/(0.0155*clamp(sqrt(qn*pow(U,1.5)*0.035/7e-6),0.65,1.5)); }
   vec3 chO(vec2 o, float ag, float t0, float qn, vec2 at, vec2 vh, float U, float kB){ float su=sqrt(U), a=ag*su, b=t0*su, d=4.905*a*a, Q=qn*pow(U,1.5)*0.035;
@@ -337,7 +337,7 @@ precision highp float; precision highp sampler2D;
     vec3 h2=hash33(h*61.3+vec3(1.7,id*0.0029,4.1));
     vec2 lp=(vec2(cc)+0.5)*uSdx+ef*0.5*uSdx+pr*(h2.x-0.5)*uSdx;
     // ((v101b) the cord this water hangs in: strong sheets are drawn to it in flight (ax.w), weak water is there when it leaves)
-    float gs=uLipG*(1.-smoothstep(10.,30.,13736.*1.4*pow(9.81*qn,0.33333333)*qn*PUNIT*PUNIT)); vec2 of, ctr, shf=vec2(0.);
+    float gs=uLipG*(1.-smoothstep(15.,45.,13736.*1.4*pow(9.81*qn,0.33333333)*qn*PUNIT*PUNIT)); vec2 of, ctr, shf=vec2(0.);
     { float L0=CORD_M/PUNIT; vec2 df=length(q.yz)>1e-6 ? normalize(q.yz) : ef, g=lp/L0, gi=floor(g), bc=g; float bd=9.;
       for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 cl=gi+vec2(float(i),float(j)); vec3 hc=hash33(vec3(cl*1.37+0.31,2.7));
         vec2 cp=cl+0.5+0.6*(hc.xy-0.5); vec2 dd=cp-g; float al=abs(dot(dd,vec2(-df.y,df.x))), dl=length(dd); if(dl<bd){ bd=dl; bc=cp; } }
@@ -363,7 +363,7 @@ precision highp float; precision highp sampler2D;
     vec2 thS=vec2(0.); if(uLipH>0. && gs<1.){ float w0=13736.*1.4*pow(9.81*qn,0.33333333)*qn*PUNIT*PUNIT, L1=THR_M/PUNIT; thS.x=uLipH*smoothstep(30.,90.,w0)*(1.-smoothstep(500.,1000.,w0)); // ((v101i) threads)
       if(thS.x>0.){ vec2 g=lp/L1, gi=floor(g), bc=g, pd=vec2(-dm.y,dm.x); float bd=9.; for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 cl=gi+vec2(float(i),float(j)); vec2 cp=cl+0.5+0.7*(hash33(vec3(cl*1.37+0.31,5.1)).xy-0.5); float dl=length(cp-g); if(dl<bd){ bd=dl; bc=cp; } }
         if(uChn.x>0.) bc+=pd*2.4*(noise3(vec3(bc*0.55,7.3+0.2*uTime*sqrt(PUNIT)))-0.5);
-        float al=dot(bc-g,pd)*thS.x*0.85; lp+=pd*al*L1*0.33; of=mix(of,vec2(0.),smoothstep(12.,60.,w0)); thS=pd*al*0.67*THR_M/CORD_M; } else thS=vec2(0.); }
+        float al=dot(bc-g,pd)*thS.x*0.85; lp+=pd*al*L1*0.33*smoothstep(40.,120.,w0); of=mix(of,vec2(0.),smoothstep(12.,60.,w0)); thS=pd*al*0.67*THR_M/CORD_M; } else thS=vec2(0.); }
     vec3 pos=vec3(lp.x, bb+hb*(0.15+0.85*h2.y), lp.y);
     vec2 cho=vec2(0.); if(uChn.x>0. && gs>0.5 && rk){ vec3 hc=hash33(vec3(h2.zy*91.7,id*0.0037+2.3)); float Qc=qn*pow(PUNIT,1.5)*0.035, sd=2.*hc.x-1.; // ((v102j) three quarters of the water runs in the two rims)
       sd= hc.y<0.75 ? sign(sd)*(0.88+0.12*abs(sd)) : sd; vec2 pc=vec2(-dm.y,dm.x); cho=pc*sd*uChn.x*0.004*clamp(pow(Qc/7e-6,0.4),0.65,1.5)/PUNIT;
@@ -518,7 +518,7 @@ precision highp float; precision highp sampler2D;
       if(kind<0.5 && vol.x>0. && ax.w<0. && ax.z>0.){ int kp=int(-ax.w-0.5); vec2 of=vec2(float(kp/2048),float(kp-(kp/2048)*2048))/1023.5-1.;
         if(uChn.x>0. && uLipG*chG(ax.z,PUNIT)>0.5){ float a0=2.-p.w, tb=uTime-a0; vec2 oo=of*(CORD_M/PUNIT); p.xyz+=chO(oo,a0+uDt,tb,ax.z,ax.xy,v.xz,PUNIT,uChn.y)-chO(oo,a0,tb,ax.z,ax.xy,v.xz,PUNIT,uChn.y); } else {
         float ag=2.-p.w, hr=ax.z*pow(PUNIT,1.5)/max(length(v.xyz)*sqrt(PUNIT),0.05), tc=0.5*CORD_M/sqrt(1.456e-4/max(hr,1e-5))/sqrt(PUNIT);
-        float f0=ag/tc, f1=(ag+uDt)/tc; p.xz+=of*(CORD_M/PUNIT)*(exp(-f0*f0)-exp(-f1*f1)); } }
+        float ah=smoothstep(20.,60.,19230.*pow(9.81*ax.z*pow(PUNIT,1.5),0.3333)*ax.z*pow(PUNIT,1.5))*sqrt(0.0612*pow(max(ax.z*pow(PUNIT,1.5),1e-5),0.32)/PUNIT); float f0=max(ag-ah,0.)/tc, f1=max(ag+uDt-ah,0.)/tc; p.xz+=of*(CORD_M/PUNIT)*(exp(-f0*f0)-exp(-f1*f1)); } }
 #endif
       p.xyz+=v.xyz*uDt;
       p.w-=uDt;

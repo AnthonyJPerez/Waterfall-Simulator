@@ -21,8 +21,8 @@ identify a person's device. `npm run check` catches some of it, not all.
 
 ## Releases
 A release is the pull request that sets `version` in `package.json` (v104 is `104.0.0`, a fix to it `104.1.0`) and adds its part at the top of
-`CHANGELOG.md`, with the sha256 that `npm run build` prints. After the merge, its commit gets the tag `v104`. The page that is
-published is the one built from that tag.
+`CHANGELOG.md`, with the sha256 that `npm run build` prints. The page that is published is the one that commit builds, so the sha256
+says which commit a published page came from. `git log --oneline -- package.json` lists the releases.
 
 ## Rules for the water
 - Water behaves by physics that hold everywhere (gravity, pressure, friction, depth, slope, surface tension, real flow), never by settings

@@ -9,49 +9,49 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const DEFS = {
     desk: {
-      label: 'Desk fountain', sl: { lipD: 0, mirC: 0.3, spkB: 1, spk: 0, webAirW: 0, webW: 0, exposure: 1.1, ambK: 2.4, mat: 0, foamWp: 0.008, foamWf: 80, sun: [-0.7,0.5,-0.5], sunT: [1.05,0.88,0.68], ambT: [0.8,0.85,1], sunK: 2.6, canK: 0, hz: [1,0.86,0.68], hzA: 0.14, hz0: 2, hzL: 10, hzS: 0.5, glow: 0.3, glowT: 1.2, foc: 0.9, focN: 0.3, focR: 0.5, back: 1, glint: 8, rimK: 0.1, mirK: 1, gSh: [0.94,0.98,1.08], gHi: [1.08,1,0.88], con: 0.6, sat: 1.1, vig: 0.3 }, blurb: 'A tabletop fountain trickling over stones into its tray', setup: () => SCENES.tabletop.setup(), release: () => SCENES.tabletop.release(), simDt: 0.004, warm: 9, fov: 0.5, speed: 3.16,
+      label: 'Desk fountain', sl: { mud: 0, lipD: 0, mirC: 0.3, exposure: 1.1, ambK: 2.4, mat: 0, foamWp: 0.008, foamWf: 80, sun: [-0.7,0.5,-0.5], sunT: [1.05,0.88,0.68], ambT: [0.8,0.85,1], sunK: 2.6, canK: 0, hz: [1,0.86,0.68], hzA: 0.14, hz0: 2, hzL: 10, hzS: 0.5, glow: 0.3, glowT: 1.2, foc: 0.9, focN: 0.3, focR: 0.5, back: 1, glint: 8, rimK: 0.1, mirK: 1, gSh: [0.94,0.98,1.08], gHi: [1.08,1,0.88], con: 0.6, sat: 1.1, vig: 0.3 }, blurb: 'A tabletop fountain trickling over stones into its tray', setup: () => SCENES.tabletop.setup(), release: () => SCENES.tabletop.release(), simDt: 0.004, warm: 9, fov: 0.5, speed: 3.16,
       // 1 unit is 10 cm here, so for water to move at its real speed it must run sqrt(10) = 3.16 times faster than in
       // the metre-scale scenes, both the falling water (pspeed) and the stream and pool (speed). That is about 26
       // small steps a frame at 60 frames a second, so this scene may take more steps a frame than the others
       pspeed: 3.16, maxSteps: 34,
-      tall: { eye: [8.8, 2.2, 3.6], target: [4, 0.55, 3] }, eye: [8.6, 1.7, 5.2], target: [4, 0.6, 3],
+      tall: { eye: [11, 3.3, 3.9], target: [3.4, 0.8, 3] }, eye: [8.6, 1.7, 5.2], target: [4, 0.6, 3],
       post: { exposure: 0.85, bloom: 0.18, thresh: 1.7, sharp: 0.08 }, dof: 0.035,
       fix(t) { t[0] = clamp(t[0], 1.5, 7.5); t[2] = clamp(t[2], 1.2, 4.8); t[1] = clamp(1.3 - 0.4 * (t[0] - 2.2), 0.3, 1.2); },
-      box() { }, dist: [1.6, 10], rock: 0.2,
+      box() { }, dist: [1.6, 12], lps: f => 0.075 * f, rock: 0.2,
       // ((v63b) ref, each scene: its first sound read-out after the fill at the normal flow, at the desktop and the phone
       // tier (after/v63b/scripts/soundref.js); used when a scene is entered with the flow slider away from normal)
       sound: { trickle: 0.55, plunge: 0.16, hiss: 0.05, pitch: 1.3, ref: [[0.0153, 0.00372, 0.0428], [0.0149, 0.00300, 0.0426]] }
     },
     falls: {
-      label: 'Ledge falls', sl: { lipN: 0, veil: [1, 44, 0.2, 1], veilG: [0.12, 0.1, 0.6, 0.25], veilH: [0.055, 0.92, 0.045, 0.1], veilB: [0.2, 0.08], veilL: [0.008, 0.2, 1, 0.42], veilM: [1.05, 0.45, 0.75, 0.8], mwA: -1, mwL: [0.3, 0.7], mwT: [0.5, 0.63, 0.6], mwE: 0.1, wvH: 1.4, wvAL: 0.06, bub: 0.35, bubLife: 2, webP: 2.2, spkB: 1.2, spk: 0.4, glitN: 0.6, glitT: 0.1, glitS: 0.05, glit: 0.2, wht: 0.8, tearF: 70, mirC: 0.35, shMilk: 0.5, shSpk: 4, shDk: 0.6, shVar: 0.4, shWhite: 0.1, shGrain: 0.8, shGrF: 55, shHole: 0.8, tearT: 60, foamSh: 0.6, exposure: 1, con: 0.8, sat: 1.15, ambK: 2.6, canK: 0.5, canS: 0.8, canC: 0.33, canW: 0.12, milkS: 0.08, matC: 0.65, mirK: 1.6, milkL: 0.5, milkT: 0.8, sheetScat: 0.6, strand: 0.6, strandBig: 0.35, webLo: 0.2, webHi: 0.5, webW: 0.68, webRelief: 5, swellS: 1.4, chopS: 0.5, foamWp: 0.05, foamWf: 4, bubA: 0.25, moss: 0.6, bank: 0.85, gnd: [0.95,0.97,0.93], watS: [0.3,0.14,0.12], watC: [0.5,1.6,2.4], sun: [-0.35,0.72,-0.6], sunT: [1,0.98,0.94], ambT: [0.9,1,1.1], sunK: 2.2, hz: [0.72,0.82,0.86], hzA: 0.38, hz0: 3, hzL: 10, hzS: 0.5, hzY: 0.6, hzB: 1, hzH: 2.5, glow: 0.3, glowT: 1, foc: 0.35, focN: 0.4, focR: 1.2, back: 0.8, glint: 4, rimK: 0.2, gSh: [0.9,1,1.06], gHi: [1,1.01,1.01], vig: 0.3 }, plants: 'falls', blurb: 'A wide sheet of water spilling off a stone ledge into a pool', setup: () => SCENES.fallsWide.setup(), release: () => SCENES.fallsWide.release(), simDt: 0.003, warm: 9, fov: 0.62,
+      label: 'Ledge falls', sl: { mud: 0.5, lipN: 0, mwE: 0.1, wvH: 1.4, wvAL: 0.06, mirC: 0.35, exposure: 1, con: 0.8, sat: 1.15, ambK: 2.6, canK: 0.5, canS: 0.8, canC: 0.33, canW: 0.12, milkS: 0.08, matC: 0.65, mirK: 1.6, milkL: 0.5, milkT: 0.8, sheetScat: 0.6, strand: 0.6, strandBig: 0.35, swellS: 1.4, chopS: 0.5, foamWp: 0.05, foamWf: 4, moss: 0.6, bank: 0.85, gnd: [0.95,0.97,0.93], watS: [0.3,0.14,0.12], watC: [0.5,1.6,2.4], sun: [-0.35,0.72,-0.6], sunT: [1,0.98,0.94], ambT: [0.9,1,1.1], sunK: 2.2, hz: [0.72,0.82,0.86], hzA: 0.38, hz0: 3, hzL: 10, hzS: 0.5, hzY: 0.6, hzB: 1, hzH: 2.5, glow: 0.3, glowT: 1, foc: 0.35, focN: 0.4, focR: 1.2, back: 0.8, glint: 4, rimK: 0.2, gSh: [0.9,1,1.06], gHi: [1,1.01,1.01], vig: 0.3 }, plants: 'falls', blurb: 'A wide sheet of water spilling off a stone ledge into a pool', setup: () => SCENES.fallsWide.setup(), release: () => SCENES.fallsWide.release(), simDt: 0.003, warm: 9, fov: 0.62,
       tall: { eye: [8, 1.3, 3.1], target: [4.2, 0.35, 3.1] }, eye: [8, 1.55, 2.7], target: [4.1, 0.62, 3.1],
       post: { exposure: 0.9, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
       fix(t) { t[0] = clamp(t[0], 2.0, 7.6); t[2] = clamp(t[2], 1.5, 4.5); t[1] = t[0] < 4.0 ? 0.55 : 0.05; },
-      box() { }, dist: [1.4, 7], rock: 0.22,
+      box() { }, dist: [1.4, 7], lps: f => 78 * f, rock: 0.22,
       sound: { trickle: 0.2, plunge: 0.75, hiss: 0.3, pitch: 0.85, ref: [[0.00721, 0.00604, 0.0943], [0.00810, 0.00739, 0.0984]] }
     },
     creek: {
-      label: 'Forest creek', sl: { bub: 0.5, bubLife: 0.8, bubA: 0.55, lipN: 0, veilM: [1.15, 0.3, 0.2, 0.8], mwA: -1, wvH: 0.3, glit: 1.5, spkB: 1, spk: 0.3, webP: 4, foamV: 0.35, webW: 0.7, webAirW: 0.9, webAirLo: 0.25, webAirHi: 0.75, mwT: [0.5, 0.56, 0.56], mwD: 1.8, mwG: 0.5, airS: 8, shMilk: 0.2, shSpk: 2, shDk: 0.3, shVar: 0.4, shWhite: 0.6, shGrain: 0.8, shGrF: 60, shHole: 0.4, tearT: 50, foamSh: 0.5, exposure: 1, con: 0.5, ambK: 3.4, canK: 0.8, canS: 0.6, canC: 0.46, canW: 0.1, milkL: 0.9, milkS: 0.05, foamWp: 0.12, foamWf: 6, moss: 0.8, gnd: [0.9,0.92,0.92], watS: [1,2.5,2.6], watC: [1.3,0.67,0.47], sun: [-0.34,0.71,0.62], sunT: [1,0.93,0.8], ambT: [0.85,1,0.95], sunK: 0.8, hz: [0.62,0.7,0.72], hzA: 0.42, hz0: 4, hzL: 9, hzS: 1.2, hzY: 0.4, hzB: 2.5, hzH: 8, shaft: 0.4, shaftL: 6, glow: 0.2, glowT: 1, foc: 0.6, focN: 0.5, focR: 0.8, back: 0.5, glint: 0.2, rimK: 0.3, mirK: 1, gSh: [0.92,1.02,1], gHi: [1.04,1,0.94], sat: 1, vig: 0.5 }, plants: 'creek', blurb: 'A stepped creek through mossy boulders', setup: tok => SCENES.cascadeWide.setup(tok), release: () => SCENES.cascadeWide.release(), simDt: 0.0045, warm: 10, fov: 0.8,
+      label: 'Forest creek', sl: { mud: 1.5, mudC: [0.06, 0.044, 0.028], lipN: 0, wvH: 0.3, foamV: 0.35, airS: 8, exposure: 1, con: 0.5, ambK: 3.4, canK: 0.8, canS: 0.6, canC: 0.46, canW: 0.1, milkL: 0.9, milkS: 0.05, foamWp: 0.12, foamWf: 6, moss: 0.8, gnd: [0.9,0.92,0.92], watS: [1,2.5,2.6], watC: [1.3,0.67,0.47], sun: [-0.34,0.71,0.62], sunT: [1,0.93,0.8], ambT: [0.85,1,0.95], sunK: 0.8, hz: [0.62,0.7,0.72], hzA: 0.42, hz0: 4, hzL: 9, hzS: 1.2, hzY: 0.4, hzB: 2.5, hzH: 8, shaft: 0.4, shaftL: 6, glow: 0.2, glowT: 1, foc: 0.6, focN: 0.5, focR: 0.8, back: 0.5, glint: 0.2, rimK: 0.3, mirK: 1, gSh: [0.92,1.02,1], gHi: [1.04,1,0.94], sat: 1, vig: 0.5 }, plants: 'creek', blurb: 'A stepped creek through mossy boulders', setup: tok => SCENES.cascadeWide.setup(tok), release: () => SCENES.cascadeWide.release(), simDt: 0.0045, warm: 10, fov: 0.8,
       tall: { eye: [12.2, 1.85, 4.9], target: [7, 1.75, 4.1] }, eye: [12.2, 1.6, 5], target: [7, 1.9, 4.2],
       post: { exposure: 0.85, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
       fix(t) { t[0] = clamp(t[0], 2.5, 13.8); t[2] = clamp(t[2], zc(t[0]) - 2.6, zc(t[0]) + 2.6); t[1] = el(t[0]) + 0.1; },
       box(P, t) { P.box[0] = clamp(t[0] - 4.5, 0.4, 16); P.box[2] = clamp(t[0] + 5.0, 0.4, 16); },
-      dist: [1.6, 8], rock: 0.3,
+      dist: [1.6, 8], lps: f => 74 * f, rock: 0.3,
       sound: { trickle: 0.4, plunge: 0.5, hiss: 0.22, pitch: 0.95, ref: [[0.0467, 0.0648, 0.118], [0.0476, 0.0653, 0.115]] }
     },
     garden: {
-      label: 'Garden falls', sl: { bub: 0.6, bubLife: 0.8, bubA: 0.6, veilG: [0.02, 0.1, 0.7, 0.25], lipN: 0, mirF: 0, mwA: -1, wvH: 0.21, shClA: 2.6, shClF: 0.7, shClS: 0.6, tearF: 90, swellS: 1.4, webRelief: 5, webHi: 0.34, webLo: 0.12, webW: 0.8, webAirW: 1, mwD: 1.8, mwT: [0.5, 0.56, 0.56], mwG: 1.6, foamWp: 0.2, webP: 1.6, shMilk: 0.15, shSpk: 3, shDk: 0.5, shVar: 0.4, shWhite: 0.25, shGrain: 0.9, shGrF: 70, shHole: 0.3, tearT: 70, foamSh: 0.5, exposure: 1, con: 0.5, ambK: 2.6, matC: 0.8, sat: 0.95, canK: 0.4, canS: 0.6, canC: 0.44, canW: 0.12, moss: 0.75, gnd: [0.72,0.76,0.76], watS: [0.05,0.15,0.45], watC: [1.2,1,0.7], sun: [-0.03,0.57,-0.82], sunT: [1,0.95,0.86], ambT: [0.95,1,1], sunK: 1.1, sunSoft: 0.06, hz: [0.68,0.75,0.72], hzA: 0.55, hz0: 4, hzL: 7, hzS: 0.8, hzY: 0.5, hzB: 2, hzH: 3, shaft: 0.4, shaftL: 5, glow: 0.18, glowT: 1.1, foc: 0.5, focN: 0.3, focR: 0.8, back: 0.5, glint: 8, rimK: 0.4, mirK: 1.2, gSh: [0.96,1,0.98], gHi: [1.02,1.01,0.97], vig: 0.4 }, plants: 'garden', blurb: 'A cascade down layered rock into a garden pond', setup: () => SCENES.gardenWide.setup(), release: () => SCENES.gardenWide.release(), simDt: 0.0033, warm: 8, fov: 0.7,
+      label: 'Garden falls', sl: { mud: 0.7, mudC: [0.06, 0.044, 0.028], lipN: 0, mirF: 0, wvH: 0.21, swellS: 1.4, foamWp: 0.2, exposure: 1, con: 0.5, ambK: 2.6, matC: 0.8, sat: 0.95, canK: 0.4, canS: 0.6, canC: 0.44, canW: 0.12, moss: 0.75, gnd: [0.72,0.76,0.76], watS: [0.05,0.15,0.45], watC: [1.2,1,0.7], sun: [-0.03,0.57,-0.82], sunT: [1,0.95,0.86], ambT: [0.95,1,1], sunK: 1.1, sunSoft: 0.06, hz: [0.68,0.75,0.72], hzA: 0.55, hz0: 4, hzL: 7, hzS: 0.8, hzY: 0.5, hzB: 2, hzH: 3, shaft: 0.4, shaftL: 5, glow: 0.18, glowT: 1.1, foc: 0.5, focN: 0.3, focR: 0.8, back: 0.5, glint: 8, rimK: 0.4, mirK: 1.2, gSh: [0.96,1,0.98], gHi: [1.02,1.01,0.97], vig: 0.4 }, plants: 'garden', blurb: 'A cascade down layered rock into a garden pond', setup: () => SCENES.gardenWide.setup(), release: () => SCENES.gardenWide.release(), simDt: 0.0033, warm: 8, fov: 0.7,
       tall: { eye: [7.9, 1.4, 3.1], target: [3.2, 1.1, 3] }, eye: [7.8, 0.95, 3.7], target: [3.2, 1.2, 3],
       post: { exposure: 0.78, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
       fix(t) { t[0] = clamp(t[0], 1.6, 7.8); t[2] = clamp(t[2], 1.2, 4.8); t[1] = clamp(1.25 - 0.45 * (t[0] - 2.0), 0.0, 1.2); },
-      box() { }, dist: [1.4, 7], rock: 0.22,
+      box() { }, dist: [1.4, 7], lps: f => 34 * f, rock: 0.22,
       // lowest the camera may sit: clear of the lawn outside the plot, and above the mound when it is behind it
       floor(e) { return e[0] < 0.2 ? 2.3 : (e[0] > 9.5 || e[2] < 0 || e[2] > 6) ? 0.95 : 0; },
       sound: { trickle: 0.5, plunge: 0.35, hiss: 0.12, pitch: 1.05, ref: [[0.0101, 0.0261, 0.0433], [0.0116, 0.0279, 0.0532]] }
     },
     // (small water) scene 4 of the lineup: a creek about 1 m wide with eleven small falls, at true size and flow (L/s)
     brook: {
-      label: 'Small creek', sl: { webW: 0.8, webAirW: 0.7, webAirLo: 0.2, webAirHi: 0.6, mwD: 1.8, mwT: [0.5, 0.56, 0.56], mwG: 0.5, thrT: [0.88, 1, 1.22], thr: [1, 0.7, 1.7, 0.95, 0.3, 0.08, 1.6], seam: [0, 1], mwA: -1, wvH: 0.13, spkB: 1.1, spk: 0.4, sunSoft: 0.08, exposure: 0.78, con: 0.65, ambK: 2, canK: 0.75, canS: 0.9, canC: 0.47, canW: 0.08, canX: 15.6, canZ: 9.6, moss: 0.85, gnd: [0.8,0.84,0.84], watS: [0.8,0.6,0.36], watC: [1.5,1.8,2.7], sun: [-0.12,0.87,0.49], sunT: [1.05,0.96,0.8], ambT: [0.92,1,1.08], sunK: 1.2, hz: [0.66,0.76,0.78], hzA: 0.4, hz0: 3.2, hzL: 8, hzS: 0.9, hzY: 0.4, hzB: 1.5, hzH: 6, shaft: 0.7, shaftL: 5, glow: 0.25, glowT: 0.9, foc: 0.4, focN: 0.6, focR: 0.6, back: 0.4, glint: 6, rimK: 0.3, mirK: 1.5, gSh: [0.92,1,1.08], gHi: [1.04,1,0.92], sat: 1.15, vig: 0.4 }, plants: 'brook', blurb: 'A creek a metre wide with eleven small falls', setup: () => SCENES.brookWide.setup(), release: () => SCENES.brookWide.release(), simDt: 0.0013, warm: 5, fov: 0.66,
+      label: 'Small creek', sl: { mud: 1.2, mudC: [0.06, 0.044, 0.028], seam: [0, 1], wvH: 0.13, sunSoft: 0.08, exposure: 0.78, con: 0.65, ambK: 2, canK: 0.75, canS: 0.9, canC: 0.47, canW: 0.08, canX: 15.6, canZ: 9.6, moss: 0.85, gnd: [0.8,0.84,0.84], watS: [0.8,0.6,0.36], watC: [1.5,1.8,2.7], sun: [-0.12,0.87,0.49], sunT: [1.05,0.96,0.8], ambT: [0.92,1,1.08], sunK: 1.2, hz: [0.66,0.76,0.78], hzA: 0.4, hz0: 3.2, hzL: 8, hzS: 0.9, hzY: 0.4, hzB: 1.5, hzH: 6, shaft: 0.7, shaftL: 5, glow: 0.25, glowT: 0.9, foc: 0.4, focN: 0.6, focR: 0.6, back: 0.4, glint: 6, rimK: 0.3, mirK: 1.5, gSh: [0.92,1,1.08], gHi: [1.04,1,0.92], sat: 1.15, vig: 0.4 }, plants: 'brook', blurb: 'A creek a metre wide with eleven small falls', setup: () => SCENES.brookWide.setup(), release: () => SCENES.brookWide.release(), simDt: 0.0013, warm: 5, fov: 0.66,
       tall: { eye: [7.25, 1.5, 3.45], target: [3.4, 1.05, 2.72] }, eye: [7.2, 1.2, 3.6], target: [3.5, 1.05, 2.72], lps: SMALLW.lps('brook'), // ((v84) tall)
      
       post: { exposure: 0.85, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
@@ -61,7 +61,7 @@
     },
     // (small water) scene 3 of the lineup: a dribbly stream 12 to 28 cm wide, 0.1 to 1 L/s, 5 mm cells
     dribble: {
-      label: 'Dribbly stream', sl: { veil: [0, 44, 0.45, 1], mwA: -1, mwL: [0.3, 0.7], mwT: [0.55, 0.58, 0.6], mwD: 3.5, mwG: 1.4, bubX: 2, leafN: 48, wvH: 0.1, webAirW: 1.4, grnW: 0.8, bub: 130, bubLife: 3, bubR: 0.0014, bubA: 0.6, bubSpread: 0.05, bubD: 0.0001, airS: 40, airTint: 0, airG: 0.8, webG: 50, webF: 24, mirC: 0.3, exposure: 1.5, con: 0.6, ambK: 4.4, canK: 0.9, canS: 0.35, canC: 0.52, canW: 0.1, canX: 1.1, canZ: 12, matR: 0.3, matC: 0.8, matU: 0.35, matV: 1, matB: 2, matM: 0.8, matD: 0.9, foamWp: 0.02, foamWf: 50, strk: 0.6, wht: 1.3, webAirLo: 0.02, webAirHi: 0.95, webHole: 0.3, foamC: 1, moss: 0.35, gnd: [1.2,0.98,0.82], sun: [-0.86,0.31,0.4], sunT: [1,0.72,0.42], ambT: [0.7,0.85,1.1], sunK: 2.1, hz: [0.5,0.42,0.3], hzA: 0.14, hz0: 1, hzL: 3, hzS: 1.5, shaft: 0.5, shaftL: 2, glow: 0.25, glowT: 0.9, foc: 1, focN: 0.8, focR: 0.35, back: 1.6, glint: 12, rimK: 0.6, mirK: 1, gSh: [0.9,0.98,1.06], gHi: [1.12,1,0.82], sat: 1.05, vig: 0.55 , webT: 0.8}, plants: 'dribble', blurb: 'A narrow trickle running between pebbles and moss', setup: () => SCENES.dribbleWide.setup(), release: () => SCENES.dribbleWide.release(), simDt: 0.00075, maxSteps: 26, warm: 4, fov: 0.6,
+      label: 'Dribbly stream', sl: { mud: 1.6, mudC: [0.06, 0.044, 0.028], leafN: 48, wvH: 0.1, grnW: 0.8, airS: 40, airTint: 0, airG: 0.8, webG: 50, webF: 24, mirC: 0.3, exposure: 1.5, con: 0.6, ambK: 4.4, canK: 0.9, canS: 0.35, canC: 0.52, canW: 0.1, canX: 1.1, canZ: 12, matR: 0.3, matC: 0.8, matU: 0.35, matV: 1, matB: 2, matM: 0.8, matD: 0.9, foamWp: 0.02, foamWf: 50, strk: 0.6, moss: 0.35, gnd: [1.2,0.98,0.82], sun: [-0.86,0.31,0.4], sunT: [1,0.72,0.42], ambT: [0.7,0.85,1.1], sunK: 2.1, hz: [0.5,0.42,0.3], hzA: 0.14, hz0: 1, hzL: 3, hzS: 1.5, shaft: 0.5, shaftL: 2, glow: 0.25, glowT: 0.9, foc: 1, focN: 0.8, focR: 0.35, back: 1.6, glint: 12, rimK: 0.6, mirK: 1, gSh: [0.9,0.98,1.06], gHi: [1.12,1,0.82], sat: 1.05, vig: 0.55 , }, plants: 'dribble', blurb: 'A narrow trickle running between pebbles and moss', setup: () => SCENES.dribbleWide.setup(), release: () => SCENES.dribbleWide.release(), simDt: 0.00075, maxSteps: 26, warm: 4, fov: 0.6,
       tall: { eye: [1.76, 0.6, 1.02], target: [1.1, 0.12, 0.8] }, eye: [1.74, 0.56, 1.08], target: [1.06, 0.13, 0.8], lps: SMALLW.lps('dribble'),
       post: { exposure: 0.85, bloom: 0.18, thresh: 1.7, sharp: 0.08 }, dof: 0.01,
       fix(t) { t[0] = clamp(t[0], 0.1, 2.3); t[2] = clamp(t[2], 0.3, 1.3); t[1] = clamp(t[1], 0.0, 0.45); },
@@ -70,8 +70,8 @@
     },
     // (no-falls scenes) lps: litres a second put into the scene at a flow setting (each puts its water in through the bed)
     braid: {
-      label: 'Braided gravel stream', sl: { watC: [0.8,1.08,1.2], spkB: 1.2, spk: 0.45, exposure: 0.5, ambK: 1.5, open: 1, sandK: 1, matG: 1, matV: 2, matB: 1.5, matM: 0.7, matR: 0.8, matS: 0.6, matD: 0.6, sat: 1.08, sun: [-0.41,0.53,-0.74], sunT: [1.12,0.92,0.7], ambT: [0.9,0.97,1.1], sunK: 2.4, canK: 0, hz: [0.95,0.92,0.88], hzA: 0.38, hz0: 5, hzL: 14, hzS: 1.2, hzY: 0.6, hzB: 2.5, hzH: 7, glow: 0.38, glowT: 1.2, foc: 0.25, focN: 0.2, focR: 2, back: 0.3, glint: 14, rimK: 0, mirK: 1.6, gSh: [0.91,0.98,1.09], gHi: [1.07,1,0.89], con: 0.7, vig: 0.3 }, plants: 'braid', blurb: 'Shallow threads of water splitting across a gravel bed', setup: () => SCENES.braidWide.setup(), release: () => SCENES.braidWide.release(), simDt: 0.004, warm: 8, fov: 0.62,
-      tall: { eye: [11.7, 1.5, 3.65], target: [7, 0.33, 3.88] }, eye: [11.7, 1.3, 3.6], target: [7, 0.4, 3.9],
+      label: 'Braided gravel stream', sl: { watC: [0.8,1.08,1.2], exposure: 0.5, ambK: 1.5, open: 1, sandK: 1, matG: 1, matV: 2, matB: 1.5, matM: 0.7, matR: 0.8, matS: 0.6, matD: 0.6, sat: 1.08, sun: [-0.41,0.53,-0.74], sunT: [1.12,0.92,0.7], ambT: [0.9,0.97,1.1], sunK: 2.4, canK: 0, hz: [0.95,0.92,0.88], hzA: 0.38, hz0: 5, hzL: 14, hzS: 1.2, hzY: 0.6, hzB: 2.5, hzH: 7, glow: 0.38, glowT: 1.2, foc: 0.25, focN: 0.2, focR: 2, back: 0.3, glint: 14, rimK: 0, mirK: 1.6, gSh: [0.91,0.98,1.09], gHi: [1.07,1,0.89], con: 0.7, vig: 0.3 }, plants: 'braid', blurb: 'Shallow threads of water splitting across a gravel bed', setup: () => SCENES.braidWide.setup(), release: () => SCENES.braidWide.release(), simDt: 0.004, warm: 8, fov: 0.62,
+      tall: { eye: [11.7, 1.5, 3.65], target: [7, 0.52, 3.88] }, eye: [11.7, 1.3, 3.6], target: [7, 0.4, 3.9],
       post: { exposure: 0.66, bloom: 0.16, thresh: 1.8, sharp: 0.06 },
       fix(t) { t[0] = clamp(t[0], 1.0, 11.0); t[2] = clamp(t[2], 1.5, 6.5); t[1] = 0.5 - 0.02 * t[0]; },
       box() { }, dist: [1.0, 9], rock: 0.12,
@@ -79,7 +79,7 @@
       sound: { trickle: 0.6, plunge: 0.1, hiss: 0.15, pitch: 1.15 }
     },
     spring: {
-      label: 'Spring pool', sl: { gnd: [0.8,0.78,0.74], mirC: 0.3, exposure: 1.9, ambK: 3.4, canK: 0.7, canS: 0.5, canC: 0.44, canW: 0.1, matS: 0.35, matU: 0, moss: 0.8, watS: [0.95,0.75,0.7], watC: [0.3,0.5,0.55], sun: [-0.37,0.82,0.44], sunT: [1,0.97,0.9], ambT: [0.85,0.95,1.15], sunK: 0.8, hz: [0.62,0.7,0.7], hzA: 0.22, hz0: 2.4, hzL: 5, hzS: 0.5, shaft: 0.2, shaftL: 3, glow: 0.3, glowT: 1, foc: 0.2, focN: 0.7, focR: 0.5, back: 0.2, glint: 0.12, rimK: 0.2, mirK: 1.4, gSh: [1.05,0.98,0.92], gHi: [0.95,0.98,1.08], con: 0.5, aoK: 0.5, sat: 0.9, vig: 0.4 }, plants: 'spring', blurb: 'A sandy pool welling up from below, spilling through a gap', setup: () => SCENES.springWide.setup(), release: () => SCENES.springWide.release(), simDt: 0.0018, warm: 6, fov: 0.8, maxSteps: 24,
+      label: 'Spring pool', sl: { mud: 1.5, gnd: [0.8,0.78,0.74], mirC: 0.3, exposure: 1.9, ambK: 3.4, canK: 0.7, canS: 0.5, canC: 0.44, canW: 0.1, matS: 0.35, matU: 0, moss: 0.8, watS: [0.95,0.75,0.7], watC: [0.3,0.5,0.55], sun: [-0.37,0.82,0.44], sunT: [1,0.97,0.9], ambT: [0.85,0.95,1.15], sunK: 0.8, hz: [0.62,0.7,0.7], hzA: 0.22, hz0: 2.4, hzL: 5, hzS: 0.5, shaft: 0.2, shaftL: 3, glow: 0.3, glowT: 1, foc: 0.2, focN: 0.7, focR: 0.5, back: 0.2, glint: 0.12, rimK: 0.2, mirK: 1.4, gSh: [1.05,0.98,0.92], gHi: [0.95,0.98,1.08], con: 0.5, aoK: 0.5, sat: 0.9, vig: 0.4 }, plants: 'spring', blurb: 'A sandy pool welling up from below, spilling through a gap', setup: () => SCENES.springWide.setup(), release: () => SCENES.springWide.release(), simDt: 0.0018, warm: 6, fov: 0.8, maxSteps: 24,
       tall: { eye: [2.9, 2.1, 0.68], target: [1.47, 1, 1.58] }, eye: [2.85, 2, 0.55], target: [1.45, 1.05, 1.6],
       post: { exposure: 0.85, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
       fix(t) { t[0] = clamp(t[0], 0.7, 3.6); t[2] = clamp(t[2], 0.5, 2.5); t[1] = t[0] > 2.75 ? 0.9 : 1.0; },
@@ -88,7 +88,7 @@
       sound: { trickle: 0.35, plunge: 0.02, hiss: 0.02, pitch: 1.3, ref: [[0.000847, 0.0000831, 0.00232], [0.000867, 0.0000467, 0.00234]] }
     },
     slide: {
-      label: 'Rock slide', sl: { foamTau: 1.2, ftWh: [1.4, 0.4], mirF: 0, chS: 0.32, chV: [1.05, 0.35, 1.2, 1], spkB: 1.2, spk: 1.2, spkS: 0.022, chDp: 0.15, glit: 0.1, glitP: 0.35, chEd: 0.3, chLo: 0.27, spkH: 0, mwA: -1, mwT: [0.6, 0.63, 0.6], chuteW: 1, airS: 4, exposure: 0.5, con: 0.7, ambK: 2.2, canK: 0.1, canS: 1.2, canC: 0.35, canW: 0.12, matC: 0.8, matR: 0.9, matV: 1, matB: 2, matD: 0.4, matF: 1, webAirLo: 0.45, webAirHi: 0.95, webW: 0.72, webG: 60, webB: 2.5, mwL: [0.6, 1], steep: 99, moss: 0.08, sun: [-0.431,0.902,-0.021], sunT: [1,0.985,0.95], ambT: [0.98,0.98,1], sunK: 1.4, hz: [0.75,0.78,0.8], hzA: 0.08, hz0: 4, hzL: 12, hzS: 0.3, glow: 0.22, glowT: 1.1, foc: 0.3, focN: 0.4, focR: 1.2, back: 0.9, glint: 0.2, rimK: 0.1, mirK: 1.2, gSh: [0.95,0.98,1.05], gHi: [1,1,1], sat: 0.95, vig: 0.4 , chuteN: 42, chopS: 0.4, chopF: 12, webF: 20, glitN: 2, glitS: 0.022, glitT: 0.12, foamWp: 0.2, webP: 3.5 , spkV: 0.05}, plants: 'slide', blurb: 'Water sliding down a steep rock slab into a pool', setup: () => SCENES.slideWide.setup(), release: () => SCENES.slideWide.release(), simDt: 0.002, warm: 8, fov: 0.62, maxSteps: 24,
+      label: 'Rock slide', sl: { mud: 0.4, foamTau: 1.2, ftWh: [1.4, 0.4], mirF: 0, chS: 0.32, chV: [1.05, 0.35, 1.2, 1], chDp: 0.15, chEd: 0.3, chLo: 0.27, chuteW: 1, airS: 4, exposure: 0.5, con: 0.7, ambK: 2.2, canK: 0.1, canS: 1.2, canC: 0.35, canW: 0.12, matC: 0.8, matR: 0.9, matV: 1, matB: 2, matD: 0.4, matF: 1, webG: 60, steep: 99, moss: 0.08, sun: [-0.431,0.902,-0.021], sunT: [1,0.985,0.95], ambT: [0.98,0.98,1], sunK: 1.4, hz: [0.75,0.78,0.8], hzA: 0.08, hz0: 4, hzL: 12, hzS: 0.3, glow: 0.22, glowT: 1.1, foc: 0.3, focN: 0.4, focR: 1.2, back: 0.9, glint: 0.2, rimK: 0.1, mirK: 1.2, gSh: [0.95,0.98,1.05], gHi: [1,1,1], sat: 0.95, vig: 0.4 , chuteN: 42, chopS: 0.4, chopF: 12, webF: 20, foamWp: 0.2,  }, plants: 'slide', blurb: 'Water sliding down a steep rock slab into a pool', setup: () => SCENES.slideWide.setup(), release: () => SCENES.slideWide.release(), simDt: 0.002, warm: 8, fov: 0.62, maxSteps: 24,
       tall: { eye: [7.8, 1.6, 2.45], target: [4.4, 0.95, 2.5] }, eye: [7.7, 1.25, 1.7], target: [4.3, 1, 2.5],
       post: { exposure: 0.65, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
       fix(t) { t[0] = clamp(t[0], 0.8, 7.4); t[2] = clamp(t[2], 1.2, 3.8); t[1] = t[0] < 1.7 ? 1.95 : t[0] > 5.1 ? 0.55 : 2.0 - 0.4348 * (t[0] - 1.7); },
@@ -162,7 +162,9 @@
   }
   for (const b of document.querySelectorAll('#tools button')) b.addEventListener('click', () => setTool(b.dataset.tool));
   // ((v64) a hand on the slider during a freshet ends it, at the hand's setting)
-  $('flow').addEventListener('input', e => { if (fr) endFreshet(false); if (cur) cur.L.flow = +e.target.value; });
+  // ((v104) the slider's place p, 0 to 2, and the flow it stands for: p itself up to the middle, then FLOW_TOP^(p - 1))
+  const FLOW_TOP = window.FLOW_TOP || 4, flowOf = p => p <= 1 ? p : Math.pow(FLOW_TOP, p - 1), placeOf = f => f <= 1 ? f : 1 + Math.log(f) / Math.log(FLOW_TOP);
+  $('flow').addEventListener('input', e => { if (fr) endFreshet(false); if (cur) cur.L.flow = flowOf(+e.target.value); });
   const ptrs = new Map(); let rockAt = null, rockLeft = 0; let mode = '', act = null, pending = null, g0 = null, lastDig = 0;
   window.CREEK_BUSY = () => mode === 'tool'; // ((v84) a ground tool is held)
   function ndcOf(x, y) { const r = canvas.getBoundingClientRect(); return [((x - r.left) / r.width - 0.5) * (r.width / r.height), 0.5 - (y - r.top) / r.height]; }
@@ -248,7 +250,8 @@
       const [r, a] = dabOf(t, q(def.rock * BRUSH[brushK].k, Q4));
       if (falling) landRock(); stroke = [GROUND[t], r, q(a, 1e5), t === 'pack' ? [Math.round(x * Q4), Math.round(z * Q4)] : 0, []]; paintUndo(); }
     stroke[4].push(Math.round(x * Q4), Math.round(z * Q4));
-    L.op(opsOf(stroke, stroke[4].length / 2 - 1)[0]); if (!noBake) L.rebake(); cur.edited = true; GOALS.touch();
+    L.op(opsOf(stroke, stroke[4].length / 2 - 1)[0]); if (!noBake) L.rebake(); if ((t === 'dig' || t === 'pile') && cur.S && cur.S.stir) cur.S.stir(x, z, stroke[1], Math.abs(stroke[2])); // ((v104))
+    cur.edited = true; GOALS.touch();
   }
   function endStroke() { if (!stroke) return; const s = stroke; stroke = null; commit(s); }
   // a rock dropped at (x, z) with the playable's seed: a stroke of its own
@@ -331,12 +334,12 @@
     fr = { t: 0, base: cur.L.flow }; fr.peak = FRESHET.k * Math.max(fr.base, 0.4);
     frBtn.setAttribute('aria-busy', 'true'); frBtn.disabled = true; frBtn.textContent = 'Freshet coming'; say('A freshet is coming down. Watch where the extra water goes.', 5000);
   }
-  function endFreshet(back) { if (!fr) return; if (back) { flowIn.value = fr.base; if (cur) cur.L.flow = fr.base; } fr = null; frBtn.removeAttribute('aria-busy'); frBtn.disabled = false; frBtn.textContent = 'Send a freshet'; }
+  function endFreshet(back) { if (!fr) return; if (back) { flowIn.value = placeOf(fr.base); if (cur) cur.L.flow = fr.base; } fr = null; frBtn.removeAttribute('aria-busy'); frBtn.disabled = false; frBtn.textContent = 'Send a freshet'; }
   function freshetTick(sec) {
     if (!fr || !cur) return; const F = FRESHET; fr.t += sec; const t = fr.t, ss = v => v * v * (3 - 2 * v);
     const s = t < F.up ? ss(t / F.up) : t < F.up + F.hold ? 1 : t < F.up + F.hold + F.down ? 1 - ss((t - F.up - F.hold) / F.down) : -1;
     if (s < 0) { endFreshet(true); return; }
-    cur.L.flow = fr.base + (fr.peak - fr.base) * s; flowIn.value = cur.L.flow; // (the slider tops out at its end, 1.6)
+    cur.L.flow = fr.base + (fr.peak - fr.base) * s; flowIn.value = placeOf(cur.L.flow); // (the slider tops out at its end)
     if (t >= F.up && frBtn.textContent !== 'Freshet passing') frBtn.textContent = 'Freshet passing';
   }
   frBtn.addEventListener('click', freshet);
@@ -484,7 +487,7 @@
   }
   function enter(n) {
     name = n; const def = DEFS[n];
-    cur = Object.assign({ def }, live.rec); cur.L.flow = +$('flow').value;
+    cur = Object.assign({ def }, live.rec); cur.L.flow = flowOf(+$('flow').value);
     try { cur.S = window.SimpleLook ? SimpleLook(cur, live.own) : null; } catch (err) { console.error('Simple look: ' + (err && err.message || err)); cur.S = null; } // (v65)
     cur.water = Water(cur); // (three.js move, phase 2)
     if (E.gizmoFor) E.gizmoFor(cur.L.cfg.domain);
