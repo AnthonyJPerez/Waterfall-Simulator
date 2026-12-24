@@ -608,8 +608,8 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
   const HALF_N = 72; let race = null; E.halfPick = window.GPU_HALF > 0 ? 'half' : window.GPU_HALF === 0 || !dev.features.has('timestamp-query') ? 'full' : ''; if (!dev.features.has('shader-f16')) E.halfPick = 'full';
   const halfOf = (p, m, sig) => { if (!p.e.half || E.halfPick === 'full') return null; if (m.half === undefined) { const code = fixText(p, sig, true); m.half = code ? { code, fs: null, pipes: new Map() } : null; } return m.half; };
   const halfTurn = (p, full, half) => { if (E.halfPick) return E.halfPick === 'half' ? half : full; if (E.tm) return full;
-    if (!race || race.p !== p) { if (race) { const q = race.qs; E.sent().then(() => q.destroy()); } race = { p, qs: dev.createQuerySet({ type: 'timestamp', count: 2 * HALF_N }), n: 0, tries: 0, who: [], now: false }; }
-    if (race.n >= HALF_N) { if (!race.read) { race.read = true; halfRead(race); } return full; } if (race.tries++ > 4 * HALF_N) { E.halfPick = 'full'; return full; } // (its passes are never its own: nothing to time)
+    if (!race || race.p !== p) { if (race) { const q = race.qs; E.sent().then(() => q.destroy()); } race = { p, qs: dev.createQuerySet({ type: 'timestamp', count: 2 * HALF_N }), n: 0, tries: race ? race.tries : 0, now: false }; }
+    if (race.n >= HALF_N) { if (!race.read) { race.read = true; halfRead(race); } return full; } if (race.tries++ > 6 * HALF_N) { E.halfPick = 'full'; return full; } // (never a pass of its own to time, or two such shaders in every picture)
     race.now = true; return [full, half, half, full][race.n & 3]; };
   const halfMarks = () => { const R = race, i = R.n++; R.now = false; return { querySet: R.qs, beginningOfPassWriteIndex: 2 * i, endOfPassWriteIndex: 2 * i + 1 }; };
   const halfRead = async R => { const own = []; try { await E.sent(); const size = 16 * HALF_N, a = dev.createBuffer({ size, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }), b = dev.createBuffer({ size, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }); own.push(a, b);
