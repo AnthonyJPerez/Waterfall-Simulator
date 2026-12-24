@@ -25,7 +25,7 @@ pieces, `SCENES`, `PLAY`); there are no modules and no bundler.
 | `npm start` | serves the page from `src/` on http://localhost:5173; reload to see a change | naga, for changed shaders |
 | `npm run shaders` | opens all nine scenes with desktop and phone settings, and translates the shaders that `shaders/` lacks | Chrome, Playwright, naga |
 | `npm run scenes` | the same, but writes nothing and fails on a missing shader or any page or graphics error. Run it before a pull request | Chrome, Playwright |
-| `npm run shot -- desk out.png` | a picture of a scene (`tools/shot.js` lists the options) | Chrome, Playwright, naga for changed shaders |
+| `npm run shot -- desk out.png` | a picture of a scene (`tools/shot.js` lists the options); about 4 minutes for Desk fountain in software | Chrome, Playwright, naga for changed shaders |
 | `npm run join` | the source page as one file | Node 20 |
 | `npm run import -- page.html` | the way back: takes a source page or a built page apart into `src/` (and `assets/`, `shaders/`) | Node 20 |
 
