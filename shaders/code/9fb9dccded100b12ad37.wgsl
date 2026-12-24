@@ -19,6 +19,7 @@ struct UB {
     uBx: vec4<f32>,
     uWc: vec3<f32>,
     uRise: vec3<f32>,
+    uStr: f32,
     uTint: vec4<f32>,
 }
 
