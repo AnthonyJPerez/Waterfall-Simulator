@@ -67,7 +67,7 @@ vec3 slope(vec2 P, float m, float px){ // xy the slope, z the mean square of wha
 `;
   const pView = mk(H0 + NOISE + VIEW + WAVES + H33 + `
 uniform sampler2D uG, uSurf, uTerr, uBed, uEnv, uLc, uRip; uniform vec2 uRipT; uniform float uRipN, uEnvLod, uZF, uCauS, uPlS; uniform vec2 uDr; // (uDr: how far the water by the eye has moved, metres)
-uniform vec3 uWc, uWk, uWd, uHaze, uEnvO, uSteps; uniform float uSet; uniform vec2 uSf; // (uSf: how strong the shafts are, the water's depth by the eye)
+uniform vec3 uWc, uWk, uWd, uHaze, uEnvO, uSteps; uniform float uSet; uniform vec3 uSetC; uniform vec2 uSf; // (uSf: how strong the shafts are, the water's depth by the eye)
  uniform vec4 uFm;
 out vec4 o;
 vec4 A(vec2 p){ return textureLod(uMapA,p/uDomain,0.); }
@@ -173,7 +173,7 @@ void main(){
         if(f1>0.02){ vec2 b=ball(qa*140.,pq*140.); g*=mix(1.,mix(0.44,1.15*b.y,b.x),f1); } if(f2>0.02){ vec2 b=ball(qa*310.+7.3,pq*310.); g*=mix(1.,mix(0.6,1.1*b.y,b.x),f2*0.75); } lt+=wa*g; }
       vec3 wb=mix(vec3(dot(uWc,vec3(0.2126,0.7152,0.0722))),uWc,0.35);
       col=col*tp+silver(pa)*0.42*lt*vec3(0.99,1.,1.)*exp(-wb*tm)+(1.-tp)*0.6*uHaze*El*(1.-exp(-uWk*tm)); } }
-  if(uSet>0.004) col=max(mix(vec3(dot(col,vec3(0.2126,0.7152,0.0722))),col,1.+0.6*uSet),0.); // (the first second under water: the eye still sees colours as it did above)
+  if(uSet>0.004) col=max(mix(vec3(dot(col,vec3(0.2126,0.7152,0.0722))),col,1.+0.4*uSet),0.)*mix(vec3(1.),uSetC,uSet); // (the first seconds under water: the eye still sees colours as it did above)
   if(any(isnan(col))||any(isinf(col))) col=vec3(0.);
   o=vec4(col,T);
 }`);
@@ -267,7 +267,7 @@ uniform sampler2D uSrc; in vec2 vUV; out vec4 o; void main(){ float s=0.; for(in
   // back, both as the view from above has them (WATER_SIGMA, WATER_SCATTER and their tints)
   const ws = last(/#define WATER_SIGMA vec3\(([^)]*)\)/g) || [0.5, 0.25, 0.4], wc = last(/#define WATER_SCATTER vec3\(([^)]*)\)/g) || [0.02, 0.03, 0.025], lumi = a => 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
   const own = U => { const s = ws.map((x, i) => x * U.uWatS[i] * (K.sigK || 1)), m = Math.min(...s), g = Math.min(...P.c), t = P.tint ?? 0.8, d = s.map(x => t * 1.1 * (1 - Math.exp(-(x - m) / 1.1))), h = wc.map((x, i) => x * U.uWatC[i]), q = lumi(P.hz) / lumi(h);
-    return { c: P.c.map((x, i) => mixN(x, g + d[i], t)), d: d.map(x => 0.8 * x), hz: P.hz.map((x, i) => mixN(x, h[i] * q, 0.5 * t)) }; }, mixN = (a, b, t) => a + (b - a) * t;
+    return { c: P.c.map((x, i) => mixN(x, g + d[i], t)), d: d.map(x => 0.8 * x), hz: P.hz.map((x, i) => mixN(x, h[i] * q, 0.5 * t)), set: h.map(x => 0.62 * clamp(Math.pow(x / lumi(h), 0.6), 0.5, 1.5)) }; }, mixN = (a, b, t) => a + (b - a) * t;
   const NS = P.bub, slA = new Float32Array(4 * NS); let SL = null, slN = -1;
   const UW = { P, map: null, on: false, full: false, wet: 0, expo: 1, settle: 1 };
   let T = null, C = null, none = null, cBusy = false, cAt = -1e9, n = 0, bedK = '', envK = '', envAt = -99, envO = [0, 0, 0], lumBusy = false, wasIn = false, outAt = -1e9, outN = 0, tLast = 0, warm = null, lastOn = -1e9, setT = 0, burT = -1, burP = [0, 0, 0];
@@ -313,7 +313,7 @@ uniform sampler2D uSrc; in vec2 vUV; out vec4 o; void main(){ float s=0.; for(in
     bedStep(o, prep); envStep(U, m.eta, o, prep);
     E.draw({ p: pSurf, U: Object.assign({}, U, o.rip, { uFov: fu, uState: L.state.a, uSimB: L.simB, uSN: [SW, SH], uNear: st.full ? 0 : st.r, uSteepV: K.steep, uWallB: K.wallB }), target: T.s, clear: [0, 0, 0, 0], clearDepth: true, depth: 'less', depthWrite: true, index: o.li || null, count: 6 * (SW - 1) * (SH - 1), prep });
     const V = { uEye: U.uEye, uCam: U.uCam, uRes: [W, H], uDomain: D, uFov: fu, uFovA: fa, uU: u, uRef: m.eta, uTime: tm, uSunD: s, uSunC: sunC, uSunW: [s[0] * kw, s[2] * kw], uMapA: T.a, uMapB: T.b, uMapC: T.c, uLens: [st.r, st.full ? 1 : 0, st.full ? 1 : 1 / 1.333, 0], uNz: E.nzTex, uG: o.g, uWc: c }; UW.V = V;
-    E.draw({ p: pView, U: Object.assign({ uSurf: T.s, uTerr: L.terr, uBed: T.g, uEnv: T.e, uLc: E.lcTex, uEnvLod: P.envLod || 0, uDr: dr.slice(), uZF: 1.8 * 40, uEnvO: envO, uCauS: P.cau, uPlS: P.plume * u, uSteps: P.steps, uWk: k, uWd: ow.d.map(x => x * u), uHaze: ow.hz, uSet: prep ? 0 : UW.settle, uSf: [P.shaft ?? 0.8, Math.max(m.depth, 0.02 / u)], uFm: [K.webF * 1.6, K.webG * 2.2, 1.05, P.foam ?? 1], uGlit: [K.glit, gl.n, K.glitS, K.glitT], uGlA: gl.w.slice(0, 3), uGlB: gl.w.slice(3), uGkA: gl.k.slice(0, 3), uGkB: gl.k.slice(3), uGoA: gl.o.slice(0, 3), uGoB: gl.o.slice(3) }, o.rip, V), target: E.hdr, prep });
+    E.draw({ p: pView, U: Object.assign({ uSurf: T.s, uTerr: L.terr, uBed: T.g, uEnv: T.e, uLc: E.lcTex, uEnvLod: P.envLod || 0, uDr: dr.slice(), uZF: 1.8 * 40, uEnvO: envO, uCauS: P.cau, uPlS: P.plume * u, uSteps: P.steps, uWk: k, uWd: ow.d.map(x => x * u), uHaze: ow.hz, uSet: prep ? 0 : Math.max(UW.settle, P.keep ?? 0.2), uSetC: ow.set, uSf: [P.shaft ?? 0.8, Math.max(m.depth, 0.02 / u)], uFm: [K.webF * 1.6, K.webG * 2.2, 1.05, P.foam ?? 1], uGlit: [K.glit, gl.n, K.glitS, K.glitT], uGlA: gl.w.slice(0, 3), uGlB: gl.w.slice(3), uGkA: gl.k.slice(0, 3), uGkB: gl.k.slice(3), uGoA: gl.o.slice(0, 3), uGoB: gl.o.slice(3) }, o.rip, V), target: E.hdr, prep });
     if (P.bits > 0) { const q = i => [...drift[i], box(i)], nb = Math.round(P.bits * 0.6); E.draw({ p: pBits, U: Object.assign({ uD0: q(0), uD1: q(1), uD2: q(2), uD3: q(3), uBx: [nb, P.bubD ?? 1.3, 1, P.spk ?? 1.7], uRise: rise.slice(1), uTint: [0.5, 0.55, 0.45, 1] }, V), target: E.hdr, blend: 'premul', count: 6 * P.bits, prep }); }
     if (NS > 0) { slots(U.uEye, U.uCam); const bs = !prep && burT >= 0 && burT < 4 ? P.burst : 0; if (prep || UW.slots || bs) E.draw({ p: pBub, U: Object.assign({ uSl: SL, uWk: k, uBu: [D[0] / MX, D[1] / MZ, P.shut ?? 1 / 75, P.bubA ?? 1], uBst: [...burP, burT], uBs2: [prep ? 1e6 : 16 * UW.slots, st.r * u] }, V), target: E.hdr, blend: 'premul', count: prep ? 96 : 96 * UW.slots + 6 * bs, prep }); }
   };
@@ -327,7 +327,7 @@ uniform sampler2D uSrc; in vec2 vUV; out vec4 o; void main(){ float s=0.; for(in
   UW.post = OU => { const q = 1 - UW.close; if (q === 1) return OU; const f = OU.uFoc, m = OU.uMist, h = OU.uHz; OU.uFoc = [f[0], f[1], f[2] * q, f[3] * q]; OU.uMist = [m[0] * q, m[1], m[2], m[3]]; OU.uHz = [h[0], h[1], h[2], h[3] * q]; if (!UW.on) return OU;
     { const d = UW.depthIn, w = P.soft ?? 1; OU.uFoc = [1.1 / u, 3.2, mixN(OU.uFoc[2], 0.85 * w, d), mixN(OU.uFoc[3], 0.5 * w, d)]; const g = OU.uGlow; if (g) OU.uGlow = [g[0] * (1 + 0.5 * d), g[1] * (1 - 0.2 * d), g[2], g[3]]; } // (water scatters light forward: what is a metre or two off has lost its edges)
     OU.uShC = [0, 0, 0]; OU.uShare = 0; OU.uG0 = E.hdr; OU.uExposure *= 1 + (UW.expo - 1) * UW.depthIn; UW.exp0 = OU.uExposure; return OU; };
-  UW.meter = soft => { if (!(UW.on && UW.depthIn > 0.9) || lumBusy || n % 3) return; lumBusy = true; const e = UW.exp0 || 1; E.draw({ p: pLum, U: { uSrc: soft }, target: T.m }); E.read(T.m, 8, 8, a => { lumBusy = false; let s = 0; for (let i = 0; i < 64; i++) s += a[4 * i]; const l = Math.exp(s / 64) * e; UW.lum = l; if (!(l > 0)) return; const want = clamp(UW.expo * Math.pow(0.15 / l, 0.75), 0.3, 2.6); const t = performance.now(); UW.expo += (want - UW.expo) * (1 - Math.exp(-Math.min((t - (UW.lumAt || 0)) / 1000, 0.5) / 0.6)); UW.lumAt = t; }, () => { lumBusy = false; }); };
+  UW.meter = soft => { if (!(UW.on && UW.depthIn > 0.9) || lumBusy || n % 3) return; lumBusy = true; const e = UW.exp0 || 1; E.draw({ p: pLum, U: { uSrc: soft }, target: T.m }); E.read(T.m, 8, 8, a => { lumBusy = false; let s = 0; for (let i = 0; i < 64; i++) s += a[4 * i]; const l = Math.exp(s / 64) * e; UW.lum = l; if (!(l > 0)) return; const want = clamp(UW.expo * Math.pow(0.135 / l, 0.75), 0.3, 2.6); const t = performance.now(); UW.expo += (want - UW.expo) * (1 - Math.exp(-Math.min((t - (UW.lumAt || 0)) / 1000, 0.5) / 0.6)); UW.lumAt = t; }, () => { lumBusy = false; }); };
   const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; let sw = 0, swT = 0;
   const swayNow = () => { const t = performance.now() / 1000, dt = clamp(t - swT, 0, 0.2); swT = t; sw += ((UW.full && !still && P.sway > 0 ? 1 : 0) - sw) * (1 - Math.exp(-1.5 * dt)); if (sw < 0.002) return [0, 0, 0, 1]; const m = UW.st ? UW.st.m : { air: 0, u: 0, v: 0 }, b = Math.min(1, m.air + 0.35 * Math.hypot(m.u, m.v) * Math.sqrt(u)), s = Math.sin, k = sw * P.sway * 1.5;
     return [k * (0.0035 * (s(0.8 * t) + 0.6 * s(1.7 * t + 1)) + 0.004 * b * (s(5.3 * t) + s(8.9 * t + 2))), k * (0.0045 * (s(0.6 * t + 2) + 0.5 * s(1.4 * t)) + 0.004 * b * (s(6.1 * t + 1) + s(9.7 * t))), k * (0.006 * s(0.5 * t + 1) + 0.004 * b * s(4.7 * t)), 1 - 0.035 * sw]; };
