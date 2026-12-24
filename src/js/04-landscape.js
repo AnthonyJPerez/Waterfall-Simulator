@@ -2336,7 +2336,10 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
     gen*=sizeRough(sizeWe(sp,d)); // ((v76) small water carries no air)
     // ((v78) shooting water running into slow, deep water: the roller of a hydraulic jump. The front itself is only a cell or two
     // wide, so slow cells look back for fast water heading at them. The air it takes in grows with its Froude number (0.018 (Fr-1)^1.25
-    // of the flow: Rajaratnam 1967, Chanson 1996) and is stirred over about six times the depth the jump would reach)
+    // of the flow: Rajaratnam 1967, Chanson 1996) and is stirred over about six times the depth the jump would reach.
+    // ((v105) Only ahead of the fast water: a jet spreads by about 12 degrees to each side as it runs into still water. JMPW: from
+    // where to where the cosine of the angle off the fast water's course counts. It was 0.5 to 0.95, up to 60 degrees, and
+    // turned a small pool white from wall to wall)
     float genJ=0.;
     if(Fr<1.7 && d*UNIT>0.015){ float j0=6.2832*fract(0.618034*mod(floor(uTime*60.),1000.)); // ((v103) the same for all cells)
      
@@ -2344,7 +2347,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
         for(int m=0;m<${window.JMPL === 0 ? 3 : 5};m++){ float R=(m==0?0.06:(m==1?0.16:(m==2?0.32:(m==3?0.62:1.05))))/UNIT; if(m>2 && R>6.*d) break; /* ((v101w) the roller's whole length) */ vec4 q=S(clamp(c+ivec2(u*R/uDx),ivec2(0),uN-1)); float v1=length(q.yz); if(q.x<0.001||v1<0.2) continue;
           float F1=v1/sqrt(9.81*max(q.x,0.0005)); if(F1<1.7) continue;
           float d2=0.5*q.x*(sqrt(1.+8.*F1*F1)-1.), ca=dot(q.yz/v1,-u);
-          genJ=max(genJ, clamp(0.018*pow(F1-1.,1.25)*8.,0.,1.)*sizeRough(sizeWe(v1,q.x))*smoothstep(0.5,0.95,ca)*${window.JMPL === 0 ? 'exp(-R/(2.5*d2))' : 'exp(-R*R/(16.*d2*d2))'}); } } }
+          genJ=max(genJ, clamp(0.018*pow(F1-1.,1.25)*8.,0.,1.)*sizeRough(sizeWe(v1,q.x))*smoothstep(${window.JMPW === 0 ? '0.5,0.95' : '0.85,0.97'},ca)*${window.JMPL === 0 ? 'exp(-R/(2.5*d2))' : 'exp(-R*R/(16.*d2*d2))'}); } } }
     gen+=JUMP_AIR*genJ;
     // falling water landing. ((v71) The bubbles a plunging sheet drives down rise as a plume that spreads as it goes:
     // they come back to the surface over a boil about as wide as the pool is deep around where the sheet went in
