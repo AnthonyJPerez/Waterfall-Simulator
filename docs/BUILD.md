@@ -56,6 +56,10 @@ shader when its scene opens. (`E.later()` is the exception: it holds the old Pho
 `shaders/index.jsonl` has one line for each shader; the code is in `shaders/code/`, one file for each different text. If two branches
 both added shaders, keep the lines of both.
 
+A changed shader leaves its old text behind. `npm run shaders -- --prune` takes out all that no scene asks for any more. It opens the scenes on
+weaker graphics chips too, which ask for a few others, and takes about half an hour. Do it now and then on the main branch, by itself: a
+branch made before it can bring the old lines back when it is joined. `npm run check` then says so, and `npm run shaders -- --tidy` takes them out.
+
 ### Half precision
 
 Numbers that say how much, how strong or what colour can be marked `mediump` in a shader's GLSL. A chip that has 16-bit numbers may then hold

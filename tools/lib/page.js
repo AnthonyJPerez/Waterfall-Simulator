@@ -74,9 +74,11 @@ function writeAssets(json) {
 // (half: the fragment shader again in half precision, where the GLSL marks numbers mediump: convert.js)
 const TEXTS = ['fs', 'vs', 'half'];
 const INDEX = at('shaders/index.jsonl'), codeFile = h => at('shaders/code', h + '.wgsl');
-function readShaders() {
+// gone: a list for the keys of lines whose text is not there, which are then left out. Joining two branches brings such lines back when one of them
+// has taken shaders out
+function readShaders(gone) {
   const w = {}; if (!fs.existsSync(INDEX)) return w; const code = {}, get = h => code[h] ??= read(codeFile(h));
-  for (const l of read(INDEX).split('\n')) if (l) { const [k, e] = JSON.parse(l); for (const t of TEXTS) if (e[t]) e[t] = get(e[t]); w[k] = e; }
+  for (const l of read(INDEX).split('\n')) if (l) { const [k, e] = JSON.parse(l); if (gone && TEXTS.some(t => e[t] && !fs.existsSync(codeFile(e[t])))) { gone.push(k); continue; } for (const t of TEXTS) if (e[t]) e[t] = get(e[t]); w[k] = e; }
   return w;
 }
 function writeShaders(w) {
