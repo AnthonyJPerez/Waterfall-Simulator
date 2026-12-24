@@ -504,7 +504,7 @@ E.init = async function (W, H, opts) {
   // what is drawn first in it; tmk: a compute pass left open is ended when the work in it changes its name; cuts: how many marks
   // had been set each time work was sent)
   E.tm = null; let tmLast = null;
-  const tmw = p => { const T = E.tm; if (!T || T.n + 2 > T.max) return undefined; const i = T.n; T.n += 2; T.who.push(T.name(p)); return { querySet: T.qs, beginningOfPassWriteIndex: i, endOfPassWriteIndex: i + 1 }; };
+  const tmw = p => { const T = E.tm; if (!T && race && race.now && race.p === p) return halfMarks(); if (!T || T.n + 2 > T.max) return undefined; const i = T.n; T.n += 2; T.who.push(T.name(p)); return { querySet: T.qs, beginningOfPassWriteIndex: i, endOfPassWriteIndex: i + 1 }; };
   const tmk = p => { if (E.tm && cpass && tmLast !== E.tm.name(p)) endPass(); if (E.tm) tmLast = E.tm.name(p); };
   E.chipTimes = async function (names, run, frames) { if (!dev.features.has('timestamp-query')) return null; await E.sync(); const max = 4096, own = [];
     try { const T = { qs: dev.createQuerySet({ type: 'timestamp', count: max }), n: 0, max, who: [], cuts: [], name: p => names.get(p) || p.nm || String(p.key || 'other').slice(0, 5) }; own.push(T.qs);
@@ -559,9 +559,10 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
   E.program = function (fs, vs) {
     const key = E.hash(fs + '\u0000' + (vs || '')); if (window.__SH) window.__SH.push([fs, vs || null, key]);
     // (the build's capture run translates a shader the bundle does not have yet on the spot: tools/gpu/capture.js)
-    const e = E.WGSL[key] || (window.__WGSL_MISS && (E.WGSL[key] = window.__WGSL_MISS(fs, vs || null, key)));
+    let e = E.WGSL[key] || (window.__WGSL_MISS && (E.WGSL[key] = window.__WGSL_MISS(fs, vs || null, key)));
     if (!e) throw new Error('this shader is not in the WebGPU bundle (' + key + ')');
-    for (const s of ['fs', 'vs']) if (typeof e[s] === 'number') e[s] = E.wgslText(bundle, e[s]);
+    for (const s of ['fs', 'vs', 'half']) if (typeof e[s] === 'number') e[s] = E.wgslText(bundle, e[s]);
+    if (window.GPU_HALF === 2 && e.half && dev.features.has('shader-f16')) e = { ...e, fs: e.half }; // ((v108) tests: half precision from the first picture on)
     // (without float32-filterable the modules are made per draw signature: modsFor)
     const m = E.f32filter ? modules[key] || (modules[key] = { k: key, fs: dev.createShaderModule({ code: PRE + e.fs }), vs: e.vs ? dev.createShaderModule({ code: PRE + e.vs }) : null }) : null;
     const p = { e, key, id: ++pid, m, mods: new Map(), u: {}, pipes: new Map(), bg: new Map(), last: {}, disc: /\bdiscard\b/.test(e.fs) };
@@ -586,11 +587,11 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
   const fixMods = new Map(), FN = { float: 1, int: 1, vec2: 2, ivec2: 2, vec3: 3, vec4: 4 };
   const LIVE = 'uTime uDt uEye uEyeP uCam uFov uCine uPatch uStage uAll uWK uRep uBo uHz3 uFoc uWind uWind2 uSwayS uWP2 uL uReq uK uDir uFinal uLvl uTx uM uShW uDbg uDbgW uClock'.split(' ');
   E.fix = function (p, live) { const L = new Set(live || LIVE), at = [], of = []; for (const k in p.u) if (!L.has(k) && FN[p.u[k].type]) for (let c = 0; c < FN[p.u[k].type]; c++) { at.push((p.u[k].off >> 2) + c); of.push(k); } p.fx = { L, at, of, ch: p.fx ? p.fx.ch : new Map(), v: null, n: 0, m: null, bad: false }; return p; };
-  const fixText = (p, sig) => { const e = p.e, head = /struct UB \{([^}]*)\}/.exec(e.fs); if (!head) return null; const nm = [...head[1].matchAll(/(\w+)\s*:/g)].map(m => m[1]); if (nm.length !== e.uniforms.length) return null;
+  const F16 = 'enable f16;\n', fixText = (p, sig, half) => { const e = p.e, fs = half ? e.half : e.fs, head = /struct UB \{([^}]*)\}/.exec(fs); if (!head) return null; const nm = [...head[1].matchAll(/(\w+)\s*:/g)].map(m => m[1]); if (nm.length !== e.uniforms.length) return null;
     const num = x => { if (!Number.isFinite(x)) throw 0; return Math.abs(x) < 1e-37 ? '0f' : x + 'f'; }, W = { vec2: 'vec2<f32>', vec3: 'vec3<f32>', vec4: 'vec4<f32>', ivec2: 'vec2<i32>' }, K = new Map(); let add = '';
     try { e.uniforms.forEach((u, i) => { const n = FN[u.type]; if (!n || p.fx.L.has(u.name)) return; const o = p.u[u.name].off >> 2, int = u.type[0] === 'i', a = []; for (let c = 0; c < n; c++) a.push(int ? p.i[o + c] + 'i' : num(p.f[o + c]));
       K.set(nm[i], 'fx_' + nm[i]); add += 'const fx_' + nm[i] + (n > 1 ? ' = ' + W[u.type] + '(' + a.join(', ') + ');\n' : ': ' + (int ? 'i32' : 'f32') + ' = ' + a[0] + ';\n'); }); } catch (x) { return null; }
-    const t = p.m ? e.fs : manual(e.fs, e.samplers.filter((q, i) => sig[i] === 'b')); return add + t.replace(/\bglobal\.(\w+)/g, (m, q) => K.get(q) || m); };
+    const t = (p.m ? fs : manual(fs, e.samplers.filter((q, i) => sig[i] === 'b'))).replace(F16, ''); return (fs.startsWith(F16) ? F16 : '') + add + t.replace(/\bglobal\.(\w+)/g, (m, q) => K.get(q) || m); };
   const fixed = (p, sig) => { const F = p.fx; if (F.bad || window.GPU_FIX === 0) return null; let same = !!F.v; if (!F.v) F.v = new Int32Array(F.at.length);
     let hit = null; for (let i = 0; i < F.at.length; i++) { const x = p.i[F.at[i]]; if (F.v[i] !== x) { F.v[i] = x; same = false; (hit || (hit = new Set())).add(F.of[i]); } }
     if (!same) { F.n++ > 0 && !E.fixHold && !(E.fixWait > performance.now()) && hit.forEach(k => { const c = (F.ch.get(k) || 0) + 1; F.ch.set(k, c); if (c === 3) { F.L.add(k); F.re = true; } }); F.n = 1; F.m = null; if (F.re) E.fix(p, F.L); return null; }
@@ -599,6 +600,24 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
   // (the second pipeline of a draw: null until it is there. One is made at a time, 1.5 s after the last of the page's own)
   let fixBusy = false; E.lastPipe = 0; const fixPipe = (m, pk, mk) => { const q = m.pipes.get(pk); if (q) { E._nf = (E._nf || 0) + 1; return q; } if (q === null || fixBusy || building || performance.now() - E.lastPipe < (window.GPU_FIXN ? 0 : 1500)) return null;
     m.pipes.set(pk, null); fixBusy = true; E.fixing = () => fixBusy; E._nfp = (E._nfp || 0) + 1; mk().then(x => { m.pipes.set(pk, x); fixBusy = false; }, x => { fixBusy = false; E.fixErr = String(x && x.message || x).slice(0, 300); console.warn('second shader: ' + E.fixErr); }); return null; };
+  // ((v108) Half precision. A shader whose GLSL marks numbers mediump has a second text that holds and works them out in 16 bits (tools/lib/convert.js).
+  // A phone's chip draws the water up to 15% faster with it, a desktop card can be slower, so each chip decides: once both trimmed copies are there
+  // they take turns for 72 pictures (full, half, half, full), the chip's clock times the pass, and the quicker one stays for the visit. The slowest
+  // quarter of each side's times doesn't count, nor do the first eight. Without shader-f16 or a chip clock everything stays in full.
+  // window.GPU_HALF: 0 never, 1 always, 2 always and in the untrimmed shader too (to compare pictures: npm run looks). E.halfPick: '' until it is known, then 'half' or 'full'; E.halfMs: the two times
+  const HALF_N = 72; let race = null; E.halfPick = window.GPU_HALF > 0 ? 'half' : window.GPU_HALF === 0 || !dev.features.has('timestamp-query') ? 'full' : ''; if (!dev.features.has('shader-f16')) E.halfPick = 'full';
+  const halfOf = (p, m, sig) => { if (!p.e.half || E.halfPick === 'full') return null; if (m.half === undefined) { const code = fixText(p, sig, true); m.half = code ? { code, fs: null, pipes: new Map() } : null; } return m.half; };
+  const halfTurn = (p, full, half) => { if (E.halfPick) return E.halfPick === 'half' ? half : full; if (E.tm) return full;
+    if (!race || race.p !== p) { if (race) { const q = race.qs; E.sent().then(() => q.destroy()); } race = { p, qs: dev.createQuerySet({ type: 'timestamp', count: 2 * HALF_N }), n: 0, tries: 0, who: [], now: false }; }
+    if (race.n >= HALF_N) { if (!race.read) { race.read = true; halfRead(race); } return full; } if (race.tries++ > 4 * HALF_N) { E.halfPick = 'full'; return full; } // (its passes are never its own: nothing to time)
+    race.now = true; return [full, half, half, full][race.n & 3]; };
+  const halfMarks = () => { const R = race, i = R.n++; R.now = false; return { querySet: R.qs, beginningOfPassWriteIndex: 2 * i, endOfPassWriteIndex: 2 * i + 1 }; };
+  const halfRead = async R => { const own = []; try { await E.sent(); const size = 16 * HALF_N, a = dev.createBuffer({ size, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }), b = dev.createBuffer({ size, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }); own.push(a, b);
+      const en = dev.createCommandEncoder(); en.resolveQuerySet(R.qs, 0, 2 * HALF_N, a, 0); en.copyBufferToBuffer(a, 0, b, 0, size); dev.queue.submit([en.finish()]); await b.mapAsync(GPUMapMode.READ);
+      const t = new BigUint64Array(b.getMappedRange()), ms = [[], []]; for (let i = 8; i < HALF_N; i++) ms[(i + 1 >> 1) & 1].push(Number(t[2 * i + 1] - t[2 * i]) / 1e6);
+      const mean = l => { const k = l.sort((x, y) => x - y).slice(0, Math.ceil(0.75 * l.length)); return k.reduce((x, y) => x + y, 0) / k.length; }, [full, half] = ms.map(mean);
+      E.halfMs = { full, half }; E.halfPick = half > 0 && half < 0.98 * full ? 'half' : 'full';
+    } catch (e) { E.halfPick = 'full'; console.warn('half precision: ' + String(e && e.message || e).slice(0, 200)); } finally { for (const x of own) x.destroy(); R.qs.destroy(); if (race === R) race = null; } };
   const scratch = new Map(); const scratchDepth = (w, h) => { const k = w + 'x' + h; let d = scratch.get(k); if (!d) { if (scratch.size > 12) { for (const x of scratch.values()) gGone(x.t); scratch.clear(); } const t = gTex({ size: [w, h], format: 'depth24plus', usage: TU.RENDER_ATTACHMENT }, 'scratch depth'); d = { t, v: t.createView() }; scratch.set(k, d); } return d.v; };
   // (v63) the scratch depth buffers let go (a scene unloaded: E.resetShared); they are made again as draws ask for them
   E.dropScratch = function () { E.flush(); for (const x of scratch.values()) gGone(x.t); scratch.clear(); };
@@ -684,7 +703,8 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
       p.pipes.set(pk, pipe);
     }
     if (pipe.soon) { if (pipe.pipe) p.pipes.set(pk, pipe = pipe.pipe); else onTape(); }
-    if (p.fx && !o.odd && !pipe.soon) { const m = fixed(p, sig); if (m) { const q = fixPipe(m, pk, () => dev.createRenderPipelineAsync(pipeDesc(m.fs || (m.fs = dev.createShaderModule({ code: PRE + m.code }))))); if (q) pipe = q; } } // ((v102e))
+    if (p.fx && !o.odd && !pipe.soon) { const m = fixed(p, sig); if (m) { const get = m => fixPipe(m, pk, () => dev.createRenderPipelineAsync(pipeDesc(m.fs || (m.fs = dev.createShaderModule({ code: PRE + m.code }))))); // ((v102e))
+      const h = halfOf(p, m, sig), q = h && E.halfPick === 'half' ? null : get(m), hq = h && get(h); pipe = q && hq ? halfTurn(p, q, hq) : hq || q || pipe; } }
     if (ringAt + p.slot > RING) E.flush();
     const at = ringAt; if (p.ubSize) { stage.set(p.b, at); ringAt += p.slot; }
     const cv = o.clear ? { r: o.clear[0], g: o.clear[1], b: o.clear[2], a: o.clear[3] } : undefined;
