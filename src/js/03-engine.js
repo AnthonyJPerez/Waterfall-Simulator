@@ -549,9 +549,9 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
     const t = p.m ? e.fs : manual(e.fs, e.samplers.filter((q, i) => sig[i] === 'b')); return add + t.replace(/\bglobal\.(\w+)/g, (m, q) => K.get(q) || m); };
   const fixed = (p, sig) => { const F = p.fx; if (F.bad || window.GPU_FIX === 0) return null; let same = !!F.v; if (!F.v) F.v = new Int32Array(F.at.length);
     let hit = null; for (let i = 0; i < F.at.length; i++) { const x = p.i[F.at[i]]; if (F.v[i] !== x) { F.v[i] = x; same = false; (hit || (hit = new Set())).add(F.of[i]); } }
-    if (!same) { F.n++ > 0 && !E.fixHold && hit.forEach(k => { const c = (F.ch.get(k) || 0) + 1; F.ch.set(k, c); if (c === 3) { F.L.add(k); F.re = true; } }); F.n = 1; F.m = null; if (F.re) E.fix(p, F.L); return null; }
+    if (!same) { F.n++ > 0 && !E.fixHold && !(E.fixWait > performance.now()) && hit.forEach(k => { const c = (F.ch.get(k) || 0) + 1; F.ch.set(k, c); if (c === 3) { F.L.add(k); F.re = true; } }); F.n = 1; F.m = null; if (F.re) E.fix(p, F.L); return null; }
     if (++F.n < (window.GPU_FIXN || 40)) return null; if (F.m && F.m.sig === sig) return F.m; const k = p.key + '|' + sig + '|' + E.hash(F.v.join(',')); let m = fixMods.get(k);
-    if (!m) { const code = fixText(p, sig); if (!code) { F.bad = true; return null; } if (fixMods.size > 24) fixMods.clear(); m = { sig, k, code, fs: null, pipes: new Map() }; fixMods.set(k, m); } return F.m = m; };
+    if (!m) { if (E.fixWait > performance.now()) return null; const code = fixText(p, sig); if (!code) { F.bad = true; return null; } if (fixMods.size > 24) fixMods.clear(); m = { sig, k, code, fs: null, pipes: new Map() }; fixMods.set(k, m); } return F.m = m; };
   // (the second pipeline of a draw: null until it is there. One is made at a time, 1.5 s after the last of the page's own)
   let fixBusy = false; E.lastPipe = 0; const fixPipe = (m, pk, mk) => { const q = m.pipes.get(pk); if (q) { E._nf = (E._nf || 0) + 1; return q; } if (q === null || fixBusy || performance.now() - E.lastPipe < (window.GPU_FIXN ? 0 : 1500)) return null;
     m.pipes.set(pk, null); fixBusy = true; E.fixing = () => fixBusy; E._nfp = (E._nfp || 0) + 1; mk().then(x => { m.pipes.set(pk, x); fixBusy = false; }, x => { fixBusy = false; E.fixErr = String(x && x.message || x).slice(0, 300); console.warn('second shader: ' + E.fixErr); }); return null; };
@@ -628,6 +628,7 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
       vertex: { module: mods.vs || (tg ? fsqData : fsqScreen), entryPoint: 'main' },
       fragment: { module: fsm, entryPoint: 'main', targets: tg ? tg.map(t => ({ format: t.format, blend: bl })) : [{ format: canvasFmt, blend: bl }] },
       depthStencil: wantDepth ? { format: 'depth24plus', depthWriteEnabled: dwr, depthCompare: dcmp } : undefined, primitive: { topology: topo } }; };
+    if (o.prep) { const gk = mods.k + '|' + p.ubSize + '|' + pk; if (!pipe && !pipeCache.get(gk)) { o.prep.n++; E.lastPipe = performance.now(); dev.createRenderPipelineAsync(pipeDesc(mods.fs)).then(x => { if (!pipeCache.get(gk)) pipeCache.set(gk, x); o.prep.n--; }, x => { o.prep.n--; console.warn('prep: ' + String(x && x.message || x).slice(0, 200)); }); } return; } // ((v105))
     if (!pipe) {
       const gk = mods.k + '|' + p.ubSize + '|' + pk; pipe = pipeCache.get(gk); // ((v63) shared by every program of this shader)
       if (!pipe) {
@@ -637,7 +638,7 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
       }
       p.pipes.set(pk, pipe);
     }
-    if (p.fx) { const m = fixed(p, sig); if (m) { const q = fixPipe(m, pk, () => dev.createRenderPipelineAsync(pipeDesc(m.fs || (m.fs = dev.createShaderModule({ code: PRE + m.code }))))); if (q) pipe = q; } } // ((v102e))
+    if (p.fx && !o.odd) { const m = fixed(p, sig); if (m) { const q = fixPipe(m, pk, () => dev.createRenderPipelineAsync(pipeDesc(m.fs || (m.fs = dev.createShaderModule({ code: PRE + m.code }))))); if (q) pipe = q; } } // ((v102e))
     if (ringAt + p.slot > RING) E.flush();
     const at = ringAt; if (p.ubSize) { stage.set(p.b, at); ringAt += p.slot; }
     const cv = o.clear ? { r: o.clear[0], g: o.clear[1], b: o.clear[2], a: o.clear[3] } : undefined;
