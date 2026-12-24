@@ -6,7 +6,7 @@ in about a second, with nothing to install:
     src/page.html + src/css + src/js   ->  the source page (npm run join writes it alone)
     vendor/three-r187.min.js           ->  in place of <!--THREE-->
     assets/                            ->  in place of <!--ASSETS-->  (one JSON text; the pictures as base64)
-    shaders/                           ->  in place of <!--WGSL-->    (one JSON text, gzipped, as base64)
+    shaders/                           ->  in place of <!--WGSL-->    (one JSON text, gzipped, as base64; each line of shader text once)
 
 It writes `dist/creek-lab.html`, and `dist/site/`: the same page with the two big parts as files beside it, for hosts that limit the
 size of one file. The same commit always gives the same bytes, so the sha256 that the build prints says which version a page is.

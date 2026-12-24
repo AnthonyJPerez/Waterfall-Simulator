@@ -23,7 +23,7 @@
       sound: { trickle: 0.55, plunge: 0.16, hiss: 0.05, pitch: 1.3, ref: [[0.0153, 0.00372, 0.0428], [0.0149, 0.00300, 0.0426]] }
     },
     falls: {
-      label: 'Ledge falls', sl: { mud: 0.5, lipN: 0, mwE: 0.1, wvH: 1.4, wvAL: 0.06, mirC: 0.35, exposure: 1, con: 0.8, sat: 1.15, ambK: 2.6, canK: 0.5, canS: 0.8, canC: 0.33, canW: 0.12, milkS: 0.08, matC: 0.65, mirK: 1.6, milkL: 0.5, milkT: 0.8, sheetScat: 0.6, strand: 0.6, strandBig: 0.35, swellS: 1.4, chopS: 0.5, foamWp: 0.05, foamWf: 4, moss: 0.6, bank: 0.85, gnd: [0.95,0.97,0.93], watS: [0.3,0.14,0.12], watC: [0.5,1.6,2.4], sun: [-0.35,0.72,-0.6], sunT: [1,0.98,0.94], ambT: [0.9,1,1.1], sunK: 2.2, hz: [0.72,0.82,0.86], hzA: 0.38, hz0: 3, hzL: 10, hzS: 0.5, hzY: 0.6, hzB: 1, hzH: 2.5, glow: 0.3, glowT: 1, foc: 0.35, focN: 0.4, focR: 1.2, back: 0.8, glint: 4, rimK: 0.2, gSh: [0.9,1,1.06], gHi: [1,1.01,1.01], vig: 0.3 }, plants: 'falls', blurb: 'A wide sheet of water spilling off a stone ledge into a pool', setup: () => SCENES.fallsWide.setup(), release: () => SCENES.fallsWide.release(), simDt: 0.003, warm: 9, fov: 0.62,
+      label: 'Ledge falls', sl: { mud: 0.5, lipN: 0, mwE: 0.1, mirC: 0.35, exposure: 1, con: 0.8, sat: 1.15, ambK: 2.6, canK: 0.5, canS: 0.8, canC: 0.33, canW: 0.12, milkS: 0.08, matC: 0.65, mirK: 1.6, milkL: 0.5, milkT: 0.8, sheetScat: 0.6, strand: 0.6, strandBig: 0.35, swellS: 1.4, chopS: 0.5, foamWp: 0.05, foamWf: 4, moss: 0.6, bank: 0.85, gnd: [0.95,0.97,0.93], watS: [0.3,0.14,0.12], watC: [0.5,1.6,2.4], sun: [-0.35,0.72,-0.6], sunT: [1,0.98,0.94], ambT: [0.9,1,1.1], sunK: 2.2, hz: [0.72,0.82,0.86], hzA: 0.38, hz0: 3, hzL: 10, hzS: 0.5, hzY: 0.6, hzB: 1, hzH: 2.5, glow: 0.3, glowT: 1, foc: 0.35, focN: 0.4, focR: 1.2, back: 0.8, glint: 4, rimK: 0.2, gSh: [0.9,1,1.06], gHi: [1,1.01,1.01], vig: 0.3 }, plants: 'falls', blurb: 'A wide sheet of water spilling off a stone ledge into a pool', setup: () => SCENES.fallsWide.setup(), release: () => SCENES.fallsWide.release(), simDt: 0.003, warm: 9, fov: 0.62,
       tall: { eye: [8, 1.3, 3.1], target: [4.2, 0.35, 3.1] }, eye: [8, 1.55, 2.7], target: [4.1, 0.62, 3.1],
       post: { exposure: 0.9, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
       fix(t) { t[0] = clamp(t[0], 2.0, 7.6); t[2] = clamp(t[2], 1.5, 4.5); t[1] = t[0] < 4.0 ? 0.55 : 0.05; },
@@ -31,7 +31,7 @@
       sound: { trickle: 0.2, plunge: 0.75, hiss: 0.3, pitch: 0.85, ref: [[0.00721, 0.00604, 0.0943], [0.00810, 0.00739, 0.0984]] }
     },
     creek: {
-      label: 'Forest creek', sl: { mud: 1.5, mudC: [0.06, 0.044, 0.028], lipN: 0, wvH: 0.3, foamV: 0.35, airS: 8, exposure: 1, con: 0.5, ambK: 3.4, canK: 0.8, canS: 0.6, canC: 0.46, canW: 0.1, milkL: 0.9, milkS: 0.05, foamWp: 0.12, foamWf: 6, moss: 0.8, gnd: [0.9,0.92,0.92], watS: [1,2.5,2.6], watC: [1.3,0.67,0.47], sun: [-0.34,0.71,0.62], sunT: [1,0.93,0.8], ambT: [0.85,1,0.95], sunK: 0.8, hz: [0.62,0.7,0.72], hzA: 0.42, hz0: 4, hzL: 9, hzS: 1.2, hzY: 0.4, hzB: 2.5, hzH: 8, shaft: 0.4, shaftL: 6, glow: 0.2, glowT: 1, foc: 0.6, focN: 0.5, focR: 0.8, back: 0.5, glint: 0.2, rimK: 0.3, mirK: 1, gSh: [0.92,1.02,1], gHi: [1.04,1,0.94], sat: 1, vig: 0.5 }, plants: 'creek', blurb: 'A stepped creek through mossy boulders', setup: tok => SCENES.cascadeWide.setup(tok), release: () => SCENES.cascadeWide.release(), simDt: 0.0045, warm: 10, fov: 0.8,
+      label: 'Forest creek', sl: { mud: 1.5, mudC: [0.06, 0.044, 0.028], lipN: 0, foamV: 0.35, airS: 8, exposure: 1, con: 0.5, ambK: 3.4, canK: 0.8, canS: 0.6, canC: 0.46, canW: 0.1, milkL: 0.9, milkS: 0.05, foamWp: 0.12, foamWf: 6, moss: 0.8, gnd: [0.9,0.92,0.92], watS: [1,2.5,2.6], watC: [1.3,0.67,0.47], sun: [-0.34,0.71,0.62], sunT: [1,0.93,0.8], ambT: [0.85,1,0.95], sunK: 0.8, hz: [0.62,0.7,0.72], hzA: 0.42, hz0: 4, hzL: 9, hzS: 1.2, hzY: 0.4, hzB: 2.5, hzH: 8, shaft: 0.4, shaftL: 6, glow: 0.2, glowT: 1, foc: 0.6, focN: 0.5, focR: 0.8, back: 0.5, glint: 0.2, rimK: 0.3, mirK: 1, gSh: [0.92,1.02,1], gHi: [1.04,1,0.94], sat: 1, vig: 0.5 }, plants: 'creek', blurb: 'A stepped creek through mossy boulders', setup: tok => SCENES.cascadeWide.setup(tok), release: () => SCENES.cascadeWide.release(), simDt: 0.0045, warm: 10, fov: 0.8,
       tall: { eye: [12.2, 1.85, 4.9], target: [7, 1.75, 4.1] }, eye: [12.2, 1.6, 5], target: [7, 1.9, 4.2],
       post: { exposure: 0.85, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
       fix(t) { t[0] = clamp(t[0], 2.5, 13.8); t[2] = clamp(t[2], zc(t[0]) - 2.6, zc(t[0]) + 2.6); t[1] = el(t[0]) + 0.1; },
@@ -40,7 +40,7 @@
       sound: { trickle: 0.4, plunge: 0.5, hiss: 0.22, pitch: 0.95, ref: [[0.0467, 0.0648, 0.118], [0.0476, 0.0653, 0.115]] }
     },
     garden: {
-      label: 'Garden falls', sl: { mud: 0.7, mudC: [0.06, 0.044, 0.028], lipN: 0, mirF: 0, wvH: 0.21, swellS: 1.4, foamWp: 0.2, exposure: 1, con: 0.5, ambK: 2.6, matC: 0.8, sat: 0.95, canK: 0.4, canS: 0.6, canC: 0.44, canW: 0.12, moss: 0.75, gnd: [0.72,0.76,0.76], watS: [0.05,0.15,0.45], watC: [1.2,1,0.7], sun: [-0.03,0.57,-0.82], sunT: [1,0.95,0.86], ambT: [0.95,1,1], sunK: 1.1, sunSoft: 0.06, hz: [0.68,0.75,0.72], hzA: 0.55, hz0: 4, hzL: 7, hzS: 0.8, hzY: 0.5, hzB: 2, hzH: 3, shaft: 0.4, shaftL: 5, glow: 0.18, glowT: 1.1, foc: 0.5, focN: 0.3, focR: 0.8, back: 0.5, glint: 8, rimK: 0.4, mirK: 1.2, gSh: [0.96,1,0.98], gHi: [1.02,1.01,0.97], vig: 0.4 }, plants: 'garden', blurb: 'A cascade down layered rock into a garden pond', setup: () => SCENES.gardenWide.setup(), release: () => SCENES.gardenWide.release(), simDt: 0.0033, warm: 8, fov: 0.7,
+      label: 'Garden falls', sl: { mud: 0.7, mudC: [0.06, 0.044, 0.028], lipN: 0, mirF: 0, swellS: 1.4, foamWp: 0.2, exposure: 1, con: 0.5, ambK: 2.6, matC: 0.8, sat: 0.95, canK: 0.4, canS: 0.6, canC: 0.44, canW: 0.12, moss: 0.75, gnd: [0.72,0.76,0.76], watS: [0.05,0.15,0.45], watC: [1.2,1,0.7], sun: [-0.03,0.57,-0.82], sunT: [1,0.95,0.86], ambT: [0.95,1,1], sunK: 1.1, sunSoft: 0.06, hz: [0.68,0.75,0.72], hzA: 0.55, hz0: 4, hzL: 7, hzS: 0.8, hzY: 0.5, hzB: 2, hzH: 3, shaft: 0.4, shaftL: 5, glow: 0.18, glowT: 1.1, foc: 0.5, focN: 0.3, focR: 0.8, back: 0.5, glint: 8, rimK: 0.4, mirK: 1.2, gSh: [0.96,1,0.98], gHi: [1.02,1.01,0.97], vig: 0.4 }, plants: 'garden', blurb: 'A cascade down layered rock into a garden pond', setup: () => SCENES.gardenWide.setup(), release: () => SCENES.gardenWide.release(), simDt: 0.0033, warm: 8, fov: 0.7,
       tall: { eye: [7.9, 1.4, 3.1], target: [3.2, 1.1, 3] }, eye: [7.8, 0.95, 3.7], target: [3.2, 1.2, 3],
       post: { exposure: 0.78, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
       fix(t) { t[0] = clamp(t[0], 1.6, 7.8); t[2] = clamp(t[2], 1.2, 4.8); t[1] = clamp(1.25 - 0.45 * (t[0] - 2.0), 0.0, 1.2); },
@@ -51,7 +51,7 @@
     },
     // (small water) scene 4 of the lineup: a creek about 1 m wide with eleven small falls, at true size and flow (L/s)
     brook: {
-      label: 'Small creek', sl: { mud: 1.2, mudC: [0.06, 0.044, 0.028], seam: [0, 1], wvH: 0.13, sunSoft: 0.08, exposure: 0.78, con: 0.65, ambK: 2, canK: 0.75, canS: 0.9, canC: 0.47, canW: 0.08, canX: 15.6, canZ: 9.6, moss: 0.85, gnd: [0.8,0.84,0.84], watS: [0.8,0.6,0.36], watC: [1.5,1.8,2.7], sun: [-0.12,0.87,0.49], sunT: [1.05,0.96,0.8], ambT: [0.92,1,1.08], sunK: 1.2, hz: [0.66,0.76,0.78], hzA: 0.4, hz0: 3.2, hzL: 8, hzS: 0.9, hzY: 0.4, hzB: 1.5, hzH: 6, shaft: 0.7, shaftL: 5, glow: 0.25, glowT: 0.9, foc: 0.4, focN: 0.6, focR: 0.6, back: 0.4, glint: 6, rimK: 0.3, mirK: 1.5, gSh: [0.92,1,1.08], gHi: [1.04,1,0.92], sat: 1.15, vig: 0.4 }, plants: 'brook', blurb: 'A creek a metre wide with eleven small falls', setup: () => SCENES.brookWide.setup(), release: () => SCENES.brookWide.release(), simDt: 0.0013, warm: 5, fov: 0.66,
+      label: 'Small creek', sl: { mud: 1.2, mudC: [0.06, 0.044, 0.028], seam: [0, 1], sunSoft: 0.08, exposure: 0.78, con: 0.65, ambK: 2, canK: 0.75, canS: 0.9, canC: 0.47, canW: 0.08, canX: 15.6, canZ: 9.6, moss: 0.85, gnd: [0.8,0.84,0.84], watS: [0.8,0.6,0.36], watC: [1.5,1.8,2.7], sun: [-0.12,0.87,0.49], sunT: [1.05,0.96,0.8], ambT: [0.92,1,1.08], sunK: 1.2, hz: [0.66,0.76,0.78], hzA: 0.4, hz0: 3.2, hzL: 8, hzS: 0.9, hzY: 0.4, hzB: 1.5, hzH: 6, shaft: 0.7, shaftL: 5, glow: 0.25, glowT: 0.9, foc: 0.4, focN: 0.6, focR: 0.6, back: 0.4, glint: 6, rimK: 0.3, mirK: 1.5, gSh: [0.92,1,1.08], gHi: [1.04,1,0.92], sat: 1.15, vig: 0.4 }, plants: 'brook', blurb: 'A creek a metre wide with eleven small falls', setup: () => SCENES.brookWide.setup(), release: () => SCENES.brookWide.release(), simDt: 0.0013, warm: 5, fov: 0.66,
       tall: { eye: [7.25, 1.5, 3.45], target: [3.4, 1.05, 2.72] }, eye: [7.2, 1.2, 3.6], target: [3.5, 1.05, 2.72], lps: SMALLW.lps('brook'), // ((v84) tall)
      
       post: { exposure: 0.85, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
@@ -61,7 +61,7 @@
     },
     // (small water) scene 3 of the lineup: a dribbly stream 12 to 28 cm wide, 0.1 to 1 L/s, 5 mm cells
     dribble: {
-      label: 'Dribbly stream', sl: { mud: 1.6, mudC: [0.06, 0.044, 0.028], leafN: 48, wvH: 0.1, grnW: 0.8, airS: 40, airTint: 0, airG: 0.8, webG: 50, webF: 24, mirC: 0.3, exposure: 1.5, con: 0.6, ambK: 4.4, canK: 0.9, canS: 0.35, canC: 0.52, canW: 0.1, canX: 1.1, canZ: 12, matR: 0.3, matC: 0.8, matU: 0.35, matV: 1, matB: 2, matM: 0.8, matD: 0.9, foamWp: 0.02, foamWf: 50, strk: 0.6, moss: 0.35, gnd: [1.2,0.98,0.82], sun: [-0.86,0.31,0.4], sunT: [1,0.72,0.42], ambT: [0.7,0.85,1.1], sunK: 2.1, hz: [0.5,0.42,0.3], hzA: 0.14, hz0: 1, hzL: 3, hzS: 1.5, shaft: 0.5, shaftL: 2, glow: 0.25, glowT: 0.9, foc: 1, focN: 0.8, focR: 0.35, back: 1.6, glint: 12, rimK: 0.6, mirK: 1, gSh: [0.9,0.98,1.06], gHi: [1.12,1,0.82], sat: 1.05, vig: 0.55 , }, plants: 'dribble', blurb: 'A narrow trickle running between pebbles and moss', setup: () => SCENES.dribbleWide.setup(), release: () => SCENES.dribbleWide.release(), simDt: 0.00075, maxSteps: 26, warm: 4, fov: 0.6,
+      label: 'Dribbly stream', sl: { mud: 1.6, mudC: [0.06, 0.044, 0.028], leafN: 48, grnW: 0.8, airS: 40, airTint: 0, airG: 0.8, webG: 50, webF: 24, mirC: 0.3, exposure: 1.5, con: 0.6, ambK: 4.4, canK: 0.9, canS: 0.35, canC: 0.52, canW: 0.1, canX: 1.1, canZ: 12, matR: 0.3, matC: 0.8, matU: 0.35, matV: 1, matB: 2, matM: 0.8, matD: 0.9, foamWp: 0.02, foamWf: 50, strk: 0.6, moss: 0.35, gnd: [1.2,0.98,0.82], sun: [-0.86,0.31,0.4], sunT: [1,0.72,0.42], ambT: [0.7,0.85,1.1], sunK: 2.1, hz: [0.5,0.42,0.3], hzA: 0.14, hz0: 1, hzL: 3, hzS: 1.5, shaft: 0.5, shaftL: 2, glow: 0.25, glowT: 0.9, foc: 1, focN: 0.8, focR: 0.35, back: 1.6, glint: 12, rimK: 0.6, mirK: 1, gSh: [0.9,0.98,1.06], gHi: [1.12,1,0.82], sat: 1.05, vig: 0.55 , }, plants: 'dribble', blurb: 'A narrow trickle running between pebbles and moss', setup: () => SCENES.dribbleWide.setup(), release: () => SCENES.dribbleWide.release(), simDt: 0.00075, maxSteps: 26, warm: 4, fov: 0.6,
       tall: { eye: [1.76, 0.6, 1.02], target: [1.1, 0.12, 0.8] }, eye: [1.74, 0.56, 1.08], target: [1.06, 0.13, 0.8], lps: SMALLW.lps('dribble'),
       post: { exposure: 0.85, bloom: 0.18, thresh: 1.7, sharp: 0.08 }, dof: 0.01,
       fix(t) { t[0] = clamp(t[0], 0.1, 2.3); t[2] = clamp(t[2], 0.3, 1.3); t[1] = clamp(t[1], 0.0, 0.45); },
@@ -109,12 +109,109 @@
   function setCamFrom(df) {
     const def = df.tall && innerHeight > innerWidth * 1.2 ? df.tall : df; // ((v80) a phone held upright has its own opening view)
     const d = [def.eye[0] - def.target[0], def.eye[1] - def.target[1], def.eye[2] - def.target[2]];
-    cam.dist = Math.hypot(...d); cam.pitch = Math.asin(d[1] / cam.dist); cam.yaw = Math.atan2(d[2], d[0]); cam.target = def.target.slice();
+    cam.dist = Math.hypot(...d); cam.pitch = Math.asin(d[1] / cam.dist); cam.yaw = Math.atan2(d[2], d[0]); cam.target = def.target.slice(); DV.off();
   }
   function eye() {
     const c = Math.cos(cam.pitch);
     return [cam.target[0] + cam.dist * c * Math.cos(cam.yaw), cam.target[1] + cam.dist * Math.sin(cam.pitch), cam.target[2] + cam.dist * c * Math.sin(cam.yaw)];
   }
+  // ---------- ((v105) under water) the camera that swims ----------
+  // Dive: the camera flies from the scene's view down through the surface into the water, to a deep spot with a clear way
+  // ahead (toward a fall's bubbles where there are some), and is then moved by hand: a drag looks round from where it is,
+  // a pinch or the wheel swims, two fingers (or the right button) drift sideways and up or down, through the surface too.
+  // Surface, or another tool, takes it back. All lengths follow from the water's own depth there, so one rule serves a
+  // table fountain 2 cm deep and a pool. In the scene's own view the camera may also dip under, where its eye is over water.
+  const DV = (() => {
+    let d = null, wait = null, took = 0; const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; const ease = x => x * x * x * (x * (6 * x - 15) + 10), mix = (a, b, t) => a + (b - a) * t;
+    const uw = () => cur && cur.S && cur.S.uw && window.LOOKS && LOOKS.simple ? cur.S.uw : null, un = () => cur.L.cfg.unit || 1;
+    const way = (y, p) => [Math.cos(p) * Math.cos(y), Math.sin(p), Math.cos(p) * Math.sin(y)], turn = (a, b) => a + ((b - a + 9.42477796) % 6.28318531 + 6.28318531) % 6.28318531 - 3.14159265;
+    const fovD = () => clamp(1.3 * Math.max(1, 0.72 * cssH / cssW), 1.3, 2);
+    const btn = () => { const b = $('tool-dive'); if (b) { const w = !!wait && !d; b.textContent = d && !d.back ? 'Surface' : w ? 'Diving…' : 'Dive'; b.setAttribute('aria-pressed', String(w || !!d && !d.back)); if (w) b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy'); } };
+    const swimmable = m => m && m.eta > -999 && m.wet > 0.4 && m.depth * un() > 0.017;
+    // the spot and the way to look: deep, open ahead for some eight times its depth, a fall's bubbles some three depths ahead where there are any, but not round the glass, not far from what the scene shows
+    function* spot(U) { // (in slices of 2 ms, so that no picture waits for it)
+      const C = [], sun = new Float64Array(3 * 25 * 25), m = { bed: 0, wet: 0, air: 0 }; let mx = 0, t0 = performance.now(); const D = cur.L.cfg.domain, key = (x, z) => 3 * (Math.round(x / D[0] * 24) + 25 * Math.round(z / D[1] * 24)), late = () => performance.now() - t0 > 2;
+      for (let j = 0; j < U.rows; j++) { if (late()) { yield 0; t0 = performance.now(); } U.cells((x, z, b, e, dp, a, w, fm, su) => { dp = Math.min(dp, e - b); if (w > 0.95 && dp * un() > 0.02) { C.push([x, z, b, e, dp, a, fm, su]); mx = Math.max(mx, dp); } const k = key(x, z); sun[k] += su; sun[k + 1]++; sun[k + 2] += fm; }, j, j + 1); }
+      const G = C.filter(c => c[4] > 0.25 * mx && c[5] < 0.14), air = C.filter(c => c[5] > 0.3), near = []; if (air.length) for (const c of G) { if (late()) { yield 0; t0 = performance.now(); } const r = 6 * c[4]; for (let i = 0; i < air.length; i += 3) if (Math.abs(air[i][0] - c[0]) < r && Math.abs(air[i][1] - c[1]) < r) { near.push(c); break; } }
+      const B = near.length > 6 ? near : G.filter(c => c[4] > 0.5 * mx), st = Math.max(1, Math.floor(B.length / 110)), out = [];
+      for (let i = 0; i < B.length; i += st) { if (late()) { yield 0; t0 = performance.now(); } const c = B[i], y = c[3] - 0.55 * c[4], R = clamp(8 * c[4], 0.12 / un(), 3 / un());
+        for (let h = 0; h < 16; h++) { const a = h * 0.3926991, cx = Math.cos(a), cz = Math.sin(a); let open = 0, pl = 0, kp = 0, li = c[7], fo = c[6]; for (let k = 1; k <= 12; k++) { const X = c[0] + cx * R * k / 12, Z = c[1] + cz * R * k / 12; if (!U.peek(X, Z, m) || m.wet < 0.5 || m.bed > y) break; open = k; if (m.air > 0.12) { const q = R * k / 12 / c[4]; if (q < 1.3) pl -= 1; else if (m.air > 0.25) { kp = kp || q; pl += 0.12; } } const q = key(X, Z); if (sun[q + 1] > 0) { li += sun[q] / sun[q + 1]; if (k < 5) fo += sun[q + 2] / sun[q + 1]; } }
+          li /= open + 1; if (kp) open = Math.max(open, 11); const s = 1.3 * open / 12 + clamp(pl, -2, 0.6) + (kp ? 1.5 * Math.exp(-(((kp - 3) / 1.5) ** 2)) : 0) + 0.6 * Math.min(1, c[4] / (0.6 * mx)) + 0.9 * li * Math.min(1, open / 5) - 0.9 * Math.min(1, fo / 2) ; out.push({ s, x: c[0], z: c[1], y, eta: c[3], depth: c[4], yaw: a, kp, open, pl }); } }
+      return out;
+    }
+    // the best of them for where the camera is now: ahead of it, and near what it looks at
+    const best = A => { const e = eye(), y0 = Math.atan2(cam.target[2] - e[2], cam.target[0] - e[0]); let b = null, m = -1e9; for (const c of A) { const s = c.s + 0.3 * Math.cos(c.yaw - y0) - 0.35 * Math.hypot(c.x - cam.target[0], c.z - cam.target[2]) / cam.dist; if (s > m) { m = s; b = c; } } return b; };
+    // looked for once ahead of time, a few seconds into a scene, so that a first dive starts at once; good for two minutes, or until the ground or the flow changes
+    let pre = null; const stamp = L => (L.terrVer || 0) + '|' + L.flow, fresh = () => !!pre && pre.L === cur.L && !!pre.list && pre.k === stamp(cur.L) && performance.now() - pre.at < 12e4;
+    const keepSpots = list => { pre = { L: cur.L, t: 9, n: 0, find: null, list, k: stamp(cur.L), at: performance.now() }; };
+    function ahead(U, dt) {
+      const L = cur.L; if (!pre || pre.L !== L) pre = { L, t: 0, n: -2, find: null, list: null, k: '', at: 0 }; if (pre.list) return; pre.t += dt; if (pre.t < 4 || U.warming()) return;
+      if (pre.n === -2) { U.wantLight = true; pre.n = -1; return; } if (U.wantLight) return; if (pre.n < 0) pre.n = (U.mapN || 0) + 1; if (!pre.find && !((U.mapN || 0) > pre.n)) { U.look(true, false); return; }
+      pre.find = pre.find || spot(U); const r = pre.find.next(); if (r.done) keepSpots(r.value);
+    }
+    function start(s, from) { // from: the view it starts from, when that is not the scene's own (Dive tapped again on the way up)
+      const v = from || viewNow(), t = [v.target[0] - v.eye[0], v.target[1] - v.eye[1], v.target[2] - v.eye[2]], l = Math.hypot(...t), yaw = Math.atan2(t[2], t[0]), L = Math.hypot(s.x - v.eye[0], s.y - v.eye[1], s.z - v.eye[2]);
+      d = { t: 0, T: 2.8, a: v.eye.slice(), ya: yaw, pa: Math.asin(t[1] / l), fa: v.fov, p: [s.x, s.y, s.z], yaw: turn(yaw, s.yaw), pitch: 0.07, v: [0, 0, 0], depth: s.depth, d0: s.depth, L, w: s.y, lv: null, wv: 0, sw: 1, back: null, e: v.eye.slice() };
+      const w = way(d.yaw, d.pitch), l2 = Math.max(6 * d.depth, 0.3 * L); d.way = looks(downAt, v.target, d.p.map((x, i) => x + w[i] * l2), yaw, d.pa, d.yaw, d.pitch); d.yaw = d.way.Y[N];
+      btn(); say('Drag to look around. Pinch or scroll to swim. Two fingers or right-drag to drift.', 9000);
+    }
+    // the way down, as a list of places and of directions to look: the eye keeps to the middle of the scene's view, then to a point ahead of where it will
+    // swim, so what it sees is always the water. Smoothed, so that it never swings round; coming up is the same way of looking, backwards
+    const N = 64, downAt = s => { const w = way(d.yaw, 0), P = d.p, A = d.a, B = [mix(A[0], P[0], 0.4), Math.max(A[1], P[1] + 0.3 * d.L), mix(A[2], P[2], 0.4)], C = [P[0] - w[0] * 0.12 * d.L, P[1] + 0.22 * d.L, P[2] - w[2] * 0.12 * d.L], r = 1 - s; return [0, 1, 2].map(i => r * r * r * A[i] + 3 * r * r * s * B[i] + 3 * r * s * s * C[i] + s * s * s * P[i]); };
+    const upAt = (s, o) => { const b = d.back, e = [0, 1, 2].map(i => mix(b.e[i], o.eye[i], s)); e[1] += Math.sin(Math.PI * s) * 0.12 * Math.hypot(o.eye[0] - b.e[0], o.eye[2] - b.e[2]); return e; };
+    function looks(at, a0, a1, y0, p0, y1, p1) { // a0, a1: the points looked at, first and last; y, p: the directions it must start and end with
+      const Y = [y0], Q = [p0]; for (let i = 1; i < N; i++) { const s = ease(i / N), e = at(s), g = ease(clamp(1.15 * i / N, 0, 1)), v = [0, 1, 2].map(k => mix(a0[k], a1[k], g) - e[k]), h = Math.hypot(v[0], v[2]), far = clamp(h / (0.25 * d.L) , 0, 1); Y.push(turn(Y[i - 1], mix(Y[i - 1], turn(Y[i - 1], Math.atan2(v[2], v[0])), far))); Q.push(Math.atan2(v[1], h)); }
+      Y.push(turn(Y[N - 1], y1)); Q.push(p1); for (let k = 0; k < 60; k++) for (const a of [Y, Q]) { let l = a[0]; for (let i = 1; i < N; i++) { const c = a[i]; a[i] = 0.25 * l + 0.5 * c + 0.25 * a[i + 1]; l = c; } } return { Y, Q };
+    }
+    const read = (a, t) => { const x = clamp(t, 0, 1) * N, i = Math.min(x | 0, N - 1); return mix(a[i], a[i + 1], x - i); };
+    function floorAt(m, U) { return m.bed + 1.3 * U.lens(m); }
+    // How the swimmer moves. The water's level goes up and down under every wave, so what is judged by it here is its mean over the last second (d.lv),
+    // with the height of the waves (d.wv) kept clear: judged from moment to moment, each crest let the eye a little further up a rock, and the next
+    // trough left it in the air. room: how far down the lens can still go at a place and stay clear of the bed and of the waves. Under water the eye keeps to
+    // where there is some, and slides along a rock rather than over it; from too shallow a place it can always move to a deeper one.
+    // d.w: the height it was put at by hand. Over a stone it is lifted, past it it sinks back to that
+    const pace = () => Math.max(d.depth, 0.5 * d.d0), wetAt = m => !!m && m.eta > -999;
+    // (the lens gets smaller in thin water, but the room it needs does not shrink with it, or it would creep up to where a film of water is left)
+    const room = (m, m0, U) => d.lv + m.eta - m0.eta - d.wv - m.bed - 2.6 * Math.max(U.lens(m), 0.6 * U.lens({ room: d.d0 }));
+    function level(dt, U) { const m = U.at(d.p[0], d.p[2]); if (!wetAt(m)) return; if (d.lv == null) d.lv = m.eta; d.lv += (m.eta - d.lv) * (1 - Math.exp(-1.2 * dt)); d.wv = Math.min(Math.max(d.wv * Math.exp(-0.4 * dt), Math.abs(m.eta - d.lv)), 0.3 * d.d0); }
+    function swim(dt, U) {
+      const p = d.p, v = d.v; level(dt, U); let m0 = U.at(p[0], p[2]); const dry = !wetAt(m0) || d.w > d.lv, r0 = dry ? 0 : Math.min(room(m0, m0, U), 0), s = Math.hypot(v[0], v[2]) * dt, st = Math.max(1, Math.ceil(s / (0.1 * d.depth + 1e-6)));
+      for (let k = 0; k < Math.min(st, 12); k++) { const h = dt / st, go = (x, z) => { const m = U.at(x, z); if (!swimmable(m) || !(dry ? floorAt(m, U) < m.eta + 0.2 * m.depth : room(m, m0, U) >= r0)) return false; p[0] = x; p[2] = z; if (wetAt(m0)) d.lv += m.eta - m0.eta; m0 = m; return true; };
+        if (go(p[0] + v[0] * h, p[2] + v[2] * h)) {} else if (go(p[0] + v[0] * h, p[2])) v[2] = 0; else if (go(p[0], p[2] + v[2] * h)) v[0] = 0; else v[0] = v[2] = 0; }
+      const u = v[1], q = Math.exp(-5 * dt); v[0] *= q; v[1] *= q; v[2] *= q; if (!wetAt(m0)) { d.w += u * dt; p[1] = d.w; return; } d.depth += (Math.max(m0.depth, 0.02 / un()) - d.depth) * (1 - Math.exp(-2 * dt));
+      const lo = floorAt(m0, U), hi = Math.max(lo, d.lv + 5 * U.lens(m0)); if (u > 0.05 * d.depth) d.w = Math.max(d.w, lo); // (going up starts from where it is)
+      d.w = u < 0 ? Math.max(d.w + u * dt, Math.min(d.w, lo)) : d.w + u * dt; if (d.w > hi) { d.w += (hi - d.w) * (1 - Math.exp(-14 * dt)); if (v[1] > 0) v[1] = 0; }
+      const to = Math.max(d.w, lo); p[1] += (to - p[1]) * (1 - Math.exp(-(to > p[1] ? 14 : 8) * dt)); d.sw += (clamp(dry ? 1 : room(m0, m0, U) / (2.5 * U.lens(m0)), 0.1, 1) - d.sw) * (1 - Math.exp(-3 * dt)); // (sw: close to a rock it sways less, or it would sway up it)
+    }
+    const push = (f, r, u) => { if (!d || d.back) return; const w = way(d.yaw, d.pitch), k = 5; w[1] *= clamp(4 * Math.abs(d.pitch) - 0.4, 0, 1); /* (looking about level, ahead is level: it takes a look up, or a move up, to come out) */ d.v[0] += k * (w[0] * f - Math.sin(d.yaw) * r); d.v[1] += k * (w[1] * f + u); d.v[2] += k * (w[2] * f + Math.cos(d.yaw) * r); };
+    return {
+      get on() { return !!d; }, get ready() { return fresh(); }, get took() { return took; }, get at() { return d && { p: d.e, yaw: d.yaw, pitch: d.pitch, t: d.t, back: !!d.back }; },
+      go() { const U = uw(); if (!U || !U.P.on) { say('Dive needs the Simple look.'); return; } if (wait || !cur || busy) return; let from = null; if (d) { if (!d.back) return; from = this.view(); d = null; } U.wantLight = true; if (warmLeft <= 0 && fresh() && pre.list.length) { took = 0; start(best(pre.list), from); return; } wait = { n: -1, k: 6, at: performance.now() }; btn(); }, // (k: seconds until it gives up; a scene that is still filling dives when it is full)
+      up() { if (wait) { wait = null; btn(); } if (!d || d.back) return; d.back = { t: 0, T: Math.min(2, 0.6 + d.t * 1.4), e: d.e.slice(), y: d.yn ?? d.yaw, p: d.pn ?? d.pitch, f: d.fn || fovD() }; const b = d.back, o = orbitView(), t = [0, 1, 2].map(i => o.target[i] - o.eye[i]), l = Math.hypot(...t), w = way(b.y, b.p), l2 = Math.max(6 * d.depth, 0.3 * d.L); b.way = looks(s => upAt(s, o), b.e.map((x, i) => x + w[i] * l2), o.target, b.y, b.p, Math.atan2(t[2], t[0]), Math.asin(t[1] / l)); btn(); },
+      off() { d = null; wait = null; btn(); },
+      look(dx, dy) { if (!d || d.t < d.T) return; const k = 1.1 * fovD() / 1.333 / cssH; d.yaw -= dx * k; d.pitch = clamp(d.pitch + dy * k, -1.35, 1.45); },
+      zoom(k) { if (d && d.t >= d.T) push(3 * k * pace(), 0, 0); }, // (k: the pinch's or wheel's log ratio)
+      drift(dx, dy) { if (!d || d.t < d.T) return; const k = 3 * pace() / cssH; push(0, -dx * k, dy * k); },
+      keys(ks, dt) { if (!d || d.t < d.T) return; const h = a => ks.has(a) ? 1 : 0, k = 1.3 * pace() * dt; push(k * (h('w') + h('arrowup') - h('s') - h('arrowdown')), k * (h('d') + h('arrowright') - h('a') - h('arrowleft')), 0.6 * k * (h('e') - h('q'))); },
+      // how low the scene's own view may tip: under the water where its eye is over some, else as it always was
+      low() { const U = uw(); if (!U || !U.P.on) return 0.1; const e = eye(), m = U.at(e[0], e[2]); return swimmable(m) && m.depth * un() > 0.04 ? -0.9 : 0.1; },
+      floor(e) { const U = uw(), m = U && U.at(e[0], e[2]); return swimmable(m) ? floorAt(m, U) : 1e9; },
+      tick(dt) {
+        const U = uw(); if (!U) { if (d) this.off(); return; } if (!d) { const e = cam.pitch < 0.35 ? eye() : null; U.look(!!wait || !!e && !!U.at(e[0], e[2]), !!wait); if (!wait) ahead(U, dt); } else U.look(true, true);
+        if (wait) { wait.k -= dt; if (U.wantLight || U.warming() && wait.k > 3) {} /* (its programs are still being made: a dive now would stop the picture) */ else if (wait.n < 0) wait.n = (U.mapN || 0) + 1; else if (wait.find || (U.mapN || 0) > wait.n) { wait.find = wait.find || spot(U); const r = wait.find.next(); if (r.done) { took = performance.now() - wait.at; wait = null; keepSpots(r.value); if (r.value.length) start(best(r.value)); else { btn(); say('The water here is too shallow to dive into.'); } } }
+          if (wait && wait.k < 0) { wait = null; btn(); say('The dive could not start. Tap Dive to try again.'); } }
+        if (!d) return; if (d.back) { d.back.t += dt; if (d.back.t >= d.back.T) { d = null; btn(); } return; } if (d.t < d.T) { d.t += dt; if (d.t > d.T - 1.5) level(dt, U); } else swim(dt, U);
+      },
+      view() {
+        const U = uw(); let e, y, p, f; if (d.back) { const b = d.back, s = ease(clamp(b.t / b.T, 0, 1)), o = orbitView(), t = [o.target[0] - o.eye[0], o.target[1] - o.eye[1], o.target[2] - o.eye[2]], l = Math.hypot(...t);
+          const z = b.t / b.T, q = ease(clamp(z * 2 - 1, 0, 1)); e = upAt(s, o); y = read(b.way.Y, z); y = mix(y, turn(y, Math.atan2(t[2], t[0])), q); p = mix(read(b.way.Q, z), Math.asin(t[1] / l), q); f = mix(b.f, o.fov, s); }
+        else if (d.t < d.T) { const s = ease(clamp(d.t / d.T, 0, 1)); e = downAt(s); y = read(d.way.Y, d.t / d.T); p = read(d.way.Q, d.t / d.T); f = mix(d.fa, fovD(), s); }
+        else { e = d.p.slice(); y = d.yaw; p = d.pitch; f = fovD(); }
+        if (!still) { const T = performance.now() / 1000, k = 0.045 * d.depth * (d.back ? 1 - ease(clamp(d.back.t / d.back.T, 0, 1)) : ease(clamp((d.t - 0.6 * d.T) / (0.4 * d.T), 0, 1))), a = Math.sin(0.83 * T) + 0.5 * Math.sin(1.37 * T + 1), b = Math.sin(0.61 * T + 2) + 0.4 * Math.sin(1.9 * T); e[0] -= k * d.sw * a * Math.sin(y); e[2] += k * d.sw * a * Math.cos(y); e[1] += 0.6 * k * b; } // (a swimmer is never quite still: near stones slide past far ones)
+        const m = U && U.at(e[0], e[2]); if (m && m.bed > -999) e[1] = Math.max(e[1], m.bed + 0.02 * d.depth + (swimmable(m) ? U.lens(m) : 0)); d.e = e; d.yn = y; d.pn = p; d.fn = f; const w = way(y, p), l = 6 * d.depth; return { eye: e, target: [e[0] + w[0] * l, e[1] + w[1] * l, e[2] + w[2] * l], fov: f };
+      }
+    };
+  })();
   // ---------- resolution ----------
   // The picture on screen is always at least 1080 pixels on its short side. The scene itself is drawn at a fraction of
   // that (LEVELS, chosen to hold the frame rate) and built up to the full size over a few frames (see E.TAA_FS).
@@ -144,6 +241,8 @@
   // ---------- input ----------
   let tool = 'look';
   const HINTS = {
+    pebbles: 'Tap to drop a handful of pebbles. They stay until the water is strong enough to roll them. Brush S to L sets their size.',
+    log: 'Tap to drop a piece of wood. It floats where the water is deep enough and catches on rocks. Brush S to L sets its size.',
     look: 'Drag to look around. Pinch or scroll to zoom. Two fingers or right-drag to move.',
     pour: 'Press and hold anywhere to pour water there.',
     rock: 'Tap to drop a rock. Brush L drops big ones: side by side they close up and hold water back.',
@@ -156,9 +255,10 @@
   let hintTimer = 0;
   function say(t, ms) { hint.textContent = t; hint.classList.remove('quiet'); clearTimeout(hintTimer); if (ms !== 0) hintTimer = setTimeout(() => hint.classList.add('quiet'), ms || 6000); }
   function setTool(t) {
+    if (t === 'dive') { if (tool !== 'look') setTool('look'); if (DV.on && !DV.at.back) DV.up(); else DV.go(); return; } if (t !== 'look') DV.up(); // ((v105))
     if (t !== tool) endStroke(); // ((v64) a stroke is one tool's)
-    tool = t; for (const b of document.querySelectorAll('#tools button')) b.setAttribute('aria-pressed', String(b.dataset.tool === t));
-    canvas.classList.toggle('tool', t !== 'look'); say(HINTS[t]);
+    tool = t; for (const b of document.querySelectorAll('#tools button')) if (b.dataset.tool !== 'dive') b.setAttribute('aria-pressed', String(b.dataset.tool === t));
+    canvas.classList.toggle('tool', t !== 'look'); if (!DV.on) say(HINTS[t]);
   }
   for (const b of document.querySelectorAll('#tools button')) b.addEventListener('click', () => setTool(b.dataset.tool));
   // ((v64) a hand on the slider during a freshet ends it, at the hand's setting)
@@ -169,6 +269,7 @@
   window.CREEK_BUSY = () => mode === 'tool'; // ((v84) a ground tool is held)
   function ndcOf(x, y) { const r = canvas.getBoundingClientRect(); return [((x - r.left) / r.width - 0.5) * (r.width / r.height), 0.5 - (y - r.top) / r.height]; }
   function pan(dx, dy) {
+    if (DV.on) { DV.drift(dx, dy); return; } // ((v105))
     const k = cam.dist * cam.fov / cssH; const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
     // grab-the-ground panning: screen right is (sy,-cy) in xz, forward is (-cy,-sy)
     cam.target[0] += (-sy * dx - cy * dy) * k;
@@ -180,7 +281,7 @@
     if (ptrs.size === 1) {
       if (e.button === 2 || e.button === 1) mode = 'pan';
       else if (tool === 'look' || e.shiftKey) mode = 'orbit';
-      else { mode = 'tool'; act = [e.clientX, e.clientY]; pending = tool === 'rock' ? 'rock' : null; if (pending) { rockAt = [e.clientX, e.clientY]; rockLeft = 120; } }
+      else { mode = 'tool'; act = [e.clientX, e.clientY]; pending = tool === 'rock' || tool === 'pebbles' || tool === 'log' ? tool : null; if (pending) { rockAt = [e.clientX, e.clientY]; rockLeft = 120; } }
     } else if (ptrs.size === 2) {
       mode = 'gesture'; act = null; pending = null; const p = [...ptrs.values()];
       g0 = { d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), mx: (p[0][0] + p[1][0]) / 2, my: (p[0][1] + p[1][1]) / 2 };
@@ -189,24 +290,25 @@
   canvas.addEventListener('pointermove', e => {
     const p = ptrs.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY;
-    if (mode === 'orbit') { cam.yaw += dx * 0.006; cam.pitch = clamp(cam.pitch + dy * 0.005, 0.1, 1.35); }
+    if (mode === 'orbit' && DV.on) DV.look(dx, dy);
+    else if (mode === 'orbit') { cam.yaw += dx * 0.006; cam.pitch = clamp(cam.pitch + dy * 0.005, Math.min(cam.pitch, DV.low()), 1.35); }
     else if (mode === 'pan') pan(dx, dy);
     else if (mode === 'tool') act = [e.clientX, e.clientY];
     else if (mode === 'gesture' && ptrs.size >= 2) {
       const q = [...ptrs.values()]; const d = Math.hypot(q[0][0] - q[1][0], q[0][1] - q[1][1]), mx = (q[0][0] + q[1][0]) / 2, my = (q[0][1] + q[1][1]) / 2;
-      cam.dist *= g0.d / Math.max(d, 1); pan(mx - g0.mx, my - g0.my); g0 = { d, mx, my };
+      if (DV.on) DV.zoom(Math.log(Math.max(d, 1) / Math.max(g0.d, 1))); else cam.dist *= g0.d / Math.max(d, 1); pan(mx - g0.mx, my - g0.my); g0 = { d, mx, my };
     }
   });
   const up = e => { ptrs.delete(e.pointerId); if (ptrs.size === 0) { mode = ''; act = null; } else if (ptrs.size === 1 && mode === 'gesture') mode = tool === 'look' ? 'orbit' : '';
     if (mode !== 'tool') endStroke(); }; // ((v64) a finger lifted, or a second one put down: the stroke is one undo step)
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', e => { e.preventDefault(); cam.dist *= Math.exp(e.deltaY * 0.0012); }, { passive: false });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); if (DV.on) DV.zoom(-e.deltaY * 0.0012); else cam.dist *= Math.exp(e.deltaY * 0.0012); }, { passive: false });
   const keys = new Set();
   // ((v63) while the picker is open its keys are its own: no tool keys, and the camera does not move behind it)
   // ((v64) 5 to 7 the ground tools; [ and ] the brush size; Ctrl+Z or Cmd+Z undo)
   addEventListener('keydown', e => { if (pick.open) return;
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
-    keys.add(e.key.toLowerCase()); const t = { 1: 'look', 2: 'pour', 3: 'rock', 4: 'dig', 5: 'pile', 6: 'pack', 7: 'smooth' }[e.key]; if (t) setTool(t);
+    keys.add(e.key.toLowerCase()); const t = { 1: 'look', 2: 'pour', 3: 'rock', 4: 'dig', 5: 'pile', 6: 'pack', 7: 'smooth', 8: 'dive' }[e.key]; if (t) setTool(t);
     if (e.key === '[' || e.key === ']') setBrush(brushK + (e.key === ']' ? 1 : -1)); });
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
   // ---------- (v64) the ground tools: brush size, strokes, undo, saved ground ----------
@@ -236,6 +338,7 @@
   let ED = null, stroke = null;
   const KEY = k => 'creeklab-v64-ground-' + k, MAXSAVE = 1500000, MAXOPS = 200000;
   function opsOf(s, i) { // the ops of stroke s (L.op): all of them, or dab i only
+    if (s[0] === 'b') return []; // ((v105) not the ground's)
     const [kd, r, a, x] = s, P = s[4], out = [], from = i == null ? 0 : i, to = i == null ? P.length / 2 : i + 1;
     for (let j = from; j < to; j++) { const px = P[2 * j] / Q4, pz = P[2 * j + 1] / Q4;
       out.push(kd === 'd' ? ['d', px, pz, r, a, 0] : kd === 'r' ? ['d', px, pz, r, Math.min(a, 1.05 * r), x] : kd === 'k' ? ['k', px, pz, r, a, x[0] / Q4, x[1] / Q4] : [kd, px, pz, r, a]); }
@@ -266,6 +369,22 @@
     if (falling) { paintUndo(); if (/^Taken back/.test(hint.textContent)) hint.classList.add('quiet'); }
   }
   function landRock() { const f = falling; falling = null; if (f && f.cur === cur) f.put(); }
+  // (v105) loose stones and wood: a stroke of its own, ['b', radius, half length between the round ends, seed, spot]. Sizes follow the scene's own rocks (def.rock), as every tool's do
+  // Where the things of a stroke last lay is kept with the scene (LAID: [x, y, z, turn] for each, 0 for one the water carried away), and there they are put back
+  const LOOSE = new WeakMap(), LAID = new WeakMap(), loosened = s => s[2] > 3 * s[1] ? 1 : 5;
+  function laid(s) { const o = LOOSE.get(s), B = cur.S && cur.S.bod;
+    if (o && B && o.S === cur.S && B.at) { const g = B.gens(o.ids), l = Array(loosened(s)).fill(0); o.ids.forEach((i, j) => { const b = g[j] === o.g[j] && B.at[i]; if (b && b.q) l[o.k[j]] = [b.x, b.y, b.z, ...b.q].map(v => q(v, 1e5)); }); LAID.set(s, l); }
+    return LAID.get(s) || 0; }
+  function letGo(s, high) { const B = cur.S && cur.S.bod; if (!B) return; const [, r, hl, sd] = s, x = s[4][0] / Q4, z = s[4][1] / Q4, f = k => { const v = Math.sin(sd * 91.7 + k * 12.9898) * 43758.5453; return v - Math.floor(v); }, l = [];
+    if (hl > 3 * r) l.push({ x, z, r, hl, rho: 0.45 + 0.2 * f(1), sd: 0.02 + 0.96 * f(2), yaw: 6.2832 * f(3), tilt: 0.3 * (f(4) - 0.5) });
+    else for (let i = 0; i < 5; i++) { const a = 2.39996 * i + 6.28 * f(9), d = i ? 2.7 * r * Math.sqrt(i) : 0, k = i ? 0.6 + 0.65 * f(20 + i) : 1.15; l.push({ x: x + d * Math.cos(a), z: z + d * Math.sin(a), r: r * k, hl: r * k * 0.5 * f(30 + i), rho: 2.65, sd: 0.02 + 0.96 * f(40 + i), yaw: 6.2832 * f(50 + i), tilt: f(60 + i) - 0.5 }); }
+    const at = LAID.get(s), k = l.map((b, i) => i).filter(i => !at || at[i]), ids = B.add(k.map(i => at ? { ...l[i], at: at[i] } : l[i]), high); LOOSE.set(s, { S: cur.S, ids, g: B.gens(ids), k }); }
+  // as many of them as the scene can hold, the newest first in line
+  function putBack() { const B = cur.S && cur.S.bod, l = []; if (!B) return; let n = 0;
+    for (const s of ED.strokes.filter(s => s[0] === 'b').reverse()) { const at = LAID.get(s); n += at ? at.filter(Boolean).length : loosened(s); if (n > B.max) break; l.unshift(s); }
+    for (const s of l) letGo(s, false); B.rest = save; }
+  function loose(t, x, z, high) { if (!cur.S || !cur.S.bod || !LOOKS.simple) return; if (falling) landRock(); seed = (seed * 7.13 + 0.37) % 1; const k = cur.def.rock, r = t === 'log' ? k * [0.1, 0.18, 0.32][brushK] : k * [0.075, 0.15, 0.28][brushK];
+    const s = ['b', q(r, 1e5), t === 'log' ? q(r * (8 + 4 * seed), 1e5) : 0, q(seed, 1e6), [Math.round(x * Q4), Math.round(z * Q4)]]; letGo(s, high); if (/^Taken back/.test(hint.textContent)) hint.classList.add('quiet'); commit(s); }
   function commit(s) {
     ED.strokes.push(s);
     // the oldest stroke out of undo's reach is drawn onto the kept ground
@@ -275,21 +394,25 @@
   function undo() {
     if (falling && falling.cur === cur) { falling = null; if (cur.S && cur.S.spl) cur.S.spl.fall = null; paintUndo(); say('Caught before it landed.', 2000); return true; } // (caught in the air)
     if (!cur || busy || stroke || !ED || ED.strokes.length <= ED.baseAt) return false;
+    { const s = ED.strokes[ED.strokes.length - 1]; if (s[0] === 'b') { ED.strokes.pop(); const o = LOOSE.get(s); if (o && o.S === cur.S) cur.S.bod.remove(o.ids, o.g); paintUndo(); save(); say('Taken back.', 2000); return true; } } // ((v105))
     const L = cur.L; ED.strokes.pop(); L.fromBase();
     for (let i = ED.baseAt; i < ED.strokes.length; i++) for (const op of opsOf(ED.strokes[i])) L.op(op);
     L.rebake(); cur.edited = true; GOALS.touch(); paintUndo(); save(); say('Taken back. The water finds its way again.', 3000); return true;
   }
   undoBtn.addEventListener('click', undo);
-  // saved per scene in localStorage: {v: 1, t: terrain size [w, h], s: strokes, g: goals done [0|1, 0|1, 0|1]}.
-  // Written after each stroke, undo and goal; read when the scene is entered
+  // saved per scene in localStorage: {v: 1, t: terrain size [w, h], s: strokes, g: goals done [0|1, 0|1, 0|1], b: where the
+  // loose things lie (LAID), stroke by stroke}. Written after each stroke, undo and goal, when loose things come to rest, and
+  // when the scene or the page is left; read when the scene is entered
   let saveWarned = false;
   function save() {
     if (!cur || !ED) return; const k = name;
     if (!ED.strokes.length && !ED.goals.some(Boolean)) { try { localStorage.removeItem(KEY(k)); } catch (e) {} return; }
-    const txt = JSON.stringify({ v: 1, t: [cur.L.cfg.terrRes[0], cur.L.cfg.terrRes[1]], s: ED.strokes, g: ED.goals });
+    const txt = JSON.stringify({ v: 1, t: [cur.L.cfg.terrRes[0], cur.L.cfg.terrRes[1]], s: ED.strokes, g: ED.goals, b: ED.strokes.filter(s => s[0] === 'b').map(laid) });
     let ok = txt.length <= MAXSAVE; if (ok) try { localStorage.setItem(KEY(k), txt); } catch (e) { ok = false; }
     if (!ok && !saveWarned) { saveWarned = true; say('This scene\u2019s changes are now too many to keep for your next visit; the newest are not saved.', 8000); }
   }
+  function keepLaid() { if (cur && ED && !dead && ED.strokes.some(s => s[0] === 'b')) save(); }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) keepLaid(); });
   // the saved strokes of scene k, checked: null when there are none, or they cannot be used (then they are let go)
   function readSave(k) {
     let txt = null; try { txt = localStorage.getItem(KEY(k)); } catch (e) { return null; }
@@ -299,11 +422,13 @@
       if (txt.length > MAXSAVE) throw new Error('too large');
       const o = JSON.parse(txt); if (!o || o.v !== 1 || !Array.isArray(o.s)) throw new Error('not a save');
       let n = 0;
-      for (const s of o.s) { if (!Array.isArray(s) || s.length !== 5 || typeof s[0] !== 'string' || s[0].length !== 1 || !'drpkm'.includes(s[0]) || !fin(s[1]) || !(s[1] > 0) || !fin(s[2]) || !okP(s[4])) throw new Error('bad stroke');
-        if (s[0] === 'r' && !fin(s[3])) throw new Error('bad rock'); if (s[0] === 'k' && !okP(s[3])) throw new Error('bad pack');
+      for (const s of o.s) { if (!Array.isArray(s) || s.length !== 5 || typeof s[0] !== 'string' || s[0].length !== 1 || !'drpkmb'.includes(s[0]) || !fin(s[1]) || !(s[1] > 0) || !fin(s[2]) || !okP(s[4])) throw new Error('bad stroke');
+        if ((s[0] === 'r' || s[0] === 'b') && !fin(s[3])) throw new Error('bad rock'); if (s[0] === 'k' && !okP(s[3])) throw new Error('bad pack');
         if (s[0] === 'r' && s[4].length !== 2) throw new Error('bad rock'); n += s[4].length / 2; }
       if (n > MAXOPS) throw new Error('too many');
       const g = Array.isArray(o.g) ? [0, 1, 2].map(i => o.g[i] ? 1 : 0) : [0, 0, 0];
+      const bs = o.s.filter(s => s[0] === 'b'), okL = (l, s) => Array.isArray(l) && l.length === loosened(s) && l.every(a => a === 0 || Array.isArray(a) && a.length === 7 && a.every(fin));
+      if (Array.isArray(o.b) && o.b.length === bs.length) bs.forEach((s, i) => { if (okL(o.b[i], s)) LAID.set(s, o.b[i]); }); // (else they are dropped again where they were)
       return { strokes: o.s, goals: g };
     } catch (e) { try { localStorage.removeItem(KEY(k)); } catch (e2) {} return { bad: String(e.message || e) }; }
   }
@@ -320,10 +445,11 @@
       if (ED.strokes.length) L.rebake();
       ED.dirty = ED.strokes.length > 0;
     }
+    putBack(); // ((v105) loose things, where they lay)
     paintUndo(); GOALS.enter(k);
   }
   // Reset: the scene's ground as it was made, its saved work and its goals gone
-  function forget() { falling = null; if (cur && cur.S && cur.S.spl) cur.S.spl.fall = null; stroke = null; if (cur && cur.L.base) cur.L.keep(); ED = { strokes: [], baseAt: 0, goals: [0, 0, 0], dirty: false }; try { localStorage.removeItem(KEY(name)); } catch (e) {} paintUndo(); GOALS.enter(name); }
+  function forget() { falling = null; if (cur && cur.S && cur.S.bod) cur.S.bod.clear(); if (cur && cur.S && cur.S.spl) cur.S.spl.fall = null; stroke = null; if (cur && cur.L.base) cur.L.keep(); ED = { strokes: [], baseAt: 0, goals: [0, 0, 0], dirty: false }; try { localStorage.removeItem(KEY(name)); } catch (e) {} paintUndo(); GOALS.enter(name); }
   // ---------- (v64) a freshet: the flow rises over 3 s to FRESHET.k times its setting (at least FRESHET.k x 0.4), holds
   // 8 s and eases back over 10 s, smoothly (smoothstep) both ways; the slider follows it and ends where it was. Its clock is
   // the simulation's own time (at the scene's speed), so a slow frame stretches it rather than jumping it
@@ -470,7 +596,7 @@
   // the scene built now let go of, everything it holds on the GPU destroyed; nothing of it is drawn again (cur is null)
   function unload() {
     endFreshet(true); // ((v64) a freshet under way ends, the slider back where it was, for the next scene)
-    const b = live; if (!b) return; if (cur && cur.S && cur.S.dispose3) { try { cur.S.dispose3(); } catch (e) { console.error(String(e)); } } live = null; cur = null; stroke = null; ED = null; GOALS.enter(null); // ((v64) and its strokes)
+    const b = live; if (!b) return; keepLaid(); if (cur && cur.S && cur.S.dispose3) { try { cur.S.dispose3(); } catch (e) { console.error(String(e)); } } live = null; cur = null; stroke = null; ED = null; GOALS.enter(null); // ((v64) and its strokes)
     window.LIVE_SCENE = null; window.REPOUR = null; window.__P = null;
     if (b.rec && b.rec.L && b.rec.L.destroy) b.rec.L.destroy(); // (its particle systems first, then its own)
     E.release(b.own); // (anything else its setup made)
@@ -524,7 +650,9 @@
     let best = 'draw'; for (const w in t) if (t[w] < t[best]) best = w;
     kn.way = E.simWay = best; c.L.wayPick = t; }
   // lifts the veil (a fill done, or a switch with nothing to fill) and shows the tool's hint, or the notice held for it
-  function lift() { veil.classList.add('gone'); say(note || HINTS[tool], note ? 15000 : 6000); note = ''; step('filled', name); }
+  // ((v105) the first picture may have to wait for its shaders (E.sent): the veil stays until it is out)
+  let lifting = false; const unveil = () => { veil.classList.add('gone'); say(note || HINTS[tool], note ? 15000 : 6000); note = ''; };
+  function lift() { step('filled', name); lifting = true; veilmsg.textContent = 'Drawing the first picture.'; }
   async function run(boot) {
     if (busy || dead || !started) return; busy = true;
     const back = name; // (the scene showing when this switch began: where a refused creek goes back to)
@@ -635,7 +763,7 @@
     else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = last;
     if (j >= 0) { e.preventDefault(); list[j].focus(); }
   });
-  addEventListener('pointerdown', () => { if (WaterSound.on) WaterSound.start(); }, { capture: true });
+  for (const k of ['pointerdown', 'pointerup']) addEventListener(k, () => { if (WaterSound.on) WaterSound.start(); }, { capture: true }); // (a finger may start sound only when it lifts)
   $('sound').addEventListener('click', () => { const v = WaterSound.toggle(); $('sound').textContent = v ? 'Sound on' : 'Sound off'; });
   // ((v64) and the scene's saved work and goals forgotten; a freshet stops, the slider back where it was)
   $('reset').addEventListener('click', () => { if (!cur || busy) return; endFreshet(true); cur.L.regen(); forget(); cur.L.clearWater(); setCamFrom(cur.def); warmLeft = warmTotal = cur.def.warm; say('Reset. The water is refilling.'); });
@@ -745,11 +873,13 @@
   // and PLAY.shoot, so its pictures cannot drift from the live page's. tNow: the clock the last draw was given)
   let tNow = 0;
   // the view the loop draws from: the camera held to the scene's range and kept above the ground
-  function viewNow() {
+  const viewNow = () => DV.on ? DV.view() : orbitView(); // ((v105))
+  function orbitView() {
     const def = cur.def;
     cam.dist = clamp(cam.dist, def.dist[0], def.dist[1]); def.fix(cam.target);
     let ev = eye();
     if (def.floor) for (let k = 0; k < 60 && ev[1] < def.floor(ev) && cam.pitch < 1.35; k++) { cam.pitch = Math.min(cam.pitch + 0.02, 1.35); ev = eye(); }
+    for (let k = 0; k < 60 && cam.pitch < 0.1 && ev[1] < DV.floor(ev); k++) { cam.pitch = Math.min(cam.pitch + 0.02, 0.1); ev = eye(); } // ((v105) tipped under water: above its bed, and no lower than ever where there is none)
     return { eye: ev, target: cam.target, fov: cam.fov * Math.max(1, 0.62 * cssH / cssW) };
   }
   // everything one frame of dt seconds does to the state, in v73c's order; returns the solver steps taken
@@ -780,7 +910,7 @@
   function frame(now) {
     requestAnimationFrame(frame);
     if (!cur || document.hidden || busy) { last = now; return; } // (v57d, v63: busy, a switch under way: see run)
-    if (E.busy && E.busy()) return; // WebGPU: the last frames are still being drawn
+    if (E.busy && E.busy()) { if (E.held()) last = now; return; } // WebGPU: the last frames are still being drawn ((v105) or wait for shaders, which is not the water's time)
     if (profiling) { last = now; return; }
     const L = cur.L, P = cur.P, def = cur.def, simDt = def.simDt * L.dtK;
     const raw = (now - last) / 1000; let dt = Math.min(raw, window.LOWRES && !nativeOn() ? 0.05 : 0.1); last = now; /* ((v81) phones: 0.05; (v96) but not at Native, whose frames are longer than that) */ if (!(dt > 0)) dt = 1 / 60;
@@ -797,8 +927,9 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
     applySize();
     // keyboard move
     const sp = dt * cam.dist * 0.6 / (cam.dist * cam.fov / cssH);
-    if (keys.has('a') || keys.has('arrowleft')) pan(sp, 0); if (keys.has('d') || keys.has('arrowright')) pan(-sp, 0);
-    if (keys.has('w') || keys.has('arrowup')) pan(0, sp); if (keys.has('s') || keys.has('arrowdown')) pan(0, -sp);
+    if (!DV.on) { if (keys.has('a') || keys.has('arrowleft')) pan(sp, 0); if (keys.has('d') || keys.has('arrowright')) pan(-sp, 0);
+    if (keys.has('w') || keys.has('arrowup')) pan(0, sp); if (keys.has('s') || keys.has('arrowdown')) pan(0, -sp); }
+    DV.keys(keys, dt); DV.tick(dt);
     const view = viewNow(); // ((v75a))
     // tools
     if (!(cur.S && cur.S.por && LOOKS.simple)) { L.pour[3] = 0; L.pourNew = false; L.pourV = [0, 1, 0, 0]; } if (window.TEST_POUR) L.pour.splice(0, 4, ...window.TEST_POUR); // (tests: hold a pour at a spot)
@@ -808,6 +939,9 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
       const hit = cur.water.pick(view, ndcOf(rockAt[0], rockAt[1]), true);
       if (hit) { seed = (seed * 7.13 + 0.37) % 1; dropRock(hit[0], hit[2], def.rock * RKK() * (0.8 + 0.5 * seed), ROCKH(seed) * def.rock * RKK(), seed, true); pending = null; rockAt = null; } // ((v64) kept: undo, saved)
       else if (--rockLeft <= 0) { pending = null; rockAt = null; }
+    } else if (pending && rockAt) { // ((v105) a handful of pebbles, a log)
+      const hit = cur.water.pick(view, ndcOf(rockAt[0], rockAt[1]), true);
+      if (hit) { loose(pending, hit[0], hit[2], true); pending = null; rockAt = null; } else if (--rockLeft <= 0) { pending = null; rockAt = null; }
     } else if (mode === 'tool' && act) {
       const hit = cur.water.pick(view, ndcOf(act[0], act[1]));
       if (hit) {
@@ -832,6 +966,8 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
       mLast = m;
     } else if (mTick % 10 === 0) mLast = cur.water.metrics(); // (the first read-out asked for)
     drawFrame(view, n, now); // ((v75a))
+    if (lifting) { lifting = false; E.sent().then(() => { if (!lifting && !busy && !dead) unveil(); }); }
+    { const U = cur.S && cur.S.uw, s = U && U.on && U.st; WaterSound.under(s ? s.share : 0, s ? s.m.air : 0); } // ((v105))
     // adapt resolution to hold a playable frame rate
     fAcc += raw > 0 ? raw : dt; fN++;
     if (fN >= 24 || fAcc > 2) {
@@ -876,9 +1012,9 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
         // read-out's figures, holds); for the tests: stroke(tool, [[x, z], ...]) draws a ground tool's stroke through the
         // pointer's own dab and stroke end (rock: one spot, the next seed), ground() the strokes and what undo can reach,
         // and simOnly(seconds) runs the water as the loop does (freshet and goals included) without drawing
-        undo, brush: setBrush, freshet, get freshetState() { return fr && { t: fr.t, base: fr.base, peak: fr.peak }; }, goals: GOALS,
+        undo, dive: DV, brush: setBrush, freshet, get freshetState() { return fr && { t: fr.t, base: fr.base, peak: fr.peak }; }, goals: GOALS,
         get ground() { return ED && { strokes: ED.strokes.length, baseAt: ED.baseAt, ops: nOps(), goals: ED.goals.slice(), stroke: !!stroke }; },
-        stroke(t, pts) { if (!cur || busy) return false; if (t === 'rock') { seed = (seed * 7.13 + 0.37) % 1; dropRock(pts[0][0], pts[0][1], cur.def.rock * RKK() * (0.8 + 0.5 * seed), ROCKH(seed) * cur.def.rock * RKK(), seed, !!(pts[0][2])); return true; }
+        stroke(t, pts) { if (!cur || busy) return false; if (t === 'pebbles' || t === 'log') { loose(t, pts[0][0], pts[0][1], !!pts[0][2]); return true; } if (t === 'rock') { seed = (seed * 7.13 + 0.37) % 1; dropRock(pts[0][0], pts[0][1], cur.def.rock * RKK() * (0.8 + 0.5 * seed), ROCKH(seed) * cur.def.rock * RKK(), seed, !!(pts[0][2])); return true; }
           endStroke(); for (const p of pts) dab(t, p[0], p[1], true); cur.L.rebake(); endStroke(); return true; },
         loopTick(sec) { freshetTick(sec / (cur.def.speed || 1)); GOALS.tick(); }, // (v66) (tests) the loop's freshet and goals, after `sec` s of water steps
         async simOnly(sec, chunk) { const L = cur.L, def = cur.def, simDt = def.simDt * L.dtK; let n = Math.round(sec * (def.speed || 1) / simDt); chunk = chunk || 40;

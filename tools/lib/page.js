@@ -84,8 +84,23 @@ function writeShaders(w) {
   for (const f of fs.readdirSync(at('shaders/code'))) if (!used.has(f.replace(/\.wgsl$/, ''))) fs.unlinkSync(at('shaders/code', f));
   return lines.length;
 }
-const pack = w => zlib.gzipSync(Buffer.from(JSON.stringify(w)), { level: 9 }).toString('base64');
-const unpack = b64 => JSON.parse(zlib.gunzipSync(Buffer.from(b64.trim(), 'base64')));
+// In the page each line of shader text is kept once, because every scene has its own copy of nearly every shader and the copies
+// differ in a few lines: { lines: [text], code: [runs], programs: { key: the entry, with its places in code as fs and vs } }. A shader
+// is runs of lines, two numbers each: how far on from the end of the run before, and how many lines. E.wgslText puts it together
+function pack(w) {
+  const lines = new Map(), code = [], done = new Map(), programs = {};
+  const put = s => { if (done.has(s)) return done.get(s); const r = []; let end = 0;
+    for (const l of s.split('\n')) { if (!lines.has(l)) lines.set(l, lines.size); const i = lines.get(l); if (r.length && i === end) r[r.length - 1]++; else r.push(i - end, 1); end = i + 1; }
+    done.set(s, code.length); code.push(r); return code.length - 1; };
+  for (const k in w) { const e = programs[k] = { ...w[k] }; e.fs = put(e.fs); if (e.vs) e.vs = put(e.vs); }
+  return zlib.gzipSync(Buffer.from(JSON.stringify({ lines: [...lines.keys()], code, programs })), { level: 9 }).toString('base64');
+}
+function unpack(b64) {
+  const b = JSON.parse(zlib.gunzipSync(Buffer.from(b64.trim(), 'base64'))); if (!b.programs) return b; // (a page before v105 holds every shader in full)
+  const text = i => { const r = b.code[i], t = []; for (let k = 0, at = 0; k < r.length; k += 2) { at += r[k]; for (let n = r[k + 1]; n > 0; n--) t.push(b.lines[at++]); } return t.join('\n'); };
+  for (const e of Object.values(b.programs)) { e.fs = text(e.fs); if (e.vs != null) e.vs = text(e.vs); }
+  return b.programs;
+}
 
 // the whole page
 const build = (shaders = readShaders()) => { const put = (s, k, v) => { if (s.split(MARK[k]).length !== 2) throw new Error('expected one ' + MARK[k]); return s.split(MARK[k]).join(v); };

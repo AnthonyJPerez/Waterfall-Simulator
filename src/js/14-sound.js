@@ -52,8 +52,11 @@ window.WaterSound = (function () {
   }
   function norm(ch, peak) { let m = 1e-6; for (const a of ch) for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i])); for (const a of ch) for (let i = 0; i < a.length; i++) a[i] *= peak / m; return ch; }
   function mixInto(a, b, g) { for (let c = 0; c < 2; c++) for (let i = 0; i < a[c].length; i++) a[c][i] += b[c][i % b[c].length] * g; return a; }
+  // (made while the page loads, like the context below: together they held the first tap up by 50 to 120 ms)
+  const bufs = new Map(), bufOf = ch => { const b = new AudioBuffer({ length: ch[0].length, numberOfChannels: 2, sampleRate: SR }); b.copyToChannel(ch[0], 0); b.copyToChannel(ch[1], 1); bufs.set(ch, b); return b; };
+  let ctx0 = null; const newCtx = () => { const AC = window.AudioContext || window.webkitAudioContext; return AC ? new AC() : null; };
   function makeLayer(ch, gain0) {
-    const buf = ctx.createBuffer(2, ch[0].length, SR); buf.copyToChannel(ch[0], 0); buf.copyToChannel(ch[1], 1);
+    const buf = bufs.get(ch) || bufOf(ch);
     const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; const g = ctx.createGain(); g.gain.value = gain0;
     src.connect(g); g.connect(master); src.start(0, Math.random() * buf.duration); return { src, g };
   }
@@ -68,14 +71,18 @@ window.WaterSound = (function () {
     const hiss = norm(yield* noiseLoop(sr, 11.7, 900, 6000, 31), 0.35);
     return { trickle, plunge, hiss };
   }
+  let air = null, bus = null, sea = null, seaX = 0, seaA = 0; // ((v105) see under())
+  function seaMake() { const mono = ctx.createGain(), f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter(), out = ctx.createGain(); mono.channelCount = 1; mono.channelCountMode = 'explicit'; f1.type = f2.type = 'lowpass'; f1.frequency.value = 620; f2.frequency.value = 900; f1.Q.value = 0.6; f2.Q.value = 0.5; out.gain.value = 0;
+    bus.connect(mono); mono.connect(f1); f1.connect(f2); f2.connect(out); out.connect(ctx.destination); const loop = (ch, rate) => { const b = ctx.createBuffer(1, ch.length, SR), s = ctx.createBufferSource(), g = ctx.createGain(); b.copyToChannel(ch, 0); s.buffer = b; s.loop = true; s.playbackRate.value = rate; g.gain.value = 0; s.connect(g); g.connect(master); s.start(); return g; };
+    return { out, hum: loop(loops.hiss[0], 0.07), bub: loop(loops.trickle[0], 0.16) }; }
   const SR = 48000; let loops = null, making = false;
-  function ready(r) { loops = r; build(); }
+  function ready(r) { loops = r; if (!ctx) try { for (const k in r) bufOf(r[k]); } catch (e) { bufs.clear(); } build(); }
   function slices(g) { // fallback: keep each slice short so frames keep coming
     const t = performance.now(); let r; do { r = g.next(); } while (!r.done && performance.now() - t < 6);
     if (r.done) ready(r.value); else setTimeout(() => slices(g), 12);
   }
   function prepare() {
-    if (making) return; making = true;
+    if (making) return; making = true; if (!ctx) try { ctx0 = newCtx(); } catch (e) { ctx0 = null; } // (silent until start() resumes it at the first tap)
     try {
       const src = [rng, bubbleLoop, noiseLoop, norm, mixInto, synthAll].map(String).join('\n') +
         '\nonmessage = e => { const g = synthAll(e.data); let r; do r = g.next(); while (!r.done); const v = r.value, tr = []; for (const k in v) for (const a of v[k]) tr.push(a.buffer); postMessage(v, tr); };';
@@ -93,10 +100,9 @@ window.WaterSound = (function () {
   }
   function start() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ctx = new AC();
+    ctx = ctx0 || newCtx(); if (!ctx) return; if (ctx.state === 'suspended') ctx.resume();
     master = ctx.createGain(); master.gain.value = 0;
-    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; master.connect(comp); comp.connect(ctx.destination);
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; master.connect(comp); air = ctx.createGain(); comp.connect(air); air.connect(ctx.destination); bus = comp;
     prepare(); build();
   }
   return {
@@ -106,6 +112,10 @@ window.WaterSound = (function () {
     // ((v63b) a switch begins: the scene's sound fades out in 0.2 s and stays out; wake: the next scene's fades in)
     hush() { quiet = true; aim(0, 0.2); },
     wake() { quiet = false; aim(lvl(), 0.5); },
+    // ((v105)) under(x, a): x the share of the lens that is under water (0 above), a the air in the water there
+    under(x, a) { if (!ctx || !loops || !layers || !(x > 0) && !sea) return; if (!sea) sea = seaMake(); if (Math.abs(x - seaX) < 0.03 && Math.abs(a - seaA) < 0.05 && (x > 0.99) === (seaX > 0.99) && (x > 0) === (seaX > 0)) return;
+      if ((x > 0.5) !== (seaX > 0.5) && this.splash) this.splash(0.03, x > 0.5 ? 1.6 : 0.9); seaX = x; seaA = a; const t = ctx.currentTime, k = x * x * (3 - 2 * x); air.gain.setTargetAtTime(1 - k, t, 0.03); sea.out.gain.setTargetAtTime(0.95 * k, t, 0.03); sea.hum.gain.setTargetAtTime(k * (0.35 + 0.9 * a), t, 0.15); sea.bub.gain.setTargetAtTime(k * (0.10 + 1.2 * a), t, 0.15); },
+    get sea() { return { x: seaX, a: seaA, on: !!sea }; },
     // ((v103)) splash(R, U): a rock of radius R metres going in at U m/s
     splash(R, U) {
       if (!ctx || !master || !on || quiet) return; const sr = 24000, tp = 2.38 * Math.sqrt(R / 9.81), n = Math.floor(sr * (tp + 0.9)), b = ctx.createBuffer(2, n, sr), L = b.getChannelData(0), Q = b.getChannelData(1), big = Math.min(1, Math.sqrt(R / 0.12)); let lp = 0, l2 = 0;

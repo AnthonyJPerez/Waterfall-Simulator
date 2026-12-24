@@ -26,8 +26,11 @@
     <div class="bar" role="toolbar" aria-label="Simulation tools">
       <div class="group" id="tools">
         <button id="tool-look" data-tool="look" aria-pressed="true">Look</button>
-        <button id="tool-pour" data-tool="pour" aria-pressed="false">Pour water</button>
-        <button id="tool-rock" data-tool="rock" aria-pressed="false">Drop rock</button>
+        <button id="tool-dive" data-tool="dive" aria-pressed="false" title="Take the camera under water, and up again (key 8)">Dive</button>
+        <button id="tool-pour" data-tool="pour" aria-pressed="false" title="Pour water">Pour</button>
+        <button id="tool-rock" data-tool="rock" aria-pressed="false" title="Drop a rock">Rock</button>
+        <button id="tool-pebbles" data-tool="pebbles" aria-pressed="false">Pebbles</button>
+        <button id="tool-log" data-tool="log" aria-pressed="false">Log</button>
         <button id="tool-dig" data-tool="dig" aria-pressed="false">Dig</button>
         <button id="tool-pile" data-tool="pile" aria-pressed="false">Pile</button>
         <button id="tool-pack" data-tool="pack" aria-pressed="false">Pack</button>
@@ -35,7 +38,7 @@
       </div>
       <span class="sep"></span>
       <div class="group">
-        <button id="brush" class="ghost" title="Size of the rocks you drop, and of the brush for Dig, Pile, Pack and Smooth (keys [ and ])">Brush M</button>
+        <button id="brush" class="ghost" title="Size of the rocks, pebbles and wood you drop, and of the brush for Dig, Pile, Pack and Smooth (keys [ and ])">Brush M</button>
         <button id="undo" class="ghost" title="Take back the last stroke or rock (Ctrl+Z)" disabled>Undo</button>
       </div>
       <span class="sep"></span>
@@ -106,6 +109,8 @@
 <!--@ src/js/17-scene-rock-slide.js--></script>
 <script>
 <!--@ src/js/18-look.js--></script>
+<script>
+<!--@ src/js/18b-underwater.js--></script>
 <script>
 <!--@ src/js/19-play.js--></script>
 <script>

@@ -33,6 +33,12 @@ says which commit a published page came from. `git log --oneline -- package.json
 - The solver's step exists in several copies (desktop passes, the phone's single pass, compute kernels). A change to the physics goes into all.
 - Water is conserved: what leaves the grid at an edge comes back where it lands. Check that at 15 and 30 frames a second as well as 60.
 
+## Work waits for its shaders
+A shader is made in the background (`soon` in `src/js/03-engine.js`), and work that needs it waits in line, with everything after it behind it.
+- Read anything back only after `await E.sent()` (`E.sync`, `E.read` and `E.capture` do so themselves).
+- New contents for a texture that exists go through `E.put`; other calls to the device's queue or to three.js go through `E.inOrder`.
+- `window.GPU_HOLD = 0` before the page loads makes shaders the old way, which stops the page. Use it to find out whether a fault comes from this.
+
 ## Shader traps
 - No call with `out` or `inout` arguments behind `&&` or `||`: the translation calls it every time. Use nested `if`s.
 - No writing to a vector with a changing index (`v[i] = x`): some phones' chips (Mali) get it wrong.

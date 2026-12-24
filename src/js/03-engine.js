@@ -311,6 +311,9 @@ E.loadWGSL = async function () {
   const bin = Uint8Array.from(atob(el.textContent.trim()), c => c.charCodeAt(0));
   return await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
 };
+// ((v105) the bundle keeps each line of shader text once, and a shader as runs of lines (pack in tools/lib/page.js). A shader's text
+// is put together when a scene first asks for it: most are for other scenes, and all of them in full take 100 MB)
+E.wgslText = function (b, i) { const r = b.code[i], t = []; for (let k = 0, at = 0; k < r.length; k += 2) { at += r[k]; for (let n = r[k + 1]; n > 0; n--) t.push(b.lines[at++]); } return t.join('\n'); };
 E.init = async function (W, H, opts) {
   if (!navigator.gpu) throw Object.assign(new Error('this browser has no WebGPU'), { noGPU: true });
   // ((v75e) what the page keeps in files beside it: read in before anything asks for it)
@@ -327,12 +330,33 @@ E.init = async function (W, H, opts) {
   const c = opts.canvas; c.width = W; c.height = H;
   // (v63) every texture and buffer the page makes goes through gTex / gBuf and is counted until gGone destroys it, under
   // the name of who holds it (E.mem: bytes by owner; the descriptor's label says the same to the browser's tools)
+  // ((v105) work that waits for its shaders. A scene needs about 45 shaders at its first picture, and the driver takes seconds for the big
+  // ones. Asked for with the calls that wait, one after the other, they held the whole browser still for about ten seconds. Now all of them
+  // are asked for at once and made side by side (soon). A batch of work that has a shader still to come is written down as a list of calls
+  // (tape) in place of a command encoder, and everything after it waits behind it, in order, in `line`: later batches, new contents
+  // for textures (E.put), textures let go, the picture shown. pump() sends what is ready. The scripts notice nothing, but have to
+  // wait for E.sent() before they read back. window.GPU_HOLD = 0: the calls that wait, as before)
+  const line = [], sentQ = []; let taping = false, pumping = false, building = 0;
+  // (so many at a time: each big one takes the driver a lot of memory while it is made, which a phone has less of)
+  const asked = []; let atWork = 0; const next = () => { while (asked.length && atWork < (window.GPU_SIDE || (window.LOWRES ? 4 : 8))) { atWork++; asked.shift()(); } };
+  const soon = (ask, now) => { if (window.GPU_HOLD === 0) return now(); const s = { soon: true, pipe: null }; building++;
+    const got = x => { s.pipe = x; building--; atWork--; E.lastPipe = performance.now(); next(); pump(); };
+    asked.push(() => ask().then(got, e => { console.warn('shader: ' + String(e && e.message || e).slice(0, 200)); got(now()); })); next(); return s; }; // (a shader that is refused is asked for again the old way, which reports the error as before)
+  const tape = (list, needs) => new Proxy({}, { get: (_, k) => k === 'tape' ? list : k === 'needs' ? needs : (...a) => { const sub = k.startsWith('begin') ? [] : null; if (k === 'setPipeline' && a[0].soon) needs.add(a[0]);
+    list.push([k, a, sub]); return sub ? tape(sub, needs) : undefined; } });
+  const play = (list, on) => { for (const [k, a, sub] of list) { if (k === 'setPipeline' && a[0].soon) on.setPipeline(a[0].pipe); else { const r = on[k](...a); if (sub) play(sub, r); } } };
+  const pump = () => { if (pumping) return; pumping = true; while (line.length && (!line[0].needs || [...line[0].needs].every(s => s.pipe))) { try { line[0].run(); } catch (e) { console.error(e); } line.shift(); } pumping = false;
+    if (!line.length) for (const f of sentQ.splice(0)) f(); };
+  E.held = () => line.length > 0;
+  E.inOrder = f => { if (line.length) line.push({ run: f }); else f(); }; // (f now, or once everything before it has gone out)
+  E.sent = () => { E.flush(); return line.length ? new Promise(r => sentQ.push(r)) : Promise.resolve(); };
+  E.put = (to, a, lay, size) => { const c = line.length ? a.slice() : a; E.inOrder(() => dev.queue.writeTexture(to, c, lay, size)); };
   const BPPX = { rgba32float: 16, r32float: 4, rgba16float: 8, r16float: 2, rgba8unorm: 4, bgra8unorm: 4, depth24plus: 4 };
   const liveT = new Map(), liveB = new Map();
   const gTex = (d, who) => { d.label = who; const g = dev.createTexture(d); let px = 0; for (let l = 0; l < (d.mipLevelCount || 1); l++) px += Math.max(1, d.size[0] >> l) * Math.max(1, d.size[1] >> l);
     liveT.set(g, { b: px * (BPPX[d.format] || 4), who }); return g; };
   const gBuf = (d, who) => { d.label = who; const b = dev.createBuffer(d); liveB.set(b, { b: d.size, who }); return b; };
-  const gGone = o => { if (!o) return; liveT.delete(o); liveB.delete(o); o.destroy(); };
+  const gGone = o => { if (!o) return; liveT.delete(o); liveB.delete(o); E.inOrder(() => o.destroy()); };
   E.mem = function () { const r = { texN: liveT.size, texBytes: 0, bufN: liveB.size, bufBytes: 0, by: {} };
     for (const e of liveT.values()) { r.texBytes += e.b; r.by[e.who] = (r.by[e.who] || 0) + e.b; }
     for (const e of liveB.values()) { r.bufBytes += e.b; r.by[e.who] = (r.by[e.who] || 0) + e.b; }
@@ -343,11 +367,11 @@ E.init = async function (W, H, opts) {
   if (!off) { ctx = c.getContext('webgpu'); if (!ctx) throw Object.assign(new Error('the canvas could not start WebGPU'), { noGPU: true }); ctx.configure({ device: dev, format: canvasFmt, alphaMode: 'opaque' }); }
   const screenView = () => { if (!off) return ctx.getCurrentTexture().createView();
     if (!offT || offT.w !== (E.OW || E.W) || offT.h !== (E.OH || E.H)) { if (offT) gGone(offT.g); const g = gTex({ size: [E.OW || E.W, E.OH || E.H], format: 'rgba8unorm', usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC | GPUTextureUsage.TEXTURE_BINDING }, 'screen (offscreen)'); offT = { g, w: E.OW || E.W, h: E.OH || E.H, v: g.createView() }; } return offT.v; };
-  E.capture = async function (type, q) { if (!off) return E.canvas.toDataURL(type || 'image/png', q); E.flush(); const w = offT.w, h = offT.h, bpr = Math.ceil(w * 4 / 256) * 256, buf = gBuf({ size: bpr * h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }, 'capture');
+  E.capture = async function (type, q) { if (!off) return E.canvas.toDataURL(type || 'image/png', q); await E.sent(); const w = offT.w, h = offT.h, bpr = Math.ceil(w * 4 / 256) * 256, buf = gBuf({ size: bpr * h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }, 'capture');
     const en = dev.createCommandEncoder(); en.copyTextureToBuffer({ texture: offT.g }, { buffer: buf, bytesPerRow: bpr, rowsPerImage: h }, [w, h]); dev.queue.submit([en.finish()]); await buf.mapAsync(GPUMapMode.READ);
     const src = new Uint8Array(buf.getMappedRange()), id = new ImageData(w, h); for (let y = 0; y < h; y++) id.data.set(src.subarray(y * bpr, y * bpr + w * 4), y * w * 4); buf.unmap(); gGone(buf);
     const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; c2.getContext('2d').putImageData(id, 0, 0); return c2.toDataURL(type || 'image/png', q); };
-  E.gpu = dev; E.backend = 'three.js r' + window.THREE.REVISION + ' WebGPURenderer, shared device'; E.W = W; E.H = H; E.canvas = c; E.WGSL = bundle || {};
+  E.gpu = dev; E.backend = 'three.js r' + window.THREE.REVISION + ' WebGPURenderer, shared device'; E.W = W; E.H = H; E.canvas = c; E.WGSL = bundle ? bundle.programs : {};
   E.f32filter = feats.includes('float32-filterable'); E.floatBlend = feats.includes('float32-blendable'); E.adapterInfo = adapter.info || {}; // ((v73b) the GPU's name, for Measure)
   dev.lost.then(i => { if (i.reason === 'destroyed') return; E.gpuLost = i.message || i.reason || 'lost'; console.error('WebGPU device lost: ' + E.gpuLost); if (E.onLost) E.onLost(); });
   // (three.js move, phase 1) three.js r187's WebGPURenderer, on this same GPUDevice, owns the canvas and shows the
@@ -389,11 +413,11 @@ E.init = async function (W, H, opts) {
   const drawOverlay = (w, h) => { if (!E.overlay || !E.view || !E.overlay.children.length) return; const ac = R.autoClear; R.autoClear = false; R.render(E.overlay, E.cam3(E.view, w, h)); R.autoClear = ac; };
   E.present = function () { if (window.GPU_OFFSCREEN) return; const q = E.presentQuad(); if (q) { q.render(R); drawOverlay(offT.w, offT.h); } };
   // (tests) the presented picture drawn into a three.js render target and read back, to compare with E.capture's offT
-  E.presentRead = async function () { E.flush(); const q = E.presentQuad(); if (!q) return null;
+  E.presentRead = async function () { await E.sent(); const q = E.presentQuad(); if (!q) return null;
     const rt = new T.RenderTarget(offT.w, offT.h, { depthBuffer: false, type: T.UnsignedByteType, generateMipmaps: false });
     const was = R.getRenderTarget(); R.setRenderTarget(rt); q.render(R); drawOverlay(offT.w, offT.h); R.setRenderTarget(was);
     const px = await R.readRenderTargetPixelsAsync(rt, 0, 0, offT.w, offT.h); rt.dispose(); return { w: offT.w, h: offT.h, px }; };
-  E.offRead = async function () { E.flush(); const w = offT.w, h = offT.h, bpr = Math.ceil(w * 4 / 256) * 256, buf = dev.createBuffer({ size: bpr * h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+  E.offRead = async function () { await E.sent(); const w = offT.w, h = offT.h, bpr = Math.ceil(w * 4 / 256) * 256, buf = dev.createBuffer({ size: bpr * h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
     const en = dev.createCommandEncoder(); en.copyTextureToBuffer({ texture: offT.g }, { buffer: buf, bytesPerRow: bpr, rowsPerImage: h }, [w, h]); dev.queue.submit([en.finish()]); await buf.mapAsync(GPUMapMode.READ);
     const src = new Uint8Array(buf.getMappedRange()), px = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) px.set(src.subarray(y * bpr, y * bpr + w * 4), y * w * 4); buf.unmap(); buf.destroy(); return { w, h, px }; };
   E.gpuErrors = []; dev.addEventListener('uncapturederror', e => { if (E.gpuErrors.length < 20) { E.gpuErrors.push(e.error.message); console.error('WebGPU: ' + e.error.message.slice(0, 700)); } });
@@ -470,19 +494,22 @@ E.init = async function (W, H, opts) {
   const tmk = p => { if (E.tm && cpass && tmLast !== E.tm.name(p)) endPass(); if (E.tm) tmLast = E.tm.name(p); };
   E.chipTimes = async function (names, run, frames) { if (!dev.features.has('timestamp-query')) return null; await E.sync(); const max = 4096, own = [];
     try { const T = { qs: dev.createQuerySet({ type: 'timestamp', count: max }), n: 0, max, who: [], name: p => names.get(p) || p.nm || String(p.key || 'other').slice(0, 5) }; own.push(T.qs);
-      E.tm = T; for (let i = 0; i < frames; i++) { run(); E.flush(); } E.tm = null; if (!T.n) return null;
+      E.tm = T; for (let i = 0; i < frames; i++) { run(); E.flush(); } E.tm = null; await E.sent(); if (!T.n) return null;
       const a = dev.createBuffer({ size: 8 * T.n, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }), b = dev.createBuffer({ size: 8 * T.n, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }); own.push(a, b);
       const en = dev.createCommandEncoder(); en.resolveQuerySet(T.qs, 0, T.n, a, 0); en.copyBufferToBuffer(a, 0, b, 0, 8 * T.n); dev.queue.submit([en.finish()]); await b.mapAsync(GPUMapMode.READ);
       const t = new BigUint64Array(b.getMappedRange()), t0 = t.reduce((x, y) => y > 0n && y < x ? y : x, t[0] || 0n), ms = i => Number(t[i] - t0) / 1e6, sum = new Map(); let end = ms(0), all = 0;
       T.who.forEach((w, i) => { const e = ms(2 * i + 1), d = Math.max(0, e - Math.max(end, ms(2 * i))); end = Math.max(end, e); all += d; const r = sum.get(w) || [0, 0]; r[0] += d; r[1]++; sum.set(w, r); });
       return { all: all / frames, passes: T.who.length / frames, by: [...sum].map(([w, r]) => [w, r[0] / frames, r[1] / frames]).sort((x, y) => y[1] - x[1]) };
     } catch (e) { E.tm = null; return { err: String(e && e.message || e).slice(0, 80) }; } finally { for (const x of own) x.destroy(); } };
-  E.flush = function () { endPass(); batch = 0; if (!enc) return; if (ringAt) dev.queue.writeBuffer(ring, 0, stage, 0, ringAt); dev.queue.submit([enc.finish()]); enc = null; ringAt = 0; };
+  const send = (list, u, n) => { if (n) dev.queue.writeBuffer(ring, 0, u, 0, n); let e = list; if (Array.isArray(list)) { e = dev.createCommandEncoder(); play(list, e); } dev.queue.submit([e.finish()]); };
+  E.flush = function () { endPass(); batch = 0; if (!enc) return; const e = enc, n = ringAt; enc = null; ringAt = 0; taping = false;
+    if (e.tape) { const u = n ? stage.slice(0, n) : null; line.push({ needs: e.needs, run() { send(e.tape, u, n); } }); pump(); } else send(e, stage, n); };
+  const onTape = () => { if (enc && !enc.tape) E.flush(); taping = true; }; // (called before the first use of a shader that is still to come)
   // a page can queue work faster than a slow GPU finishes it: count frames still in flight so the loop can wait instead of piling up
-  let inflight = 0; E.endFrame = function () { E.flush(); E.present(); inflight++; dev.queue.onSubmittedWorkDone().then(() => { inflight--; }, () => { inflight--; }); };
-  E.busy = function () { return inflight >= 2; };
-  E.sync = async function () { E.flush(); await dev.queue.onSubmittedWorkDone(); };
-  const need = () => { endPass(); if (!enc) enc = dev.createCommandEncoder(); if (!sched) { sched = true; queueMicrotask(() => { sched = false; E.flush(); }); } return enc; };
+  let inflight = 0; E.endFrame = function () { E.flush(); inflight++; const show = () => { E.present(); dev.queue.onSubmittedWorkDone().then(() => { inflight--; }, () => { inflight--; }); }; E.inOrder(show); };
+  E.busy = function () { return inflight >= 2 || line.length > 0; };
+  E.sync = async function () { await E.sent(); await dev.queue.onSubmittedWorkDone(); };
+  const need = () => { endPass(); if (!enc) enc = taping || line.length ? tape([], new Set()) : dev.createCommandEncoder(); if (!sched) { sched = true; queueMicrotask(() => { sched = false; E.flush(); }); } return enc; };
   const LAY = { float: [4, 4], int: [4, 4], vec2: [8, 8], ivec2: [8, 8], vec3: [16, 12], vec4: [16, 16], mat3: [16, 48], mat4: [16, 64] };
   const emptyBGL = dev.createBindGroupLayout({ entries: [] }), emptyBG = dev.createBindGroup({ layout: emptyBGL, entries: [] });
   // devices that cannot filter 32-bit float textures: blend the four nearest texels in the shader. (v60b) For every
@@ -518,6 +545,7 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
     // (the build's capture run translates a shader the bundle does not have yet on the spot: tools/gpu/capture.js)
     const e = E.WGSL[key] || (window.__WGSL_MISS && (E.WGSL[key] = window.__WGSL_MISS(fs, vs || null, key)));
     if (!e) throw new Error('this shader is not in the WebGPU bundle (' + key + ')');
+    for (const s of ['fs', 'vs']) if (typeof e[s] === 'number') e[s] = E.wgslText(bundle, e[s]);
     // (without float32-filterable the modules are made per draw signature: modsFor)
     const m = E.f32filter ? modules[key] || (modules[key] = { k: key, fs: dev.createShaderModule({ code: PRE + e.fs }), vs: e.vs ? dev.createShaderModule({ code: PRE + e.vs }) : null }) : null;
     const p = { e, key, id: ++pid, m, mods: new Map(), u: {}, pipes: new Map(), bg: new Map(), last: {}, disc: /\bdiscard\b/.test(e.fs) };
@@ -549,11 +577,11 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
     const t = p.m ? e.fs : manual(e.fs, e.samplers.filter((q, i) => sig[i] === 'b')); return add + t.replace(/\bglobal\.(\w+)/g, (m, q) => K.get(q) || m); };
   const fixed = (p, sig) => { const F = p.fx; if (F.bad || window.GPU_FIX === 0) return null; let same = !!F.v; if (!F.v) F.v = new Int32Array(F.at.length);
     let hit = null; for (let i = 0; i < F.at.length; i++) { const x = p.i[F.at[i]]; if (F.v[i] !== x) { F.v[i] = x; same = false; (hit || (hit = new Set())).add(F.of[i]); } }
-    if (!same) { F.n++ > 0 && !E.fixHold && hit.forEach(k => { const c = (F.ch.get(k) || 0) + 1; F.ch.set(k, c); if (c === 3) { F.L.add(k); F.re = true; } }); F.n = 1; F.m = null; if (F.re) E.fix(p, F.L); return null; }
+    if (!same) { F.n++ > 0 && !E.fixHold && !(E.fixWait > performance.now()) && hit.forEach(k => { const c = (F.ch.get(k) || 0) + 1; F.ch.set(k, c); if (c === 3) { F.L.add(k); F.re = true; } }); F.n = 1; F.m = null; if (F.re) E.fix(p, F.L); return null; }
     if (++F.n < (window.GPU_FIXN || 40)) return null; if (F.m && F.m.sig === sig) return F.m; const k = p.key + '|' + sig + '|' + E.hash(F.v.join(',')); let m = fixMods.get(k);
-    if (!m) { const code = fixText(p, sig); if (!code) { F.bad = true; return null; } if (fixMods.size > 24) fixMods.clear(); m = { sig, k, code, fs: null, pipes: new Map() }; fixMods.set(k, m); } return F.m = m; };
+    if (!m) { if (E.fixWait > performance.now()) return null; const code = fixText(p, sig); if (!code) { F.bad = true; return null; } if (fixMods.size > 24) fixMods.clear(); m = { sig, k, code, fs: null, pipes: new Map() }; fixMods.set(k, m); } return F.m = m; };
   // (the second pipeline of a draw: null until it is there. One is made at a time, 1.5 s after the last of the page's own)
-  let fixBusy = false; E.lastPipe = 0; const fixPipe = (m, pk, mk) => { const q = m.pipes.get(pk); if (q) { E._nf = (E._nf || 0) + 1; return q; } if (q === null || fixBusy || performance.now() - E.lastPipe < (window.GPU_FIXN ? 0 : 1500)) return null;
+  let fixBusy = false; E.lastPipe = 0; const fixPipe = (m, pk, mk) => { const q = m.pipes.get(pk); if (q) { E._nf = (E._nf || 0) + 1; return q; } if (q === null || fixBusy || building || performance.now() - E.lastPipe < (window.GPU_FIXN ? 0 : 1500)) return null;
     m.pipes.set(pk, null); fixBusy = true; E.fixing = () => fixBusy; E._nfp = (E._nfp || 0) + 1; mk().then(x => { m.pipes.set(pk, x); fixBusy = false; }, x => { fixBusy = false; E.fixErr = String(x && x.message || x).slice(0, 300); console.warn('second shader: ' + E.fixErr); }); return null; };
   const scratch = new Map(); const scratchDepth = (w, h) => { const k = w + 'x' + h; let d = scratch.get(k); if (!d) { if (scratch.size > 12) { for (const x of scratch.values()) gGone(x.t); scratch.clear(); } const t = gTex({ size: [w, h], format: 'depth24plus', usage: TU.RENDER_ATTACHMENT }, 'scratch depth'); d = { t, v: t.createView() }; scratch.set(k, d); } return d.v; };
   // (v63) the scratch depth buffers let go (a scene unloaded: E.resetShared); they are made again as draws ask for them
@@ -591,11 +619,12 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
         let l2 = layO.get(fm); if (!l2) { l2 = dev.createBindGroupLayout({ entries: tg.map((t, i) => ({ binding: i, visibility: 4, storageTexture: { access: 'write-only', format: t.format } })).concat(br ? [{ binding: tg.length, visibility: 4, texture: { sampleType: 'unfilterable-float' } }] : []) }); layO.set(fm, l2); }
         let l0 = null; if (p.ubSize) { l0 = layCU.get(p.ubSize); if (!l0) { const bgl = dev.createBindGroupLayout({ entries: [{ binding: 0, visibility: 4, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: p.ubSize } }] });
           l0 = { bgl, bg: dev.createBindGroup({ layout: bgl, entries: [{ binding: 0, resource: { buffer: ring, size: p.ubSize } }] }) }; layCU.set(p.ubSize, l0); } }
-        const lay = dev.createPipelineLayout({ bindGroupLayouts: [l0 ? l0.bgl : emptyBGL, l1, l2] }); E.lastPipe = performance.now(); c = { use, l0, l1, l2, lay, pipe: dev.createComputePipeline({ layout: lay, compute: { module: dev.createShaderModule({ code }), entryPoint: 'main' } }) }; pipeCache.set(gk, c); }
+        const lay = dev.createPipelineLayout({ bindGroupLayouts: [l0 ? l0.bgl : emptyBGL, l1, l2] }); E.lastPipe = performance.now(); const cd = { layout: lay, compute: { module: dev.createShaderModule({ code }), entryPoint: 'main' } }; c = { use, l0, l1, l2, lay, pipe: soon(() => dev.createComputePipelineAsync(cd), () => dev.createComputePipeline(cd)) }; pipeCache.set(gk, c); }
       p.pipes.set(pk, c); }
     const bk = 'c' + sig + ids + '>' + tg.map(t => t.id).join(',') + (br ? '/' + o.blkT.id : ''); let g = p.bg.get(bk);
     if (!g) { const en = []; tex.forEach((t, i) => { if (c.use[i]) { en.push({ binding: 2 * i, resource: t.view }); en.push({ binding: 2 * i + 1, resource: samplerFor(t) }); } });
       g = { g1: dev.createBindGroup({ layout: c.l1, entries: en }), g2: dev.createBindGroup({ layout: c.l2, entries: tg.map((t, i) => ({ binding: i, resource: t.rt })).concat(br ? [{ binding: tg.length, resource: o.blkT.view }] : []) }) }; if (p.bg.size > 64) p.bg.clear(); p.bg.set(bk, g); }
+    if (c.pipe.soon) { if (c.pipe.pipe) c.pipe = c.pipe.pipe; else onTape(); }
     if (ringAt + p.slot > RING) E.flush();
     const at = ringAt; if (p.ubSize) { stage.set(p.b, at); ringAt += p.slot; }
     tmk(p); if (!cpass) { const en = need(); cpass = en.beginComputePass({ timestampWrites: tmw(p) }); E._np = (E._np || 0) + 1; }
@@ -628,16 +657,18 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
       vertex: { module: mods.vs || (tg ? fsqData : fsqScreen), entryPoint: 'main' },
       fragment: { module: fsm, entryPoint: 'main', targets: tg ? tg.map(t => ({ format: t.format, blend: bl })) : [{ format: canvasFmt, blend: bl }] },
       depthStencil: wantDepth ? { format: 'depth24plus', depthWriteEnabled: dwr, depthCompare: dcmp } : undefined, primitive: { topology: topo } }; };
+    if (o.prep) { const gk = mods.k + '|' + p.ubSize + '|' + pk; if (!pipe && !pipeCache.get(gk)) { o.prep.n++; E.lastPipe = performance.now(); dev.createRenderPipelineAsync(pipeDesc(mods.fs)).then(x => { if (!pipeCache.get(gk)) pipeCache.set(gk, x); o.prep.n--; }, x => { o.prep.n--; console.warn('prep: ' + String(x && x.message || x).slice(0, 200)); }); } return; } // ((v105))
     if (!pipe) {
       const gk = mods.k + '|' + p.ubSize + '|' + pk; pipe = pipeCache.get(gk); // ((v63) shared by every program of this shader)
       if (!pipe) {
-        pipe = dev.createRenderPipeline(pipeDesc(mods.fs)); E.lastPipe = performance.now();
+        const pd = pipeDesc(mods.fs); E.lastPipe = performance.now(); pipe = soon(() => dev.createRenderPipelineAsync(pd), () => dev.createRenderPipeline(pd));
         pipeCache.set(gk, pipe);
         if (window.GPU_TRACE) console.log('pipe ' + p.key + ' ' + pk + ' #' + (E._nd || 0));
       }
       p.pipes.set(pk, pipe);
     }
-    if (p.fx) { const m = fixed(p, sig); if (m) { const q = fixPipe(m, pk, () => dev.createRenderPipelineAsync(pipeDesc(m.fs || (m.fs = dev.createShaderModule({ code: PRE + m.code }))))); if (q) pipe = q; } } // ((v102e))
+    if (pipe.soon) { if (pipe.pipe) p.pipes.set(pk, pipe = pipe.pipe); else onTape(); }
+    if (p.fx && !o.odd && !pipe.soon) { const m = fixed(p, sig); if (m) { const q = fixPipe(m, pk, () => dev.createRenderPipelineAsync(pipeDesc(m.fs || (m.fs = dev.createShaderModule({ code: PRE + m.code }))))); if (q) pipe = q; } } // ((v102e))
     if (ringAt + p.slot > RING) E.flush();
     const at = ringAt; if (p.ubSize) { stage.set(p.b, at); ringAt += p.slot; }
     const cv = o.clear ? { r: o.clear[0], g: o.clear[1], b: o.clear[2], a: o.clear[3] } : undefined;
@@ -674,7 +705,7 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
     need().copyTextureToBuffer({ texture: t.g }, { buffer: buf, bytesPerRow: bpr, rowsPerImage: h }, [w, h]); E.flush();
     // ((v63) the copy is submitted here, so the texture may be destroyed before the answer comes back: the answer only
     // reaches JavaScript; and a read whose buffer failed to map still lets the buffer go)
-    buf.mapAsync(GPUMapMode.READ).then(() => { const src = new Float32Array(buf.getMappedRange()), out = new Float32Array(w * h * 4), n = bpp / 4;
+    E.sent().then(() => buf.mapAsync(GPUMapMode.READ)).then(() => { const src = new Float32Array(buf.getMappedRange()), out = new Float32Array(w * h * 4), n = bpp / 4;
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let k = 0; k < n; k++) out[(y * w + x) * 4 + k] = src[y * (bpr / 4) + x * n + k];
       buf.unmap(); gGone(buf); cb(out); }, e => { gGone(buf); if (fail) fail(new Error('the GPU did not return the read-back (' + String(e && e.message || e) + ')')); });
   };
@@ -696,7 +727,8 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
   E.compute = function (code, o) {
     let c = comps.get(code); if (!c) { const m = dev.createShaderModule({ code });
       const bgl = dev.createBindGroupLayout({ entries: o.tex.map((t, i) => ({ binding: i, visibility: 4, texture: { sampleType: 'unfilterable-float' } })).concat(o.buf.map((b, i) => ({ binding: o.tex.length + i, visibility: 4, buffer: { type: 'storage' } })), [{ binding: o.tex.length + o.buf.length, visibility: 4, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: 4 * o.u.length } }], (o.tex2 || []).map((t, i) => ({ binding: o.tex.length + o.buf.length + 1 + i, visibility: 4, texture: { sampleType: 'unfilterable-float' } }))) }); // ((v89) tex2)
-      c = { bgl, bgs: new Map(), pipe: dev.createComputePipeline({ layout: dev.createPipelineLayout({ bindGroupLayouts: [bgl] }), compute: { module: m, entryPoint: 'main' } }) }; comps.set(code, c); }
+      const cd = { layout: dev.createPipelineLayout({ bindGroupLayouts: [bgl] }), compute: { module: m, entryPoint: 'main' } }; c = { bgl, bgs: new Map(), pipe: soon(() => dev.createComputePipelineAsync(cd), () => dev.createComputePipeline(cd)) }; comps.set(code, c); }
+    if (c.pipe.soon) { if (c.pipe.pipe) c.pipe = c.pipe.pipe; else onTape(); }
     if (ringAt + ALIGN > RING) E.flush();
     const en = need(), at = ringAt; stage.set(new Uint8Array(new Uint32Array(o.u).buffer), at); ringAt += ALIGN;
     const k = o.tex.concat(o.tex2 || []).map(t => t.id).join(',') + '|' + (o.key || ''); let bg = c.bgs.get(k); // (key: names the buffers)
@@ -712,18 +744,20 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
   E.kernel = function (code, binds, bytes) {
     const l0 = dev.createBindGroupLayout({ entries: [{ binding: 0, visibility: 4, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: bytes } }] });
     const l1 = dev.createBindGroupLayout({ entries: [...binds].map((c, i) => Object.assign({ binding: i, visibility: 4 }, c === 't' ? { texture: { sampleType: 'unfilterable-float' } } : c === 'o' ? { storageTexture: { access: 'write-only', format: 'rgba32float' } } : c === 'h' ? { storageTexture: { access: 'write-only', format: 'rgba16float' } } : { buffer: { type: c === 'r' ? 'read-only-storage' : 'storage' } })) });
+    const cd = { layout: dev.createPipelineLayout({ bindGroupLayouts: [l0, l1] }), compute: { module: dev.createShaderModule({ code }), entryPoint: 'main' } };
     return { l1, binds, slot: Math.ceil(bytes / ALIGN) * ALIGN, bgs: new Map(), bg0: dev.createBindGroup({ layout: l0, entries: [{ binding: 0, resource: { buffer: ring, size: bytes } }] }),
-      pipe: dev.createComputePipeline({ layout: dev.createPipelineLayout({ bindGroupLayouts: [l0, l1] }), compute: { module: dev.createShaderModule({ code }), entryPoint: 'main' } }) }; };
+      pipe: soon(() => dev.createComputePipelineAsync(cd), () => dev.createComputePipeline(cd)) }; };
   E.runKernel = function (k, u8, res, nx, ny = 1) {
     const id = res.map(r => r.id).join(','); let g = k.bgs.get(id);
     if (!g) { g = dev.createBindGroup({ layout: k.l1, entries: res.map((r, i) => ({ binding: i, resource: k.binds[i] === 't' ? r.view : k.binds[i] === 'o' || k.binds[i] === 'h' ? r.rt : { buffer: r.b } })) }); if (k.bgs.size > 64) k.bgs.clear(); k.bgs.set(id, g); }
+    if (k.pipe.soon) { if (k.pipe.pipe) k.pipe = k.pipe.pipe; else onTape(); }
     if (ringAt + k.slot > RING) E.flush();
     const at = ringAt; stage.set(u8, at); ringAt += k.slot;
     tmk(k); if (!cpass) { const en = need(); cpass = en.beginComputePass({ timestampWrites: tmw(k) }); E._np = (E._np || 0) + 1; }
     cpass.setPipeline(k.pipe); cpass.setBindGroup(0, k.bg0, [at]); cpass.setBindGroup(1, g); cpass.dispatchWorkgroups(nx, ny); E._nd = (E._nd || 0) + 1; E._ncd = (E._ncd || 0) + 1; if (++batch >= 256) E.flush(); };
   E.kbuf = (bytes, who) => { const r = { id: 'k' + (++E._tid), b: gBuf({ size: bytes, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST }, who) }; if (E.own) (E.own.bufs || (E.own.bufs = [])).push(r); return r; }; // (freed with its scene)
   // ((v83) Measure: the graphics chip's own prices, in microseconds a pass, smallest of three runs. Raw WGSL, so nothing to translate)
-  E.chipTest = async function () { if (!E.compCan) return ''; E.flush(); const W = 384, H = 256, out = [], us = x => x < 100 ? x.toFixed(1) : x.toFixed(0), made = [];
+  E.chipTest = async function () { if (!E.compCan) return ''; await E.sent(); const W = 384, H = 256, out = [], us = x => x < 100 ? x.toFixed(1) : x.toFixed(0), made = [];
     const mk = (w, h) => { const t = dev.createTexture({ size: [w, h], format: 'rgba32float', usage: TU.RENDER_ATTACHMENT | TU.TEXTURE_BINDING | TU.STORAGE_BINDING }); made.push(t); return t.createView(); };
     const best = async (n, rec) => { let b = 1e9; for (let k = 0; k < 4; k++) { await dev.queue.onSubmittedWorkDone(); const t = performance.now(), en = dev.createCommandEncoder(); rec(en, n); dev.queue.submit([en.finish()]); await dev.queue.onSubmittedWorkDone(); if (k) b = Math.min(b, performance.now() - t); } return 1000 * b / n; };
     const L = (e) => dev.createBindGroupLayout({ entries: e }), tx = v => ({ binding: 0, visibility: v, texture: { sampleType: 'unfilterable-float' } }), st = { binding: 1, visibility: 4, storageTexture: { access: 'write-only', format: 'rgba32float' } };
