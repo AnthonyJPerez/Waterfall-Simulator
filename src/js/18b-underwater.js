@@ -251,13 +251,16 @@ void main(){ vec2 fc=gl_FragCoord.xy-0.5*uRes; float cr=cos(uSway.z), sr=sin(uSw
   if(und>0.01 && uWet.w>0.){ vec2 k=c2/as*dot(c2,c2)*uWet.w*0.011, e=1./uRes*(0.45+1.6*dot(c2,c2)); vec3 q=vec3(S(uv-k).r,0.,S(uv+k).b), b=0.25*(S(uv+e)+S(uv-e)+S(uv+vec2(e.x,-e.y))+S(uv+vec2(-e.x,e.y))); q=vec3(q.r+b.r,c.g+b.g,q.b+b.b)*0.5; c=mix(c,q,und); }
   if(uLens.y<0.5 && R>0.){ // the water climbs the glass by up to 3 mm: a small wedge that shows the bright air above, drawn out, over a thin dark line; it lies on the lens, so it is blurred
     float bh=min(0.0032,0.05*R*uFovA), t=hs/bh; vec2 up=vec2(dot(vec3(0.,1.,0.),uCam[0]),dot(vec3(0.,1.,0.),uCam[1])); up=up/max(length(up),1e-3); float px=bh/(R*uFovA); // (px: the band's height as a share of the picture's)
-    if(t>-0.8 && t<1.6){ float w=smoothstep(1.5,0.75,t)*smoothstep(-0.7,0.05,t); vec3 a=vec3(0.); for(int k=0;k<6;k++){ float f=float(k)/5.; a+=S(uv+up/as*px*(1.2+f*5.*(1.2-clamp(t,0.,1.)))); } a/=6.;
+    if(t>-0.8 && t<1.6){ float w=smoothstep(1.5,0.75,t)*smoothstep(-0.7,0.05,t); vec3 a=vec3(0.); float jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715)))); for(int k=0;k<6;k++){ float f=(float(k)+jt)/6.; a+=S(uv+up/as*px*(1.2+f*5.*(1.2-clamp(t,0.,1.)))); } a/=6.;
       float l=mix(0.42,1.12,smoothstep(0.02,0.55,t)); c=mix(c,a*l+0.05*smoothstep(0.3,0.7,t)*smoothstep(1.2,0.7,t),w*0.9); } }
   if(uWet.x>0.5){ float T=uWet.y, film=exp(-T*4.5); // a film runs off within half a second and leaves a few drops, each a small lens that shows the view upside down
-    if(film>0.02){ float n=nz2(vec3(uv.x*as.x*9.,uv.y*2.2+T*3.,uWet.z*7.)).x-0.5, n2=nz2(vec3(uv.x*as.x*23.,uv.y*5.+T*5.,uWet.z*7.+3.)).x-0.5; vec2 d=vec2(n2*0.35+n*0.2,n)*0.09*film; c=mix(c,0.34*(S(uv+d)+S(uv+d*1.4+vec2(0.,0.012*film))+S(uv+d*0.7-vec2(0.,0.012*film))),min(film*1.6,1.)); }
+    vec2 dd=vec2(0.); float br=0., mk=0.; // (how far the view is bent here, how much blurred, how much water there is)
+    if(film>0.02){ float n=nz2(vec3(uv.x*as.x*9.,uv.y*2.2+T*3.,uWet.z*7.)).x-0.5, n2=nz2(vec3(uv.x*as.x*23.,uv.y*5.+T*5.,uWet.z*7.+3.)).x-0.5; dd=vec2(n2*0.35+n*0.2,n)*0.09*film*as; br=0.010*film; mk=min(film*1.6,1.); }
     for(int i=0;i<7;i++){ vec2 h=h22(vec2(float(i)*1.7+uWet.z*13.1,4.1+uWet.z)), h2=h22(vec2(float(i)*3.1+9.,uWet.z*5.3+2.)); float lf=0.9+1.1*h2.x, k=smoothstep(0.12,0.4,T)*smoothstep(lf,lf*0.45,T); if(k<0.02) continue; // (a few run down and are gone within two seconds: soft smears, wider than high at no place, that bend the view a little)
       vec2 p=(h-0.5)*as; p.y=mix(p.y,0.5,0.35)-0.10*T-0.28*T*T*(0.4+h2.y); vec2 q=c2-p; q.x+=0.010*sin(q.y*23.+6.28*h.x)+0.006*sin(q.y*61.+h.y*9.); float r=0.020+0.022*h2.y, y=q.y>0. ? q.y/(r*(2.+7.*T)) : q.y/(1.2*r), l=length(vec2(q.x/r,y)); if(l>1.) continue; float w=(1.-l*l); w*=w*k;
-      vec2 d=-vec2(q.x,q.y>0. ? 0.15*q.y : q.y)*1.1*w; c=mix(c,0.25*(S(uv+d/as)+S(uv+(d+vec2(0.012,0.004))/as)+S(uv+(d-vec2(0.012,-0.006))/as)+S(uv+(d+vec2(0.,-0.014))/as))*1.04,min(1.6*w,1.)); } }
+      dd-=vec2(q.x,q.y>0. ? 0.15*q.y : q.y)*1.1*w; br+=0.012*w; mk=max(mk,min(1.6*w,1.)); }
+    if(mk>0.01){ vec3 a=vec3(0.); float rt=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715)))); // (sixteen looks on a disc, turned from pixel to pixel: a blur, where a few fixed ones would show as echoes)
+      for(int k=0;k<16;k++){ float f=(float(k)+0.5)/16., th=float(k)*2.39996+rt; a+=S(uv+(dd*(0.8+0.4*fract(f*7.+rt))+vec2(cos(th),sin(th))*sqrt(f)*br)/as); } c=mix(c,a/16.*mix(1.,1.03,mk),mk); } }
   o=vec4(clamp(c,0.,1.),s0.a); }`);
   const pLum = mk(H0 + `
 uniform sampler2D uSrc; in vec2 vUV; out vec4 o; void main(){ float s=0.; for(int j=0;j<4;j++) for(int i=0;i<4;i++){ vec3 c=textureLod(uSrc,vUV+(vec2(i,j)-1.5)/32.,0.).rgb; s+=log(max(dot(c,vec3(0.2126,0.7152,0.0722)),1e-4)); } o=vec4(s/16.); }`);
@@ -272,7 +275,7 @@ uniform sampler2D uSrc; in vec2 vUV; out vec4 o; void main(){ float s=0.; for(in
     return { c: P.c.map((x, i) => mixN(x, g + d[i], t)), d: d.map(x => 0.8 * x), hz: P.hz.map((x, i) => mixN(x, h[i] * q, 0.5 * t)), set: h.map(x => 0.62 * clamp(Math.pow(x / lumi(h), 0.6), 0.5, 1.5)) }; }, mixN = (a, b, t) => a + (b - a) * t;
   const NS = P.bub, slA = new Float32Array(4 * NS); let SL = null, slN = -1;
   const UW = { P, map: null, on: false, full: false, wet: 0, expo: 1, settle: 1 };
-  let T = null, C = null, none = null, cBusy = false, cAt = -1e9, n = 0, bedK = '', envK = '', envAt = -99, envO = [0, 0, 0], lumBusy = false, wasIn = false, outAt = -1e9, outN = 0, tLast = 0, warm = null, lastOn = -1e9, setT = 0, burT = -1, burP = [0, 0, 0];
+  let T = null, C = null, none = null, cBusy = false, cAt = -1e9, n = 0, bedK = '', envK = '', envAt = -99, envO = [0, 0, 0], lumBusy = false, wasIn = false, outAt = -1e9, outN = Math.floor(Math.random() * 97), tLast = 0, warm = null, lastOn = -1e9, setT = 0, burT = -1, burP = [0, 0, 0];
   const dr = [0, 0], drift = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], rise = [0, 0.07, 0.17, 0.25];
   const tex = (W, H) => { if (T && T.W === W && T.H === H) return T; free(); const e = window.LOWRES ? 512 : 1024, bs = (window.LOWRES ? 768 : 1280) / Math.max(D[0], D[1]);
     return T = { W, H, a: E.tex(SW, SH, { fmt: 'rgba16f', pic: true }), b: E.tex(SW, SH, { fmt: 'rgba16f', pic: true }), c: E.tex(SW, SH, { fmt: 'rgba16f', pic: true }), s: E.tex(W, H, { fmt: 'rgba16f', depth: true, nearest: true, pic: true }), e: E.tex(e, e, { fmt: 'rgba16f', depth: true, mips: true, pic: true }), g: E.tex(Math.round(D[0] * bs), Math.round(D[1] * bs), { fmt: 'rgba16f', depth: true, mips: true, pic: true }), l: E.tex(W, H, { fmt: 'rgba8', pic: true }), m: E.tex(8, 8, { fmt: 'rgba32f', nearest: true }) }; };
