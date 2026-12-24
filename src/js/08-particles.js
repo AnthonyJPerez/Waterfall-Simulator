@@ -618,7 +618,7 @@ precision highp float; precision highp sampler2D;
   // each landing droplet counts by its impact energy: nothing below an onset speed (water that slides in gently
   // entrains no air), rising with the square of the speed above it
   const PU = L.cfg.unit || 1; // ((v76) metres per scene unit)
-  const IMPW = (cfg.impactV && !window.NOIMPW) ? `    { float e=dot(v.xyz,v.xyz)*${PU.toFixed(4)}; float we=13736.*length(v.xyz)*abs(texelFetch(uAux,c,0).z)*${(PU * PU).toFixed(6)}; vW=(v.w<10. ? smoothstep(25.,150.,we) : 1.)*clamp((e-${(cfg.impactV[0] ** 2).toFixed(3)})/${(cfg.impactV[1] ** 2 - cfg.impactV[0] ** 2).toFixed(3)},0.,${(cfg.impactV[2] || 1.6).toFixed(2)}); }` : '';
+  const IMPW = (cfg.impactV && !window.NOIMPW) ? `    { float e=${window.LANDV === 0 ? 'dot(v.xyz,v.xyz)' : 'v.y*v.y'}*${PU.toFixed(4)}; float we=13736.*length(v.xyz)*abs(texelFetch(uAux,c,0).z)*${(PU * PU).toFixed(6)}; vW=(v.w<10. ? smoothstep(25.,150.,we) : 1.)*clamp((e-${(cfg.impactV[0] ** 2).toFixed(3)})/${(cfg.impactV[1] ** 2 - cfg.impactV[0] ** 2).toFixed(3)},0.,${(cfg.impactV[2] || 1.6).toFixed(2)}); }` : '';
   const pImp = E.program(`#version 300 es
 precision highp float; in float vW; out vec4 o; void main(){ o=vec4(vW,0.,0.,1.); }`, HDR.replace('in vec2 vUV;', '') + `
   out float vW;
