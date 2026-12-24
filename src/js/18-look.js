@@ -339,6 +339,17 @@ void main(){
     v*=ao; }
   o=vec4(s,sd,clamp(v*2./uSunQ,0.,1.),clamp(vw*2./uSunQ,0.,1.));
 }`);
+    // ((v105) the soft edge of a shadow lies on both sides of its line: ground in the sun this near to a shadow takes over how far off the
+    // ground is that casts it, so its looks spread as wide as those inside. Without it the edge was the map's own cells, in steps)
+    const pSunW = E.program(HEAD + `in vec2 vUV; out vec4 o; uniform sampler2D uT;
+void main(){ ivec2 c=ivec2(gl_FragCoord.xy), m=textureSize(uT,0)-1; vec4 a=texelFetch(uT,c,0); float e=uLt3.y, y0=sBfW(uSunR.xy+vUV*uSunR.zw), g=a.g;
+  for(int i=0;i<48;i++){ float r=1.+15.*pow((float(i)+0.5)/48.,1.5), an=float(i)*2.3999632; vec4 b=texelFetch(uT,clamp(c+ivec2(round(vec2(cos(an),sin(an))*r)),ivec2(0),m),0);
+    if(b.r>y0+0.35*e && b.g*uLt3.x>(r-1.)*e) g=max(g,b.g); }
+  // (the outermost cell of a shadow keeps only the height that shades its own ground fully: between a lit cell and one 2 m under a shadow's top, the
+  // light changed within a sliver of the cell, which drew the cells' own corners)
+  float R=a.r, wd=max(2.*g*uLt3.x,0.6*e); for(int i=0;i<9;i++){ ivec2 d=ivec2(i%3-1,i/3-1), q=clamp(c+d,ivec2(0),m); float yn=sBfW(uSunR.xy+(vec2(q)+0.5)*e);
+    if(texelFetch(uT,q,0).r<yn+0.35*e) R=min(R,y0+0.35*e+wd); }
+  o=vec4(max(R,min(a.r,y0)),g,a.ba); }`);
     // ((v75c) the leaf map: periodic value noise, broad gaps, branches of leaves and single leaves)
     const pLeaf = E.program(`#version 300 es
 precision highp float; in vec2 vUV; out vec4 o;
@@ -2065,10 +2076,10 @@ var<workgroup> fl: array<u32, 64>;
     const sunMap = function (U) {
       U.uPlN = 0; if (PL && K.plants > 0) { const v = L.terrVer || 0; if (PL.src !== L.terr.g || PL.ver !== v) { E.pass(pPlH, Object.assign({ uPA: PL.a, uState: L.state.a }, U), PL.h); PL.src = L.terr.g; PL.ver = v; } U.uPlN = PL.n; }
       if (!SM) { const D = cfg.domain, pad = 0.12 * Math.max(D[0], D[1]), R = [-pad, -pad, D[0] + 2 * pad, D[1] + 2 * pad], k = Math.min((window.LOWRES ? 1024 : 1536) / Math.max(R[2], R[3]), TW / D[0]);
-        SM = { t: E.tex(Math.round(R[2] * k), Math.round(R[3] * k), { fmt: 'rgba16f' }), R, e: 1 / k, src: null, ver: -1, at: 0 }; }
+        SM = { t: E.tex(Math.round(R[2] * k), Math.round(R[3] * k), { fmt: 'rgba16f' }), R, e: 1 / k, src: null, ver: -1, at: 0 }; if (window.SHADE_EDGE !== 0) SM.t0 = E.tex(Math.round(R[2] * k), Math.round(R[3] * k), { fmt: 'rgba16f' }); }
       U.uSunR = SM.R; U.uLt3 = [K.sunSoft, SM.e, K.canX, K.canZ];
       const v = L.terrVer || 0, now = performance.now();
-      if ((SM.src !== L.terr.g || SM.ver !== v || SM.sun !== U.uSunD.join()) && (!SM.src || now - SM.at > (window.LOWRES ? 1200 : 500))) { E.pass(pSunH, Object.assign({ uSunQ: window.LOWRES ? 8 : 16 }, U, PL ? { uPA: PL.a, uPH: PL.h } : {}), SM.t); SM.src = L.terr.g; SM.ver = v; SM.at = now; SM.sun = U.uSunD.join(); }
+      if ((SM.src !== L.terr.g || SM.ver !== v || SM.sun !== U.uSunD.join()) && (!SM.src || now - SM.at > (window.LOWRES ? 1200 : 500))) { E.pass(pSunH, Object.assign({ uSunQ: window.LOWRES ? 8 : 16 }, U, PL ? { uPA: PL.a, uPH: PL.h } : {}), SM.t0 || SM.t); if (SM.t0) E.pass(pSunW, Object.assign({ uT: SM.t0 }, U), SM.t); SM.src = L.terr.g; SM.ver = v; SM.at = now; SM.sun = U.uSunD.join(); }
       U.uSunH = SM.t;
       if (!SM.leaf) { SM.leaf = E.tex(1024, 1024, { fmt: 'rgba8', repeat: true, mips: true }); E.pass(pLeaf, {}, SM.leaf); E.genMips(SM.leaf); }
       U.uLeaf = SM.leaf; U.uCan = [K.light > 0.5 ? K.canK : 0, K.canC, K.canW, K.canS];
