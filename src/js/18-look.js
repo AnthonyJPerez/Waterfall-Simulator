@@ -920,23 +920,26 @@ void main(){
 #ifdef SKY_ORIGIN
   gSkyBlur=1.; // ((v78) indoors, the room out of focus: its book spines, bent by the ripples, looked like wood grain on the stones)
 #endif
-  vec3 refl=skyColor(rr); if(rgh>0.004) refl=mix(refl,0.5*(skyColor(vec3(0.,1.,0.))+skyColor(normalize(vec3(rr.x,0.15,rr.z)))),rgh*0.8);
+  // ((v105) the search for what the water mirrors comes before the sky and the bank: where it finds the scene in full, those two would be
+  // painted over, so they are not worked out. sW: how much of the mirror it found; hR: its colour)
+  float Fq=min(schlick(max(dot(v,n),0.),0.02),mix(1.,uAirF,smoothstep(0.25,0.7,air))), sW=0.; vec3 hR=vec3(0.);
+  if(uSsr>0. && flm<0.5 && Fq>0.035){ float d=0.45*uBankR, hit=0., sK=uRes.y/uFov; vec3 hc=vec3(0.), e0=sView(P), e1=vec3(dot(rr,uCam[0]),dot(rr,uCam[1]),dot(rr,uCam[2])); vec2 sH=0.5*uRes; /* (the ray in the eye's own axes: a straight line, so a step is one sum) */ // ((v86) 12 looks, each 1.45 times farther; the last one refined twice)
+    for(int k=0;k<12;k++){ vec3 q=e0+e1*d; if(q.z<=0.) break; vec2 sc=sH+q.xy*(sK/q.z); if(any(lessThan(sc,vec2(0.)))||any(greaterThanEqual(sc,uRes))) break;
+      vec4 gb=texelFetch(uG,ivec2(sc),0); float gp=length(q)-gb.a;
+      if(gb.a>0. && gp>0. && gp<0.5*d){ float a=d/1.45, b=d; for(int r=0;r<3;r++){ float m=0.5*(a+b); vec3 qm=e0+e1*m; vec2 sm=sH+qm.xy*(sK/qm.z); vec4 gm=texelFetch(uG,ivec2(clamp(sm,vec2(0.),uRes-1.)),0); if(length(qm)>gm.a){ b=m; gb=gm; sc=clamp(sm,vec2(0.),uRes-1.); } else a=m; }
+        vec2 ed=min(sc,uRes-sc)/uRes; hit=smoothstep(0.,0.06,min(ed.x,ed.y)); hc=gb.rgb/(1.+gb.g); float ws=1./(1.+gb.g);
+        for(int r=0;r<4;r++){ vec2 oq=(r<2 ? vec2(1.6,0.7) : vec2(-0.7,1.6))*(r==0||r==2 ? 1. : -1.)*mix(1.,2.,smoothstep(0.5,4.,d*UNIT)); vec4 gq=texelFetch(uG,ivec2(clamp(sc+oq,vec2(0.),uRes-1.)),0); float wq=step(0.001,gq.a)/(1.+gq.g); hc+=gq.rgb*wq; ws+=wq; } // (bright specks weigh less)
+        hc/=ws; if(uPvK>0.) hc=mix(hc,texture(uPv,sc/uRes).rgb,uPvK*smoothstep(0.03,0.16,rr.y)*(1.-uMirS*smoothstep(0.05,0.16,length(n.xz)/max(n.y,0.1)))); /* (a ray that skims the water would meet the next wave first, not the white foot of the fall) */ break; }
+      d*=1.45; }
+    sW=hit*(1.-0.5*rgh)*(1.-smoothstep(0.2,0.5,flm))*smoothstep(0.035,0.05,Fq); hR=hc; }
+  vec3 refl=hR; if(sW<0.95){ refl=skyColor(rr); if(rgh>0.004) refl=mix(refl,0.5*(skyColor(vec3(0.,1.,0.))+skyColor(normalize(vec3(rr.x,0.15,rr.z)))),rgh*0.8);
   if(uMirC>0.) refl/=1.+(1.-flm)*dot(refl,vec3(0.3,0.6,0.1))/uMirC;
   { float oc=0.; vec3 qh=P; for(int k=1;k<=4;k++){ float d=float(k*k)*0.1*uBankR; vec3 q=P+rr*d; float o1=smoothstep(0.,0.1*d,sBfW(q.xz)-q.y); if(o1>oc){ oc=o1; qh=q; } }
     if(oc>0.){ vec3 bank=AMB_COL*0.3+SUN_COL*sh*0.04; if(uLt2.w>0.5) bank=0.8*skyColor(normalize(vec3(rr.x,0.12,rr.z))); // ((v75c) a bank outside the picture: the forest's foot, not a flat grey)
       vec4 cp=sProj(qh); vec2 sc=(cp.xy/cp.w*0.5+0.5)*uRes;
       if(cp.w>0. && all(greaterThan(sc,vec2(0.))) && all(lessThan(sc,uRes))){ vec4 gb=texelFetch(uG,ivec2(sc),0); bank=mix(bank,gb.rgb,smoothstep(0.5,0.,abs(gb.a-length(qh-uEye))/max(length(qh-uEye),1e-3))); }
       refl=mix(refl,bank,oc*(1.-0.5*rgh)); } }
-  float Fq=min(schlick(max(dot(v,n),0.),0.02),mix(1.,uAirF,smoothstep(0.25,0.7,air)));
-  if(uSsr>0. && flm<0.5 && Fq>0.035){ float d=0.45*uBankR, hit=0.; vec3 hc=vec3(0.); // ((v86) 12 looks, each 1.45 times farther; the last one refined twice)
-    for(int k=0;k<12;k++){ vec3 q=P+rr*d; vec4 cp=sProj(q); if(cp.w<=0.) break; vec2 sc=(cp.xy/cp.w*0.5+0.5)*uRes; if(any(lessThan(sc,vec2(0.)))||any(greaterThanEqual(sc,uRes))) break;
-      vec4 gb=texelFetch(uG,ivec2(sc),0); float gp=length(q-uEye)-gb.a;
-      if(gb.a>0. && gp>0. && gp<0.5*d){ float a=d/1.45, b=d; for(int r=0;r<3;r++){ float m=0.5*(a+b); vec3 qm=P+rr*m; vec4 cm=sProj(qm); vec2 sm=(cm.xy/cm.w*0.5+0.5)*uRes; vec4 gm=texelFetch(uG,ivec2(clamp(sm,vec2(0.),uRes-1.)),0); if(length(qm-uEye)>gm.a){ b=m; gb=gm; sc=clamp(sm,vec2(0.),uRes-1.); } else a=m; }
-        vec2 ed=min(sc,uRes-sc)/uRes; hit=smoothstep(0.,0.06,min(ed.x,ed.y)); hc=gb.rgb/(1.+gb.g); float ws=1./(1.+gb.g);
-        for(int r=0;r<4;r++){ vec2 oq=(r<2 ? vec2(1.6,0.7) : vec2(-0.7,1.6))*(r==0||r==2 ? 1. : -1.)*mix(1.,2.,smoothstep(0.5,4.,d*UNIT)); vec4 gq=texelFetch(uG,ivec2(clamp(sc+oq,vec2(0.),uRes-1.)),0); float wq=step(0.001,gq.a)/(1.+gq.g); hc+=gq.rgb*wq; ws+=wq; } // (bright specks weigh less)
-        hc/=ws; if(uPvK>0.) hc=mix(hc,texture(uPv,sc/uRes).rgb,uPvK*smoothstep(0.03,0.16,rr.y)*(1.-uMirS*smoothstep(0.05,0.16,length(n.xz)/max(n.y,0.1)))); /* (a ray that skims the water would meet the next wave first, not the white foot of the fall) */ break; }
-      d*=1.45; }
-    refl=mix(refl,hc,uSsr*hit*(1.-0.5*rgh)*(1.-smoothstep(0.2,0.5,flm))*smoothstep(0.035,0.05,Fq)); }
+  refl=mix(refl,hR,min(uSsr*sW+(1.-uSsr)*smoothstep(0.8,0.95,sW),1.)); }
   float F=schlick(max(dot(v,n),0.),0.02); F=min(F,mix(1.,uAirF,smoothstep(0.25,0.7,air))); // ((v98s))
   vec3 Ls=SUN_DIR; vec3 hv=normalize(v+Ls);
   float rough=mix(0.02,0.06,smoothstep(0.02,0.3,sp*sqrt(UNIT)))+0.05*smoothstep(0.3,2.,sp)+0.22*rgh;
