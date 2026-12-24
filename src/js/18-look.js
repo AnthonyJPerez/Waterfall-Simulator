@@ -1225,6 +1225,21 @@ void main(){
     if (wavOn) { E.clear(S.wv.a); E.clear(S.wv.b); E.clear(S.wvP); let w = SW, h = SH; for (let i = 0; i < WL; i++) { w = Math.ceil(w / 2); h = Math.ceil(h / 2); S.wvL.push(E.tex(w, h, { fmt: 'rgba16f' })); }
       S.wvT = E.tex(33, 4, { fmt: 'rgba16f' }); const T = WAVE_TAB, a = new Float32Array(33 * 4 * 4); T.forEach((r, x) => { for (let y = 0; y < 4; y++) for (let k = 0; k < 4; k++) a[4 * (y * 33 + x) + k] = r[4 * y + k]; });
       E.gpu.queue.writeTexture({ texture: S.wvT.g }, CK.f16(a), { bytesPerRow: 33 * 8, rowsPerImage: 4 }, [33, 4]); }
+    // (v105) how fast the water comes down: sums over blocks of cells of power times speed, and power
+    const FH = { h: 0, sv: 0, s: 0, t: 0, n: -1 }; if (wavOn) { FH.T = E.tex(24, 16, { fmt: 'rgba32f', nearest: true });
+      FH.p = E.program(HEAD + `
+uniform sampler2D uState, uHitW; uniform vec4 uFhK; out vec4 o;
+void main(){
+  ivec2 M=textureSize(uState,0), B=(M+ivec2(23,15))/ivec2(24,16), c0=ivec2(gl_FragCoord.xy)*B; float a=0., b=0., dx=uDomain.x/float(M.x);
+  for(int j=0;j<24;j++){ if(j>=B.y) break; for(int i=0;i<24;i++){ if(i>=B.x) break; ivec2 c=c0+ivec2(i,j); if(c.x>=M.x||c.y>=M.y) continue;
+    vec4 h=texelFetch(uHitW,c,0); if(h.g>0.){ float w=h.r/h.g, e=h.r*w*uFhK.x; a+=e*w; b+=e; }
+    vec4 q=texelFetch(uState,c,0); float v=length(q.yz); if(q.x<uFhK.y||v<0.2||v*v<2.9*9.81*q.x) continue; // (shooting water, its front: the next cell still shoots or not, the one after is slow and deeper)
+    ivec2 d=ivec2(round(q.yz/v*1.2)); vec4 q2=texelFetch(uState,clamp(c+2*d,ivec2(0),M-1),0), q1=texelFetch(uState,clamp(c+d,ivec2(0),M-1),0); if(q2.x<1.5*q.x||dot(q2.yz,q2.yz)>9.81*q2.x||dot(q1.yz,q1.yz)<9.81*q1.x) continue;
+    float f=v*v*v*q.x*dx; a+=f*v; b+=f; } }
+  o=vec4(a,b,0.,0.); }`); }
+    const fallH = dt => { const LF = L.falls, w = Math.sqrt(cfg.unit || 1); FH.t -= dt * w; if (FH.t > 0 || FH.busy) return; FH.t = 0.25; const hit = LF && LF.hit && LF.hitN !== FH.n; if (LF) FH.n = LF.hitN;
+      E.pass(FH.p, { uState: L.state.a, uHitW: hit ? LF.hit : rip0, uFhK: [hit && LF.Q ? LF.Q / dt : 0, 0.004 / (cfg.unit || 1), 0, 0], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, FH.T); FH.busy = 1;
+      E.read(FH.T, 24, 16, a => { FH.busy = 0; let x = 0, y = 0; for (let i = 0; i < a.length; i += 4) { x += a[i]; y += a[i + 1]; } const e = Math.exp(-0.25 / 2); FH.sv = FH.sv * e + x; FH.s = FH.s * e + y; if (FH.s > 1e-9) FH.h = Math.min(3, Math.max(0.02, (FH.sv / FH.s) ** 2 / 19.62 * (cfg.unit || 1))); S.fallH = FH.h; }, () => { FH.busy = 0; }); };
     const pWvP = wavOn && E.program(HEAD + `
 uniform sampler2D uState, uSimB, uHitW, uAir; uniform vec2 uSN; uniform vec4 uWP, uWP2;
 in vec2 vUV; out vec4 o;
@@ -1361,9 +1376,9 @@ void main(){
       const n = Math.min(8, Math.max(1, Math.ceil(dt / wavDt))), h = Math.min(dt / n, wavDt), LF = L.falls, hit = LF && LF.hit && LF.hitN !== wavHit ? LF.hit : rip0; if (LF) wavHit = LF.hitN;
       E.pass(pWvP, { uState: L.state.a, uSimB: L.simB, uHitW: hit, uAir: rip0, uSN: [SW, SH], uWP: [K.wvSl, 0.4 / Math.sqrt(wu), K.wvG, K.wvSh / wu], uWP2: [8, 8, LF && LF.Q ? LF.Q / (wdx * wdx * dt) : 0, 0], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, S.wvP);
       const tau = 0.5 / Math.sqrt(wu), age = S.wvAge ?? -1, WK = [K.wvB, wdx * wu < 0.015 ? wsg : 0, age <= 0 ? 1 : Math.max(1 - Math.exp(-h / tau), Math.min(1, h / age)), K.wvS]; S.wvAge = age < 0 ? 0 : age + dt; // (the running mean starts from what it first sees)
-      // (sizes from the fall's height H, K.wvH metres, all as shares measured on clip 358693: patches 0.08 H wide that swing by 0.3; a swing lasts as long
+      // (sizes from the fall's height H, from the speed its water lands at, all as shares measured on clip 358693: patches 0.08 H wide that swing by 0.3; a swing lasts as long
       // as the turbulence, a fifth as fast as the fall, takes to cross one)
-      const HF = K.wvH / wu, VF = Math.sqrt(19.62 * HF), LP = 0.08 * HF, LC = K.wvAL * HF;
+      fallH(dt); const HF = (FH.h || K.wvH) / wu, VF = Math.sqrt(19.62 * HF), LP = 0.08 * HF, LC = K.wvAL * HF;
       const lv = Math.max(0, Math.min(WL - 1, Math.round(Math.log2(0.5 * LP / (0.62 * wdx))) - 1)); // (a copy l halvings down spreads a landing over 0.62 cells times 2^l, a standard deviation)
       for (let i = 0; i < n; i++) {
         E.pass(pWv1, { uPourP: POR ? POR.push : [0, 0, 1, 0], uWv: S.wv.a, uWvP: S.wvP, uLp: S.wvL[lv], uWn: [K.wvI, 1 / (1.6 * LP), 0.2 * VF / (1.6 * LP), K.wvT], uAir: L.airTex(), uMp: wvM.slice(2 * lv, 2 * lv + 2), uWvA: [K.wvAs * Math.min(0.3, K.wvA * Math.max(0, VF * Math.sqrt(wu) - 1)), 0.5 * LC / cfg.domain[0], 1 / (1.6 * LC), 1.14 * VF / HF], uState: L.state.a, uSN: [SW, SH], uDt: h, uWK: WK, uDomain: cfg.domain, uTime: L.time - dt + h * (i + 1), uFlow: L.flow }, S.wv.b); S.wv.swap();
