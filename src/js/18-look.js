@@ -975,7 +975,9 @@ void main(){
   vec3 col=mix(refr,refl,F)+spec+glt; bed*=1.-F;
   // the waterline: where the solved water meets the ground, a thin bright meniscus (about a pixel and a half)
   float px=tS*uFov/uRes.y;
-  col+=(1.-smoothstep(0.,6.*px,path0))*smoothstep(0.99,0.82,vW)*0.1*(AMB_COL+0.15*SUN_COL*sh);
+  // ((v105) only where the water lies level. On steep stone the film touches the ground everywhere, so this line filled whole faces of the mesh:
+  // a pale square with straight edges below Dribbly stream's lip)
+  col+=(1.-smoothstep(0.,6.*px,path0))*smoothstep(0.99,0.82,vW)*(1.-max(flm,smoothstep(0.5,1.,fsl)))*0.1*(AMB_COL+0.15*SUN_COL*sh);
   // foam: the solver's foam and air, and (v66) that foam carried on downstream by the solved velocity (the tracer's g),
   // so it trails in lines as real foam does; a breaking roller where the solver has a hydraulic jump
   float jmp=uJmpT>0. ? texture(uTrc,uvF).a : jumpAt(P.xz,dir,uSimTexel.x*uDomain.x); // ((v105) the tracer remembers it)
