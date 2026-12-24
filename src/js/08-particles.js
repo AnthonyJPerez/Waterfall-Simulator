@@ -233,7 +233,7 @@ precision highp float; precision highp sampler2D;
 #else
   layout(location=3) out vec4 oVol;
 #endif
-  uniform sampler2D uVol, uAcc, uFP, uQs, uLipI; uniform float uLipD, uLipH, uLipS, uLipT, uLipG, uLipB, uEmN, uEmitK, uFlush, uSdx; uniform ivec2 uSN; uniform int uNL;
+  uniform sampler2D uVol, uAcc, uFP, uQs, uLipI; uniform float uLipD, uLipH, uLipS, uLipT, uLipG, uLipB, uLipE, uEmN, uEmitK, uFlush, uSdx; uniform ivec2 uSN; uniform int uNL;
 #endif
 #ifdef TONGUE
 #define SHEDQ abs(ax.z)
@@ -302,6 +302,8 @@ precision highp float; precision highp sampler2D;
     float D1=0.0155*clamp(sqrt(Q/7e-6),0.65,1.5)*(0.5+1.*nz(vec3(at*U*9.,3.1))+0.6*(nz(vec3(at*U*9.+5.,b*5.))-0.5)), sw=nz(vec3(at*U*9.+13.,b*7.))-0.5, x=d/D1, c1=max(1.-pow(x,1.25),0.), y=x-1., c2= y>0. && y<1. ? 0.5*sin(3.14159*y) : 0., c3= y>1. && y<2. ? -0.22*sin(3.14159*(y-1.)) : 0.;
     vec2 dh=vh/max(length(vh),1e-6), pr=vec2(-dh.y,dh.x); float oc=dot(o,pr), oa=dot(o,dh); c1=max(1.-pow(x*(1.+0.9*sw*sign(oc)),1.25),0.); float o2=clamp(oc,-0.0055/U,0.0055/U); vec2 w=pr*(oc*c1+o2*(c3+0.4*c2)+0.0022*sw*min(x,3.)/U)+dh*(oa*c1+0.92*o2*c2); float B=kB*smoothstep(0.7,1.4,x), f=62., ph=b*f+1.2*noise3(vec3(at*U*9.+9.,b*6.)), dl=B*(0.5-fract(ph))/f, a2=max(a-dl,0.);
     return vec3(w.x-vh.x*dl/su, -4.905*(a2*a2-a*a)/U, w.y-vh.y*dl/su); }
+  // the height the water of a cell can climb to (its surface and what its speed is worth), where it carries a fair part of a flow qn
+  float fcHead(ivec2 c, float qn){ vec4 a=texelFetch(uQs,clamp(c,ivec2(0),uSN-1),0); float q2=dot(a.yz,a.yz); return a.x>1e-4 && q2>=0.09*qn*qn ? a.w+a.x+q2/(a.x*a.x*19.62) : -1e9; }
   bool fcEmit(float id, inout vec4 p, inout vec4 v, inout vec4 ax, inout vec4 vol){
     vec4 ctl=texelFetch(uFP,ivec2(fcOx(uNL)+1,0),0);
     vec3 h=hash33(vec3(id*0.4371+3.17, uTime*23.9+1.3, id*0.0137+uTime*0.77));
@@ -349,12 +351,15 @@ precision highp float; precision highp sampler2D;
     if(rk){ // along that way from two and a half cells short of the cell's middle: the first place from where water thrown
       // out level at ub clears the rock over the next two and a half cells (none: where the rock falls away steepest)
       vec2 b0=(vec2(cc)+0.5)*uSdx+vec2(-ea.y,ea.x)*(h2.x-0.5)*uSdx+shf; float st=0.5*uSdx, s0=-5.*st, pv=0., bs=-9., gd=4.905*st/(ub*ub*ou*ou);
+      // (only from ground this water can reach: a stone beside a notch may fall away just as well, but it stands dry)
+      float lev= uLipE>0. ? max(max(q.w+q.x,fcHead(cc,qn)),max(fcHead(cc-ivec2(ea),qn),fcHead(ivec2(floor((b0+ef*s0)/uSdx)),qn))) : 1e9; bb=min(bb,lev);
       float t0=Bt(b0+ef*s0), t1=Bt(b0+ef*(s0+st)), t2=Bt(b0+ef*(s0+2.*st)), t3=Bt(b0+ef*(s0+3.*st)), t4=Bt(b0+ef*(s0+4.*st));
       for(int j=0;j<14;j++){ float sj=s0+float(j)*st, t5=Bt(b0+ef*(sj+5.*st));
         float sl=(t0-t3)/(3.*st), cl=min(min(min((t0-t1)/st-gd,(t0-t2)/(2.*st)-2.*gd),min(sl-3.*gd,(t0-t4)/(4.*st)-4.*gd)),(t0-t5)/(5.*st)-5.*gd);
-        if(cl>0.){ float w= j==0 ? 0. : clamp(-pv/max(cl-pv,1e-4),0.,1.)-1.; lp=b0+ef*(sj+w*st); bb=Bt(lp); break; }
-        if(sl>bs){ bs=sl; lp=b0+ef*sj; bb=t0; }
-        pv=cl; t0=t1; t1=t2; t2=t3; t3=t4; t4=t5; } }
+        bool wt= t0<lev;
+        if(cl>0. && wt){ float w= j==0 ? 0. : clamp(-pv/max(cl-pv,1e-4),0.,1.)-1.; lp=b0+ef*(sj+w*st); bb=Bt(lp); break; }
+        if(sl>bs && wt){ bs=sl; lp=b0+ef*sj; bb=t0; }
+        pv= wt ? cl : -1e9; t0=t1; t1=t2; t2=t3; t3=t4; t4=t5; } }
     vec2 dm=ef, cen=lp; float sr=1., gc= uChn.x>0. && gs>0.5 ? 1. : 1.-gs; if(uLipD>0. && rk && gc>0.){ vec2 M=ef*qn, Qm=vec2(qn,1.); vec3 Cm=vec3(lp,1.)*qn; float e3=1.5*uSdx; // ((v101i) the way its neighbours go)
       for(int m=-7;m<=7;m++) for(int n=-2;n<=2;n++){ ivec2 c2=ivec2(floor(vec2(cc)+0.5+pr*float(m)*(gs>0.5 ? 2. : 1.)+ef*float(n)*(gs>0.5 ? 3. : 1.))); if((m==0 && n==0) || c2.x<1 || c2.y<1 || c2.x>=uSN.x-1 || c2.y>=uSN.y-1) continue;
         vec4 I2=texelFetch(uLipI,c2,0); if(I2.x<-0.4 || I2.w<=0.) continue; vec2 cm=(vec2(c2)+0.5)*uSdx;
@@ -823,7 +828,7 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
         const em = Math.max(0, Math.min(mk, FCS.emitLeft)); FCS.emitLeft -= mk; FCS.steps += mk; // ((v87) mk steps; births in the first em of them)
         const UU = Object.assign({ uMK: mk, uPos: A.pos, uVel: A.vel, uAux: A.aux, uTime: P.time, uDt: dt, uTuft: window.TUFT || [0.6, 0.11, 0.09, 0.5], uTufs: window.TUFS || [0.3, 1.8, 0.5, 0], uDomain: L.cfg.domain, uBox: P.box, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uHit: hitT, uPyr: pyrCur, uPour: [L.pour[0], L.pour[1], L.pour[2], L.pourNew ? 0 : L.pour[3]] },
           TG ? Object.assign({ uLip: lip.b }, tgU()) : {},
-          { uVol: A.vol, uAcc: LF.acc, uFP: FCS.pyr.a, uQs: L.q.a, uLipI: LF.lipI, uLipS: window.LIP_S == null ? 1 : +window.LIP_S, uLipD: window.LIP_D == null ? 1 : +window.LIP_D, uLipH: window.LIP_H == null ? 1 : +window.LIP_H, uLipT: window.LIP_T == null ? 0.33 : +window.LIP_T, uLipG: window.LIP_G == null ? 1 : +window.LIP_G, uChn: [window.CHN == null ? 1 : +window.CHN, window.CHN_B == null ? 0.92 : +window.CHN_B], uLipB: window.LIP_B == null ? 1 : +window.LIP_B, uEmN: em, uEmitK: 1 / FCS.kLast, uFlush: FCS.flush ? 1 : 0, uSdx: LF.dx, uSN: SN, uNL: NL });
+          { uVol: A.vol, uAcc: LF.acc, uFP: FCS.pyr.a, uQs: L.q.a, uLipI: LF.lipI, uLipS: window.LIP_S == null ? 1 : +window.LIP_S, uLipD: window.LIP_D == null ? 1 : +window.LIP_D, uLipH: window.LIP_H == null ? 1 : +window.LIP_H, uLipT: window.LIP_T == null ? 0.33 : +window.LIP_T, uLipG: window.LIP_G == null ? 1 : +window.LIP_G, uChn: [window.CHN == null ? 1 : +window.CHN, window.CHN_B == null ? 0.92 : +window.CHN_B], uLipB: window.LIP_B == null ? 1 : +window.LIP_B, uLipE: window.LIP_E == null ? 1 : +window.LIP_E, uEmN: em, uEmitK: 1 / FCS.kLast, uFlush: FCS.flush ? 1 : 0, uSdx: LF.dx, uSN: SN, uNL: NL });
         if (split) { E.draw({ p: FCS.updA, U: UU, target: [B.pos, B.vel, B.aux] }); E.draw({ p: FCS.updB, U: UU, target: [B.vol] }); }
         else E.draw({ p: FCS.upd, U: UU, target: [B.pos, B.vel, B.aux, B.vol] });
         FCS.flush = false; FCS.dirty = true; },
