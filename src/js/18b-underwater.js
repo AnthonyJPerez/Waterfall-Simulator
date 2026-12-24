@@ -348,5 +348,6 @@ uniform sampler2D uSrc; in vec2 vUV; out vec4 o; void main(){ float s=0.; for(in
     if (warm || !(P.on > 0) || UW.on) return warm && warm.n === 0; if (S.n < 40 && !o.now) return false; warm = { n: 0 }; const m = [drift, tLast]; UW.draw(U, o, warm); tLast = m[1]; E.draw({ p: pLens, U: Object.assign({ uSrc: E.ldr, uWet: [0, 0, 0, 0], uSway: [0, 0, 0, 1] }, UW.V), target: T.l, prep: warm }); E.draw({ p: pLum, U: { uSrc: E.hdr }, target: T.m, prep: warm }); return false; };
   UW.warming = () => !warm || warm.n > 0;
   UW.programs = { pMap, pCpu, pSurf, pEnvS, pView, pBits, pBub, pLens, pLum };
+  for (const k in UW.programs) { const l = UW.programs[k], nm = 'under water, ' + { pMap: 'maps', pCpu: 'maps', pSurf: 'surface', pEnvS: 'sky', pView: 'water and bubble cloud', pBits: 'specks', pBub: 'single bubbles', pLens: 'glass', pLum: 'light' }[k]; if (l.mk) { const m = l.mk; l.mk = () => { const p = m(); p.nm = nm; return p; }; } else l.nm = nm; } // (what Measure calls them)
   return UW;
 };
