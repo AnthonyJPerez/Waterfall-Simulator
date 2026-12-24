@@ -2714,7 +2714,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
     gl_Position= on>0.5 ? vec4(p*2.-1., 0., 1.) : vec4(2.,2.,0.,1.); }`;
   // ((v83f) the same stage in WGSL. P: the numbers; q cells hold (depth, discharge x, discharge y, bed)
   const K_HEAD = `
-struct PP { n: vec2<i32>, bn: vec2<i32>, stage: f32, dx: f32, eps: f32, mann: f32, d84: f32, qv: f32, fallsC: f32, time: f32, all: f32, rad: f32, falls: f32, wk: f32, nu: f32, hc: f32, at: f32, back: f32, two: f32, sdt: f32, lim: f32, idx: f32, fa: f32, fb: f32 }
+struct PP { n: vec2<i32>, bn: vec2<i32>, stage: f32, dx: f32, eps: f32, mann: f32, d84: f32, qv: f32, fallsC: f32, time: f32, all: f32, rad: f32, falls: f32, wk: f32, nu: f32, hc: f32, at: f32, back: f32, two: f32, sdt: f32, lim: f32, idx: f32, fa: f32, fb: f32, cf: f32 }
 // (at: which stage of the step this is, from 1; back: take the list from its end; two: the list in two parts, see K_LIST; sdt: the substep's length;
 // lim: the fastest a cell may be in it before it is slowed, half a cell a substep; idx: 1 / dx; fa, fb: what friction needs that is the same for every cell)
 // (stage: how much of the kept state this stage mixes in, 0 none; wk: how much of this stage is in the end result; rad: how many cells water can move in this step)
@@ -2750,7 +2750,7 @@ fn capS(w: vec4<f32>, d: vec4<f32>, u0: f32, n: vec2<i32>) -> bool { let z = w.y
   let hc = P.hc * (0.75 + 0.5 * fract((p.x + p.y) * p.z)); return h * (h + 2.0 * max(z, 0.0) + 2.0 * u * u / G) < hc * hc; }
 fn curS(a: vec2<i32>, e: vec2<i32>, ha: f32, hb: f32) -> f32 { let wa = ha > HDRY; if (wa != (hb > HDRY) && P.hc > 0.0) { let A = prim(Qf(a)); let B = prim(Qf(a + e)); let f = vec2<f32>(e); if (select(capS(B, A, -dot(B.zw, f), a), capS(A, B, dot(A.zw, f), a + e), wa)) { return 1.0; } }
   let ta = CT(a); let tb = CT(a + e); if (ta.x + tb.x <= 0.0) { return 0.0; }
-  let za = Qf(a).w; let zb = Qf(a + e).w; let zf = max(za, zb); let Ha = max(ha + za - zf, 0.0); let Hb = max(hb + zb - zf, 0.0); let F = 0.5 * G * (Ha * Ha - Hb * Hb); return max(curOne(ta, tb, vec2<f32>(e), F), curOne(tb, ta, -vec2<f32>(e), -F)); }
+  let za = Qf(a).w; let zb = Qf(a + e).w; let zf = max(za, zb); let Ha = max(ha + za - zf, 0.0); let Hb = max(hb + zb - zf, 0.0); let f = vec2<f32>(e) * P.cf; let F = wall(Ha, max(dot(prim(Qf(a)).zw, f), 0.0)) - wall(Hb, max(-dot(prim(Qf(a + e)).zw, f), 0.0)); return max(curOne(ta, tb, vec2<f32>(e), F), curOne(tb, ta, -vec2<f32>(e), -F)); }
 fn pace(p: vec4<f32>, dt: f32) -> f32 { return min(1.0, 0.5 * P.dx / (dt * max(max(abs(p.z), abs(p.w)) + sqrt(G * max(p.x, 0.0)), 1e-6))); }
 // the face between cell a and cell b = a + e, all of it: l and r their states at the face, ha, hb their depths, pc the pace
 fn face(a: vec2<i32>, e: vec2<i32>, l: vec4<f32>, r: vec4<f32>, ha: f32, hb: f32, pc: f32, dt: f32, fl: bool) -> vec4<f32> {
@@ -2979,7 +2979,7 @@ var<workgroup> wn: atomic<u32>; var<workgroup> wl: atomic<u32>;
     o=vec4(fx, fy, 0., 0.); }`;
   // ((v70) the face a falling sheet closes, and (v105) the edge of dry stone that surface tension holds: with NC_CURTAIN, in front of NC_FLUX or NC_ONE)
   const NC_CUR = `
-  uniform sampler2D uCur; uniform float uHc;
+  uniform sampler2D uCur; uniform float uHc, uCurF;
   // (v105) does the edge of dry stone hold the water? w the wet cell, d the dry one (at cell n), u the wet one's speed towards it
   bool capS(vec4 w, vec4 d, float u, ivec2 n){ float z=w.w-d.w, h=max(w.x+min(z,0.),0.); u=max(u,0.); vec3 p=fract(vec3(n.xyx)*0.1031); p+=dot(p,p.yzx+33.33);
     float hc=uHc*(0.75+0.5*fract((p.x+p.y)*p.z)); return h*(h+2.*max(z,0.)+2.*u*u/NC_G) < hc*hc; }
@@ -2991,12 +2991,15 @@ var<workgroup> wn: atomic<u32>; var<workgroup> wl: atomic<u32>;
     float sg=clamp(tb.x-ta.x,0.,1.)*smoothstep(0.3,0.7,dot(tb.yz/qU,e));
     float cap=qU*(F>0. ? 1.-tb.w : 1.+tb.w);
     return sg*clamp(cap/max(abs(F),1e-12),0.,1.); }
+  // the push of water h deep that runs at u into a wall (what the flux gives between a state and its mirror image)
+  float curW(float h, float u){ return h*(u*u+(abs(u)+sqrt(NC_G*h))*u+0.5*NC_G*h); }
   // the face between c and c + e (e = +x or +y): the larger of the two ways round
   float curS(ivec2 c, ivec2 e, vec4 qa, vec4 qb){
     bool wa=qa.x>NC_HDRY, wb=qb.x>NC_HDRY; if(wa!=wb && uHc>0.){ vec2 f=vec2(e); if(wa ? capS(qa,qb,dot(ncU(qa),f),c+e) : capS(qb,qa,-dot(ncU(qb),f),c)) return 1.; }
     vec4 ta=CTf(c), tb=CTf(c+e); if(ta.x+tb.x<=0.) return 0.;
     // ((v106) both waters push on the sheet only above the higher floor: below it the lower one leans on rock)
-    float zf=max(qa.w,qb.w), Ha=max(qa.x+qa.w-zf,0.), Hb=max(qb.x+qb.w-zf,0.), F=0.5*NC_G*(Ha*Ha-Hb*Hb);
+    // ((v107) and water that runs at it pushes with its speed too, as on any wall. uCurF 0 (window.CURF): still water's push alone, as before)
+    vec2 f=vec2(e)*uCurF; float zf=max(qa.w,qb.w), F=curW(max(qa.x+qa.w-zf,0.),max(dot(ncU(qa),f),0.))-curW(max(qb.x+qb.w-zf,0.),max(-dot(ncU(qb),f),0.));
     return max(curOne(ta,tb,vec2(e),F), curOne(tb,ta,-vec2(e),-F)); }
   `;
   const MRT = s => s.replace('in vec2 vUV; out vec4 o;', 'in vec2 vUV; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;');
@@ -3009,6 +3012,8 @@ var<workgroup> wn: atomic<u32>; var<workgroup> wl: atomic<u32>;
   // something changed the water or the ground from outside the step)
   const NC1 = { on: window.NC_FAST !== undefined ? !!+window.NC_FAST : !!window.LOWRES, allOn: 8, clks: new Map(), r1: null, p: null, red: null };
   if (NC1.on) { NC1.p = E.program((SIMHDR + NCG + ncCap + NC_ONE).replace('in vec2 vUV;', ''), NC_BLKVS); NC1.red = E.program(HDR + NC_RED1); }
+  // ((v107) window.CURF = 0: a falling sheet holds back a stream as it would still water, see NC_CUR)
+  const curF = () => window.CURF === 0 ? 0 : 1;
   const noCur = () => NC1.no || (NC1.no = E.tex(1, 1, { fmt: 'rgba32f', nearest: true })); // (no sheet anywhere)
   L.nc1 = NC1; NC1.rk = window.NC_RK !== undefined ? +window.NC_RK : 1; /* ((v97n) 1: Heun. 6 or 2, the longer goes, let ripples grow in deep or fast water) */
   // ((v83i) a go: [substeps, stages, the state after this many stages is kept, and mixed in at the end of this one, by this much])
@@ -3058,7 +3063,7 @@ var<workgroup> wn: atomic<u32>; var<workgroup> wl: atomic<u32>;
     let k = ncKf || Math.min(kw && NC1.rk > 1 ? Math.max(12, NCC.kmax) : NCC.kmax, Math.max(1, Math.ceil(dt * ncAmax * (NC1.on ? ncRoom() : 1.15) / (NCC.cfl * dx) - 1e-6)));
     const pl = kw ? plan(k, ncKf ? 1 : NC1.rk) : null; if (pl) k = pl.k;
     const rl = dt * Math.sqrt(cfg.unit || 1) * 60; // ((v106) this step's length in 1/60 s: what is given or mixed once a step goes by it)
-    st.k = k; if (kw) { if (!KN.k) knMake(); const I = KN.i32, Fv = KN.f32; I[0] = SW; I[1] = SH; I[2] = R1W; I[3] = R1H; Fv[5] = dx; Fv[6] = NCC.eps; Fv[16] = ncNu; Fv[17] = ncHc; }
+    st.k = k; if (kw) { if (!KN.k) knMake(); const I = KN.i32, Fv = KN.f32; I[0] = SW; I[1] = SH; I[2] = R1W; I[3] = R1H; Fv[5] = dx; Fv[6] = NCC.eps; Fv[16] = ncNu; Fv[17] = ncHc; Fv[26] = curF(); }
     const UB = { uDomain: cfg.domain, uTime: L.time, uFlow: L.flow, uDx: dx, uN: [SW, SH], uB: L.simB };
     if (kw) { E.runKernel(KN.k.red, KN.u8, [L.q.a, NC1.r1.a, NC1.r1.b], Math.ceil(KN.nb / 64)); NC1.r1.swap(); }
     else if (NC1.on) { E.pass(NC1.red, { uR: L.q.a, uR1: NC1.r1.a, uRN: [SW, SH], uEps: NCC.eps, uKeep: 8, uDomain: cfg.domain }, NC1.r1.b); NC1.r1.swap(); }
@@ -3074,7 +3079,7 @@ var<workgroup> wn: atomic<u32>; var<workgroup> wl: atomic<u32>;
     if (L.impStamp !== L.impSeen) {
       E.pass(pImpB, { uImpRaw: L.impact, uImpK: L.impactK, uDir: [1, 0], uFinal: 0, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time }, L.impT);
       E.pass(pImpB, { uImpRaw: L.impT, uImpK: 1, uDir: [0, 1], uFinal: 1, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time }, L.impB); L.impSeen = L.impStamp; }
-    const U = Object.assign({ uClock: clk, uEps: NCC.eps, uMann: cfg.mann, uNu: ncNu, uHc: ncHc, uD84: ncD84(), uImpB: L.impB, uFallsC: FC ? 1 : 0 }, UB); // ((v66) uFallsC)
+    const U = Object.assign({ uClock: clk, uEps: NCC.eps, uMann: cfg.mann, uNu: ncNu, uHc: ncHc, uCurF: curF(), uD84: ncD84(), uImpB: L.impB, uFallsC: FC ? 1 : 0 }, UB); // ((v66) uFallsC)
     const pFx = FC && FC.curtain ? FC.fluxProg() : pNcFlux; U.uCur = FC && FC.curtain ? FC.cur : noCur(); // ((v70) sheets as curtains)
     if (NC1.on) { // ((v81) one pass a stage, only the blocks near water)
       const every = NC1.allOn > 0; U.uR1 = NC1.r1.a; U.uAll = NC1.allOn > 0 || k > 8 ? 1 : k > 4 ? -1 : 0; /* (-1: two blocks around, for 5 to 8 substeps) */ if (NC1.allOn > 0) NC1.allOn--; const cnt = 6 * R1W * R1H;
@@ -3219,7 +3224,7 @@ var<workgroup> wn: atomic<u32>; var<workgroup> wl: atomic<u32>;
   };
   // (v65, tests) each of the core's passes timed alone, n times
   L.coreProfile = async function (n) {
-    const dt = cfg.dt || 0.002, U = { uDomain: cfg.domain, uTime: L.time, uFlow: L.flow, uDx: dx, uN: [SW, SH], uB: L.simB, uClock: ncClk.a, uEps: NCC.eps, uMann: cfg.mann, uNu: ncNu, uHc: ncHc, uCur: noCur(), uD84: 0, uImpB: L.impB, uQ: L.q.a, uQ0: L.q.a, uFX: L.fx, uFY: L.fy, uSC: L.sc, uStage: 0 };
+    const dt = cfg.dt || 0.002, U = { uDomain: cfg.domain, uTime: L.time, uFlow: L.flow, uDx: dx, uN: [SW, SH], uB: L.simB, uClock: ncClk.a, uEps: NCC.eps, uMann: cfg.mann, uNu: ncNu, uHc: ncHc, uCurF: curF(), uCur: noCur(), uD84: 0, uImpB: L.impB, uQ: L.q.a, uQ0: L.q.a, uFX: L.fx, uFY: L.fy, uSC: L.sc, uStage: 0 };
     const T = async f => { f(); await E.sync(); const t = performance.now(); for (let i = 0; i < n; i++) f(); await E.sync(); return (performance.now() - t) / n; };
     return { red1: await T(() => E.pass(pNcRed, { uR: L.q.a, uRN: [SW, SH], uCh: 0, uEps: NCC.eps, uDomain: cfg.domain }, ncR1)),
       red2: await T(() => E.pass(pNcRed, { uR: ncR1, uRN: [R1W, R1H], uCh: 1, uDomain: cfg.domain }, ncR2)),

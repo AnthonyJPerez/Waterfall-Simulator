@@ -12,6 +12,7 @@
   { "id": "pale-square", "cured": "v105", "scene": "dribble", "what": "A pale square under Dribbly stream's lip", "eye": "it comes and goes: flmH = [0, 0] shows nothing in the kept water" },
   { "id": "repeating-falls", "cured": "v99", "scene": "falls", "what": "Falling water repeats itself after a while", "eye": "needs a film of ten seconds or more" },
   { "id": "standstill", "cured": "v105", "scene": "all", "what": "The picture stands still for seconds after a scene opens", "eye": "needs a real card: window.GPU_HOLD = 0 brings it back" },
+  { "id": "edge-hump", "cured": "after v107", "scene": "creek", "what": "The stream stands up in a clear hump just before it falls through a gap between two stones", "eye": "window.CURF = 0 brings it back within two seconds of flow; look from near at the gap in the upper step (x 3.5, z 7.6)" },
   { "id": "another-creek", "cured": "after v106", "scene": "all", "what": "One stone in ten stands on one device and not on another, because the numbers that placed them depended on how the chip rounds", "eye": "needs two devices side by side" }
  ]
 }
