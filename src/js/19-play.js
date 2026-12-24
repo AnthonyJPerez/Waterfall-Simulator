@@ -151,7 +151,7 @@
     }
     function start(s, from) { // from: the view it starts from, when that is not the scene's own (Dive tapped again on the way up)
       const v = from || viewNow(), t = [v.target[0] - v.eye[0], v.target[1] - v.eye[1], v.target[2] - v.eye[2]], l = Math.hypot(...t), yaw = Math.atan2(t[2], t[0]), L = Math.hypot(s.x - v.eye[0], s.y - v.eye[1], s.z - v.eye[2]);
-      d = { t: 0, T: 2.8, a: v.eye.slice(), ya: yaw, pa: Math.asin(t[1] / l), fa: v.fov, p: [s.x, s.y, s.z], yaw: turn(yaw, s.yaw), pitch: 0.07, v: [0, 0, 0], depth: s.depth, d0: s.depth, L, back: null, e: v.eye.slice() };
+      d = { t: 0, T: 2.8, a: v.eye.slice(), ya: yaw, pa: Math.asin(t[1] / l), fa: v.fov, p: [s.x, s.y, s.z], yaw: turn(yaw, s.yaw), pitch: 0.07, v: [0, 0, 0], depth: s.depth, d0: s.depth, L, w: s.y, lv: null, wv: 0, sw: 1, back: null, e: v.eye.slice() };
       const w = way(d.yaw, d.pitch), l2 = Math.max(6 * d.depth, 0.3 * L); d.way = looks(downAt, v.target, d.p.map((x, i) => x + w[i] * l2), yaw, d.pa, d.yaw, d.pitch); d.yaw = d.way.Y[N];
       btn(); say('Drag to look around. Pinch or scroll to swim. Two fingers or right-drag to drift.', 9000);
     }
@@ -165,18 +165,25 @@
     }
     const read = (a, t) => { const x = clamp(t, 0, 1) * N, i = Math.min(x | 0, N - 1); return mix(a[i], a[i + 1], x - i); };
     function floorAt(m, U) { return m.bed + 1.3 * U.lens(m); }
-    // (room: how far down the lens can still go there and stay clear of the bed. Under water it keeps to where there is some, and slides along a rock
-    // rather than over it; from too shallow a place it can always move to a deeper one)
-    const room = (m, U) => m.eta - floorAt(m, U) - 1.3 * U.lens(m), pace = () => Math.max(d.depth, 0.5 * d.d0);
+    // How the swimmer moves. The water's level goes up and down under every wave, so what is judged by it here is its mean over the last second (d.lv),
+    // with the height of the waves (d.wv) kept clear: judged from moment to moment, each crest let the eye a little further up a rock, and the next
+    // trough left it in the air. room: how far down the lens can still go at a place and stay clear of the bed and of the waves. Under water the eye keeps to
+    // where there is some, and slides along a rock rather than over it; from too shallow a place it can always move to a deeper one.
+    // d.w: the height it was put at by hand. Over a stone it is lifted, past it it sinks back to that
+    const pace = () => Math.max(d.depth, 0.5 * d.d0), wetAt = m => !!m && m.eta > -999;
+    // (the lens gets smaller in thin water, but the room it needs does not shrink with it, or it would creep up to where a film of water is left)
+    const room = (m, m0, U) => d.lv + m.eta - m0.eta - d.wv - m.bed - 2.6 * Math.max(U.lens(m), 0.6 * U.lens({ room: d.d0 }));
+    function level(dt, U) { const m = U.at(d.p[0], d.p[2]); if (!wetAt(m)) return; if (d.lv == null) d.lv = m.eta; d.lv += (m.eta - d.lv) * (1 - Math.exp(-1.2 * dt)); d.wv = Math.min(Math.max(d.wv * Math.exp(-0.4 * dt), Math.abs(m.eta - d.lv)), 0.3 * d.d0); }
     function swim(dt, U) {
-      const p = d.p, v = d.v, m0 = U.at(p[0], p[2]), dry = !m0 || !(m0.eta > -999) || p[1] > m0.eta, r0 = dry ? 0 : Math.min(room(m0, U), 0), s = Math.hypot(v[0], v[2]) * dt, st = Math.max(1, Math.ceil(s / (0.1 * d.depth + 1e-6)));
-      for (let k = 0; k < Math.min(st, 12); k++) { const h = dt / st, ok = (x, z) => { const m = U.at(x, z); return swimmable(m) && (dry ? floorAt(m, U) < m.eta + 0.2 * m.depth : room(m, U) >= r0); };
-        if (ok(p[0] + v[0] * h, p[2] + v[2] * h)) { p[0] += v[0] * h; p[2] += v[2] * h; } else if (ok(p[0] + v[0] * h, p[2])) { p[0] += v[0] * h; v[2] = 0; } else if (ok(p[0], p[2] + v[2] * h)) { p[2] += v[2] * h; v[0] = 0; } else v[0] = v[2] = 0; }
-      p[1] += v[1] * dt; const q = Math.exp(-5 * dt); v[0] *= q; v[1] *= q; v[2] *= q;
-      const m = U.at(p[0], p[2]); if (!m || !(m.eta > -999)) return; d.depth += (Math.max(m.depth, 0.02 / un()) - d.depth) * (1 - Math.exp(-2 * dt));
-      const lo = floorAt(m, U), hi = Math.max(lo, m.eta + 5 * U.lens(m)); if (p[1] < lo) { p[1] += (lo - p[1]) * (1 - Math.exp(-14 * dt)); if (v[1] < 0) v[1] = 0; } if (p[1] > hi) { p[1] += (hi - p[1]) * (1 - Math.exp(-14 * dt)); if (v[1] > 0) v[1] = 0; }
+      const p = d.p, v = d.v; level(dt, U); let m0 = U.at(p[0], p[2]); const dry = !wetAt(m0) || d.w > d.lv, r0 = dry ? 0 : Math.min(room(m0, m0, U), 0), s = Math.hypot(v[0], v[2]) * dt, st = Math.max(1, Math.ceil(s / (0.1 * d.depth + 1e-6)));
+      for (let k = 0; k < Math.min(st, 12); k++) { const h = dt / st, go = (x, z) => { const m = U.at(x, z); if (!swimmable(m) || !(dry ? floorAt(m, U) < m.eta + 0.2 * m.depth : room(m, m0, U) >= r0)) return false; p[0] = x; p[2] = z; if (wetAt(m0)) d.lv += m.eta - m0.eta; m0 = m; return true; };
+        if (go(p[0] + v[0] * h, p[2] + v[2] * h)) {} else if (go(p[0] + v[0] * h, p[2])) v[2] = 0; else if (go(p[0], p[2] + v[2] * h)) v[0] = 0; else v[0] = v[2] = 0; }
+      const u = v[1], q = Math.exp(-5 * dt); v[0] *= q; v[1] *= q; v[2] *= q; if (!wetAt(m0)) { d.w += u * dt; p[1] = d.w; return; } d.depth += (Math.max(m0.depth, 0.02 / un()) - d.depth) * (1 - Math.exp(-2 * dt));
+      const lo = floorAt(m0, U), hi = Math.max(lo, d.lv + 5 * U.lens(m0)); if (u > 0.05 * d.depth) d.w = Math.max(d.w, lo); // (going up starts from where it is)
+      d.w = u < 0 ? Math.max(d.w + u * dt, Math.min(d.w, lo)) : d.w + u * dt; if (d.w > hi) { d.w += (hi - d.w) * (1 - Math.exp(-14 * dt)); if (v[1] > 0) v[1] = 0; }
+      const to = Math.max(d.w, lo); p[1] += (to - p[1]) * (1 - Math.exp(-(to > p[1] ? 14 : 8) * dt)); d.sw += (clamp(dry ? 1 : room(m0, m0, U) / (2.5 * U.lens(m0)), 0.1, 1) - d.sw) * (1 - Math.exp(-3 * dt)); // (sw: close to a rock it sways less, or it would sway up it)
     }
-    const push = (f, r, u) => { if (!d || d.back) return; const w = way(d.yaw, d.pitch), k = 5; d.v[0] += k * (w[0] * f - Math.sin(d.yaw) * r); d.v[1] += k * (w[1] * f + u); d.v[2] += k * (w[2] * f + Math.cos(d.yaw) * r); };
+    const push = (f, r, u) => { if (!d || d.back) return; const w = way(d.yaw, d.pitch), k = 5; w[1] *= clamp(4 * Math.abs(d.pitch) - 0.4, 0, 1); /* (looking about level, ahead is level: it takes a look up, or a move up, to come out) */ d.v[0] += k * (w[0] * f - Math.sin(d.yaw) * r); d.v[1] += k * (w[1] * f + u); d.v[2] += k * (w[2] * f + Math.cos(d.yaw) * r); };
     return {
       get on() { return !!d; }, get ready() { return fresh(); }, get took() { return took; }, get at() { return d && { p: d.e, yaw: d.yaw, pitch: d.pitch, t: d.t, back: !!d.back }; },
       go() { const U = uw(); if (!U || !U.P.on) { say('Dive needs the Simple look.'); return; } if (wait || !cur || busy) return; let from = null; if (d) { if (!d.back) return; from = this.view(); d = null; } U.wantLight = true; if (warmLeft <= 0 && fresh() && pre.list.length) { took = 0; start(best(pre.list), from); return; } wait = { n: -1, k: 6, at: performance.now() }; btn(); }, // (k: seconds until it gives up; a scene that is still filling dives when it is full)
@@ -193,14 +200,14 @@
         const U = uw(); if (!U) { if (d) this.off(); return; } if (!d) { const e = cam.pitch < 0.35 ? eye() : null; U.look(!!wait || !!e && !!U.at(e[0], e[2]), !!wait); if (!wait) ahead(U, dt); } else U.look(true, true);
         if (wait) { wait.k -= dt; if (U.wantLight || U.warming() && wait.k > 3) {} /* (its programs are still being made: a dive now would stop the picture) */ else if (wait.n < 0) wait.n = (U.mapN || 0) + 1; else if (wait.find || (U.mapN || 0) > wait.n) { wait.find = wait.find || spot(U); const r = wait.find.next(); if (r.done) { took = performance.now() - wait.at; wait = null; keepSpots(r.value); if (r.value.length) start(best(r.value)); else { btn(); say('The water here is too shallow to dive into.'); } } }
           if (wait && wait.k < 0) { wait = null; btn(); say('The dive could not start. Tap Dive to try again.'); } }
-        if (!d) return; if (d.back) { d.back.t += dt; if (d.back.t >= d.back.T) { d = null; btn(); } return; } if (d.t < d.T) d.t += dt; else swim(dt, U);
+        if (!d) return; if (d.back) { d.back.t += dt; if (d.back.t >= d.back.T) { d = null; btn(); } return; } if (d.t < d.T) { d.t += dt; if (d.t > d.T - 1.5) level(dt, U); } else swim(dt, U);
       },
       view() {
         const U = uw(); let e, y, p, f; if (d.back) { const b = d.back, s = ease(clamp(b.t / b.T, 0, 1)), o = orbitView(), t = [o.target[0] - o.eye[0], o.target[1] - o.eye[1], o.target[2] - o.eye[2]], l = Math.hypot(...t);
           const z = b.t / b.T, q = ease(clamp(z * 2 - 1, 0, 1)); e = upAt(s, o); y = read(b.way.Y, z); y = mix(y, turn(y, Math.atan2(t[2], t[0])), q); p = mix(read(b.way.Q, z), Math.asin(t[1] / l), q); f = mix(b.f, o.fov, s); }
         else if (d.t < d.T) { const s = ease(clamp(d.t / d.T, 0, 1)); e = downAt(s); y = read(d.way.Y, d.t / d.T); p = read(d.way.Q, d.t / d.T); f = mix(d.fa, fovD(), s); }
         else { e = d.p.slice(); y = d.yaw; p = d.pitch; f = fovD(); }
-        if (!still) { const T = performance.now() / 1000, k = 0.045 * d.depth * (d.back ? 1 - ease(clamp(d.back.t / d.back.T, 0, 1)) : ease(clamp((d.t - 0.6 * d.T) / (0.4 * d.T), 0, 1))), a = Math.sin(0.83 * T) + 0.5 * Math.sin(1.37 * T + 1), b = Math.sin(0.61 * T + 2) + 0.4 * Math.sin(1.9 * T); e[0] -= k * a * Math.sin(y); e[2] += k * a * Math.cos(y); e[1] += 0.6 * k * b; } // (a swimmer is never quite still: near stones slide past far ones)
+        if (!still) { const T = performance.now() / 1000, k = 0.045 * d.depth * (d.back ? 1 - ease(clamp(d.back.t / d.back.T, 0, 1)) : ease(clamp((d.t - 0.6 * d.T) / (0.4 * d.T), 0, 1))), a = Math.sin(0.83 * T) + 0.5 * Math.sin(1.37 * T + 1), b = Math.sin(0.61 * T + 2) + 0.4 * Math.sin(1.9 * T); e[0] -= k * d.sw * a * Math.sin(y); e[2] += k * d.sw * a * Math.cos(y); e[1] += 0.6 * k * b; } // (a swimmer is never quite still: near stones slide past far ones)
         const m = U && U.at(e[0], e[2]); if (m && m.bed > -999) e[1] = Math.max(e[1], m.bed + 0.02 * d.depth + (swimmable(m) ? U.lens(m) : 0)); d.e = e; d.yn = y; d.pn = p; d.fn = f; const w = way(y, p), l = 6 * d.depth; return { eye: e, target: [e[0] + w[0] * l, e[1] + w[1] * l, e[2] + w[2] * l], fov: f };
       }
     };

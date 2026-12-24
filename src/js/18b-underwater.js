@@ -104,12 +104,12 @@ vec3 bedAt(vec3 P, float px){ vec3 r=textureLod(uBed,clamp(P.xz/uDomain,vec2(0.0
     if(k>0.){ vec4 g=texelFetch(uG,ivec2(clamp(sc,vec2(0.),uRes-1.)),0); float l=length(d); r=mix(r,g.rgb,k*smoothstep(0.12,0.03,abs(g.a-l)/l)); } }
   return r; }
 vec4 envAt(vec3 d, float lod){ d.y=max(d.y,0.); d=normalize(d); return textureLod(uEnv,d.xz*0.5+0.5,lod); }
-// bubbles in a cloud about p (in cells), seen along rd: whole ones, of all sizes, each where its cell put it. pb: a pixel, in cells. x: covered, y: its
-// light. A bubble is a mirror: silver whatever the water's colour, bright on top, dark below and at its rim, with a white glint. (The mean of
-// 0.6 + (y - 0.6) x is 0.67, that of 0.72 is 0.755: divided by it, a cloud is as bright close by, bubble for bubble, as far off, where they all run together)
-vec2 ball(vec3 p, vec3 rd, float pb){ const vec3 UP=vec3(0.48,0.60,0.64); const mat3 M=mat3(0.36,-0.80,0.48,0.48,0.60,0.64,-0.80,0.,0.60); p=M*p; rd=M*rd; p+=0.35*sin(p.yzx*0.37); vec3 g=floor(p-0.5), tp=0.42*(UP-dot(rd,UP)*rd); vec2 m=vec2(0.,1.);
-  for(int k=0;k<8;k++){ vec3 c=g+vec3(float(k&1),float((k>>1)&1),float((k>>2)&1)), h=h33(mod(c,512.)+0.5); float R=mix(0.18,0.52,h.x); vec3 d=p-c-0.5-(h.yzx-0.5)*(1.-0.9*R); float z=dot(d,rd); vec3 e=(d-z*rd)/R; float l2=dot(e,e); if(l2>4.) continue;
-    float l=sqrt(l2), w=clamp(0.7*pb/R,0.1,0.7), v=(1.-smoothstep(1.-w,1.+w,l))*smoothstep(0.6,0.3,abs(z)); if(v>m.x) m=vec2(v,(0.16+0.95*smoothstep(-0.5,0.9,dot(e-rd*sqrt(max(1.-l2,0.)),UP))+3.2*smoothstep(0.5,0.12,length(e-tp)))*mix(1.,0.62,smoothstep(0.72,1.,l))*(0.6+0.8*h.y)); } return m; }
+// bubbles in a cloud about p (in cells), seen along rd: whole little balls. x: how much of this spot one covers, y: its light. A bubble is a mirror: silver whatever the water's colour,
+// bright on top, dark at the rim, a white glint. pb: a pixel, in cells; n: the share of the bubbles that are there (each has its own turn to come and go); k: the smallest radius, how rare
+// the big ones are, how hard the glint
+vec2 ball(vec3 p, vec3 rd, float pb, float n, vec3 kd){ const vec3 UP=vec3(0.48,0.60,0.64); const mat3 M=mat3(0.36,-0.80,0.48,0.48,0.60,0.64,-0.80,0.,0.60); p=M*p; rd=M*rd; p+=0.35*sin(p.yzx*0.37); vec3 g=floor(p-0.5), tp=0.42*(UP-dot(rd,UP)*rd); vec2 m=vec2(0.,1.); n=n*1.24-0.12;
+  for(int k=0;k<8;k++){ vec3 c=g+vec3(float(k&1),float((k>>1)&1),float((k>>2)&1)), h=h33(mod(c,512.)+0.5); float sh=smoothstep(-0.12,0.12,n-fract(h.y*7.13+h.z*3.7)); if(sh<0.01) continue; float R=mix(kd.x,0.52,pow(h.x,kd.y)); vec3 d=p-c-0.5-(h.yzx-0.5)*(1.-0.9*R); float z=dot(d,rd); vec3 e=(d-z*rd)/R; float l2=dot(e,e); if(l2>4.) continue;
+    float l=sqrt(l2), w=clamp(0.7*pb/R,0.1,0.7), v=(1.-smoothstep(1.-w,1.+w,l))*smoothstep(0.6,0.3,abs(z))*sh; if(v>m.x) m=vec2(v,(0.16+0.95*smoothstep(-0.5,0.9,dot(e-rd*sqrt(max(1.-l2,0.)),UP))+kd.z*smoothstep(0.5,0.12,length(e-tp)))*mix(1.,0.62,smoothstep(0.72,1.,l))*(0.6+0.8*h.y)); } return m; }
 vec3 silver(vec3 c){ return mix(vec3(dot(c,vec3(0.2126,0.7152,0.0722))),c,0.44); } // (what a cloud of mirrors sends back has lost most of the water's hue)
 // bubbles afloat side by side, from below. q: metres, f: how many to a metre, dn: how many places are taken, pb: a pixel, in bubbles. x: covered, y: light. A bubble's middle is a window (the light
 // of the air above comes straight through it), toward its rim it mirrors and scatters
@@ -149,13 +149,14 @@ void main(){
       col=mix(col,E*uFm.w*tr*mix(sh,1.,0.45*th),cv*0.93); } }
   // the water between: what it takes away, and the light it sends to the eye on the way, in steps that grow with distance. The sun's share
   // of that light is read where its ray came through the surface, so gaps in the leaves and the shade of a rock stand in the water as shafts
-  float Sm=min(T,4./uU), j=0.5*fract(52.9829189*fract(dot(fc,vec2(0.06711056,0.00583715))))+0.5*h12(fc), s0=0.; vec3 add=vec3(0.), Tr=vec3(1.); int N=int(uSteps.x); float cs=dot(rd,uSunD), ph=0.45+1.1*pow(max(cs,0.),5.); vec3 El=vec3(0.);
+  float Sm=min(T,4./uU), j=0.5*fract(52.9829189*fract(dot(fc,vec2(0.06711056,0.00583715))))+0.5*h12(fc), s0=0.; vec3 add=vec3(0.), Tr=vec3(1.); int N=int(uSteps.x); float cs=dot(rd,uSunD), ph=0.45+1.1*pow(max(cs,0.),5.); vec4 ce=textureLod(uMapC,clamp(uEye.xz/uDomain,vec2(0.),vec2(1.)),0.); vec3 El=vec3(0.), Ef=0.55*(ce.rgb+0.35*uSunC*uSunD.y*ce.a); // (Ef: light wanders in water, so no corner of it is as dark as the air's shade above it)
+
   // where the bubbles are on this ray: from the map alone, finely, then only that stretch is stepped through
   float p0=1e6, p1=0., pp=0., pa1=0., pb1=0.; int M=int(uSteps.y); for(int i=1;i<=24;i++){ if(i>M) break; float s1=Sm*pow(float(i)/float(M),1.4); vec3 x=uEye+rd*s1; if(A(clamp(x.xz,vec2(0.),uDomain)).z>0.03){ if(p0>1e5){ p0=pp; pa1=s1; } p1=s1; pb1=min(s1+(s1-pp),Sm); } pp=s1; }
   if(p1>0.) for(int i=0;i<4;i++){ float m0=0.5*(p0+pa1), m1=0.5*(p1+pb1); vec3 x=uEye+rd*m0, y=uEye+rd*m1; if(A(clamp(x.xz,vec2(0.),uDomain)).z>0.03) pa1=m0; else p0=m0; if(A(clamp(y.xz,vec2(0.),uDomain)).z>0.03) p1=m1; else pb1=m1; } // (its two ends found closely, or its steps would jump from one pixel to the next)
   for(int i=0;i<16;i++){ if(i>=N) break; float s1=Sm*pow(float(i+1)/float(N),1.6), sm=mix(s0,s1,0.25+0.5*j), ds=s1-s0; s0=s1; vec3 x=uEye+rd*sm; vec2 xz=clamp(x.xz,vec2(0.),uDomain); float z=max(A(xz).x+uRef-x.y,0.);
     vec4 c=textureLod(uMapC,clamp(xz+uSunW*z,vec2(0.),uDomain)/uDomain,0.); vec2 ent=(x.xz+uSunW*z)*uU; float sf=nz2(vec3(ent*5.5,uTime*0.30)).x*0.62+nz2(vec3(ent*17.,uTime*0.6+7.)).y*0.38; // (the surface gathers the sun into bundles: each stands in the water as a shaft, and wanders with the waves)
-    sf=mix(1.,2.6*smoothstep(0.42,0.72,sf),uSf.x*smoothstep(0.02,0.12,z*uU)); vec3 E=(c.rgb+uSunC*uSunD.y*c.a*ph*sf)*exp(-uWd*z)*mix(1.45,0.62,clamp(z/uSf.y,0.,1.)), tr=exp(-uWk*ds); El=E; add+=Tr*uHaze*E*(1.-tr); Tr*=tr; }
+    sf=mix(1.,2.6*smoothstep(0.42,0.72,sf),uSf.x*smoothstep(0.02,0.12,z*uU)); vec3 E=(c.rgb+uSunC*uSunD.y*c.a*ph*sf)*exp(-uWd*z)*mix(1.45,0.62,clamp(z/uSf.y,0.,1.)), tr=exp(-uWk*ds); E=max(E,Ef*exp(-uWd*z)); El=E; add+=Tr*uHaze*E*(1.-tr); Tr*=tr; }
   if(T>Sm) add+=Tr*uHaze*El*(1.-exp(-uWk*(T-Sm)));
   col=col*exp(-uWc*max(T-ln,0.))+add;
   if(p1>p0){ float tp=1., ds=(p1-p0)/uSteps.z, tm=0., tw=0.; vec3 pa=vec3(0.), E0=0.6*textureLod(uMapC,clamp(uEye.xz/uDomain,vec2(0.),vec2(1.)),0.).rgb; // (bubbles take no light away, they hand it on: a cloud in the shade still glows with some of the light about it)
@@ -167,14 +168,18 @@ void main(){
       float dp=a.y*mix(0.12,1.1,smoothstep(0.05,0.8,a.z*a.w))*(0.2+1.2*w1.y)*mix(0.45,1.6,w0.y), dn=a.z*exp(-1.4*z*z/(dp*dp+1e-6)); if(dn<0.01) continue;
       dn=dn*smoothstep(0.66-0.45*dn,0.98-0.35*dn,nn+0.12)*1.6*mix(0.22,1.15,smoothstep(0.28,0.60,w0.x)); dn*=smoothstep(0.05,0.32,t*uU); float tr=exp(-uPlS*dn*ds); vec4 c=textureLod(uMapC,clamp(xz+uSunW*z,vec2(0.),uDomain)/uDomain,0.); // (light finds its way down through a cloud by many turns: bright on top, greyer below and inside. Within a hand's reach it is no cloud any more but the single bubbles drawn further down)
       float k=tp*(1.-tr); pa+=k*max(c.rgb*0.95+uSunC*uSunD.y*c.a*0.8,E0)*(0.48+0.52*exp(-1.8*z/(dp+0.01)))*(0.45+1.1*nn); tm+=k*t; tw+=k; tp*=tr; }
-    if(tw>0.003){ tm/=tw; vec3 xm=uEye+rd*tm, q=xm*uU; vec2 xz=clamp(xm.xz,vec2(0.),uDomain); float pq=tm*ps*uU, f1=smoothstep(0.55,0.14,pq*125.)*smoothstep(0.02,0.06,pq*125.), f2=smoothstep(0.5,0.12,pq*290.)*smoothstep(0.03,0.09,pq*290.); // its bubbles one by one, as fine as the picture can show at that distance
-      // (which way they go there, metres a second: with the current and the eddies, down where the falling water drives them in, up where it has let them go. Two pictures take turns, each carried for 0.4 s and then begun anew, or the eddies would wind them up; not all over at the same moment, or the cloud would pulse)
+    if(tw>0.003){ tm/=tw; vec3 xm=uEye+rd*tm, q=xm*uU; vec2 xz=clamp(xm.xz,vec2(0.),uDomain); float pq=tm*ps*uU, f1=smoothstep(0.55,0.14,pq*125.)*smoothstep(0.02,0.06,pq*125.), f2=smoothstep(0.30,0.10,pq*290.)*smoothstep(0.03,0.09,pq*290.), f3=smoothstep(0.5,0.2,pq*78.); // its bubbles one by one, as fine as the picture can show at that distance
+      // (which way they go there, metres a second: with the current and the eddies, down where the falling water drives them in, up where it has let them go. Two sets take turns, each carried for 0.4 s and
+      // then begun anew, or the eddies would wind them up. No set fades as a whole: that softens the picture halfway and the cloud pulses. Its bubbles go one by one while those of the other come, so there are always as many)
       vec4 am=A(xz); vec2 cu=textureLod(uMapB,xz/uDomain,0.).xy*uU, s1=nz2(vec3(q.xz*6.,q.y*6.+uTime*0.5))-0.5, s2=nz2(vec3(q.zy*8.,q.x*8.-uTime*0.6)+9.)-0.5; float zm=max(am.x+uRef-xm.y,0.), co=smoothstep(0.10,0.55,am.z*am.w)*exp(-1.1*zm/max(am.y,1e-3));
-      vec3 vm=vec3(cu.x+0.75*s1.x,mix(0.15,-0.50,co)+0.6*s2.x,cu.y+0.75*s1.y); float ta=uTime/0.4+1.3*nz2(q*1.4+5.).x, lt=0.;
-      for(int i=0;i<2;i++){ float tf=ta+0.5*float(i), fa=fract(tf), wa=smoothstep(0.2,0.8,1.-abs(2.*fa-1.)); if(wa<0.02) continue; vec3 qa=q-vm*0.4*(fa-0.5)+vec3(1.7,3.1,2.3)*mod(floor(tf)+37.*float(i),29.); float g=1.;
-        if(f1>0.02){ vec2 b=ball(qa*140.,rd,pq*140.); g*=mix(1.,mix(0.6,b.y,b.x)/0.67,f1); } if(f2>0.02){ vec2 b=ball(qa*310.+7.3,rd,pq*310.); g*=mix(1.,mix(0.72,b.y,b.x)/0.755,f2*0.75); } lt+=wa*g; }
+      vec3 vm=vec3(cu.x+0.75*s1.x,mix(0.15,-0.50,co)+0.6*s2.x,cu.y+0.75*s1.y); float ta=uTime/0.4+1.3*nz2(q*1.4+5.).x, lt=1.;
+      // three sizes, smallest first; the first two as light and dark about their own mean (0.61, 0.496), the large ones, up to 6 mm in radius, whole and in front
+      for(int s=0;s<3;s++){ float fs= s==0 ? 0.7*f2 : s==1 ? f1 : f3; if(fs<0.02) continue; float f= s==0 ? 310. : s==1 ? 140. : 78., B= s==0 ? 0.7 : 0.45, g=B; vec3 kd= s==0 ? vec3(0.18,1.,1.6) : s==1 ? vec3(0.15,1.4,3.2) : vec3(0.15,1.6,3.4);
+        for(int i=0;i<2;i++){ float tf=ta+0.5*float(i)+0.1667*float(s), fa=fract(tf), wa=1.-abs(2.*fa-1.); vec3 qa=q-vm*0.4*(fa-0.5)+vec3(1.7,3.1,2.3)*mod(floor(tf)+37.*float(i)+11.*float(s),29.);
+          vec2 b=ball(qa*f,rd,pq*f, s==2 ? 0.85*wa : wa,kd); if(s<2) g+=b.x*(b.y-B); else lt=mix(lt,b.y*1.64,b.x*fs); }
+        if(s<2) lt*=mix(1.,max(g,0.05)/(s==0 ? 0.61 : 0.496),fs); }
       vec3 wb=mix(vec3(dot(uWc,vec3(0.2126,0.7152,0.0722))),uWc,0.35);
-      col=col*tp+silver(pa)*0.44*lt*vec3(0.99,1.,1.)*exp(-wb*tm)+(1.-tp)*0.6*uHaze*El*(1.-exp(-uWk*tm)); } }
+      float op=min((1.-tp)*lt,1.); col=col*(1.-op)+silver(pa)*0.44*min(lt,6.)*vec3(0.99,1.,1.)*exp(-wb*tm)+op*0.6*uHaze*El*(1.-exp(-uWk*tm)); } }
   if(uSet>0.004) col=max(mix(vec3(dot(col,vec3(0.2126,0.7152,0.0722))),col,1.+0.4*uSet),0.)*mix(vec3(1.),uSetC,uSet); // (the first seconds under water: the eye still sees colours as it did above)
   if(any(isnan(col))||any(isinf(col))) col=vec3(0.);
   o=vec4(col,T);
@@ -255,7 +260,7 @@ void main(){ vec2 fc=gl_FragCoord.xy-0.5*uRes; float cr=cos(uSway.z), sr=sin(uSw
       float l=mix(0.42,1.12,smoothstep(0.02,0.55,t)); c=mix(c,a*l+0.05*smoothstep(0.3,0.7,t)*smoothstep(1.2,0.7,t),w*0.9); } }
   if(uWet.x>0.5){ float T=uWet.y, film=exp(-T*4.5); // a film runs off within half a second and leaves a few drops, each a small lens that shows the view upside down
     vec2 dd=vec2(0.); float br=0., mk=0.; // (how far the view is bent here, how much blurred, how much water there is)
-    if(film>0.02){ float n=nz2(vec3(uv.x*as.x*9.,uv.y*2.2+T*3.,uWet.z*7.)).x-0.5, n2=nz2(vec3(uv.x*as.x*23.,uv.y*5.+T*5.,uWet.z*7.+3.)).x-0.5; dd=vec2(n2*0.35+n*0.2,n)*0.09*film*as; br=0.010*film; mk=min(film*1.6,1.); }
+    if(film>0.02){ vec2 n=nz2(vec3(uv.x*as.x*8.,uv.y*as.y*4.5+T*4.,uWet.z*7.))-0.5, n2=nz2(vec3(uv.x*as.x*21.+3.*n.y,uv.y*as.y*11.+T*7.,uWet.z*7.+3.))-0.5; dd=(vec2(0.7*n.y,n.x)+0.6*n2)*0.055*film*as; br=0.012*film; mk=min(film*1.6,1.); }
     for(int i=0;i<7;i++){ vec2 h=h22(vec2(float(i)*1.7+uWet.z*13.1,4.1+uWet.z)), h2=h22(vec2(float(i)*3.1+9.,uWet.z*5.3+2.)); float lf=0.9+1.1*h2.x, k=smoothstep(0.12,0.4,T)*smoothstep(lf,lf*0.45,T); if(k<0.02) continue; // (a few run down and are gone within two seconds: soft smears, wider than high at no place, that bend the view a little)
       vec2 p=(h-0.5)*as; p.y=mix(p.y,0.5,0.35)-0.10*T-0.28*T*T*(0.4+h2.y); vec2 q=c2-p; q.x+=0.010*sin(q.y*23.+6.28*h.x)+0.006*sin(q.y*61.+h.y*9.); float r=0.020+0.022*h2.y, y=q.y>0. ? q.y/(r*(2.+7.*T)) : q.y/(1.2*r), l=length(vec2(q.x/r,y)); if(l>1.) continue; float w=(1.-l*l); w*=w*k;
       dd-=vec2(q.x,q.y>0. ? 0.15*q.y : q.y)*1.1*w; br+=0.012*w; mk=max(mk,min(1.6*w,1.)); }
@@ -348,5 +353,6 @@ uniform sampler2D uSrc; in vec2 vUV; out vec4 o; void main(){ float s=0.; for(in
     if (warm || !(P.on > 0) || UW.on) return warm && warm.n === 0; if (S.n < 40 && !o.now) return false; warm = { n: 0 }; const m = [drift, tLast]; UW.draw(U, o, warm); tLast = m[1]; E.draw({ p: pLens, U: Object.assign({ uSrc: E.ldr, uWet: [0, 0, 0, 0], uSway: [0, 0, 0, 1] }, UW.V), target: T.l, prep: warm }); E.draw({ p: pLum, U: { uSrc: E.hdr }, target: T.m, prep: warm }); return false; };
   UW.warming = () => !warm || warm.n > 0;
   UW.programs = { pMap, pCpu, pSurf, pEnvS, pView, pBits, pBub, pLens, pLum };
+  for (const k in UW.programs) { const l = UW.programs[k], nm = 'under water, ' + { pMap: 'maps', pCpu: 'maps', pSurf: 'surface', pEnvS: 'sky', pView: 'water and bubble cloud', pBits: 'specks', pBub: 'single bubbles', pLens: 'glass', pLum: 'light' }[k]; if (l.mk) { const m = l.mk; l.mk = () => { const p = m(); p.nm = nm; return p; }; } else l.nm = nm; } // (what Measure calls them)
   return UW;
 };
