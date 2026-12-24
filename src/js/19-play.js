@@ -109,12 +109,87 @@
   function setCamFrom(df) {
     const def = df.tall && innerHeight > innerWidth * 1.2 ? df.tall : df; // ((v80) a phone held upright has its own opening view)
     const d = [def.eye[0] - def.target[0], def.eye[1] - def.target[1], def.eye[2] - def.target[2]];
-    cam.dist = Math.hypot(...d); cam.pitch = Math.asin(d[1] / cam.dist); cam.yaw = Math.atan2(d[2], d[0]); cam.target = def.target.slice();
+    cam.dist = Math.hypot(...d); cam.pitch = Math.asin(d[1] / cam.dist); cam.yaw = Math.atan2(d[2], d[0]); cam.target = def.target.slice(); DV.off();
   }
   function eye() {
     const c = Math.cos(cam.pitch);
     return [cam.target[0] + cam.dist * c * Math.cos(cam.yaw), cam.target[1] + cam.dist * Math.sin(cam.pitch), cam.target[2] + cam.dist * c * Math.sin(cam.yaw)];
   }
+  // ---------- ((v105) under water) the camera that swims ----------
+  // Dive: the camera flies from the scene's view down through the surface into the water, to a deep spot with a clear way
+  // ahead (toward a fall's bubbles where there are some), and is then moved by hand: a drag looks round from where it is,
+  // a pinch or the wheel swims, two fingers (or the right button) drift sideways and up or down, through the surface too.
+  // Surface, or another tool, takes it back. All lengths follow from the water's own depth there, so one rule serves a
+  // table fountain 2 cm deep and a pool. In the scene's own view the camera may also dip under, where its eye is over water.
+  const DV = (() => {
+    let d = null, wait = null; const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; const ease = x => x * x * x * (x * (6 * x - 15) + 10), mix = (a, b, t) => a + (b - a) * t;
+    const uw = () => cur && cur.S && cur.S.uw && window.LOOKS && LOOKS.simple ? cur.S.uw : null, un = () => cur.L.cfg.unit || 1;
+    const way = (y, p) => [Math.cos(p) * Math.cos(y), Math.sin(p), Math.cos(p) * Math.sin(y)], turn = (a, b) => a + ((b - a + 9.42477796) % 6.28318531 + 6.28318531) % 6.28318531 - 3.14159265;
+    const fovD = () => clamp(1.3 * Math.max(1, 0.72 * cssH / cssW), 1.3, 2);
+    const btn = () => { const b = $('tool-dive'); if (b) { b.textContent = d && !d.back ? 'Surface' : 'Dive'; b.setAttribute('aria-pressed', String(!!d && !d.back)); } };
+    const swimmable = m => m && m.eta > -999 && m.wet > 0.4 && m.depth * un() > 0.017;
+    // the spot and the way to look: deep, open ahead for some eight times its depth, a fall's bubbles some three depths ahead where there are any, but not round the glass, not far from what the scene shows
+    function* spot(U) { // (in slices of 2 ms, so that no picture waits for it)
+      const C = [], sun = new Map(); let mx = 0; const N = Math.round, D = cur.L.cfg.domain, key = (x, z) => N(x / D[0] * 24) + 99 * N(z / D[1] * 24);
+      U.cells((x, z, b, e, dp, a, w, fm, su) => { dp = Math.min(dp, e - b); if (w > 0.95 && dp * un() > 0.02) { C.push([x, z, b, e, dp, a, fm, su]); mx = Math.max(mx, dp); } const k = key(x, z), q = sun.get(k); sun.set(k, q ? [q[0] + su, q[1] + 1, q[2] + fm] : [su, 1, fm]); });
+      const G = C.filter(c => c[4] > 0.25 * mx && c[5] < 0.14), air = C.filter(c => c[5] > 0.3), near = air.length ? G.filter(c => { const r = 6 * c[4]; for (let i = 0; i < air.length; i += 3) if (Math.abs(air[i][0] - c[0]) < r && Math.abs(air[i][1] - c[1]) < r) return true; return false; }) : [], B = near.length > 6 ? near : G.filter(c => c[4] > 0.5 * mx), st = Math.max(1, Math.floor(B.length / 110)); let best = null; const e0 = eye(), y0 = Math.atan2(cam.target[2] - e0[2], cam.target[0] - e0[0]);
+      let t0 = performance.now(); yield 0; for (let i = 0; i < B.length; i += st) { if (performance.now() - t0 > 2) { yield 0; t0 = performance.now(); } const c = B[i], y = c[3] - 0.55 * c[4], R = clamp(8 * c[4], 0.12 / un(), 3 / un());
+        for (let h = 0; h < 16; h++) { const a = h * 0.3926991, cx = Math.cos(a), cz = Math.sin(a); let open = 0, pl = 0, kp = 0, li = c[7], fo = c[6]; for (let k = 1; k <= 12; k++) { const X = c[0] + cx * R * k / 12, Z = c[1] + cz * R * k / 12, m = U.at(X, Z); if (!m || m.wet < 0.5 || m.bed > y) break; open = k; if (m.air > 0.12) { const q = R * k / 12 / c[4]; if (q < 1.3) pl -= 1; else if (m.air > 0.25) { kp = kp || q; pl += 0.12; } } const q = sun.get(key(X, Z)); if (q) { li += q[0] / q[1]; if (k < 5) fo += q[2] / q[1]; } }
+          li /= open + 1; if (kp) open = Math.max(open, 11); const s = 1.3 * open / 12 + clamp(pl, -2, 0.6) + (kp ? 1.5 * Math.exp(-(((kp - 3) / 1.5) ** 2)) : 0) + 0.6 * Math.min(1, c[4] / (0.6 * mx)) + 0.9 * li * Math.min(1, open / 5) - 0.9 * Math.min(1, fo / 2) + 0.3 * Math.cos(a - y0) - 0.35 * Math.hypot(c[0] - cam.target[0], c[1] - cam.target[2]) / cam.dist; if (!best || s > best.s) best = { s, x: c[0], z: c[1], y, eta: c[3], depth: c[4], yaw: a, kp, open, pl }; } }
+      return best;
+    }
+    function start(s) {
+      const v = viewNow(), t = [v.target[0] - v.eye[0], v.target[1] - v.eye[1], v.target[2] - v.eye[2]], l = Math.hypot(...t), yaw = Math.atan2(t[2], t[0]), L = Math.hypot(s.x - v.eye[0], s.y - v.eye[1], s.z - v.eye[2]);
+      d = { t: 0, T: 2.8, a: v.eye.slice(), ya: yaw, pa: Math.asin(t[1] / l), fa: v.fov, p: [s.x, s.y, s.z], yaw: turn(yaw, s.yaw), pitch: 0.07, v: [0, 0, 0], depth: s.depth, L, back: null, e: v.eye.slice() };
+      const w = way(d.yaw, d.pitch), l2 = Math.max(6 * d.depth, 0.3 * L); d.way = looks(downAt, v.target, d.p.map((x, i) => x + w[i] * l2), yaw, d.pa, d.yaw, d.pitch); d.yaw = d.way.Y[N];
+      btn(); say('Drag to look around. Pinch or scroll to swim. Two fingers or right-drag to drift.', 9000);
+    }
+    // the way down, as a list of places and of directions to look: the eye keeps to the middle of the scene's view, then to a point ahead of where it will
+    // swim, so what it sees is always the water. Smoothed, so that it never swings round; coming up is the same way of looking, backwards
+    const N = 64, downAt = s => { const w = way(d.yaw, 0), P = d.p, A = d.a, B = [mix(A[0], P[0], 0.4), Math.max(A[1], P[1] + 0.3 * d.L), mix(A[2], P[2], 0.4)], C = [P[0] - w[0] * 0.12 * d.L, P[1] + 0.22 * d.L, P[2] - w[2] * 0.12 * d.L], r = 1 - s; return [0, 1, 2].map(i => r * r * r * A[i] + 3 * r * r * s * B[i] + 3 * r * s * s * C[i] + s * s * s * P[i]); };
+    const upAt = (s, o) => { const b = d.back, e = [0, 1, 2].map(i => mix(b.e[i], o.eye[i], s)); e[1] += Math.sin(Math.PI * s) * 0.12 * Math.hypot(o.eye[0] - b.e[0], o.eye[2] - b.e[2]); return e; };
+    function looks(at, a0, a1, y0, p0, y1, p1) { // a0, a1: the points looked at, first and last; y, p: the directions it must start and end with
+      const Y = [y0], Q = [p0]; for (let i = 1; i < N; i++) { const s = ease(i / N), e = at(s), g = ease(clamp(1.15 * i / N, 0, 1)), v = [0, 1, 2].map(k => mix(a0[k], a1[k], g) - e[k]), h = Math.hypot(v[0], v[2]), far = clamp(h / (0.25 * d.L) , 0, 1); Y.push(turn(Y[i - 1], mix(Y[i - 1], turn(Y[i - 1], Math.atan2(v[2], v[0])), far))); Q.push(Math.atan2(v[1], h)); }
+      Y.push(turn(Y[N - 1], y1)); Q.push(p1); for (let k = 0; k < 60; k++) for (const a of [Y, Q]) { let l = a[0]; for (let i = 1; i < N; i++) { const c = a[i]; a[i] = 0.25 * l + 0.5 * c + 0.25 * a[i + 1]; l = c; } } return { Y, Q };
+    }
+    const read = (a, t) => { const x = clamp(t, 0, 1) * N, i = Math.min(x | 0, N - 1); return mix(a[i], a[i + 1], x - i); };
+    function floorAt(m, U) { return m.bed + 1.3 * U.lens(m); }
+    function swim(dt, U) {
+      const p = d.p, v = d.v, s = Math.hypot(v[0], v[2]) * dt, st = Math.max(1, Math.ceil(s / (0.1 * d.depth + 1e-6)));
+      for (let k = 0; k < Math.min(st, 12); k++) { const h = dt / st, ok = (x, z) => { const m = U.at(x, z); return swimmable(m) && floorAt(m, U) < m.eta + 0.2 * m.depth; };
+        if (ok(p[0] + v[0] * h, p[2] + v[2] * h)) { p[0] += v[0] * h; p[2] += v[2] * h; } else if (ok(p[0] + v[0] * h, p[2])) { p[0] += v[0] * h; v[2] = 0; } else if (ok(p[0], p[2] + v[2] * h)) { p[2] += v[2] * h; v[0] = 0; } else v[0] = v[2] = 0; }
+      p[1] += v[1] * dt; const q = Math.exp(-5 * dt); v[0] *= q; v[1] *= q; v[2] *= q;
+      const m = U.at(p[0], p[2]); if (!m || !(m.eta > -999)) return; d.depth += (Math.max(m.depth, 0.02 / un()) - d.depth) * (1 - Math.exp(-2 * dt));
+      const lo = floorAt(m, U), hi = Math.max(lo, m.eta + 5 * U.lens(m)); if (p[1] < lo) { p[1] += (lo - p[1]) * (1 - Math.exp(-14 * dt)); if (v[1] < 0) v[1] = 0; } if (p[1] > hi) { p[1] += (hi - p[1]) * (1 - Math.exp(-14 * dt)); if (v[1] > 0) v[1] = 0; }
+    }
+    const push = (f, r, u) => { if (!d || d.back) return; const w = way(d.yaw, d.pitch), k = 5; d.v[0] += k * (w[0] * f - Math.sin(d.yaw) * r); d.v[1] += k * (w[1] * f + u); d.v[2] += k * (w[2] * f + Math.cos(d.yaw) * r); };
+    return {
+      get on() { return !!d; }, get at() { return d && { p: d.e, yaw: d.yaw, pitch: d.pitch, t: d.t, back: !!d.back }; },
+      go() { const U = uw(); if (!U || !U.P.on) { say('Dive needs the Simple look.'); return; } if (wait || !cur || busy || warmLeft > 0) return; if (d) { if (d.back) { d = null; btn(); } else return; } U.wantLight = true; wait = { n: -1, k: 90 }; },
+      up() { wait = null; if (!d || d.back) return; d.back = { t: 0, T: Math.min(2, 0.6 + d.t * 1.4), e: d.e.slice(), y: d.yn ?? d.yaw, p: d.pn ?? d.pitch, f: d.fn || fovD() }; const b = d.back, o = orbitView(), t = [0, 1, 2].map(i => o.target[i] - o.eye[i]), l = Math.hypot(...t), w = way(b.y, b.p), l2 = Math.max(6 * d.depth, 0.3 * d.L); b.way = looks(s => upAt(s, o), b.e.map((x, i) => x + w[i] * l2), o.target, b.y, b.p, Math.atan2(t[2], t[0]), Math.asin(t[1] / l)); btn(); },
+      off() { d = null; wait = null; btn(); },
+      look(dx, dy) { if (!d || d.t < d.T) return; const k = 1.1 * fovD() / 1.333 / cssH; d.yaw -= dx * k; d.pitch = clamp(d.pitch + dy * k, -1.35, 1.45); },
+      zoom(k) { if (d && d.t >= d.T) push(3 * k * d.depth, 0, 0); }, // (k: the pinch's or wheel's log ratio)
+      drift(dx, dy) { if (!d || d.t < d.T) return; const k = 3 * d.depth / cssH; push(0, -dx * k, dy * k); },
+      keys(ks, dt) { if (!d || d.t < d.T) return; const h = a => ks.has(a) ? 1 : 0, k = 1.3 * d.depth * dt; push(k * (h('w') + h('arrowup') - h('s') - h('arrowdown')), k * (h('d') + h('arrowright') - h('a') - h('arrowleft')), 0.6 * k * (h('e') - h('q'))); },
+      // how low the scene's own view may tip: under the water where its eye is over some, else as it always was
+      low() { const U = uw(); if (!U || !U.P.on) return 0.1; const e = eye(), m = U.at(e[0], e[2]); return swimmable(m) && m.depth * un() > 0.04 ? -0.9 : 0.1; },
+      floor(e) { const U = uw(), m = U && U.at(e[0], e[2]); return swimmable(m) ? floorAt(m, U) : 1e9; },
+      tick(dt) {
+        const U = uw(); if (!U) { if (d) this.off(); return; } if (!d) { const e = cam.pitch < 0.35 ? eye() : null; U.look(!!wait || !!e && !!U.at(e[0], e[2]), !!wait); } else U.look(true, true);
+        if (wait) { if (U.wantLight) { if (--wait.k < 0) wait = null; } else if (wait.n < 0) wait.n = (U.mapN || 0) + 1; else if (wait.find || (U.mapN || 0) > wait.n) { wait.find = wait.find || spot(U); const r = wait.find.next(); if (r.done) { wait = null; if (r.value) start(r.value); else say('The water here is too shallow to dive into.'); } } else if (--wait.k < 0) wait = null; }
+        if (!d) return; if (d.back) { d.back.t += dt; if (d.back.t >= d.back.T) { d = null; btn(); } return; } if (d.t < d.T) d.t += dt; else swim(dt, U);
+      },
+      view() {
+        const U = uw(); let e, y, p, f; if (d.back) { const b = d.back, s = ease(clamp(b.t / b.T, 0, 1)), o = orbitView(), t = [o.target[0] - o.eye[0], o.target[1] - o.eye[1], o.target[2] - o.eye[2]], l = Math.hypot(...t);
+          const z = b.t / b.T, q = ease(clamp(z * 2 - 1, 0, 1)); e = upAt(s, o); y = read(b.way.Y, z); y = mix(y, turn(y, Math.atan2(t[2], t[0])), q); p = mix(read(b.way.Q, z), Math.asin(t[1] / l), q); f = mix(b.f, o.fov, s); }
+        else if (d.t < d.T) { const s = ease(clamp(d.t / d.T, 0, 1)); e = downAt(s); y = read(d.way.Y, d.t / d.T); p = read(d.way.Q, d.t / d.T); f = mix(d.fa, fovD(), s); }
+        else { e = d.p.slice(); y = d.yaw; p = d.pitch; f = fovD(); }
+        if (!still) { const T = performance.now() / 1000, k = 0.045 * d.depth * (d.back ? 1 - ease(clamp(d.back.t / d.back.T, 0, 1)) : ease(clamp((d.t - 0.6 * d.T) / (0.4 * d.T), 0, 1))), a = Math.sin(0.83 * T) + 0.5 * Math.sin(1.37 * T + 1), b = Math.sin(0.61 * T + 2) + 0.4 * Math.sin(1.9 * T); e[0] -= k * a * Math.sin(y); e[2] += k * a * Math.cos(y); e[1] += 0.6 * k * b; } // (a swimmer is never quite still: near stones slide past far ones)
+        const m = U && U.at(e[0], e[2]); if (m && m.bed > -999) e[1] = Math.max(e[1], m.bed + 0.02 * d.depth + (swimmable(m) ? U.lens(m) : 0)); d.e = e; d.yn = y; d.pn = p; d.fn = f; const w = way(y, p), l = 6 * d.depth; return { eye: e, target: [e[0] + w[0] * l, e[1] + w[1] * l, e[2] + w[2] * l], fov: f };
+      }
+    };
+  })();
   // ---------- resolution ----------
   // The picture on screen is always at least 1080 pixels on its short side. The scene itself is drawn at a fraction of
   // that (LEVELS, chosen to hold the frame rate) and built up to the full size over a few frames (see E.TAA_FS).
@@ -158,9 +233,10 @@
   let hintTimer = 0;
   function say(t, ms) { hint.textContent = t; hint.classList.remove('quiet'); clearTimeout(hintTimer); if (ms !== 0) hintTimer = setTimeout(() => hint.classList.add('quiet'), ms || 6000); }
   function setTool(t) {
+    if (t === 'dive') { if (tool !== 'look') setTool('look'); if (DV.on && !DV.at.back) DV.up(); else DV.go(); return; } if (t !== 'look') DV.up(); // ((v105))
     if (t !== tool) endStroke(); // ((v64) a stroke is one tool's)
-    tool = t; for (const b of document.querySelectorAll('#tools button')) b.setAttribute('aria-pressed', String(b.dataset.tool === t));
-    canvas.classList.toggle('tool', t !== 'look'); say(HINTS[t]);
+    tool = t; for (const b of document.querySelectorAll('#tools button')) if (b.dataset.tool !== 'dive') b.setAttribute('aria-pressed', String(b.dataset.tool === t));
+    canvas.classList.toggle('tool', t !== 'look'); if (!DV.on) say(HINTS[t]);
   }
   for (const b of document.querySelectorAll('#tools button')) b.addEventListener('click', () => setTool(b.dataset.tool));
   // ((v64) a hand on the slider during a freshet ends it, at the hand's setting)
@@ -171,6 +247,7 @@
   window.CREEK_BUSY = () => mode === 'tool'; // ((v84) a ground tool is held)
   function ndcOf(x, y) { const r = canvas.getBoundingClientRect(); return [((x - r.left) / r.width - 0.5) * (r.width / r.height), 0.5 - (y - r.top) / r.height]; }
   function pan(dx, dy) {
+    if (DV.on) { DV.drift(dx, dy); return; } // ((v105))
     const k = cam.dist * cam.fov / cssH; const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
     // grab-the-ground panning: screen right is (sy,-cy) in xz, forward is (-cy,-sy)
     cam.target[0] += (-sy * dx - cy * dy) * k;
@@ -191,24 +268,25 @@
   canvas.addEventListener('pointermove', e => {
     const p = ptrs.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY;
-    if (mode === 'orbit') { cam.yaw += dx * 0.006; cam.pitch = clamp(cam.pitch + dy * 0.005, 0.1, 1.35); }
+    if (mode === 'orbit' && DV.on) DV.look(dx, dy);
+    else if (mode === 'orbit') { cam.yaw += dx * 0.006; cam.pitch = clamp(cam.pitch + dy * 0.005, Math.min(cam.pitch, DV.low()), 1.35); }
     else if (mode === 'pan') pan(dx, dy);
     else if (mode === 'tool') act = [e.clientX, e.clientY];
     else if (mode === 'gesture' && ptrs.size >= 2) {
       const q = [...ptrs.values()]; const d = Math.hypot(q[0][0] - q[1][0], q[0][1] - q[1][1]), mx = (q[0][0] + q[1][0]) / 2, my = (q[0][1] + q[1][1]) / 2;
-      cam.dist *= g0.d / Math.max(d, 1); pan(mx - g0.mx, my - g0.my); g0 = { d, mx, my };
+      if (DV.on) DV.zoom(Math.log(Math.max(d, 1) / Math.max(g0.d, 1))); else cam.dist *= g0.d / Math.max(d, 1); pan(mx - g0.mx, my - g0.my); g0 = { d, mx, my };
     }
   });
   const up = e => { ptrs.delete(e.pointerId); if (ptrs.size === 0) { mode = ''; act = null; } else if (ptrs.size === 1 && mode === 'gesture') mode = tool === 'look' ? 'orbit' : '';
     if (mode !== 'tool') endStroke(); }; // ((v64) a finger lifted, or a second one put down: the stroke is one undo step)
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', e => { e.preventDefault(); cam.dist *= Math.exp(e.deltaY * 0.0012); }, { passive: false });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); if (DV.on) DV.zoom(-e.deltaY * 0.0012); else cam.dist *= Math.exp(e.deltaY * 0.0012); }, { passive: false });
   const keys = new Set();
   // ((v63) while the picker is open its keys are its own: no tool keys, and the camera does not move behind it)
   // ((v64) 5 to 7 the ground tools; [ and ] the brush size; Ctrl+Z or Cmd+Z undo)
   addEventListener('keydown', e => { if (pick.open) return;
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
-    keys.add(e.key.toLowerCase()); const t = { 1: 'look', 2: 'pour', 3: 'rock', 4: 'dig', 5: 'pile', 6: 'pack', 7: 'smooth' }[e.key]; if (t) setTool(t);
+    keys.add(e.key.toLowerCase()); const t = { 1: 'look', 2: 'pour', 3: 'rock', 4: 'dig', 5: 'pile', 6: 'pack', 7: 'smooth', 8: 'dive' }[e.key]; if (t) setTool(t);
     if (e.key === '[' || e.key === ']') setBrush(brushK + (e.key === ']' ? 1 : -1)); });
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
   // ---------- (v64) the ground tools: brush size, strokes, undo, saved ground ----------
@@ -758,11 +836,13 @@
   // and PLAY.shoot, so its pictures cannot drift from the live page's. tNow: the clock the last draw was given)
   let tNow = 0;
   // the view the loop draws from: the camera held to the scene's range and kept above the ground
-  function viewNow() {
+  const viewNow = () => DV.on ? DV.view() : orbitView(); // ((v105))
+  function orbitView() {
     const def = cur.def;
     cam.dist = clamp(cam.dist, def.dist[0], def.dist[1]); def.fix(cam.target);
     let ev = eye();
     if (def.floor) for (let k = 0; k < 60 && ev[1] < def.floor(ev) && cam.pitch < 1.35; k++) { cam.pitch = Math.min(cam.pitch + 0.02, 1.35); ev = eye(); }
+    for (let k = 0; k < 60 && cam.pitch < 0.1 && ev[1] < DV.floor(ev); k++) { cam.pitch = Math.min(cam.pitch + 0.02, 0.1); ev = eye(); } // ((v105) tipped under water: above its bed, and no lower than ever where there is none)
     return { eye: ev, target: cam.target, fov: cam.fov * Math.max(1, 0.62 * cssH / cssW) };
   }
   // everything one frame of dt seconds does to the state, in v73c's order; returns the solver steps taken
@@ -810,8 +890,9 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
     applySize();
     // keyboard move
     const sp = dt * cam.dist * 0.6 / (cam.dist * cam.fov / cssH);
-    if (keys.has('a') || keys.has('arrowleft')) pan(sp, 0); if (keys.has('d') || keys.has('arrowright')) pan(-sp, 0);
-    if (keys.has('w') || keys.has('arrowup')) pan(0, sp); if (keys.has('s') || keys.has('arrowdown')) pan(0, -sp);
+    if (!DV.on) { if (keys.has('a') || keys.has('arrowleft')) pan(sp, 0); if (keys.has('d') || keys.has('arrowright')) pan(-sp, 0);
+    if (keys.has('w') || keys.has('arrowup')) pan(0, sp); if (keys.has('s') || keys.has('arrowdown')) pan(0, -sp); }
+    DV.keys(keys, dt); DV.tick(dt);
     const view = viewNow(); // ((v75a))
     // tools
     if (!(cur.S && cur.S.por && LOOKS.simple)) { L.pour[3] = 0; L.pourNew = false; L.pourV = [0, 1, 0, 0]; } if (window.TEST_POUR) L.pour.splice(0, 4, ...window.TEST_POUR); // (tests: hold a pour at a spot)
@@ -848,6 +929,7 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
       mLast = m;
     } else if (mTick % 10 === 0) mLast = cur.water.metrics(); // (the first read-out asked for)
     drawFrame(view, n, now); // ((v75a))
+    { const U = cur.S && cur.S.uw, s = U && U.on && U.st; WaterSound.under(s ? s.share : 0, s ? s.m.air : 0); } // ((v105))
     // adapt resolution to hold a playable frame rate
     fAcc += raw > 0 ? raw : dt; fN++;
     if (fN >= 24 || fAcc > 2) {
@@ -892,7 +974,7 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
         // read-out's figures, holds); for the tests: stroke(tool, [[x, z], ...]) draws a ground tool's stroke through the
         // pointer's own dab and stroke end (rock: one spot, the next seed), ground() the strokes and what undo can reach,
         // and simOnly(seconds) runs the water as the loop does (freshet and goals included) without drawing
-        undo, brush: setBrush, freshet, get freshetState() { return fr && { t: fr.t, base: fr.base, peak: fr.peak }; }, goals: GOALS,
+        undo, dive: DV, brush: setBrush, freshet, get freshetState() { return fr && { t: fr.t, base: fr.base, peak: fr.peak }; }, goals: GOALS,
         get ground() { return ED && { strokes: ED.strokes.length, baseAt: ED.baseAt, ops: nOps(), goals: ED.goals.slice(), stroke: !!stroke }; },
         stroke(t, pts) { if (!cur || busy) return false; if (t === 'pebbles' || t === 'log') { loose(t, pts[0][0], pts[0][1], !!pts[0][2]); return true; } if (t === 'rock') { seed = (seed * 7.13 + 0.37) % 1; dropRock(pts[0][0], pts[0][1], cur.def.rock * RKK() * (0.8 + 0.5 * seed), ROCKH(seed) * cur.def.rock * RKK(), seed, !!(pts[0][2])); return true; }
           endStroke(); for (const p of pts) dab(t, p[0], p[1], true); cur.L.rebake(); endStroke(); return true; },

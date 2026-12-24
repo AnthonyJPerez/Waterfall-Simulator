@@ -2,7 +2,7 @@
 
 A live simulation of small moving water in one web page: creeks, little waterfalls, a rock slide, a spring pool and a desk
 fountain. You can look around, pour water, drop rocks, dig, pile and smooth the ground, and change the flow, and the water
-answers.
+answers. **Dive** takes the camera under water: drag to look round, pinch, wheel or WASD to swim, Surface to come up.
 
 - **Water** is a shallow-water solver on the graphics card. Water that leaves an edge becomes falling particles that carry it and
   give it back where they land.

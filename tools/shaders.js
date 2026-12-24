@@ -22,7 +22,7 @@ async function run(scenes) {
   await B.stop(); return { all, bad, used: [...used] };
 }
 (async () => {
-  if (one) { const r = await run(scenes); process.send(r, () => process.disconnect()); return; }
+  if (one) { const r = await run(scenes); process.send(r, () => process.disconnect()); return; } // (hanging up before it is all sent loses a big answer)
   // three browsers at most: more slow each other down
   const n = Math.min(3, scenes.length, Math.max(1, os.cpus().length - 1)), parts = Array.from({ length: n }, (_, i) => scenes.filter((s, k) => k % n === i));
   const rs = await Promise.all(parts.map(p => new Promise(res => { let got = null; const c = cp.fork(__filename, ['--one', p.join(',')]); c.on('message', m => got = m); c.on('exit', () => res(got || { all: {}, bad: 1, used: [] })); })));
