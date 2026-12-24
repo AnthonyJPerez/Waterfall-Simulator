@@ -775,7 +775,7 @@ mediump float nfb3(vec3 p, int oct){ mediump float s=0., a=0.5; for(int i=0;i<3;
 mediump float lcT(vec2 p){ return 1.5*textureLod(uLc,p/32.,0.).r; } // (foam's web from a table: 32 x 32 cells that repeat. From its finest level at every distance: on a phone, picking the level that fits the pixel cost 4 ms more a frame, v105)
 #define fbm3 nfb3
 uniform vec4 uMudC; uniform sampler2D uState, uSimB, uG, uTrc, uAir, uRip; uniform float uRipN; uniform vec2 uRipT; uniform vec2 uSimTexel, uTrcTexel; uniform float uRefr, uPathMax, uTrcN, uSigK, uBankR, uSteep, uAirD, uAirCap; uniform mediump float uFleck, uAirS;
-uniform float uAirF; uniform vec2 uWebS; uniform float uFoamW; uniform mediump vec4 uFoamT; uniform mediump vec4 uMw, uMwT; uniform mediump vec2 uMwL; uniform vec4 uGlit; uniform vec3 uGlA, uGlB, uGkA, uGkB, uGoA, uGoB; /* ((v98m) each small wave's share; ((v98w) its number over the one written below, and its beat) */ // ((v88) glitter: the flash, how fine the waves are (1: 16 to 3 cm), mean square slope of calm and of stirred water)
+uniform float uAirF; uniform vec2 uWebS; uniform float uFoamW; uniform mediump vec4 uFoamT; uniform mediump vec4 uMw, uMwT; uniform mediump vec2 uMwL; uniform vec4 uGlit; uniform mediump vec3 uGlA, uGlB; uniform vec3 uGkA, uGkB, uGoA, uGoB; /* ((v98m) each small wave's share; ((v98w) its number over the one written below, and its beat) */ // ((v88) glitter: the flash, how fine the waves are (1: 16 to 3 cm), mean square slope of calm and of stirred water)
 uniform vec4 uCine; // ((v84) light through white water, the glint's cap, the leaves' sway)
 uniform vec2 uFlmH; uniform float uAirP, uJmpT, uBlurT, uFilm, uFoamV, uDbgW, uChurnS, uChurnN, uAirG, uFoamE, uSsr, uGlitD; uniform mediump float uJumpFr, uSpdF, uChurnH, uFoamC, uFoamCap, uSwellC, uSwellS, uSwellH, uFoamAlb, uOneSheet, uGlitF, uMirC, uShFm, uRaftA, uRaftT, uRaftE; uniform vec4 uWeb, uWeb3; uniform mediump vec4 uWeb2, uSpk; uniform vec2 uFoamWp, uSpk2; uniform mediump vec2 uWeb4; uniform vec4 uChute; uniform mediump vec3 uWeb5, uChB;
 in vec3 vP; in float vW; in float vS; in float vK; in float vG; in vec3 vN; layout(location=0) out vec4 o; layout(location=1) out vec4 o1; // ((v85) o1: the bend in pixels, the bed's share)
@@ -870,13 +870,13 @@ void main(){
     if(uStrT>0.){ float k=max(smoothstep(0.4,0.8,fr),smoothstep(0.1,0.2,sl)); if(k>0.){ vec4 su=texture(uState,uv-st.yz*uStrT/uDomain); if(su.x>WTHR){ float r=min(1.,length(su.yz)/max(sp,1e-3)); rp2*=mix(1.,r*r*r*r,k); } } }
     float rx=rp2*(1.-(1.-qF)*(1.-qS)); rp2*=smoothstep(0.003,0.03,dw*UNIT)*(1.-0.75*smoothstep(0.02,0.1,hdA))*(1.-qF)*(1.-qS); // ((v104) waves that are not drawn, on fast or steep water, still spread the sun; a thin film is as rough as a thick one)
     if(rp2>0.0005){ float pg=tS*uFov/uRes.y/sqrt(max(abs(rd.y),0.08))*UNIT, tm=mod(uTime,600.); vec2 q=P.xz*UNIT*uGlit.y; mediump vec4 wn=vec4(nz2(vec3(q*4.,tm*0.6)),nz2(vec3(q*13.,tm))); q+=0.09*wn.xy+0.018*wn.zw; mediump vec4 wg=0.3+1.4*smoothstep(0.2,0.8,wn); // (waves run in groups, and die away between them)
-      float a=sqrt(rp2/3.)*smoothstep(0.0005,0.0015,rp2), p0=tS*uFov/uRes.y*UNIT*uGlit.y, ka=min(1./max(rd.y*rd.y,1e-4),150.)-1., pl, f, h; vec2 vd=rd.xz/max(length(rd.xz),1e-4);
-      pl=dot(vec2(0.7648,0.6442),vd); f=1.-smoothstep(0.0320,0.0880,p0*uGkA.x*sqrt(1.+ka*pl*pl)); h=a*f*uGlA.x*wg.x*cos(dot(vec2(30.0353,25.2984),q)*uGkA.x-uGoA.x*tm+4.9000); rp+=vec2(0.7648,0.6442)*h; rpL+=(1.-f*f)*uGlA.x;
-      pl=dot(vec2(-0.9991,0.0416),vd); f=1.-smoothstep(0.0230,0.0634,p0*uGkA.y*sqrt(1.+ka*pl*pl)); h=a*f*uGlA.y*wg.y*cos(dot(vec2(-54.4944,2.2679),q)*uGkA.y-uGoA.y*tm+21.7000); rp+=vec2(-0.9991,0.0416)*h; rpL+=(1.-f*f)*uGlA.y;
-      pl=dot(vec2(0.7087,-0.7055),vd); f=1.-smoothstep(0.0166,0.0456,p0*uGkA.z*sqrt(1.+ka*pl*pl)); h=a*f*uGlA.z*wg.z*cos(dot(vec2(53.6833,-53.4462),q)*uGkA.z-uGoA.z*tm+38.5000); rp+=vec2(0.7087,-0.7055)*h; rpL+=(1.-f*f)*uGlA.z;
-      pl=dot(vec2(-0.0460,0.9989),vd); f=1.-smoothstep(0.0119,0.0328,p0*uGkB.x*sqrt(1.+ka*pl*pl)); h=a*f*uGlB.x*wg.w*cos(dot(vec2(-4.8399,105.0999),q)*uGkB.x-uGoB.x*tm+55.3000); rp+=vec2(-0.0460,0.9989)*h; rpL+=(1.-f*f)*uGlB.x;
-      pl=dot(vec2(-0.6408,-0.7677),vd); f=1.-smoothstep(0.0086,0.0236,p0*uGkB.y*sqrt(1.+ka*pl*pl)); h=a*f*uGlB.y*wg.x*cos(dot(vec2(-93.6419,-112.1795),q)*uGkB.y-uGoB.y*tm+72.1000); rp+=vec2(-0.6408,-0.7677)*h; rpL+=(1.-f*f)*uGlB.y;
-      pl=dot(vec2(0.9911,0.1332),vd); f=1.-smoothstep(0.0062,0.0170,p0*uGkB.z*sqrt(1.+ka*pl*pl)); h=a*f*uGlB.z*wg.y*cos(dot(vec2(201.1445,27.0400),q)*uGkB.z-uGoB.z*tm+88.9000); rp+=vec2(0.9911,0.1332)*h; rpL+=(1.-f*f)*uGlB.z;
+      float p0=tS*uFov/uRes.y*UNIT*uGlit.y; mediump float a=sqrt(rp2/3.)*smoothstep(0.0005,0.0015,rp2), ka=min(1./max(rd.y*rd.y,1e-4),150.)-1., pl, f, h; mediump vec2 vd=rd.xz/max(length(rd.xz),1e-4);
+      pl=dot(vec2(0.7648,0.6442),vd); f=p0*uGkA.x; f=1.-smoothstep(0.0320,0.0880,f*sqrt(1.+ka*pl*pl)); h=cos(dot(vec2(30.0353,25.2984),q)*uGkA.x-uGoA.x*tm+4.9000); h*=a*f*uGlA.x*wg.x; rp+=vec2(0.7648,0.6442)*h; rpL+=(1.-f*f)*uGlA.x;
+      pl=dot(vec2(-0.9991,0.0416),vd); f=p0*uGkA.y; f=1.-smoothstep(0.0230,0.0634,f*sqrt(1.+ka*pl*pl)); h=cos(dot(vec2(-54.4944,2.2679),q)*uGkA.y-uGoA.y*tm+21.7000); h*=a*f*uGlA.y*wg.y; rp+=vec2(-0.9991,0.0416)*h; rpL+=(1.-f*f)*uGlA.y;
+      pl=dot(vec2(0.7087,-0.7055),vd); f=p0*uGkA.z; f=1.-smoothstep(0.0166,0.0456,f*sqrt(1.+ka*pl*pl)); h=cos(dot(vec2(53.6833,-53.4462),q)*uGkA.z-uGoA.z*tm+38.5000); h*=a*f*uGlA.z*wg.z; rp+=vec2(0.7087,-0.7055)*h; rpL+=(1.-f*f)*uGlA.z;
+      pl=dot(vec2(-0.0460,0.9989),vd); f=p0*uGkB.x; f=1.-smoothstep(0.0119,0.0328,f*sqrt(1.+ka*pl*pl)); h=cos(dot(vec2(-4.8399,105.0999),q)*uGkB.x-uGoB.x*tm+55.3000); h*=a*f*uGlB.x*wg.w; rp+=vec2(-0.0460,0.9989)*h; rpL+=(1.-f*f)*uGlB.x;
+      pl=dot(vec2(-0.6408,-0.7677),vd); f=p0*uGkB.y; f=1.-smoothstep(0.0086,0.0236,f*sqrt(1.+ka*pl*pl)); h=cos(dot(vec2(-93.6419,-112.1795),q)*uGkB.y-uGoB.y*tm+72.1000); h*=a*f*uGlB.y*wg.x; rp+=vec2(-0.6408,-0.7677)*h; rpL+=(1.-f*f)*uGlB.y;
+      pl=dot(vec2(0.9911,0.1332),vd); f=p0*uGkB.z; f=1.-smoothstep(0.0062,0.0170,f*sqrt(1.+ka*pl*pl)); h=cos(dot(vec2(201.1445,27.0400),q)*uGkB.z-uGoB.z*tm+88.9000); h*=a*f*uGlB.z*wg.y; rp+=vec2(0.9911,0.1332)*h; rpL+=(1.-f*f)*uGlB.z;
       rpL*=rp2/6.; n=normalize(n-vec3(rp.x,0.,rp.y)*0.5); } rpL+=rx; }
   if(uTrcN>0.){ mediump float tx=texture(uTrc,uv+vec2(uTrcTexel.x,0.)).r-texture(uTrc,uv-vec2(uTrcTexel.x,0.)).r; float tz=texture(uTrc,uv+vec2(0.,uTrcTexel.y)).r-texture(uTrc,uv-vec2(0.,uTrcTexel.y)).r;
     n=normalize(n-vec3(tx,0.,tz)*uTrcN*smoothstep(0.02,0.2,sp)); }
@@ -907,32 +907,33 @@ void main(){
   float path=clamp(g.a-tS,0.,uPathMax)*body, path0=max(texelFetch(uG,ivec2(fc),0).a-tS,0.);
   vec3 Psw=P+vec3(uCine.z,0.,uCine.w); mediump float sh0=uLt2.w>0.5 ? sSun(P) : 0., sh=(uLt2.w>0.5 ? sh0 : 1.)*sCanopy(Psw); // ((v84) Psw: the leaves sway)
   if(uLt2.w>0.5) gAmb=sAmb(vec3(0.,1.,0.))*mix(0.2,1.,sVis2(P.xz).y); // ((v75c) shaded by the banks, as the ground is)
+  mediump vec3 ambW=AMB_COL, sunW=SUN_COL;
   // (light spreads sideways in foam and bubbly water, so a thin shadow is blurred over about 8 cm there)
   mediump float shF=sh; if(max(foamy,fc2)>0.02 && uLt2.w>0.5){ vec3 b1=vec3(uWeb4.y,0.,uWeb4.y), b2=vec3(uWeb4.y,0.,-uWeb4.y); shF=0.2*(sh+sh0*(sCanopy(Psw+b1)+sCanopy(Psw-b1)+sCanopy(Psw+b2)+sCanopy(Psw-b2))); }
   else if(max(foamy,fc2)>0.02){ vec2 bs=vec2(uWeb4.y)/uDomain; shF=0.2*(sh+4.*sCanopy(P)); }
   // ((v100) the drawn waves throw light on the bed)
   if((uCau>0. && uGlit.x>0. && sh>0.02 && dw*UNIT>0.006 && max(foamy,fc2)<0.8)){
     vec3 rb=normalize(rd+(uCam[0]*off.x+uCam[1]*off.y)*uFov/uRes.y), Pb=uEye+rb*g.a; float D=clamp(P.y-Pb.y,0.,3.), sx=length(SUN_DIR.xz), sw=sx/1.33;
-    vec2 xs=Pb.xz+SUN_DIR.xz/max(sx,1e-3)*D*sw/sqrt(1.-sw*sw); float cD=0.25*D*UNIT, tm=mod(uTime,600.), a=0.5*uCauS*sqrt(rp2/3.);
+    vec2 xs=Pb.xz+SUN_DIR.xz/max(sx,1e-3)*D*sw/sqrt(1.-sw*sw); float cD=0.25*D*UNIT, tm=mod(uTime,600.); mediump float a=0.5*uCauS*sqrt(rp2/3.), cG=cD*uGlit.y;
     vec2 q=xs*UNIT*uGlit.y; mediump vec4 wn=vec4(nz2(vec3(q*4.,tm*0.6)),nz2(vec3(q*13.,tm))); q+=0.09*wn.xy+0.018*wn.zw; mediump vec4 wg=0.3+1.4*smoothstep(0.2,0.8,wn);
     const vec3 XA=vec3(0.7648,-0.9991,0.7087), ZA=vec3(0.6442,0.0416,-0.7055), XB=vec3(-0.0460,-0.6408,0.9911), ZB=vec3(0.9989,-0.7677,0.1332);
     vec3 kA=vec3(39.27,54.54,75.75)*uGkA, kB=vec3(105.21,146.13,202.95)*uGkB; float pb=g.a*uFov/uRes.y*UNIT*uGlit.y/sqrt(max(abs(rd.y),0.1));
-    vec3 hA=a*uGlA*wg.xyz*(1.-smoothstep(1.2,3.,pb*kA)), hB=a*uGlB*vec3(wg.w,wg.x,wg.y)*(1.-smoothstep(1.2,3.,pb*kB)); // (a wave shorter than about 4 pixels is left out)
-    mediump vec3 cA=cD*uGlit.y*hA*kA, cB=cD*uGlit.y*hB*kB; hA/=1.+cA*cA; hB/=1.+cB*cB; cA/=1.+cA*cA; cB/=1.+cB*cB; // (past its focus)
+    mediump vec3 hA=a*uGlA*wg.xyz*(1.-smoothstep(1.2,3.,pb*kA)), hB=a*uGlB*vec3(wg.w,wg.x,wg.y)*(1.-smoothstep(1.2,3.,pb*kB)); // (a wave shorter than about 4 pixels is left out)
+    mediump vec3 cA=cG*hA, cB=cG*hB; { mediump vec3 mA=kA, mB=kB; cA*=mA; cB*=mB; } hA/=1.+cA*cA; hB/=1.+cB*cB; cA/=1.+cA*cA; cB/=1.+cB*cB; // (past its focus)
     vec3 oA=vec3(4.9,21.7,38.5)-uGoA*tm, oB=vec3(55.3,72.1,88.9)-uGoB*tm, pA=kA*(XA*q.x+ZA*q.y)+oA, pB=kB*(XB*q.x+ZB*q.y)+oB;
-    vec3 gA=hA*cos(pA), gB=hB*cos(pB); vec2 dq=-cD*uGlit.y*vec2(dot(XA,gA)+dot(XB,gB),dot(ZA,gA)+dot(ZB,gB)); // (the place on the water whose light lands here)
-    q+=dq; pA+=kA*(XA*dq.x+ZA*dq.y); pB+=kB*(XB*dq.x+ZB*dq.y); cA*=-sin(pA); cB*=-sin(pB);
+    mediump vec3 gA=cos(pA), gB=cos(pB); gA*=hA; gB*=hB; vec2 dq=-cG*vec2(dot(XA,gA)+dot(XB,gB),dot(ZA,gA)+dot(ZB,gB)); // (the place on the water whose light lands here)
+    q+=dq; pA+=kA*(XA*dq.x+ZA*dq.y); pB+=kB*(XB*dq.x+ZB*dq.y); { mediump vec3 nA=sin(pA), nB=sin(pB); cA*=-nA; cB*=-nB; }
     mediump vec3 J=vec3(dot(XA*XA,cA)+dot(XB*XB,cB),dot(ZA*ZA,cA)+dot(ZB*ZB,cB),dot(XA*ZA,cA)+dot(XB*ZB,cB));
     if(uRipN>0.){ vec2 e=uRipT*1.5, ul=xs/uDomain; float hh=texture(uRip,ul).r; J.xy+=0.125*D*uRipN*(texture(uRip,ul+vec2(e.x,0.)).r+texture(uRip,ul-vec2(e.x,0.)).r+texture(uRip,ul+vec2(0.,e.y)).r+texture(uRip,ul-vec2(0.,e.y)).r-4.*hh)/pow(e.x*uDomain.x,2.); }
     if(hdA>0.004){ float hA; vec3 hJ; heldW(xs,g.a*uFov/uRes.y,vec2(1.),0.25*D,hA,hJ); J+=hJ/(1.+dot(hJ,hJ)); }
-    mediump float I=clamp(1./max(abs((1.+J.x)*(1.+J.y)-J.z*J.z),0.2),0.35,4.); float sS=SUN_COL.g*SUN_DIR.y;
-    g.rgb*=mix(1.,I,uCau*sS/(sS+AMB_COL.g)*sh*exp(-0.6*D*UNIT)*(1.-smoothstep(0.3,0.8,max(foamy,fc2)))); }
+    mediump float I=clamp(1./max(abs((1.+J.x)*(1.+J.y)-J.z*J.z),0.2),0.35,4.); mediump float sS=sunW.g*SUN_DIR.y;
+    g.rgb*=mix(1.,I,uCau*sS/(sS+ambW.g)*sh*exp(-0.6*D*UNIT)*(1.-smoothstep(0.3,0.8,max(foamy,fc2)))); }
   mediump vec3 trans=exp(-WATER_SIGMA*uSigK*path);
   // ((v104) see patch104wb.js) a cloud of fine grains: it hides the bed and is lit itself
   float mdZ=uMudC.a>0. ? 20.*texture(uTrc,uv).b*UNIT : 0., mdA=0.; if(mdZ>0.02){ mdA=1.-exp(-mdZ*path); trans*=exp(-mdZ*(0.8*path+0.5*dw)*vec3(0.85,1.,1.3)); }
-  float shW=sh; if(path*UNIT>0.06){ vec3 rw=refract(rd,vec3(0.,1.,0.),0.752)*min(path,1.5/(length(WATER_SIGMA)*uSigK)); shW*=0.34; for(int k=1;k<4;k++){ vec3 q=P+rw*(0.3*float(k)), qs=q+vec3(uCine.z,0.,uCine.w); shW+=(0.4-0.06*float(k)-0.06)*(uLt2.w>0.5 ? sSun1(q) : 1.)*sCanopy(qs); } shW=mix(sh,shW,smoothstep(0.06,0.2,path*UNIT)); }
-  mediump vec3 scat=WATER_SCATTER*(AMB_COL*0.6+SUN_COL*shW*0.35)*(1.-exp(-length(WATER_SIGMA)*uSigK*0.6*path));
-  scat=scat*(1.-mdA)+mdA*uMudC.rgb*(AMB_COL*0.6+SUN_COL*shW*0.35);
+  mediump float shW=sh; if(path*UNIT>0.06){ vec3 rw=refract(rd,vec3(0.,1.,0.),0.752)*min(path,1.5/(length(WATER_SIGMA)*uSigK)); shW*=0.34; for(int k=1;k<4;k++){ vec3 q=P+rw*(0.3*float(k)), qs=q+vec3(uCine.z,0.,uCine.w); shW+=(0.4-0.06*float(k)-0.06)*(uLt2.w>0.5 ? sSun1(q) : 1.)*sCanopy(qs); } shW=mix(sh,shW,smoothstep(0.06,0.2,path*UNIT)); }
+  mediump vec3 scat=WATER_SCATTER*(ambW*0.6+sunW*shW*0.35)*(1.-exp(-length(WATER_SIGMA)*uSigK*0.6*path));
+  scat=scat*(1.-mdA)+mdA*uMudC.rgb*(ambW*0.6+sunW*shW*0.35);
   mediump vec3 bed=g.rgb*trans*exp(-WATER_SIGMA*uSigK*dw*body), refr=bed+scat; // (the bed's light came down through the water too)
   // air carried under the surface: (v68) a cloud of bubbles, seen by how much light it scatters back. Its optical depth
   // is 1.5 C / r_b times its depth (C the bubbles' share of the volume, r_b their radius): C 0.05 to 0.1 times the
@@ -945,9 +946,9 @@ void main(){
   // gaps in the foam are milky then; they were dark, a hand's depth of bubbles over a pool in the shade)
   vec2 aT=texture(uAir,uvF).rg; mediump float air=aT.r*smoothstep(0.003,0.012,dw)*(1.-flT), aDp=max(uAirD,uAirP*aT.g*min(dw,0.6/UNIT)*clamp(1.+log(max(aT.r,1e-3)),0.,1.));
   mediump float tauA=uAirS*air*min(dw,aDp)*mix(1.,0.25+1.5*swell,uSwellS*smoothstep(0.2,0.6,air)), wA=1.-exp(-tauA);
-  mediump vec3 milk=vec3(0.66,0.8,0.74)*(AMB_COL*1.1+SUN_COL*mix(sh,1.,0.6)*0.2);
-  mediump vec3 whiteA=vec3(0.93,0.96,0.96)*(AMB_COL*1.25+SUN_COL*shF*(0.12+0.3*max(dot(n,SUN_DIR),0.)));
-  mediump float bkL=uCine.x*pow(clamp(dot(rd,SUN_DIR)*0.5+0.5,0.,1.),2.); whiteA+=vec3(0.93,0.96,0.96)*SUN_COL*shF*0.3*bkL; milk+=vec3(0.66,0.8,0.74)*SUN_COL*sh*0.2*bkL; // ((v84) the sun behind it shines through)
+  mediump vec3 milk=vec3(0.66,0.8,0.74)*(ambW*1.1+sunW*mix(sh,1.,0.6)*0.2);
+  mediump vec3 whiteA=vec3(0.93,0.96,0.96)*(ambW*1.25+sunW*shF*(0.12+0.3*max(dot(n,SUN_DIR),0.)));
+  mediump float bkL=uCine.x*pow(clamp(dot(rd,SUN_DIR)*0.5+0.5,0.,1.),2.); whiteA+=vec3(0.93,0.96,0.96)*sunW*shF*0.3*bkL; milk+=vec3(0.66,0.8,0.74)*sunW*sh*0.2*bkL; // ((v84) the sun behind it shines through)
   // ((v72) bubbles are far larger than light's wavelength and scatter it mostly forward (asymmetry g about 0.85), so a
   // cloud sends back only what its transport optical depth tau' = (1 - g) tau allows: R = 3 tau' / (4 + 3 tau') (the
   // two-stream estimate for a layer that absorbs nothing). v68 to v71 sent back 1 - exp(-tau), as if every bubble
@@ -988,7 +989,7 @@ void main(){
   mediump vec3 refl=hR; if(sW<0.95){ refl=skyColor(rr); if(rgh>0.004) refl=mix(refl,0.5*(skyColor(vec3(0.,1.,0.))+skyColor(normalize(vec3(rr.x,0.15,rr.z)))),rgh*0.8);
   if(uMirC>0.) refl/=1.+(1.-flm)*dot(refl,vec3(0.3,0.6,0.1))/uMirC;
   { mediump float oc=0.; vec3 qh=P; for(int k=1;k<=4;k++){ float d=float(k*k)*0.1*uBankR; vec3 q=P+rr*d; float o1=smoothstep(0.,0.1*d,sBfW(q.xz)-q.y); if(o1>oc){ oc=o1; qh=q; } }
-    if(oc>0.){ vec3 bank=AMB_COL*0.3+SUN_COL*sh*0.04; if(uLt2.w>0.5) bank=0.8*skyColor(normalize(vec3(rr.x,0.12,rr.z))); // ((v75c) a bank outside the picture: the forest's foot, not a flat grey)
+    if(oc>0.){ vec3 bank=ambW*0.3+sunW*sh*0.04; if(uLt2.w>0.5) bank=0.8*skyColor(normalize(vec3(rr.x,0.12,rr.z))); // ((v75c) a bank outside the picture: the forest's foot, not a flat grey)
       vec4 cp=sProj(qh); vec2 sc=(cp.xy/cp.w*0.5+0.5)*uRes;
       if(cp.w>0. && all(greaterThan(sc,vec2(0.))) && all(lessThan(sc,uRes))){ vec4 gb=texelFetch(uG,ivec2(sc),0); bank=mix(bank,gb.rgb,smoothstep(0.5,0.,abs(gb.a-length(qh-uEye))/max(length(qh-uEye),1e-3))); }
       refl=mix(refl,bank,oc*(1.-0.5*rgh)); } }
@@ -997,23 +998,23 @@ void main(){
   mediump float F=schlick(max(dot(v,n),0.),0.02); F=min(F,mix(1.,uAirF,smoothstep(0.25,0.7,air))); // ((v98s))
   vec3 Ls=SUN_DIR; vec3 hv=normalize(v+Ls);
   float rough=mix(0.02,0.06,smoothstep(0.02,0.3,sp*sqrt(UNIT)))+0.05*smoothstep(0.3,2.,sp)+0.22*rgh;
-  mediump vec3 spec=SUN_COL*ggx(n,v,Ls,rough)*sh*PI*schlick(max(dot(v,hv),0.),0.02); spec/=1.+max(spec.r,max(spec.g,spec.b))/max(uCine.y,0.001);
+  mediump vec3 spec=sunW*ggx(n,v,Ls,rough)*sh*PI*schlick(max(dot(v,hv),0.),0.02); spec/=1.+max(spec.r,max(spec.g,spec.b))/max(uCine.y,0.001);
   mediump vec3 glt=vec3(0.); // (where the small waves mirror the sun to the eye; waves too fine for a pixel spread the flash and dim it)
-  if(rp2+rpL>0.0005 && sh>0.02){ vec2 gn=n.xz/max(n.y,0.25)-hv.xz/max(hv.y,0.1)-0.5*rp; float d0=uGlitD*clamp((rp2+rpL-0.0005)/0.005,0.001,1.), dn=min(d0,uGltB*(rp2+rpL)), dl=dn+rpL; vec2 df=gn; glt=SUN_COL*sh*uGlit.x*exp(-dot(df,df)/dl)*dn/dl*pow(d0/uGlitD,2.); /* ((v106) dn: a flash is never wider than the waves' own slopes (as slopes squared), or it lies on calm shallow water as one white sheet) */ if(uSpk.x>0.) glt*=mix(1.,uSpk2.y,smoothstep(0.,2.*d0,rpL)); }
+  if(rp2+rpL>0.0005 && sh>0.02){ vec2 gn=n.xz/max(n.y,0.25)-hv.xz/max(hv.y,0.1)-0.5*rp; float d0=uGlitD*clamp((rp2+rpL-0.0005)/0.005,0.001,1.), dn=min(d0,uGltB*(rp2+rpL)), dl=dn+rpL; vec2 df=gn; glt=sunW*sh*uGlit.x*exp(-dot(df,df)/dl)*dn/dl*pow(d0/uGlitD,2.); /* ((v106) dn: a flash is never wider than the waves' own slopes (as slopes squared), or it lies on calm shallow water as one white sheet) */ if(uSpk.x>0.) glt*=mix(1.,uSpk2.y,smoothstep(0.,2.*d0,rpL)); }
   mediump vec3 spk=vec3(0.);
   if(uSpk.x>0. && sh>0.02 && dw>0.002){ // ((v93) the sun in the waves too small to draw: separate points that ride with the water)
-    vec2 g0=n.xz/max(n.y,0.25)-hv.xz/max(hv.y,0.1); float mv=0.02+0.98*smoothstep(0.03,0.6,sp*sqrt(UNIT)), fF=smoothstep(1.,2.2,sp/sqrt(9.81*max(dw,1e-4))), va=uSpk.z*mv*(1.-0.4*fF), pr=uSpk.x*mv*exp(-dot(g0,g0)/va)*mix(1.,0.25,fF);
-    if(pr>0.004){ vec2 vd=rd.xz/max(length(rd.xz),1e-4), vc=vec2(-vd.y,vd.x); float ps=tS*uFov/uRes.y, stp=smoothstep(0.45,0.8,length(nW.xz)/max(nW.y,0.05)), ds=clamp(uSpk.y*mix(1.,1.9,fF)/UNIT,3.*ps,mix(5.5,18.,stp)*ps), cs=exp2(ceil(log2(mix(1.3,0.8,stp)*ds))), hs=-dot(nW.xz,vd)/max(nW.y,0.25), ks=max(-rd.y+hs*length(rd.xz),0.12); mediump float wd=mix(0.62,1.,smoothstep(0.15,0.6,hs)); float dn=0.5*cs*cs/(ds*ds)*clamp(ks,1.,2.5); ks=max(ks,0.45);
+    vec2 g0=n.xz/max(n.y,0.25)-hv.xz/max(hv.y,0.1); mediump float mv=0.02+0.98*smoothstep(0.03,0.6,sp*sqrt(UNIT)), fF=smoothstep(1.,2.2,sp/sqrt(9.81*max(dw,1e-4))); float va=uSpk.z*mv*(1.-0.4*fF); mediump float pr=exp(-dot(g0,g0)/va); pr*=uSpk.x*mv*mix(1.,0.25,fF);
+    if(pr>0.004){ mediump vec2 vd=rd.xz/max(length(rd.xz),1e-4), vc=vec2(-vd.y,vd.x); mediump float stp=smoothstep(0.45,0.8,length(nW.xz)/max(nW.y,0.05)); float ps=tS*uFov/uRes.y, ds=clamp(uSpk.y*mix(1.,1.9,fF)/UNIT,3.*ps,mix(5.5,18.,stp)*ps), cs=exp2(ceil(log2(mix(1.3,0.8,stp)*ds))); mediump float hs=-dot(nW.xz,vd)/max(nW.y,0.25), ks=max(-rd.y+hs*length(rd.xz),0.12), wd=mix(0.62,1.,smoothstep(0.15,0.6,hs)), cd=cs/ds, dn=0.5*cd*cd*clamp(ks,1.,2.5); ks=max(ks,0.45);
       for(int ph=0;ph<2;ph++){ float tt=mod(uTime,600.)/uSpk.w+0.5*float(ph), t=fract(tt), id=floor(tt)*2.+float(ph); vec2 q=P.xz-st.yz*((t-0.5)*uSpk.w)+hash22(vec2(id,2.9+id))*7.;
-        float ra=2.4*mod(id,64.), rc=cos(ra), rs=sin(ra); vec2 c=vec2(rc*q.x-rs*q.y,rs*q.x+rc*q.y)/cs, ci=floor(c), cf=c-ci-0.5; vec2 h=hash22(ci+vec2(id*1.7,id*0.61)), h2=hash22(ci.yx+vec2(id*0.83+11.3,id*1.31+5.7)); cf-=(h2-0.5)*0.5; cf=vec2(rc*cf.x+rs*cf.y,rc*cf.y-rs*cf.x)*cs/ds;
-        float hb=h.y*h.y, rr=0.12+0.16*hb, r=length(vec2(dot(cf,vc)*wd,dot(cf,vd)*ks)), pc=min(pr*dn*(0.25+2.1*smoothstep(0.42,0.68,nz2(vec3((ci+0.5)*0.17,id*7.)).x)),0.9); spk+=clamp((pc-h.x)*8.,0.,1.)*(0.35+1.65*hb)*(1.-abs(2.*t-1.))*smoothstep(rr,0.3*rr,r); } // (many faint, a few bright and larger)
-      spk*=SUN_COL*sh*uSpk2.x; } }
+        float ra=2.4*mod(id,64.), rc=cos(ra), rs=sin(ra); vec2 c=vec2(rc*q.x-rs*q.y,rs*q.x+rc*q.y)/cs, ci=floor(c); mediump vec2 rm=vec2(rc,rs), cf=c-ci-0.5, h=hash22(ci+vec2(id*1.7,id*0.61)), h2=hash22(ci.yx+vec2(id*0.83+11.3,id*1.31+5.7)); cf-=(h2-0.5)*0.5; cf=vec2(rm.x*cf.x+rm.y*cf.y,rm.x*cf.y-rm.y*cf.x)*cd;
+        mediump float hb=h.y*h.y, wt=1.-abs(2.*t-1.), rr=0.12+0.16*hb, r=length(vec2(dot(cf,vc)*wd,dot(cf,vd)*ks)), pc=min(pr*dn*(0.25+2.1*smoothstep(0.42,0.68,nz2(vec3((ci+0.5)*0.17,id*7.)).x)),0.9); spk+=clamp((pc-h.x)*8.,0.,1.)*(0.35+1.65*hb)*wt*smoothstep(rr,0.3*rr,r); } // (many faint, a few bright and larger)
+      spk*=sunW*sh*uSpk2.x; } }
   mediump vec3 col=mix(refr,refl,F)+spec+glt; bed*=1.-F;
   // the waterline: where the solved water meets the ground, a thin bright meniscus (about a pixel and a half)
   float px=tS*uFov/uRes.y;
   // ((v105) only where the water lies level. On steep stone the film touches the ground everywhere, so this line filled whole faces of the mesh:
   // a pale square with straight edges below Dribbly stream's lip)
-  col+=(1.-smoothstep(0.,6.*px,path0))*smoothstep(0.99,0.82,vW)*(1.-max(flm,smoothstep(0.5,1.,fsl)))*0.1*(AMB_COL+0.15*SUN_COL*sh);
+  col+=(1.-smoothstep(0.,6.*px,path0))*smoothstep(0.99,0.82,vW)*(1.-max(flm,smoothstep(0.5,1.,fsl)))*0.1*(ambW+0.15*sunW*sh);
   // foam: the solver's foam and air, and (v66) that foam carried on downstream by the solved velocity (the tracer's g),
   // so it trails in lines as real foam does; a breaking roller where the solver has a hydraulic jump
   mediump float jmp=uJmpT>0. ? texture(uTrc,uvF).a : jumpAt(P.xz,dir,uSimTexel.x*uDomain.x); // ((v105) the tracer remembers it)
@@ -1120,15 +1121,16 @@ void main(){
     float sx=clamp(fbm3(vec3((Pf+vec2(e,0.))*uChurnS*0.22,uTime*0.7),2)/0.75,0.,1.), sz=clamp(fbm3(vec3((Pf+vec2(0.,e))*uChurnS*0.22,uTime*0.7),2)/0.75,0.,1.);
     nf=normalize(nf-vec3(sx-swell,0.,sz-swell)*(uSwellH*sw/e)); }
   mediump float vis=mix(1.,smoothstep(0.1,0.55,swell),sw), aoF=mix(1.,0.55+0.45*swell,sw);
-  mediump vec3 foamCol=mix(vec3(0.93,0.96,0.96)*(AMB_COL*1.25+SUN_COL*sh*(0.12+0.3*max(dot(n,Ls),0.))),
-                   uFoamAlb*vec3(0.97,0.99,1.)*(SUN_COL*sh*max(dot(nf,Ls),0.)*vis+AMB_COL*(0.55+0.45*nf.y)*aoF), min(sw*4.,1.));
+  mediump float nfL=max(dot(nf,Ls),0.), nfY=nf.y, nL=max(dot(n,Ls),0.);
+  mediump vec3 foamCol=mix(vec3(0.93,0.96,0.96)*(ambW*1.25+sunW*sh*(0.12+0.3*nL)),
+                   uFoamAlb*vec3(0.97,0.99,1.)*(sunW*sh*nfL*vis+ambW*(0.55+0.45*nfY)*aoF), min(sw*4.,1.));
   { mediump float lit=mix(uWeb2.z,uWeb2.w,webH), rel=clamp(1.+uWeb4.x*webR,0.2,1.5);
     // (the sun is blocked in the hollows; the sky and the light scattered through the foam still fill them)
-    foamCol=uMoss.y*lit*vec3(0.97,0.99,1.)*(uWhS*SUN_COL*shF*(max(dot(nf,Ls),0.)*mix(0.35,1.,vis)*rel*0.85+0.1+0.22*bkL)+uWhA*AMB_COL*(0.75+0.45*nf.y)*aoF); } // ((v106) uWhS, uWhA: see WHT)
+    foamCol=uMoss.y*lit*vec3(0.97,0.99,1.)*(uWhS*sunW*shF*(nfL*mix(0.35,1.,vis)*rel*0.85+0.1+0.22*bkL)+uWhA*ambW*(0.75+0.45*nfY)*aoF); } // ((v106) uWhS, uWhA: see WHT)
   if(mwA>0.) foamCol*=mix(vec3(1.),mix(uMwT.rgb,vec3(1.),smoothstep(0.3,0.95,mwC)),mwA*(1.-wT)); // ((v99c))
   foamCol*=clamp(1.+uGrn.w*gRd*(1.-0.5*mwA),0.3,1.7); // ((v97) each clump lighter on the sun's side)
   foamCol*=mix(1.,0.65+0.7*boil,max(churn,cvg)*uChurnH); // ((v71) the cells' tops brighter than the hollows between them)
-  foamCol*=mix(1.,0.72+0.56*grain,cvg*uChurnH); foamCol+=SUN_COL*sh*0.12*smoothstep(0.78,0.9,grain)*cvg; // ((v72) the grain, and glints off its tops)
+  foamCol*=mix(1.,0.72+0.56*grain,cvg*uChurnH); foamCol+=sunW*sh*0.12*smoothstep(0.78,0.9,grain)*cvg; // ((v72) the grain, and glints off its tops)
   if(uOneSheet>0.5) foamCol*=mix(1.,(0.5+0.65*grain)*(0.75+0.5*boil),0.8); foamCol*=chL; col=mix(col,foamCol,max(fa,fleck*(1.-fa)))+glt*uGlitF*fa+spk*(1.-0.6*fa); bed*=1.-max(fa,fleck*(1.-fa));
   if(uDbgW>0.5) col=vec3(tr,fc2,jmp)*0.6+vec3(0.,0.,Fr/8.)*0.4; // (SIMPLE_K.dbg 32: specks, carried foam, jump; Froude / 8)
   o=vec4(applyFog(col,rd,tS),tS+path0*smoothstep(0.02,0.2,flm));
