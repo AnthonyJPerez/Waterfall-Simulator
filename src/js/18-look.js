@@ -796,8 +796,8 @@ void main(){
   for(int kc=((churn>0.01 || foamy>0.15) && uChurnS>0.)?0:1; kc<1; kc++){
     vec3 bq=vec3(Pf*uChurnS, uTime*1.7); float e=0.004*uChurnS; // (e: 4 mm, in the noise's units)
     boil=fbm3(bq,3);
-    float bx=fbm3(bq+vec3(e,0.,0.),3), bz=fbm3(bq+vec3(0.,e,0.),3);
-    n=normalize(n-vec3(bx-boil,0.,bz-boil)*(uChurnN*uChurnS/e)*churn); }
+    if(churn>0.){ float bx=fbm3(bq+vec3(e,0.,0.),3), bz=fbm3(bq+vec3(0.,e,0.),3); // ((v105) only where the water heaves, not in all foam)
+      n=normalize(n-vec3(bx-boil,0.,bz-boil)*(uChurnN*uChurnS/e)*churn); } }
   // ((v73) and the churn's larger shape: boils and troughs about 25 cm across (uChurnS x 0.22 a metre) rising and
   // sinking over about 1.5 s, and streaks drawn out along the current (4 times longer than wide, about 7 cm across).
   // From across a pool the 5 cm cells and the grain are smaller than a pixel, and without these the churn read as a flat
