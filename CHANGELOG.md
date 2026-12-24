@@ -1,5 +1,26 @@
 # Versions
 
+## v108 (24 December 2026)
+
+Faster water on phones, and truer bubbles under a fall. `dist/creek-lab.html` sha256 `c45e988ec6145284ca434907720ea95262db96e4407594affb6995d60dc03473`
+
+Speed
+- The water's shader has a second copy that holds and works out in half precision whatever needs only three digits. Each graphics chip times both
+  in the first seconds and keeps the quicker one for the visit; Measure says which, with both times. The look stays: at most 0.23% of the
+  pixels differ by more than 8 of 255.
+  Not measured yet: which copy a phone picks, and how much it gains. In a trial a phone's chip drew the water's surface about 15% faster.
+
+Under water
+- The clouds of bubbles under a fall are silver bubbles one behind the other with dark water between them, and swell and sink with the bursts of
+  the fall. They were an even pale grey.
+- Coming up right under a fall, the view glides out while it is still under water and rises in front of the fall, on a slow phone too.
+- Known flaws, for the next version: in Ledge falls and Rock slide a straight edge can stand in the cloud for 0.2 to 0.4 s (plain in a still, hard to
+  see in motion). Coming up with E while looking at Ledge falls, the black wall behind the fall shows for 0.17 s.
+
+For whoever works on it
+- A changed water shader needs glslang and spirv-opt besides naga (docs/BUILD.md, "Half precision").
+- `npm run looks` takes the time of a frame from the graphics card's own clock.
+
 ## v107 (24 December 2026)
 
 Faults that version 106 showed on a real graphics card, put right. `dist/creek-lab.html` sha256 `be97d1d9e1ff6d75bae3b11e5735c09e93c02c85a5f38de29fefdf3e4dbd4e06`
