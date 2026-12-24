@@ -1,0 +1,897 @@
+// Live, playable build: orbit the camera, pour water, drop rocks, dig channels, change the flow.
+'use strict';
+(function () {
+  const O = window.PLAY_OPTS || {};
+  const $ = id => document.getElementById(id);
+  const canvas = $('view'), stat = $('stat'), hint = $('hint'), veil = $('veil'), veilmsg = $('veilmsg'), bar = $('bar'), hud = document.querySelector('.hud');
+  const zc = x => 6 + 1.5 * Math.sin(x * 0.42) + 0.55 * Math.sin(x * 1.07 + 1);
+  const el = x => 3.0 - 0.32 * (x / 1.5);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const DEFS = {
+    desk: {
+      label: 'Desk fountain', sl: { lipD: 0, mirC: 0.3, spkB: 1, spk: 0, webAirW: 0, webW: 0, exposure: 1.1, ambK: 2.4, mat: 0, foamWp: 0.008, foamWf: 80, sun: [-0.7,0.5,-0.5], sunT: [1.05,0.88,0.68], ambT: [0.8,0.85,1], sunK: 2.6, canK: 0, hz: [1,0.86,0.68], hzA: 0.14, hz0: 2, hzL: 10, hzS: 0.5, glow: 0.3, glowT: 1.2, foc: 0.9, focN: 0.3, focR: 0.5, back: 1, glint: 8, rimK: 0.1, mirK: 1, gSh: [0.94,0.98,1.08], gHi: [1.08,1,0.88], con: 0.6, sat: 1.1, vig: 0.3 }, blurb: 'A tabletop fountain trickling over stones into its tray', setup: () => SCENES.tabletop.setup(), release: () => SCENES.tabletop.release(), simDt: 0.004, warm: 9, fov: 0.5, speed: 3.16,
+      // 1 unit is 10 cm here, so for water to move at its real speed it must run sqrt(10) = 3.16 times faster than in
+      // the metre-scale scenes, both the falling water (pspeed) and the stream and pool (speed). That is about 26
+      // small steps a frame at 60 frames a second, so this scene may take more steps a frame than the others
+      pspeed: 3.16, maxSteps: 34,
+      tall: { eye: [8.8, 2.2, 3.6], target: [4, 0.55, 3] }, eye: [8.6, 1.7, 5.2], target: [4, 0.6, 3],
+      post: { exposure: 0.85, bloom: 0.18, thresh: 1.7, sharp: 0.08 }, dof: 0.035,
+      fix(t) { t[0] = clamp(t[0], 1.5, 7.5); t[2] = clamp(t[2], 1.2, 4.8); t[1] = clamp(1.3 - 0.4 * (t[0] - 2.2), 0.3, 1.2); },
+      box() { }, dist: [1.6, 10], rock: 0.2,
+      // ((v63b) ref, each scene: its first sound read-out after the fill at the normal flow, at the desktop and the phone
+      // tier (after/v63b/scripts/soundref.js); used when a scene is entered with the flow slider away from normal)
+      sound: { trickle: 0.55, plunge: 0.16, hiss: 0.05, pitch: 1.3, ref: [[0.0153, 0.00372, 0.0428], [0.0149, 0.00300, 0.0426]] }
+    },
+    falls: {
+      label: 'Ledge falls', sl: { lipN: 0, veil: [1, 44, 0.2, 1], veilG: [0.12, 0.1, 0.6, 0.25], veilH: [0.055, 0.92, 0.045, 0.1], veilB: [0.2, 0.08], veilL: [0.008, 0.2, 1, 0.42], veilM: [1.05, 0.45, 0.75, 0.8], mwA: -1, mwL: [0.3, 0.7], mwT: [0.5, 0.63, 0.6], mwE: 0.1, wvH: 1.4, wvAL: 0.06, bub: 0.35, bubLife: 2, webP: 2.2, spkB: 1.2, spk: 0.4, glitN: 0.6, glitT: 0.1, glitS: 0.05, glit: 0.2, wht: 0.8, tearF: 70, mirC: 0.35, shMilk: 0.5, shSpk: 4, shDk: 0.6, shVar: 0.4, shWhite: 0.1, shGrain: 0.8, shGrF: 55, shHole: 0.8, tearT: 60, foamSh: 0.6, exposure: 1, con: 0.8, sat: 1.15, ambK: 2.6, canK: 0.5, canS: 0.8, canC: 0.33, canW: 0.12, milkS: 0.08, matC: 0.65, mirK: 1.6, milkL: 0.5, milkT: 0.8, sheetScat: 0.6, strand: 0.6, strandBig: 0.35, webLo: 0.2, webHi: 0.5, webW: 0.68, webRelief: 5, swellS: 1.4, chopS: 0.5, foamWp: 0.05, foamWf: 4, bubA: 0.25, moss: 0.6, bank: 0.85, gnd: [0.95,0.97,0.93], watS: [0.3,0.14,0.12], watC: [0.5,1.6,2.4], sun: [-0.35,0.72,-0.6], sunT: [1,0.98,0.94], ambT: [0.9,1,1.1], sunK: 2.2, hz: [0.72,0.82,0.86], hzA: 0.38, hz0: 3, hzL: 10, hzS: 0.5, hzY: 0.6, hzB: 1, hzH: 2.5, glow: 0.3, glowT: 1, foc: 0.35, focN: 0.4, focR: 1.2, back: 0.8, glint: 4, rimK: 0.2, gSh: [0.9,1,1.06], gHi: [1,1.01,1.01], vig: 0.3 }, plants: 'falls', blurb: 'A wide sheet of water spilling off a stone ledge into a pool', setup: () => SCENES.fallsWide.setup(), release: () => SCENES.fallsWide.release(), simDt: 0.003, warm: 9, fov: 0.62,
+      tall: { eye: [8, 1.3, 3.1], target: [4.2, 0.35, 3.1] }, eye: [8, 1.55, 2.7], target: [4.1, 0.62, 3.1],
+      post: { exposure: 0.9, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
+      fix(t) { t[0] = clamp(t[0], 2.0, 7.6); t[2] = clamp(t[2], 1.5, 4.5); t[1] = t[0] < 4.0 ? 0.55 : 0.05; },
+      box() { }, dist: [1.4, 7], rock: 0.22,
+      sound: { trickle: 0.2, plunge: 0.75, hiss: 0.3, pitch: 0.85, ref: [[0.00721, 0.00604, 0.0943], [0.00810, 0.00739, 0.0984]] }
+    },
+    creek: {
+      label: 'Forest creek', sl: { bub: 0.5, bubLife: 0.8, bubA: 0.55, lipN: 0, veilM: [1.15, 0.3, 0.2, 0.8], mwA: -1, wvH: 0.3, glit: 1.5, spkB: 1, spk: 0.3, webP: 4, foamV: 0.35, webW: 0.7, webAirW: 0.9, webAirLo: 0.25, webAirHi: 0.75, mwT: [0.5, 0.56, 0.56], mwD: 1.8, mwG: 0.5, airS: 8, shMilk: 0.2, shSpk: 2, shDk: 0.3, shVar: 0.4, shWhite: 0.6, shGrain: 0.8, shGrF: 60, shHole: 0.4, tearT: 50, foamSh: 0.5, exposure: 1, con: 0.5, ambK: 3.4, canK: 0.8, canS: 0.6, canC: 0.46, canW: 0.1, milkL: 0.9, milkS: 0.05, foamWp: 0.12, foamWf: 6, moss: 0.8, gnd: [0.9,0.92,0.92], watS: [1,2.5,2.6], watC: [1.3,0.67,0.47], sun: [-0.34,0.71,0.62], sunT: [1,0.93,0.8], ambT: [0.85,1,0.95], sunK: 0.8, hz: [0.62,0.7,0.72], hzA: 0.42, hz0: 4, hzL: 9, hzS: 1.2, hzY: 0.4, hzB: 2.5, hzH: 8, shaft: 0.4, shaftL: 6, glow: 0.2, glowT: 1, foc: 0.6, focN: 0.5, focR: 0.8, back: 0.5, glint: 0.2, rimK: 0.3, mirK: 1, gSh: [0.92,1.02,1], gHi: [1.04,1,0.94], sat: 1, vig: 0.5 }, plants: 'creek', blurb: 'A stepped creek through mossy boulders', setup: tok => SCENES.cascadeWide.setup(tok), release: () => SCENES.cascadeWide.release(), simDt: 0.0045, warm: 10, fov: 0.8,
+      tall: { eye: [12.2, 1.85, 4.9], target: [7, 1.75, 4.1] }, eye: [12.2, 1.6, 5], target: [7, 1.9, 4.2],
+      post: { exposure: 0.85, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
+      fix(t) { t[0] = clamp(t[0], 2.5, 13.8); t[2] = clamp(t[2], zc(t[0]) - 2.6, zc(t[0]) + 2.6); t[1] = el(t[0]) + 0.1; },
+      box(P, t) { P.box[0] = clamp(t[0] - 4.5, 0.4, 16); P.box[2] = clamp(t[0] + 5.0, 0.4, 16); },
+      dist: [1.6, 8], rock: 0.3,
+      sound: { trickle: 0.4, plunge: 0.5, hiss: 0.22, pitch: 0.95, ref: [[0.0467, 0.0648, 0.118], [0.0476, 0.0653, 0.115]] }
+    },
+    garden: {
+      label: 'Garden falls', sl: { bub: 0.6, bubLife: 0.8, bubA: 0.6, veilG: [0.02, 0.1, 0.7, 0.25], lipN: 0, mirF: 0, mwA: -1, wvH: 0.21, shClA: 2.6, shClF: 0.7, shClS: 0.6, tearF: 90, swellS: 1.4, webRelief: 5, webHi: 0.34, webLo: 0.12, webW: 0.8, webAirW: 1, mwD: 1.8, mwT: [0.5, 0.56, 0.56], mwG: 1.6, foamWp: 0.2, webP: 1.6, shMilk: 0.15, shSpk: 3, shDk: 0.5, shVar: 0.4, shWhite: 0.25, shGrain: 0.9, shGrF: 70, shHole: 0.3, tearT: 70, foamSh: 0.5, exposure: 1, con: 0.5, ambK: 2.6, matC: 0.8, sat: 0.95, canK: 0.4, canS: 0.6, canC: 0.44, canW: 0.12, moss: 0.75, gnd: [0.72,0.76,0.76], watS: [0.05,0.15,0.45], watC: [1.2,1,0.7], sun: [-0.03,0.57,-0.82], sunT: [1,0.95,0.86], ambT: [0.95,1,1], sunK: 1.1, sunSoft: 0.06, hz: [0.68,0.75,0.72], hzA: 0.55, hz0: 4, hzL: 7, hzS: 0.8, hzY: 0.5, hzB: 2, hzH: 3, shaft: 0.4, shaftL: 5, glow: 0.18, glowT: 1.1, foc: 0.5, focN: 0.3, focR: 0.8, back: 0.5, glint: 8, rimK: 0.4, mirK: 1.2, gSh: [0.96,1,0.98], gHi: [1.02,1.01,0.97], vig: 0.4 }, plants: 'garden', blurb: 'A cascade down layered rock into a garden pond', setup: () => SCENES.gardenWide.setup(), release: () => SCENES.gardenWide.release(), simDt: 0.0033, warm: 8, fov: 0.7,
+      tall: { eye: [7.9, 1.4, 3.1], target: [3.2, 1.1, 3] }, eye: [7.8, 0.95, 3.7], target: [3.2, 1.2, 3],
+      post: { exposure: 0.78, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
+      fix(t) { t[0] = clamp(t[0], 1.6, 7.8); t[2] = clamp(t[2], 1.2, 4.8); t[1] = clamp(1.25 - 0.45 * (t[0] - 2.0), 0.0, 1.2); },
+      box() { }, dist: [1.4, 7], rock: 0.22,
+      // lowest the camera may sit: clear of the lawn outside the plot, and above the mound when it is behind it
+      floor(e) { return e[0] < 0.2 ? 2.3 : (e[0] > 9.5 || e[2] < 0 || e[2] > 6) ? 0.95 : 0; },
+      sound: { trickle: 0.5, plunge: 0.35, hiss: 0.12, pitch: 1.05, ref: [[0.0101, 0.0261, 0.0433], [0.0116, 0.0279, 0.0532]] }
+    },
+    // (small water) scene 4 of the lineup: a creek about 1 m wide with eleven small falls, at true size and flow (L/s)
+    brook: {
+      label: 'Small creek', sl: { webW: 0.8, webAirW: 0.7, webAirLo: 0.2, webAirHi: 0.6, mwD: 1.8, mwT: [0.5, 0.56, 0.56], mwG: 0.5, thrT: [0.88, 1, 1.22], thr: [1, 0.7, 1.7, 0.95, 0.3, 0.08, 1.6], seam: [0, 1], mwA: -1, wvH: 0.13, spkB: 1.1, spk: 0.4, sunSoft: 0.08, exposure: 0.78, con: 0.65, ambK: 2, canK: 0.75, canS: 0.9, canC: 0.47, canW: 0.08, canX: 15.6, canZ: 9.6, moss: 0.85, gnd: [0.8,0.84,0.84], watS: [0.8,0.6,0.36], watC: [1.5,1.8,2.7], sun: [-0.12,0.87,0.49], sunT: [1.05,0.96,0.8], ambT: [0.92,1,1.08], sunK: 1.2, hz: [0.66,0.76,0.78], hzA: 0.4, hz0: 3.2, hzL: 8, hzS: 0.9, hzY: 0.4, hzB: 1.5, hzH: 6, shaft: 0.7, shaftL: 5, glow: 0.25, glowT: 0.9, foc: 0.4, focN: 0.6, focR: 0.6, back: 0.4, glint: 6, rimK: 0.3, mirK: 1.5, gSh: [0.92,1,1.08], gHi: [1.04,1,0.92], sat: 1.15, vig: 0.4 }, plants: 'brook', blurb: 'A creek a metre wide with eleven small falls', setup: () => SCENES.brookWide.setup(), release: () => SCENES.brookWide.release(), simDt: 0.0013, warm: 5, fov: 0.66,
+      tall: { eye: [7.25, 1.5, 3.45], target: [3.4, 1.05, 2.72] }, eye: [7.2, 1.2, 3.6], target: [3.5, 1.05, 2.72], lps: SMALLW.lps('brook'), // ((v84) tall)
+     
+      post: { exposure: 0.85, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
+      fix(t) { t[0] = clamp(t[0], 0.3, 7.8); t[2] = clamp(t[2], 1.2, 4.8); t[1] = clamp(t[1], 0.0, 1.9); },
+      box() { }, dist: [0.35, 8], rock: 0.12, sheetTu: 0.1, // ((v73) the turbulence its falls carry over their lips: shallow water over stones
+      sound: { trickle: 0.55, plunge: 0.3, hiss: 0.1, pitch: 1.1, ref: [[0.00353, 0.000542, 0.0133], [0.00377, 0.000615, 0.0130]] }
+    },
+    // (small water) scene 3 of the lineup: a dribbly stream 12 to 28 cm wide, 0.1 to 1 L/s, 5 mm cells
+    dribble: {
+      label: 'Dribbly stream', sl: { veil: [0, 44, 0.45, 1], mwA: -1, mwL: [0.3, 0.7], mwT: [0.55, 0.58, 0.6], mwD: 3.5, mwG: 1.4, bubX: 2, leafN: 48, wvH: 0.1, webAirW: 1.4, grnW: 0.8, bub: 130, bubLife: 3, bubR: 0.0014, bubA: 0.6, bubSpread: 0.05, bubD: 0.0001, airS: 40, airTint: 0, airG: 0.8, webG: 50, webF: 24, mirC: 0.3, exposure: 1.5, con: 0.6, ambK: 4.4, canK: 0.9, canS: 0.35, canC: 0.52, canW: 0.1, canX: 1.1, canZ: 12, matR: 0.3, matC: 0.8, matU: 0.35, matV: 1, matB: 2, matM: 0.8, matD: 0.9, foamWp: 0.02, foamWf: 50, strk: 0.6, wht: 1.3, webAirLo: 0.02, webAirHi: 0.95, webHole: 0.3, foamC: 1, moss: 0.35, gnd: [1.2,0.98,0.82], sun: [-0.86,0.31,0.4], sunT: [1,0.72,0.42], ambT: [0.7,0.85,1.1], sunK: 2.1, hz: [0.5,0.42,0.3], hzA: 0.14, hz0: 1, hzL: 3, hzS: 1.5, shaft: 0.5, shaftL: 2, glow: 0.25, glowT: 0.9, foc: 1, focN: 0.8, focR: 0.35, back: 1.6, glint: 12, rimK: 0.6, mirK: 1, gSh: [0.9,0.98,1.06], gHi: [1.12,1,0.82], sat: 1.05, vig: 0.55 , webT: 0.8}, plants: 'dribble', blurb: 'A narrow trickle running between pebbles and moss', setup: () => SCENES.dribbleWide.setup(), release: () => SCENES.dribbleWide.release(), simDt: 0.00075, maxSteps: 26, warm: 4, fov: 0.6,
+      tall: { eye: [1.76, 0.6, 1.02], target: [1.1, 0.12, 0.8] }, eye: [1.74, 0.56, 1.08], target: [1.06, 0.13, 0.8], lps: SMALLW.lps('dribble'),
+      post: { exposure: 0.85, bloom: 0.18, thresh: 1.7, sharp: 0.08 }, dof: 0.01,
+      fix(t) { t[0] = clamp(t[0], 0.1, 2.3); t[2] = clamp(t[2], 0.3, 1.3); t[1] = clamp(t[1], 0.0, 0.45); },
+      box() { }, dist: [0.12, 3], rock: 0.03,
+      sound: { trickle: 0.7, plunge: 0.05, hiss: 0.03, pitch: 1.5 }
+    },
+    // (no-falls scenes) lps: litres a second put into the scene at a flow setting (each puts its water in through the bed)
+    braid: {
+      label: 'Braided gravel stream', sl: { watC: [0.8,1.08,1.2], spkB: 1.2, spk: 0.45, exposure: 0.5, ambK: 1.5, open: 1, sandK: 1, matG: 1, matV: 2, matB: 1.5, matM: 0.7, matR: 0.8, matS: 0.6, matD: 0.6, sat: 1.08, sun: [-0.41,0.53,-0.74], sunT: [1.12,0.92,0.7], ambT: [0.9,0.97,1.1], sunK: 2.4, canK: 0, hz: [0.95,0.92,0.88], hzA: 0.38, hz0: 5, hzL: 14, hzS: 1.2, hzY: 0.6, hzB: 2.5, hzH: 7, glow: 0.38, glowT: 1.2, foc: 0.25, focN: 0.2, focR: 2, back: 0.3, glint: 14, rimK: 0, mirK: 1.6, gSh: [0.91,0.98,1.09], gHi: [1.07,1,0.89], con: 0.7, vig: 0.3 }, plants: 'braid', blurb: 'Shallow threads of water splitting across a gravel bed', setup: () => SCENES.braidWide.setup(), release: () => SCENES.braidWide.release(), simDt: 0.004, warm: 8, fov: 0.62,
+      tall: { eye: [11.7, 1.5, 3.65], target: [7, 0.33, 3.88] }, eye: [11.7, 1.3, 3.6], target: [7, 0.4, 3.9],
+      post: { exposure: 0.66, bloom: 0.16, thresh: 1.8, sharp: 0.06 },
+      fix(t) { t[0] = clamp(t[0], 1.0, 11.0); t[2] = clamp(t[2], 1.5, 6.5); t[1] = 0.5 - 0.02 * t[0]; },
+      box() { }, dist: [1.0, 9], rock: 0.12,
+      lps: f => 34 * f,
+      sound: { trickle: 0.6, plunge: 0.1, hiss: 0.15, pitch: 1.15 }
+    },
+    spring: {
+      label: 'Spring pool', sl: { gnd: [0.8,0.78,0.74], mirC: 0.3, exposure: 1.9, ambK: 3.4, canK: 0.7, canS: 0.5, canC: 0.44, canW: 0.1, matS: 0.35, matU: 0, moss: 0.8, watS: [0.95,0.75,0.7], watC: [0.3,0.5,0.55], sun: [-0.37,0.82,0.44], sunT: [1,0.97,0.9], ambT: [0.85,0.95,1.15], sunK: 0.8, hz: [0.62,0.7,0.7], hzA: 0.22, hz0: 2.4, hzL: 5, hzS: 0.5, shaft: 0.2, shaftL: 3, glow: 0.3, glowT: 1, foc: 0.2, focN: 0.7, focR: 0.5, back: 0.2, glint: 0.12, rimK: 0.2, mirK: 1.4, gSh: [1.05,0.98,0.92], gHi: [0.95,0.98,1.08], con: 0.5, aoK: 0.5, sat: 0.9, vig: 0.4 }, plants: 'spring', blurb: 'A sandy pool welling up from below, spilling through a gap', setup: () => SCENES.springWide.setup(), release: () => SCENES.springWide.release(), simDt: 0.0018, warm: 6, fov: 0.8, maxSteps: 24,
+      tall: { eye: [2.9, 2.1, 0.68], target: [1.47, 1, 1.58] }, eye: [2.85, 2, 0.55], target: [1.45, 1.05, 1.6],
+      post: { exposure: 0.85, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
+      fix(t) { t[0] = clamp(t[0], 0.7, 3.6); t[2] = clamp(t[2], 0.5, 2.5); t[1] = t[0] > 2.75 ? 0.9 : 1.0; },
+      box() { }, dist: [0.6, 5], rock: 0.08,
+      lps: f => 1.5 * f,
+      sound: { trickle: 0.35, plunge: 0.02, hiss: 0.02, pitch: 1.3, ref: [[0.000847, 0.0000831, 0.00232], [0.000867, 0.0000467, 0.00234]] }
+    },
+    slide: {
+      label: 'Rock slide', sl: { foamTau: 1.2, ftWh: [1.4, 0.4], mirF: 0, chS: 0.32, chV: [1.05, 0.35, 1.2, 1], spkB: 1.2, spk: 1.2, spkS: 0.022, chDp: 0.15, glit: 0.1, glitP: 0.35, chEd: 0.3, chLo: 0.27, spkH: 0, mwA: -1, mwT: [0.6, 0.63, 0.6], chuteW: 1, airS: 4, exposure: 0.5, con: 0.7, ambK: 2.2, canK: 0.1, canS: 1.2, canC: 0.35, canW: 0.12, matC: 0.8, matR: 0.9, matV: 1, matB: 2, matD: 0.4, matF: 1, webAirLo: 0.45, webAirHi: 0.95, webW: 0.72, webG: 60, webB: 2.5, mwL: [0.6, 1], steep: 99, moss: 0.08, sun: [-0.431,0.902,-0.021], sunT: [1,0.985,0.95], ambT: [0.98,0.98,1], sunK: 1.4, hz: [0.75,0.78,0.8], hzA: 0.08, hz0: 4, hzL: 12, hzS: 0.3, glow: 0.22, glowT: 1.1, foc: 0.3, focN: 0.4, focR: 1.2, back: 0.9, glint: 0.2, rimK: 0.1, mirK: 1.2, gSh: [0.95,0.98,1.05], gHi: [1,1,1], sat: 0.95, vig: 0.4 , chuteN: 42, chopS: 0.4, chopF: 12, webF: 20, glitN: 2, glitS: 0.022, glitT: 0.12, foamWp: 0.2, webP: 3.5 , spkV: 0.05}, plants: 'slide', blurb: 'Water sliding down a steep rock slab into a pool', setup: () => SCENES.slideWide.setup(), release: () => SCENES.slideWide.release(), simDt: 0.002, warm: 8, fov: 0.62, maxSteps: 24,
+      tall: { eye: [7.8, 1.6, 2.45], target: [4.4, 0.95, 2.5] }, eye: [7.7, 1.25, 1.7], target: [4.3, 1, 2.5],
+      post: { exposure: 0.65, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
+      fix(t) { t[0] = clamp(t[0], 0.8, 7.4); t[2] = clamp(t[2], 1.2, 3.8); t[1] = t[0] < 1.7 ? 1.95 : t[0] > 5.1 ? 0.55 : 2.0 - 0.4348 * (t[0] - 1.7); },
+      box() { }, dist: [0.8, 7], rock: 0.15,
+      lps: f => 40 * f,
+      sound: { trickle: 0.3, plunge: 0.4, hiss: 0.35, pitch: 1.0 }
+    }
+  };
+  // (v63) cur: the scene entered and drawn (null while a switch is under way); name: its key; live: the one scene built
+  // now (its key, what its setup made: L, P and so on, and its owner), or the one being built
+  let cur = null, name = null, live = null;
+  // the picker's order, and that of PLAY.switchScene() with no scene named
+  const ORDER = ['desk', 'falls', 'creek', 'garden', 'brook', 'dribble', 'braid', 'spring', 'slide'];
+  // (v57d) a scene that cannot be built on this page (the creek, when its sets are missing, damaged or undecodable) is
+  // refused for the rest of the visit: (v63) listed in the picker but disabled, with its reason
+  const refused = {};
+  const cam ={ yaw: 0, pitch: 0.3, dist: 4, target: [0, 0, 0], fov: 0.75 };
+  function setCamFrom(df) {
+    const def = df.tall && innerHeight > innerWidth * 1.2 ? df.tall : df; // ((v80) a phone held upright has its own opening view)
+    const d = [def.eye[0] - def.target[0], def.eye[1] - def.target[1], def.eye[2] - def.target[2]];
+    cam.dist = Math.hypot(...d); cam.pitch = Math.asin(d[1] / cam.dist); cam.yaw = Math.atan2(d[2], d[0]); cam.target = def.target.slice();
+  }
+  function eye() {
+    const c = Math.cos(cam.pitch);
+    return [cam.target[0] + cam.dist * c * Math.cos(cam.yaw), cam.target[1] + cam.dist * Math.sin(cam.pitch), cam.target[2] + cam.dist * c * Math.sin(cam.yaw)];
+  }
+  // ---------- resolution ----------
+  // The picture on screen is always at least 1080 pixels on its short side. The scene itself is drawn at a fraction of
+  // that (LEVELS, chosen to hold the frame rate) and built up to the full size over a few frames (see E.TAA_FS).
+  const LITE_OUT = window.LOWRES && (window.QUALITY === 'auto' || window.QUALITY === 'native') && window.LITE_OUT !== 0; // ((v81) a phone on Auto)
+  const nativeOn = () => LITE_OUT && window.QUALITY === 'native' && O.level == null && !O.scale && !!window.LOOKS && LOOKS.simple; // ((v96) every pixel of the 720 drawn; Photo, many times the work a pixel, keeps Auto's sizes)
+  const LEVELS = LITE_OUT ? [1, 0.87, 0.75, 0.65, 0.56, 0.48, 0.41, 0.335] : window.SHARP ? [1, 0.92, 0.85, 0.78, 0.72, 0.66, 0.61, 0.56, 0.52, 0.48] : [1, 0.8, 0.65, 0.52, 0.42, 0.34, 0.27, 0.22, 0.18];
+  const TAA = O.taa ?? (window.TAA !== 0 && !O.scale);
+  let sizeTop = 0, sizeUp = 0, sizeOf = null, sizeWait = 45, sizeAt = 0; // ((v83k), (v85) sizeWait: seconds a size that did not hold is left alone, sizeAt: until when)
+  let level = O.level ?? -1, cssW = 0, cssH = 0, frameNo = 0;
+  function targetSize() {
+    const dprN = window.devicePixelRatio || 1, dpr = Math.min(dprN, 2);
+    const r = canvas.getBoundingClientRect(); cssW = Math.max(r.width, 2); cssH = Math.max(r.height, 2);
+    let w = cssW * dpr, h = cssH * dpr; const cap = 1600 / Math.max(w, h); if (cap < 1) { w *= cap; h *= cap; }
+    const q = v => Math.max(64, Math.round(v / 4) * 4);
+    if (O.scale) { const k = O.out || 1; return [q(w * O.scale), q(h * O.scale), q(w * O.scale) * k, q(h * O.scale) * k]; }
+    let ow = cssW * dprN, oh = cssH * dprN; const up = (O.minOut || (window.SHARP2K && window.QUALITY !== '1080' ? 1440 : 1080)) / Math.min(ow, oh); if (up > 1) { ow *= up; oh *= up; }
+    if (LITE_OUT) { const k = (O.minOut || 720) / Math.min(ow, oh); ow *= k; oh *= k; } // ((v81) the browser scales it up to the screen)
+    const oc = (window.QUALITY === '1080' || window.SHARP ? 1920 : 2560) / Math.max(ow, oh); if (oc < 1) { ow *= oc; oh *= oc; }
+    if (level < 0 && window.SHARP) level = 5; // (Sharp: start part-way and let the frame rate settle it)
+    if (level < 0) { // start near the amount of drawing the device type has handled so far; the frame rate then moves it
+      const want = w * (window.LOWRES ? 0.5 : 0.8) / ow; level = LEVELS.length - 1; for (let i = 0; i < LEVELS.length; i++) if (LEVELS[i] <= want * 1.08) { level = i; break; } }
+    if (window.SHARP2K || nativeOn()) { ow = Math.round(ow / 4) * 4; oh = Math.round(oh / 4) * 4; }
+    const s = window.SHARP2K && O.level == null || nativeOn() ? 1 : LEVELS[level];
+    return [q(ow * s), q(oh * s), Math.round(ow / 2) * 2, Math.round(oh / 2) * 2];
+  }
+  function applySize() { const [w, h, ow, oh] = targetSize(); if (w !== E.W || h !== E.H || ow !== (E.OW || E.W) || oh !== (E.OH || E.H)) E.resize(w, h, ow, oh); }
+  // ---------- input ----------
+  let tool = 'look';
+  const HINTS = {
+    look: 'Drag to look around. Pinch or scroll to zoom. Two fingers or right-drag to move.',
+    pour: 'Press and hold anywhere to pour water there.',
+    rock: 'Tap to drop a rock. Brush L drops big ones: side by side they close up and hold water back.',
+    dig: 'Drag across the ground to carve a channel.',
+    // (v64) the ground tools beside Dig
+    pile: 'Drag across the ground to heap it up: a bank, a mound, a dam.',
+    pack: 'Start on a spot and drag: the ground is tamped to that spot\u2019s height, for a shelf, a dam crest or a level lip.',
+    smooth: 'Drag across the ground to round off sharp edges and even out lumps.'
+  };
+  let hintTimer = 0;
+  function say(t, ms) { hint.textContent = t; hint.classList.remove('quiet'); clearTimeout(hintTimer); if (ms !== 0) hintTimer = setTimeout(() => hint.classList.add('quiet'), ms || 6000); }
+  function setTool(t) {
+    if (t !== tool) endStroke(); // ((v64) a stroke is one tool's)
+    tool = t; for (const b of document.querySelectorAll('#tools button')) b.setAttribute('aria-pressed', String(b.dataset.tool === t));
+    canvas.classList.toggle('tool', t !== 'look'); say(HINTS[t]);
+  }
+  for (const b of document.querySelectorAll('#tools button')) b.addEventListener('click', () => setTool(b.dataset.tool));
+  // ((v64) a hand on the slider during a freshet ends it, at the hand's setting)
+  $('flow').addEventListener('input', e => { if (fr) endFreshet(false); if (cur) cur.L.flow = +e.target.value; });
+  const ptrs = new Map(); let rockAt = null, rockLeft = 0; let mode = '', act = null, pending = null, g0 = null, lastDig = 0;
+  window.CREEK_BUSY = () => mode === 'tool'; // ((v84) a ground tool is held)
+  function ndcOf(x, y) { const r = canvas.getBoundingClientRect(); return [((x - r.left) / r.width - 0.5) * (r.width / r.height), 0.5 - (y - r.top) / r.height]; }
+  function pan(dx, dy) {
+    const k = cam.dist * cam.fov / cssH; const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+    // grab-the-ground panning: screen right is (sy,-cy) in xz, forward is (-cy,-sy)
+    cam.target[0] += (-sy * dx - cy * dy) * k;
+    cam.target[2] += (cy * dx - sy * dy) * k;
+  }
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (ptrs.size === 1) {
+      if (e.button === 2 || e.button === 1) mode = 'pan';
+      else if (tool === 'look' || e.shiftKey) mode = 'orbit';
+      else { mode = 'tool'; act = [e.clientX, e.clientY]; pending = tool === 'rock' ? 'rock' : null; if (pending) { rockAt = [e.clientX, e.clientY]; rockLeft = 120; } }
+    } else if (ptrs.size === 2) {
+      mode = 'gesture'; act = null; pending = null; const p = [...ptrs.values()];
+      g0 = { d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), mx: (p[0][0] + p[1][0]) / 2, my: (p[0][1] + p[1][1]) / 2 };
+    }
+  });
+  canvas.addEventListener('pointermove', e => {
+    const p = ptrs.get(e.pointerId); if (!p) return;
+    const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY;
+    if (mode === 'orbit') { cam.yaw += dx * 0.006; cam.pitch = clamp(cam.pitch + dy * 0.005, 0.1, 1.35); }
+    else if (mode === 'pan') pan(dx, dy);
+    else if (mode === 'tool') act = [e.clientX, e.clientY];
+    else if (mode === 'gesture' && ptrs.size >= 2) {
+      const q = [...ptrs.values()]; const d = Math.hypot(q[0][0] - q[1][0], q[0][1] - q[1][1]), mx = (q[0][0] + q[1][0]) / 2, my = (q[0][1] + q[1][1]) / 2;
+      cam.dist *= g0.d / Math.max(d, 1); pan(mx - g0.mx, my - g0.my); g0 = { d, mx, my };
+    }
+  });
+  const up = e => { ptrs.delete(e.pointerId); if (ptrs.size === 0) { mode = ''; act = null; } else if (ptrs.size === 1 && mode === 'gesture') mode = tool === 'look' ? 'orbit' : '';
+    if (mode !== 'tool') endStroke(); }; // ((v64) a finger lifted, or a second one put down: the stroke is one undo step)
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('wheel', e => { e.preventDefault(); cam.dist *= Math.exp(e.deltaY * 0.0012); }, { passive: false });
+  const keys = new Set();
+  // ((v63) while the picker is open its keys are its own: no tool keys, and the camera does not move behind it)
+  // ((v64) 5 to 7 the ground tools; [ and ] the brush size; Ctrl+Z or Cmd+Z undo)
+  addEventListener('keydown', e => { if (pick.open) return;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+    keys.add(e.key.toLowerCase()); const t = { 1: 'look', 2: 'pour', 3: 'rock', 4: 'dig', 5: 'pile', 6: 'pack', 7: 'smooth' }[e.key]; if (t) setTool(t);
+    if (e.key === '[' || e.key === ']') setBrush(brushK + (e.key === ']' ? 1 : -1)); });
+  addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+  // ---------- (v64) the ground tools: brush size, strokes, undo, saved ground ----------
+  // Dig, Pile, Pack and Smooth are brushes dragged across the ground: a dab every 90 ms where the pointer is (as Dig was),
+  // with a radius from the scene's own scale (its rock size, def.rock) times the brush size: small, medium (Dig's old
+  // 0.3 m on the Small creek) or large. Dig's depth per dab goes with the radius (0.05 at 0.3, as before).
+  const BRUSH = [{ k: 1.2, n: 'S', name: 'small' }, { k: 2.4, n: 'M', name: 'medium' }, { k: 4.0, n: 'L', name: 'large' }];
+  const GROUND = { dig: 'd', pile: 'p', pack: 'k', smooth: 'm' };
+  let brushK = 1;
+  const brushBtn = $('brush'), undoBtn = $('undo');
+  function setBrush(k) { brushK = clamp(k, 0, BRUSH.length - 1); const b = BRUSH[brushK]; brushBtn.textContent = 'Brush ' + b.n; brushBtn.setAttribute('aria-label', 'Brush size: ' + b.name); }
+  setBrush(1);
+  brushBtn.addEventListener('click', () => setBrush((brushK + 1) % BRUSH.length));
+  // what one dab of each tool is, at brush radius r: [radius, amount]. Pile raises the middle by as much as Dig lowers
+  // it; Pack and Smooth go 35% and 50% of the way at the middle each dab
+  const dabOf = (t, r) => t === 'dig' ? [r, -0.05 * r / 0.3] : t === 'pile' ? [r, 0.045 * r / 0.3] : t === 'pack' ? [r, 0.35] : [r, 0.5];
+  // Every change to a scene's ground is kept as strokes, in order (ED.strokes): a stroke is one drag of a ground tool
+  // (all its dabs) or one rock. A stroke's numbers are rounded as they will be saved before they are used, so the ground
+  // built again from the saved strokes (on the next visit) is the ground the player made, texel for texel.
+  //   stroke: [kind, r, amount, extra, points] kind d dig, r rock, p pile, k pack, m smooth; r and amount as used;
+  //   extra: the rock's seed, or Pack's first spot [x, z] (units of 0.1 mm), else 0; points: x0, z0, x1, z1, ... in
+  //   units of 0.1 mm (whole numbers)
+  // Undo: the ground before the oldest of the last UNDO strokes is kept on the GPU (L.base, ED.baseAt strokes in);
+  // taking back the newest stroke copies it back and draws the strokes after it again, then bakes once. One kept
+  // ground per scene, whatever the number of strokes; a stroke that falls out of reach is drawn onto it
+  const UNDO = 10, Q4 = 1e4, q = (v, k) => Math.round(v * k) / k;
+  let ED = null, stroke = null;
+  const KEY = k => 'creeklab-v64-ground-' + k, MAXSAVE = 1500000, MAXOPS = 200000;
+  function opsOf(s, i) { // the ops of stroke s (L.op): all of them, or dab i only
+    const [kd, r, a, x] = s, P = s[4], out = [], from = i == null ? 0 : i, to = i == null ? P.length / 2 : i + 1;
+    for (let j = from; j < to; j++) { const px = P[2 * j] / Q4, pz = P[2 * j + 1] / Q4;
+      out.push(kd === 'd' ? ['d', px, pz, r, a, 0] : kd === 'r' ? ['d', px, pz, r, Math.min(a, 1.05 * r), x] : kd === 'k' ? ['k', px, pz, r, a, x[0] / Q4, x[1] / Q4] : [kd, px, pz, r, a]); }
+    return out;
+  }
+  const nOps = () => ED ? ED.strokes.reduce((n, s) => n + s[4].length / 2, 0) : 0;
+  function paintUndo() { undoBtn.disabled = !(falling && falling.cur === cur || ED && ED.strokes.length > ED.baseAt && !stroke); }
+  // a stroke begun at world spot (x, z): its first dab is drawn now
+  function dab(t, x, z, noBake) { // (noBake: a scripted stroke bakes once, at its end)
+    const L = cur.L, def = cur.def; ED.dirty = true;
+    if (!stroke) { if (!L.base) L.keep(); // (nothing yet to undo to: the ground as it is now)
+      const [r, a] = dabOf(t, q(def.rock * BRUSH[brushK].k, Q4));
+      if (falling) landRock(); stroke = [GROUND[t], r, q(a, 1e5), t === 'pack' ? [Math.round(x * Q4), Math.round(z * Q4)] : 0, []]; paintUndo(); }
+    stroke[4].push(Math.round(x * Q4), Math.round(z * Q4));
+    L.op(opsOf(stroke, stroke[4].length / 2 - 1)[0]); if (!noBake) L.rebake(); cur.edited = true; GOALS.touch();
+  }
+  function endStroke() { if (!stroke) return; const s = stroke; stroke = null; commit(s); }
+  // a rock dropped at (x, z) with the playable's seed: a stroke of its own
+  const RKK = () => [0.6, 1, 1.7][brushK]; // ((v104) see patch104wc.js)
+  const ROCKH = sd => (0.8 + 0.5 * sd) * (0.6 + 0.4 * ((sd * 3.7) % 1)); // ((v99wd) height over def.rock)
+  let falling = null; // ((v103) see patch103wa.js) a rock on its way down: { cur, t1 when it arrives, land }
+  function dropRock(x, z, r, a, sd, fall) {
+    const L = cur.L, S = cur.S, sp = S && S.spl && L.core === 'new' ? S.spl : null; if (falling) landRock();
+    const s = ['r', q(r, Q4), q(a, 1e5), q(sd, 1e6), [Math.round(x * Q4), Math.round(z * Q4)]], op = opsOf(s, 0)[0];
+    const put = () => { if (!L.base) L.keep(); const bake = () => { L.op(op); L.rebake(); }; if (sp) { sp.land(op[1], op[2], op[3], op[4], op[5], bake); if (window.WaterSound && WaterSound.splash) WaterSound.splash(0.75 * op[3] * (L.cfg.unit || 1), sp.U * Math.sqrt(L.cfg.unit || 1)); } else bake(); cur.edited = true; GOALS.touch(); commit(s); };
+    if (fall && sp && LOOKS.simple) falling = { cur, t1: L.time + sp.drop(op[1], op[2], op[3], op[4], op[5]), put }; else put();
+    if (falling) { paintUndo(); if (/^Taken back/.test(hint.textContent)) hint.classList.add('quiet'); }
+  }
+  function landRock() { const f = falling; falling = null; if (f && f.cur === cur) f.put(); }
+  function commit(s) {
+    ED.strokes.push(s);
+    // the oldest stroke out of undo's reach is drawn onto the kept ground
+    while (ED.strokes.length - ED.baseAt > UNDO) { for (const op of opsOf(ED.strokes[ED.baseAt])) cur.L.op(op, true); ED.baseAt++; }
+    paintUndo(); save();
+  }
+  function undo() {
+    if (falling && falling.cur === cur) { falling = null; if (cur.S && cur.S.spl) cur.S.spl.fall = null; paintUndo(); say('Caught before it landed.', 2000); return true; } // (caught in the air)
+    if (!cur || busy || stroke || !ED || ED.strokes.length <= ED.baseAt) return false;
+    const L = cur.L; ED.strokes.pop(); L.fromBase();
+    for (let i = ED.baseAt; i < ED.strokes.length; i++) for (const op of opsOf(ED.strokes[i])) L.op(op);
+    L.rebake(); cur.edited = true; GOALS.touch(); paintUndo(); save(); say('Taken back. The water finds its way again.', 3000); return true;
+  }
+  undoBtn.addEventListener('click', undo);
+  // saved per scene in localStorage: {v: 1, t: terrain size [w, h], s: strokes, g: goals done [0|1, 0|1, 0|1]}.
+  // Written after each stroke, undo and goal; read when the scene is entered
+  let saveWarned = false;
+  function save() {
+    if (!cur || !ED) return; const k = name;
+    if (!ED.strokes.length && !ED.goals.some(Boolean)) { try { localStorage.removeItem(KEY(k)); } catch (e) {} return; }
+    const txt = JSON.stringify({ v: 1, t: [cur.L.cfg.terrRes[0], cur.L.cfg.terrRes[1]], s: ED.strokes, g: ED.goals });
+    let ok = txt.length <= MAXSAVE; if (ok) try { localStorage.setItem(KEY(k), txt); } catch (e) { ok = false; }
+    if (!ok && !saveWarned) { saveWarned = true; say('This scene\u2019s changes are now too many to keep for your next visit; the newest are not saved.', 8000); }
+  }
+  // the saved strokes of scene k, checked: null when there are none, or they cannot be used (then they are let go)
+  function readSave(k) {
+    let txt = null; try { txt = localStorage.getItem(KEY(k)); } catch (e) { return null; }
+    if (!txt) return null;
+    const fin = v => typeof v === 'number' && isFinite(v), okP = p => Array.isArray(p) && p.length >= 2 && p.length % 2 === 0 && p.every(v => Number.isInteger(v) && Math.abs(v) < 1e7);
+    try {
+      if (txt.length > MAXSAVE) throw new Error('too large');
+      const o = JSON.parse(txt); if (!o || o.v !== 1 || !Array.isArray(o.s)) throw new Error('not a save');
+      let n = 0;
+      for (const s of o.s) { if (!Array.isArray(s) || s.length !== 5 || typeof s[0] !== 'string' || s[0].length !== 1 || !'drpkm'.includes(s[0]) || !fin(s[1]) || !(s[1] > 0) || !fin(s[2]) || !okP(s[4])) throw new Error('bad stroke');
+        if (s[0] === 'r' && !fin(s[3])) throw new Error('bad rock'); if (s[0] === 'k' && !okP(s[3])) throw new Error('bad pack');
+        if (s[0] === 'r' && s[4].length !== 2) throw new Error('bad rock'); n += s[4].length / 2; }
+      if (n > MAXOPS) throw new Error('too many');
+      const g = Array.isArray(o.g) ? [0, 1, 2].map(i => o.g[i] ? 1 : 0) : [0, 0, 0];
+      return { strokes: o.s, goals: g };
+    } catch (e) { try { localStorage.removeItem(KEY(k)); } catch (e2) {} return { bad: String(e.message || e) }; }
+  }
+  // scene entered: its saved ground drawn again, every op in order, baked once; the kept ground for undo taken where it
+  // belongs (before the last UNDO strokes). The water then fills over it as over the ground as it was made
+  function restore(k) {
+    stroke = null; ED = { strokes: [], baseAt: 0, goals: [0, 0, 0], dirty: false }; const L = cur.L;
+    const sv = readSave(k);
+    if (sv && sv.bad) note = note || 'This scene\u2019s saved changes could not be read, so it starts as it was made.';
+    if (sv && sv.strokes) {
+      ED.goals = sv.goals; ED.strokes = sv.strokes; ED.baseAt = Math.max(0, ED.strokes.length - UNDO);
+      if (!ED.baseAt) L.keep();
+      for (let i = 0; i < ED.strokes.length; i++) { for (const op of opsOf(ED.strokes[i])) L.op(op); if (i + 1 === ED.baseAt) L.keep(); }
+      if (ED.strokes.length) L.rebake();
+      ED.dirty = ED.strokes.length > 0;
+    }
+    paintUndo(); GOALS.enter(k);
+  }
+  // Reset: the scene's ground as it was made, its saved work and its goals gone
+  function forget() { falling = null; if (cur && cur.S && cur.S.spl) cur.S.spl.fall = null; stroke = null; if (cur && cur.L.base) cur.L.keep(); ED = { strokes: [], baseAt: 0, goals: [0, 0, 0], dirty: false }; try { localStorage.removeItem(KEY(name)); } catch (e) {} paintUndo(); GOALS.enter(name); }
+  // ---------- (v64) a freshet: the flow rises over 3 s to FRESHET.k times its setting (at least FRESHET.k x 0.4), holds
+  // 8 s and eases back over 10 s, smoothly (smoothstep) both ways; the slider follows it and ends where it was. Its clock is
+  // the simulation's own time (at the scene's speed), so a slow frame stretches it rather than jumping it
+  const FRESHET = { up: 3, hold: 8, down: 10, k: 2.5 };
+  let fr = null; const frBtn = $('freshet'), flowIn = $('flow');
+  function freshet() {
+    if (!cur || busy || fr || warmLeft > 0) return;
+    fr = { t: 0, base: cur.L.flow }; fr.peak = FRESHET.k * Math.max(fr.base, 0.4);
+    frBtn.setAttribute('aria-busy', 'true'); frBtn.disabled = true; frBtn.textContent = 'Freshet coming'; say('A freshet is coming down. Watch where the extra water goes.', 5000);
+  }
+  function endFreshet(back) { if (!fr) return; if (back) { flowIn.value = fr.base; if (cur) cur.L.flow = fr.base; } fr = null; frBtn.removeAttribute('aria-busy'); frBtn.disabled = false; frBtn.textContent = 'Send a freshet'; }
+  function freshetTick(sec) {
+    if (!fr || !cur) return; const F = FRESHET; fr.t += sec; const t = fr.t, ss = v => v * v * (3 - 2 * v);
+    const s = t < F.up ? ss(t / F.up) : t < F.up + F.hold ? 1 : t < F.up + F.hold + F.down ? 1 - ss((t - F.up - F.hold) / F.down) : -1;
+    if (s < 0) { endFreshet(true); return; }
+    cur.L.flow = fr.base + (fr.peak - fr.base) * s; flowIn.value = cur.L.flow; // (the slider tops out at its end, 1.6)
+    if (t >= F.up && frBtn.textContent !== 'Freshet passing') frBtn.textContent = 'Freshet passing';
+  }
+  frBtn.addEventListener('click', freshet);
+  // ---------- (v64) the Small creek's three goals ----------
+  // Judged from the water itself: a few times a second (every GOALS.every s of simulated time) the water's coarse
+  // read-out (L.goalGrid: per block of 4 x 4 cells, 6.25 cm on the Small creek, the depth, the discharge per metre along
+  // x and z and the surface height) is read back, as the sound's read-out is, and each goal tested on it. A goal met
+  // stays met (ED.goals, saved with the ground). No timers to beat, no failing. Only the Small creek has goals.
+  //   pool: a connected patch of blocks each at least pool.depth deep and slower than pool.speed (|q| / depth), of at
+  //     least pool.area m2, held for pool.hold s without a break
+  //   split: in each cross-section of the channel (a column of blocks across it, within the channel's half-width plus
+  //     split.margin of its centre line), the wet runs of blocks (depth >= split.wet) between dry or emergent blocks
+  //     (depth < split.wet) are threads; two threads each carrying at least split.share of the section's downstream
+  //     flow, with a dry run at least split.gap m wide (measured square to the channel) between them, make the section
+  //     split; split sections in a row along split.len m of channel (one section in the row may fail: a passing ripple),
+  //     held split.hold s
+  //   fall: a wet block with at least fall.q m2/s of discharge whose water surface is at least fall.drop m above that of a
+  //     wet block 1 to 3 blocks on (up to 19 cm) in the direction it flows; such blocks at least fall.away m from every
+  //     drop of the creek as it was made (its eleven lips, and the spots fall.native the untouched creek's own water was
+  //     found to drop at in the v64 tests), side by side, carrying at least fall.flow L/s between them, held fall.hold s
+  //   a hold is broken by two read-outs in a row that fail, not by one (water sloshes)
+  const GOALS = (function () {
+    // (v64: the fields are judged as a running mean over about C.smooth s of simulated time, so a thread that sloshes from
+    // read-out to read-out counts by what it carries on average)
+    // (v64: after any change to the ground the goals wait C.settle s of simulated time, and count their holds afresh, so water
+    // spilling off a mound just raised, or into a hollow just dug, is not taken for a fall or a pool)
+    const C = { every: 0.25, smooth: 1, settle: 3,
+      pool: { depth: 0.30, speed: 0.2, area: 0.25, hold: 20 },
+      split: { wet: 0.005, share: 0.15, gap: 0.15, len: 0.5, margin: 0.45, hold: 2 },
+      fall: { q: 0.002, drop: 0.15, away: 0.4, flow: 0.7, hold: 5, native: [] } };
+    const IDS = ['pool', 'split', 'fall'], NAMES = ['Hold a pool', 'Split the stream', 'Make a waterfall of your own'];
+    const card = $('goals'); let on = false, pending = false, nextAt = 0, since = [null, null, null], fails = [0, 0, 0], lips = null, last = null, gen = 0, avg = null, quiet = 0;
+    function paint() { if (!on || !ED) return; IDS.forEach((id, i) => { const li = $('goal-' + id), d = !!ED.goals[i]; li.classList.toggle('done', d); li.querySelector('.vh').textContent = d ? ' (done)' : ' (not yet)'; }); }
+    function enter(k) { on = k === 'brook' && !!window.SMALLW; card.hidden = !on; pending = false; nextAt = 0; since = [null, null, null]; fails = [0, 0, 0]; last = null; avg = null; quiet = 0; gen++;
+      if (on && !lips) { lips = []; for (const l of SMALLW.lipSamples('brook')) for (const s of l.samples) lips.push([s.pos[0], s.pos[2]]); for (const p of C.fall.native) lips.push(p); }
+      paint(); }
+    // the channel's centre line and width at x (the layout's own description, SMALLW)
+    function chan(x) { const Y = SMALLW.LAYOUTS.brook, c = Y.ch, tp = 2 * Math.PI, zo = Y.domain[1] / 2;
+      const z = zo + c.a1 * Math.sin(tp / c.l1 * x + c.p1) + c.a2 * Math.sin(tp / c.l2 * x + c.p2);
+      const dz = c.a1 * tp / c.l1 * Math.cos(tp / c.l1 * x + c.p1) + c.a2 * tp / c.l2 * Math.cos(tp / c.l2 * x + c.p2);
+      return { z, hw: (c.w0 + c.w1 * Math.sin(tp / c.lw * x + c.pw)) / 2, cos: 1 / Math.hypot(1, dz) }; }
+    // the three tests on one read-out a (4 floats a block), GW x GH blocks of cell [cx, cz] m
+    // (o.all: the drops near the creek's own counted too, for finding them; r.where: where each figure was found)
+    function judge(a, gi, o) {
+      const { GW, GH } = gi, [cx, cz] = gi.cell, N = GW * GH, at = (i, j) => (j * GW + i) * 4, r = { pool: 0, split: 0, fall: 0, where: { pool: null, split: null, falls: [] } };
+      o = o || {};
+      // pool: largest connected patch of deep slow water
+      const P = C.pool, mk = new Uint8Array(N), seen = new Uint8Array(N), st = [];
+      for (let n = 0; n < N; n++) { const d = a[n * 4]; mk[n] = d >= P.depth && Math.hypot(a[n * 4 + 1], a[n * 4 + 2]) < P.speed * d ? 1 : 0; }
+      for (let n = 0; n < N; n++) if (mk[n] && !seen[n]) { let c = 0; st.push(n); seen[n] = 1;
+        while (st.length) { const m = st.pop(); c++; const i = m % GW, j = (m / GW) | 0;
+          for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= GW || jj >= GH) continue; const o = jj * GW + ii; if (mk[o] && !seen[o]) { seen[o] = 1; st.push(o); } } }
+        if (c * cx * cz > r.pool) { r.pool = c * cx * cz; r.where.pool = [((n % GW) + 0.5) * cx, (((n / GW) | 0) + 0.5) * cz]; } }
+      // split: cross-sections across the channel, one per column of blocks
+      const S = C.split; let run = 0, miss = 0;
+      for (let i = 0; i < GW; i++) {
+        const x = (i + 0.5) * cx, ch = chan(x), j0 = Math.max(0, Math.floor((ch.z - ch.hw - S.margin) / cz)), j1 = Math.min(GH - 1, Math.ceil((ch.z + ch.hw + S.margin) / cz));
+        const segs = []; let cs = null, gap = 0;
+        for (let j = j0; j <= j1; j++) { const d = a[at(i, j)];
+          if (d >= S.wet) { if (!cs) { cs = { q: 0, gapBefore: gap }; segs.push(cs); } cs.q += a[at(i, j) + 1] * cz; gap = 0; }
+          else { cs = null; gap++; } }
+        let tot = 0; for (const g of segs) tot += Math.max(g.q, 0);
+        let split = false;
+        if (tot > 0) { let prev = -1, widest = 0;
+          for (let k = 0; k < segs.length; k++) { if (k > 0) widest = Math.max(widest, segs[k].gapBefore);
+            if (segs[k].q >= S.share * tot) { if (prev >= 0 && widest * cz * ch.cos >= S.gap) split = true; prev = k; widest = 0; } } }
+        if (split) { run += cx / ch.cos; miss = 0; } else if (++miss > 1 || run === 0) { run = 0; miss = 0; }
+        if (run > r.split) { r.split = run; r.where.split = [x, ch.z]; }
+      }
+      // fall: fast water dropping onto water a short way on, away from the creek's own drops
+      const F = C.fall, cand = new Uint8Array(N);
+      for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const n = j * GW + i, d = a[n * 4], qx = a[n * 4 + 1], qz = a[n * 4 + 2], qm = Math.hypot(qx, qz);
+        if (d < S.wet || qm < F.q) continue;
+        const x = (i + 0.5) * cx, z = (j + 0.5) * cz; let near = false;
+        for (const p of lips) if ((p[0] - x) * (p[0] - x) + (p[1] - z) * (p[1] - z) < F.away * F.away) { near = true; break; }
+        if (near && !o.all) continue;
+        for (let s = 1; s <= 3; s++) { const ii = Math.round(i + qx / qm * s), jj = Math.round(j + qz / qm * s); if (ii < 0 || jj < 0 || ii >= GW || jj >= GH) break;
+          const o = (jj * GW + ii) * 4; if (a[o] >= S.wet && a[n * 4 + 3] - a[o + 3] >= F.drop) { cand[n] = 1; break; } } }
+      // the flow over each group of such blocks: their discharge summed square to the mean flow, per row along it
+      const seen2 = new Uint8Array(N);
+      for (let n = 0; n < N; n++) if (cand[n] && !seen2[n]) { const grp = []; st.push(n); seen2[n] = 1;
+        while (st.length) { const m = st.pop(); grp.push(m); const i = m % GW, j = (m / GW) | 0;
+          for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= GW || jj >= GH) continue; const o = jj * GW + ii; if (cand[o] && !seen2[o]) { seen2[o] = 1; st.push(o); } } }
+        let sx = 0, sz = 0, qs = 0; for (const m of grp) { sx += a[m * 4 + 1]; sz += a[m * 4 + 2]; qs += Math.hypot(a[m * 4 + 1], a[m * 4 + 2]); }
+        const l = Math.hypot(sx, sz) || 1, px = -sz / l, pz = sx / l; let lo = 1e9, hi = -1e9;
+        for (const m of grp) { const t = ((m % GW) + 0.5) * cx * px + (((m / GW) | 0) + 0.5) * cz * pz; lo = Math.min(lo, t); hi = Math.max(hi, t); }
+        const width = hi - lo + Math.min(cx, cz), rows = Math.max(1, grp.length * Math.min(cx, cz) / width);
+        const fl = qs * Math.min(cx, cz) / rows * 1000; r.fall = Math.max(r.fall, fl);
+        if (fl >= 0.2 * F.flow) r.where.falls.push([+(sx0(grp, GW, cx)).toFixed(2), +(sz0(grp, GW, cz)).toFixed(2), +fl.toFixed(2)]); }
+      return r;
+    }
+    const sx0 = (g, GW, cx) => g.reduce((s, m) => s + ((m % GW) + 0.5) * cx, 0) / g.length, sz0 = (g, GW, cz) => g.reduce((s, m) => s + (((m / GW) | 0) + 0.5) * cz, 0) / g.length;
+    // simulated time t: what the last read-out said, each goal's hold counted, a goal met remembered
+    function take(r, t) {
+      last = r; const ok = [r.pool >= C.pool.area, r.split >= C.split.len, r.fall >= C.fall.flow], hold = [C.pool.hold, C.split.hold, C.fall.hold];
+      let changed = false;
+      ok.forEach((v, i) => { if (!v) { if (++fails[i] >= 2) since[i] = null; return; } fails[i] = 0; if (since[i] == null) since[i] = t;
+        if (!ED.goals[i] && t - since[i] >= hold[i]) { ED.goals[i] = 1; changed = true; say('Goal: ' + NAMES[i] + '. Done.', 5000); } });
+      if (changed) { paint(); save(); }
+    }
+    // each frame, after the water's steps: a read-out asked for every C.every s of simulated time, one at a time
+    function touch() { if (!on || !cur) return; quiet = cur.L.time + C.settle; avg = null; since = [null, null, null]; fails = [0, 0, 0]; gen++; }
+    function tick() {
+      if (!on || !cur || pending || warmLeft > 0) return; const L = cur.L; if (L.time < quiet) return;
+      if (L.time < nextAt) return; nextAt = L.time + C.every; pending = true; const g = gen, t = L.time;
+      L.goalGrid((a, gi) => { pending = false; if (g !== gen || !cur || name !== 'brook') return;
+        if (!avg || avg.length !== a.length) avg = Float32Array.from(a); else { const k = Math.min(1, C.every / C.smooth); for (let n = 0; n < a.length; n++) avg[n] += (a[n] - avg[n]) * k; }
+        take(judge(avg, gi), t); if (window.GOAL_TRACE) window.GOAL_TRACE.push({ t, s: last, raw: judge(a, gi), all: judge(a, gi, { all: true }) }); }, () => { pending = false; });
+    }
+    return { C, enter, tick, touch, judge, paint, get last() { return last; }, get since() { return since.slice(); }, get on() { return on; } };
+  })();
+  // ---------- scene management (v63: one scene built at a time, chosen from the picker) ----------
+  // Choosing a scene (the picker; PLAY.pick, PLAY.switchScene for the tools) sets target, and run() works until the
+  // scene entered is the one chosen last. For each scene it builds: the veil goes up and the loop stops (busy); the scene
+  // built before is unloaded (unload: its Landscape and particle systems destroyed, with every texture and program they
+  // made, anything else its setup made released, its module told to let go of it, the creek's four sets too, and the
+  // shared targets put back as a fresh page has them); only then is the chosen scene built, from nothing, and entered.
+  // Coming back to a scene builds it again: its water refills, and rocks dropped and channels dug are gone. Choices made
+  // during a switch are not queued: the last one wins. A scene built for an earlier choice is unloaded as soon as its
+  // build is done, and the creek, whose sets load asynchronously, stops before making its ground if it has been chosen
+  // away from meanwhile (tok). So one scene's textures at most are held at any moment, besides the shared ones
+  let target = null, asked = null, busy = false, started = false, note = '', dead = false;
+  const later = ms => new Promise(r => setTimeout(r, ms));
+  const trace = O.trace ? (window.SWITCH_TRACE = []) : null; // (tests: each step of each switch, with E.mem())
+  const step = (phase, k) => { if (trace) trace.push({ phase, key: k, t: performance.now(), mem: E.mem() }); };
+  // ((v63b) and the scene's sound fades out, to fade the next one in with its first mix: heard)
+  function veilUp(t) { WaterSound.hush(); heard = false; pickNote.hidden = true; pickNote.textContent = ''; pick.removeAttribute('aria-describedby'); hud.classList.remove('over'); veilmsg.className = ''; bar.parentElement.hidden = false; veilmsg.textContent = t; bar.style.width = '0'; veil.classList.remove('gone'); }
+  // the scene built now let go of, everything it holds on the GPU destroyed; nothing of it is drawn again (cur is null)
+  function unload() {
+    endFreshet(true); // ((v64) a freshet under way ends, the slider back where it was, for the next scene)
+    const b = live; if (!b) return; if (cur && cur.S && cur.S.dispose3) { try { cur.S.dispose3(); } catch (e) { console.error(String(e)); } } live = null; cur = null; stroke = null; ED = null; GOALS.enter(null); // ((v64) and its strokes)
+    window.LIVE_SCENE = null; window.REPOUR = null; window.__P = null;
+    if (b.rec && b.rec.L && b.rec.L.destroy) b.rec.L.destroy(); // (its particle systems first, then its own)
+    E.release(b.own); // (anything else its setup made)
+    DEFS[b.key].release(); // (its module forgets it; the creek's lets go of its four sets)
+    E.resetShared(); step('unloaded', b.key);
+  }
+  // scene k built: its setup runs as its owner; the creek's resolves once its sets are in and its ground is made, or
+  // rejects (refused: err.assets; chosen away from while its sets loaded: err.cancelled)
+  async function build(k) {
+    const own = E.owner(k), tok = { get cancelled() { return target !== k || dead; } };
+    live = { key: k, rec: null, own };
+    try { const r = E.within(own, () => DEFS[k].setup(tok))(); if (r && r.then) await r; live.rec = window.LIVE_SCENE; }
+    catch (err) { live = null; E.release(own); DEFS[k].release(); throw err; }
+  }
+  function enter(n) {
+    name = n; const def = DEFS[n];
+    cur = Object.assign({ def }, live.rec); cur.L.flow = +$('flow').value;
+    try { cur.S = window.SimpleLook ? SimpleLook(cur, live.own) : null; } catch (err) { console.error('Simple look: ' + (err && err.message || err)); cur.S = null; } // (v65)
+    cur.water = Water(cur); // (three.js move, phase 2)
+    if (E.gizmoFor) E.gizmoFor(cur.L.cfg.domain);
+    setCamFrom(def); cam.fov = def.fov;
+    showName(n);
+    warmLeft = Math.max((O.warm ?? def.warm) - cur.L.time, 0); warmTotal = warmLeft;
+    // (v63) the loop takes this scene up as a fresh page takes up its first: no simulation time carried over from the
+    // scene before, no rock still waiting for its spot, the rocks' shapes from the first again, no sound read-out of it
+    acc = 0; mTick = 0; mLast = [0, 0, 0]; seed = 1; pending = null; rockAt = null; act = null;
+    endFreshet(false); restore(n); // ((v64) any freshet of the scene before is over; this scene's saved ground drawn again)
+    paintPicker();
+  }
+  let warmLeft = 0, warmTotal = 1;
+  // ((v83g) once a scene has filled: a thirtieth of a second of its running water each way, three times, the first not
+  // counted (it builds the programs). The water runs on meanwhile, so nothing is thrown away
+  let compHold = false;
+  const WAYS = { draw: 'drawing', comp: 'compute', tile: 'tiles', strip: 'strips', lean: 'lean strips', pair: 'double strips' };
+  const stepsOf = (def, simDt) => Math.max(1, Math.min(def.maxSteps || 22, Math.round((def.speed || 1) / 30 / simDt)));
+  // every way in turn, rounds times, after each has run once and the chip has been busy for hot ms; go() is one run.
+  // The smallest time of each, in ms; a way that raises a graphics error counts as endless
+  async function raceWays(kn, go, rounds, hot, alive, every) { // ((v96d) every: no way drops out)
+    const ws = Object.keys(WAYS), t = {}, one = async (w, k = 1) => { const e0 = E.gpuErrors.length; kn.way = w; try { await E.sync(); const a = performance.now(); for (let i = 0; i < k; i++) { go(); E.flush(); } await E.sync(); const ms = (performance.now() - a) / k; return E.gpuErrors.length > e0 ? 1e9 : ms; } catch (e) { console.warn(w, e); return 1e9; } };
+    for (const w of ws) { t[w] = await one(w) >= 1e9 ? 1e9 : 0; if (!alive()) return null; }
+    kn.way = 'draw'; for (const a = performance.now(); performance.now() - a < hot;) { go(); await E.sync(); if (!alive()) return null; }
+    const best = {}; let on = ws, k = 1; for (let r = 0; r < rounds; r++) {
+      for (let i = 0; i < on.length; i++) { const w = on[(i + r) % on.length]; if (t[w] >= 1e9) { best[w] = 1e9; continue; } const x = await one(w, k); if (!alive()) return null; best[w] = x >= 1e9 || best[w] >= 1e9 ? 1e9 : Math.min(best[w] || 1e8, x); }
+      if (r === 0 && rounds > 1) { const m = Math.min(...ws.map(w => best[w])); k = clamp(Math.ceil((window.RACE_MS || 24) / m), 1, 8); if (!every) on = ws.filter(w => best[w] <= 1.6 * m); if (k > 1) for (const w of on) if (best[w] < 1e9) best[w] = 0; } } // (one run at a time and several are not compared)
+    for (const w of ws) if (on.includes(w) === false && best[w] < 1e9) best[w] = Math.max(best[w], 1.001 * Math.min(...on.map(o => best[o])));
+    return best; }
+  async function pickWay(simDt) {
+    const c = cur, kn = c.L.nc1 && c.L.nc1.on && c.L.nc1.kn; if (!kn || c.L.core !== 'new') return;
+    const n = stepsOf(c.def, simDt), soft = window.PICK_ROUNDS; c.L.nc1.allOn = 0; const was = kn.way;
+    const t = await raceWays(kn, () => c.water.stepSolver(n, simDt), soft || 5, soft ? 0 : 250, () => cur === c && !dead); if (!t) { kn.way = was; return; }
+    let best = 'draw'; for (const w in t) if (t[w] < t[best]) best = w;
+    kn.way = E.simWay = best; c.L.wayPick = t; }
+  // lifts the veil (a fill done, or a switch with nothing to fill) and shows the tool's hint, or the notice held for it
+  function lift() { veil.classList.add('gone'); say(note || HINTS[tool], note ? 15000 : 6000); note = ''; step('filled', name); }
+  async function run(boot) {
+    if (busy || dead || !started) return; busy = true;
+    const back = name; // (the scene showing when this switch began: where a refused creek goes back to)
+    try {
+      while (!dead && target && !(cur && name === target)) {
+        const k = target;
+        if (refused[k]) { target = cur ? name : null; continue; } // (never built again this visit)
+        showName(k); paintPicker();
+        if (!boot || live) stat.textContent = DEFS[k].label; // ((v63b) the scene being built, until its frames say more)
+        if (!boot || live) veilUp('Building ' + DEFS[k].label.toLowerCase() + '.'); // (at the start the page's own words)
+        while (profiling) await later(50); // (a measurement under way ends first: it draws the scene)
+        if (target !== k) continue; // (chosen again meanwhile: looked at afresh; the scene showing stays if it was chosen)
+        unload();
+        if (!boot) await later(60); // (the veil is painted before the build, which holds the page a while)
+        if (dead) break; if (target !== k) continue;
+        try { await build(k); } catch (err) {
+          if (err && err.cancelled) continue; // (its sets let go: the scene chosen since is built)
+          if (!(err && err.assets)) { fail(err); break; } // (a real failure is the end, as before)
+          refuse(k, err, back); continue;
+        }
+        step('built', k);
+        if (dead) break;
+        if (target !== k) { unload(); continue; } // (chosen away from while it was built: let go at once)
+        enter(k); step('entered', k);
+        if (!boot && warmLeft <= 0) lift(); // (nothing to fill: the tools' warm 0)
+      }
+      // (a switch that came to nothing, the scene showing chosen again before it was unloaded: as it was)
+      if (cur && !dead) { showName(name); if (warmLeft <= 0 && !veil.classList.contains('gone')) lift(); }
+    } catch (err) { fail(err); } finally { busy = false; paintPicker(); }
+  }
+  // (v57d) the creek's sets failed: the creek is refused for the rest of the visit (CK.dropSets keeps the failure).
+  // (v63) It stays in the picker, disabled, with its reason. Chosen from another scene, which was unloaded first, that
+  // scene is built again, and says why when its fill is done; chosen first, with nothing to go back to, its error stays
+  // on the veil (the tools rely on it) with the toolbar brought over it and the picker opened on the other scenes
+  function refuse(k, err, back) {
+    if (!refused[k]) console.error(err);
+    refused[k] = err; paintPicker();
+    if (target !== k) return; // (another scene was chosen meanwhile: it is built next)
+    if (back && back !== k && !refused[back]) { target = back; note = DEFS[k].label + ' could not be opened: ' + kitWhy(err); return; }
+    target = null; showName(null); stat.textContent = ''; // ((v63b) no scene showing)
+    shout('Creek Lab cannot build the forest creek: ' + kitWhy(err)); hud.classList.add('over');
+    pickNote.textContent = DEFS[k].label + ' cannot be opened on this page. The other scenes work: choose one.'; pickNote.hidden = false; pick.setAttribute('aria-describedby', 'pick-note');
+    say('The other scenes work: choose one to go on.', 0); openPicker();
+  }
+  // scene k chosen. The scene showing, or the one being built for the last choice, is left as it is; a refused one
+  // cannot be chosen. Before the device is ready the choice is kept, and boot builds it
+  function choose(k) {
+    if (dead || !DEFS[k] || refused[k]) return false;
+    asked = k; closePicker();
+    if (k === target && (busy || (cur && name === k))) return true;
+    target = k; run(); return true;
+  }
+  // (tools, and the scripts written for the Scene button's cycle) a scene by its key; with none, the next in ORDER after
+  // the one chosen last, past any refused
+  function switchScene(key) {
+    if (key == null) { let m = (busy && target) || name || asked || ORDER[ORDER.length - 1];
+      for (let i = 0; i < ORDER.length; i++) { m = ORDER[(ORDER.indexOf(m) + 1) % ORDER.length]; if (!refused[m]) break; }
+      key = m; }
+    return choose(key);
+  }
+  // ---------- the scene picker (v63) ----------
+  // The Scene button, named after the scene showing, opens a dialog of all nine scenes: a thumbnail of each one's opening
+  // view, its name and a line on what it is. The scene showing (or being built) is marked, and choosing it only closes
+  // the picker; a scene refused this visit is listed, disabled, with its reason. It is a modal dialog: focus moves into
+  // it, onto the scene showing, and the page behind is inert (Tab cannot reach the toolbar, and Tab and Shift+Tab go
+  // round the dialog); the arrow keys, Home and End move from scene to scene, Enter or Space chooses, and Escape, the
+  // Close button or a tap on the dimmed scene around it closes it, focus going back to the Scene button. The water keeps
+  // running behind it
+  // (pickNote: what the picker says over the veil's error, when the creek was asked for first and refused)
+  const pick = $('pick'), grid = $('pick-grid'), pickNote = $('pick-note'), sceneBtn = $('scene'), items = {};
+  for (const k of ORDER) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sc'; b.dataset.scene = k;
+    b.innerHTML = '<span class="th th-' + k + '"><span class="now">Now showing</span></span><span class="nm"></span><span class="ln"></span>';
+    b.querySelector('.nm').textContent = DEFS[k].label; b.querySelector('.ln').textContent = DEFS[k].blurb;
+    b.addEventListener('click', () => choose(k)); grid.appendChild(b); items[k] = b;
+  }
+  function showName(k) { sceneBtn.textContent = k ? DEFS[k].label : 'Scenes'; sceneBtn.setAttribute('aria-label', k ? 'Scene: ' + DEFS[k].label : 'Choose a scene'); }
+  function paintPicker() {
+    const now = busy && target ? target : name;
+    for (const k of ORDER) { const b = items[k], why = refused[k];
+      // ((v63b) a refused scene is never the current one: the creek refused after it had been showing leaves none current)
+      if (k === now && !why) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+      if (why) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+      b.querySelector('.ln').textContent = why ? 'Not available: ' + why.message + '.' : DEFS[k].blurb; }
+  }
+  function openPicker() {
+    if (dead || pick.open) return;
+    paintPicker(); keys.clear(); pick.showModal(); sceneBtn.setAttribute('aria-expanded', 'true');
+    const now = busy && target ? target : name; (items[now] && !refused[now] ? items[now] : items[ORDER.find(k => !refused[k])]).focus();
+  }
+  function closePicker() { if (pick.open) pick.close(); }
+  pick.addEventListener('close', () => { sceneBtn.setAttribute('aria-expanded', 'false'); sceneBtn.focus(); });
+  sceneBtn.addEventListener('click', () => { if (pick.open) closePicker(); else openPicker(); });
+  $('pick-close').addEventListener('click', closePicker);
+  $('pick-scrim').addEventListener('click', closePicker);
+  pick.addEventListener('keydown', e => {
+    const list = ORDER.map(k => items[k]), i = list.indexOf(document.activeElement);
+    if (e.key === 'Tab') { // (round the dialog)
+      const f = [$('pick-close')].concat(list), j = f.indexOf(document.activeElement);
+      if (e.shiftKey ? j <= 0 : j === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+      return; }
+    const cols = Math.max(1, list.filter(b => b.offsetTop === list[0].offsetTop).length), last = list.length - 1;
+    let j = -1;
+    if (e.key === 'ArrowRight') j = i < 0 ? 0 : Math.min(i + 1, last);
+    else if (e.key === 'ArrowLeft') j = i < 0 ? 0 : Math.max(i - 1, 0);
+    else if (e.key === 'ArrowDown') j = i < 0 ? 0 : i + cols <= last ? i + cols : i;
+    else if (e.key === 'ArrowUp') j = i < 0 ? 0 : i - cols >= 0 ? i - cols : i;
+    else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = last;
+    if (j >= 0) { e.preventDefault(); list[j].focus(); }
+  });
+  addEventListener('pointerdown', () => { if (WaterSound.on) WaterSound.start(); }, { capture: true });
+  $('sound').addEventListener('click', () => { const v = WaterSound.toggle(); $('sound').textContent = v ? 'Sound on' : 'Sound off'; });
+  // ((v64) and the scene's saved work and goals forgotten; a freshet stops, the slider back where it was)
+  $('reset').addEventListener('click', () => { if (!cur || busy) return; endFreshet(true); cur.L.regen(); forget(); cur.L.clearWater(); setCamFrom(cur.def); warmLeft = warmTotal = cur.def.warm; say('Reset. The water is refilling.'); });
+  // what a failed rock kit says: whose fault it is (its error's assets: 'device' could not decode it, 'page' lacks it)
+  // (v58: or its ground textures, err.part)
+  const kitWhy = err => err.message + (err.assets === 'device' ? '. Reload the page to try again, or open it in another up-to-date browser.'
+    : '. This copy of the page is incomplete: it has to be built with its ' + (err.part || 'rock kit') + '.');
+  function shout(t) { WaterSound.hush(); veil.classList.remove('gone'); veilmsg.className = 'err'; veilmsg.textContent = t; bar.parentElement.hidden = true; }
+  function fail(err) {
+    dead = true; console.error(err); closePicker();
+    shout(err && err.noGPU
+      ? 'Creek Lab runs on WebGPU, and ' + err.message + '. Open it in an up-to-date Chrome or Edge (desktop or Android) or Safari 26 or later (iPhone, iPad or Mac).'
+      : err && err.assets ? 'Creek Lab cannot build the forest creek: ' + kitWhy(err)
+      : 'This device’s graphics could not run the simulation (' + String(err.message || err).slice(0, 140) + '). Reload the page to try again.');
+  }
+  // ---------- on-device timing: how long each part of a frame takes on this graphics chip ----------
+  let profiling = false, profText = '';
+  async function measure() {
+    if (profiling || !cur || warmLeft > 0 || busy) return; profiling = true; say('Measuring. This can take up to two minutes.');
+    let sheetText = ''; // ((v73b) first, while the scene picture is still the Simple look's last frame)
+    try { if (window.LOOKS && LOOKS.simple && cur.S && cur.S.sheetCheck) sheetText = ' ' + await cur.S.sheetCheck(); } catch (e) { sheetText = ' Sheet check failed: ' + String(e.message || e).slice(0, 120); }
+    try {
+      const L = cur.L, P = cur.P, def = cur.def, view = { eye: eye(), target: cam.target, fov: cam.fov * Math.max(1, 0.62 * cssH / cssW) };
+      const T = async (f, n) => { f(); await E.sync(); const t = performance.now(); for (let i = 0; i < n; i++) f(); await E.sync(); return (performance.now() - t) / n; };
+      const r = {}; await E.sync();
+      if (window.LOOKS && LOOKS.simple && cur.S) { // ((v81) the Simple look's own frame)
+        const S = cur.S, simDt = def.simDt * L.dtK, f = v => (v || 0).toFixed(1), n1 = L.nc1 || {}, on = n1.on, dt = 1 / 30, W = cur.water;
+        // n runs of g on the GPU, end to end, after one to warm up; js: the page's own time in them
+        const G = async (g, n) => { g(); await E.sync(); let js = 0; const p0 = E._np || 0, t = performance.now(); for (let i = 0; i < n; i++) { const a = performance.now(); g(); E.flush(); js += performance.now() - a; } await E.sync(); return { ms: (performance.now() - t) / n, js: js / n, np: Math.round(((E._np || 0) - p0) / n) }; };
+        const nS = Math.max(1, Math.min(def.maxSteps || 22, Math.round(dt * (def.speed || 1) / simDt)));
+        const sim = () => W.stepSolver(nS, simDt), par = () => W.stepParticles(dt, cam.target, clamp), oth = () => { W.stepAir(nS * simDt); W.stepLook(nS * simDt); }, draw = () => S.draw(view, def), all = () => { sim(); par(); oth(); draw(); };
+        const still = async () => { if (window.GPU_FIX === 0 || !E.fix) return; let n0 = -1, t1 = performance.now(); const t0 = t1; for (let i = 0; performance.now() - t0 < 30000; i++) { all(); if (i % 4 === 3) { await E.sync(); if (E._nfp !== n0 || i < 60 || E.fixing && E.fixing()) { n0 = E._nfp; t1 = performance.now(); } else if (performance.now() - t1 > 2500) break; } } }; // ((v102p))
+        await still(); E.fixHold = true;
+        r.all = await G(all, 6); { const s = def.speed || 1, n2 = Math.max(1, Math.round(s / 15 / simDt)); r.all15 = await G(() => { W.stepSolver(n2, simDt); W.stepParticles(1 / 15, cam.target, clamp); W.stepAir(n2 * simDt); W.stepLook(n2 * simDt); draw(); }, 6); } r.sim = await G(sim, 6); r.par = await G(par, 6); if (P) { const pm = window.PMERGE, sep = async () => { window.PMERGE = 0; const x = await G(par, 6); window.PMERGE = pm; return x; }; r.par6 = await sep(); r.par6.ms = (r.par6.ms + (await sep()).ms) / 2; r.par.ms = (r.par.ms + (await G(par, 6)).ms) / 2; } /* ((v96d) A B B A: what is timed later comes out faster) */ r.oth = await G(oth, 6); r.draw = await G(draw, 6);
+        const hg = window.HI_GROUND; if (S.hi && S.hi()) { for (let i = 0; i < 80 && !(S.hi().full && S.hi().mix >= 1); i++) { draw(); if (i % 6 === 5) await E.sync(); } r.draw = await G(draw, 6); S.hiForce = 1; r.hF = await G(draw, 6); S.hiForce = 0; window.HI_GROUND = 0; r.h0 = await G(draw, 6); window.HI_GROUND = hg; } // ((v85))
+        r.no = []; if (S.lookK) for (const [k, n] of [['ssr', 'mirror'], ['glit', 'small waves'], ['wind', 'sway']]) if (S.lookK[k] > 0) { const v = S.lookK[k]; S.lookK[k] = 0; r.no.push([n, (await G(draw, 6)).ms]); S.lookK[k] = v; } // ((v89))
+        const W0 = E.W, H0 = E.H, OW = E.OW, OH = E.OH, kz = nativeOn() ? 0.707 : 1.414, W1 = Math.round(W0 * kz / 4) * 4, H1 = Math.round(H0 * kz / 4) * 4;
+        E.resize(W1, H1, OW, OH); r.big = await G(draw, 4); E.resize(W0, H0, OW, OH); E.histReset = true;
+        const lt = window.LITE, jn = E.join; window.LITE = 0; E.join = false; r.draw0 = await G(draw, 4); window.LITE = lt; E.join = jn;
+        const cw = E.comp, vw = E.vis1, way = async (c, v, g, n) => { E.comp = c; E.vis1 = v; const x = await G(g, n); E.comp = cw; E.vis1 = vw; return x; };
+        if (E.compCan) { const rest = () => { par(); oth(); }; const kn = n1.kn, kw = kn && kn.way; r.w = {}; if (kn) { const s0 = L.coreStats.substeps, t = await raceWays(kn, sim, window.PICK_ROUNDS || 5, 300, () => true, true); kn.way = kw; const s1 = L.coreStats.substeps, g0 = L.coreStats.stages || 0; for (const w in t) r.w[w] = { ms: t[w] }; for (let i = 0; i < 4; i++) { sim(); await E.sync(); } r.w.draw.sub = Math.round((L.coreStats.substeps - s1) / 4); r.w.draw.stg = Math.round(((L.coreStats.stages || 0) - g0) / 4); } r.rC = await way(true, true, rest, 4); r.rD = await way(false, true, rest, 4); { const sm = E.small; E.small = false; r.rN = await way(false, true, rest, 4); E.small = sm; } r.dO = await way(cw, false, draw, 4);
+          const gk = window.GROUND_KEEP; window.GROUND_KEEP = 0; r.dG = await G(draw, 4); const KK = S.lookK, db = KK && KK.dbg; if (KK) { KK.dbg = (db | 0) | 67; r.dB = await G(draw, 4); KK.dbg = db; } window.GROUND_KEEP = gk; const kt = S.kept && S.kept() && S.kept().t; if (kt && kt.w === E.hdr.w && kt.h === E.hdr.h) r.cp = await G(() => { E.copy(kt, E.hdr); E.copyDepth(kt, E.hdr); }, 8); }
+        r.allB = await G(all, 6); E.fixHold = false; await still(); r.allB = await G(all, 6);
+        { const nm = new Map(); for (const o of [L, P, S]) if (o && o.tmNames) for (const [p, w] of o.tmNames()) if (p) nm.set(p, w); r.tm = await E.chipTimes(nm, all, 10); }
+        if (E.chipTest) r.chip = await E.chipTest();
+        const tmt = !r.tm ? ' (This browser gives no chip timer.)' : r.tm.err ? ' (Chip timer: ' + r.tm.err + ')' : ' Chip, pass by pass, ' + f(r.tm.all) + ' ms: ' + r.tm.by.filter(x => x[1] >= 0.05).slice(0, 26).map(x => x[0] + ' ' + x[1].toFixed(2) + (x[2] > 1.05 ? ' (' + Math.round(x[2]) + ')' : '')).join(', ') + '.';
+        const wy = r.w && r.w.draw ? ' Water each way: ' + Object.keys(WAYS).map(w => WAYS[w] + ' ' + f(r.w[w].ms)).join(', ') + ' (' + r.w.draw.sub + ' steps in ' + r.w.draw.stg + ' stages, wave ' + (L.coreStats.amax || 0).toFixed(1) + ' of ' + (L.coreStats.top || 0).toFixed(1) + ' m/s, room ' + (L.coreStats.room || 0).toFixed(2) + ', wet ' + (n1.wet || 0) + ' of ' + (n1.kn.nb || L.q.a.w * L.q.a.h / 64 | 0) + '); using ' + WAYS[n1.kn.way] + (L.wayPick && L.wayPick.draw ? ' (picked from ' + Object.keys(WAYS).map(w => f(L.wayPick[w])).join(', ') + ')' : '') + '. Falls and foam as compute ' + f(r.rC.ms) + ', small passes only ' + f(r.rD.ms) + ', as drawing ' + f(r.rN.ms) + '; drawing as in v81 ' + f(r.dO.ms) + ', with all the ground ' + f(r.dG.ms) + (r.dB ? ', ground alone ' + f(r.dB.ms) : '') + (r.cp ? ', putting the kept ground back ' + f(r.cp.ms) : '') + '.' : '';
+        profText = 'Simple look, ' + (E.OW || W0) + '×' + (E.OH || H0) + ' on screen, drawn at ' + W0 + '×' + H0 + ', now ' + fps.toFixed(0) + ' fps. One frame at 30 fps: ' + f(r.all.ms) + ' ms, at the end ' + f(r.allB.ms) + '; at 15 fps ' + f(r.all15.ms) + ' (page ' + f(r.all.js) + ', ' + r.all.np + ' passes).' + tmt + ' Water ' + f(r.sim.ms) + ', falling water ' + f(r.par.ms) + (r.par6 ? ' (a pass for each step ' + f(r.par6.ms) + ')' : '') + ', air and foam ' + f(r.oth.ms) + ', drawing ' + f(r.draw.ms) + ' (v80 meshes ' + f(r.draw0.ms) + '; at ' + W1 + '×' + H1 + ' ' + f(r.big.ms) + r.no.map(x => '; without the ' + x[0] + ' ' + f(x[1])).join('') + (r.h0 ? '; without the full-size ground ' + f(r.h0.ms) + ', while it is drawn in ' + f(r.hF.ms) : '') + ').' + wy + (r.chip ? ' Chip: ' + r.chip + '.' : '');
+        const c1 = L.fastCheck, c2 = S.liteCheck; profText += ' Checks here: water step ' + (c1 ? (c1.ok ? 'same as v80' : 'WRONG, off') + ' (' + c1.mm.toFixed(4) + ' mm of ' + c1.deep.toFixed(0) + ')' : 'not run') + ', mesh lists ' + (c2 ? (c2.ok ? 'right' : 'WRONG, off') + ' (' + c2.n.join(', ') + ')' : 'not run') + '.';
+        profText += sheetText; window.PROF = r; if (!busy) { hint.textContent = profText; hint.classList.remove('quiet'); clearTimeout(hintTimer); }
+        profiling = false; return; }
+      const simDt = def.simDt * L.dtK; r.sim = await T(() => L.step(simDt), 24); r.air = await T(() => L.airStep(1 / 30), 8);
+      if (P) { r.hit = await T(() => P.buildHit(), 8); r.part = await T(() => P.step(1 / 60), 8); r.splat = await T(() => P.splatImpact(), 4); r.veil = await T(() => P.drawFluid(view), 4); r.drops = await T(() => P.drawSprites(view), 4); }
+      const PU = Object.assign({ time: 1 }, def.post, def.dof ? { dof: { focus: cam.dist, aperture: def.dof } } : null), big = TAA || (E.OW || E.W) !== E.W;
+      r.scene = await T(() => L.render(view), 4); r.post = await T(() => E.post(Object.assign({ noOut: big }, PU)), 4);
+      if (big) r.out = Math.max(await T(() => E.post(Object.assign({}, PU, TAA ? { taa: view } : null)), 4) - r.post, 0);
+      r.search = await T(() => L.render(view, { uProf: 1 }), 4); r.noWater = await T(() => L.render(view, { uProf: 2 }), 4); r.noGround = await T(() => L.render(view, { uProf: 3 }), 4);
+      if (L.meshOn) { L.meshOn = false; r.oldSearch = await T(() => L.render(view, { uProf: 1 }), 4); L.meshOn = true; }
+      const steps = Math.min((1 / 30) * (def.speed || 1) / simDt, O.maxSteps || def.maxSteps || 22), f = v => (v || 0).toFixed(1);
+      const total = r.sim * steps + (r.air || 0) + (r.hit || 0) + (r.part || 0) * 2 + (r.splat || 0) + (r.veil || 0) + (r.drops || 0) + r.scene + r.post + (r.out || 0);
+      profText = E.backend + ' (colour writes ' + E.mrtBytes + ' B/px' + (E.mrtBytes < 64 ? ', falls step split' : '') + (E.floatBlend ? '' : ', no float32 blending') + (E.f32filter ? '' : ', no float32 filtering') + ') ' + (big ? E.OW + '×' + E.OH + ' on screen, drawn at ' : '') + E.W + '×' + E.H + ': water ' + f(r.sim) + ' ms ×' + steps.toFixed(1) + ', air ' + (r.air || 0).toFixed(2) + ', impacts ' + (r.hit || 0).toFixed(2) + ', particles ' + f(r.part) + ' ×2, landing ' + f(r.splat) + ', sheet ' + f(r.veil) + ', drops ' + f(r.drops) + ', scene ' + f(r.scene) + ' (search ' + f(r.search) + (r.oldSearch ? ', was ' + f(r.oldSearch) : '') + ', water ' + f(r.scene - r.noWater) + ', ground ' + f(r.scene - r.noGround) + '), finish ' + f(r.post) + (big ? ', to screen ' + f(r.out) : '') + '. About ' + total.toFixed(0) + ' ms a frame at 30 fps.';
+      if (big && !O.scale) { // the same picture drawn at twice the size each way, to show which costs grow with it
+        const W0 = E.W, H0 = E.H, OW = E.OW, OH = E.OH; E.resize(W0 * 2, H0 * 2, OW, OH); const d = {};
+        if (P) d.veil = await T(() => P.drawFluid(view), 3); d.scene = await T(() => L.render(view), 3); d.post = await T(() => E.post(Object.assign({ noOut: true }, PU)), 3);
+        E.resize(W0, H0, OW, OH); E.histReset = true; r.dbl = d; profText += ' Drawn at ' + W0 * 2 + '×' + H0 * 2 + ': sheet ' + f(d.veil) + ', scene ' + f(d.scene) + ', finish ' + f(d.post) + '.'; }
+      // whole frames, timed end to end: timing each part alone adds a wait per part, which on a phone inflates the small
+      // ones. Leaving one part out at a time shows what each really costs, and a larger picture what grows with size.
+      { const nS = Math.max(1, Math.round(steps)), ps = def.pspeed || 1, pr = window.PRATE || 60, kP = clamp(Math.round(ps * pr / 30), 1, Math.ceil(pr / 20 * ps));
+        const whole = o => {
+          if (!o.noSim) { for (let i = 0; i < nS; i++) L.step(simDt); L.airStep(nS * simDt);
+            if (P) { def.box(P, cam.target); P.buildHit(); P.steps(kP, ps / 30 / kP); P.splatImpact(); } }
+          L.render(view); if (P) { if (o.noSheet) P.drawSprites(view); else P.draw(view); }
+          E.post(Object.assign({}, PU, TAA ? { taa: view } : null)); };
+        const w = {}, dbg = window.DBG, sk = window.SHEET_K;
+        w.all = await T(() => whole({}), 6); w.noSim = await T(() => whole({ noSim: true }), 6);
+        if (P) { w.noSheet = await T(() => whole({ noSheet: true }), 6); window.SHEET_K = 2; w.halfSheet = await T(() => whole({}), 6); window.SHEET_K = sk; }
+        window.DBG = 10; w.noFoam = await T(() => whole({ noSim: true }), 6); window.DBG = dbg;
+        const W0 = E.W, H0 = E.H, OW = E.OW, OH = E.OH, W1 = Math.round(W0 * 1.414 / 4) * 4, H1 = Math.round(H0 * 1.414 / 4) * 4;
+        E.resize(W1, H1, OW, OH); w.big = await T(() => whole({}), 4); E.resize(W0, H0, OW, OH); E.histReset = true;
+        r.whole = w;
+        profText += ' Whole frames: ' + f(w.all) + ' ms; no simulation ' + f(w.noSim) + (P ? ', no sheet ' + f(w.noSheet) + ', half-size sheet ' + f(w.halfSheet) : '') + ', no simulation and no foam ' + f(w.noFoam) + ', at ' + W1 + '×' + H1 + ' ' + f(w.big) + '.'; }
+      profText += sheetText; window.PROF = r; if (!busy) { hint.textContent = profText; hint.classList.remove('quiet'); clearTimeout(hintTimer); } // ((v63) not over a switch begun meanwhile)
+    } catch (err) { say('Measuring failed: ' + String(err.message || err).slice(0, 80)); }
+    E.fixHold = false; profiling = false;
+  }
+  $('measure').addEventListener('click', measure);
+  // picture quality: Auto -> Sharp -> 2K. The terrain size is chosen when the page starts, so switching reloads it
+  const QN = { native: 'Native', auto: 'Auto', sharp: 'Sharp', '1080': '1080p', '2k': '2K' }, QNEXT = { native: 'auto', auto: 'sharp', sharp: '1080', '1080': '2k', '2k': window.LOWRES ? 'native' : 'auto' };
+  const sharpBtn = $('sharp'); sharpBtn.textContent = QN[window.QUALITY]; sharpBtn.setAttribute('aria-label', 'Picture quality: ' + QN[window.QUALITY]);
+  if (window.QUALITY !== 'auto' && window.QUALITY !== 'native') sharpBtn.classList.remove('ghost');
+  if (window.LOWRES) sharpBtn.title = 'Picture quality: Native (every pixel at 720 across), Auto (smoothest, water drawn smaller), Sharp (as sharp as 30 fps allows), 1080p and 2K (lower frame rate)';
+  sharpBtn.addEventListener('click', () => {
+    const q = QNEXT[window.QUALITY]; try { localStorage.setItem('creeklab-quality', q); localStorage.setItem('creeklab-q96', '1'); localStorage.removeItem('creeklab-2k'); } catch (e) {}
+    // ((v63b) the reload opens the scene showing, or the one being built: handed over in this tab's session storage, out of
+    // the address, and read once by boot)
+    const back = (busy && target) || name; try { if (back && !refused[back]) sessionStorage.setItem('creeklab-scene', back); } catch (e) {}
+    say({ native: 'Switching to Native: every pixel drawn, 720 across.', auto: 'Switching to Auto: smoothest, drawn smaller.', sharp: 'Switching to Sharp: as sharp as 30 frames a second allows.', '1080': 'Switching to 1080p: every pixel drawn, up to 1920 across.', '2k': 'Switching to 2K: every pixel drawn, lower frame rate.' }[q]);
+    const tn = /#tune(?![\w-])/.test(location.hash.replace(/[&,;+]/g, '#')); // ((v75b) the tuning panel stays across the reload)
+    if (q === (window.LOWRES ? 'native' : 'auto')) history.replaceState(null, '', location.pathname + location.search + (tn ? '#tune' : '')); else location.hash = (q === '1080' ? '1080p' : q) + (tn ? '&tune' : '');
+    setTimeout(() => location.reload(), 60);
+  });
+  // ---------- main loop ----------
+  let mTick = 0, mLast = [0, 0, 0], heard = false;
+  let last = 0, acc = 0, fAcc = 0, fN = 0, good = 0, settle = 0, fps = 0, seed = 1;
+  window.CreekLoop = { get acc() { return acc; }, set acc(v) { acc = +v || 0; } }; // ((v75b) for the saved water)
+  // ((v75a) one frame = input + advance + draw. The review rig calls the same advance and draw through PLAY.advance
+  // and PLAY.shoot, so its pictures cannot drift from the live page's. tNow: the clock the last draw was given)
+  let tNow = 0;
+  // the view the loop draws from: the camera held to the scene's range and kept above the ground
+  function viewNow() {
+    const def = cur.def;
+    cam.dist = clamp(cam.dist, def.dist[0], def.dist[1]); def.fix(cam.target);
+    let ev = eye();
+    if (def.floor) for (let k = 0; k < 60 && ev[1] < def.floor(ev) && cam.pitch < 1.35; k++) { cam.pitch = Math.min(cam.pitch + 0.02, 1.35); ev = eye(); }
+    return { eye: ev, target: cam.target, fov: cam.fov * Math.max(1, 0.62 * cssH / cssW) };
+  }
+  // everything one frame of dt seconds does to the state, in v73c's order; returns the solver steps taken
+  function advance(dt) {
+    if (falling && (falling.cur !== cur || cur.L.time >= falling.t1)) landRock(); // ((v103))
+    const L = cur.L, def = cur.def, simDt = def.simDt * L.dtK;
+    // simulate in fixed steps, capped so a slow frame cannot spiral
+    acc += dt * (def.speed || 1); let n = Math.floor(acc / simDt); const cap = O.maxSteps || Math.max(def.maxSteps || 22, nativeOn() ? Math.ceil(0.1 * (def.speed || 1) / simDt) : 0); /* ((v96) Native: all of the frame's time, so that the water keeps its real speed) */ if (n > cap) { n = cap; acc = 0; } else acc -= n * simDt;
+    if (cur.S && cur.S.por && LOOKS.simple) cur.S.por.step(); // ((v103))
+    cur.water.stepSolver(n, simDt);
+    freshetTick(n * simDt / (def.speed || 1)); GOALS.tick(); // ((v64))
+    cur.water.stepParticles(dt, cam.target, clamp);
+    cur.water.stepAir(n * simDt);
+    cur.water.stepLook(n * simDt); // ((v75a) was inside the draw, S.frame)
+    tNow += dt * 1000;
+    return n;
+  }
+  // everything one frame draws, from view; n: the solver steps this frame took (the water module's draw is told them)
+  function drawFrame(view, n, now) {
+    const def = cur.def, simDt = def.simDt * cur.L.dtK; tNow = now;
+    E.jit = TAA ? E.jitterAt(frameNo++, 16) : [0, 0];
+    // (three.js move, phase 2) the water module draws the frame (Simple or Photo); a small object photographed up close
+    // is sharp where the camera is aimed, soft in front and behind (Photo's finish)
+    cur.water.draw(view, n, simDt, Object.assign({ time: now / 1000 }, def.post, def.dof ? { dof: { focus: cam.dist, aperture: def.dof } } : null, TAA ? { taa: view } : null));
+    E.view = view; // (the camera three.js draws with)
+    E.endFrame();
+  }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!cur || document.hidden || busy) { last = now; return; } // (v57d, v63: busy, a switch under way: see run)
+    if (E.busy && E.busy()) return; // WebGPU: the last frames are still being drawn
+    if (profiling) { last = now; return; }
+    const L = cur.L, P = cur.P, def = cur.def, simDt = def.simDt * L.dtK;
+    const raw = (now - last) / 1000; let dt = Math.min(raw, window.LOWRES && !nativeOn() ? 0.05 : 0.1); last = now; /* ((v81) phones: 0.05; (v96) but not at Native, whose frames are longer than that) */ if (!(dt > 0)) dt = 1 / 60;
+    if (warmLeft > 0) {
+      if (compHold) return;
+if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk || 160) * simDt) { compHold = true; L.wayPick = {}; pickWay(simDt).catch(e => { console.warn('pick:', e); if (L.nc1 && L.nc1.kn) L.nc1.kn.way = 'draw'; }).finally(() => { compHold = false; }); return; } // ((v83g))
+      // fast-forward the fill before showing the scene
+      const n = O.warmChunk || 160; cur.water.stepSolver(n, simDt); warmLeft -= n * simDt;
+      bar.style.width = (100 * (1 - Math.max(warmLeft, 0) / warmTotal)).toFixed(0) + '%'; veilmsg.textContent = 'Filling the creek.';
+      if (warmLeft <= 0) { if (window.LOWRES && L.checkFast) L.checkFast(simDt); /* ((v81)) */ if (P) P.simulate(0.6, 1 / 120); if (L.warmTools && !L.toolsWarm) { L.toolsWarm = true; L.warmTools({ eye: eye(), target: cam.target, fov: cam.fov }); } lift(); fN = 0; fAcc = 0; }
+      E.endFrame(); last = now;
+      return;
+    }
+    applySize();
+    // keyboard move
+    const sp = dt * cam.dist * 0.6 / (cam.dist * cam.fov / cssH);
+    if (keys.has('a') || keys.has('arrowleft')) pan(sp, 0); if (keys.has('d') || keys.has('arrowright')) pan(-sp, 0);
+    if (keys.has('w') || keys.has('arrowup')) pan(0, sp); if (keys.has('s') || keys.has('arrowdown')) pan(0, -sp);
+    const view = viewNow(); // ((v75a))
+    // tools
+    if (!(cur.S && cur.S.por && LOOKS.simple)) { L.pour[3] = 0; L.pourNew = false; L.pourV = [0, 1, 0, 0]; } if (window.TEST_POUR) L.pour.splice(0, 4, ...window.TEST_POUR); // (tests: hold a pour at a spot)
+    if (pending === 'rock' && rockAt) {
+      // a tapped rock keeps its own spot until the scene has answered where that is: the answer can come a few frames
+      // after the finger has lifted (WebGPU reads back asynchronously), and a quick tap must still place its rock
+      const hit = cur.water.pick(view, ndcOf(rockAt[0], rockAt[1]), true);
+      if (hit) { seed = (seed * 7.13 + 0.37) % 1; dropRock(hit[0], hit[2], def.rock * RKK() * (0.8 + 0.5 * seed), ROCKH(seed) * def.rock * RKK(), seed, true); pending = null; rockAt = null; } // ((v64) kept: undo, saved)
+      else if (--rockLeft <= 0) { pending = null; rockAt = null; }
+    } else if (mode === 'tool' && act) {
+      const hit = cur.water.pick(view, ndcOf(act[0], act[1]));
+      if (hit) {
+        if (tool === 'pour' && cur.S && cur.S.por && LOOKS.simple) cur.S.por.at(hit[0], hit[1], hit[2]); // ((v103))
+        else if (tool === 'pour') { L.pour[0] = hit[0]; L.pour[1] = hit[2]; L.pour[2] = 0.2; L.pour[3] = 0.9; }
+        else if (GROUND[tool] && now - lastDig > 90) { dab(tool, hit[0], hit[2]); lastDig = now; } // ((v64) Dig, Pile, Pack, Smooth: one stroke)
+      }
+    }
+    const n = advance(dt); // ((v75a) the state: solver, freshet, goals, particles, air, the Simple look's tracer)
+    // sound follows the water itself: a coarse read-out of fast thin water, aerated water and general motion
+    // is compared with how this scene sounds at its normal flow, so a rock that splits the stream or a dug channel changes the mix
+    // ((v63b) the reference is the scene's first read-out after the fill (before it a fresh Landscape answers zeros), as
+    // it comes at the normal flow: taken from it when the flow is normal, and from the scene's own figure for it
+    // (sound.ref, at this tier) when the slider is elsewhere, so that a lower flow sounds quieter. Nothing is heard of a
+    // scene until that first read-out is back; its first mix is then set at once and faded in)
+    if (++mTick % 10 === 0 && L.metN > 0) {
+      const m = cur.water.metrics(), fl = L.flow, sd = def.sound, pr = L.pour[3] > 0 ? (L.pourNew && cur.S.por ? Math.min(1, 0.3 + 0.7 * Math.sqrt(cur.S.por.Q / 5e-3)) : 1) : 0;
+      if (!cur.ref) cur.ref = (sd.ref && Math.abs(fl - 1) >= 0.03 ? sd.ref[window.LOWRES ? 1 : 0] : m).slice(); else if (Math.abs(fl - 1) < 0.03 && !pr && !cur.edited) for (let i = 0; i < 3; i++) cur.ref[i] += 0.02 * (m[i] - cur.ref[i]);
+      const r = i => clamp(m[i] / Math.max(cur.ref[i], 1e-5), 0, 2.4);
+      WaterSound.set({ trickle: sd.trickle * Math.pow(r(0), 0.8), plunge: sd.plunge * Math.pow(r(1), 0.9) + 0.3 * pr, hiss: sd.hiss * r(2) + 0.05 * pr }, sd.pitch * (1 - 0.05 * (r(1) - 1)), !heard);
+      if (!heard) { heard = true; WaterSound.wake(); }
+      mLast = m;
+    } else if (mTick % 10 === 0) mLast = cur.water.metrics(); // (the first read-out asked for)
+    drawFrame(view, n, now); // ((v75a))
+    // adapt resolution to hold a playable frame rate
+    fAcc += raw > 0 ? raw : dt; fN++;
+    if (fN >= 24 || fAcc > 2) {
+      const avg = fAcc / fN; fps = 1 / avg; fAcc = 0; fN = 0;
+      if (sizeOf !== cur) { sizeOf = cur; sizeTop = sizeUp = 0; sizeWait = 45; } // (another scene, another cost)
+      const hi = LITE_OUT && cur.S && cur.S.hi && window.LOOKS && LOOKS.simple ? cur.S.hi() : null, filling = !!hi && !!hi.key && !hi.full; // ((v85) the full-size ground is being drawn in: for a second or two each frame costs more than it will)
+      const keepOff = () => { sizeTop = Math.min(LEVELS.length - 1, level + 1); level = sizeTop; sizeUp = 0; good = 0; settle = 2; sizeAt = now + 1000 * sizeWait; sizeWait = Math.min(720, sizeWait * 2); };
+      const nat = nativeOn(); // ((v96) no other size)
+      if (LITE_OUT && sizeTop > 0 && now > sizeAt) sizeTop = 0; // ((v85) time to try again: a phone warms up and cools down)
+      if (nat) { good = 0; sizeUp = 0; }
+      else if (LITE_OUT && filling && avg < 0.055) { if (sizeUp > 0) sizeUp = Math.max(sizeUp, 7); good = 0; }
+      else if (LITE_OUT && sizeUp > 0 && --sizeUp < 7 && avg > 0.0345) keepOff();
+      else if (LITE_OUT && level < LEVELS.length - 1 && avg > 0.037 && avg <= 0.06 && settle <= 0) keepOff();
+      else if (!O.scale && !window.SHARP2K && settle-- <= 0) {
+        // hold about 30 frames a second: draw less below 25, draw more once there is clear room above it
+        if (avg > (window.SHARP ? 0.036 : 0.040) && level < LEVELS.length - 1) { level = Math.min(LEVELS.length - 1, level + (LITE_OUT && avg > 0.06 ? 2 : 1)); good = 0; settle = 1; } // ((v81) two sizes at once when far off)
+        else if (avg < (window.SHARP ? 0.029 : LITE_OUT ? 0.0340 : 0.025)) { if (++good >= 3 && level > (LITE_OUT ? sizeTop : 0)) { level--; good = 0; settle = 2; sizeUp = 8; } } else good = 0;
+      }
+      stat.textContent = def.label + (def.lps ? ' · ' + def.lps(L.flow).toFixed(def.lps(1) < 1 || (L.flow < 0.67 && def.lps(1) < 3) ? 2 : 1) + ' L/s' : '') + ' · ' + fps.toFixed(0) + ' fps · ' + (E.OW || E.W) + '×' + (E.OH || E.H) + ((E.OW || E.W) !== E.W ? hi && hi.full && hi.key ? ' (moving water at ' + E.W + '×' + E.H + ')' : ' (drawn at ' + E.W + '×' + E.H + ')' : '')
+        + (L.falls && L.falls.mode === 'conserve' && L.core === 'new' && cur.P && !L.falls.on() ? ' · old falls (GPU writes ' + E.mrtBytes + ' B/px)' : ''); // ((v73) a phone's falls, at a glance)
+    }
+  }
+  async function boot() {
+    try {
+      const [w, h] = (() => { const r = canvas.getBoundingClientRect(); return [Math.max(64, r.width | 0), Math.max(64, r.height | 0)]; })();
+      await E.init(w, h, { canvas, noFeat: O.noFeat });
+      E.onLost = () => fail(new Error('the graphics device stopped (' + E.gpuLost + ')'));
+      E.setupPost(); WaterSound.prepare();
+      // (v57c: only the creek waits, for its rock kit. v57d: if that fails, the page still starts, with the error on the
+      // veil and the Scene button over it; refuse)
+      // (v63) the scene asked for (PLAY_OPTS.scene, as the tools run it), or the one chosen while the device started
+      // ((v63b) or the scene the quality button's reload was made in)
+      const back = (() => { try { const k = sessionStorage.getItem('creeklab-scene'); sessionStorage.removeItem('creeklab-scene'); return DEFS[k] ? k : null; } catch (e) { return null; } })();
+      started = true; if (!target) target = O.scene || back || 'desk'; asked = target;
+      await run(true); if (dead) return;
+      applySize();
+      // (v63) pick(key): a scene chosen (switchScene(key) too; switchScene() the next in ORDER, as the cycle went);
+      // openPicker, closePicker; scene: the key of the scene showing, switching: a switch under way, refused: key -> reason
+      window.PLAY = { cam, get cur() { return cur; }, setTool, switchScene, pick: choose, openPicker, closePicker, get scene() { return name; }, get switching() { return busy; },
+        get refused() { const r = {}; for (const k in refused) r[k] = refused[k].message; return r; }, get fps() { return fps; }, get warmLeft() { return warmLeft; }, get metrics() { return mLast; },
+        // (v64) undo(), brush(k) (0 small to 2 large), freshet() and its state, the goals (GOALS: thresholds C, last
+        // read-out's figures, holds); for the tests: stroke(tool, [[x, z], ...]) draws a ground tool's stroke through the
+        // pointer's own dab and stroke end (rock: one spot, the next seed), ground() the strokes and what undo can reach,
+        // and simOnly(seconds) runs the water as the loop does (freshet and goals included) without drawing
+        undo, brush: setBrush, freshet, get freshetState() { return fr && { t: fr.t, base: fr.base, peak: fr.peak }; }, goals: GOALS,
+        get ground() { return ED && { strokes: ED.strokes.length, baseAt: ED.baseAt, ops: nOps(), goals: ED.goals.slice(), stroke: !!stroke }; },
+        stroke(t, pts) { if (!cur || busy) return false; if (t === 'rock') { seed = (seed * 7.13 + 0.37) % 1; dropRock(pts[0][0], pts[0][1], cur.def.rock * RKK() * (0.8 + 0.5 * seed), ROCKH(seed) * cur.def.rock * RKK(), seed, !!(pts[0][2])); return true; }
+          endStroke(); for (const p of pts) dab(t, p[0], p[1], true); cur.L.rebake(); endStroke(); return true; },
+        loopTick(sec) { freshetTick(sec / (cur.def.speed || 1)); GOALS.tick(); }, // (v66) (tests) the loop's freshet and goals, after `sec` s of water steps
+        async simOnly(sec, chunk) { const L = cur.L, def = cur.def, simDt = def.simDt * L.dtK; let n = Math.round(sec * (def.speed || 1) / simDt); chunk = chunk || 40;
+          while (n > 0) { const k = Math.min(chunk, n); for (let i = 0; i < k; i++) L.step(simDt); L.airStep(k * simDt); freshetTick(k * simDt / (def.speed || 1)); GOALS.tick(); n -= k; await E.sync(); } } };
+      window.PLAY.look = v => v == null ? (LOOKS.simple ? 'simple' : 'photo') : (LOOKS.set(v) ? 'simple' : 'photo'); // (v65)
+      window.PLAY.params = window.CreekParams; window.PLAY.state = window.CreekState; // ((v75b) the look's table, the saved water)
+      // ((v75a) the review rig's frame, in two halves, the same code the loop runs (hold the loop while calling them):
+      // advance(dt): one frame of dt seconds of state, no drawing, sound, input or resolution change (returns the solver
+      // steps, or -1 with no scene, a switch under way or the fill not done); shoot(view): one frame drawn for view
+      // ({eye, target, fov}; default the view the loop would draw now) with no state step, ended as the loop ends it, so
+      // E.capture returns it)
+      window.PLAY.advance = (dt = 1 / 60) => !cur || busy || warmLeft > 0 ? -1 : advance(dt);
+      window.PLAY.shoot = view => { if (!cur || busy) return false; applySize(); drawFrame(view || viewNow(), 0, tNow); return true; };
+      requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
+    } catch (err) { fail(err); }
+  }
+  // let the loading screen paint before the (blocking) shader compile
+  requestAnimationFrame(() => setTimeout(boot, 30));
+})();

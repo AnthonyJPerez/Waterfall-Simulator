@@ -1,26 +1,43 @@
-# Creekside — Waterfall Simulator
+# Creek Lab
 
-Real-time WebGPU simulator of small waterfalls, creeks and rapids with procedural audio.
-Read `docs/ARCHITECTURE.md` before changing anything that crosses a module boundary.
+Real-time WebGPU water in one web page: nine scenes from a desk fountain to a creek. `README.md` says what is where,
+`docs/BUILD.md` how the build works; read that one before touching a shader or the tools.
+
+**This repository is public.** Commit no photos, reference videos, names, paths from someone's computer, private links or readings that
+identify a person's device. `npm run check` catches some of it, not all.
 
 ## Commands
-- `npm run dev` — Vite dev server (http://127.0.0.1:5173)
-- `npm test` — vitest unit tests; `npm run typecheck`; `npm run build`
-- `node scripts/shot.mjs --frames 90 --out shots/x.png [--preset id] [--cam x,y,z,tx,ty,tz] [--set "flow.rate:5"]`
-  headless WebGPU (SwiftShader) capture; non-zero exit on GPU/WGSL/JS errors. Slow: use `quality=low`
-  (default) and ≤ 200 frames. Look at the PNG to judge visuals. `--multi` captures several views in one run.
+- `npm run build` makes `dist/creek-lab.html` and `dist/site/`. `npm start` serves `src/` on localhost.
+- `npm run check` before every commit. `npm run scenes` before every pull request (all nine scenes, a few minutes).
+- `npm run shaders` after any change to GLSL, committed with that change. It needs naga 30.0.2.
 
-## Hard conventions
-- Units metres/seconds; +Y up; stream flows +X; domain x∈[0,sizeX], z∈[0,sizeZ].
-- Reversed-Z for the main camera (depth32float, clear 0, compare `greater`); shadow map is standard Z.
-- Render pipelines: `@group(0)` = `frameBindingsWGSL`, `@group(1)` = `lightingBindingsWGSL`
-  (+ `lightingFunctionsWGSL`), module bindings from `@group(2)`. Don't change those layouts or the
-  lighting function signatures without updating every user.
-- Shared GPU resources and their formats/semantics are defined in `src/world/World.ts` and
-  `src/world/wgsl.ts`; module contracts in `src/app/modules.ts`. Treat them as APIs.
-- Only `src/app/registry.ts` chooses module implementations.
-- WGSL lives in TS template strings (`/* wgsl */` tagged) next to the code that uses it.
-- Must stay robust: no NaNs/explosions for any slider value, any obstacle placement, any frame dt
-  (0 … 1/30 s × timeScale). Clamp, guard divisions, sanitize state on the GPU.
-- Performance target: 60 fps at `medium` quality on a mid-range discrete GPU; keep work proportional
-  to *active* content (e.g. indirect dispatch over live particles), because the software test GPU is slow.
+## How changes are made
+- `src/` is the source of truth. Edit it directly; whole-page patch scripts go through `npm run join` and `npm run import`.
+- Work on a branch from the default branch. Work that builds on another unreleased branch starts from that branch.
+- One commit for each change that could be taken back by itself. The first line says what is different for the viewer ("Falls in Garden
+  falls land in white water"); the body says why, what it was checked against, and the value or switch that turns it off.
+- Merge through a pull request; CI has to pass. Don't rewrite a branch that others build on.
+- `dist/` is never committed: any commit builds its own page.
+
+## Releases
+A release is the pull request that sets `version` in `package.json` (v104 is `104.0.0`, a fix to it `104.1.0`) and adds its part at the top of
+`CHANGELOG.md`, with the sha256 that `npm run build` prints. After the merge, its commit gets the tag `v104`. The page that is
+published is the one built from that tag.
+
+## Rules for the water
+- Water behaves by physics that hold everywhere (gravity, pressure, friction, depth, slope, surface tension, real flow), never by settings
+  made for one scene. A change that helps one scene is checked in the others, Dribbly stream and Rock slide above all.
+- Everything has a real size. Scenes are in metres (`cfg.unit` is metres for one scene unit; Desk fountain's is 0.1), flows in litres a second.
+  How water looks follows from its size and flow, and plants and stones fit that size.
+- Judge the look against film of real water of the same size, after at least 10 seconds of flow, at phone size as well as desktop.
+- The solver's step exists in several copies (desktop passes, the phone's single pass, compute kernels). A change to the physics goes into all.
+- Water is conserved: what leaves the grid at an edge comes back where it lands. Check that at 15 and 30 frames a second as well as 60.
+
+## Shader traps
+- No call with `out` or `inout` arguments behind `&&` or `||`: the translation calls it every time. Use nested `if`s.
+- No writing to a vector with a changing index (`v[i] = x`): some phones' chips (Mali) get it wrong.
+- No declaration that mixes arrays and single values (`float a[4], b;`): naga refuses it.
+- In a shader written on one line, `//` comments out the rest. Use `/* */`.
+- The ground shader is at WebGPU's limit of 16 textures.
+- A texture first made while a scene is being drawn belongs to that scene and goes when the scene does. Make shared ones with `E.own = null`, and
+  test a switch between scenes.

@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.webp binary
+vendor/** -text linguist-vendored -diff
+shaders/** -text linguist-generated -diff
+# two branches that both add shaders: keep the lines of both (npm run check reads the result, npm run shaders tidies it)
+shaders/index.jsonl merge=union
+src/css/thumbs.css -diff

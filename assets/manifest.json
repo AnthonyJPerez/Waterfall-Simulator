@@ -1,0 +1,648 @@
+{
+ "kit": "creek_lab_rocks_kit_a",
+ "source": "kit_a",
+ "licence": "CC0 (Poly Haven scans)",
+ "atlas_px": 1024,
+ "tile_px": 256,
+ "grid": [
+  4,
+  4
+ ],
+ "margin_px": 14,
+ "height": {
+  "bits": 12,
+  "lo_bits": 4,
+  "lo_scale": 17,
+  "decode": "(rocks_data.R * 16 + round(rocks_data_hlo.R / 17)) / 4095"
+ },
+ "stamps": [
+  {
+   "index": 0,
+   "name": "boulder_01",
+   "class": "boulder",
+   "col": 0,
+   "row": 0,
+   "footprint_m": 2.04717,
+   "top_m": 0.88019,
+   "footprint_long_m": 1.8218,
+   "footprint_short_m": 1.2736
+  },
+  {
+   "index": 1,
+   "name": "moss1_rock01",
+   "class": "boulder",
+   "col": 1,
+   "row": 0,
+   "footprint_m": 3.85006,
+   "top_m": 1.29062,
+   "footprint_long_m": 3.5929,
+   "footprint_short_m": 2.1024
+  },
+  {
+   "index": 2,
+   "name": "moss1_rock02",
+   "class": "boulder",
+   "col": 2,
+   "row": 0,
+   "footprint_m": 3.72997,
+   "top_m": 1.10931,
+   "footprint_long_m": 3.6829,
+   "footprint_short_m": 1.3434
+  },
+  {
+   "index": 3,
+   "name": "moss1_rock03",
+   "class": "boulder",
+   "col": 3,
+   "row": 0,
+   "footprint_m": 2.40981,
+   "top_m": 0.96643,
+   "footprint_long_m": 2.1581,
+   "footprint_short_m": 2.1411
+  },
+  {
+   "index": 4,
+   "name": "moss1_rock04",
+   "class": "boulder",
+   "col": 0,
+   "row": 1,
+   "footprint_m": 2.43158,
+   "top_m": 1.55409,
+   "footprint_long_m": 2.2834,
+   "footprint_short_m": 2.1169
+  },
+  {
+   "index": 5,
+   "name": "moss1_rock05",
+   "class": "boulder",
+   "col": 1,
+   "row": 1,
+   "footprint_m": 3.42704,
+   "top_m": 1.06053,
+   "footprint_long_m": 2.9702,
+   "footprint_short_m": 1.7705
+  },
+  {
+   "index": 6,
+   "name": "moss1_rock06",
+   "class": "boulder",
+   "col": 2,
+   "row": 1,
+   "footprint_m": 3.1512,
+   "top_m": 1.10784,
+   "footprint_long_m": 2.7461,
+   "footprint_short_m": 2.0988
+  },
+  {
+   "index": 7,
+   "name": "moss2_rock08",
+   "class": "boulder",
+   "col": 3,
+   "row": 1,
+   "footprint_m": 1.37092,
+   "top_m": 0.46432,
+   "footprint_long_m": 1.2495,
+   "footprint_short_m": 1.0215
+  },
+  {
+   "index": 8,
+   "name": "moss2_rock11",
+   "class": "boulder",
+   "col": 0,
+   "row": 2,
+   "footprint_m": 2.2328,
+   "top_m": 1.15215,
+   "footprint_long_m": 2.057,
+   "footprint_short_m": 1.5485
+  },
+  {
+   "index": 9,
+   "name": "stone_01",
+   "class": "cobble",
+   "col": 1,
+   "row": 2,
+   "footprint_m": 0.16785,
+   "top_m": 0.06307,
+   "footprint_long_m": 0.1464,
+   "footprint_short_m": 0.0893
+  },
+  {
+   "index": 10,
+   "name": "rock_07",
+   "class": "cobble",
+   "col": 2,
+   "row": 2,
+   "footprint_m": 0.36497,
+   "top_m": 0.1263,
+   "footprint_long_m": 0.3239,
+   "footprint_short_m": 0.1779
+  },
+  {
+   "index": 11,
+   "name": "moss2_rock07",
+   "class": "cobble",
+   "col": 3,
+   "row": 2,
+   "footprint_m": 1.93487,
+   "top_m": 0.65486,
+   "footprint_long_m": 1.7431,
+   "footprint_short_m": 1.2914
+  },
+  {
+   "index": 12,
+   "name": "moss2_rock09",
+   "class": "cobble",
+   "col": 0,
+   "row": 3,
+   "footprint_m": 1.85706,
+   "top_m": 0.53619,
+   "footprint_long_m": 1.7615,
+   "footprint_short_m": 0.9955
+  },
+  {
+   "index": 13,
+   "name": "moss2_rock12",
+   "class": "cobble",
+   "col": 1,
+   "row": 3,
+   "footprint_m": 1.8052,
+   "top_m": 0.6457,
+   "footprint_long_m": 1.8072,
+   "footprint_short_m": 1.254
+  },
+  {
+   "index": 14,
+   "name": "rock_09",
+   "class": "slab",
+   "col": 2,
+   "row": 3,
+   "footprint_m": 0.16457,
+   "top_m": 0.02889,
+   "footprint_long_m": 0.1456,
+   "footprint_short_m": 0.0762
+  },
+  {
+   "index": 15,
+   "name": "moss2_rock10",
+   "class": "slab",
+   "col": 3,
+   "row": 3,
+   "footprint_m": 2.51763,
+   "top_m": 0.67483,
+   "footprint_long_m": 2.2043,
+   "footprint_short_m": 1.559
+  }
+ ],
+ "files": {
+  "rocks_data.webp": {
+   "bytes": 375880,
+   "sha256": "e94b3f1b6965f484a9e280b1389816aeaf1840f7e33f825b6b065e57d5b31af3",
+   "b64": ""
+  },
+  "rocks_data_hlo.webp": {
+   "bytes": 206918,
+   "sha256": "5175f0b86001ccd08f3433a3b66458fc4a85aec2745af4ecf0e5fcae09cf41d2",
+   "b64": ""
+  },
+  "rocks_color.webp": {
+   "bytes": 311584,
+   "sha256": "473c5fbc4d44bf72225fe48b8a54fbd24a529de365b5ac33adb90bcc4941eef5",
+   "b64": ""
+  }
+ },
+ "ground": {
+  "set": "creek_lab_ground_a",
+  "source": "ground_a",
+  "licence": "CC0 1.0: Poly Haven scans (see sources per material and downloads/ground/SOURCES.md) and generated tiles",
+  "tile_px": 1024,
+  "half_px": 512,
+  "layers": [
+   {
+    "name": "moss_cushion",
+    "layer": 0,
+    "world_size_m": 2,
+    "relief_m": 0.0581,
+    "mean_albedo_linear": [
+     0.038,
+     0.0391,
+     0.0135
+    ],
+    "mean_roughness": 0.865,
+    "mean_ao": 0.896,
+    "mean_height": 0.519
+   },
+   {
+    "name": "moss_deep",
+    "layer": 1,
+    "world_size_m": 2,
+    "relief_m": 0.0424,
+    "mean_albedo_linear": [
+     0.0231,
+     0.0306,
+     0.0098
+    ],
+    "mean_roughness": 0.847,
+    "mean_ao": 0.906,
+    "mean_height": 0.521
+   },
+   {
+    "name": "moss_litter",
+    "layer": 2,
+    "world_size_m": 3,
+    "relief_m": 0.035,
+    "mean_albedo_linear": [
+     0.0738,
+     0.056,
+     0.0285
+    ],
+    "mean_roughness": 0.86,
+    "mean_ao": 0.871,
+    "mean_height": 0.387
+   },
+   {
+    "name": "forest_floor",
+    "layer": 3,
+    "world_size_m": 2,
+    "relief_m": 0.03,
+    "mean_albedo_linear": [
+     0.0845,
+     0.0622,
+     0.0364
+    ],
+    "mean_roughness": 0.847,
+    "mean_ao": 0.871,
+    "mean_height": 0.481
+   },
+   {
+    "name": "creek_gravel",
+    "layer": 4,
+    "world_size_m": 2,
+    "relief_m": 0.028,
+    "mean_albedo_linear": [
+     0.1646,
+     0.1405,
+     0.1079
+    ],
+    "mean_roughness": 0.721,
+    "mean_ao": 0.871,
+    "mean_height": 0.368
+   }
+  ],
+  "files": {
+   "moss_cushion_color.webp": {
+    "bytes": 199854,
+    "sha256": "a9f4e661464cd695208439e0ff158286c1190c8013b036a2be1ffe0f7060df52",
+    "b64": ""
+   },
+   "moss_cushion_height.webp": {
+    "bytes": 127390,
+    "sha256": "827d8f7de1456327ce1fd8dfb76569eccb6082e90eebfa1fddd8dd3a5a3f878a",
+    "b64": ""
+   },
+   "moss_cushion_ao.webp": {
+    "bytes": 78330,
+    "sha256": "9783d67c739cc14c11c4c76ad571a488d71b8b156db865b3b54a5e7f80ca4324",
+    "b64": ""
+   },
+   "moss_cushion_rough.webp": {
+    "bytes": 31462,
+    "sha256": "bb4d3ec2255b690d6dcc826a20a31e94c9fdfbb6101bde96ebbe2c98abb7cedf",
+    "b64": ""
+   },
+   "moss_deep_color.webp": {
+    "bytes": 194352,
+    "sha256": "89763f0ba9adb69ecdce13a30a35868ec6d921228b9883009e5e552c9bcd66da",
+    "b64": ""
+   },
+   "moss_deep_height.webp": {
+    "bytes": 170596,
+    "sha256": "bf619134787bfba6018df24f3e2acada61202c5ffa8fedc5359f3d26ad9e8ae3",
+    "b64": ""
+   },
+   "moss_deep_ao.webp": {
+    "bytes": 87988,
+    "sha256": "2a03d965372ec28cb90895fac6e757f84060dcb737f7ffb03cffa17a009cbca1",
+    "b64": ""
+   },
+   "moss_deep_rough.webp": {
+    "bytes": 34796,
+    "sha256": "842ca232ff15d8f7d7abaf7d921762e1a159a5b258a717798ac0212c409e9f34",
+    "b64": ""
+   },
+   "moss_litter_color.webp": {
+    "bytes": 327800,
+    "sha256": "fa38f41d91fae867eb6499188377c15938c08cb362a9d1dbb37754a549912708",
+    "b64": ""
+   },
+   "moss_litter_height.webp": {
+    "bytes": 116520,
+    "sha256": "6824123c9b8f292e8f52f41eb7c82ea838b0ed49d9af7740fb83a10b7d193c8d",
+    "b64": ""
+   },
+   "moss_litter_ao.webp": {
+    "bytes": 61274,
+    "sha256": "0c7b16a5f094fed5d91e037ee5cf75e7c91e4e92dac23304c7ddbbdc023cf7a8",
+    "b64": ""
+   },
+   "moss_litter_rough.webp": {
+    "bytes": 49066,
+    "sha256": "41c655d08091581eda2f0b12eff3d480841c3c39babdb795c91d9569d1968783",
+    "b64": ""
+   },
+   "forest_floor_color.webp": {
+    "bytes": 306336,
+    "sha256": "df2727804fe52a9719eaff894c67ae3493a14a19ce4ae8670107fcc40f69c319",
+    "b64": ""
+   },
+   "forest_floor_height.webp": {
+    "bytes": 134122,
+    "sha256": "4c2c2a7fb624e54d0908c9fafdb20efcc05970e5aa5bdcd2098ef592fa432bd2",
+    "b64": ""
+   },
+   "forest_floor_ao.webp": {
+    "bytes": 61052,
+    "sha256": "02e84f73ada1a8d60cf1a975b722b44213b48bad0a49e122812085e4b83b19fe",
+    "b64": ""
+   },
+   "forest_floor_rough.webp": {
+    "bytes": 66378,
+    "sha256": "d83aa2d8ccb8c3f2736fb96d0ba2a6ffe2630500771b60b9dc97e76044c78b72",
+    "b64": ""
+   },
+   "creek_gravel_color.webp": {
+    "bytes": 184006,
+    "sha256": "fbe9fba651d61ba668520f1bc093fcb1d3337b8122d60546a9579ed45be205ab",
+    "b64": ""
+   },
+   "creek_gravel_height.webp": {
+    "bytes": 123556,
+    "sha256": "0243bf52401f2de11aa31ac10fe9d4b4fb2fb035c4ddc071e6d6bc4e9a0e6653",
+    "b64": ""
+   },
+   "creek_gravel_ao.webp": {
+    "bytes": 52172,
+    "sha256": "b6d0f68d48d6a3eefa7627ebe19bf6dccef234cd42578a60d1e0c6966138a454",
+    "b64": ""
+   },
+   "creek_gravel_rough.webp": {
+    "bytes": 34532,
+    "sha256": "77b16ac326338580c5643c295fd66ab5ad2174fd64af147274c4bf1163fa0e36",
+    "b64": ""
+   }
+  }
+ },
+ "sky": {
+  "sky": "creek_lab_sky_a",
+  "source": "sky_a",
+  "licence": "CC0 (Poly Haven HDRI)",
+  "l0_file": "sky_a_l0.webp",
+  "blur_file": "sky_a_blur.webp",
+  "l0_px": 2048,
+  "atlas_px": [
+   768,
+   512
+  ],
+  "bias_k": 0.2,
+  "encoding": {
+   "B": 0.015625,
+   "K": 10.323054760341646,
+   "max": 20
+  },
+  "tiles": {
+   "l1": {
+    "xy": [
+     0,
+     0
+    ],
+    "px": 512,
+    "lod": 1,
+    "alpha": 0.02
+   },
+   "l2": {
+    "xy": [
+     512,
+     0
+    ],
+    "px": 256,
+    "lod": 2,
+    "alpha": 0.04
+   },
+   "l3": {
+    "xy": [
+     512,
+     256
+    ],
+    "px": 128,
+    "lod": 3,
+    "alpha": 0.08
+   },
+   "l4": {
+    "xy": [
+     640,
+     256
+    ],
+    "px": 64,
+    "lod": 4,
+    "alpha": 0.16
+   },
+   "l5": {
+    "xy": [
+     704,
+     256
+    ],
+    "px": 32,
+    "lod": 5,
+    "alpha": 0.32
+   },
+   "l6": {
+    "xy": [
+     736,
+     256
+    ],
+    "px": 32,
+    "lod": 6,
+    "alpha": 0.64
+   },
+   "irr": {
+    "xy": [
+     704,
+     288
+    ],
+    "px": 32,
+    "lod": null,
+    "alpha": null
+   }
+  },
+  "files": {
+   "sky_a_l0.webp": {
+    "bytes": 1890954,
+    "sha256": "4c7d4617ae23b3e0054d8bdaeb31e4b4a87770f120726e25e77d3edf5846aa38",
+    "b64": ""
+   },
+   "sky_a_blur.webp": {
+    "bytes": 165638,
+    "sha256": "dc9ad5ffa5fc5401e083a9bb43afe8c8af9e480c9b273091756ff53b217f7826",
+    "b64": ""
+   }
+  }
+ },
+ "fx": {
+  "set": "creek_lab_fx_a",
+  "revision": "pass 2",
+  "source": "fx_a",
+  "licence": "original work, no third-party assets",
+  "gutter_px": 8,
+  "tiles": {
+   "sparse": {
+    "file": "foam_sparse.webp",
+    "px": 1024,
+    "world_m": 2.4,
+    "height_m": 0.012
+   },
+   "lacy": {
+    "file": "foam_lacy.webp",
+    "px": 1024,
+    "world_m": 2.4,
+    "height_m": 0.012
+   },
+   "dense": {
+    "file": "foam_dense.webp",
+    "px": 1024,
+    "world_m": 2.4,
+    "height_m": 0.012
+   },
+   "grain": {
+    "file": "foam_grain.webp",
+    "px": 512,
+    "world_m": 0.3,
+    "height_m": 0.006
+   }
+  },
+  "flipbooks": {
+   "impact": {
+    "file": "spray_impact.webp",
+    "px": 1536,
+    "frame_px": 192,
+    "grid": [
+     8,
+     8
+    ],
+    "frames": 64,
+    "life_s": 0.8,
+    "world_m": 0.8,
+    "anchor": "fixed",
+    "origin_uv": [
+     0.5,
+     0
+    ]
+   },
+   "burst": {
+    "file": "spray_burst.webp",
+    "px": 1536,
+    "frame_px": 192,
+    "grid": [
+     8,
+     8
+    ],
+    "frames": 64,
+    "life_s": 0.4375,
+    "world_m": 0.8,
+    "anchor": "fixed",
+    "origin_uv": [
+     0.1,
+     0
+    ]
+   },
+   "mist": {
+    "file": "spray_mist.webp",
+    "px": 1536,
+    "frame_px": 192,
+    "grid": [
+     8,
+     8
+    ],
+    "frames": 64,
+    "life_s": 1,
+    "world_m": 0.6,
+    "anchor": "ballistic",
+    "origin_uv": [
+     0.5,
+     0.5
+    ]
+   },
+   "streaks": {
+    "file": "spray_streaks.webp",
+    "px": 1536,
+    "frame_px": 192,
+    "grid": [
+     8,
+     8
+    ],
+    "frames": 64,
+    "life_s": 0.8,
+    "world_m": 0.6,
+    "anchor": "ballistic",
+    "origin_uv": [
+     0.5,
+     0.5
+    ]
+   }
+  },
+  "files": {
+   "foam_sparse.webp": {
+    "bytes": 166550,
+    "sha256": "4962bf9da2467c17f5b489e98cd643a1a97f3a8118955b9b25a9b7b6c5693dfc",
+    "b64": ""
+   },
+   "foam_lacy.webp": {
+    "bytes": 312660,
+    "sha256": "c928f3a6ad4ef22dcb905cd60592a156427b6c6ea882f8273f5963cb17267824",
+    "b64": ""
+   },
+   "foam_dense.webp": {
+    "bytes": 312650,
+    "sha256": "b8884d58023b8e03991898c49c743d8f39422522a17b06b8679ff3f9d28b39ac",
+    "b64": ""
+   },
+   "foam_grain.webp": {
+    "bytes": 196700,
+    "sha256": "a0bd630eb7d9850f748a5403b129e2bc5964d1148bab000da03429537efbdc44",
+    "b64": ""
+   },
+   "spray_impact.webp": {
+    "bytes": 976800,
+    "sha256": "27b8e3249295709bb3287670d1946fbc75975745ae3b00be8c4b93fcdc3ba3da",
+    "b64": ""
+   },
+   "spray_burst.webp": {
+    "bytes": 429762,
+    "sha256": "de4826e26c0eb17e790d79feeefac44d41591bd2ac7319c28ef6662330933b44",
+    "b64": ""
+   },
+   "spray_mist.webp": {
+    "bytes": 105694,
+    "sha256": "3560cad8af815cc0b0b2cc6eb0d981c4bffbdf06a2b7cca253961c9609a92b1b",
+    "b64": ""
+   },
+   "spray_streaks.webp": {
+    "bytes": 336764,
+    "sha256": "8899cd5e11ce4f309a34fe9fec2708f680d83961cfbc31bd4655137563233272",
+    "b64": ""
+   }
+  }
+ },
+ "pnw": {
+  "files": {
+   "pnw_color.webp": {
+    "b64": "",
+    "bytes": 1235422,
+    "sha256": "d36e85cec5fd35ebbae712aeb43d765e9b89f0414993219441bc2d38ad2b3961"
+   },
+   "pnw_normal.webp": {
+    "b64": "",
+    "bytes": 854006,
+    "sha256": "9be65d1295ba2608ee45450b93b6003dffc6f6807c29627831352b08ce1a9e51"
+   }
+  }
+ }
+}
