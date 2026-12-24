@@ -630,7 +630,7 @@
   // ((v83g) once a scene has filled: a thirtieth of a second of its running water each way, three times, the first not
   // counted (it builds the programs). The water runs on meanwhile, so nothing is thrown away
   let compHold = false;
-  const WAYS = { draw: 'drawing', comp: 'compute', tile: 'tiles', strip: 'strips', lean: 'lean strips', pair: 'double strips' };
+  const WAYS = { draw: 'drawing', comp: 'compute', tile: 'tiles', strip: 'strips', lean: 'lean strips', pair: 'double strips', two: 'split strips' };
   const stepsOf = (def, simDt) => Math.max(1, Math.min(def.maxSteps || 22, Math.round((def.speed || 1) / 30 / simDt)));
   // every way in turn, rounds times, after each has run once and the chip has been busy for hot ms; go() is one run.
   // The smallest time of each, in ms; a way that raises a graphics error counts as endless
