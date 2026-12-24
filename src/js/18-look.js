@@ -2467,18 +2467,18 @@ void main(){
   ${QUAD}
   int id=gl_VertexID/6; vec2 q=Q[gl_VertexID%6]; vec4 a=texelFetch(uB0,ivec2(id,0),0); vX=a; vR=texelFetch(uB2,ivec2(id,0),0); vP=texelFetch(uP,ivec2(id,0),0); if(a.w<1.5){ float ny=bd_qrot(vec4(-vR.xyz,vR.w),vec3(0.,1.,0.)).y; a.y-=vP.x*(1.06-sqrt(1.-0.56*ny*ny)); vX=a; } vM=vec3(0.); // (stones are flatter than the round bar they move as: lowered until they touch)
   vW=vec4(0.); gl_Position=vec4(2.,2.,2.,1.); if(a.w<0.5) return;
-  vec3 ax=bd_qrot(vR,vec3(1.,0.,0.)), p0=a.xyz-ax*vP.y, p1=a.xyz+ax*vP.y; float g=sBfW(a.xz); vec2 lo=vec2(1e9), hi=vec2(-1e9);
+  vec3 ax=bd_qrot(vR,vec3(1.,0.,0.)), p0=a.xyz-ax*vP.y, p1=a.xyz+ax*vP.y; float g=sBfW(a.xz); vec2 lo=vec2(1e9), hi=vec2(-1e9);${sh ? ` g=min(g,min(sBfW(p0.xz),sBfW(p1.xz))); { vec2 d=SUN_DIR.xz/max(SUN_DIR.y,0.15); g=min(g,min(sBfW(p0.xz-d*max(p0.y-g,0.)),sBfW(p1.xz-d*max(p1.y-g,0.)))); }` : ''}
   for(int i=0;i<${sh ? 4 : 2};i++){ vec3 p=(i&1)==0 ? p0 : p1; if(i>1){ float h=max(p.y-g,0.); p-=vec3(SUN_DIR.x,SUN_DIR.y,SUN_DIR.z)*h/max(SUN_DIR.y,0.15); } vec3 e=sView(p); if(e.z<0.05+2.*vP.x) return; vec2 s=e.xy/e.z; float m=vP.x*${sh ? '2.6' : '1.75'}/(e.z-vP.x); lo=min(lo,s-m); hi=max(hi,s+m); }
   ${sh ? '' : `vec4 w0=bd_wat(p0.xz), w1=bd_wat(p1.xz); vW=vec4(w0.x>1e-3/UNIT ? w0.x+w0.w : -1e3,w1.x>1e-3/UNIT ? w1.x+w1.w : -1e3,texelFetch(uB3,ivec2(id,0),0).w,g);
   for(int i=0;i<12;i++){ float an=2.39996*float(i); vec3 c=textureLod(uAlb,fract(vec2(0.5)+0.45*sqrt((float(i)+0.5)/12.)*vec2(cos(an),sin(an))),4.).rgb; vM+=c*c/12.; } vM*=clamp(0.13/max(dot(vM,vec3(0.3,0.5,0.2)),1e-3),0.8,2.5);`}
-  vec2 s=mix(lo,hi,q*0.5+0.5); gl_Position=vec4(s.x/uFov*2.*uRes.y/uRes.x,s.y/uFov*2.,${sh ? '-1.' : '0.'},1.); // (the shadow is laid over the picture, whatever its depth)
+  vec2 s=mix(lo,hi,q*0.5+0.5); gl_Position=vec4(s.x/uFov*2.*uRes.y/uRes.x,s.y/uFov*2.,${sh ? '-1.' : '0.'},1.); // (the shadow is laid over the picture, whatever its depth; its box reaches the lowest ground it can fall on)
 }`;
       BD.pS = E.program(HEAD + `flat in vec4 vX, vR, vP; flat in vec3 vM; flat in vec4 vW; out vec4 o; uniform sampler2D uG;
 ` + `vec3 bd_qrot(vec4 q, vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); }` + `
 void main(){ float t=texelFetch(uG,ivec2(gl_FragCoord.xy),0).a; vec3 P=uEye+sRay(gl_FragCoord.xy)*t, ax=bd_qrot(vR,vec3(1.,0.,0.)), w=P-vX.xyz; float r=vP.x*(vX.w>1.5 ? 0.93 : 0.86), hl=vP.y, b=dot(SUN_DIR,ax), d=dot(SUN_DIR,w), e=dot(ax,w);
   float u=clamp((e-b*d)/max(1.-b*b,1e-3),-hl,hl), s=u*b-d, sh=0.; if(s>0.){ float f=max(0.1*r,uLt3.x*s); sh=1.-smoothstep(r-f,r+f,length(w+SUN_DIR*s-ax*u)); }
   // how much of the sky it hides from the ground there (a ball r wide, D away: r^2/D^2 of it, less when low), and the sun
-  vec3 c=ax*clamp(e,-hl,hl)-w; float D=max(length(c),r), ao=0.9*min(r*r/(D*D)*(1.+min(hl/D,1.))*max(c.y/D+0.15,0.),1.), su=0.78*(uLt2.w>0.5 ? sSun(P) : 1.)*sCanopy(P); o=vec4(0.,0.,0.,1.-(su*(1.-sh)+(1.-su)*(1.-ao))); }`, VS(1));
+  vec3 c=ax*clamp(e,-hl,hl)-w; float D=max(length(c),r), ao=0.9*min(r*r/(D*D)*(1.+min(hl/D,1.))*max(c.y/D+0.15,0.),1.)*smoothstep(2.5,1.4,D/r), su=0.78*(uLt2.w>0.5 ? sSun(P) : 1.)*sCanopy(P); o=vec4(0.,0.,0.,1.-(su*(1.-sh)+(1.-su)*(1.-ao))); }`, VS(1));
       BD.pB = E.program(HEAD + `flat in vec4 vX, vR, vP; flat in vec3 vM; flat in vec4 vW; layout(location=0) out vec4 o; 
 vec3 bd_qrot(vec4 q, vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); }
 float bd_smax(float a, float b, float k){ float h=clamp(0.5+0.5*(a-b)/k,0.,1.); return mix(b,a,h)+k*h*(1.-h); }
@@ -2488,6 +2488,11 @@ float bd_wood(vec3 p, float L, float sd){ float s=p.x/L; vec2 y=p.yz+vec2(0.45*(
   float a=sd*37., sx=(fract(sd*5.7)-0.5)*1.2*L; vec3 q=p-vec3(sx,0.,0.), v=normalize(vec3(0.5,cos(a),sin(a))); float t=clamp(dot(q,v),0.,1.45); float b=length(q-v*t)-0.27+0.05*t; float h=clamp(0.5+0.5*(b-d)/0.25,0.,1.); return mix(b,d,h)-0.25*h*(1.-h); }
 float bd_stone(vec3 p, float L, float sd){ vec3 q=vec3(p.x/(1.+L),p.y*1.5,p.z*1.03); float d=length(q)-1.+0.2*(noise3(q*1.25+sd*17.)-0.5)+0.05*(noise3(q*3.7+sd*41.)-0.5);
   for(int i=0;i<3;i++){ vec3 n=normalize(fract(vec3(3.17,7.31,5.53)*(sd*9.+float(i)*1.37+0.3))-0.5); d=bd_smax(d,dot(q,n)-0.8,0.16); } return d*0.68; }
+// the share of the sun that reaches P, like sSun, but each look compares the four texels round it first and blends after: up here the map's shade would end in steps with square corners
+float bd_sun(vec3 P){ vec2 u=sMapUV(P.xz); float k=sMapIn(u); if(k<=0.) return 1.; ivec2 S=textureSize(uSunH,0); float r=clamp(textureLod(uSunH,u,0.).g*uLt3.x/uLt3.y,0.8,16.), s=0.;
+  for(int i=0;i<6;i++){ float a=float(i)*2.3999632+0.6; vec2 q=u*vec2(S)+vec2(cos(a),sin(a))*sqrt((float(i)+0.5)/6.)*r-0.5, f=fract(q); ivec2 c=ivec2(floor(q));
+    for(int j=0;j<4;j++){ ivec2 e=ivec2(j&1,j>>1); vec2 h=texelFetch(uSunH,clamp(c+e,ivec2(0),S-1),0).rg; s+=(e.x>0 ? f.x : 1.-f.x)*(e.y>0 ? f.y : 1.-f.y)*(1.-smoothstep(0.,max(2.*h.g*uLt3.x,0.6*uLt3.y),h.r-P.y-0.35*uLt3.y)); } }
+  return mix(1.,s/6.,k); }
 float bd_sd(vec3 p){ return vX.w>1.5 ? bd_wood(p,vP.y/vP.x,vP.w)*0.8 : bd_stone(p,vP.y/vP.x,vP.w); }
 void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4(-vR.xyz,vR.w); vec3 ro=bd_qrot(qi,uEye-vX.xyz)/r, d=bd_qrot(qi,rd); float R=L+1.75, b=dot(ro,d), D=b*b-dot(ro,ro)+R*R; if(D<0.) discard; D=sqrt(D); float t=max(-b-D,0.), t1=-b+D;
   { vec2 a=d.yz, c=ro.yz; float A=max(dot(a,a),1e-6), B=dot(a,c), C=dot(c,c)-1.75*1.75, E=B*B-A*C; if(E<0.) discard; E=sqrt(E); t=max(t,(-B-E)/A); t1=min(t1,(-B+E)/A); } // (the round bar round it)
@@ -2495,11 +2500,11 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
   vec3 p=ro+d*t, n; { float h=max(0.02,px); vec2 k=vec2(1.,-1.); n=normalize(k.xyy*bd_sd(p+k.xyy*h)+k.yyx*bd_sd(p+k.yyx*h)+k.yxy*bd_sd(p+k.yxy*h)+k.xxx*bd_sd(p+k.xxx*h)); }
   float T=t*r; vec3 P=uEye+rd*T, N=bd_qrot(vR,n), al; float sd=vP.w; bool wood=vX.w>1.5;
   if(wood){ float l=length(p.yz), en=smoothstep(0.55,0.85,abs(n.x))*step(L*0.9,abs(p.x)), an=atan(p.z,p.y); float gr=noise3(vec3(p.x*0.7+sd*31.,p.yz*5.)), fi=noise3(vec3(p.x*2.5,p.yz*16.+sd*5.)); vec3 bk=mix(vec3(0.052,0.036,0.024),vec3(0.17,0.125,0.085),gr*0.75+fi*0.35); bk=mix(bk,vec3(dot(bk,vec3(0.4,0.4,0.2)))*1.35,0.65*fract(sd*13.7)); // (some of it old and grey)
-    float nr=1.-smoothstep(0.012,0.035,px), cr=nr>0. ? noise3(vec3(p.x*5.,p.yz*44.)+sd*11.) : 0.5; bk*=1.+nr*(1.5*(cr-0.5)-0.35*smoothstep(0.42,0.3,cr)); // (its cracks, once they are wider than a dot of the picture)
+    float nr=1.-smoothstep(0.012,0.035,px), cr=nr>0. ? noise3(vec3(p.x*2.,p.yz*44.)+sd*11.) : 0.5; bk*=1.+nr*(1.5*(cr-0.5)-0.35*smoothstep(0.42,0.3,cr)); // (its cracks, once they are wider than a dot of the picture)
     vec3 wd=mix(vec3(0.42,0.28,0.15),vec3(0.27,0.17,0.09),0.5+0.5*sin(l*(22.+6.*noise(p.yz*2.))+2.*noise(p.yz*3.)))*(0.7+0.5*fi); al=mix(bk,wd,en*0.8); n=normalize(n+0.25*(vec3(0.,noise3(vec3(p.x*1.5,p.yz*12.)),noise3(vec3(p.x*1.5,p.yz*12.)+9.))-vec3(0.,0.5,0.5))+0.5*nr*(cr-0.5)*vec3(0.,-p.z,p.y)/max(l,0.1)); N=bd_qrot(vR,n); }
   else { float f=fbm3(p*1.7+sd*50.,3), g=noise3(p*14.+sd*20.); al=mix(vec3(dot(vM,vec3(0.3,0.5,0.2))),vM,0.2)*mix(vec3(0.7,0.76,0.84),vec3(1.45,1.16,0.86),fract(sd*7.77))*(0.6+0.8*f)*(0.82+0.36*g); /* (grey to ochre; little of the moss round it) */ al=mix(al,vec3(0.5),0.55*smoothstep(0.035,0.,abs(dot(p,normalize(vec3(fract(sd*3.3)-0.5,0.7,fract(sd*9.1)-0.5)))-0.25+0.2*(f-0.5)))*step(0.55,fract(sd*21.3))); } // (a vein of quartz in some)
   float lv=mix(vW.x,vW.y,clamp(p.x/max(2.*L,1e-3)+0.5,0.,1.)), wt=max(vW.z*0.85,smoothstep(lv+0.35*r,lv+0.05*r,P.y)); if(lv<-1e2) lv=-1e3; al*=mix(1.,wood ? 0.5 : 0.55,wt); al*=uGnd;
-  float ao=mix(0.4,1.,smoothstep(-0.1,1.3,(P.y-vW.w)/r+0.35*N.y)), vis=pow(sVis2(P.xz).x,uLt2.y); if(uLt2.w>0.5) gAmb=sAmb(N)*vis; float su=uLt2.w>0.5 ? sSun(P) : 1.;
+  float ao=mix(0.4,1.,smoothstep(-0.1,1.3,(P.y-vW.w)/r+0.35*N.y)), vis=pow(sVis2(P.xz).x,uLt2.y); if(uLt2.w>0.5) gAmb=sAmb(N)*vis; float su=uLt2.w>0.5 ? bd_sun(P) : 1.;
   vec3 col=al*(SUN_COL*max(dot(N,SUN_DIR),0.)*su*sCanopy(P)+AMB_COL*(uLt2.w>0.5 ? 0.75+0.25*N.y : 0.55+0.45*N.y)*ao+(AMB0*1.2+SUN0*0.16)*(0.5-0.5*N.y)*0.5*ao);
   if(P.y>lv && wt>0.01){ vec3 rf=reflect(rd,N); float F=0.03+0.6*pow(1.-max(dot(N,-rd),0.),5.); col=mix(col,sSky(normalize(rf+vec3(0.,0.15,0.)),0.35)*vis,F*wt*(wood ? 0.6 : 1.)); col+=SUN_COL*su*sCanopy(P)*wt*0.25*pow(max(dot(rf,SUN_DIR),0.),wood ? 30. : 90.); }
   o=vec4(applyFog(col,rd,T),T); gl_FragDepth=clamp(dot(P-uEye,uCam[2])/S_ZF,0.,1.); }`, VS(0));
