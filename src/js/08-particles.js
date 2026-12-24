@@ -772,8 +772,11 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
       // floor stands above the water it lands in
       if(uCurt>0.5 && qU>1e-9){
         vec2 bk=ax.xy-p.xz; ivec2 kp=clamp(ivec2(floor(dot(bk,h)<0. && length(bk*sc)>2. ? (p.xz+0.5*bk)*sc : p.xz*sc-h)),ivec2(0),uSN-1);
-        float hp= texelFetch(uBed,kp,0).r>texelFetch(uBed,k0,0).r+d ? 0. : max(texelFetch(uState,kp,0).x,0.);
-        float F=0.5*9.81*(hp*hp-d*d)*texelFetch(uCT,k0,0).x;
+        // ((v106) both depths over the higher of the two floors: what presses below the pocket's floor, the rock face holds. With the
+        // whole depth of the pool in it, a fall into deep water beside a rock threw nearly all of itself back at the rock)
+        float zp=texelFetch(uBed,kp,0).r, z0=texelFetch(uBed,k0,0).r, zf=max(zp,z0);
+        float hp=max(max(texelFetch(uState,kp,0).x,0.)+zp-zf,0.), h0=max(d+z0-zf,0.); if(zp>z0+d) hp=0.;
+        float F=0.5*9.81*(hp*hp-h0*h0)*texelFetch(uCT,k0,0).x;
         cs=clamp(cs+F/qU,-1.,1.); }
       float mf=min(floor(mq*0.5*(1.+cs)+hsh(float(id)*0.618+dot(p.xz,vec2(12.9898,78.233))*43.1)),mq), mb=mq-mf;
       float m= wh==0 ? mf : mb, sg= wh==0 ? 1. : -1.;

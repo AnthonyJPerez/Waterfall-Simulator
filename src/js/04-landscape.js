@@ -2512,7 +2512,10 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
       // ((v66) of the water leaving over a lip face, the share w goes into this cell's account, not to the cell beyond:
       // what this cell gives up is unchanged; a cell receiving over a neighbour's lip face takes only 1 - w of it)
       { vec4 wc=lipW(c); flRem=max(fE.x,0.)*wc.x+max(-fW.x,0.)*wc.y+max(fN.x,0.)*wc.z+max(-fS.x,0.)*wc.w;
-        if(fW.x>0.) fW*=1.-lipW(c-X).x; if(fE.x<0.) fE*=1.-lipW(c+X).y; if(fS.x>0.) fS*=1.-lipW(c-Y).z; if(fN.x<0.) fN*=1.-lipW(c+Y).w; }
+        // ((v106) what leaps takes along its mass and its own momentum, which the lip's side of the face holds alone (its bed is the
+        // higher one, so no push of a wall is in it). The push of the rock face on the water below the lip stays with that water)
+        if(fW.x>0.) fW-=lipW(c-X).x*vec4(fW.x,0.,fW.z,fW.y); if(fE.x<0.) fE-=lipW(c+X).y*vec4(fE.x,fE.w,fE.z,0.);
+        if(fS.x>0.) fS-=lipW(c-Y).z*vec4(fS.x,0.,fS.z,fS.y); if(fN.x<0.) fN-=lipW(c+Y).w*vec4(fN.x,fN.w,fN.z,0.); }
 #endif
       vec3 dq=vec3(fW.x-fE.x+fS.x-fN.x, fW.w-fE.y+fS.z-fN.z, fW.z-fE.z+fS.w-fN.y)/uDx;
       vec4 sc4=texelFetch(uSC,c,0); dq.yz+=sc4.xy;
@@ -2674,7 +2677,10 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
         { float pc=ncPace(u,q4.x,dt); fE*=min(pc,ncPace(uE,qE.x,dt)); fW*=min(pc,ncPace(uW,qW.x,dt)); fN*=min(pc,ncPace(uN_,qN.x,dt)); fS*=min(pc,ncPace(uS,qS.x,dt)); sc*=pc; } // ((v83e))
 #ifdef NC_FALLS
         { vec4 wc=lipW(c); flRem=max(fE.x,0.)*wc.x+max(-fW.x,0.)*wc.y+max(fN.x,0.)*wc.z+max(-fS.x,0.)*wc.w;
-          if(fW.x>0.) fW*=1.-lipW(c-X).x; if(fE.x<0.) fE*=1.-lipW(c+X).y; if(fS.x>0.) fS*=1.-lipW(c-Y).z; if(fN.x<0.) fN*=1.-lipW(c+Y).w; }
+          // ((v106) what leaps takes along its mass and its own momentum, which the lip's side of the face holds alone (its bed is the
+          // higher one, so no push of a wall is in it). The push of the rock face on the water below the lip stays with that water)
+          if(fW.x>0.) fW-=lipW(c-X).x*vec4(fW.x,0.,fW.z,fW.y); if(fE.x<0.) fE-=lipW(c+X).y*vec4(fE.x,fE.w,fE.z,0.);
+          if(fS.x>0.) fS-=lipW(c-Y).z*vec4(fS.x,0.,fS.z,fS.y); if(fN.x<0.) fN-=lipW(c+Y).w*vec4(fN.x,fN.w,fN.z,0.); }
 #endif
         vec3 dq=vec3(fW.x-fE.x+fS.x-fN.x, fW.w-fE.y+fS.z-fN.z, fW.z-fE.z+fS.w-fN.y)/uDx;
         dq.yz+=sc;
@@ -2744,7 +2750,7 @@ fn capS(w: vec4<f32>, d: vec4<f32>, u0: f32, n: vec2<i32>) -> bool { let z = w.y
   let hc = P.hc * (0.75 + 0.5 * fract((p.x + p.y) * p.z)); return h * (h + 2.0 * max(z, 0.0) + 2.0 * u * u / G) < hc * hc; }
 fn curS(a: vec2<i32>, e: vec2<i32>, ha: f32, hb: f32) -> f32 { let wa = ha > HDRY; if (wa != (hb > HDRY) && P.hc > 0.0) { let A = prim(Qf(a)); let B = prim(Qf(a + e)); let f = vec2<f32>(e); if (select(capS(B, A, -dot(B.zw, f), a), capS(A, B, dot(A.zw, f), a + e), wa)) { return 1.0; } }
   let ta = CT(a); let tb = CT(a + e); if (ta.x + tb.x <= 0.0) { return 0.0; }
-  let F = 0.5 * G * (ha * ha - hb * hb); return max(curOne(ta, tb, vec2<f32>(e), F), curOne(tb, ta, -vec2<f32>(e), -F)); }
+  let za = Qf(a).w; let zb = Qf(a + e).w; let zf = max(za, zb); let Ha = max(ha + za - zf, 0.0); let Hb = max(hb + zb - zf, 0.0); let F = 0.5 * G * (Ha * Ha - Hb * Hb); return max(curOne(ta, tb, vec2<f32>(e), F), curOne(tb, ta, -vec2<f32>(e), -F)); }
 fn pace(p: vec4<f32>, dt: f32) -> f32 { return min(1.0, 0.5 * P.dx / (dt * max(max(abs(p.z), abs(p.w)) + sqrt(G * max(p.x, 0.0)), 1e-6))); }
 // the face between cell a and cell b = a + e, all of it: l and r their states at the face, ha, hb their depths, pc the pace
 fn face(a: vec2<i32>, e: vec2<i32>, l: vec4<f32>, r: vec4<f32>, ha: f32, hb: f32, pc: f32, dt: f32, fl: bool) -> vec4<f32> {
@@ -2767,8 +2773,8 @@ fn done(c: vec2<i32>, q: vec4<f32>, fW0: vec4<f32>, fE0: vec4<f32>, fS0: vec4<f3
   var fW = fW0; var fE = fE0; var fS = fS0; var fN = fN0; var qs = vec3<f32>(q.x, 0.0, 0.0);
   if (q.x > HDRY || fE.x != 0.0 || fW.x != 0.0 || fN.x != 0.0 || fS.x != 0.0) {
     if (fl) { let wc = Lw(c); let rem = max(fE.x, 0.0) * wc.x + max(-fW.x, 0.0) * wc.y + max(fN.x, 0.0) * wc.z + max(-fS.x, 0.0) * wc.w;
-      if (fW.x > 0.0) { fW = fW * (1.0 - Lw(c - vec2<i32>(1, 0)).x); } if (fE.x < 0.0) { fE = fE * (1.0 - Lw(c + vec2<i32>(1, 0)).y); }
-      if (fS.x > 0.0) { fS = fS * (1.0 - Lw(c - vec2<i32>(0, 1)).z); } if (fN.x < 0.0) { fN = fN * (1.0 - Lw(c + vec2<i32>(0, 1)).w); }
+      if (fW.x > 0.0) { fW = fW - Lw(c - vec2<i32>(1, 0)).x * vec4<f32>(fW.x, 0.0, fW.z, fW.y); } if (fE.x < 0.0) { fE = fE - Lw(c + vec2<i32>(1, 0)).y * vec4<f32>(fE.x, fE.w, fE.z, 0.0); }
+      if (fS.x > 0.0) { fS = fS - Lw(c - vec2<i32>(0, 1)).z * vec4<f32>(fS.x, 0.0, fS.z, fS.y); } if (fN.x < 0.0) { fN = fN - Lw(c + vec2<i32>(0, 1)).w * vec4<f32>(fN.x, fN.w, fN.z, 0.0); }
       if (rem > 0.0) { let i = c.y * P.n.x + c.x; lk[i] = lk[i] + P.wk * dt * rem * P.dx / P.qv; } }
     var dq = vec3<f32>(fW.x - fE.x + fS.x - fN.x, fW.w - fE.y + fS.z - fN.z, fW.z - fE.z + fS.w - fN.y) / P.dx; dq = dq + vec3<f32>(0.0, sc);
     if (P.fallsC < 0.5 && q.x > HDRY) { let ic = textureLoad(tImp, c, 0); if (ic.g > 0.0) { let pw = (vec2<f32>(c) + 0.5) * P.dx; let im = max(0.0, IMP_BASE + IMP_PULSE * (2.0 * noise3(vec3<f32>(pw / IMP_L, P.time * IMP_HZ)) - 1.0));
@@ -2840,8 +2846,8 @@ fn put(c: vec2<i32>, q: vec4<f32>, d0: vec3<f32>, sk: f32) { var d = d0; if (P.f
 fn doneL(c: vec2<i32>, q: vec4<f32>, fW0: vec4<f32>, fE0: vec4<f32>, fS0: vec4<f32>, fN0: vec4<f32>, sc: vec2<f32>, sk: f32, fl: bool) {
   var fW = fW0; var fE = fE0; var fS = fS0; var fN = fN0;
   if (fl) { let wc = Lw(c); let rem = max(fE.x, 0.0) * wc.x + max(-fW.x, 0.0) * wc.y + max(fN.x, 0.0) * wc.z + max(-fS.x, 0.0) * wc.w;
-    if (fW.x > 0.0) { fW = fW * (1.0 - Lw(c - vec2<i32>(1, 0)).x); } if (fE.x < 0.0) { fE = fE * (1.0 - Lw(c + vec2<i32>(1, 0)).y); }
-    if (fS.x > 0.0) { fS = fS * (1.0 - Lw(c - vec2<i32>(0, 1)).z); } if (fN.x < 0.0) { fN = fN * (1.0 - Lw(c + vec2<i32>(0, 1)).w); }
+    if (fW.x > 0.0) { fW = fW - Lw(c - vec2<i32>(1, 0)).x * vec4<f32>(fW.x, 0.0, fW.z, fW.y); } if (fE.x < 0.0) { fE = fE - Lw(c + vec2<i32>(1, 0)).y * vec4<f32>(fE.x, fE.w, fE.z, 0.0); }
+    if (fS.x > 0.0) { fS = fS - Lw(c - vec2<i32>(0, 1)).z * vec4<f32>(fS.x, 0.0, fS.z, fS.y); } if (fN.x < 0.0) { fN = fN - Lw(c + vec2<i32>(0, 1)).w * vec4<f32>(fN.x, fN.w, fN.z, 0.0); }
     if (rem > 0.0) { let i = c.y * P.n.x + c.x; lk[i] = lk[i] + P.wk * P.sdt * rem * P.dx / P.qv; } }
   put(c, q, vec3<f32>(fW.x - fE.x + fS.x - fN.x, fW.w - fE.y + fS.z - fN.z + sc.x, fW.z - fE.z + fS.w - fN.y + sc.y), sk); }
 `,
@@ -2989,7 +2995,8 @@ var<workgroup> wn: atomic<u32>; var<workgroup> wl: atomic<u32>;
   float curS(ivec2 c, ivec2 e, vec4 qa, vec4 qb){
     bool wa=qa.x>NC_HDRY, wb=qb.x>NC_HDRY; if(wa!=wb && uHc>0.){ vec2 f=vec2(e); if(wa ? capS(qa,qb,dot(ncU(qa),f),c+e) : capS(qb,qa,-dot(ncU(qb),f),c)) return 1.; }
     vec4 ta=CTf(c), tb=CTf(c+e); if(ta.x+tb.x<=0.) return 0.;
-    float F=0.5*NC_G*(qa.x*qa.x-qb.x*qb.x);
+    // ((v106) both waters push on the sheet only above the higher floor: below it the lower one leans on rock)
+    float zf=max(qa.w,qb.w), Ha=max(qa.x+qa.w-zf,0.), Hb=max(qb.x+qb.w-zf,0.), F=0.5*NC_G*(Ha*Ha-Hb*Hb);
     return max(curOne(ta,tb,vec2(e),F), curOne(tb,ta,-vec2(e),-F)); }
   `;
   const MRT = s => s.replace('in vec2 vUV; out vec4 o;', 'in vec2 vUV; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;');
