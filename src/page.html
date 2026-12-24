@@ -1,0 +1,113 @@
+<title>[three.js] Creek Lab</title>
+<meta charset="utf-8">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+<!--@ src/css/page.css--></style>
+<style id="thumbs">
+<!--@ src/css/thumbs.css--></style>
+<canvas id="view" aria-label="Live water simulation"></canvas>
+<script id="wgsl" type="application/octet-stream"><!--WGSL--></script>
+<script id="assets" type="application/json"><!--ASSETS--></script>
+<div class="hud">
+  <div class="top">
+    <div class="brand"><h1>Creek Lab</h1><p id="stat">starting</p></div>
+    <section class="goals" id="goals" aria-labelledby="goals-h" hidden>
+      <h2 id="goals-h">Goals</h2>
+      <ul>
+        <li id="goal-pool"><span class="tick" aria-hidden="true"></span><span class="gl">Hold a pool</span><span class="vh"> (not yet)</span></li>
+        <li id="goal-split"><span class="tick" aria-hidden="true"></span><span class="gl">Split the stream</span><span class="vh"> (not yet)</span></li>
+        <li id="goal-fall"><span class="tick" aria-hidden="true"></span><span class="gl">Make a waterfall of your own</span><span class="vh"> (not yet)</span></li>
+      </ul>
+    </section>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
+    <div class="hint" id="hint" role="status">Drag to look around. Pinch or scroll to zoom.</div>
+    <div class="bar" role="toolbar" aria-label="Simulation tools">
+      <div class="group" id="tools">
+        <button id="tool-look" data-tool="look" aria-pressed="true">Look</button>
+        <button id="tool-pour" data-tool="pour" aria-pressed="false">Pour water</button>
+        <button id="tool-rock" data-tool="rock" aria-pressed="false">Drop rock</button>
+        <button id="tool-dig" data-tool="dig" aria-pressed="false">Dig</button>
+        <button id="tool-pile" data-tool="pile" aria-pressed="false">Pile</button>
+        <button id="tool-pack" data-tool="pack" aria-pressed="false">Pack</button>
+        <button id="tool-smooth" data-tool="smooth" aria-pressed="false">Smooth</button>
+      </div>
+      <span class="sep"></span>
+      <div class="group">
+        <button id="brush" class="ghost" title="Size of the rocks you drop, and of the brush for Dig, Pile, Pack and Smooth (keys [ and ])">Brush M</button>
+        <button id="undo" class="ghost" title="Take back the last stroke or rock (Ctrl+Z)" disabled>Undo</button>
+      </div>
+      <span class="sep"></span>
+      <label class="flow" for="flow">Flow <input id="flow" type="range" min="0" max="1.6" step="0.05" value="1"></label>
+      <button id="freshet" class="ghost" title="A flood pulse: the flow rises to about two and a half times its setting for a while, then eases back">Send a freshet</button>
+      <span class="sep"></span>
+      <div class="group">
+        <button id="sound" class="ghost">Sound on</button>
+        <button id="scene" class="ghost" aria-haspopup="dialog" aria-expanded="false" aria-controls="pick">Scenes</button>
+        <button id="reset" class="ghost">Reset</button>
+        <button id="sharp" class="ghost" title="Picture quality: Auto (smoothest), Sharp (as sharp as 30 fps allows), 1080p and 2K (every pixel, lower frame rate)">Auto</button>
+        <button id="measure" class="ghost" title="Time each part of a frame on this device">Measure</button>
+        <button id="core" class="ghost" aria-pressed="true" title="Water solver: New (conservative, shock-capturing, no speed cap) or Classic (v64)">Core: New</button><!-- (v65) the water core switch -->
+        <button id="tunebtn" class="ghost" aria-pressed="false" title="Sliders for the picture: light, shade, water, foam, stone">Tune</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="veil" id="veil">
+  <h2>Creek Lab</h2>
+  <p id="veilmsg">Building the creek bed and compiling the water shaders. This can take a few seconds the first time.</p>
+  <div class="meter"><i id="bar"></i></div>
+</div>
+<dialog class="pick" id="pick" aria-labelledby="pick-h">
+  <div class="scrim" id="pick-scrim"></div>
+  <div class="sheet">
+    <div class="sheet-top"><h2 id="pick-h">Scenes</h2><button id="pick-close" class="ghost">Close</button></div>
+    <p class="note" id="pick-note" hidden></p>
+    <div class="grid" id="pick-grid"></div>
+  </div>
+</dialog>
+<script>
+<!--@ src/js/01-options.js--></script>
+<script>
+<!--@ src/js/02-water-boundary.js--></script>
+<script>/* three.js r187 (three/webgpu + three/tsl), MIT licence, bundled with esbuild */
+<!--THREE-->
+</script>
+<script>
+<!--@ src/js/03-engine.js--></script>
+<script>
+<!--@ src/js/04-landscape.js--></script>
+<script>
+<!--@ src/js/05-core-switch.js--></script>
+<script>
+<!--@ src/js/06-falls-switch.js--></script>
+<script>
+<!--@ src/js/07-creek-kit.js--></script>
+<script>
+<!--@ src/js/08-particles.js--></script>
+<script>
+<!--@ src/js/09-scene-forest-creek.js--></script>
+<script>
+<!--@ src/js/10-scene-garden-falls.js--></script>
+<script>
+<!--@ src/js/11-scene-ledge-falls.js--></script>
+<script>
+<!--@ src/js/12-scene-desk-fountain.js--></script>
+<script>
+<!--@ src/js/13-scenes-small-creek-dribbly-stream.js--></script>
+<script>
+<!--@ src/js/14-sound.js--></script>
+<script>
+<!--@ src/js/15-scene-braided-gravel-stream.js--></script>
+<script>
+<!--@ src/js/16-scene-spring-pool.js--></script>
+<script>
+<!--@ src/js/17-scene-rock-slide.js--></script>
+<script>
+<!--@ src/js/18-look.js--></script>
+<script>
+<!--@ src/js/19-play.js--></script>
+<script>
+<!--@ src/js/20-look-settings.js--></script>
+<script><!--@ vendor/tweakpane-4.0.5.iife.min.js--></script>

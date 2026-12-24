@@ -1,0 +1,72 @@
+# How the build works
+
+Creek Lab ships as one HTML page. The repository holds it in pieces that git can compare, and `npm run build` puts them together
+in about a second, with nothing to install:
+
+    src/page.html + src/css + src/js   ->  the source page (npm run join writes it alone)
+    vendor/three-r187.min.js           ->  in place of <!--THREE-->
+    assets/                            ->  in place of <!--ASSETS-->  (one JSON text; the pictures as base64)
+    shaders/                           ->  in place of <!--WGSL-->    (one JSON text, gzipped, as base64)
+
+It writes `dist/creek-lab.html`, and `dist/site/`: the same page with the two big parts as files beside it, for hosts that limit the
+size of one file. The same commit always gives the same bytes, so the sha256 that the build prints says which version a page is.
+`CHANGELOG.md` lists it for each release.
+
+`src/page.html` names every other part with a line like `<!--@ src/js/03-engine.js-->`. To add a script, write the file and name it
+there in its own `<script>` block. The scripts are plain ones that run in order and share globals (`E` the engine, `CK` shared
+pieces, `SCENES`, `PLAY`); there are no modules and no bundler.
+
+## Tools
+
+| Command | What it does | Needs |
+|---|---|---|
+| `npm run build` | the page, in `dist/` | Node 20 |
+| `npm run check` | every script parses, parts and markers fit, pictures match `assets/manifest.json`, every shader has its code, nothing private in the source. CI runs this and the build | Node 20 |
+| `npm start` | serves the page from `src/` on http://localhost:5173; reload to see a change | naga, for changed shaders |
+| `npm run shaders` | opens all nine scenes with desktop and phone settings, and translates the shaders that `shaders/` lacks | Chrome, Playwright, naga |
+| `npm run scenes` | the same, but writes nothing and fails on a missing shader or any page or graphics error. Run it before a pull request | Chrome, Playwright |
+| `npm run shot -- desk out.png` | a picture of a scene (`tools/shot.js` lists the options) | Chrome, Playwright, naga for changed shaders |
+| `npm run join` | the source page as one file | Node 20 |
+| `npm run import -- page.html` | the way back: takes a source page or a built page apart into `src/` (and `assets/`, `shaders/`) | Node 20 |
+
+`npm install` fetches Playwright. `CREEK_CHROME` names another Chrome, `CREEK_GPU=hw` uses the real graphics card (the default on
+Windows). naga is the shader translator, and it has to be this version, because another one words its output differently:
+
+    cargo install naga-cli --version 30.0.2 --locked
+
+## Shaders
+
+Shaders are written in GLSL, in template strings beside the code that uses them. WebGPU takes WGSL, so each one is translated ahead
+of time (`tools/lib/cpp.js`, then naga) and stored under the hash of its GLSL text. The page looks a shader up by that hash. **A page
+with a changed shader and an old `shaders/` stops with "this shader is not in the WebGPU bundle"**, so after any change to GLSL:
+
+1. `npm start` while working: it translates on the spot and keeps nothing.
+2. `npm run shaders` when done, and commit `shaders/` together with the change.
+
+That opens each scene and makes one small edit to its ground. A shader the page first makes later than that is not found, so make every
+shader when its scene opens. (`E.later()` is the exception: it holds the old Photo look's shaders, which the page no longer shows.)
+
+`shaders/index.jsonl` has one line for each shader; the code is in `shaders/code/`, one file for each different text. If two branches
+both added shaders, keep the lines of both.
+
+Old shaders stay in `shaders/`, so it only grows. `npm run scenes` prints how many of them the scenes ask for.
+
+## Working with whole-page patches
+
+Older work on Creek Lab came as patch scripts that edit the whole page (`node patch.js in.html out.html`). They still work:
+
+    npm run join                                   # dist/creek-lab-source.html
+    node patch.js dist/creek-lab-source.html dist/patched.html
+    npm run import -- dist/patched.html            # back into src/; git diff shows what the patch did
+    npm run shaders
+
+`import` also takes a built page, with its pictures and shaders.
+
+## Testing without a graphics card
+
+Headless Chrome then draws in software (SwiftShader): right, but 20 to 70 seconds for each second of water.
+
+- It cannot show a WebGPU canvas at all. The tools draw into a texture and read that back, so never judge by a browser screenshot.
+- It has every optional graphics feature, so what a phone does without them goes untested. `PLAY_OPTS.noFeat =
+  ['float32-blendable', 'float32-filterable']` and `PLAY_OPTS.mrtCap = 48` imitate such a phone.
+- Its frame times say nothing about a real card.

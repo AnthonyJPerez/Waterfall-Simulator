@@ -1,0 +1,751 @@
+// Rendering engine: the WebGPU device, textures, draws and post-processing (WebGPU is the only graphics path).
+// Shaders are written in GLSL below; the build translates every one to WGSL and embeds it in the page (see E.init).
+'use strict';
+const E = {};
+window.E = E;
+// ---------------- Shared GLSL ----------------
+E.GLSL_COMMON = `
+#define PI 3.14159265
+float hash12(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
+vec2 hash22(vec2 p){ vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); p3+=dot(p3,p3.yzx+33.33); return fract((p3.xx+p3.yz)*p3.zy); }
+float hash13(vec3 p3){ p3=fract(p3*.1031); p3+=dot(p3,p3.zyx+31.32); return fract((p3.x+p3.y)*p3.z); }
+vec3 hash33(vec3 p3){ p3=fract(p3*vec3(.1031,.1030,.0973)); p3+=dot(p3,p3.yxz+33.33); return fract((p3.xxy+p3.yxx)*p3.zyx); }
+// value noise with analytic derivatives (iq)
+vec3 noised(vec2 x){
+  vec2 i=floor(x), f=fract(x);
+  vec2 u=f*f*f*(f*(f*6.-15.)+10.), du=30.*f*f*(f*(f-2.)+1.);
+  float a=hash12(i), b=hash12(i+vec2(1,0)), c=hash12(i+vec2(0,1)), d=hash12(i+vec2(1,1));
+  float k1=b-a, k2=c-a, k4=a-b-c+d;
+  return vec3(a+k1*u.x+k2*u.y+k4*u.x*u.y, du*vec2(k1+k4*u.y, k2+k4*u.x));
+}
+float noise(vec2 x){ return noised(x).x; }
+float noise3(vec3 x){
+  vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
+  return mix(mix(mix(hash13(i),hash13(i+vec3(1,0,0)),f.x),mix(hash13(i+vec3(0,1,0)),hash13(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(hash13(i+vec3(0,0,1)),hash13(i+vec3(1,0,1)),f.x),mix(hash13(i+vec3(0,1,1)),hash13(i+vec3(1,1,1)),f.x),f.y),f.z);
+}
+const mat2 ROT=mat2(0.8,0.6,-0.6,0.8);
+float fbm(vec2 p, int oct){ float s=0., a=0.5; for(int i=0;i<8;i++){ if(i>=oct) break; s+=a*noise(p); p=ROT*p*2.03; a*=0.5; } return s; }
+float fbm3(vec3 p, int oct){ float s=0., a=0.5; for(int i=0;i<6;i++){ if(i>=oct) break; s+=a*noise3(p); p=p*2.02+vec3(1.7,9.2,3.1); a*=0.5; } return s; }
+// fbm with derivatives (sum of rotated octaves)
+vec3 fbmd(vec2 p, int oct){
+  float s=0., a=0.5; vec2 d=vec2(0); mat2 m=mat2(1,0,0,1);
+  for(int i=0;i<8;i++){ if(i>=oct) break; vec3 n=noised(p); s+=a*n.x; d+=a*(transpose(m)*n.yz); p=ROT*p*2.03; m=2.03*ROT*m; a*=0.5; }
+  return vec3(s,d);
+}
+// voronoi: returns (F1 distance, cell id hash, F2-F1)
+vec3 voronoi(vec2 x){
+  vec2 n=floor(x), f=fract(x); float md=8., md2=8.; vec2 mc=vec2(0);
+  for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){
+    vec2 g=vec2(i,j); vec2 o=hash22(n+g); vec2 r=g+o-f; float d=dot(r,r);
+    if(d<md){ md2=md; md=d; mc=n+g; } else if(d<md2) md2=d;
+  }
+  return vec3(sqrt(md), hash12(mc), sqrt(md2)-sqrt(md));
+}
+vec3 ACES(vec3 x){ const float a=2.51,b=0.03,c=2.43,d=0.59,e=0.14; return clamp((x*(a*x+b))/(x*(c*x+d)+e),0.,1.); }
+float schlick(float c, float f0){ return f0+(1.-f0)*pow(1.-c,5.); }
+float hgPhase(float c, float g){ float g2=g*g; return (1.-g2)/(4.*PI*pow(1.+g2-2.*g*c,1.5)); }
+// GGX specular D*G approx
+float ggx(vec3 n, vec3 v, vec3 l, float rough){
+  vec3 h=normalize(v+l); float nh=max(dot(n,h),0.), a=rough*rough, a2=a*a;
+  float dd=nh*nh*(a2-1.)+1.; float D=a2/(PI*dd*dd);
+  float nl=max(dot(n,l),0.), nv=max(dot(n,v),1e-3); float k=a*0.5;
+  float G=nl/(nl*(1.-k)+k)*nv/(nv*(1.-k)+k);
+  return D*G/(4.*nv+1e-4);
+}
+`;
+
+// Bloom + tonemap post
+E.POST_FS = `#version 300 es
+precision highp float; in vec2 vUV; out vec4 o;
+uniform sampler2D uHDR, uBloom; uniform float uExposure, uTime, uFade, uBloomAmt, uGrain; uniform vec3 uGrade; uniform vec2 uRes;
+${E.GLSL_COMMON}
+void main(){
+  vec2 uv=vUV; vec2 cc=uv-0.5;
+  // subtle chromatic aberration
+  float ca=0.0012*dot(cc,cc)*4.;
+  vec3 col; col.r=texture(uHDR,uv-cc*ca).r; col.g=texture(uHDR,uv).g; col.b=texture(uHDR,uv+cc*ca).b;
+  col+=texture(uBloom,uv).rgb*uBloomAmt;
+  col*=uExposure*uGrade;
+  col=ACES(col);
+  col=pow(col,vec3(1./2.2));
+  // gentle filmic contrast curve & vignette
+  col=mix(col, col*col*(3.-2.*col), 0.25);
+  col*=1.-0.45*pow(length(cc)*1.25,2.6);
+  col+= (hash12(uv*uRes+fract(uTime*13.1)*100.)-0.5)*uGrain; // grain (added after the edge smoothing instead when that runs)
+  col*=uFade;
+  o=vec4(clamp(col,0.,1.),1);
+}`;
+
+// Edge anti-aliasing as the last step: smooths stair-stepped outlines, leaves low-contrast texture alone
+E.FXAA_FS = `#version 300 es
+precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc; uniform vec2 uTexel, uRes; uniform float uTime, uGrain, uSharp;
+float luma(vec3 c){ return dot(c,vec3(0.299,0.587,0.114)); }
+float h12(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
+void main(){
+  vec3 cM=texture(uSrc,vUV).rgb;
+  float lM=luma(cM), lNW=luma(texture(uSrc,vUV+vec2(-1.,-1.)*uTexel).rgb), lNE=luma(texture(uSrc,vUV+vec2(1.,-1.)*uTexel).rgb),
+        lSW=luma(texture(uSrc,vUV+vec2(-1.,1.)*uTexel).rgb), lSE=luma(texture(uSrc,vUV+vec2(1.,1.)*uTexel).rgb);
+  float lMin=min(lM,min(min(lNW,lNE),min(lSW,lSE))), lMax=max(lM,max(max(lNW,lNE),max(lSW,lSE)));
+  vec3 col=cM;
+  if(lMax-lMin>max(FXAA_MIN,lMax*FXAA_REL)){
+    vec2 dir=vec2(-((lNW+lNE)-(lSW+lSE)),(lNW+lSW)-(lNE+lSE));
+    float red=max((lNW+lNE+lSW+lSE)*0.03125,1./128.);
+    dir=clamp(dir/(min(abs(dir.x),abs(dir.y))+red),-FXAA_SPAN,FXAA_SPAN)*uTexel;
+    vec3 a=0.5*(texture(uSrc,vUV+dir*(1./3.-0.5)).rgb+texture(uSrc,vUV+dir*(2./3.-0.5)).rgb);
+    vec3 b=a*0.5+0.25*(texture(uSrc,vUV-dir*0.5).rgb+texture(uSrc,vUV+dir*0.5).rgb);
+    float lB=luma(b); col=(lB<lMin||lB>lMax)?a:b;
+  }
+  if(uSharp>0.){
+    // bring back the fine contrast the lens blur, the edge smoothing and the stretch to the screen take away:
+    // strongest on soft detail, backing off where an edge is already hard so nothing gets a halo
+    vec3 cN=texture(uSrc,vUV+vec2(0.,-1.)*uTexel).rgb, cS=texture(uSrc,vUV+vec2(0.,1.)*uTexel).rgb, cE=texture(uSrc,vUV+vec2(1.,0.)*uTexel).rgb, cW=texture(uSrc,vUV+vec2(-1.,0.)*uTexel).rgb;
+    vec3 mn=min(cM,min(min(cN,cS),min(cE,cW))), mx=max(cM,max(max(cN,cS),max(cE,cW)));
+    float a=sqrt(clamp(min(mn.g,1.-mx.g)/max(mx.g,1e-3),0.,1.));
+    float w=-uSharp*a;
+    col=clamp((col+(cN+cS+cE+cW)*w)/(1.+4.*w),0.,1.);
+  }
+  col+=(h12(vUV*uRes+fract(uTime*13.1)*100.)-0.5)*uGrain;
+  o=vec4(clamp(col,0.,1.),1);
+}`;
+E.fxaaBuild = function (d) { d = Object.assign({ FXAA_MIN: '0.05', FXAA_REL: '0.14', FXAA_SPAN: '6.' }, d || {}); let h = ''; for (const k in d) h += '#define ' + k + ' ' + d[k] + '\n'; E.pFxaa = E.program(E.FXAA_FS.replace('precision highp float;', 'precision highp float;\n' + h)); };
+
+E.BRIGHT_FS = `#version 300 es
+precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc; uniform vec2 uTexel; uniform float uThresh;
+void main(){ vec3 s=vec3(0); for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){ vec3 c=texture(uSrc,vUV+vec2(i,j)*uTexel).rgb; if(any(isnan(c))||any(isinf(c))) c=vec3(0); c=min(c,vec3(12.)); s+=max(c-uThresh,0.);} o=vec4(s/9.,1); }`;
+E.BLUR_FS = `#version 300 es
+precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc; uniform vec2 uDir;
+void main(){ float w[5]=float[](0.227027,0.1945946,0.1216216,0.054054,0.016216); vec3 s=texture(uSrc,vUV).rgb*w[0];
+ for(int i=1;i<5;i++){ s+=texture(uSrc,vUV+uDir*float(i)).rgb*w[i]; s+=texture(uSrc,vUV-uDir*float(i)).rgb*w[i]; } o=vec4(s,1);} `;
+
+// Depth of field: a gather blur whose radius grows with distance from the focus plane (scene distance is in the HDR alpha)
+E.DOF_FS = `#version 300 es
+precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc; uniform vec2 uRes; uniform float uFocus, uAperture, uMaxR, uStep;
+float coc(float z){ return min(abs(1./uFocus-1./max(z,0.05))*uAperture*uRes.y, uMaxR); }
+void main(){
+  vec4 c0=texture(uSrc,vUV); if(any(isnan(c0.rgb))||any(isinf(c0.rgb))) c0.rgb=vec3(0.);
+  float z0=c0.a, r0=coc(z0); vec3 col=min(c0.rgb,vec3(20.)); float tot=1.; float rad=1.2, ang=0.;
+  for(int i=0;i<90;i++){ if(rad>uMaxR) break;
+    ang+=2.39996;
+    vec4 s=texture(uSrc,vUV+vec2(cos(ang),sin(ang))*rad/uRes); if(any(isnan(s.rgb))||any(isinf(s.rgb))) s.rgb=vec3(0.);
+    float rs=coc(s.a); if(s.a>z0) rs=clamp(rs,0.,r0*2.);
+    float m=smoothstep(rad-0.5,rad+0.5,rs);
+    col+=mix(col/tot,min(s.rgb,vec3(20.)),m); tot+=1.;
+    rad+=uStep/rad;
+  }
+  o=vec4(col/tot,z0);
+}`;
+// the half-size blur laid over the full-size picture by how far out of focus each pixel is
+E.DOFC_FS = `#version 300 es
+precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc, uBlur; uniform vec2 uRes; uniform float uFocus, uAperture;
+void main(){
+  vec4 c=texture(uSrc,vUV); if(any(isnan(c.rgb))||any(isinf(c.rgb))) c.rgb=vec3(0.);
+  vec3 b=texture(uBlur,vUV).rgb; if(any(isnan(b))||any(isinf(b))) b=vec3(0.);
+  float coc=abs(1./uFocus-1./max(c.a,0.05))*uAperture*uRes.y;
+  o=vec4(mix(min(c.rgb,vec3(20.)),b,smoothstep(0.8,2.6,coc)),c.a);
+}`;
+// Building the screen picture up over several frames. The scene is drawn at a reduced size, with the whole picture shifted
+// by a different fraction of a pixel each frame; this pass keeps a running picture at the full screen size and folds each
+// new frame into it, so that after a few frames every screen pixel has been drawn where it really is.
+// Where the view or the water has changed, the running picture is held to what the new frame shows around that pixel.
+E.TAA_FS = `#version 300 es
+precision highp float; in vec2 vUV; out vec4 o;
+uniform sampler2D uCur, uHist, uDepth; uniform vec2 uResI, uResO, uJit; uniform vec3 uEye, uEyeP; uniform mat3 uCam, uCamP; uniform float uFov, uReset, uStill;
+// a sharper enlargement of the drawn picture than plain blending between its pixels (five samples)
+vec3 bic(vec2 p, vec2 ti){
+  vec2 tc=floor(p-0.5)+0.5, f=p-tc;
+  vec2 w0=f*(-0.5+f*(1.-0.5*f)), w1=1.+f*f*(-2.5+1.5*f), w2=f*(0.5+f*(2.-1.5*f)), w3=f*f*(-0.5+0.5*f);
+  vec2 w12=w1+w2; vec2 t0=(tc-1.)*ti, t3=(tc+2.)*ti, t12=(tc+w2/w12)*ti;
+  vec4 r=vec4(texture(uCur,vec2(t12.x,t0.y)).rgb,1.)*(w12.x*w0.y)+vec4(texture(uCur,vec2(t0.x,t12.y)).rgb,1.)*(w0.x*w12.y)
+    +vec4(texture(uCur,t12).rgb,1.)*(w12.x*w12.y)+vec4(texture(uCur,vec2(t3.x,t12.y)).rgb,1.)*(w3.x*w12.y)+vec4(texture(uCur,vec2(t12.x,t3.y)).rgb,1.)*(w12.x*w3.y);
+  return r.rgb/r.a;
+}
+void main(){
+  vec2 ti=1./uResI;
+  vec2 q=vUV*uResI;          // this screen pixel, measured in pixels of the drawn picture
+  vec2 qc=q-uJit;            // the same place in this frame's shifted picture
+  vec2 kc=floor(qc)+0.5;     // the drawn pixel nearest to it
+  vec3 c0=texture(uCur,kc*ti).rgb;
+  vec3 c1=texture(uCur,(kc+vec2(1.,0.))*ti).rgb, c2=texture(uCur,(kc-vec2(1.,0.))*ti).rgb;
+  vec3 c3=texture(uCur,(kc+vec2(0.,1.))*ti).rgb, c4=texture(uCur,(kc-vec2(0.,1.))*ti).rgb;
+  vec3 mn=min(c0,min(min(c1,c2),min(c3,c4))), mx=max(c0,max(max(c1,c2),max(c3,c4)));
+  vec3 pad=(mx-mn)*0.12+0.004; mn-=pad; mx+=pad;
+  vec3 c=clamp(bic(qc,ti),mn,mx);
+  // where this point of the scene was on screen a frame ago
+  vec2 uvP=vUV;
+  if(uStill<0.5){
+    float t=texture(uDepth,kc*ti).a; t=(t>0.05 && t<2000.) ? t : 2000.;
+    vec2 ndc=(q-0.5*uResI)/uResI.y;
+    vec3 P=uEye+normalize(uCam*vec3(ndc*uFov,1.))*t;
+    vec3 d=P-uEyeP; vec3 e=vec3(dot(d,uCamP[0]),dot(d,uCamP[1]),dot(d,uCamP[2]));
+    uvP=(e.xy/max(e.z,1e-3)/uFov*uResI.y+0.5*uResI)*ti;
+  }
+  vec2 s=uResO/uResI;
+  vec2 ds=(qc-kc)*s;         // distance to that drawn pixel, in screen pixels
+  float conf=exp(-1.5*dot(ds,ds));
+  float a=mix(clamp(0.25/(s.x*s.y),0.012,0.1),0.5,conf);
+  if(uReset>0.5 || uvP.x<0. || uvP.y<0. || uvP.x>1. || uvP.y>1.) a=1.;
+  vec3 hr=texture(uHist,uvP).rgb, h=clamp(hr,mn,mx);
+  // where the running picture no longer agrees with the new frame (moving water, a moved view), follow the new frame smoothly
+  vec3 dh=abs(hr-h); a=max(a,smoothstep(0.012,0.06,dh.r+dh.g+dh.b));
+  if(a>=1.) h=c;
+  o=vec4(mix(h,c,a),1.);
+}`;
+// The last pass to the screen: restores fine contrast and adds film grain at the screen's own pixel size
+E.OUT_FS = `#version 300 es
+precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc; uniform vec2 uTexel, uRes; uniform float uTime, uGrain, uSharp;
+float h12(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
+void main(){
+  vec3 cM=texture(uSrc,vUV).rgb; vec3 col=cM;
+  if(uSharp>0.){
+    vec3 cN=texture(uSrc,vUV+vec2(0.,-1.)*uTexel).rgb, cS=texture(uSrc,vUV+vec2(0.,1.)*uTexel).rgb, cE=texture(uSrc,vUV+vec2(1.,0.)*uTexel).rgb, cW=texture(uSrc,vUV+vec2(-1.,0.)*uTexel).rgb;
+    vec3 mn=min(cM,min(min(cN,cS),min(cE,cW))), mx=max(cM,max(max(cN,cS),max(cE,cW)));
+    float a=sqrt(clamp(min(mn.g,1.-mx.g)/max(mx.g,1e-3),0.,1.));
+    float w=-uSharp*a;
+    col=clamp((col+(cN+cS+cE+cW)*w)/(1.+4.*w),0.,1.);
+  }
+  col+=(h12(vUV*uRes+fract(uTime*13.1)*100.)-0.5)*uGrain;
+  o=vec4(clamp(col,0.,1.),1.);
+}`;
+E.postTargets = function () {
+  const W = E.W, H = E.H; // ((v63) who: 'post', shared by every scene, never a scene's: E.tex)
+  E.free(E.hdr); E.free(E.bl1); E.free(E.bl2); E.free(E.acc); E.free(E.dofT); E.dofT = E.tex(W, H, { fmt: 'rgba16f', who: 'post' });
+  E.free(E.ldr); E.ldr = E.tex(W, H, { fmt: 'rgba8', who: 'post' });
+  E.hdr = E.tex(W, H, { fmt: 'rgba16f', depth: true, who: 'post' });
+  E.bl1 = E.tex(W >> 2, H >> 2, { fmt: 'rgba16f', who: 'post' });
+  E.bl2 = E.tex(W >> 2, H >> 2, { fmt: 'rgba16f', who: 'post' });
+  E.acc = E.tex(W, H, { fmt: 'rgba16f', who: 'post' });
+};
+// (v63) when a scene is unloaded, the shared targets are put back as a fresh page load has them before its first frame,
+// so that a scene built again starts from what a page opened on it starts from: the post chain's made again (empty) at
+// the present size; those made when first drawn (depth of field, the edge-smoothing copy, the running picture's history)
+// let go, to be made again if the next scene draws them; the scratch depth buffers let go; the running picture restarts
+E.resetShared = function () {
+  E.postTargets(); E.free(E.dofH); E.free(E.ldr2); if (E.hist) { E.free(E.hist.a); E.free(E.hist.b); }
+  E.dofH = E.ldr2 = E.hist = null; E.taaPrev = null; E.histReset = true; E.dropScratch();
+};
+// change the render resolution without recompiling anything (used by the live build's dynamic resolution)
+// (OW, OH: the size of the picture on screen, when it is larger than the size the scene is drawn at)
+E.resize = function (W, H, OW, OH) { OW = OW || W; OH = OH || H; const inner = W !== E.W || H !== E.H; E.W = W; E.H = H;
+  if (E.canvas.width !== OW || E.canvas.height !== OH) { if (E.three) E.three.setSize(OW, OH, false); else { E.canvas.width = OW; E.canvas.height = OH; } E.histReset = true; }
+  E.OW = OW; E.OH = OH; if (inner) E.postTargets(); };
+E.setupPost = function () {
+  E.postTargets();
+  E.pCopy = E.program(`#version 300 es
+precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc; uniform float uW;
+void main(){ vec3 c=texture(uSrc,vUV).rgb; if(any(isnan(c))||any(isinf(c))) c=vec3(0); o=vec4(min(c,vec3(40.))*uW,1.); }`);
+  E.pPost = E.program(E.POST_FS); E.fxaaBuild(); E.pBright = E.program(E.BRIGHT_FS); E.pBlur = E.program(E.BLUR_FS); E.pDof = E.program(E.DOF_FS); E.pDofC = E.program(E.DOFC_FS); E.pTaa = E.program(E.TAA_FS); E.pOut = E.program(E.OUT_FS);
+};
+
+E.accClear = function () { E.clear(E.acc, [0, 0, 0, 1]); };
+E.accAdd = function (w) { E.draw({ p: E.pCopy, U: { uSrc: E.hdr, uW: w }, target: E.acc, blend: 'add' }); };
+E.post = function (U) {
+  let SRC = U.src || E.hdr;
+  if (U.dof && U.dof.aperture > 0) {
+    // the blur is gathered at half size each way (a quarter of the work) and laid over the sharp picture only where it is
+    // out of focus, so what is in focus keeps every pixel
+    const hw = Math.max(E.W >> 1, 1), hh = Math.max(E.H >> 1, 1);
+    if (!E.dofH || E.dofH.w !== hw || E.dofH.h !== hh) { E.free(E.dofH); E.dofH = E.tex(hw, hh, { fmt: 'rgba16f', who: 'post' }); }
+    E.pass(E.pDof, { uSrc: SRC, uRes: [hw, hh], uFocus: U.dof.focus, uAperture: U.dof.aperture, uMaxR: (U.dof.maxR || 0.014) * hh, uStep: window.LOWRES ? 1.6 : 1.0 }, E.dofH);
+    E.pass(E.pDofC, { uSrc: SRC, uBlur: E.dofH, uRes: [E.W, E.H], uFocus: U.dof.focus, uAperture: U.dof.aperture }, E.dofT); SRC = E.dofT; }
+  const w = E.W >> 2, h = E.H >> 2;
+  E.pass(E.pBright, { uSrc: SRC, uTexel: [1 / E.W * 2, 1 / E.H * 2], uThresh: U.thresh ?? 1.2 }, E.bl1);
+  for (let k = 0; k < 2; k++) {
+    E.pass(E.pBlur, { uSrc: E.bl1, uDir: [(1.5 + k * 2) / w, 0] }, E.bl2);
+    E.pass(E.pBlur, { uSrc: E.bl2, uDir: [0, (1.5 + k * 2) / h] }, E.bl1);
+  }
+  // tonemap into an 8-bit target, then smooth stair-stepped edges on the way to the screen (E.fxaa = false or U.fxaa = false skips it)
+  const aa = E.fxaa !== false && U.fxaa !== false, fade = U.fade ?? 1;
+  const OW = E.OW || E.W, OH = E.OH || E.H, big = OW !== E.W || OH !== E.H, T = U.taa, own = T || big || U.noOut;
+  E.pass(E.pPost, { uHDR: SRC, uBloom: E.bl1, uExposure: U.exposure ?? 1, uTime: U.time, uFade: fade, uBloomAmt: U.bloom ?? 0.25, uGrade: U.grade || [1, 1, 1], uRes: [E.W, E.H], uGrain: aa || own ? 0 : 0.022 }, aa || own ? E.ldr : null);
+  if (!own) { if (aa) E.pass(E.pFxaa, { uSrc: E.ldr, uTexel: [1 / E.W, 1 / E.H], uRes: [E.W, E.H], uTime: U.time, uGrain: 0.022 * fade, uSharp: U.sharp ?? 0 }, null); return; }
+  if (U.noOut) return; // (timing only: stop before the passes that run at the screen's size)
+  // the picture on screen is larger than the one drawn (or is built up over several frames)
+  let fin = E.ldr, ft = [1 / E.W, 1 / E.H];
+  // (edge smoothing here only without the running picture: before it, it softened the small drawn frame that the running
+  // picture then enlarged, and the running picture smooths edges itself from the shifted frames)
+  if (aa && !T) { if (!E.ldr2 || E.ldr2.w !== E.W || E.ldr2.h !== E.H) { E.free(E.ldr2); E.ldr2 = E.tex(E.W, E.H, { fmt: 'rgba8', who: 'post' }); }
+    E.pass(E.pFxaa, { uSrc: E.ldr, uTexel: [1 / E.W, 1 / E.H], uRes: [E.W, E.H], uTime: U.time, uGrain: 0, uSharp: 0 }, E.ldr2); fin = E.ldr2; }
+  if (T) {
+    if (!E.hist || E.hist.a.w !== OW || E.hist.a.h !== OH) { if (E.hist) { E.free(E.hist.a); E.free(E.hist.b); } E.hist = E.pingpong(OW, OH, { fmt: 'rgba16f', who: 'post' }); E.histReset = true; }
+    const P = E.taaPrev, cm = E.lookAt(T.eye, T.target), still = !!P && P.fov === T.fov && P.eye.every((v, i) => v === T.eye[i]) && P.cam.every((v, i) => v === cm[i]);
+    E.pass(E.pTaa, { uCur: fin, uHist: E.hist.a, uDepth: SRC, uResI: [E.W, E.H], uResO: [OW, OH], uJit: E.jit || [0, 0], uEye: T.eye, uCam: cm, uEyeP: P ? P.eye : T.eye, uCamP: P ? P.cam : cm, uFov: T.fov,
+      uReset: E.histReset || !P || P.fov !== T.fov ? 1 : 0, uStill: still ? 1 : 0 }, E.hist.b);
+    E.hist.swap(); E.histReset = false; E.taaPrev = { eye: T.eye.slice(), cam: cm, fov: T.fov }; fin = E.hist.a; ft = [1 / OW, 1 / OH];
+  }
+  E.pass(E.pOut, { uSrc: fin, uTexel: ft, uRes: [OW, OH], uTime: U.time, uGrain: 0.022 * fade, uSharp: U.sharp ?? (T ? 0.35 : 0.5) }, null);
+};
+// the sub-pixel shift of the drawn picture for frame i (a low-discrepancy sequence, so the shifts cover a pixel evenly)
+E.jitterAt = function (i, n) { i = i % (n || 16) + 1; const h = b => { let f = 1, r = 0, k = i; while (k > 0) { f /= b; r += f * (k % b); k = Math.floor(k / b); } return r; }; return [h(2) - 0.5, h(3) - 0.5]; };
+
+// camera helpers
+E.lookAt = function (eye, target) {
+  const f = norm(sub(target, eye));
+  const r = norm(cross(f, [0, 1, 0]));
+  const u = cross(r, f);
+  return [r[0], r[1], r[2], u[0], u[1], u[2], f[0], f[1], f[2]];
+};
+function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+function norm(a) { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; }
+E.norm = norm;
+E.mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+E.ease = t => t * t * (3 - 2 * t);
+// Catmull-Rom over keyframes [[t, eye, target], ...]
+E.camPath = function (keys, t) {
+  let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
+  const k0 = keys[Math.max(0, i - 1)], k1 = keys[i], k2 = keys[i + 1], k3 = keys[Math.min(keys.length - 1, i + 2)];
+  let u = (t - k1[0]) / (k2[0] - k1[0]); u = Math.min(1, Math.max(0, u));
+  const cr = (a, b, c, d) => a.map((_, j) => 0.5 * ((2 * b[j]) + (-a[j] + c[j]) * u + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * u * u + (-a[j] + 3 * b[j] - 3 * c[j] + d[j]) * u * u * u));
+  return { eye: cr(k0[1], k1[1], k2[1], k3[1]), target: cr(k0[2], k1[2], k2[2], k3[2]) };
+};
+
+// ---------------- WebGPU engine ----------------
+// E.program, tex, free, draw, pass, clear, read, flush, genMips. Shaders are the GLSL sources above translated to WGSL
+// at build time (tools/gpu/build.sh) and looked up here by a hash of the GLSL text.
+E.hash = function (s) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0'); };
+E.loadWGSL = async function () {
+  const el = document.getElementById('wgsl'); if (!el || el.textContent.length < 100) return null;
+  const bin = Uint8Array.from(atob(el.textContent.trim()), c => c.charCodeAt(0));
+  return await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+};
+E.init = async function (W, H, opts) {
+  if (!navigator.gpu) throw Object.assign(new Error('this browser has no WebGPU'), { noGPU: true });
+  // ((v75e) what the page keeps in files beside it: read in before anything asks for it)
+  await Promise.all(['wgsl', 'assets'].map(async id => { const el = document.getElementById(id); if (!el || !el.dataset.src || el.textContent.trim()) return;
+    const r = await fetch(el.dataset.src); if (!r.ok) throw new Error('part of the page did not load (' + el.dataset.src + ', ' + r.status + '): check the connection and open it again'); el.textContent = await r.text(); }));
+  const bundle = await E.loadWGSL(); if (!bundle && !window.__WGSL_MISS) throw new Error('the page is missing its translated shaders');
+  const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }); if (!adapter) throw Object.assign(new Error('WebGPU found no usable graphics chip'), { noGPU: true });
+  const feats = ['float32-filterable', 'float32-blendable'].filter(f => adapter.features.has(f) && !(opts.noFeat || []).includes(f));
+  const allFeats = [...adapter.features].filter(f => !(opts.noFeat || []).includes(f)); // (three.js move: every feature, as three.js would ask)
+  const dev = await adapter.requestDevice({ requiredFeatures: allFeats, requiredLimits: { maxColorAttachmentBytesPerSample: Math.min(adapter.limits.maxColorAttachmentBytesPerSample, (window.PLAY_OPTS && PLAY_OPTS.mrtCap) || 64) } });
+  E.mrtBytes = dev.limits.maxColorAttachmentBytesPerSample;
+  // the falling-water update writes three float textures at once
+  if (E.mrtBytes < 48) { dev.destroy(); throw Object.assign(new Error('this graphics chip cannot write three float textures at once'), { noGPU: true }); }
+  const c = opts.canvas; c.width = W; c.height = H;
+  // (v63) every texture and buffer the page makes goes through gTex / gBuf and is counted until gGone destroys it, under
+  // the name of who holds it (E.mem: bytes by owner; the descriptor's label says the same to the browser's tools)
+  const BPPX = { rgba32float: 16, r32float: 4, rgba16float: 8, r16float: 2, rgba8unorm: 4, bgra8unorm: 4, depth24plus: 4 };
+  const liveT = new Map(), liveB = new Map();
+  const gTex = (d, who) => { d.label = who; const g = dev.createTexture(d); let px = 0; for (let l = 0; l < (d.mipLevelCount || 1); l++) px += Math.max(1, d.size[0] >> l) * Math.max(1, d.size[1] >> l);
+    liveT.set(g, { b: px * (BPPX[d.format] || 4), who }); return g; };
+  const gBuf = (d, who) => { d.label = who; const b = dev.createBuffer(d); liveB.set(b, { b: d.size, who }); return b; };
+  const gGone = o => { if (!o) return; liveT.delete(o); liveB.delete(o); o.destroy(); };
+  E.mem = function () { const r = { texN: liveT.size, texBytes: 0, bufN: liveB.size, bufBytes: 0, by: {} };
+    for (const e of liveT.values()) { r.texBytes += e.b; r.by[e.who] = (r.by[e.who] || 0) + e.b; }
+    for (const e of liveB.values()) { r.bufBytes += e.b; r.by[e.who] = (r.by[e.who] || 0) + e.b; }
+    return r; };
+  // (window.GPU_OFFSCREEN: draw the final picture into a texture instead of the canvas, for headless test rigs that cannot present WebGPU)
+  const off = true; let ctx = null, offT = null; // (three.js move: three.js owns the canvas; E's last pass draws into offT)
+  const canvasFmt = off ? 'rgba8unorm' : navigator.gpu.getPreferredCanvasFormat();
+  if (!off) { ctx = c.getContext('webgpu'); if (!ctx) throw Object.assign(new Error('the canvas could not start WebGPU'), { noGPU: true }); ctx.configure({ device: dev, format: canvasFmt, alphaMode: 'opaque' }); }
+  const screenView = () => { if (!off) return ctx.getCurrentTexture().createView();
+    if (!offT || offT.w !== (E.OW || E.W) || offT.h !== (E.OH || E.H)) { if (offT) gGone(offT.g); const g = gTex({ size: [E.OW || E.W, E.OH || E.H], format: 'rgba8unorm', usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC | GPUTextureUsage.TEXTURE_BINDING }, 'screen (offscreen)'); offT = { g, w: E.OW || E.W, h: E.OH || E.H, v: g.createView() }; } return offT.v; };
+  E.capture = async function (type, q) { if (!off) return E.canvas.toDataURL(type || 'image/png', q); E.flush(); const w = offT.w, h = offT.h, bpr = Math.ceil(w * 4 / 256) * 256, buf = gBuf({ size: bpr * h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }, 'capture');
+    const en = dev.createCommandEncoder(); en.copyTextureToBuffer({ texture: offT.g }, { buffer: buf, bytesPerRow: bpr, rowsPerImage: h }, [w, h]); dev.queue.submit([en.finish()]); await buf.mapAsync(GPUMapMode.READ);
+    const src = new Uint8Array(buf.getMappedRange()), id = new ImageData(w, h); for (let y = 0; y < h; y++) id.data.set(src.subarray(y * bpr, y * bpr + w * 4), y * w * 4); buf.unmap(); gGone(buf);
+    const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; c2.getContext('2d').putImageData(id, 0, 0); return c2.toDataURL(type || 'image/png', q); };
+  E.gpu = dev; E.backend = 'three.js r' + window.THREE.REVISION + ' WebGPURenderer, shared device'; E.W = W; E.H = H; E.canvas = c; E.WGSL = bundle || {};
+  E.f32filter = feats.includes('float32-filterable'); E.floatBlend = feats.includes('float32-blendable'); E.adapterInfo = adapter.info || {}; // ((v73b) the GPU's name, for Measure)
+  dev.lost.then(i => { if (i.reason === 'destroyed') return; E.gpuLost = i.message || i.reason || 'lost'; console.error('WebGPU device lost: ' + E.gpuLost); if (E.onLost) E.onLost(); });
+  // (three.js move, phase 1) three.js r187's WebGPURenderer, on this same GPUDevice, owns the canvas and shows the
+  // picture. E keeps issuing its own WebGPU passes; E.flush submits them before three.js's own submit, so order holds.
+  const T = window.THREE; if (!T || !T.WebGPURenderer) throw new Error('three.js did not load');
+  const R = new T.WebGPURenderer({ canvas: c, device: dev, antialias: false, alpha: false, depth: false, stencil: false });
+  R.setPixelRatio(1); R.setSize(W, H, false); R.outputColorSpace = T.LinearSRGBColorSpace; R.toneMapping = T.NoToneMapping;
+  await R.init();
+  E.three = R;
+  let pq = null, pext = null, ptex = null;
+  const extFor = g => { const x = new T.ExternalTexture(g); x.minFilter = x.magFilter = T.NearestFilter; x.generateMipmaps = false; x.colorSpace = T.NoColorSpace; return x; };
+  E.presentQuad = function () { if (!offT) return null;
+    if (!pq) { pext = extFor(offT.g); ptex = T.TSL.texture(pext, T.TSL.uv()); const m = new T.MeshBasicNodeMaterial(); m.colorNode = T.TSL.vec4(ptex.rgb, 1); m.toneMapped = false; pq = new T.QuadMesh(m); }
+    if (pext.sourceTexture !== offT.g) { pext.dispose(); pext = extFor(offT.g); ptex.value = pext; }
+    return pq; };
+  // (headless test rigs set GPU_OFFSCREEN: presenting any WebGPU canvas there destroys the device, three.js or not, so
+  // they check the picture through E.capture / E.presentRead instead)
+  // (phase 2) three.js's PerspectiveCamera for the page's view { eye, target, fov }: the page projects with
+  // tan(half the vertical angle) = fov / 2, x along normalize(forward x up), y up, looking along +forward (E.lookAt)
+  E.cam3 = function (view, w, h, cam) { const c = cam || E._cam3 || (E._cam3 = new T.PerspectiveCamera());
+    c.fov = 2 * Math.atan((view.fov || 0.9) / 2) * 180 / Math.PI; c.aspect = w / h; c.near = view.near || 0.02; c.far = view.far || 400;
+    c.position.set(view.eye[0], view.eye[1], view.eye[2]); c.up.set(0, 1, 0); c.lookAt(view.target[0], view.target[1], view.target[2]);
+    c.updateProjectionMatrix(); c.updateMatrixWorld(true); return c; };
+  // eight points around the target projected by the page's formula (the Simple look's sProj) and by three.js: the
+  // largest difference in normalised screen units
+  E.projTest = function (view, w, h) { const c = E.cam3(view, w, h, new T.PerspectiveCamera()), m = E.lookAt(view.eye, view.target), V = new T.Vector3(); let worst = 0;
+    const s = Math.hypot(view.target[0] - view.eye[0], view.target[1] - view.eye[1], view.target[2] - view.eye[2]) * 0.3;
+    for (let k = 0; k < 8; k++) { const p = [view.target[0] + s * (k & 1 ? 1 : -1), view.target[1] + s * (k & 2 ? 0.5 : -0.5), view.target[2] + s * (k & 4 ? 1 : -1)];
+      const d = [p[0] - view.eye[0], p[1] - view.eye[1], p[2] - view.eye[2]], ex = d[0] * m[0] + d[1] * m[1] + d[2] * m[2], ey = d[0] * m[3] + d[1] * m[4] + d[2] * m[5], ez = d[0] * m[6] + d[1] * m[7] + d[2] * m[8];
+      const nx = ex / (view.fov || 0.9) * 2 * h / w / ez, ny = ey / (view.fov || 0.9) * 2 / ez; V.set(p[0], p[1], p[2]).project(c);
+      worst = Math.max(worst, Math.abs(V.x - nx), Math.abs(V.y - ny)); }
+    return worst; };
+  // ?gizmo=1 (or #gizmo on an artifact page): three.js draws axes at the plot's corner and a grid over the plot, with the page's camera, over the picture
+  E.overlay = /[?&]gizmo=1/.test(location.search) || /#gizmo(?![\w-])/.test(location.hash.replace(/[&,;+]/g, '#')) || window.GIZMO ? new T.Scene() : null;
+  E.gizmoFor = function (domain) { if (!E.overlay) return; E.overlay.clear(); const s = Math.max(domain[0], domain[1]);
+    const ax = new T.AxesHelper(0.3 * s); E.overlay.add(ax);
+    const g = new T.GridHelper(s, 10, 0xffe066, 0xffffff); g.position.set(s / 2, 0, s / 2); E.overlay.add(g);
+    for (const o of E.overlay.children) { o.material.depthTest = false; o.material.depthWrite = false; o.renderOrder = 1; } };
+  const drawOverlay = (w, h) => { if (!E.overlay || !E.view || !E.overlay.children.length) return; const ac = R.autoClear; R.autoClear = false; R.render(E.overlay, E.cam3(E.view, w, h)); R.autoClear = ac; };
+  E.present = function () { if (window.GPU_OFFSCREEN) return; const q = E.presentQuad(); if (q) { q.render(R); drawOverlay(offT.w, offT.h); } };
+  // (tests) the presented picture drawn into a three.js render target and read back, to compare with E.capture's offT
+  E.presentRead = async function () { E.flush(); const q = E.presentQuad(); if (!q) return null;
+    const rt = new T.RenderTarget(offT.w, offT.h, { depthBuffer: false, type: T.UnsignedByteType, generateMipmaps: false });
+    const was = R.getRenderTarget(); R.setRenderTarget(rt); q.render(R); drawOverlay(offT.w, offT.h); R.setRenderTarget(was);
+    const px = await R.readRenderTargetPixelsAsync(rt, 0, 0, offT.w, offT.h); rt.dispose(); return { w: offT.w, h: offT.h, px }; };
+  E.offRead = async function () { E.flush(); const w = offT.w, h = offT.h, bpr = Math.ceil(w * 4 / 256) * 256, buf = dev.createBuffer({ size: bpr * h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+    const en = dev.createCommandEncoder(); en.copyTextureToBuffer({ texture: offT.g }, { buffer: buf, bytesPerRow: bpr, rowsPerImage: h }, [w, h]); dev.queue.submit([en.finish()]); await buf.mapAsync(GPUMapMode.READ);
+    const src = new Uint8Array(buf.getMappedRange()), px = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) px.set(src.subarray(y * bpr, y * bpr + w * 4), y * w * 4); buf.unmap(); buf.destroy(); return { w, h, px }; };
+  E.gpuErrors = []; dev.addEventListener('uncapturederror', e => { if (E.gpuErrors.length < 20) { E.gpuErrors.push(e.error.message); console.error('WebGPU: ' + e.error.message.slice(0, 700)); } });
+  const TU = GPUTextureUsage, FMT = { rgba32f: 'rgba32float', r32f: 'r32float', rgba16f: 'rgba16float', r16f: 'r16float', rgba8: 'rgba8unorm' };
+  const PRE = 'diagnostic(off, derivative_uniformity);\n';
+  const FSQ = flip => PRE + `struct VO { @builtin(position) pos: vec4<f32>, @location(0) vUV: vec2<f32> }
+@vertex fn main(@builtin(vertex_index) i: u32) -> VO { let p = vec2<f32>(f32((i << 1u) & 2u) * 2.0 - 1.0, f32(i & 2u) * 2.0 - 1.0); return VO(vec4<f32>(p.x, ${flip ? '-p.y' : 'p.y'}, 0.0, 1.0), p * 0.5 + 0.5); }`;
+  // render targets keep row 0 at the bottom (the convention the GLSL shaders are written in), so every pass but the one to the screen is drawn flipped
+  const fsqData = dev.createShaderModule({ code: FSQ(true) }), fsqScreen = dev.createShaderModule({ code: FSQ(false) });
+  const samplers = {}; const samplerFor = t => { const k = (t.nearest ? 'n' : 'l') + (t.repeat ? 'r' : 'c') + (t.mips > 1 ? 'm' : '');
+    return samplers[k] || (samplers[k] = dev.createSampler({ magFilter: t.nearest ? 'nearest' : 'linear', minFilter: t.nearest ? 'nearest' : 'linear', mipmapFilter: (t.mips > 1 && !t.nearest) ? 'linear' : 'nearest', addressModeU: t.repeat ? 'repeat' : 'clamp-to-edge', addressModeV: t.repeat ? 'repeat' : 'clamp-to-edge' })); };
+  E._tid = 0; const progs = new Set();
+  // ((v83) a phone's chip empties and refills itself around every drawing pass, and the water needs a hundred of them a
+  // frame. The same shader run as compute needs no pass of its own. compCan: textures are made so that it can; comp: on
+  // now (the page times both ways on the device and keeps the faster, pickComp); vis1: a texture is declared only to
+  // the shader stage that reads it, so a pass need not wait at its vertex stage for the picture before it)
+  E.compCan = !!window.LOWRES && window.GPU_COMP !== 0; E.comp = false; E.small = E.compCan && window.GPU_SMALL !== 0; E.vis1 = window.GPU_VIS1 !== 0;
+  // (v63) owners. A scene's Landscape and each particle system on it own every texture and program they make, when they
+  // are made and later (their methods run as their owner: E.adopt; the mesh target remade at a new size, the edit's
+  // scratch copy, the pick and metrics targets), and E.release frees them all at once; a scene's setup runs as the
+  // scene's owner, so anything else it makes is the scene's. A texture made with no owner (E.own null), or named by
+  // o.who, is shared: the post chain, the dummy texture
+  E.own = null;
+  E.owners = new Set(); // ((v75b) live owners, for the saved water: E.owner numbers each (idx) among those of its name)
+  E.owner = name => { const o = { name, tex: new Set(), progs: new Set(), dead: false, nk: {}, pps: [] }; let i = 0; const used = new Set(); for (const x of E.owners) if (x.name === name && !x.dead) used.add(x.idx); while (used.has(i)) i++; o.idx = i; E.owners.add(o); return o; };
+  // f run as owner o; an owner already released throws, so a scene's object used after its scene was unloaded says so
+  // instead of reaching the GPU with destroyed textures
+  E.within = (o, f) => function () { if (o.dead) throw new Error('this ' + o.name + ' was used after it was unloaded'); const was = E.own; E.own = o; try { return f.apply(this, arguments); } finally { E.own = was; } };
+  E.adopt = (obj, o) => { for (const k of Object.keys(obj)) if (typeof obj[k] === 'function') obj[k] = E.within(o, obj[k]); return obj; };
+  E.tex = function (w, h, o = {}) {
+    const fmt = o.fmt || 'rgba32f', f32 = fmt === 'rgba32f' || fmt === 'r32f', own = o.who ? null : E.own, who = o.who || (own ? own.name : 'shared');
+    const mips = o.mips ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1;
+    // ((v83) sto: compute may write it. Phones only, and never a picture (o.pic): a chip may keep those compressed otherwise)
+    const sto = E.compCan && !o.pic && !o.depth && mips === 1 && (f32 || (fmt === 'rgba16f' && !!own && !o.repeat));
+    const g = gTex({ size: [w, h], format: FMT[fmt], mipLevelCount: mips, usage: TU.RENDER_ATTACHMENT | TU.TEXTURE_BINDING | TU.COPY_SRC | TU.COPY_DST | (sto ? TU.STORAGE_BINDING : 0) }, who);
+    // (lin: the texture is read through a filtering sampler, as every texture not made `nearest` is; without the
+    // float32-filterable feature a float32 one cannot be, and its reads are blended in the shader instead: manual, below)
+    const t = { sto, g, w, h, id: ++E._tid, fmt, format: FMT[fmt], f32, unfilt: f32 && !E.f32filter, lin: !o.nearest, nearest: !!o.nearest || (f32 && !E.f32filter), repeat: !!o.repeat, mips, view: g.createView(), rt: g.createView({ baseMipLevel: 0, mipLevelCount: 1 }) };
+    if (o.depth) { t.dg = gTex({ size: [w, h], format: 'depth24plus', usage: TU.RENDER_ATTACHMENT | TU.COPY_SRC | TU.COPY_DST }, who); t.depthView = t.dg.createView(); }
+    if (own) { t.own = own; own.tex.add(t); const sg = w + 'x' + h + ':' + fmt + (mips > 1 ? 'm' : ''); own.nk[sg] = (own.nk[sg] || 0) + 1; t.key = own.name + '#' + own.idx + '/' + sg + '#' + (own.nk[sg] - 1); t.lazy = !!own.built; } // ((v75b) key)
+    if (E.track) E.track.push(t); // (v60b: a setup that may fail lists what it made, to free it: the creek's)
+    return t;
+  };
+  const dummy = E.tex(1, 1, { fmt: 'rgba8', who: 'shared' });
+  // (v67, three.js move phase 3) a texture record around a GPUTexture that E did not make (a three.js render target's):
+  // drawn from like any E texture, never destroyed or counted by E (E.free only lets go of it)
+  E.wrap = function (g, o = {}) { const fmt = o.fmt || 'rgba32f', f32 = fmt === 'rgba32f' || fmt === 'r32f';
+    return { g, w: o.w || g.width, h: o.h || g.height, id: ++E._tid, fmt, format: FMT[fmt], f32, unfilt: f32 && !E.f32filter, lin: false, nearest: true, repeat: false, mips: 1, view: g.createView(), rt: g.createView(), wrapped: true }; };
+  E.free = function (t) { if (!t || !t.g) return; if (t.wrapped) { E.flush(); for (const p of progs) p.bg.clear(); t.g = null; return; } E.flush(); for (const p of progs) p.bg.clear(); gGone(t.g); gGone(t.dg); t.g = null; if (t.own) { t.own.tex.delete(t); t.own = null; } };
+  // (v63) texture t moved to owner o (the creek's sets, made while their decodes were awaited, to CK.own)
+  E.claim = function (t, o) { if (!t || !t.g) return; if (t.own) t.own.tex.delete(t); t.own = o; o.tex.add(t);
+    for (const g of [t.g, t.dg]) { const e = g && liveT.get(g); if (e) { e.who = o.name; g.label = o.name; } } };
+  // (v63) everything owner o made, let go at once: the work already recorded is submitted first (a destroyed texture may
+  // not be in a later submit), every cached bind group dropped (they hold the textures), its textures destroyed and its
+  // programs taken off the list. Its pipelines stay in the shared cache (pipeCache): a scene built again compiles nothing
+  E.release = function (o) { if (!o || o.dead) return; o.dead = true; E.owners.delete(o); E.flush(); for (const p of progs) p.bg.clear();
+    for (const r of o.bufs || []) gGone(r.b); o.bufs = null; if (E._kn) for (const k in E._kn) E._kn[k].bgs.clear(); if (E._ripk) E._ripk.bgs.clear();
+    for (const t of o.tex) if (t.g) { gGone(t.g); gGone(t.dg); t.g = null; t.own = null; }
+    for (const p of o.progs) { progs.delete(p); p.last = {}; p.pipes.clear(); }
+    o.tex.clear(); o.progs.clear(); };
+  E.pingpong = function (w, h, o) { const r = { a: E.tex(w, h, o), b: E.tex(w, h, o), swap() { const t = this.a; this.a = this.b; this.b = t; } };
+    if (r.a.own) { r.k = r.a.key; r.a.own.pps.push(r); } return r; }; // ((v75b) each pair listed with its owner, named by its first texture's key: which is `a` now can be read and set)
+  // uniforms of all draws since the last submit live side by side in one buffer, each draw at its own offset
+  const RING = 1 << 22, ALIGN = 256; const ring = gBuf({ size: RING, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }, 'uniforms'); const stage = new Uint8Array(RING); let ringAt = 0;
+  let enc = null, sched = false;
+  let batch = 0;
+  // ((v81) the pass left open by the last draw, for the next one if it draws on the same target; anything else ends it)
+  let open = null; let cpass = null; const endPass = () => { if (open) { open.pass.end(); open = null; } if (cpass) { cpass.end(); cpass = null; } };
+  E.join = window.GPU_JOIN !== 0;
+  // ((v87) Measure's chip timer. E.tm: { qs, n, max, who } while it runs; tmw: the marks of the pass about to begin, under the name of
+  // what is drawn first in it; tmk: a compute pass left open is ended when the work in it changes its name)
+  E.tm = null; let tmLast = null;
+  const tmw = p => { const T = E.tm; if (!T || T.n + 2 > T.max) return undefined; const i = T.n; T.n += 2; T.who.push(T.name(p)); return { querySet: T.qs, beginningOfPassWriteIndex: i, endOfPassWriteIndex: i + 1 }; };
+  const tmk = p => { if (E.tm && cpass && tmLast !== E.tm.name(p)) endPass(); if (E.tm) tmLast = E.tm.name(p); };
+  E.chipTimes = async function (names, run, frames) { if (!dev.features.has('timestamp-query')) return null; await E.sync(); const max = 4096, own = [];
+    try { const T = { qs: dev.createQuerySet({ type: 'timestamp', count: max }), n: 0, max, who: [], name: p => names.get(p) || p.nm || String(p.key || 'other').slice(0, 5) }; own.push(T.qs);
+      E.tm = T; for (let i = 0; i < frames; i++) { run(); E.flush(); } E.tm = null; if (!T.n) return null;
+      const a = dev.createBuffer({ size: 8 * T.n, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }), b = dev.createBuffer({ size: 8 * T.n, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }); own.push(a, b);
+      const en = dev.createCommandEncoder(); en.resolveQuerySet(T.qs, 0, T.n, a, 0); en.copyBufferToBuffer(a, 0, b, 0, 8 * T.n); dev.queue.submit([en.finish()]); await b.mapAsync(GPUMapMode.READ);
+      const t = new BigUint64Array(b.getMappedRange()), t0 = t.reduce((x, y) => y > 0n && y < x ? y : x, t[0] || 0n), ms = i => Number(t[i] - t0) / 1e6, sum = new Map(); let end = ms(0), all = 0;
+      T.who.forEach((w, i) => { const e = ms(2 * i + 1), d = Math.max(0, e - Math.max(end, ms(2 * i))); end = Math.max(end, e); all += d; const r = sum.get(w) || [0, 0]; r[0] += d; r[1]++; sum.set(w, r); });
+      return { all: all / frames, passes: T.who.length / frames, by: [...sum].map(([w, r]) => [w, r[0] / frames, r[1] / frames]).sort((x, y) => y[1] - x[1]) };
+    } catch (e) { E.tm = null; return { err: String(e && e.message || e).slice(0, 80) }; } finally { for (const x of own) x.destroy(); } };
+  E.flush = function () { endPass(); batch = 0; if (!enc) return; if (ringAt) dev.queue.writeBuffer(ring, 0, stage, 0, ringAt); dev.queue.submit([enc.finish()]); enc = null; ringAt = 0; };
+  // a page can queue work faster than a slow GPU finishes it: count frames still in flight so the loop can wait instead of piling up
+  let inflight = 0; E.endFrame = function () { E.flush(); E.present(); inflight++; dev.queue.onSubmittedWorkDone().then(() => { inflight--; }, () => { inflight--; }); };
+  E.busy = function () { return inflight >= 2; };
+  E.sync = async function () { E.flush(); await dev.queue.onSubmittedWorkDone(); };
+  const need = () => { endPass(); if (!enc) enc = dev.createCommandEncoder(); if (!sched) { sched = true; queueMicrotask(() => { sched = false; E.flush(); }); } return enc; };
+  const LAY = { float: [4, 4], int: [4, 4], vec2: [8, 8], ivec2: [8, 8], vec3: [16, 12], vec4: [16, 16], mat3: [16, 48], mat4: [16, 64] };
+  const emptyBGL = dev.createBindGroupLayout({ entries: [] }), emptyBG = dev.createBindGroup({ layout: emptyBGL, entries: [] });
+  // devices that cannot filter 32-bit float textures: blend the four nearest texels in the shader. (v60b) For every
+  // sampler a draw binds a float32 texture to that is meant to be filtered (made without `nearest`), whatever its name:
+  // v60 rewrote a fixed list of names (the height and water maps) and missed the creek's uSurf, so its foam was drawn
+  // in simulation-cell blocks on phones. The float32 textures are never mip-mapped or repeating, so the blend reads
+  // level 0, clamped, as the sampler would
+  const TEXBIL = nm => `
+fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimensions(${nm})); let g = uv * N - 0.5; let i = vec2<i32>(floor(g)); let f = fract(g); let m = vec2<i32>(N) - 1; let z = vec2<i32>(0);
+  return mix(mix(textureLoad(${nm}, clamp(i, z, m), 0), textureLoad(${nm}, clamp(i + vec2<i32>(1, 0), z, m), 0), f.x), mix(textureLoad(${nm}, clamp(i + vec2<i32>(0, 1), z, m), 0), textureLoad(${nm}, clamp(i + vec2<i32>(1, 1), z, m), 0), f.x), f.y); }`;
+  const manual = (code, names) => { let add = '';
+    for (const nm of names) { let hit = false; for (const fn of ['textureSampleLevel', 'textureSample']) { const head = fn + '(' + nm + ', ' + nm + '_s, ';
+      for (let at = code.indexOf(head); at >= 0; at = code.indexOf(head, at + 1)) { let i = at + head.length, d = 0, end = -1, close = -1;
+        for (; i < code.length; i++) { const ch = code[i]; if (ch === '(') d++; else if (ch === ')') { if (d === 0) { close = i; break; } d--; } else if (ch === ',' && d === 0 && end < 0) end = i; }
+        code = code.slice(0, at) + 'texBil_' + nm + '(' + code.slice(at + head.length, end < 0 ? close : end) + ')' + code.slice(close + 1); hit = true; } }
+      if (hit) add += TEXBIL(nm); }
+    return code + add; };
+  const modules = {}; let pid = 0;
+  // (v60b) a program's modules for a draw signature (sig, E.draw): the samplers marked b rewritten by manual. Made once
+  // per program and signature; the same set of names shares its modules across programs' draws
+  const modsFor = (p, sig) => { let m = p.mods.get(sig); if (m) return m;
+    const names = p.e.samplers.filter((nm, i) => sig[i] === 'b'), k = p.key + '|' + names.join(',');
+    m = modules[k] || (modules[k] = { k, fs: dev.createShaderModule({ code: PRE + manual(p.e.fs, names) }), vs: p.e.vs ? dev.createShaderModule({ code: PRE + manual(p.e.vs, names) }) : null });
+    p.mods.set(sig, m); return m; };
+  // (v63) what a pipeline is made with is kept by what it is, not by the program object that first asked for it: the
+  // uniform layout and bind group by the uniform block's size (lay0), the texture layout by which samplers filter (lay1),
+  // the pipeline by its modules, layouts and state (pipeCache). A program made again for the same shader (a scene built
+  // again) finds them all, and compiles nothing
+  const lay0 = new Map(), lay1 = new Map(), pipeCache = new Map();
+  E.audit = window.SAMPLER_AUDIT ? new Set() : null; // (tests: every program, sampler, bound format and its sig letter)
+  E.program = function (fs, vs) {
+    const key = E.hash(fs + '\u0000' + (vs || '')); if (window.__SH) window.__SH.push([fs, vs || null, key]);
+    // (the build's capture run translates a shader the bundle does not have yet on the spot: tools/gpu/capture.js)
+    const e = E.WGSL[key] || (window.__WGSL_MISS && (E.WGSL[key] = window.__WGSL_MISS(fs, vs || null, key)));
+    if (!e) throw new Error('this shader is not in the WebGPU bundle (' + key + ')');
+    // (without float32-filterable the modules are made per draw signature: modsFor)
+    const m = E.f32filter ? modules[key] || (modules[key] = { k: key, fs: dev.createShaderModule({ code: PRE + e.fs }), vs: e.vs ? dev.createShaderModule({ code: PRE + e.vs }) : null }) : null;
+    const p = { e, key, id: ++pid, m, mods: new Map(), u: {}, pipes: new Map(), bg: new Map(), last: {}, disc: /\bdiscard\b/.test(e.fs) };
+    { const has = (t, i) => !!t && new RegExp('@group\\(1\\) @binding\\(' + 2 * i + '\\)\\s').test(t); // ((v83) sees: 1 vertex, 2 fragment, for each sampler)
+      p.sees = e.samplers.map((nm, i) => (has(e.vs, i) ? 1 : 0) | (has(e.fs, i) ? 2 : 0)); p.vk = p.sees.join(''); p.impl = e.samplers.map(nm => e.fs.includes('textureSample(' + nm + ',') || e.fs.includes('textureSample(' + nm + '_,')); }
+    let off = 0; for (const u of e.uniforms) { const [al, sz] = LAY[u.type]; off = Math.ceil(off / al) * al; p.u[u.name] = { off, type: u.type }; off += sz; }
+    p.ubSize = Math.ceil(off / 16) * 16; p.slot = Math.ceil(Math.max(p.ubSize, 16) / ALIGN) * ALIGN;
+    p.buf = new ArrayBuffer(Math.max(p.ubSize, 16)); p.f = new Float32Array(p.buf); p.i = new Int32Array(p.buf); p.b = new Uint8Array(p.buf);
+    if (p.ubSize) { let l0 = lay0.get(p.ubSize);
+      if (!l0) { const bgl = dev.createBindGroupLayout({ entries: [{ binding: 0, visibility: 3, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: p.ubSize } }] });
+        l0 = { bgl, bg: dev.createBindGroup({ layout: bgl, entries: [{ binding: 0, resource: { buffer: ring, size: p.ubSize } }] }) }; lay0.set(p.ubSize, l0); }
+      p.bgl0 = l0.bgl; p.bg0 = l0.bg; }
+    if (e.fs.length > 12000 && e.uniforms.length > 4) E.fix(p); progs.add(p); if (E.own) { p.own = E.own; E.own.progs.add(p); } return p;
+  };
+  // ((v97) a program made at its first draw, for the scene that asked for it; one that is never drawn costs nothing)
+  E.later = function (fs, vs) { const own = E.own; let p = null; return { mk() { if (!p) { const was = E.own; E.own = own; try { p = E.program(fs, vs); } finally { E.own = was; } } return p; } }; };
+  const setU = (p, U) => { for (const k in p.u) { const v = U[k]; if (v === undefined) continue; const u = p.u[k], o = u.off >> 2;
+    switch (u.type) { case 'float': p.f[o] = v; break; case 'int': p.i[o] = v; break; case 'ivec2': p.i[o] = v[0]; p.i[o + 1] = v[1]; break;
+      case 'vec2': p.f[o] = v[0]; p.f[o + 1] = v[1]; break; case 'vec3': p.f[o] = v[0]; p.f[o + 1] = v[1]; p.f[o + 2] = v[2]; break; case 'vec4': p.f[o] = v[0]; p.f[o + 1] = v[1]; p.f[o + 2] = v[2]; p.f[o + 3] = v[3]; break;
+      case 'mat3': for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) p.f[o + c * 4 + r] = v[c * 3 + r]; break; case 'mat4': p.f.set(v, o); break; } } };
+  // ((v102e) a program compiled again with the values that stay the same written in)
+  const fixMods = new Map(), FN = { float: 1, int: 1, vec2: 2, ivec2: 2, vec3: 3, vec4: 4 };
+  const LIVE = 'uTime uDt uEye uEyeP uCam uFov uCine uPatch uStage uAll uWK uRep uBo uHz3 uFoc uWind uWind2 uSwayS uWP2 uL uReq uK uDir uFinal uLvl uTx uM uShW uDbg uDbgW uClock'.split(' ');
+  E.fix = function (p, live) { const L = new Set(live || LIVE), at = [], of = []; for (const k in p.u) if (!L.has(k) && FN[p.u[k].type]) for (let c = 0; c < FN[p.u[k].type]; c++) { at.push((p.u[k].off >> 2) + c); of.push(k); } p.fx = { L, at, of, ch: p.fx ? p.fx.ch : new Map(), v: null, n: 0, m: null, bad: false }; return p; };
+  const fixText = (p, sig) => { const e = p.e, head = /struct UB \{([^}]*)\}/.exec(e.fs); if (!head) return null; const nm = [...head[1].matchAll(/(\w+)\s*:/g)].map(m => m[1]); if (nm.length !== e.uniforms.length) return null;
+    const num = x => { if (!Number.isFinite(x)) throw 0; return Math.abs(x) < 1e-37 ? '0f' : x + 'f'; }, W = { vec2: 'vec2<f32>', vec3: 'vec3<f32>', vec4: 'vec4<f32>', ivec2: 'vec2<i32>' }, K = new Map(); let add = '';
+    try { e.uniforms.forEach((u, i) => { const n = FN[u.type]; if (!n || p.fx.L.has(u.name)) return; const o = p.u[u.name].off >> 2, int = u.type[0] === 'i', a = []; for (let c = 0; c < n; c++) a.push(int ? p.i[o + c] + 'i' : num(p.f[o + c]));
+      K.set(nm[i], 'fx_' + nm[i]); add += 'const fx_' + nm[i] + (n > 1 ? ' = ' + W[u.type] + '(' + a.join(', ') + ');\n' : ': ' + (int ? 'i32' : 'f32') + ' = ' + a[0] + ';\n'); }); } catch (x) { return null; }
+    const t = p.m ? e.fs : manual(e.fs, e.samplers.filter((q, i) => sig[i] === 'b')); return add + t.replace(/\bglobal\.(\w+)/g, (m, q) => K.get(q) || m); };
+  const fixed = (p, sig) => { const F = p.fx; if (F.bad || window.GPU_FIX === 0) return null; let same = !!F.v; if (!F.v) F.v = new Int32Array(F.at.length);
+    let hit = null; for (let i = 0; i < F.at.length; i++) { const x = p.i[F.at[i]]; if (F.v[i] !== x) { F.v[i] = x; same = false; (hit || (hit = new Set())).add(F.of[i]); } }
+    if (!same) { F.n++ > 0 && !E.fixHold && hit.forEach(k => { const c = (F.ch.get(k) || 0) + 1; F.ch.set(k, c); if (c === 3) { F.L.add(k); F.re = true; } }); F.n = 1; F.m = null; if (F.re) E.fix(p, F.L); return null; }
+    if (++F.n < (window.GPU_FIXN || 40)) return null; if (F.m && F.m.sig === sig) return F.m; const k = p.key + '|' + sig + '|' + E.hash(F.v.join(',')); let m = fixMods.get(k);
+    if (!m) { const code = fixText(p, sig); if (!code) { F.bad = true; return null; } if (fixMods.size > 24) fixMods.clear(); m = { sig, k, code, fs: null, pipes: new Map() }; fixMods.set(k, m); } return F.m = m; };
+  // (the second pipeline of a draw: null until it is there. One is made at a time, 1.5 s after the last of the page's own)
+  let fixBusy = false; E.lastPipe = 0; const fixPipe = (m, pk, mk) => { const q = m.pipes.get(pk); if (q) { E._nf = (E._nf || 0) + 1; return q; } if (q === null || fixBusy || performance.now() - E.lastPipe < (window.GPU_FIXN ? 0 : 1500)) return null;
+    m.pipes.set(pk, null); fixBusy = true; E.fixing = () => fixBusy; E._nfp = (E._nfp || 0) + 1; mk().then(x => { m.pipes.set(pk, x); fixBusy = false; }, x => { fixBusy = false; E.fixErr = String(x && x.message || x).slice(0, 300); console.warn('second shader: ' + E.fixErr); }); return null; };
+  const scratch = new Map(); const scratchDepth = (w, h) => { const k = w + 'x' + h; let d = scratch.get(k); if (!d) { if (scratch.size > 12) { for (const x of scratch.values()) gGone(x.t); scratch.clear(); } const t = gTex({ size: [w, h], format: 'depth24plus', usage: TU.RENDER_ATTACHMENT }, 'scratch depth'); d = { t, v: t.createView() }; scratch.set(k, d); } return d.v; };
+  // (v63) the scratch depth buffers let go (a scene unloaded: E.resetShared); they are made again as draws ask for them
+  E.dropScratch = function () { E.flush(); for (const x of scratch.values()) gGone(x.t); scratch.clear(); };
+  const BLEND = { add: { color: { srcFactor: 'one', dstFactor: 'one' }, alpha: { srcFactor: 'one', dstFactor: 'one' } }, premul: { color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'zero', dstFactor: 'one' } }, dist: { color: { srcFactor: 'zero', dstFactor: 'one' }, alpha: { srcFactor: 'one', dstFactor: 'zero' } } };
+  // ((v83) a fragment program as compute: its own translated text with a compute entry point in place of the fragment one,
+  // the pixel's place from the invocation's, the outputs stored in the target textures. blk: only the 8 x 8 blocks the
+  // water step's vertex shader (NC_BLKVS) would have drawn)
+  const fnEnd = (t, i) => { let d = 0; for (; i < t.length; i++) { if (t[i] === '{') d++; else if (t[i] === '}' && --d === 0) return i; } return -1; };
+  const callEnd = (t, i) => { let d = 0; for (; i < t.length; i++) { if (t[i] === '(') d++; else if (t[i] === ')' && --d === 0) return i; } return -1; };
+  const compText = (p, names, tg, blk) => { // ((v83d) blk: 0, or the radius in blocks; the map is the group's last texture, one texel for 8 x 8 cells, or for more when the target is finer than the grid)
+    let t = manual(p.e.fs, names);
+    for (let at = t.indexOf('textureSample('); at >= 0; at = t.indexOf('textureSample(', at + 5)) { const c = callEnd(t, at + 13); t = t.slice(0, at) + 'textureSampleLevel' + t.slice(at + 13, c) + ', 0.0' + t.slice(c); }
+    const at = t.indexOf('@fragment'), b0 = t.indexOf('{', t.indexOf('-> FragmentOutput', at)), b1 = fnEnd(t, b0); if (at < 0 || b0 < 0 || b1 < 0) return null;
+    let body = t.slice(b0 + 1, b1); const r = /return FragmentOutput\(([^;]*)\);/.exec(body); if (!r) return null; const vals = r[1].split(',').map(x => x.trim()).filter(Boolean); if (vals.length !== tg.length) return null;
+    body = body.replace(r[0], vals.map((v, i) => 'textureStore(cOut' + i + ', vec2<i32>(gid.xy), ' + v + ');').join(' '));
+    let pre = tg.map((x, i) => '@group(2) @binding(' + i + ') var cOut' + i + ': texture_storage_2d<' + x.format + ', write>;').join('\n') + '\n', chk = '';
+    if (blk) { pre += '@group(2) @binding(' + tg.length + ') var cBlk: texture_2d<f32>;\nvar<workgroup> cOn: u32;\n'; chk = `
+  if (li == 0u) { var on = false; let bn = vec2<i32>(textureDimensions(cBlk)); let cs = max(1, (i32(textureDimensions(cOut0).x) + 7) / 8 / bn.x); let b = vec2<i32>(wid.xy) / cs;
+    for (var j = -${blk}; j <= ${blk}; j++) { for (var i = -${blk}; i <= ${blk}; i++) { let n = b + vec2<i32>(i, j); if (all(n >= vec2<i32>(0)) && all(n < bn)) { if (textureLoad(cBlk, n, 0).y > 0.5) { on = true; } } } } cOn = select(0u, 1u, on); }
+  if (workgroupUniformLoad(&cOn) == 0u) { return; }`; }
+    return PRE + t.slice(0, at) + pre + `@compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) gid: vec3<u32>, @builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) li: u32) {${chk}
+  let cSize = textureDimensions(cOut0); if (gid.x >= cSize.x || gid.y >= cSize.y) { return; }
+  let gl_FragCoord = vec4<f32>(vec2<f32>(gid.xy) + 0.5, 0.0, 1.0); let vUV = gl_FragCoord.xy / vec2<f32>(cSize);` + body + '}\n' + t.slice(b1 + 1); };
+  const layC = new Map(), layO = new Map(); let layCU = new Map();
+  const compute = (o, p, e, tg, tex, sig, ids) => {
+    if (o.blend || o.depth || o.clearDepth || o.index || o.instances || e.depth || p.disc || p.noComp || (e.vs ? !o.blk : !!o.count) || tg.length > 4) return false;
+    for (const t of tg) if (!t.sto || t.w !== tg[0].w || t.h !== tg[0].h) return false;
+    for (let i = 0; i < tex.length; i++) if (p.impl[i] && tex[i].mips > 1) return false;
+    const br = o.blkT ? o.blkR | 0 : 0, fm = tg.map(t => t.format).join(',') + (br ? '|b' : ''), pk = 'c' + sig + '|' + fm + br; let c = p.pipes.get(pk);
+    if (!c) { const names = e.samplers.filter((nm, i) => sig[i] === 'b'), gk = 'c|' + p.key + '|' + p.ubSize + '|' + sig + '|' + fm + br; c = pipeCache.get(gk);
+      if (!c) { const code = compText(p, names, tg, br); if (!code) { p.noComp = true; return false; }
+        const use = e.samplers.map((nm, i) => p.sees[i] & 2 ? 1 : 0), lk = use.join('') + sig.replace(/b/g, 'u');
+        let l1 = layC.get(lk); if (!l1) { const en = []; tex.forEach((t, i) => { if (!use[i]) return; en.push({ binding: 2 * i, visibility: 4, texture: { sampleType: t.unfilt ? 'unfilterable-float' : 'float' } }); en.push({ binding: 2 * i + 1, visibility: 4, sampler: { type: t.unfilt ? 'non-filtering' : 'filtering' } }); }); l1 = dev.createBindGroupLayout({ entries: en }); layC.set(lk, l1); }
+        let l2 = layO.get(fm); if (!l2) { l2 = dev.createBindGroupLayout({ entries: tg.map((t, i) => ({ binding: i, visibility: 4, storageTexture: { access: 'write-only', format: t.format } })).concat(br ? [{ binding: tg.length, visibility: 4, texture: { sampleType: 'unfilterable-float' } }] : []) }); layO.set(fm, l2); }
+        let l0 = null; if (p.ubSize) { l0 = layCU.get(p.ubSize); if (!l0) { const bgl = dev.createBindGroupLayout({ entries: [{ binding: 0, visibility: 4, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: p.ubSize } }] });
+          l0 = { bgl, bg: dev.createBindGroup({ layout: bgl, entries: [{ binding: 0, resource: { buffer: ring, size: p.ubSize } }] }) }; layCU.set(p.ubSize, l0); } }
+        const lay = dev.createPipelineLayout({ bindGroupLayouts: [l0 ? l0.bgl : emptyBGL, l1, l2] }); E.lastPipe = performance.now(); c = { use, l0, l1, l2, lay, pipe: dev.createComputePipeline({ layout: lay, compute: { module: dev.createShaderModule({ code }), entryPoint: 'main' } }) }; pipeCache.set(gk, c); }
+      p.pipes.set(pk, c); }
+    const bk = 'c' + sig + ids + '>' + tg.map(t => t.id).join(',') + (br ? '/' + o.blkT.id : ''); let g = p.bg.get(bk);
+    if (!g) { const en = []; tex.forEach((t, i) => { if (c.use[i]) { en.push({ binding: 2 * i, resource: t.view }); en.push({ binding: 2 * i + 1, resource: samplerFor(t) }); } });
+      g = { g1: dev.createBindGroup({ layout: c.l1, entries: en }), g2: dev.createBindGroup({ layout: c.l2, entries: tg.map((t, i) => ({ binding: i, resource: t.rt })).concat(br ? [{ binding: tg.length, resource: o.blkT.view }] : []) }) }; if (p.bg.size > 64) p.bg.clear(); p.bg.set(bk, g); }
+    if (ringAt + p.slot > RING) E.flush();
+    const at = ringAt; if (p.ubSize) { stage.set(p.b, at); ringAt += p.slot; }
+    tmk(p); if (!cpass) { const en = need(); cpass = en.beginComputePass({ timestampWrites: tmw(p) }); E._np = (E._np || 0) + 1; }
+    let cp = c.pipe; if (p.fx) { const m = fixed(p, sig); if (m) { const q = fixPipe(m, pk, () => { const code = compText({ e: { fs: m.code } }, [], tg, br); return code ? dev.createComputePipelineAsync({ layout: c.lay, compute: { module: dev.createShaderModule({ code }), entryPoint: 'main' } }) : Promise.reject(new Error('no compute text')); }); if (q) cp = q; } }
+    cpass.setPipeline(cp); if (c.l0) cpass.setBindGroup(0, c.l0.bg, [at]); else cpass.setBindGroup(0, emptyBG); cpass.setBindGroup(1, g.g1); cpass.setBindGroup(2, g.g2);
+    cpass.dispatchWorkgroups(Math.ceil(tg[0].w / 8), Math.ceil(tg[0].h / 8)); E._nd = (E._nd || 0) + 1; E._ncd = (E._ncd || 0) + 1; if (++batch >= 256) E.flush(); return true; };
+  E.draw = function (o) {
+    if (o.p.mk) o.p = o.p.mk();
+    const p = o.p, e = p.e; if (o.U) setU(p, o.U);
+    const tg = o.target ? (Array.isArray(o.target) ? o.target : [o.target]) : null;
+    // textures
+    const U = o.U || {}; let sig = '', ids = ''; const tex = [];
+    // (sig: per sampler f filterable, u a float32 texture read as it is (made `nearest`), b one blended in the shader)
+    for (const nm of e.samplers) { const t = U[nm] || p.last[nm] || dummy; p.last[nm] = t; tex.push(t); sig += t.unfilt ? (t.lin ? 'b' : 'u') : 'f'; ids += t.id + (t.nearest ? 'n' : '') + ','; if (E.audit) E.audit.add(p.key + ' ' + nm + ' ' + t.format + ' ' + sig[sig.length - 1]); }
+    const mods = p.m || modsFor(p, sig);
+    if (tg && (E.comp || E.small && tg[0].w * tg[0].h <= 16384) && compute(o, p, e, tg, tex, sig, ids)) return; // ((v83))
+    const v1 = E.vis1, pat = sig.replace(/b/g, 'u') + (v1 ? p.vk : ''); let bgl1 = lay1.get(pat); // ((v63) shared: u unfilterable, f filterable, per sampler)
+    if (!bgl1) { const en = []; tex.forEach((t, i) => { const vi = v1 ? p.sees[i] : 3; if (!vi) return; en.push({ binding: 2 * i, visibility: vi, texture: { sampleType: t.unfilt ? 'unfilterable-float' : 'float' } }); en.push({ binding: 2 * i + 1, visibility: vi, sampler: { type: t.unfilt ? 'non-filtering' : 'filtering' } }); });
+      bgl1 = dev.createBindGroupLayout({ entries: en }); lay1.set(pat, bgl1); }
+    const bk = (v1 ? '' : '3') + sig + ids; let bg1 = p.bg.get(bk);
+    if (!bg1) { const en = []; tex.forEach((t, i) => { if (v1 && !p.sees[i]) return; en.push({ binding: 2 * i, resource: t.view }); en.push({ binding: 2 * i + 1, resource: samplerFor(t) }); }); bg1 = dev.createBindGroup({ layout: bgl1, entries: en }); if (p.bg.size > 64) p.bg.clear(); p.bg.set(bk, bg1); }
+    // target and state
+    const w = tg ? tg[0].w : (E.OW || E.W), h = tg ? tg[0].h : (E.OH || E.H);
+    const wantDepth = !!(o.depth || o.clearDepth || e.depth), ownDepth = wantDepth && tg && tg[0].depthView && (o.depth || o.clearDepth);
+    const dcmp = o.depth === 'less' ? 'less' : 'always', dwr = !!(o.depth && o.depthWrite);
+    const topo = o.topology === 'points' ? 'point-list' : 'triangle-list';
+    const pk = (tg ? tg.map(t => t.format).join(',') : 'screen') + '|' + (wantDepth ? dcmp + (dwr ? 'w' : '') : '-') + '|' + (o.blend || '') + '|' + topo + '|' + sig + (v1 ? '' : '3');
+    let pipe = p.pipes.get(pk);
+    const pipeDesc = fsm => { const bl = o.blend ? BLEND[o.blend] : undefined; return { layout: dev.createPipelineLayout({ bindGroupLayouts: [p.ubSize ? p.bgl0 : emptyBGL, bgl1] }),
+      vertex: { module: mods.vs || (tg ? fsqData : fsqScreen), entryPoint: 'main' },
+      fragment: { module: fsm, entryPoint: 'main', targets: tg ? tg.map(t => ({ format: t.format, blend: bl })) : [{ format: canvasFmt, blend: bl }] },
+      depthStencil: wantDepth ? { format: 'depth24plus', depthWriteEnabled: dwr, depthCompare: dcmp } : undefined, primitive: { topology: topo } }; };
+    if (!pipe) {
+      const gk = mods.k + '|' + p.ubSize + '|' + pk; pipe = pipeCache.get(gk); // ((v63) shared by every program of this shader)
+      if (!pipe) {
+        pipe = dev.createRenderPipeline(pipeDesc(mods.fs)); E.lastPipe = performance.now();
+        pipeCache.set(gk, pipe);
+        if (window.GPU_TRACE) console.log('pipe ' + p.key + ' ' + pk + ' #' + (E._nd || 0));
+      }
+      p.pipes.set(pk, pipe);
+    }
+    if (p.fx) { const m = fixed(p, sig); if (m) { const q = fixPipe(m, pk, () => dev.createRenderPipelineAsync(pipeDesc(m.fs || (m.fs = dev.createShaderModule({ code: PRE + m.code }))))); if (q) pipe = q; } } // ((v102e))
+    if (ringAt + p.slot > RING) E.flush();
+    const at = ringAt; if (p.ubSize) { stage.set(p.b, at); ringAt += p.slot; }
+    const cv = o.clear ? { r: o.clear[0], g: o.clear[1], b: o.clear[2], a: o.clear[3] } : undefined;
+    const views = tg ? tg.map(t => t.rt) : [screenView()];
+    // a full-screen pass that writes every pixel does not need the target's old contents: saying so spares a phone's
+    // graphics chip from loading the whole target back in before each pass
+    const fresh = !o.sc && !!o.clear || (!o.sc && !o.count && !o.blend && !p.disc && o.depth !== 'less' && window.GPU_LOAD !== 1), fc = cv || { r: 0, g: 0, b: 0, a: 0 };
+    const depthV = wantDepth ? (ownDepth ? tg[0].depthView : scratchDepth(w, h)) : null;
+    // ((v81) on a phone's chip each pass costs its own load and store of the target: a draw that adds to what the last
+    // one drew goes on in its pass, unless it reads that target)
+    const joins = E.join && open && tg && !fresh && !o.ft && !o.clearDepth && open.dv === depthV && (!wantDepth || ownDepth) && open.tg.length === tg.length && tg.every((t, i) => t === open.tg[i]) && !tex.some(t => open.tg.includes(t));
+    const en = joins ? null : need();
+    const pass = joins ? open.pass : en.beginRenderPass({ colorAttachments: views.map((v, i) => { const t = !fresh && o.ft && o.ft[i]; return { view: v, loadOp: fresh || t ? 'clear' : 'load', clearValue: fresh ? fc : t ? { r: t[0], g: t[1], b: t[2], a: t[3] } : undefined, storeOp: 'store' }; }), timestampWrites: tmw(p), // ((v85) ft: this target starts as this colour)
+      depthStencilAttachment: wantDepth ? (ownDepth ? { view: tg[0].depthView, depthLoadOp: o.clearDepth || (fresh && dwr && dcmp === 'always') ? 'clear' : 'load', depthClearValue: 1, depthStoreOp: 'store' } : { view: scratchDepth(w, h), depthLoadOp: 'clear', depthClearValue: 1, depthStoreOp: 'discard' }) : undefined });
+    pass.setPipeline(pipe); if (p.ubSize) pass.setBindGroup(0, p.bg0, [at]); else pass.setBindGroup(0, emptyBG); pass.setBindGroup(1, bg1);
+    if (o.sc) pass.setScissorRect(...o.sc); else if (joins && open.sc) pass.setScissorRect(0, 0, w, h); if (joins) open.sc = !!o.sc; // ((v83))
+    if (o.index) { pass.setIndexBuffer(o.index.buf, 'uint32'); if (o.index.ind) pass.drawIndexedIndirect(o.index.ind, o.index.at || 0); else pass.drawIndexed(o.index.n); } // ((v81))
+    else pass.draw(o.count || 3, o.instances || 1);
+    if (!joins) { open = { pass, tg: tg || [], dv: depthV, sc: !!o.sc }; if (!tg) endPass(); E._np = (E._np || 0) + 1; } // (_np: passes begun, _nd: draws)
+    E._nd = (E._nd || 0) + 1; if (window.GPU_TRACE || ++batch >= (window.GPU_BATCH || 48)) E.flush();
+  };
+  E.pass = function (p, U, target) { E.draw({ p, U, target }); };
+  E.clear = function (t, c) { c = c || [0, 0, 0, 0]; const pass = need().beginRenderPass({ colorAttachments: [{ view: t.rt, loadOp: 'clear', clearValue: { r: c[0], g: c[1], b: c[2], a: c[3] }, storeOp: 'store' }] }); pass.end(); };
+  // (v64) texture a's level 0 copied into b (same size and format), in order with the draws recorded so far: the
+  // ground kept for undo (Landscape L.keep) and put back from it, bit for bit
+  E.copy = function (a, b) { need().copyTextureToTexture({ texture: a.g }, { texture: b.g }, [a.w, a.h]); };
+  E.copyRows = function (a, y0, b, y1, h) { need().copyTextureToTexture({ texture: a.g, origin: [0, y0] }, { texture: b.g, origin: [0, y1] }, [a.w, h]); }; // ((v85) whole rows)
+  E.copyDepth = function (a, b) { need().copyTextureToTexture({ texture: a.dg }, { texture: b.dg }, [a.w, a.h]); };
+  // ((v63b) fail: called with an Error when the buffer cannot be mapped (a lost device), so a caller that waits for the
+  // answer finishes; without it such a read is dropped, as the per-frame reads (pick, sound) want)
+  E.read = function (t, w, h, cb, fail) {
+    if (!t.f32) throw new Error('E.read: float32 textures only');
+    const bpp = t.fmt === 'r32f' ? 4 : 16, bpr = Math.ceil(w * bpp / 256) * 256, buf = gBuf({ size: bpr * h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }, 'read-back');
+    need().copyTextureToBuffer({ texture: t.g }, { buffer: buf, bytesPerRow: bpr, rowsPerImage: h }, [w, h]); E.flush();
+    // ((v63) the copy is submitted here, so the texture may be destroyed before the answer comes back: the answer only
+    // reaches JavaScript; and a read whose buffer failed to map still lets the buffer go)
+    buf.mapAsync(GPUMapMode.READ).then(() => { const src = new Float32Array(buf.getMappedRange()), out = new Float32Array(w * h * 4), n = bpp / 4;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let k = 0; k < n; k++) out[(y * w + x) * 4 + k] = src[y * (bpr / 4) + x * n + k];
+      buf.unmap(); gGone(buf); cb(out); }, e => { gGone(buf); if (fail) fail(new Error('the GPU did not return the read-back (' + String(e && e.message || e) + ')')); });
+  };
+  // ((v81) index buffers for meshes whose vertex shader numbers its corners itself (6 a cell, the cell q = id / 6):
+  // NX x NZ cells, only those keep(x, y) allows, each corner once and in blocks of 8 x 8 cells, so a corner's shader
+  // runs about once instead of six times)
+  E.buf = (size, usage, who) => { const B = GPUBufferUsage; let u = 0; for (const k of usage.split(' ')) u |= B[k]; return gBuf({ size, usage: u }, who || 'mesh index'); };
+  E.freeBuf = b => { if (b) { E.flush(); gGone(b); } };
+  E.gridIndex = function (NX, NZ, keep) {
+    const K = keep || (() => true), id = (x, y) => { // a corner's number: from one of the kept cells around it
+      if (x < NX && y < NZ && K(x, y)) return 6 * (y * NX + x); if (x > 0 && y < NZ && K(x - 1, y)) return 6 * (y * NX + x - 1) + 1;
+      if (x > 0 && y > 0 && K(x - 1, y - 1)) return 6 * ((y - 1) * NX + x - 1) + 2; return 6 * ((y - 1) * NX + x) + 5; };
+    const a = []; for (let by = 0; by < NZ; by += 8) for (let bx = 0; bx < NX; bx += 8) for (let y = by; y < Math.min(by + 8, NZ); y++) for (let x = bx; x < Math.min(bx + 8, NX); x++) if (K(x, y)) {
+      const p = id(x, y), q = id(x + 1, y), r = id(x + 1, y + 1), t = id(x, y + 1); a.push(p, q, r, p, r, t); }
+    const buf = E.buf(4 * a.length, 'INDEX COPY_DST'); dev.queue.writeBuffer(buf, 0, new Uint32Array(a)); return { buf, n: a.length };
+  };
+  // ((v81) a compute program (WGSL) run once: textures, then buffers, then its numbers, bound in that order)
+  const comps = new Map();
+  E.compute = function (code, o) {
+    let c = comps.get(code); if (!c) { const m = dev.createShaderModule({ code });
+      const bgl = dev.createBindGroupLayout({ entries: o.tex.map((t, i) => ({ binding: i, visibility: 4, texture: { sampleType: 'unfilterable-float' } })).concat(o.buf.map((b, i) => ({ binding: o.tex.length + i, visibility: 4, buffer: { type: 'storage' } })), [{ binding: o.tex.length + o.buf.length, visibility: 4, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: 4 * o.u.length } }], (o.tex2 || []).map((t, i) => ({ binding: o.tex.length + o.buf.length + 1 + i, visibility: 4, texture: { sampleType: 'unfilterable-float' } }))) }); // ((v89) tex2)
+      c = { bgl, bgs: new Map(), pipe: dev.createComputePipeline({ layout: dev.createPipelineLayout({ bindGroupLayouts: [bgl] }), compute: { module: m, entryPoint: 'main' } }) }; comps.set(code, c); }
+    if (ringAt + ALIGN > RING) E.flush();
+    const en = need(), at = ringAt; stage.set(new Uint8Array(new Uint32Array(o.u).buffer), at); ringAt += ALIGN;
+    const k = o.tex.concat(o.tex2 || []).map(t => t.id).join(',') + '|' + (o.key || ''); let bg = c.bgs.get(k); // (key: names the buffers)
+    if (!bg || bg.b !== o.buf[0]) { bg = { b: o.buf[0], g: dev.createBindGroup({ layout: c.bgl, entries: o.tex.map((t, i) => ({ binding: i, resource: t.view })).concat(o.buf.map((b, i) => ({ binding: o.tex.length + i, resource: { buffer: b } })), [{ binding: o.tex.length + o.buf.length, resource: { buffer: ring, size: 4 * o.u.length } }], (o.tex2 || []).map((t, i) => ({ binding: o.tex.length + o.buf.length + 1 + i, resource: t.view }))) }) }; if (c.bgs.size > 16) c.bgs.clear(); c.bgs.set(k, bg); }
+    for (const [b, a] of o.reset || []) en.copyBufferToBuffer(a, 0, b, 0, 20);
+    const ps = en.beginComputePass({ timestampWrites: tmw({ nm: o.nm || 'lists' }) }); ps.setPipeline(c.pipe); ps.setBindGroup(0, bg.g, [at]); ps.dispatchWorkgroups(...o.n); ps.end(); E._nc = (E._nc || 0) + 1;
+  };
+  E.dropComputeGroups = () => { for (const c of comps.values()) c.bgs.clear(); };
+  E.zeroArgs = () => { const b = E.buf(20, 'COPY_SRC COPY_DST', 'indirect start'); dev.queue.writeBuffer(b, 0, new Uint32Array([0, 1, 0, 0, 0])); return b; };
+  // ((v83f) a compute kernel in raw WGSL. binds, in group 1: 't' a texture read, 'o' an rgba32float texture written ('h': rgba16float),
+  // 'r' / 'b' a storage buffer read / read and written. Its numbers are a uniform block at group 0. run: from the shared
+  // ring of uniforms, in the compute pass left open by the one before
+  E.kernel = function (code, binds, bytes) {
+    const l0 = dev.createBindGroupLayout({ entries: [{ binding: 0, visibility: 4, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: bytes } }] });
+    const l1 = dev.createBindGroupLayout({ entries: [...binds].map((c, i) => Object.assign({ binding: i, visibility: 4 }, c === 't' ? { texture: { sampleType: 'unfilterable-float' } } : c === 'o' ? { storageTexture: { access: 'write-only', format: 'rgba32float' } } : c === 'h' ? { storageTexture: { access: 'write-only', format: 'rgba16float' } } : { buffer: { type: c === 'r' ? 'read-only-storage' : 'storage' } })) });
+    return { l1, binds, slot: Math.ceil(bytes / ALIGN) * ALIGN, bgs: new Map(), bg0: dev.createBindGroup({ layout: l0, entries: [{ binding: 0, resource: { buffer: ring, size: bytes } }] }),
+      pipe: dev.createComputePipeline({ layout: dev.createPipelineLayout({ bindGroupLayouts: [l0, l1] }), compute: { module: dev.createShaderModule({ code }), entryPoint: 'main' } }) }; };
+  E.runKernel = function (k, u8, res, nx, ny = 1) {
+    const id = res.map(r => r.id).join(','); let g = k.bgs.get(id);
+    if (!g) { g = dev.createBindGroup({ layout: k.l1, entries: res.map((r, i) => ({ binding: i, resource: k.binds[i] === 't' ? r.view : k.binds[i] === 'o' || k.binds[i] === 'h' ? r.rt : { buffer: r.b } })) }); if (k.bgs.size > 64) k.bgs.clear(); k.bgs.set(id, g); }
+    if (ringAt + k.slot > RING) E.flush();
+    const at = ringAt; stage.set(u8, at); ringAt += k.slot;
+    tmk(k); if (!cpass) { const en = need(); cpass = en.beginComputePass({ timestampWrites: tmw(k) }); E._np = (E._np || 0) + 1; }
+    cpass.setPipeline(k.pipe); cpass.setBindGroup(0, k.bg0, [at]); cpass.setBindGroup(1, g); cpass.dispatchWorkgroups(nx, ny); E._nd = (E._nd || 0) + 1; E._ncd = (E._ncd || 0) + 1; if (++batch >= 256) E.flush(); };
+  E.kbuf = (bytes, who) => { const r = { id: 'k' + (++E._tid), b: gBuf({ size: bytes, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST }, who) }; if (E.own) (E.own.bufs || (E.own.bufs = [])).push(r); return r; }; // (freed with its scene)
+  // ((v83) Measure: the graphics chip's own prices, in microseconds a pass, smallest of three runs. Raw WGSL, so nothing to translate)
+  E.chipTest = async function () { if (!E.compCan) return ''; E.flush(); const W = 384, H = 256, out = [], us = x => x < 100 ? x.toFixed(1) : x.toFixed(0), made = [];
+    const mk = (w, h) => { const t = dev.createTexture({ size: [w, h], format: 'rgba32float', usage: TU.RENDER_ATTACHMENT | TU.TEXTURE_BINDING | TU.STORAGE_BINDING }); made.push(t); return t.createView(); };
+    const best = async (n, rec) => { let b = 1e9; for (let k = 0; k < 4; k++) { await dev.queue.onSubmittedWorkDone(); const t = performance.now(), en = dev.createCommandEncoder(); rec(en, n); dev.queue.submit([en.finish()]); await dev.queue.onSubmittedWorkDone(); if (k) b = Math.min(b, performance.now() - t); } return 1000 * b / n; };
+    const L = (e) => dev.createBindGroupLayout({ entries: e }), tx = v => ({ binding: 0, visibility: v, texture: { sampleType: 'unfilterable-float' } }), st = { binding: 1, visibility: 4, storageTexture: { access: 'write-only', format: 'rgba32float' } };
+    const ren = (vis, w, h) => { const l = L([tx(vis)]), m = dev.createShaderModule({ code: '@group(0) @binding(0) var a: texture_2d<f32>; @vertex fn v(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> { return vec4<f32>(f32((i << 1u) & 2u) * 2.0 - 1.0, f32(i & 2u) * 2.0 - 1.0, 0.0, 1.0); } @fragment fn f(@builtin(position) p: vec4<f32>) -> @location(0) vec4<f32> { return textureLoad(a, vec2<i32>(p.xy), 0) * 1.0001; }' });
+      const p = dev.createRenderPipeline({ layout: dev.createPipelineLayout({ bindGroupLayouts: [l] }), vertex: { module: m, entryPoint: 'v' }, fragment: { module: m, entryPoint: 'f', targets: [{ format: 'rgba32float' }] } }), v = [mk(w, h), mk(w, h)], g = v.map(x => dev.createBindGroup({ layout: l, entries: [{ binding: 0, resource: x }] }));
+      return (en, n) => { for (let i = 0; i < n; i++) { const q = en.beginRenderPass({ colorAttachments: [{ view: v[1 - i % 2], loadOp: 'clear', storeOp: 'store' }] }); q.setPipeline(p); q.setBindGroup(0, g[i % 2]); q.draw(3); q.end(); } }; };
+    const com = (body, w, h) => { const l = L([tx(4), st]), m = dev.createShaderModule({ code: '@group(0) @binding(0) var a: texture_2d<f32>; @group(0) @binding(1) var o: texture_storage_2d<rgba32float, write>; @compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) g: vec3<u32>) { let c = vec2<i32>(g.xy); var x = textureLoad(a, c, 0); ' + body + ' textureStore(o, c, x); }' });
+      const p = dev.createComputePipeline({ layout: dev.createPipelineLayout({ bindGroupLayouts: [l] }), compute: { module: m, entryPoint: 'main' } }), v = [mk(w, h), mk(w, h)], g = [0, 1].map(i => dev.createBindGroup({ layout: l, entries: [{ binding: 0, resource: v[i] }, { binding: 1, resource: v[1 - i] }] }));
+      return (en, n) => { const q = en.beginComputePass(); q.setPipeline(p); for (let i = 0; i < n; i++) { q.setBindGroup(0, g[i % 2]); q.dispatchWorkgroups(Math.ceil(w / 8), Math.ceil(h / 8)); } q.end(); }; };
+    const rp = await best(60, ren(2, W, H)), rv = await best(60, ren(3, W, H)), r8 = await best(120, ren(2, 8, 8)), cp = await best(60, com('x = x * 1.0001;', W, H)), c8 = await best(120, com('x = x * 1.0001;', 8, 8));
+    const ld = await best(24, com('for (var i = 0; i < 16; i++) { x = x + textureLoad(a, vec2<i32>((c.x + i * 3) % 384, (c.y + i) % 256), 0) * 0.01; }', W, H)), al = await best(12, com('for (var i = 0; i < 256; i++) { x = x * 0.999 + vec4<f32>(0.1, 0.2, 0.3, 0.4); x = x.yzwx * 1.001 + 0.01; }', W, H));
+    for (const t of made) t.destroy();
+    return 'drawing pass ' + us(rp) + ' us (' + us(rv) + ' the old way, tiny ' + us(r8) + '), compute step ' + us(cp) + ' (tiny ' + us(c8) + '), 16 reads ' + us(ld) + ', ' + (W * H * 256 * 16 / (al - cp) / 1000).toFixed(0) + ' GFLOPS'; };
+  // blurred half-size copies of a texture, level by level
+  const mipPipes = {}; const mipFS = dev.createShaderModule({ code: `@group(0) @binding(0) var t: texture_2d<f32>; @group(0) @binding(1) var s: sampler;
+@fragment fn main(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> { return textureSampleLevel(t, s, uv, 0.0); }` });
+  const mipSamp = dev.createSampler({ magFilter: 'linear', minFilter: 'linear' });
+  E.genMips = function (t) { if (t.mips <= 1) return false;
+    const pipe = mipPipes[t.format] || (mipPipes[t.format] = dev.createRenderPipeline({ layout: 'auto', vertex: { module: fsqData, entryPoint: 'main' }, fragment: { module: mipFS, entryPoint: 'main', targets: [{ format: t.format }] } }));
+    const en = need();
+    for (let l = 1; l < t.mips; l++) { const bg = dev.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: t.g.createView({ baseMipLevel: l - 1, mipLevelCount: 1 }) }, { binding: 1, resource: mipSamp }] });
+      const pass = en.beginRenderPass({ colorAttachments: [{ view: t.g.createView({ baseMipLevel: l, mipLevelCount: 1 }), loadOp: 'clear', storeOp: 'store' }] }); pass.setPipeline(pipe); pass.setBindGroup(0, bg); pass.draw(3); pass.end(); }
+    return true; };
+  return true;
+};

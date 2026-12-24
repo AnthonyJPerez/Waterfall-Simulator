@@ -1,19 +1,35 @@
-# Creekside — Waterfall Simulator
+# Creek Lab
 
-An ultra-realistic, real-time, web-based simulator for small water features: little waterfalls in
-creeks and streams, riffles and small rapids, meant to be viewed up close.
+A live simulation of small moving water in one web page: creeks, little waterfalls, a rock slide, a spring pool and a desk
+fountain. You can look around, pour water, drop rocks, dig, pile and smooth the ground, and change the flow, and the water
+answers.
 
-- Hybrid physics: GPU shallow-water solver for the stream + 3-D particle fluid for water that leaves
-  the bed (over ledges, down rock faces, splitting sheets, curving trickles, splashes).
-- Physically based water rendering: refraction, reflection, absorption, caustics, foam, spray.
-- Procedural, simulation-driven audio: bubble resonances, plunging roar, droplet plinks, spatialized.
-- Interactive: add, move, rotate, scale and delete rocks and logs; change flow rate and velocity live.
+- **Water** is a shallow-water solver on the graphics card. Water that leaves an edge becomes falling particles that carry it and
+  give it back where they land.
+- **Nine scenes**, laid out at their real sizes and flows, from 0.3 litres a second to a creek.
+- **The picture** is drawn with WebGPU on three.js: refraction, reflections, foam, bubbles, wet stone, sunlight through leaves.
+- **The sound** is made live from what the water is doing.
 
-Requires a WebGPU-capable browser (recent Chrome/Edge, Safari 26+, Firefox 141+).
+It needs a browser with WebGPU. Tested in Chrome, on desktop and Android.
 
-```bash
-npm install
-npm run dev
-```
+## Run it
 
-See `docs/ARCHITECTURE.md` for the design.
+Node 20 or newer; nothing to install.
+
+    npm run build     # writes dist/creek-lab.html, the whole page in one file
+    npm start         # or: serves the page from src/ on http://localhost:5173, reload to see a change
+
+## Where things are
+
+| Path | What |
+|---|---|
+| `src/` | The page: `page.html`, `css/`, and `js/` in the order the page runs them |
+| `assets/` | Pictures of rock, moss, gravel, foam, spray, sky and plants |
+| `shaders/` | The page's GLSL shaders translated to WGSL (made by `npm run shaders`, not edited by hand) |
+| `vendor/` | three.js and Tweakpane |
+| `tools/` | Build, checks, test pictures |
+| `docs/BUILD.md` | How the build works, and how to add or change a shader |
+| `CLAUDE.md` | How changes are made here: branches, commits, releases, rules for the water |
+| `CHANGELOG.md` | What each version changed |
+
+Third-party parts and their licences are in `THIRD-PARTY.md`.
