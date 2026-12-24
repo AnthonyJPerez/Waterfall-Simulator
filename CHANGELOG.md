@@ -1,5 +1,38 @@
 # Versions
 
+## v105 (24 December 2026)
+
+Things that float and roll, a camera that dives, and a faster water surface. `dist/creek-lab.html` sha256 `54952241a594703e43595e32af9d95c422684a85b98c34cd296ee92cab93bcf1`
+
+Things in the water
+- Pebbles and logs, dropped by hand, move only when the water's real force can move them. A log floats, turns and catches on rocks; a fountain
+  doesn't stir a pebble.
+- Water foams white where it runs past a log or a stone. Near the lips of falls, surface tension holds it back at the edge of dry stone.
+- Many dropped things at once cost less time.
+
+Under water
+- A Dive button takes the camera under, to look around and swim by hand. Falls bring down silvery clouds of bubbles, and a film of water runs off
+  the lens on the way up.
+
+The look of the water
+- White water spreads out from a fall as a sheet that thins into lace, as in film of real falls. Between it the water is milky with bubbles
+  down to the pool's floor.
+- Calm water that falls a short way stays clear down to its foot, and clear sheets carry streaks of light.
+- No more hard-edged pale patches at the top of Forest creek's fall, or under Dribbly stream's lip. A jump turns white over a third of a second.
+- Rock slide's chute whitens the water ahead of it; its pool is clear amber water at both sides.
+- The foot of a fall heaves by how fast the water lands.
+- Shadows on the ground have soft edges up close.
+
+Speed
+- The water's surface takes 15 to 30% less time on a phone, with the same picture.
+- The picture no longer stands still for about 10 seconds after a scene opens: shaders are made in the background, with the loading screen up
+  until the first picture is out.
+- The page is 20 MB in place of 48 and opens sooner.
+
+Switches, set before the page loads: `window.LANDV = 0` (drops foam the water they have only just left), `window.SHADE_EDGE = 0` (hard shadow
+edges), `window.JMPW = 0` (froth beside fast water too), `window.GPU_HOLD = 0` (shaders made in the foreground). For one scene, in 18-look.js: `foamT = [0, 8, 0.72, 0]` (no foam sheet),
+`airP = 0` (bubbles in the top 15 cm only), `flmH = [0, 0]` (foam on thin steep water too).
+
 ## v104 (23 December 2026)
 
 One set of rules for all water, at its real size. `dist/creek-lab.html` sha256 `1c08bf327184c288d864f57c854f85bb3c3ddcfd52c54a722965a7fcd8894a72`
