@@ -488,21 +488,24 @@ E.init = async function (W, H, opts) {
   let open = null; let cpass = null; const endPass = () => { if (open) { open.pass.end(); open = null; } if (cpass) { cpass.end(); cpass = null; } };
   E.join = window.GPU_JOIN !== 0;
   // ((v87) Measure's chip timer. E.tm: { qs, n, max, who } while it runs; tmw: the marks of the pass about to begin, under the name of
-  // what is drawn first in it; tmk: a compute pass left open is ended when the work in it changes its name)
+  // what is drawn first in it; tmk: a compute pass left open is ended when the work in it changes its name; cuts: how many marks
+  // had been set each time work was sent)
   E.tm = null; let tmLast = null;
   const tmw = p => { const T = E.tm; if (!T || T.n + 2 > T.max) return undefined; const i = T.n; T.n += 2; T.who.push(T.name(p)); return { querySet: T.qs, beginningOfPassWriteIndex: i, endOfPassWriteIndex: i + 1 }; };
   const tmk = p => { if (E.tm && cpass && tmLast !== E.tm.name(p)) endPass(); if (E.tm) tmLast = E.tm.name(p); };
   E.chipTimes = async function (names, run, frames) { if (!dev.features.has('timestamp-query')) return null; await E.sync(); const max = 4096, own = [];
-    try { const T = { qs: dev.createQuerySet({ type: 'timestamp', count: max }), n: 0, max, who: [], name: p => names.get(p) || p.nm || String(p.key || 'other').slice(0, 5) }; own.push(T.qs);
+    try { const T = { qs: dev.createQuerySet({ type: 'timestamp', count: max }), n: 0, max, who: [], cuts: [], name: p => names.get(p) || p.nm || String(p.key || 'other').slice(0, 5) }; own.push(T.qs);
       E.tm = T; for (let i = 0; i < frames; i++) { run(); E.flush(); } E.tm = null; await E.sent(); if (!T.n) return null;
       const a = dev.createBuffer({ size: 8 * T.n, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }), b = dev.createBuffer({ size: 8 * T.n, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }); own.push(a, b);
       const en = dev.createCommandEncoder(); en.resolveQuerySet(T.qs, 0, T.n, a, 0); en.copyBufferToBuffer(a, 0, b, 0, 8 * T.n); dev.queue.submit([en.finish()]); await b.mapAsync(GPUMapMode.READ);
       const t = new BigUint64Array(b.getMappedRange()), t0 = t.reduce((x, y) => y > 0n && y < x ? y : x, t[0] || 0n), ms = i => Number(t[i] - t0) / 1e6, sum = new Map(); let end = ms(0), all = 0;
       T.who.forEach((w, i) => { const e = ms(2 * i + 1), d = Math.max(0, e - Math.max(end, ms(2 * i))); end = Math.max(end, e); all += d; const r = sum.get(w) || [0, 0]; r[0] += d; r[1]++; sum.set(w, r); });
-      return { all: all / frames, passes: T.who.length / frames, by: [...sum].map(([w, r]) => [w, r[0] / frames, r[1] / frames]).sort((x, y) => y[1] - x[1]) };
+      // (span: from the first pass to the last of all that was sent at once, with the waits between its passes but not those for the page)
+      let span = 0, last = ms(0), i0 = 0; for (const c of T.cuts) { let a = Infinity, b = 0; for (let i = i0; i < c; i += 2) { a = Math.min(a, ms(i)); b = Math.max(b, ms(i + 1)); } if (c > i0) { span += Math.max(0, b - Math.max(a, last)); last = Math.max(last, b); } i0 = c; }
+      return { all: all / frames, span: span / frames, passes: T.who.length / frames, by: [...sum].map(([w, r]) => [w, r[0] / frames, r[1] / frames]).sort((x, y) => y[1] - x[1]) };
     } catch (e) { E.tm = null; return { err: String(e && e.message || e).slice(0, 80) }; } finally { for (const x of own) x.destroy(); } };
   const send = (list, u, n) => { if (n) dev.queue.writeBuffer(ring, 0, u, 0, n); let e = list; if (Array.isArray(list)) { e = dev.createCommandEncoder(); play(list, e); } dev.queue.submit([e.finish()]); };
-  E.flush = function () { endPass(); batch = 0; if (!enc) return; const e = enc, n = ringAt; enc = null; ringAt = 0; taping = false;
+  E.flush = function () { endPass(); batch = 0; if (!enc) return; if (E.tm) E.tm.cuts.push(E.tm.n); const e = enc, n = ringAt; enc = null; ringAt = 0; taping = false;
     if (e.tape) { const u = n ? stage.slice(0, n) : null; line.push({ needs: e.needs, run() { send(e.tape, u, n); } }); pump(); } else send(e, stage, n); };
   const onTape = () => { if (enc && !enc.tape) E.flush(); taping = true; }; // (called before the first use of a shader that is still to come)
   // a page can queue work faster than a slow GPU finishes it: count frames still in flight so the loop can wait instead of piling up
