@@ -2742,7 +2742,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
     const pRaw = E.program(`#version 300 es
 precision highp float; precision highp sampler2D; uniform sampler2D uA; in vec2 vUV; out vec4 o; void main(){ o=texelFetch(uA,ivec2(gl_FragCoord.xy),0); }`);
     S.sheetCheck = async function () {
-      const ls = S.lastSheet; if (!ls) return 'Sheet check: no sheet drawn yet.';
+      const ls = S.lastSheet; if (!ls || !ls.U.uScene.g || ls.W !== E.W || ls.H !== E.H) return 'Sheet check: no sheet drawn yet.'; // (none at this size: the scene's picture it was drawn over is gone)
       const rd = (t, w, h) => new Promise((res, rej) => { if (t.f32) { E.read(t, w, h, res, rej); return; }
         const t32 = E.tex(w, h, { fmt: 'rgba32f', nearest: true }); E.pass(pRaw, { uA: t }, t32); E.read(t32, w, h, a => { E.free(t32); res(a); }, rej); });
       const ai = E.adapterInfo || {}, gpu = [ai.vendor, ai.architecture, ai.device, ai.description].filter(x => x).join(' ') || 'unnamed';
