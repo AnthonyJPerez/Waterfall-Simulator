@@ -1,6 +1,6 @@
 {
   "name": "creek-lab",
-  "version": "104.0.0",
+  "version": "105.0.0",
   "private": true,
   "description": "Real-time WebGPU simulation of creeks, small waterfalls and a desk fountain, in one web page",
   "scripts": {
