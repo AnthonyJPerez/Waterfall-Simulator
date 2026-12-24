@@ -737,9 +737,8 @@ uniform sampler2D uPv; uniform float uClg;
 uniform sampler2D uLc; uniform vec4 uGrn; // (uGrn: clumps on or off, the most of them a metre, how wide the broken edge is, how round they look)
 vec2 nfb2(vec3 p){ return 0.5*nz2(p)+0.25*nz2(p*2.02+vec3(1.7,9.2,3.1)); } // (two octaves of two noises)
 float nfb3(vec3 p, int oct){ float s=0., a=0.5; for(int i=0;i<3;i++){ if(i>=oct) break; s+=a*nz3(p); p=p*2.02+vec3(1.7,9.2,3.1); a*=0.5; } return s; }
-float lcT(vec2 p){ return 1.5*textureLod(uLc,p/32.,0.).r; } // (foam's web from a table: 32 x 32 cells that repeat)
+float lcT(vec2 p, float l){ return 1.5*textureLod(uLc,p/32.,l).r; } // (foam's web from a table: 32 x 32 cells that repeat. l: the level that fits the pixel. Always from the finest, each pixel of a far web read another part of 4 MB, which a phone's chip fetches from memory every time)
 #define fbm3 nfb3
-#define fLace lcT
 uniform vec4 uMudC; uniform sampler2D uState, uSimB, uG, uTrc, uAir, uRip; uniform float uRipN; uniform vec2 uRipT; uniform vec2 uSimTexel, uTrcTexel; uniform float uRefr, uPathMax, uTrcN, uFleck, uSigK, uBankR, uSteep, uAirS, uAirD, uAirCap;
 uniform float uAirF; uniform vec2 uWebS; uniform vec4 uMw, uMwT; uniform vec2 uMwL; uniform vec4 uGlit; uniform vec3 uGlA, uGlB, uGkA, uGkB, uGoA, uGoB; /* ((v98m) each small wave's share; ((v98w) its number over the one written below, and its beat) */ // ((v88) glitter: the flash, how fine the waves are (1: 16 to 3 cm), mean square slope of calm and of stirred water)
 uniform vec4 uCine; // ((v84) light through white water, the glint's cap, the leaves' sway)
@@ -998,8 +997,9 @@ void main(){
       vec2 q=Pf-vf*(uOneSheet>0.5 ? min(1.,0.25/max(sp,1e-3)) : 1.)*((t-0.5)*uWeb.z)+hash22(vec2(id,3.7+id))*9.; vec2 q0=q; q+=uWeb3.x*(nfb2(vec3(q*0.55*uWeb.x,uTime*0.35+id))-0.375);
       float pg=px/sqrt(max(abs(rd.y),0.05)); // (a pixel's reach on the water, longer at a glancing angle: cells near its size fade before they turn into dots)
       float near=1.-smoothstep(0.08,0.28,pg*uWeb.y), fine=1.-smoothstep(0.08,0.28,pg*uWeb.y*3.2);
-      float e=fLace(q*uWeb.x)*0.62+0.38*(near>0. ? mix(0.25,fLace(q*uWeb.y),near) : 0.25), e0=e;
-      if(fine>0.) e+=(fLace(q*uWeb.y*3.2)-0.25)*0.16*fine; // (single bubbles, where a pixel is fine enough to show them)
+      float lX=max(log2(32.*uWeb.x*px)-0.5,0.), lY=max(log2(32.*uWeb.y*px)-0.5,0.);
+      float e=lcT(q*uWeb.x,lX)*0.62+0.38*(near>0. ? mix(0.25,lcT(q*uWeb.y,lY),near) : 0.25), e0=e;
+      if(fine>0.) e+=(lcT(q*uWeb.y*3.2,max(log2(102.4*uWeb.y*px)-0.5,0.))-0.25)*0.16*fine; // (single bubbles, where a pixel is fine enough to show them)
       float aw=0.015+0.5*px*uWeb.x; if(uWebB>0. && wd<0.6){ float cb=textureLod(uLc,q0*uWeb.x*uWebB/32.+0.29,max(log2(uWeb.x*uWebB*32.*pg),0.)).b; wd*=1.-(1.-smoothstep(0.25,0.6,wd))*smoothstep(0.3,0.5,cb); } // ((v100e) thin foam in pieces)
       float wc=smoothstep(-aw,aw,wd-e); webH+=wt*smoothstep(0.,0.6,wd-e); webD+=wt*max(wd-e+uMw.y,0.);
       // ((v97) white water is clumps of bubbles, and at its edge single ones: each cell of the table is foam or water by its own
@@ -1012,7 +1012,7 @@ void main(){
       webC+=wt*wc;
       // (its lumps lit from the sun's side: how much lower the foam gets toward the sun over 1.5 cm)
       vec2 qs=q+normalize(SUN_DIR.xz)*0.105/uWeb.x;
-      float es=fLace(qs*uWeb.x)*0.62+0.38*(near>0. ? mix(0.25,fLace(qs*uWeb.y),near) : 0.25); webR+=wt*(es-e0); } }
+      float es=lcT(qs*uWeb.x,lX)*0.62+0.38*(near>0. ? mix(0.25,lcT(qs*uWeb.y,lY),near) : 0.25); webR+=wt*(es-e0); } }
   if(uFtWh.x>0. && air>0.25 && dw*UNIT>0.02){ float nf=0.; for(int k=0;k<10;k++){ float an=0.6283*float(k), rk=uFtWh.y/UNIT*(k%2==0 ? 0.45 : 1.); nf+=smoothstep(0.3,0.8,textureLod(uState,uv+rk*vec2(cos(an),sin(an))/uDomain,0.).w)*(k%2==0 ? 0.2 : 0.12); }
     webD+=uFtWh.x*smoothstep(0.02,0.08,dw*UNIT)*smoothstep(0.05,0.5,nf)*smoothstep(0.25,0.7,air)*(0.35+0.65*swell); }
   float mwA=uMw.x*max(uMw.w<0. ? smoothstep(uMwL.x,uMwL.y,max(am,air)) : smoothstep(uMw.w,uMw.w+0.35,max(air,0.9*jmp))*smoothstep(0.08,0.35,sp*sqrt(UNIT)),smoothstep(0.12,0.45,sp*sqrt(UNIT)))*(1.-smoothstep(0.,0.25,uChute.x*smoothstep(2.,4.,Fr)*smoothstep(0.05,0.75,st.w))), mwC=1.-exp(-uMw.z*webD*smoothstep(0.05,0.35,max(am,air))*max(1.+uMwT.w*gRd,0.15)); // ((v99c) how much of the white is under the surface, and how dense it is)
