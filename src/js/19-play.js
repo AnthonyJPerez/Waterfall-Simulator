@@ -122,24 +122,35 @@
   // Surface, or another tool, takes it back. All lengths follow from the water's own depth there, so one rule serves a
   // table fountain 2 cm deep and a pool. In the scene's own view the camera may also dip under, where its eye is over water.
   const DV = (() => {
-    let d = null, wait = null; const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; const ease = x => x * x * x * (x * (6 * x - 15) + 10), mix = (a, b, t) => a + (b - a) * t;
+    let d = null, wait = null, took = 0; const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; const ease = x => x * x * x * (x * (6 * x - 15) + 10), mix = (a, b, t) => a + (b - a) * t;
     const uw = () => cur && cur.S && cur.S.uw && window.LOOKS && LOOKS.simple ? cur.S.uw : null, un = () => cur.L.cfg.unit || 1;
     const way = (y, p) => [Math.cos(p) * Math.cos(y), Math.sin(p), Math.cos(p) * Math.sin(y)], turn = (a, b) => a + ((b - a + 9.42477796) % 6.28318531 + 6.28318531) % 6.28318531 - 3.14159265;
     const fovD = () => clamp(1.3 * Math.max(1, 0.72 * cssH / cssW), 1.3, 2);
-    const btn = () => { const b = $('tool-dive'); if (b) { b.textContent = d && !d.back ? 'Surface' : 'Dive'; b.setAttribute('aria-pressed', String(!!d && !d.back)); } };
+    const btn = () => { const b = $('tool-dive'); if (b) { const w = !!wait && !d; b.textContent = d && !d.back ? 'Surface' : w ? 'Diving…' : 'Dive'; b.setAttribute('aria-pressed', String(w || !!d && !d.back)); if (w) b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy'); } };
     const swimmable = m => m && m.eta > -999 && m.wet > 0.4 && m.depth * un() > 0.017;
     // the spot and the way to look: deep, open ahead for some eight times its depth, a fall's bubbles some three depths ahead where there are any, but not round the glass, not far from what the scene shows
     function* spot(U) { // (in slices of 2 ms, so that no picture waits for it)
-      const C = [], sun = new Map(); let mx = 0; const N = Math.round, D = cur.L.cfg.domain, key = (x, z) => N(x / D[0] * 24) + 99 * N(z / D[1] * 24);
-      U.cells((x, z, b, e, dp, a, w, fm, su) => { dp = Math.min(dp, e - b); if (w > 0.95 && dp * un() > 0.02) { C.push([x, z, b, e, dp, a, fm, su]); mx = Math.max(mx, dp); } const k = key(x, z), q = sun.get(k); sun.set(k, q ? [q[0] + su, q[1] + 1, q[2] + fm] : [su, 1, fm]); });
-      const G = C.filter(c => c[4] > 0.25 * mx && c[5] < 0.14), air = C.filter(c => c[5] > 0.3), near = air.length ? G.filter(c => { const r = 6 * c[4]; for (let i = 0; i < air.length; i += 3) if (Math.abs(air[i][0] - c[0]) < r && Math.abs(air[i][1] - c[1]) < r) return true; return false; }) : [], B = near.length > 6 ? near : G.filter(c => c[4] > 0.5 * mx), st = Math.max(1, Math.floor(B.length / 110)); let best = null; const e0 = eye(), y0 = Math.atan2(cam.target[2] - e0[2], cam.target[0] - e0[0]);
-      let t0 = performance.now(); yield 0; for (let i = 0; i < B.length; i += st) { if (performance.now() - t0 > 2) { yield 0; t0 = performance.now(); } const c = B[i], y = c[3] - 0.55 * c[4], R = clamp(8 * c[4], 0.12 / un(), 3 / un());
-        for (let h = 0; h < 16; h++) { const a = h * 0.3926991, cx = Math.cos(a), cz = Math.sin(a); let open = 0, pl = 0, kp = 0, li = c[7], fo = c[6]; for (let k = 1; k <= 12; k++) { const X = c[0] + cx * R * k / 12, Z = c[1] + cz * R * k / 12, m = U.at(X, Z); if (!m || m.wet < 0.5 || m.bed > y) break; open = k; if (m.air > 0.12) { const q = R * k / 12 / c[4]; if (q < 1.3) pl -= 1; else if (m.air > 0.25) { kp = kp || q; pl += 0.12; } } const q = sun.get(key(X, Z)); if (q) { li += q[0] / q[1]; if (k < 5) fo += q[2] / q[1]; } }
-          li /= open + 1; if (kp) open = Math.max(open, 11); const s = 1.3 * open / 12 + clamp(pl, -2, 0.6) + (kp ? 1.5 * Math.exp(-(((kp - 3) / 1.5) ** 2)) : 0) + 0.6 * Math.min(1, c[4] / (0.6 * mx)) + 0.9 * li * Math.min(1, open / 5) - 0.9 * Math.min(1, fo / 2) + 0.3 * Math.cos(a - y0) - 0.35 * Math.hypot(c[0] - cam.target[0], c[1] - cam.target[2]) / cam.dist; if (!best || s > best.s) best = { s, x: c[0], z: c[1], y, eta: c[3], depth: c[4], yaw: a, kp, open, pl }; } }
-      return best;
+      const C = [], sun = new Float64Array(3 * 25 * 25), m = { bed: 0, wet: 0, air: 0 }; let mx = 0, t0 = performance.now(); const D = cur.L.cfg.domain, key = (x, z) => 3 * (Math.round(x / D[0] * 24) + 25 * Math.round(z / D[1] * 24)), late = () => performance.now() - t0 > 2;
+      for (let j = 0; j < U.rows; j++) { if (late()) { yield 0; t0 = performance.now(); } U.cells((x, z, b, e, dp, a, w, fm, su) => { dp = Math.min(dp, e - b); if (w > 0.95 && dp * un() > 0.02) { C.push([x, z, b, e, dp, a, fm, su]); mx = Math.max(mx, dp); } const k = key(x, z); sun[k] += su; sun[k + 1]++; sun[k + 2] += fm; }, j, j + 1); }
+      const G = C.filter(c => c[4] > 0.25 * mx && c[5] < 0.14), air = C.filter(c => c[5] > 0.3), near = []; if (air.length) for (const c of G) { if (late()) { yield 0; t0 = performance.now(); } const r = 6 * c[4]; for (let i = 0; i < air.length; i += 3) if (Math.abs(air[i][0] - c[0]) < r && Math.abs(air[i][1] - c[1]) < r) { near.push(c); break; } }
+      const B = near.length > 6 ? near : G.filter(c => c[4] > 0.5 * mx), st = Math.max(1, Math.floor(B.length / 110)), out = [];
+      for (let i = 0; i < B.length; i += st) { if (late()) { yield 0; t0 = performance.now(); } const c = B[i], y = c[3] - 0.55 * c[4], R = clamp(8 * c[4], 0.12 / un(), 3 / un());
+        for (let h = 0; h < 16; h++) { const a = h * 0.3926991, cx = Math.cos(a), cz = Math.sin(a); let open = 0, pl = 0, kp = 0, li = c[7], fo = c[6]; for (let k = 1; k <= 12; k++) { const X = c[0] + cx * R * k / 12, Z = c[1] + cz * R * k / 12; if (!U.peek(X, Z, m) || m.wet < 0.5 || m.bed > y) break; open = k; if (m.air > 0.12) { const q = R * k / 12 / c[4]; if (q < 1.3) pl -= 1; else if (m.air > 0.25) { kp = kp || q; pl += 0.12; } } const q = key(X, Z); if (sun[q + 1] > 0) { li += sun[q] / sun[q + 1]; if (k < 5) fo += sun[q + 2] / sun[q + 1]; } }
+          li /= open + 1; if (kp) open = Math.max(open, 11); const s = 1.3 * open / 12 + clamp(pl, -2, 0.6) + (kp ? 1.5 * Math.exp(-(((kp - 3) / 1.5) ** 2)) : 0) + 0.6 * Math.min(1, c[4] / (0.6 * mx)) + 0.9 * li * Math.min(1, open / 5) - 0.9 * Math.min(1, fo / 2) ; out.push({ s, x: c[0], z: c[1], y, eta: c[3], depth: c[4], yaw: a, kp, open, pl }); } }
+      return out;
     }
-    function start(s) {
-      const v = viewNow(), t = [v.target[0] - v.eye[0], v.target[1] - v.eye[1], v.target[2] - v.eye[2]], l = Math.hypot(...t), yaw = Math.atan2(t[2], t[0]), L = Math.hypot(s.x - v.eye[0], s.y - v.eye[1], s.z - v.eye[2]);
+    // the best of them for where the camera is now: ahead of it, and near what it looks at
+    const best = A => { const e = eye(), y0 = Math.atan2(cam.target[2] - e[2], cam.target[0] - e[0]); let b = null, m = -1e9; for (const c of A) { const s = c.s + 0.3 * Math.cos(c.yaw - y0) - 0.35 * Math.hypot(c.x - cam.target[0], c.z - cam.target[2]) / cam.dist; if (s > m) { m = s; b = c; } } return b; };
+    // looked for once ahead of time, a few seconds into a scene, so that a first dive starts at once; good for two minutes, or until the ground or the flow changes
+    let pre = null; const stamp = L => (L.terrVer || 0) + '|' + L.flow, fresh = () => !!pre && pre.L === cur.L && !!pre.list && pre.k === stamp(cur.L) && performance.now() - pre.at < 12e4;
+    const keepSpots = list => { pre = { L: cur.L, t: 9, n: 0, find: null, list, k: stamp(cur.L), at: performance.now() }; };
+    function ahead(U, dt) {
+      const L = cur.L; if (!pre || pre.L !== L) pre = { L, t: 0, n: -2, find: null, list: null, k: '', at: 0 }; if (pre.list) return; pre.t += dt; if (pre.t < 4 || U.warming()) return;
+      if (pre.n === -2) { U.wantLight = true; pre.n = -1; return; } if (U.wantLight) return; if (pre.n < 0) pre.n = (U.mapN || 0) + 1; if (!pre.find && !((U.mapN || 0) > pre.n)) { U.look(true, false); return; }
+      pre.find = pre.find || spot(U); const r = pre.find.next(); if (r.done) keepSpots(r.value);
+    }
+    function start(s, from) { // from: the view it starts from, when that is not the scene's own (Dive tapped again on the way up)
+      const v = from || viewNow(), t = [v.target[0] - v.eye[0], v.target[1] - v.eye[1], v.target[2] - v.eye[2]], l = Math.hypot(...t), yaw = Math.atan2(t[2], t[0]), L = Math.hypot(s.x - v.eye[0], s.y - v.eye[1], s.z - v.eye[2]);
       d = { t: 0, T: 2.8, a: v.eye.slice(), ya: yaw, pa: Math.asin(t[1] / l), fa: v.fov, p: [s.x, s.y, s.z], yaw: turn(yaw, s.yaw), pitch: 0.07, v: [0, 0, 0], depth: s.depth, L, back: null, e: v.eye.slice() };
       const w = way(d.yaw, d.pitch), l2 = Math.max(6 * d.depth, 0.3 * L); d.way = looks(downAt, v.target, d.p.map((x, i) => x + w[i] * l2), yaw, d.pa, d.yaw, d.pitch); d.yaw = d.way.Y[N];
       btn(); say('Drag to look around. Pinch or scroll to swim. Two fingers or right-drag to drift.', 9000);
@@ -164,9 +175,9 @@
     }
     const push = (f, r, u) => { if (!d || d.back) return; const w = way(d.yaw, d.pitch), k = 5; d.v[0] += k * (w[0] * f - Math.sin(d.yaw) * r); d.v[1] += k * (w[1] * f + u); d.v[2] += k * (w[2] * f + Math.cos(d.yaw) * r); };
     return {
-      get on() { return !!d; }, get at() { return d && { p: d.e, yaw: d.yaw, pitch: d.pitch, t: d.t, back: !!d.back }; },
-      go() { const U = uw(); if (!U || !U.P.on) { say('Dive needs the Simple look.'); return; } if (wait || !cur || busy || warmLeft > 0) return; if (d) { if (d.back) { d = null; btn(); } else return; } U.wantLight = true; wait = { n: -1, k: 90 }; },
-      up() { wait = null; if (!d || d.back) return; d.back = { t: 0, T: Math.min(2, 0.6 + d.t * 1.4), e: d.e.slice(), y: d.yn ?? d.yaw, p: d.pn ?? d.pitch, f: d.fn || fovD() }; const b = d.back, o = orbitView(), t = [0, 1, 2].map(i => o.target[i] - o.eye[i]), l = Math.hypot(...t), w = way(b.y, b.p), l2 = Math.max(6 * d.depth, 0.3 * d.L); b.way = looks(s => upAt(s, o), b.e.map((x, i) => x + w[i] * l2), o.target, b.y, b.p, Math.atan2(t[2], t[0]), Math.asin(t[1] / l)); btn(); },
+      get on() { return !!d; }, get ready() { return fresh(); }, get took() { return took; }, get at() { return d && { p: d.e, yaw: d.yaw, pitch: d.pitch, t: d.t, back: !!d.back }; },
+      go() { const U = uw(); if (!U || !U.P.on) { say('Dive needs the Simple look.'); return; } if (wait || !cur || busy) return; let from = null; if (d) { if (!d.back) return; from = this.view(); d = null; } U.wantLight = true; if (warmLeft <= 0 && fresh() && pre.list.length) { took = 0; start(best(pre.list), from); return; } wait = { n: -1, k: 6, at: performance.now() }; btn(); }, // (k: seconds until it gives up; a scene that is still filling dives when it is full)
+      up() { if (wait) { wait = null; btn(); } if (!d || d.back) return; d.back = { t: 0, T: Math.min(2, 0.6 + d.t * 1.4), e: d.e.slice(), y: d.yn ?? d.yaw, p: d.pn ?? d.pitch, f: d.fn || fovD() }; const b = d.back, o = orbitView(), t = [0, 1, 2].map(i => o.target[i] - o.eye[i]), l = Math.hypot(...t), w = way(b.y, b.p), l2 = Math.max(6 * d.depth, 0.3 * d.L); b.way = looks(s => upAt(s, o), b.e.map((x, i) => x + w[i] * l2), o.target, b.y, b.p, Math.atan2(t[2], t[0]), Math.asin(t[1] / l)); btn(); },
       off() { d = null; wait = null; btn(); },
       look(dx, dy) { if (!d || d.t < d.T) return; const k = 1.1 * fovD() / 1.333 / cssH; d.yaw -= dx * k; d.pitch = clamp(d.pitch + dy * k, -1.35, 1.45); },
       zoom(k) { if (d && d.t >= d.T) push(3 * k * d.depth, 0, 0); }, // (k: the pinch's or wheel's log ratio)
@@ -176,8 +187,9 @@
       low() { const U = uw(); if (!U || !U.P.on) return 0.1; const e = eye(), m = U.at(e[0], e[2]); return swimmable(m) && m.depth * un() > 0.04 ? -0.9 : 0.1; },
       floor(e) { const U = uw(), m = U && U.at(e[0], e[2]); return swimmable(m) ? floorAt(m, U) : 1e9; },
       tick(dt) {
-        const U = uw(); if (!U) { if (d) this.off(); return; } if (!d) { const e = cam.pitch < 0.35 ? eye() : null; U.look(!!wait || !!e && !!U.at(e[0], e[2]), !!wait); } else U.look(true, true);
-        if (wait) { if (U.wantLight) { if (--wait.k < 0) wait = null; } else if (wait.n < 0) wait.n = (U.mapN || 0) + 1; else if (wait.find || (U.mapN || 0) > wait.n) { wait.find = wait.find || spot(U); const r = wait.find.next(); if (r.done) { wait = null; if (r.value) start(r.value); else say('The water here is too shallow to dive into.'); } } else if (--wait.k < 0) wait = null; }
+        const U = uw(); if (!U) { if (d) this.off(); return; } if (!d) { const e = cam.pitch < 0.35 ? eye() : null; U.look(!!wait || !!e && !!U.at(e[0], e[2]), !!wait); if (!wait) ahead(U, dt); } else U.look(true, true);
+        if (wait) { wait.k -= dt; if (U.wantLight || U.warming() && wait.k > 3) {} /* (its programs are still being made: a dive now would stop the picture) */ else if (wait.n < 0) wait.n = (U.mapN || 0) + 1; else if (wait.find || (U.mapN || 0) > wait.n) { wait.find = wait.find || spot(U); const r = wait.find.next(); if (r.done) { took = performance.now() - wait.at; wait = null; keepSpots(r.value); if (r.value.length) start(best(r.value)); else { btn(); say('The water here is too shallow to dive into.'); } } }
+          if (wait && wait.k < 0) { wait = null; btn(); say('The dive could not start. Tap Dive to try again.'); } }
         if (!d) return; if (d.back) { d.back.t += dt; if (d.back.t >= d.back.T) { d = null; btn(); } return; } if (d.t < d.T) d.t += dt; else swim(dt, U);
       },
       view() {
