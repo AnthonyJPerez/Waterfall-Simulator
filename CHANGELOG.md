@@ -1,5 +1,28 @@
 # Versions
 
+## v107 (24 December 2026)
+
+Faults that version 106 showed on a real graphics card, put right. `dist/creek-lab.html` sha256 `be97d1d9e1ff6d75bae3b11e5735c09e93c02c85a5f38de29fefdf3e4dbd4e06`
+
+The look of the water
+- Seen from very near, Ledge falls' white seams stand upright. They lay in sideways bands, with a block that had a sharp edge.
+- Splashes at the foot of a fall are fine drops. They were white crumbs and stars.
+- Where water runs over the edge of a stone the sun glints in thin lines, not in a white patch: water that speeds up goes smooth.
+
+How the water moves
+- Falling water no longer leaps off dry stones.
+
+Around it
+- Every device shows the same stones. About one stone in ten stood on one graphics chip and not on another, so some stones on a phone or a
+  computer are not where they were in v106.
+
+Under water
+- Coming up under a fall, the view glides out from behind the water. It ended up inside the falling sheet.
+
+Speed
+- A scene opens with the way of moving the water that is truly cheapest, timed by the graphics chip's own clock.
+- One bad reading no longer switches a speed-up off for the rest of a visit.
+
 ## v106 (24 December 2026)
 
 Falling water that tears as it does in film, white that is white, and calmer pools. `dist/creek-lab.html` sha256 `3a271bffbbdee745c4d1cfc99c5c8278f55e2c38616612f9f8ccf8d1d676db47`
