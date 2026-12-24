@@ -181,16 +181,17 @@
     // what a pinch or a drag gives is taken up over a tenth of a second and never faster than four depths a second, the rest after it: a hard pinch glides, it does not jump
     function pull(dt) { const v = d.v, i = d.i, V = 4 * pace(), g = 1 - Math.exp(-12 * dt), n = i.map((x, k) => v[k] + x * g), l = Math.hypot(...n), l0 = Math.hypot(...v), q = l > V && l > l0 ? clamp((V - l0) / (l - l0), 0, 1) : 1; for (let k = 0; k < 3; k++) { v[k] += i[k] * g * q; i[k] *= 1 - g * q; } }
     // Out of the water the eye keeps clear of falling water: in there are only the ends of its strands from close by, and the dark wall. Coming up under a
-    // fall it first glides out from under it, still in the water, then rises; if it can't get out (a rock in the way) it rises where it is
+    // fall it first glides out from under it, still in the water, then rises; if it can't get out (a rock in the way) it rises where it is. (d.gl: how far it may
+    // still glide, twice the way it saw at first: on the way out the next strand can reach further than the last, but between two falls it must not go to and fro)
     const pour = (U, x, z) => U.pour(x, Math.max(d.p[1], d.lv), z, 2 * U.lens({ room: d.d0 }));
     function swim(dt, U) {
       const p = d.p, v = d.v; pull(dt); level(dt, U); let m0 = U.at(p[0], p[2]), bar = null; const dry = !wetAt(m0) || d.w > d.lv, air = dry && d.lv != null, r0 = dry ? 0 : Math.min(room(m0, m0, U), 0), s = Math.hypot(v[0], v[2]) * dt, st = Math.max(1, Math.ceil(s / (0.1 * d.depth + 1e-6)));
-      const go = (x, z) => { const m = U.at(x, z); if (!swimmable(m) || !(dry ? floorAt(m, U) < m.eta + 0.2 * m.depth : room(m, m0, U) >= r0) || wall(m, m0, x, z, U)) return false; if (air) { const f = pour(U, x, z); if (f.q > 0 && f.q > pour(U, p[0], p[2]).q + 1e-6) { bar = f; return false; } } p[0] = x; p[2] = z; if (wetAt(m0)) d.lv += m.eta - m0.eta; m0 = m; return true; };
+      const go = (x, z, out) => { const m = U.at(x, z); if (!swimmable(m) || !(dry ? floorAt(m, U) < m.eta + 0.2 * m.depth : room(m, m0, U) >= r0) || wall(m, m0, x, z, U)) return false; if (air && !out) { const f = pour(U, x, z); if (f.q > 0 && f.q > pour(U, p[0], p[2]).q + 1e-6) { bar = f; return false; } } p[0] = x; p[2] = z; if (wetAt(m0)) d.lv += m.eta - m0.eta; m0 = m; return true; };
       for (let k = 0; k < Math.min(st, 12); k++) { const h = dt / st; bar = null;
         if (go(p[0] + v[0] * h, p[2] + v[2] * h)) continue; const c = bar ? [-bar.x, -bar.z] : slope(p[0], p[2], U, 0.3 * Math.max(d.depth, d.d0)), a = v[2] * c[0] - v[0] * c[1], b = 0.35 * Math.abs(a); if (a && (go(p[0] - a * c[1] * h, p[2] + a * c[0] * h) || go(p[0] - (a * c[1] + b * c[0]) * h, p[2] + (a * c[0] - b * c[1]) * h))) { v[0] = -a * c[1]; v[2] = a * c[0]; } else if (go(p[0] + v[0] * h, p[2])) v[2] = 0; else if (go(p[0], p[2] + v[2] * h)) v[0] = 0; else v[0] = v[2] = 0; }
       d.up = air && (!!d.up || p[1] > d.lv); // (it is out, and stays out)
-      const f = air ? pour(U, p[0], p[2]) : null, l0 = d.lv, g = f && f.q > 0 ? Math.min(f.q, (0.15 * pace() + Math.min(6 * f.q, 2.5 * pace())) * dt) : 0, held = g > 0 && go(p[0] + f.x * g, p[2] + f.z * g) && f.q > 0.005 / un() && !d.up;
-      if (g > 0 && d.lv > l0) { d.w += d.lv - l0; if (d.up) p[1] += d.lv - l0; } // (gliding to where the water stands higher, it keeps its height over it)
+      const f = air ? pour(U, p[0], p[2]) : null, l0 = d.lv, g = f && f.q > 0 ? Math.min(f.q, (0.15 * pace() + Math.min(6 * f.q, 2.5 * pace())) * dt) : 0, held = g > 0 && (d.gl = (d.gl ?? 2 * f.q + 0.5 * pace()) - g) > 0 && go(p[0] + f.x * g, p[2] + f.z * g, true) && f.q > 0.005 / un() && !d.up;
+      if (!g) d.gl = null; if (held && d.lv < l0) p[1] -= Math.min(l0 - d.lv, 3 * pace() * dt); if (g > 0 && d.lv > l0) { d.w += d.lv - l0; if (d.up) p[1] += d.lv - l0; } // (gliding to where the water stands higher it keeps its height over it, and to where it stands lower its depth)
       const u = v[1], q = Math.exp(-5 * dt); v[0] *= q; v[1] *= q; v[2] *= q; if (!wetAt(m0)) { d.w += u * dt; p[1] = d.w; return; } d.depth += (Math.max(m0.depth, 0.02 / un()) - d.depth) * (1 - Math.exp(-2 * dt));
       const lo = floorAt(m0, U), hi = Math.max(lo, d.lv + 6 * U.lens({ room: d.d0 })); if (u > 0.05 * d.depth) d.w = Math.max(d.w, lo); // (going up starts from where it is)
       d.w = u < 0 ? Math.max(d.w + u * dt, Math.min(d.w, lo)) : d.w + u * dt; if (d.w > hi) { d.w += (hi - d.w) * (1 - Math.exp(-14 * dt)); if (v[1] > 0) v[1] = 0; }
@@ -214,7 +215,7 @@
         const U = uw(); if (!U) { if (d) this.off(); return; } if (!d) { const e = cam.pitch < 0.35 ? eye() : null; U.look(!!wait || !!e && !!U.at(e[0], e[2]), !!wait); if (!wait) ahead(U, dt); } else U.look(true, true);
         if (wait) { wait.k -= dt; if (U.wantLight || U.warming() && wait.k > 3) {} /* (its programs are still being made: a dive now would stop the picture) */ else if (wait.n < 0) wait.n = (U.mapN || 0) + 1; else if (wait.find || (U.mapN || 0) > wait.n) { wait.find = wait.find || spot(U); const r = wait.find.next(); if (r.done) { took = performance.now() - wait.at; wait = null; keepSpots(r.value); if (r.value.length) start(best(r.value)); else { btn(); say('The water here is too shallow to dive into.'); } } }
           if (wait && wait.k < 0) { wait = null; btn(); say('The dive could not start. Tap Dive to try again.'); } }
-        if (!d) return; if (d.back) { d.back.t += dt; if (d.back.t >= d.back.T) { d = null; btn(); } return; } if (d.t < d.T) { d.t += dt; if (d.t > d.T - 1.5) level(dt, U); } else swim(dt, U);
+        if (!d) return; if (d.back) { d.back.t += dt; if (d.back.t >= d.back.T) { d = null; btn(); } return; } if (d.t < d.T) { d.t += dt; if (d.t > d.T - 1.5) level(dt, U); } else for (let n = clamp(Math.ceil(45 * dt - 0.01), 1, 6), k = 0; k < n; k++) swim(dt / n, U); // (in short steps, so that it swims alike at 15 pictures a second and at 60)
       },
       view() {
         const U = uw(); let e, y, p, f; if (d.back) { const b = d.back, s = ease(clamp(b.t / b.T, 0, 1)), o = orbitView(), t = [o.target[0] - o.eye[0], o.target[1] - o.eye[1], o.target[2] - o.eye[2]], l = Math.hypot(...t);
