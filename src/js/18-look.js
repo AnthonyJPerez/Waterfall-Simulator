@@ -1596,6 +1596,9 @@ void main(){
     // ---- falling water: the sheet's thickness added up, then laid over; drops as streaks ----
     const PART_VS = `
 uniform sampler2D uPos, uVel, uAux;  uniform float uPW, uR, uAniso, uShutter, uDrops, uDropR, uBrkK, uHBrk, uRMin, uRockK, uDropA, uUnit, uSheetTu, uFoot, uFtS, uFtW, uSprd; uniform vec2 uTail; uniform vec4 uStr, uChD; uniform sampler2D uStW, uBdW;
+#ifdef TUFTS
+uniform sampler2D uRip; uniform float uRipN; out vec3 vTc;
+#endif
   float chG(float qn, float U){ return 1.-smoothstep(15.,45.,13736.*1.4*pow(9.81*max(qn,1e-9),0.33333333)*qn*U*U); }
   float nz(vec3 p){ return clamp(0.5+1.6*(noise3(p)-0.5),0.,1.); }
   float chX(float ag, float qn, float U){ float a=ag*sqrt(U); return 4.905*a*a/(0.0155*clamp(sqrt(qn*pow(U,1.5)*0.035/7e-6),0.65,1.5)); }
@@ -1611,6 +1614,11 @@ void main(){
   float kind=floor(v.w/10.), seed=fract(fract(v.w/10.)*10.);
   gl_Position=vec4(2.,2.,2.,1.);
   if(p.w<=0. || (uDrops>0.5 ? kind<0.5 : kind>0.5)) return;
+  bool tuft=kind>2.5;
+#ifdef TUFTS
+  // ((v106) a tuft stands on the water as it is drawn, on its small waves, and is lit as the froth at a fall's foot is)
+  vTc=vec3(0.); if(tuft){ p.y+=uRipN*texture(uRip,ax.xy/uDomain).r; gSun=sCanopy(p.xyz); if(uLt2.w>0.5){ gSun*=mix(0.2,1.,sSun(p.xyz)); /* (in the fall's own shade it has the light off the sunlit froth beside it) */ gAmb=sAmb(vec3(0.,1.,0.))*mix(0.35,1.,sVis2(p.xz).y); } vTc=uMoss.y*vec3(0.97,0.99,1.)*(SUN_COL*0.6+AMB_COL*1.2); }
+#endif
   if(uSprd>0. && uDrops<0.5 && ax.z>0. && v.y<0.){ float vh=length(v.xz), we=13736.*length(v.xyz)*sqrt(uUnit)*abs(ax.z)*pow(uUnit,1.5); // ((v99j) We = rho V q / sigma; the fall so far V^2 / 2g)
     if(vh>1e-3) p.xz+=vec2(-v.z,v.x)/vh*(fract(seed*7.13)+fract(seed*13.7)-1.)*uSprd*v.y*v.y/19.62*smoothstep(60.,150.,we); }
   vec3 e=sView(p.xyz); if(e.z<0.05) return;
@@ -1619,7 +1627,7 @@ void main(){
     float a0=2.-p.w, e=0.004/sqrt(uUnit), tb=uChD.w-a0; vd+=(chO(oo,a0+e,tb,ax.z,ax.xy,v.xz,uUnit,0.)-chO(oo,max(a0-e,0.),tb,ax.z,ax.xy,v.xz,uUnit,0.))/(a0+e-max(a0-e,0.)); ck=1.; cL=mix(1.,0.3,smoothstep(0.7,1.5,chX(a0,ax.z,uUnit))); } }
   vec3 e0=sView(p.xyz-vd*uShutter*mix(1.,uChD.y*cL,ck));
   vec2 s1=0.5*uRes+uRes.y*(e.xy/e.z)/uFov, s0=0.5*uRes+uRes.y*(e0.xy/max(e0.z,0.05))/uFov;
-  float r= uDrops>0.5 ? uDropR*(0.5+seed) : uR*(0.75+0.5*seed)*smoothstep(0.,0.05,p.w);
+  float r= uDrops>0.5 ? (tuft ? ax.z : uDropR*(0.5+seed)) : uR*(0.75+0.5*seed)*smoothstep(0.,0.05,p.w);
   float rad=r*uRes.y/(e.z*uFov), rpx=max(rad*mix(1.,uChD.z,ck),uDrops>0.5 ? 0.7 : mix(uRMin,min(uRMin,1.1),ck));
   vec2 axv=s1-s0; float len=min(length(axv)*(uDrops>0.5 ? 1. : 2.5000),uRes.y*0.15); vec2 dir= length(axv)>1e-3 ? normalize(axv) : vec2(1.,0.), perp=vec2(-dir.y,dir.x);
   float ftE=0.; if(uFtS>0. && uDrops<0.5){ vec4 wq=texture(uStW,p.xz/uDomain); { float hq=max((p.y-wq.x-texture(uBdW,p.xz/uDomain).r)*uUnit,0.), sm=1.-smoothstep(60.,150.,13736.*max(length(v.xyz),0.05)*sqrt(uUnit)*abs(ax.z)*pow(uUnit,1.5));
@@ -1634,7 +1642,7 @@ void main(){
   float age=(kind<0.5 ? 2. : kind<1.5 ? 1. : 0.8)-p.w;
   if(uDrops>0.5){
     // a drop: how much of the pixel it covers, spread along its streak
-    vA=vec4(min(1.,rad*rad/(rpx*rpx))/(1.+len/(2.*rpx))*uDropA*smoothstep(0.,0.04,p.w), 0., 0., 0.);
+    vA=vec4(min(1.,rad*rad/(rpx*rpx))/(1.+len/(2.*rpx))*(tuft ? 1. : uDropA)*smoothstep(0.,0.04,p.w), tuft ? 1. : 0., seed, 0.);
   } else {
     // (v66) what this bit of sheet is: its thickness by conservation, h = q/u (q, |ax.z|: the flow per metre of lip it
     // left, m^2/s; negative where it clings and slides; u its speed now), so it thins as it accelerates; broken once it
@@ -1890,13 +1898,19 @@ void main(){
 }`);
     const DROP_FS = `
 in vec2 vQ; in float vLen; in vec4 vA; in float vD; out vec4 o; uniform float uClr;
+#ifdef TUFTS
+in vec3 vTc;
+#endif
 void main(){
   float x=max(abs(vQ.x)-vLen,0.); float r2=x*x+vQ.y*vQ.y; if(r2>1.) discard;
+#ifdef TUFTS
+  if(vA.y>0.5){ float lp=sin(vQ.x*4.3+vA.z*40.)*sin(vQ.y*5.1+vA.z*71.); r2+=0.35+0.35*lp; if(r2>1.) discard; float a=vA.x*smoothstep(0.,0.6,1.-r2); o=vec4(vTc*(0.95-0.25*lp)*a,a); return; } // ((v106) a tuft's piece is a ragged white lump)
+#endif
   float a=vA.x*(1.-r2), ln= uClr>0. ? exp(-14.*(vQ.y-0.3)*(vQ.y-0.3)) : 1.; a*=mix(1.,0.3+0.9*ln,uClr); // ((v98q))
   // ((v66) a drop is a clear bead: what shows is the sky it mirrors and the light it gathers, not a white fleck)
   vec3 c=AMB_COL*1.1+SUN_COL*0.22+skyColor(vec3(0.,1.,0.))*0.15; c*=mix(1.,0.55+0.9*ln,uClr);
   o=vec4(c*a,a);
-}`, pDrop = E.program(HEAD + DROP_FS, HEAD + PART_VS); // ((v103) named: the splash's drops use it too)
+}`, pDrop = E.program(HEAD + '#define TUFTS 1\n' + DROP_FS, HEAD + '#define TUFTS 1\n' + PART_VS); // ((v103) named: the splash's drops use it too)
     // ---- to the screen: exposure, the tone curve, then the edge smoothing (E.pFxaa) ----
     const pOut = E.program(`#version 300 es
 precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc, uSoft, uNz, uAx, uG0, uGd; uniform float uExposure, uShare; uniform vec3 uGrade, uTone;
@@ -2741,7 +2755,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
         E.copy(E.hdr, G); // ((v66) the scene with its water, for the sheet to bend and tint)
         { const aw = Math.ceil(hw / 2), ah = Math.ceil(hh / 2); if (!AG || AG.w !== aw || AG.h !== ah) { E.free(AG); AG = E.tex(aw, ah, { fmt: 'rgba16f', pic: true }); } E.pass(pAge, { uSheet: T, uST: [1 / hw, 1 / hh], uThK: K.thK }, AG); } // ((v106))
         E.draw({ p: pComp, U: Object.assign({ uAge: AG, uAgeK: K.ageK, uQs: L.state.a, uQb: L.simB, uQa: L.airTex(), uQd: cfg.domain, uVe: E.veTex || (E.veTex = veMake()), uSeam: K.seam, uVeG: K.veilG, uVeH: K.veilH, uVeB: K.veilB, uThr: K.thr.slice(0, 4), uThrL: K.thr.slice(4), uBead: K.bead, uBeadB: K.beadB, uThrQ: K.thrQ, uThrT: K.thrT, uShR: K.shR, uVeK: K.veil, uVeL: K.veilL, uVeM: K.veilM, uVeS: K.veilS, uDrpH: K.drpH, uEndK: K.ftS > 0 ? 1 : 0, uEndS: K.endS, uEndF: K.endF, uLipF: K.lipF, uShX: [1, K.shClF, K.shClA, K.shClS], uShK: K.light ? [K.milkL, K.milkC, K.sheetF, cine ? K.back : 0] : [1, 0, 0.05, 0], uSheet: T, uG: G, uThK: K.thK, uNrmK: K.nrmK, uRefrPx: K.refrPx, uSheetK: K.sheetK * unit, uRim: K.light ? K.rim : 0.4, uSheetScat: K.light ? K.sheetScat : 0.6, uMilk0: K.milk0, uMilkH: K.milkH * 1000, uMilkS: K.light ? K.milkS : 0.04, uMilkT: K.milkT, uUnit: unit, uLcN: [K.lcN, K.lcN > 0 ? K.shLong : 0], uTear: [K.tear, K.tearF, K.tearT, 3.5], uShW: [K.shWhite, K.shGrain, Math.min(K.shGrF, 0.4 / Math.max(1e-4, Math.hypot(view.eye[0] - view.target[0], view.eye[1] - view.target[1], view.eye[2] - view.target[2]) * U.uFov / H * unit)), K.shSpk], uShV: [K.shHole, K.shVar, K.shDk, K.shMilk], uSwK: [K.sheetClr, K.sheetSc, K.sheetLens, K.sheetOp], uDbg: K.dbg & 16 ? 2 : K.dbg & 8 ? 1 : 0, uST: [1 / hw, 1 / hh] }, U), target: E.hdr, blend: 'premul' });
-        if (!(K.dbg & 4)) E.draw({ p: pDrop, U: Object.assign({ uClr: K.drpH > 0 ? 1 : 0, uDropR: K.dropR, uAniso: 1, uDrops: 1, uShutter: src.look.dropShutter || K.dropShutter, uRMin: 0.7, uDropA: src.look.dropA || K.dropA }, PU), target: E.hdr, depth: 'less', blend: 'premul', index: Li ? Li.dr : null, count: 6 * src.PW * src.PH });
+        if (!(K.dbg & 4)) E.draw({ p: pDrop, U: Object.assign({ uRip: S.rip ? S.rip.a : wavOn ? S.wv.a : rip0, uRipN: S.rip && K.rip > 0 ? 1 : wavOn ? K.wv : 0, uClr: K.drpH > 0 ? 1 : 0, uDropR: K.dropR, uAniso: 1, uDrops: 1, uShutter: src.look.dropShutter || K.dropShutter, uRMin: 0.7, uDropA: src.look.dropA || K.dropA }, PU), target: E.hdr, depth: 'less', blend: 'premul', index: Li ? Li.dr : null, count: 6 * src.PW * src.PH });
       }
       if ((spOn || prOn) && !(K.dbg & 2) && !uwFull()) { if (!src) E.copy(E.hdr, G); if (prOn) POR.draw(U, G); if (spOn) SPL.draw(U, G); } else if (SPL && !SPL.ready && !SPL.fall) SPL.warm(U, G); // ((v103))
       if (UW) { const uo = { bed: (t, v, prep) => E.draw({ p: pGround, U: Object.assign({}, GU, { uFine: 0, uPatch: [0, 0, 0, 0] }, v), target: t, clearDepth: v.uTop < 2, depth: 'less', depthWrite: true, odd: true, prep, count: 6 * (SW + 2 * R) * (SH + 2 * R) }), plants: (t, v, prep) => S.drawPlants(v, t, undefined, { odd: true, prep }), g: keep && !(typeof bdOn !== 'undefined' && bdOn) ? GK.t : G, li: Li ? Li.wat : null, rip: { uRip: S.rip ? S.rip.a : wavOn ? S.wv.a : rip0, uRipT: RG ? [0.5 / SW, 0.5 / SH] : [1 / SW, 1 / SH], uRipN: S.rip && K.rip > 0 ? (RG ? K.rgS ?? 1 : 1) : wavOn ? K.wv : 0 } }; if (UW.on) UW.draw(U, uo); else UW.warm(U, uo); } // ((v105) the view under water, over what of the air's the glass still shows)

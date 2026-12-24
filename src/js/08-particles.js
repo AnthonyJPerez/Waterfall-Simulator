@@ -442,13 +442,31 @@ precision highp float; precision highp sampler2D;
   }
 #ifdef FALLS_C
   // ((v98c) a piece of a sheet that landed at p with velocity v, n quanta of water: does it throw a drop, and how)
+  // ((v106) uTuft: what share of the pieces that land in a pool go up again in tufts, how high a tuft goes on average and how wide the spot
+  // is that throws it (both as shares of the height the water fell), and how long a spot goes on throwing (a share of its beat))
+  uniform vec4 uTuft, uTufs;
   bool fcSplash(float id, float n, inout vec4 p, inout vec4 v, inout vec4 ax){
     vec3 h=hash33(vec3(id*0.317+2.1,uTime*13.7+0.9,id*0.0091+uTime*0.53)); float U=length(v.xyz), V=U*sqrt(PUNIT); if(V<0.5) return false;
     float d, s=Surf(p.xz,d), m=n*FC_QH*uSdx*uSdx*pow(PUNIT,3.)*1000./2.1e-6; // (how many drops of 1.6 mm its water would make)
     vec3 h2=hash33(h*47.1+vec3(0.7,3.3,id*0.0047)); float az=6.2832*h2.x;
     // (a pool: over 2 cm, or for a thin stream over 3.5 times its own thickness; a stream that surface tension keeps smooth, We under 25 to 100, slips in without throwing drops)
     float bs=max(abs(ax.z)/max(U,0.05)*PUNIT,2e-4);
-    if(d*PUNIT>min(max(3.5*bs,0.003),0.02)){ if(h.x>=min(SPL_K*5.6e-6*(1.+8.*smoothstep(2.,5.,V))*V*V*m*smoothstep(25.,100.,13736.*V*V*bs),0.5)) return false;
+    if(d*PUNIT>min(max(3.5*bs,0.003),0.02)){
+      // ((v106) a torn sheet lands in lumps, and where a lump strikes, the pool's surface is thrown up in one short tuft: pieces that
+      // land in the same spot within the same beat leave together, one way, at speeds from slow to the tuft's own, so they stand as a
+      // thread with a root. Its height is a share of the height fallen (3 to 8% in film of a river ledge), its beat the time such a tuft
+      // is in the air. A tuft that surface tension can hold down (We of its own speed and the sheet's thickness under 4 to 20) does not
+      // form, so a desk fountain has none. window.TUFT = [0, 0.11, 0.09, 0.5] turns them off)
+      float uy=max(-v.y,0.);
+      if(uTuft.x>0. && uy>0.1){ float uq=exp2(floor(4.*log2(uy)+0.5)*0.25), hq=uq*uq/19.62, ls=uTuft.z*hq, ta=h.y*uDt*float(uMK), sl;
+        vec2 g=floor(p.xz/ls); sl=(uTime-ta)*9.81/(2.*sqrt(uTuft.y)*uq)+hash12(g+uq*7.); vec3 e=hash33(vec3(g*0.73+vec2(3.1,1.7),mod(floor(sl),4096.)*0.61+uq));
+        float w=sqrt(19.62*hq*uTuft.y*sqrt(-log(max(e.x,1e-3))));
+        if(fract(sl)<uTuft.w && h.z<uTuft.x*smoothstep(4.,20.,13736.*w*w*PUNIT*bs)*smoothstep(25.,100.,13736.*V*V*bs)){
+          float a1=6.2832*e.y, lean=0.1+0.7*e.z, d1; vec2 c0=(g+0.5)*ls; p.xz=c0+(p.xz-c0)*0.45+v.xz/max(length(v.xz),0.05)*uTufs.x*hq*e.z*fract(e.y*7.13); s=Surf(p.xz,d1); if(d1*PUNIT<0.02) return false;
+          ax=vec4(p.xz,min(uTufs.y*pow(0.239*n*FC_QH*uSdx*uSdx,0.3333),0.3*ls)*(1.-0.5*h2.y),SPL_MAX);
+          v.xyz=normalize(vec3(cos(a1)*lean+uTufs.z*(h2.x-0.5),1.,sin(a1)*lean+uTufs.z*(h2.z-0.5)))*w*(0.4+0.6*h2.y)+vec3(v.x,0.,v.z)*0.15;
+          v.w=30.+fract(h2.z*7.31); p.y=s; p.w=1.; p.xyz+=v.xyz*ta; p.y-=4.905*ta*ta; v.y-=9.81*ta; return true; } }
+      if(h.x>=min(SPL_K*5.6e-6*(1.+8.*smoothstep(2.,5.,V))*V*V*m*smoothstep(25.,100.,13736.*V*V*bs),0.5)) return false;
       float w=min(-0.5*log(max(h2.y,1e-3)),1.75)*U, el=0.52+0.87*h2.z; p.y=s+0.003/PUNIT;
       v.xyz=vec3(cos(az)*cos(el),sin(el),sin(az)*cos(el))*w+vec3(v.x,0.,v.z)*0.3; }
     else { float b=max(abs(ax.z)/max(U,0.05)*PUNIT,2e-4), We=13736.*V*V*b, l=V*V/19.62, o=min(We*exp(min(0.971*l/(b*sqrt(We)),6.)),1e4), f=-0.258+7.85e-5*o-2.51e-9*o*o;
@@ -601,7 +619,7 @@ precision highp float; precision highp sampler2D;
     for (; n > 0; n -= 16) P.step(dt, Math.min(n, 16)); };
   P.step = function (dt, mk = 1) {
     if (FCP && FCP.on()) FCP.step(dt, mk); else // (v66) with the water exchange
-    E.draw({ p: pUpd, U: Object.assign({ uMK: mk, uPos: A.pos, uVel: A.vel, uAux: A.aux, uTime: P.time, uDt: dt, uDomain: L.cfg.domain, uBox: P.box, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uHit: hitT, uPyr: pyrCur, uPour: [L.pour[0], L.pour[1], L.pour[2], L.pourNew ? 0 : L.pour[3]] }, TG ? Object.assign({ uLip: lip.b }, tgU()) : {}), target: [B.pos, B.vel, B.aux] });
+    E.draw({ p: pUpd, U: Object.assign({ uMK: mk, uPos: A.pos, uVel: A.vel, uAux: A.aux, uTime: P.time, uDt: dt, uTuft: window.TUFT || [0.6, 0.11, 0.09, 0.5], uTufs: window.TUFS || [0.3, 1.8, 0.5, 0], uDomain: L.cfg.domain, uBox: P.box, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uHit: hitT, uPyr: pyrCur, uPour: [L.pour[0], L.pour[1], L.pour[2], L.pourNew ? 0 : L.pour[3]] }, TG ? Object.assign({ uLip: lip.b }, tgU()) : {}), target: [B.pos, B.vel, B.aux] });
     const t = A; A = B; B = t;
     if (FX) FX.step(dt); // (v60: the flipbook spray, read from the droplets just stepped)
     P.time += dt * mk;
@@ -803,7 +821,7 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
       // one particle step with water exchange (the same uniforms as the plain step, and the exchange's)
       step(dt, mk = 1) { progs();
         const em = Math.max(0, Math.min(mk, FCS.emitLeft)); FCS.emitLeft -= mk; FCS.steps += mk; // ((v87) mk steps; births in the first em of them)
-        const UU = Object.assign({ uMK: mk, uPos: A.pos, uVel: A.vel, uAux: A.aux, uTime: P.time, uDt: dt, uDomain: L.cfg.domain, uBox: P.box, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uHit: hitT, uPyr: pyrCur, uPour: [L.pour[0], L.pour[1], L.pour[2], L.pourNew ? 0 : L.pour[3]] },
+        const UU = Object.assign({ uMK: mk, uPos: A.pos, uVel: A.vel, uAux: A.aux, uTime: P.time, uDt: dt, uTuft: window.TUFT || [0.6, 0.11, 0.09, 0.5], uTufs: window.TUFS || [0.3, 1.8, 0.5, 0], uDomain: L.cfg.domain, uBox: P.box, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uHit: hitT, uPyr: pyrCur, uPour: [L.pour[0], L.pour[1], L.pour[2], L.pourNew ? 0 : L.pour[3]] },
           TG ? Object.assign({ uLip: lip.b }, tgU()) : {},
           { uVol: A.vol, uAcc: LF.acc, uFP: FCS.pyr.a, uQs: L.q.a, uLipI: LF.lipI, uLipS: window.LIP_S == null ? 1 : +window.LIP_S, uLipD: window.LIP_D == null ? 1 : +window.LIP_D, uLipH: window.LIP_H == null ? 1 : +window.LIP_H, uLipT: window.LIP_T == null ? 0.33 : +window.LIP_T, uLipG: window.LIP_G == null ? 1 : +window.LIP_G, uChn: [window.CHN == null ? 1 : +window.CHN, window.CHN_B == null ? 0.92 : +window.CHN_B], uLipB: window.LIP_B == null ? 1 : +window.LIP_B, uEmN: em, uEmitK: 1 / FCS.kLast, uFlush: FCS.flush ? 1 : 0, uSdx: LF.dx, uSN: SN, uNL: NL });
         if (split) { E.draw({ p: FCS.updA, U: UU, target: [B.pos, B.vel, B.aux] }); E.draw({ p: FCS.updB, U: UU, target: [B.vol] }); }
