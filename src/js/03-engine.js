@@ -311,6 +311,9 @@ E.loadWGSL = async function () {
   const bin = Uint8Array.from(atob(el.textContent.trim()), c => c.charCodeAt(0));
   return await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
 };
+// ((v105) the bundle keeps each line of shader text once, and a shader as runs of lines (pack in tools/lib/page.js). A shader's text
+// is put together when a scene first asks for it: most are for other scenes, and all of them in full take 100 MB)
+E.wgslText = function (b, i) { const r = b.code[i], t = []; for (let k = 0, at = 0; k < r.length; k += 2) { at += r[k]; for (let n = r[k + 1]; n > 0; n--) t.push(b.lines[at++]); } return t.join('\n'); };
 E.init = async function (W, H, opts) {
   if (!navigator.gpu) throw Object.assign(new Error('this browser has no WebGPU'), { noGPU: true });
   // ((v75e) what the page keeps in files beside it: read in before anything asks for it)
@@ -347,7 +350,7 @@ E.init = async function (W, H, opts) {
     const en = dev.createCommandEncoder(); en.copyTextureToBuffer({ texture: offT.g }, { buffer: buf, bytesPerRow: bpr, rowsPerImage: h }, [w, h]); dev.queue.submit([en.finish()]); await buf.mapAsync(GPUMapMode.READ);
     const src = new Uint8Array(buf.getMappedRange()), id = new ImageData(w, h); for (let y = 0; y < h; y++) id.data.set(src.subarray(y * bpr, y * bpr + w * 4), y * w * 4); buf.unmap(); gGone(buf);
     const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; c2.getContext('2d').putImageData(id, 0, 0); return c2.toDataURL(type || 'image/png', q); };
-  E.gpu = dev; E.backend = 'three.js r' + window.THREE.REVISION + ' WebGPURenderer, shared device'; E.W = W; E.H = H; E.canvas = c; E.WGSL = bundle || {};
+  E.gpu = dev; E.backend = 'three.js r' + window.THREE.REVISION + ' WebGPURenderer, shared device'; E.W = W; E.H = H; E.canvas = c; E.WGSL = bundle ? bundle.programs : {};
   E.f32filter = feats.includes('float32-filterable'); E.floatBlend = feats.includes('float32-blendable'); E.adapterInfo = adapter.info || {}; // ((v73b) the GPU's name, for Measure)
   dev.lost.then(i => { if (i.reason === 'destroyed') return; E.gpuLost = i.message || i.reason || 'lost'; console.error('WebGPU device lost: ' + E.gpuLost); if (E.onLost) E.onLost(); });
   // (three.js move, phase 1) three.js r187's WebGPURenderer, on this same GPUDevice, owns the canvas and shows the
@@ -518,6 +521,7 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
     // (the build's capture run translates a shader the bundle does not have yet on the spot: tools/gpu/capture.js)
     const e = E.WGSL[key] || (window.__WGSL_MISS && (E.WGSL[key] = window.__WGSL_MISS(fs, vs || null, key)));
     if (!e) throw new Error('this shader is not in the WebGPU bundle (' + key + ')');
+    for (const s of ['fs', 'vs']) if (typeof e[s] === 'number') e[s] = E.wgslText(bundle, e[s]);
     // (without float32-filterable the modules are made per draw signature: modsFor)
     const m = E.f32filter ? modules[key] || (modules[key] = { k: key, fs: dev.createShaderModule({ code: PRE + e.fs }), vs: e.vs ? dev.createShaderModule({ code: PRE + e.vs }) : null }) : null;
     const p = { e, key, id: ++pid, m, mods: new Map(), u: {}, pipes: new Map(), bg: new Map(), last: {}, disc: /\bdiscard\b/.test(e.fs) };
