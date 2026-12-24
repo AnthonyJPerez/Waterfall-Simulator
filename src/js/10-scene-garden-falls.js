@@ -172,7 +172,6 @@ void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam
   if(best>0.05 && d>0.01){
     float sp=length(vel); float g=smoothstep(0.2,0.7,sp);
     foam=max(foam,0.6*best*g);
-    d+=(hash12(p*31.7+floor(t*90.)*1.3)-0.5)*0.012*best*g;
   }
 }
 ${CK.FOREST_SKY}

@@ -6,7 +6,7 @@ window.Water = function (cur) {
   return {
     get time() { return L.time; }, get core() { return L.core; }, get metN() { return L.metN; }, get domain() { return L.cfg.domain; },
     // the solver: n fixed steps of simDt
-    stepSolver(n, simDt) { L.steps(n, simDt); }, // ((v81) several at a time on a phone)
+    stepSolver(n, simDt, fill) { L.steps(n, simDt, fill); }, // ((v81) several at a time on a phone)
     // falling water: particles moved for dt of frame time near the camera target; landings go back to the grid
     stepParticles(dt, target, clamp) { if (!P) return; def.box(P, target); const ps = def.pspeed || 1, pr = window.PRATE || 60, k = clamp(Math.round(dt * ps * pr), 1, Math.ceil(pr / 10 * ps)); // ((v96) a phone's frame can be 1/10 s)
       // ((v103) see patch103wc.js) a frame more than twice as long as the ones before it goes in pieces as long as theirs, so that drops which land in one can leave the lip again in the next

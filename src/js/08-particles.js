@@ -442,13 +442,31 @@ precision highp float; precision highp sampler2D;
   }
 #ifdef FALLS_C
   // ((v98c) a piece of a sheet that landed at p with velocity v, n quanta of water: does it throw a drop, and how)
+  // ((v106) uTuft: what share of the pieces that land in a pool go up again in tufts, how high a tuft goes on average and how wide the spot
+  // is that throws it (both as shares of the height the water fell), and how long a spot goes on throwing (a share of its beat))
+  uniform vec4 uTuft, uTufs;
   bool fcSplash(float id, float n, inout vec4 p, inout vec4 v, inout vec4 ax){
     vec3 h=hash33(vec3(id*0.317+2.1,uTime*13.7+0.9,id*0.0091+uTime*0.53)); float U=length(v.xyz), V=U*sqrt(PUNIT); if(V<0.5) return false;
     float d, s=Surf(p.xz,d), m=n*FC_QH*uSdx*uSdx*pow(PUNIT,3.)*1000./2.1e-6; // (how many drops of 1.6 mm its water would make)
     vec3 h2=hash33(h*47.1+vec3(0.7,3.3,id*0.0047)); float az=6.2832*h2.x;
     // (a pool: over 2 cm, or for a thin stream over 3.5 times its own thickness; a stream that surface tension keeps smooth, We under 25 to 100, slips in without throwing drops)
     float bs=max(abs(ax.z)/max(U,0.05)*PUNIT,2e-4);
-    if(d*PUNIT>min(max(3.5*bs,0.003),0.02)){ if(h.x>=min(SPL_K*5.6e-6*(1.+8.*smoothstep(2.,5.,V))*V*V*m*smoothstep(25.,100.,13736.*V*V*bs),0.5)) return false;
+    if(d*PUNIT>min(max(3.5*bs,0.003),0.02)){
+      // ((v106) a torn sheet lands in lumps, and where a lump strikes, the pool's surface is thrown up in one short tuft: pieces that
+      // land in the same spot within the same beat leave together, one way, at speeds from slow to the tuft's own, so they stand as a
+      // thread with a root. Its height is a share of the height fallen (3 to 8% in film of a river ledge), its beat the time such a tuft
+      // is in the air. A tuft that surface tension can hold down (We of its own speed and the sheet's thickness under 4 to 20) does not
+      // form, so a desk fountain has none. window.TUFT = [0, 0.11, 0.09, 0.5] turns them off)
+      float uy=max(-v.y,0.);
+      if(uTuft.x>0. && uy>0.1){ float uq=exp2(floor(4.*log2(uy)+0.5)*0.25), hq=uq*uq/19.62, ls=uTuft.z*hq, ta=h.y*uDt*float(uMK), sl;
+        vec2 g=floor(p.xz/ls); sl=(uTime-ta)*9.81/(2.*sqrt(uTuft.y)*uq)+hash12(g+uq*7.); vec3 e=hash33(vec3(g*0.73+vec2(3.1,1.7),mod(floor(sl),4096.)*0.61+uq));
+        float w=sqrt(19.62*hq*uTuft.y*sqrt(-log(max(e.x,1e-3))));
+        if(fract(sl)<uTuft.w && h.z<uTuft.x*smoothstep(4.,20.,13736.*w*w*PUNIT*bs)*smoothstep(25.,100.,13736.*V*V*bs)){
+          float a1=6.2832*e.y, lean=0.1+0.7*e.z, d1; vec2 c0=(g+0.5)*ls; p.xz=c0+(p.xz-c0)*0.45+v.xz/max(length(v.xz),0.05)*uTufs.x*hq*e.z*fract(e.y*7.13); s=Surf(p.xz,d1); if(d1*PUNIT<0.02) return false;
+          ax=vec4(p.xz,min(uTufs.y*pow(0.239*n*FC_QH*uSdx*uSdx,0.3333),0.3*ls)*(1.-0.5*h2.y),SPL_MAX);
+          v.xyz=normalize(vec3(cos(a1)*lean+uTufs.z*(h2.x-0.5),1.,sin(a1)*lean+uTufs.z*(h2.z-0.5)))*w*(0.4+0.6*h2.y)+vec3(v.x,0.,v.z)*0.15;
+          v.w=30.+fract(h2.z*7.31); p.y=s; p.w=1.; p.xyz+=v.xyz*ta; p.y-=4.905*ta*ta; v.y-=9.81*ta; return true; } }
+      if(h.x>=min(SPL_K*5.6e-6*(1.+8.*smoothstep(2.,5.,V))*V*V*m*smoothstep(25.,100.,13736.*V*V*bs),0.5)) return false;
       float w=min(-0.5*log(max(h2.y,1e-3)),1.75)*U, el=0.52+0.87*h2.z; p.y=s+0.003/PUNIT;
       v.xyz=vec3(cos(az)*cos(el),sin(el),sin(az)*cos(el))*w+vec3(v.x,0.,v.z)*0.3; }
     else { float b=max(abs(ax.z)/max(U,0.05)*PUNIT,2e-4), We=13736.*V*V*b, l=V*V/19.62, o=min(We*exp(min(0.971*l/(b*sqrt(We)),6.)),1e4), f=-0.258+7.85e-5*o-2.51e-9*o*o;
@@ -467,8 +485,13 @@ precision highp float; precision highp sampler2D;
     vec4 vol=texelFetch(uVol,c,0); float fcL= uFlush>0.5 && p.w<=0. ? vol.y : 0.; if(uFlush>0.5){ vol.y=0.; vol.z=0.; } // ((v98c) fcL: what it landed with last frame)
     // // ((v66) last frame's landings and births are in
 #endif
+    // ((v106) what a piece keeps from its birth to its landing is worked out once, not in every step of the pass: nw says it is due)
+    bool nw=true; float dr1=exp(-DRAG*uDt), dr2=exp(-DRAG*uDt*2.5), kLb=0., kOwn=0.;
+#ifdef FALLS_C
+    float kG=0., kQ=0., kAh=0.;
+#endif
     for(int ms=0;ms<uMK;ms++){ tNow=tReal()+float(ms)*uDt; // ((v87) the steps of this pass)
-    if(p.w<=0.){
+    if(p.w<=0.){ nw=true;
       vec3 hp, hv;
       vec4 ha;
 #ifdef FALLS_C
@@ -486,6 +509,12 @@ precision highp float; precision highp sampler2D;
       } } }
     } else {
       float kind=floor(v.w/10.);
+      if(nw){ nw=false; kLb=SHED_LBQ*6.*pow(max(SHEDQ*pow(PUNIT,1.5),1e-5),0.32)/PUNIT; kOwn=0.334*pow(max(ax.z,0.),0.6667)+0.01; // (kLb: Horeni's length is in metres)
+#ifdef FALLS_C
+        kQ=ax.z*pow(PUNIT,1.5); kG=chG(ax.z,PUNIT);
+        kAh=smoothstep(20.,60.,19230.*pow(9.81*max(kQ,0.),0.3333)*kQ)*sqrt(0.0612*pow(max(kQ,1e-5),0.32)/PUNIT);
+#endif
+      }
       v.y-=9.81*uDt;
       // a thin sheet clings to the face it pours over (surface tension and the Coanda pull of the wall): while there is
       // rock just behind it, little water is drawn back onto it; a heavy sheet carries too much momentum and springs clear
@@ -507,18 +536,18 @@ precision highp float; precision highp sampler2D;
 #else
       if(kind<0.5 && v.y<-0.5){
 #endif
-        float ag=2.-p.w, fd=4.905*ag*ag, Lb=SHED_LBQ*6.*pow(max(SHEDQ*pow(PUNIT,1.5),1e-5),0.32)/PUNIT; // ((v76) Horeni's length is in metres)
-        vec3 hs=hash33(vec3(id*0.0917+uTime*5.3, ag*11.7, id*0.0013+uTime*1.9));
-        if(fd>0.35*Lb && hs.x<SHED_RATE*uDt*smoothstep(0.35*Lb,Lb,fd)){
-          v.xyz+=vec3(hs.y-0.5,0.2*(hs.z-0.5),hs.z-0.5)*SHED_KICK; v.w=10.+fract(v.w); p.w=min(p.w,0.85); kind=1.; } }
-      v.xyz*=exp(-DRAG*uDt*(kind>0.5?2.5:1.));
+        float ag=2.-p.w, fd=4.905*ag*ag;
+        if(fd>0.35*kLb){ vec3 hs=hash33(vec3(id*0.0917+uTime*5.3, ag*11.7, id*0.0013+uTime*1.9));
+        if(hs.x<SHED_RATE*uDt*smoothstep(0.35*kLb,kLb,fd)){
+          v.xyz+=vec3(hs.y-0.5,0.2*(hs.z-0.5),hs.z-0.5)*SHED_KICK; v.w=10.+fract(v.w); p.w=min(p.w,0.85); kind=1.; } } }
+      v.xyz*=kind>0.5?dr2:dr1;
 #ifdef FALLS_C
       // ((v76) the gathering into cords: across the flow only, from nothing at the lip to nearly all of the way after the
       // time an edge takes to run half the distance between two cords)
       if(kind<0.5 && vol.x>0. && ax.w<0. && ax.z>0.){ int kp=int(-ax.w-0.5); vec2 of=vec2(float(kp/2048),float(kp-(kp/2048)*2048))/1023.5-1.;
-        if(uChn.x>0. && uLipG*chG(ax.z,PUNIT)>0.5){ float a0=2.-p.w, tb=uTime-a0; vec2 oo=of*(CORD_M/PUNIT); p.xyz+=chO(oo,a0+uDt,tb,ax.z,ax.xy,v.xz,PUNIT,uChn.y)-chO(oo,a0,tb,ax.z,ax.xy,v.xz,PUNIT,uChn.y); } else {
-        float ag=2.-p.w, hr=ax.z*pow(PUNIT,1.5)/max(length(v.xyz)*sqrt(PUNIT),0.05), tc=0.5*CORD_M/sqrt(1.456e-4/max(hr,1e-5))/sqrt(PUNIT);
-        float ah=smoothstep(20.,60.,19230.*pow(9.81*ax.z*pow(PUNIT,1.5),0.3333)*ax.z*pow(PUNIT,1.5))*sqrt(0.0612*pow(max(ax.z*pow(PUNIT,1.5),1e-5),0.32)/PUNIT); float f0=max(ag-ah,0.)/tc, f1=max(ag+uDt-ah,0.)/tc; p.xz+=of*(CORD_M/PUNIT)*(exp(-f0*f0)-exp(-f1*f1)); } }
+        if(uChn.x>0. && uLipG*kG>0.5){ float a0=2.-p.w, tb=uTime-a0; vec2 oo=of*(CORD_M/PUNIT); p.xyz+=chO(oo,a0+uDt,tb,ax.z,ax.xy,v.xz,PUNIT,uChn.y)-chO(oo,a0,tb,ax.z,ax.xy,v.xz,PUNIT,uChn.y); } else {
+        float ag=2.-p.w, hr=kQ/max(length(v.xyz)*sqrt(PUNIT),0.05), tc=0.5*CORD_M/sqrt(1.456e-4/max(hr,1e-5))/sqrt(PUNIT);
+        float f0=max(ag-kAh,0.)/tc, f1=max(ag+uDt-kAh,0.)/tc; p.xz+=of*(CORD_M/PUNIT)*(exp(-f0*f0)-exp(-f1*f1)); } }
 #endif
       p.xyz+=v.xyz*uDt;
       p.w-=uDt;
@@ -533,7 +562,7 @@ precision highp float; precision highp sampler2D;
       // ((v70) water carried off a lip ends where it strikes the bed or the pool, with the velocity it struck at (the
       // landing turns that into flow along the floor: the deposit pass). The crown and the film are left to drops that
       // carry no water: a crown or a film took the water's speed with it before the landing was counted (v66-v69)
-      own= uLipS>0. && vol.x>0. && kind<0.5 && s>p.y+4.905*age0*age0-0.334*pow(max(ax.z,0.),0.6667)-0.01;
+      own= uLipS>0. && vol.x>0. && kind<0.5 && s>p.y+4.905*age0*age0-kOwn;
       fcHit= vol.x>0. && ((p.y<b && (kind>0.5 || age0>0.03)) || (!own && v.y<0. && d>0.02 && p.y<s-0.01));
       if(fcHit){ p.w=0.; p.y=max(p.y,b); } else
 #endif
@@ -590,7 +619,7 @@ precision highp float; precision highp sampler2D;
     for (; n > 0; n -= 16) P.step(dt, Math.min(n, 16)); };
   P.step = function (dt, mk = 1) {
     if (FCP && FCP.on()) FCP.step(dt, mk); else // (v66) with the water exchange
-    E.draw({ p: pUpd, U: Object.assign({ uMK: mk, uPos: A.pos, uVel: A.vel, uAux: A.aux, uTime: P.time, uDt: dt, uDomain: L.cfg.domain, uBox: P.box, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uHit: hitT, uPyr: pyrCur, uPour: [L.pour[0], L.pour[1], L.pour[2], L.pourNew ? 0 : L.pour[3]] }, TG ? Object.assign({ uLip: lip.b }, tgU()) : {}), target: [B.pos, B.vel, B.aux] });
+    E.draw({ p: pUpd, U: Object.assign({ uMK: mk, uPos: A.pos, uVel: A.vel, uAux: A.aux, uTime: P.time, uDt: dt, uTuft: window.TUFT || [0.6, 0.11, 0.09, 0.5], uTufs: window.TUFS || [0.3, 1.8, 0.5, 0], uDomain: L.cfg.domain, uBox: P.box, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uHit: hitT, uPyr: pyrCur, uPour: [L.pour[0], L.pour[1], L.pour[2], L.pourNew ? 0 : L.pour[3]] }, TG ? Object.assign({ uLip: lip.b }, tgU()) : {}), target: [B.pos, B.vel, B.aux] });
     const t = A; A = B; B = t;
     if (FX) FX.step(dt); // (v60: the flipbook spray, read from the droplets just stepped)
     P.time += dt * mk;
@@ -761,8 +790,11 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
       // floor stands above the water it lands in
       if(uCurt>0.5 && qU>1e-9){
         vec2 bk=ax.xy-p.xz; ivec2 kp=clamp(ivec2(floor(dot(bk,h)<0. && length(bk*sc)>2. ? (p.xz+0.5*bk)*sc : p.xz*sc-h)),ivec2(0),uSN-1);
-        float hp= texelFetch(uBed,kp,0).r>texelFetch(uBed,k0,0).r+d ? 0. : max(texelFetch(uState,kp,0).x,0.);
-        float F=0.5*9.81*(hp*hp-d*d)*texelFetch(uCT,k0,0).x;
+        // ((v106) both depths over the higher of the two floors: what presses below the pocket's floor, the rock face holds. With the
+        // whole depth of the pool in it, a fall into deep water beside a rock threw nearly all of itself back at the rock)
+        float zp=texelFetch(uBed,kp,0).r, z0=texelFetch(uBed,k0,0).r, zf=max(zp,z0);
+        float hp=max(max(texelFetch(uState,kp,0).x,0.)+zp-zf,0.), h0=max(d+z0-zf,0.); if(zp>z0+d) hp=0.;
+        float F=0.5*9.81*(hp*hp-h0*h0)*texelFetch(uCT,k0,0).x;
         cs=clamp(cs+F/qU,-1.,1.); }
       float mf=min(floor(mq*0.5*(1.+cs)+hsh(float(id)*0.618+dot(p.xz,vec2(12.9898,78.233))*43.1)),mq), mb=mq-mf;
       float m= wh==0 ? mf : mb, sg= wh==0 ? 1. : -1.;
@@ -789,7 +821,7 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
       // one particle step with water exchange (the same uniforms as the plain step, and the exchange's)
       step(dt, mk = 1) { progs();
         const em = Math.max(0, Math.min(mk, FCS.emitLeft)); FCS.emitLeft -= mk; FCS.steps += mk; // ((v87) mk steps; births in the first em of them)
-        const UU = Object.assign({ uMK: mk, uPos: A.pos, uVel: A.vel, uAux: A.aux, uTime: P.time, uDt: dt, uDomain: L.cfg.domain, uBox: P.box, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uHit: hitT, uPyr: pyrCur, uPour: [L.pour[0], L.pour[1], L.pour[2], L.pourNew ? 0 : L.pour[3]] },
+        const UU = Object.assign({ uMK: mk, uPos: A.pos, uVel: A.vel, uAux: A.aux, uTime: P.time, uDt: dt, uTuft: window.TUFT || [0.6, 0.11, 0.09, 0.5], uTufs: window.TUFS || [0.3, 1.8, 0.5, 0], uDomain: L.cfg.domain, uBox: P.box, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uHit: hitT, uPyr: pyrCur, uPour: [L.pour[0], L.pour[1], L.pour[2], L.pourNew ? 0 : L.pour[3]] },
           TG ? Object.assign({ uLip: lip.b }, tgU()) : {},
           { uVol: A.vol, uAcc: LF.acc, uFP: FCS.pyr.a, uQs: L.q.a, uLipI: LF.lipI, uLipS: window.LIP_S == null ? 1 : +window.LIP_S, uLipD: window.LIP_D == null ? 1 : +window.LIP_D, uLipH: window.LIP_H == null ? 1 : +window.LIP_H, uLipT: window.LIP_T == null ? 0.33 : +window.LIP_T, uLipG: window.LIP_G == null ? 1 : +window.LIP_G, uChn: [window.CHN == null ? 1 : +window.CHN, window.CHN_B == null ? 0.92 : +window.CHN_B], uLipB: window.LIP_B == null ? 1 : +window.LIP_B, uEmN: em, uEmitK: 1 / FCS.kLast, uFlush: FCS.flush ? 1 : 0, uSdx: LF.dx, uSN: SN, uNL: NL });
         if (split) { E.draw({ p: FCS.updA, U: UU, target: [B.pos, B.vel, B.aux] }); E.draw({ p: FCS.updB, U: UU, target: [B.vol] }); }
