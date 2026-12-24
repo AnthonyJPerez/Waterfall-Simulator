@@ -144,6 +144,8 @@
   // ---------- input ----------
   let tool = 'look';
   const HINTS = {
+    pebbles: 'Tap to drop a handful of pebbles. They stay until the water is strong enough to roll them. Brush S to L sets their size.',
+    log: 'Tap to drop a piece of wood. It floats where the water is deep enough and catches on rocks. Brush S to L sets its size.',
     look: 'Drag to look around. Pinch or scroll to zoom. Two fingers or right-drag to move.',
     pour: 'Press and hold anywhere to pour water there.',
     rock: 'Tap to drop a rock. Brush L drops big ones: side by side they close up and hold water back.',
@@ -180,7 +182,7 @@
     if (ptrs.size === 1) {
       if (e.button === 2 || e.button === 1) mode = 'pan';
       else if (tool === 'look' || e.shiftKey) mode = 'orbit';
-      else { mode = 'tool'; act = [e.clientX, e.clientY]; pending = tool === 'rock' ? 'rock' : null; if (pending) { rockAt = [e.clientX, e.clientY]; rockLeft = 120; } }
+      else { mode = 'tool'; act = [e.clientX, e.clientY]; pending = tool === 'rock' || tool === 'pebbles' || tool === 'log' ? tool : null; if (pending) { rockAt = [e.clientX, e.clientY]; rockLeft = 120; } }
     } else if (ptrs.size === 2) {
       mode = 'gesture'; act = null; pending = null; const p = [...ptrs.values()];
       g0 = { d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), mx: (p[0][0] + p[1][0]) / 2, my: (p[0][1] + p[1][1]) / 2 };
@@ -236,6 +238,7 @@
   let ED = null, stroke = null;
   const KEY = k => 'creeklab-v64-ground-' + k, MAXSAVE = 1500000, MAXOPS = 200000;
   function opsOf(s, i) { // the ops of stroke s (L.op): all of them, or dab i only
+    if (s[0] === 'b') return []; // ((v105) not the ground's)
     const [kd, r, a, x] = s, P = s[4], out = [], from = i == null ? 0 : i, to = i == null ? P.length / 2 : i + 1;
     for (let j = from; j < to; j++) { const px = P[2 * j] / Q4, pz = P[2 * j + 1] / Q4;
       out.push(kd === 'd' ? ['d', px, pz, r, a, 0] : kd === 'r' ? ['d', px, pz, r, Math.min(a, 1.05 * r), x] : kd === 'k' ? ['k', px, pz, r, a, x[0] / Q4, x[1] / Q4] : [kd, px, pz, r, a]); }
@@ -266,6 +269,14 @@
     if (falling) { paintUndo(); if (/^Taken back/.test(hint.textContent)) hint.classList.add('quiet'); }
   }
   function landRock() { const f = falling; falling = null; if (f && f.cur === cur) f.put(); }
+  // (v105) loose stones and wood: a stroke of its own, ['b', radius, half length between the round ends, seed, spot]. Sizes follow the scene's own rocks (def.rock), as every tool's do
+  const LOOSE = new WeakMap();
+  function letGo(s, high) { const B = cur.S && cur.S.bod; if (!B) return; const [, r, hl, sd] = s, x = s[4][0] / Q4, z = s[4][1] / Q4, f = k => { const v = Math.sin(sd * 91.7 + k * 12.9898) * 43758.5453; return v - Math.floor(v); }, l = [];
+    if (hl > 3 * r) l.push({ x, z, r, hl, rho: 0.45 + 0.2 * f(1), sd: 0.02 + 0.96 * f(2), yaw: 6.2832 * f(3), tilt: 0.3 * (f(4) - 0.5) });
+    else for (let i = 0; i < 5; i++) { const a = 2.39996 * i + 6.28 * f(9), d = i ? 2.7 * r * Math.sqrt(i) : 0, k = i ? 0.6 + 0.65 * f(20 + i) : 1.15; l.push({ x: x + d * Math.cos(a), z: z + d * Math.sin(a), r: r * k, hl: r * k * 0.5 * f(30 + i), rho: 2.65, sd: 0.02 + 0.96 * f(40 + i), yaw: 6.2832 * f(50 + i), tilt: f(60 + i) - 0.5 }); }
+    const ids = B.add(l, high); LOOSE.set(s, { S: cur.S, ids, g: B.gens(ids) }); }
+  function loose(t, x, z, high) { if (!cur.S || !cur.S.bod || !LOOKS.simple) return; if (falling) landRock(); seed = (seed * 7.13 + 0.37) % 1; const k = cur.def.rock, r = t === 'log' ? k * [0.1, 0.18, 0.32][brushK] : k * [0.075, 0.15, 0.28][brushK];
+    const s = ['b', q(r, 1e5), t === 'log' ? q(r * (8 + 4 * seed), 1e5) : 0, q(seed, 1e6), [Math.round(x * Q4), Math.round(z * Q4)]]; letGo(s, high); if (/^Taken back/.test(hint.textContent)) hint.classList.add('quiet'); commit(s); }
   function commit(s) {
     ED.strokes.push(s);
     // the oldest stroke out of undo's reach is drawn onto the kept ground
@@ -275,6 +286,7 @@
   function undo() {
     if (falling && falling.cur === cur) { falling = null; if (cur.S && cur.S.spl) cur.S.spl.fall = null; paintUndo(); say('Caught before it landed.', 2000); return true; } // (caught in the air)
     if (!cur || busy || stroke || !ED || ED.strokes.length <= ED.baseAt) return false;
+    { const s = ED.strokes[ED.strokes.length - 1]; if (s[0] === 'b') { ED.strokes.pop(); const o = LOOSE.get(s); if (o && o.S === cur.S) cur.S.bod.remove(o.ids, o.g); paintUndo(); save(); say('Taken back.', 2000); return true; } } // ((v105))
     const L = cur.L; ED.strokes.pop(); L.fromBase();
     for (let i = ED.baseAt; i < ED.strokes.length; i++) for (const op of opsOf(ED.strokes[i])) L.op(op);
     L.rebake(); cur.edited = true; GOALS.touch(); paintUndo(); save(); say('Taken back. The water finds its way again.', 3000); return true;
@@ -299,8 +311,8 @@
       if (txt.length > MAXSAVE) throw new Error('too large');
       const o = JSON.parse(txt); if (!o || o.v !== 1 || !Array.isArray(o.s)) throw new Error('not a save');
       let n = 0;
-      for (const s of o.s) { if (!Array.isArray(s) || s.length !== 5 || typeof s[0] !== 'string' || s[0].length !== 1 || !'drpkm'.includes(s[0]) || !fin(s[1]) || !(s[1] > 0) || !fin(s[2]) || !okP(s[4])) throw new Error('bad stroke');
-        if (s[0] === 'r' && !fin(s[3])) throw new Error('bad rock'); if (s[0] === 'k' && !okP(s[3])) throw new Error('bad pack');
+      for (const s of o.s) { if (!Array.isArray(s) || s.length !== 5 || typeof s[0] !== 'string' || s[0].length !== 1 || !'drpkmb'.includes(s[0]) || !fin(s[1]) || !(s[1] > 0) || !fin(s[2]) || !okP(s[4])) throw new Error('bad stroke');
+        if ((s[0] === 'r' || s[0] === 'b') && !fin(s[3])) throw new Error('bad rock'); if (s[0] === 'k' && !okP(s[3])) throw new Error('bad pack');
         if (s[0] === 'r' && s[4].length !== 2) throw new Error('bad rock'); n += s[4].length / 2; }
       if (n > MAXOPS) throw new Error('too many');
       const g = Array.isArray(o.g) ? [0, 1, 2].map(i => o.g[i] ? 1 : 0) : [0, 0, 0];
@@ -319,11 +331,12 @@
       for (let i = 0; i < ED.strokes.length; i++) { for (const op of opsOf(ED.strokes[i])) L.op(op); if (i + 1 === ED.baseAt) L.keep(); }
       if (ED.strokes.length) L.rebake();
       ED.dirty = ED.strokes.length > 0;
+      for (const s of ED.strokes.filter(s => s[0] === 'b').slice(-20)) letGo(s, false); // ((v105) where they were dropped)
     }
     paintUndo(); GOALS.enter(k);
   }
   // Reset: the scene's ground as it was made, its saved work and its goals gone
-  function forget() { falling = null; if (cur && cur.S && cur.S.spl) cur.S.spl.fall = null; stroke = null; if (cur && cur.L.base) cur.L.keep(); ED = { strokes: [], baseAt: 0, goals: [0, 0, 0], dirty: false }; try { localStorage.removeItem(KEY(name)); } catch (e) {} paintUndo(); GOALS.enter(name); }
+  function forget() { falling = null; if (cur && cur.S && cur.S.bod) cur.S.bod.clear(); if (cur && cur.S && cur.S.spl) cur.S.spl.fall = null; stroke = null; if (cur && cur.L.base) cur.L.keep(); ED = { strokes: [], baseAt: 0, goals: [0, 0, 0], dirty: false }; try { localStorage.removeItem(KEY(name)); } catch (e) {} paintUndo(); GOALS.enter(name); }
   // ---------- (v64) a freshet: the flow rises over 3 s to FRESHET.k times its setting (at least FRESHET.k x 0.4), holds
   // 8 s and eases back over 10 s, smoothly (smoothstep) both ways; the slider follows it and ends where it was. Its clock is
   // the simulation's own time (at the scene's speed), so a slow frame stretches it rather than jumping it
@@ -808,6 +821,9 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
       const hit = cur.water.pick(view, ndcOf(rockAt[0], rockAt[1]), true);
       if (hit) { seed = (seed * 7.13 + 0.37) % 1; dropRock(hit[0], hit[2], def.rock * RKK() * (0.8 + 0.5 * seed), ROCKH(seed) * def.rock * RKK(), seed, true); pending = null; rockAt = null; } // ((v64) kept: undo, saved)
       else if (--rockLeft <= 0) { pending = null; rockAt = null; }
+    } else if (pending && rockAt) { // ((v105) a handful of pebbles, a log)
+      const hit = cur.water.pick(view, ndcOf(rockAt[0], rockAt[1]), true);
+      if (hit) { loose(pending, hit[0], hit[2], true); pending = null; rockAt = null; } else if (--rockLeft <= 0) { pending = null; rockAt = null; }
     } else if (mode === 'tool' && act) {
       const hit = cur.water.pick(view, ndcOf(act[0], act[1]));
       if (hit) {
@@ -878,7 +894,7 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
         // and simOnly(seconds) runs the water as the loop does (freshet and goals included) without drawing
         undo, brush: setBrush, freshet, get freshetState() { return fr && { t: fr.t, base: fr.base, peak: fr.peak }; }, goals: GOALS,
         get ground() { return ED && { strokes: ED.strokes.length, baseAt: ED.baseAt, ops: nOps(), goals: ED.goals.slice(), stroke: !!stroke }; },
-        stroke(t, pts) { if (!cur || busy) return false; if (t === 'rock') { seed = (seed * 7.13 + 0.37) % 1; dropRock(pts[0][0], pts[0][1], cur.def.rock * RKK() * (0.8 + 0.5 * seed), ROCKH(seed) * cur.def.rock * RKK(), seed, !!(pts[0][2])); return true; }
+        stroke(t, pts) { if (!cur || busy) return false; if (t === 'pebbles' || t === 'log') { loose(t, pts[0][0], pts[0][1], !!pts[0][2]); return true; } if (t === 'rock') { seed = (seed * 7.13 + 0.37) % 1; dropRock(pts[0][0], pts[0][1], cur.def.rock * RKK() * (0.8 + 0.5 * seed), ROCKH(seed) * cur.def.rock * RKK(), seed, !!(pts[0][2])); return true; }
           endStroke(); for (const p of pts) dab(t, p[0], p[1], true); cur.L.rebake(); endStroke(); return true; },
         loopTick(sec) { freshetTick(sec / (cur.def.speed || 1)); GOALS.tick(); }, // (v66) (tests) the loop's freshet and goals, after `sec` s of water steps
         async simOnly(sec, chunk) { const L = cur.L, def = cur.def, simDt = def.simDt * L.dtK; let n = Math.round(sec * (def.speed || 1) / simDt); chunk = chunk || 40;
