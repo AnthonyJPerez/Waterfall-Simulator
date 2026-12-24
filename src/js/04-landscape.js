@@ -3267,12 +3267,18 @@ var<workgroup> wn: atomic<u32>; var<workgroup> wl: atomic<u32>;
   //    cells they landed in, and the quanta that left in new particles taken off their cells' accounts.
   // The leap-or-cling rule (new-falling-water-math.md calculation 11, with calculation 14 for shooting flow): at a face
   // where the cell's water flows out (q_n = (hu,hv).e > 0, depth >= hmin), the bed beyond falls at least dmin within two
-  // cells, and the water beyond the face stands below the brink (eta_beyond < B - h/4: not drowned), the water leaves the
+  // cells, and the water beyond the face stands below the brink (not drowned, see fr below), the water leaves the
   // rock if u_b^2 > g R: u_b the brink speed, max(the cell's normal velocity, Rouse's 1.4 (g q_n)^(1/3)), and R the edge's
   // radius as the grid sees it, 2 dx over the turn of the bed's slope across the brink (approach slope: the gentler of
   // the two cells behind; slope past it: the steeper of the fall over one cell and over two), at least FLC.r0. The share w = smoothstep(0.5, 2,
   // u_b^2 / (g R cling)) blends the two: a thin slow film clings and runs down the face in the grid, a fast or thick
-  // one springs clear. acc: x pending quanta, y quanta taken out at this cell so far, z quanta returned to the grid from
+  // one springs clear.
+  // ((v106) fr: a sheet falls free when the pool it falls to stands at least the sheet's own depth below the brink, and not at all
+  // once the pool stands a quarter of that depth above it; between the two it passes over smoothly. The pool's level is the lower of
+  // the next two cells': water that runs down the face piles up in the first one, and that is no pool. The brink is where the rock
+  // itself falls away under the sheet, by its depth within one cell (a quarter of it: not yet). Before, the first cell alone
+  // switched the whole sheet on and off, so that a step into a nearly full pool pulsed (Forest creek, every 0.7 s). window.LIPF = 0: as before)
+  // acc: x pending quanta, y quanta taken out at this cell so far, z quanta returned to the grid from
   // this cell's account, w quanta deposited in this cell by landing particles (y, z, w only for the ledger).
   const FLC = Object.assign({ every: 4, hmin: 0.001, dmin: 0.05, cling: 1.0, r0: 0.0, capT: 0.25, qh: 2e-4, curtain: 1, curA: 0.35 }, window.FALLS_OPTS || {}, cfg.fallsOpts || {});
   const FL_LIP = `
@@ -3286,7 +3292,8 @@ var<workgroup> wn: atomic<u32>; var<workgroup> wl: atomic<u32>;
       if(h<uHmin || qn<=0.) continue;
       vec4 qa=Qf(c+e), qa2=Qf(c+2*e), qu=Qf(c-e), qu2=Qf(c-2*e);
       float Bn=qa.w, Bn2=qa2.w, Bu=qu.w, Bu2=qu2.w;
-      if(Bn+qa.x > Bc-0.25*h) continue;                       // the water beyond stands up to the brink: drowned
+      ${window.LIPF === 0 ? 'float fr=Bn+qa.x > Bc-0.25*h ? 0. : 1.;' : 'float fr=smoothstep(0.25,1.,(Bc-Bn)/h)*(1.-smoothstep(-1.,0.25,(min(Bn+qa.x,Bn2+qa2.x)-Bc)/h));'} // how free the fall is below the brink
+      if(fr<=0.) continue;                                     // the water beyond stands up to the brink: drowned
       if(Bc-min(Bn,Bn2) < uDmin) continue;                     // not a drop
       // (the approach slope: the gentler of the two cells' behind, so an edge the grid has cut across two cells is seen
       // whole from the cell past it, over a span of two cells)
@@ -3295,7 +3302,7 @@ var<workgroup> wn: atomic<u32>; var<workgroup> wl: atomic<u32>;
       float ub=max(dot(u,ef), 1.4*pow(NC_G*qn,0.33333333));    // brink speed: Rouse, or the arriving speed if faster
       float cs0= uNu>0. ? sqrt(1.+min(s0*s0,29.)) : 1.;         // ((v104) 1 / cos of the slope the water arrives on)
       float wk=smoothstep(0.5,2.0,ub*ub*cs0/(NC_G*R*uCling));     // leap clear (1) or cling (0)
-      wk*=smoothstep(0.8,4.,sizeWe(ub,qn/ub));                 // ((v76) and too weak a stream wraps under the edge)
+      wk*=fr*smoothstep(0.8,4.,sizeWe(ub,qn/ub));               // ((v76) and too weak a stream wraps under the edge)
       if(k==0) w.x=wk; else if(k==1) w.y=wk; else if(k==2) w.z=wk; else w.w=wk; // ((v73c) not w[k]: Mali (ARM Valhall) drivers mishandle a dynamic vector index
       float r=wk*qn; rate+=r; if(r>best){ best=r; bi=k; qb=qn; }
     }
