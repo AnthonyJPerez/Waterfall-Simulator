@@ -9,6 +9,8 @@
     "shaders": "node tools/shaders.js",
     "scenes": "node tools/shaders.js --check",
     "shot": "node tools/shot.js",
+    "water": "node tools/water.js",
+    "same": "node tools/same.js",
     "join": "node tools/join.js",
     "import": "node tools/import.js",
     "start": "node tools/serve.js"
