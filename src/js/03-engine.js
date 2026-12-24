@@ -597,9 +597,10 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
     if (!same) { F.n++ > 0 && !E.fixHold && !(E.fixWait > performance.now()) && hit.forEach(k => { const c = (F.ch.get(k) || 0) + 1; F.ch.set(k, c); if (c === 3) { F.L.add(k); F.re = true; } }); F.n = 1; F.m = null; if (F.re) E.fix(p, F.L); return null; }
     if (++F.n < (window.GPU_FIXN || 40)) return null; if (F.m && F.m.sig === sig) return F.m; const k = p.key + '|' + sig + '|' + E.hash(F.v.join(',')); let m = fixMods.get(k);
     if (!m) { if (E.fixWait > performance.now()) return null; const code = fixText(p, sig); if (!code) { F.bad = true; return null; } if (fixMods.size > 24) fixMods.clear(); m = { sig, k, code, fs: null, pipes: new Map() }; fixMods.set(k, m); } return F.m = m; };
-  // (the second pipeline of a draw: null until it is there. One is made at a time, 1.5 s after the last of the page's own)
-  let fixBusy = false; E.lastPipe = 0; const fixPipe = (m, pk, mk) => { const q = m.pipes.get(pk); if (q) { E._nf = (E._nf || 0) + 1; return q; } if (q === null || fixBusy || building || performance.now() - E.lastPipe < (window.GPU_FIXN ? 0 : 1500)) return null;
-    m.pipes.set(pk, null); fixBusy = true; E.fixing = () => fixBusy; E._nfp = (E._nfp || 0) + 1; mk().then(x => { m.pipes.set(pk, x); fixBusy = false; }, x => { fixBusy = false; E.fixErr = String(x && x.message || x).slice(0, 300); console.warn('second shader: ' + E.fixErr); }); return null; };
+  // (the second pipeline of a draw: null until it is there. One is made at a time, 1.5 s after the last of the page's own. A shader that has a copy in half
+  // precision, the water's, goes first: it costs the most, and its two copies have to be there before the quicker one can be chosen)
+  let fixBusy = false, fixTurn = -1e9; E.lastPipe = 0; const fixPipe = (m, pk, mk, first) => { const q = m.pipes.get(pk); if (q) { E._nf = (E._nf || 0) + 1; return q; } const t = performance.now(); if (q === null) return null; if (first) fixTurn = t; if (fixBusy || building || t - E.lastPipe < (window.GPU_FIXN ? 0 : 1500) || !first && t - fixTurn < 1000) return null;
+    m.pipes.set(pk, null); fixBusy = true; if (first) fixTurn = -1e9; E.fixing = () => fixBusy; E._nfp = (E._nfp || 0) + 1; mk().then(x => { m.pipes.set(pk, x); fixBusy = false; }, x => { fixBusy = false; E.fixErr = String(x && x.message || x).slice(0, 300); console.warn('second shader: ' + E.fixErr); }); return null; };
   // ((v108) Half precision. A shader whose GLSL marks numbers mediump has a second text that holds and works them out in 16 bits (tools/lib/convert.js).
   // A phone's chip draws the water up to 15% faster with it, a desktop card can be slower, so each chip decides: once both trimmed copies are there
   // they take turns for 72 pictures (full, half, half, full), the chip's clock times the pass, and the quicker one stays for the visit. The slowest
@@ -703,7 +704,7 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
       p.pipes.set(pk, pipe);
     }
     if (pipe.soon) { if (pipe.pipe) p.pipes.set(pk, pipe = pipe.pipe); else onTape(); }
-    if (p.fx && !o.odd && !pipe.soon) { const m = fixed(p, sig); if (m) { const get = m => fixPipe(m, pk, () => dev.createRenderPipelineAsync(pipeDesc(m.fs || (m.fs = dev.createShaderModule({ code: PRE + m.code }))))); // ((v102e))
+    if (p.fx && !o.odd && !pipe.soon) { const m = fixed(p, sig); if (m) { const get = m => fixPipe(m, pk, () => dev.createRenderPipelineAsync(pipeDesc(m.fs || (m.fs = dev.createShaderModule({ code: PRE + m.code })))), !!p.e.half); // ((v102e))
       const h = halfOf(p, m, sig), q = h && E.halfPick === 'half' ? null : get(m), hq = h && get(h); pipe = q && hq ? halfTurn(p, q, hq) : hq || q || pipe; } }
     if (ringAt + p.slot > RING) E.flush();
     const at = ringAt; if (p.ubSize) { stage.set(p.b, at); ringAt += p.slot; }
