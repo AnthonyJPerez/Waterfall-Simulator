@@ -28,7 +28,7 @@ async function run(page, scene, init, needWater) {
   try { if (c.errors.length) return { errors: c.errors }; let from = 'filled here';
     if (keep) { const l = await W.load(c, dir); if (l.wrong) return { misfit: l.wrong[0] }; from = 'kept water, ' + l.seconds.toFixed(1) + ' s'; }
     await R.flow(c, set.settle, set.fps); const r = await M.sample(c, boxes(scene), set.samples, set.every, set.fps);
-    const ms = B.HW ? await M.cost(c, set.fps) : null;
+    const ms = B.HW ? await M.cost(c) : null;
     return { errors: c.errors, from, look: M.short(r.boxes), water: r.water, work: r.work, ...(ms ? { ms: +ms.toFixed(3) } : {}), png: r.picture.toString('base64') };
   } finally { await c.close(); }
 }
