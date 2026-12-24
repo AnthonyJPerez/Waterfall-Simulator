@@ -592,7 +592,8 @@ precision highp float; precision highp sampler2D;
           v.xyz=vt*exp(-FILM_DRAG*uDt); if(vn<-0.3) v.xyz*=0.8;
           p.w=min(p.w,FILM_LIFE);
 #ifdef FALLS_C
-          if(vol.x>0.) p.w=0.; // ((v66) water landing on rock goes into the grid there and runs on in it)
+          if(vol.x>0. || kind>2.5) p.w=0.; // ((v66) water landing on rock goes into the grid there and runs on in it. (v107) a splash's
+          // drops, which carry none, end there: kept as a film they were drawn as a cloud that went on growing)
 #endif
         }
       } else if(p.y<b) p.w=0.;
@@ -631,7 +632,7 @@ precision highp float; precision highp sampler2D;
   };
   // (tests: every particle's position and velocity)
   P.__ab = () => [A, B]; // ((v75b) the saved water: the current set (A) and the next (B))
-  P.simpleSrc = () => ({ pos: A.pos, vel: A.vel, aux: A.aux, PW, PH, look, time: P.time }); // ((v65) the Simple look draws from these)
+  P.simpleSrc = () => ({ pos: A.pos, vel: A.vel, aux: A.aux, PW, PH, look, time: P.time, dragK: 2.5 * D.DRAG }); // ((v65) the Simple look draws from these)
   // ((v66) read only, for drawing: vol per particle (x quanta of water carried, Q m3 each), and whether falls conserve now)
   P.fallsSrc = () => ({ vol: A.vol || null, Q: L.falls ? L.falls.Q : 0, on: !!(FCP && FCP.on()), PW, PH });
   P.dump = () => new Promise((res, rej) => E.read(A.pos, PW, PH, a => E.read(A.vel, PW, PH, b => res({ pos: a.slice(), vel: b.slice() }), rej), rej));
