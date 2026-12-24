@@ -149,13 +149,14 @@ void main(){
       col=mix(col,E*uFm.w*tr*mix(sh,1.,0.45*th),cv*0.93); } }
   // the water between: what it takes away, and the light it sends to the eye on the way, in steps that grow with distance. The sun's share
   // of that light is read where its ray came through the surface, so gaps in the leaves and the shade of a rock stand in the water as shafts
-  float Sm=min(T,4./uU), j=0.5*fract(52.9829189*fract(dot(fc,vec2(0.06711056,0.00583715))))+0.5*h12(fc), s0=0.; vec3 add=vec3(0.), Tr=vec3(1.); int N=int(uSteps.x); float cs=dot(rd,uSunD), ph=0.45+1.1*pow(max(cs,0.),5.); vec3 El=vec3(0.);
+  float Sm=min(T,4./uU), j=0.5*fract(52.9829189*fract(dot(fc,vec2(0.06711056,0.00583715))))+0.5*h12(fc), s0=0.; vec3 add=vec3(0.), Tr=vec3(1.); int N=int(uSteps.x); float cs=dot(rd,uSunD), ph=0.45+1.1*pow(max(cs,0.),5.); vec4 ce=textureLod(uMapC,clamp(uEye.xz/uDomain,vec2(0.),vec2(1.)),0.); vec3 El=vec3(0.), Ef=0.55*(ce.rgb+0.35*uSunC*uSunD.y*ce.a); // (Ef: light wanders in water, so no corner of it is as dark as the air's shade above it)
+
   // where the bubbles are on this ray: from the map alone, finely, then only that stretch is stepped through
   float p0=1e6, p1=0., pp=0., pa1=0., pb1=0.; int M=int(uSteps.y); for(int i=1;i<=24;i++){ if(i>M) break; float s1=Sm*pow(float(i)/float(M),1.4); vec3 x=uEye+rd*s1; if(A(clamp(x.xz,vec2(0.),uDomain)).z>0.03){ if(p0>1e5){ p0=pp; pa1=s1; } p1=s1; pb1=min(s1+(s1-pp),Sm); } pp=s1; }
   if(p1>0.) for(int i=0;i<4;i++){ float m0=0.5*(p0+pa1), m1=0.5*(p1+pb1); vec3 x=uEye+rd*m0, y=uEye+rd*m1; if(A(clamp(x.xz,vec2(0.),uDomain)).z>0.03) pa1=m0; else p0=m0; if(A(clamp(y.xz,vec2(0.),uDomain)).z>0.03) p1=m1; else pb1=m1; } // (its two ends found closely, or its steps would jump from one pixel to the next)
   for(int i=0;i<16;i++){ if(i>=N) break; float s1=Sm*pow(float(i+1)/float(N),1.6), sm=mix(s0,s1,0.25+0.5*j), ds=s1-s0; s0=s1; vec3 x=uEye+rd*sm; vec2 xz=clamp(x.xz,vec2(0.),uDomain); float z=max(A(xz).x+uRef-x.y,0.);
     vec4 c=textureLod(uMapC,clamp(xz+uSunW*z,vec2(0.),uDomain)/uDomain,0.); vec2 ent=(x.xz+uSunW*z)*uU; float sf=nz2(vec3(ent*5.5,uTime*0.30)).x*0.62+nz2(vec3(ent*17.,uTime*0.6+7.)).y*0.38; // (the surface gathers the sun into bundles: each stands in the water as a shaft, and wanders with the waves)
-    sf=mix(1.,2.6*smoothstep(0.42,0.72,sf),uSf.x*smoothstep(0.02,0.12,z*uU)); vec3 E=(c.rgb+uSunC*uSunD.y*c.a*ph*sf)*exp(-uWd*z)*mix(1.45,0.62,clamp(z/uSf.y,0.,1.)), tr=exp(-uWk*ds); El=E; add+=Tr*uHaze*E*(1.-tr); Tr*=tr; }
+    sf=mix(1.,2.6*smoothstep(0.42,0.72,sf),uSf.x*smoothstep(0.02,0.12,z*uU)); vec3 E=(c.rgb+uSunC*uSunD.y*c.a*ph*sf)*exp(-uWd*z)*mix(1.45,0.62,clamp(z/uSf.y,0.,1.)), tr=exp(-uWk*ds); E=max(E,Ef*exp(-uWd*z)); El=E; add+=Tr*uHaze*E*(1.-tr); Tr*=tr; }
   if(T>Sm) add+=Tr*uHaze*El*(1.-exp(-uWk*(T-Sm)));
   col=col*exp(-uWc*max(T-ln,0.))+add;
   if(p1>p0){ float tp=1., ds=(p1-p0)/uSteps.z, tm=0., tw=0.; vec3 pa=vec3(0.), E0=0.6*textureLod(uMapC,clamp(uEye.xz/uDomain,vec2(0.),vec2(1.)),0.).rgb; // (bubbles take no light away, they hand it on: a cloud in the shade still glows with some of the light about it)
