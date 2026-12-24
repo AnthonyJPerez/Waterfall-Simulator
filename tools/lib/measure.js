@@ -40,9 +40,10 @@ async function sample(c, boxes, n, every, fps) {
   }, [boxes, n, Math.max(1, Math.round(every * fps)), 1 / fps, NAMES]);
   r.picture = Buffer.from(r.picture.split(',')[1], 'base64'); return r;
 }
-// milliseconds for a frame, water and picture, from the first call to the card being done; the middle one of five rounds of 20. Only a
-// real card's say anything, and only beside another page's, on the same machine with nothing else running
-async function cost(c, fps) { const t = []; for (let i = 0; i < 5; i++) { const a = process.hrtime.bigint(); await c.eval(async ([n, dt]) => { for (let k = 0; k < n; k++) { PLAY.advance(dt); PLAY.shoot(); E.flush(); await E.gpu.queue.onSubmittedWorkDone(); } }, [20, 1 / fps]); t.push(Number(process.hrtime.bigint() - a) / 2e7); } return t.sort((x, y) => x - y)[2]; }
+// milliseconds of the graphics card's own time for a frame, water and picture: the middle one of nine rounds of 10 (E.chipTimes, as in Measure). The page's
+// clock is no use for it: it said 5 ms where the card took 1.1. Only a real card's say anything, and only beside another page's, on the same
+// machine with nothing else running. null: this browser doesn't tell the card's time
+async function cost(c, fps) { const t = []; for (let i = 0; i < 9; i++) { const r = await c.eval(([n, dt]) => E.chipTimes({ get: () => 'frame' }, () => { PLAY.advance(dt); PLAY.shoot(); }, n), [10, 1 / fps]); if (!r || r.err) return null; t.push(r.all); } return t.sort((x, y) => x - y)[4]; }
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length, spread = a => { const m = mean(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / Math.max(1, a.length - 1)); };
 // the numbers kept for a box: the mean and the spread of each over the pictures
 const short = boxes => Object.fromEntries(Object.entries(boxes).map(([k, b]) => [k, Object.fromEntries(NAMES.filter(m => 2 * b[m].length > b.light.length).map(m => [m, [+mean(b[m]).toFixed(4), +spread(b[m]).toFixed(4)]]))]));
