@@ -151,7 +151,7 @@
     }
     function start(s, from) { // from: the view it starts from, when that is not the scene's own (Dive tapped again on the way up)
       const v = from || viewNow(), t = [v.target[0] - v.eye[0], v.target[1] - v.eye[1], v.target[2] - v.eye[2]], l = Math.hypot(...t), yaw = Math.atan2(t[2], t[0]), L = Math.hypot(s.x - v.eye[0], s.y - v.eye[1], s.z - v.eye[2]);
-      d = { t: 0, T: 2.8, a: v.eye.slice(), ya: yaw, pa: Math.asin(t[1] / l), fa: v.fov, p: [s.x, s.y, s.z], yaw: turn(yaw, s.yaw), pitch: 0.07, v: [0, 0, 0], depth: s.depth, L, back: null, e: v.eye.slice() };
+      d = { t: 0, T: 2.8, a: v.eye.slice(), ya: yaw, pa: Math.asin(t[1] / l), fa: v.fov, p: [s.x, s.y, s.z], yaw: turn(yaw, s.yaw), pitch: 0.07, v: [0, 0, 0], depth: s.depth, d0: s.depth, L, back: null, e: v.eye.slice() };
       const w = way(d.yaw, d.pitch), l2 = Math.max(6 * d.depth, 0.3 * L); d.way = looks(downAt, v.target, d.p.map((x, i) => x + w[i] * l2), yaw, d.pa, d.yaw, d.pitch); d.yaw = d.way.Y[N];
       btn(); say('Drag to look around. Pinch or scroll to swim. Two fingers or right-drag to drift.', 9000);
     }
@@ -165,9 +165,12 @@
     }
     const read = (a, t) => { const x = clamp(t, 0, 1) * N, i = Math.min(x | 0, N - 1); return mix(a[i], a[i + 1], x - i); };
     function floorAt(m, U) { return m.bed + 1.3 * U.lens(m); }
+    // (room: how far down the lens can still go there and stay clear of the bed. Under water it keeps to where there is some, and slides along a rock
+    // rather than over it; from too shallow a place it can always move to a deeper one)
+    const room = (m, U) => m.eta - floorAt(m, U) - 1.3 * U.lens(m), pace = () => Math.max(d.depth, 0.5 * d.d0);
     function swim(dt, U) {
-      const p = d.p, v = d.v, s = Math.hypot(v[0], v[2]) * dt, st = Math.max(1, Math.ceil(s / (0.1 * d.depth + 1e-6)));
-      for (let k = 0; k < Math.min(st, 12); k++) { const h = dt / st, ok = (x, z) => { const m = U.at(x, z); return swimmable(m) && floorAt(m, U) < m.eta + 0.2 * m.depth; };
+      const p = d.p, v = d.v, m0 = U.at(p[0], p[2]), dry = !m0 || !(m0.eta > -999) || p[1] > m0.eta, r0 = dry ? 0 : Math.min(room(m0, U), 0), s = Math.hypot(v[0], v[2]) * dt, st = Math.max(1, Math.ceil(s / (0.1 * d.depth + 1e-6)));
+      for (let k = 0; k < Math.min(st, 12); k++) { const h = dt / st, ok = (x, z) => { const m = U.at(x, z); return swimmable(m) && (dry ? floorAt(m, U) < m.eta + 0.2 * m.depth : room(m, U) >= r0); };
         if (ok(p[0] + v[0] * h, p[2] + v[2] * h)) { p[0] += v[0] * h; p[2] += v[2] * h; } else if (ok(p[0] + v[0] * h, p[2])) { p[0] += v[0] * h; v[2] = 0; } else if (ok(p[0], p[2] + v[2] * h)) { p[2] += v[2] * h; v[0] = 0; } else v[0] = v[2] = 0; }
       p[1] += v[1] * dt; const q = Math.exp(-5 * dt); v[0] *= q; v[1] *= q; v[2] *= q;
       const m = U.at(p[0], p[2]); if (!m || !(m.eta > -999)) return; d.depth += (Math.max(m.depth, 0.02 / un()) - d.depth) * (1 - Math.exp(-2 * dt));
@@ -180,9 +183,9 @@
       up() { if (wait) { wait = null; btn(); } if (!d || d.back) return; d.back = { t: 0, T: Math.min(2, 0.6 + d.t * 1.4), e: d.e.slice(), y: d.yn ?? d.yaw, p: d.pn ?? d.pitch, f: d.fn || fovD() }; const b = d.back, o = orbitView(), t = [0, 1, 2].map(i => o.target[i] - o.eye[i]), l = Math.hypot(...t), w = way(b.y, b.p), l2 = Math.max(6 * d.depth, 0.3 * d.L); b.way = looks(s => upAt(s, o), b.e.map((x, i) => x + w[i] * l2), o.target, b.y, b.p, Math.atan2(t[2], t[0]), Math.asin(t[1] / l)); btn(); },
       off() { d = null; wait = null; btn(); },
       look(dx, dy) { if (!d || d.t < d.T) return; const k = 1.1 * fovD() / 1.333 / cssH; d.yaw -= dx * k; d.pitch = clamp(d.pitch + dy * k, -1.35, 1.45); },
-      zoom(k) { if (d && d.t >= d.T) push(3 * k * d.depth, 0, 0); }, // (k: the pinch's or wheel's log ratio)
-      drift(dx, dy) { if (!d || d.t < d.T) return; const k = 3 * d.depth / cssH; push(0, -dx * k, dy * k); },
-      keys(ks, dt) { if (!d || d.t < d.T) return; const h = a => ks.has(a) ? 1 : 0, k = 1.3 * d.depth * dt; push(k * (h('w') + h('arrowup') - h('s') - h('arrowdown')), k * (h('d') + h('arrowright') - h('a') - h('arrowleft')), 0.6 * k * (h('e') - h('q'))); },
+      zoom(k) { if (d && d.t >= d.T) push(3 * k * pace(), 0, 0); }, // (k: the pinch's or wheel's log ratio)
+      drift(dx, dy) { if (!d || d.t < d.T) return; const k = 3 * pace() / cssH; push(0, -dx * k, dy * k); },
+      keys(ks, dt) { if (!d || d.t < d.T) return; const h = a => ks.has(a) ? 1 : 0, k = 1.3 * pace() * dt; push(k * (h('w') + h('arrowup') - h('s') - h('arrowdown')), k * (h('d') + h('arrowright') - h('a') - h('arrowleft')), 0.6 * k * (h('e') - h('q'))); },
       // how low the scene's own view may tip: under the water where its eye is over some, else as it always was
       low() { const U = uw(); if (!U || !U.P.on) return 0.1; const e = eye(), m = U.at(e[0], e[2]); return swimmable(m) && m.depth * un() > 0.04 ? -0.9 : 0.1; },
       floor(e) { const U = uw(), m = U && U.at(e[0], e[2]); return swimmable(m) ? floorAt(m, U) : 1e9; },
