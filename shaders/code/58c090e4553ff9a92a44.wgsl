@@ -339,7 +339,7 @@ fn main_1() {
             b = _e513;
             let _e518 = h2_;
             let _e526 = dm;
-            R = min((0.0008f * pow((1f - (0.985f * _e518.x)), -0.5f)), (0.1f * _e526));
+            R = min((0.001f * pow((1f - (0.975f * _e518.x)), -0.5f)), (0.1f * _e526));
             let _e533 = R;
             rise_1 = mix(0.02f, 0.18f, smoothstep(0.0004f, 0.002f, _e533));
             let _e538 = dm;

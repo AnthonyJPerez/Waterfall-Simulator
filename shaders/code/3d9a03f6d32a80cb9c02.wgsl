@@ -224,7 +224,7 @@ fn main_1() {
             let _e362 = r;
             let _e367 = gl;
             let _e371 = vB_1;
-            c = mix(_e349, (_e350 * ((mix(0.09f, 0.86f, smoothstep(-0.45f, 0.75f, _e355)) * mix(1f, 0.55f, smoothstep(0.7f, 1f, _e362))) + (1.3f * _e367))), vec3(_e371.w));
+            c = mix(_e349, (_e350 * ((mix(0.14f, 0.9f, smoothstep(-0.45f, 0.75f, _e355)) * mix(1f, 0.55f, smoothstep(0.7f, 1f, _e362))) + (2.2f * _e367))), vec3(_e371.w));
             let _e375 = a_1;
             let _e381 = u;
             let _e384 = vB_1;
