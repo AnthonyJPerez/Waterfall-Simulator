@@ -1,5 +1,39 @@
 # Versions
 
+## v106 (24 December 2026)
+
+Falling water that tears as it does in film, white that is white, and calmer pools. `dist/creek-lab.html` sha256 `3a271bffbbdee745c4d1cfc99c5c8278f55e2c38616612f9f8ccf8d1d676db47`
+
+The look of the water
+- Falling sheets tear into thin white seams round clearer cells, measured on film of real falls. They were soft brush strokes. The white water on
+  Rock slide's chute does the same over the brown rock.
+- The foot of a fall throws a ragged edge of short white tufts.
+- White water is white in every scene's light. It was cream or yellow in the sun.
+- Foam runs smoothly up to a rock, without white patches that have cut edges.
+- The glassy top of a sheet has no zigzag lines, wave crests no thin black lines, and the sun on shallow water over a stone is a thin broken
+  glint instead of a white sheet. Far bubbles are faint dots.
+
+Around it
+- Leaves keep their green in the sun, steep sides of stones look like rock, and a log's bark no longer breaks into dashes.
+- The near water of the big scenes is sharper.
+
+How the water moves
+- A fall into a nearly full pool no longer swells and sinks in a steady beat, and falls into deep pools run on without piling up against the rock.
+- Forest creek and Garden falls no longer gain water from nothing.
+- Surface tension holds water back at the edge of dry stone everywhere, not only near the lips of falls.
+
+Under water
+- The view stops at a wall and glides on a hard pinch; it no longer jumps. Coming up it rises well clear of the water.
+- Thin bubble clouds show single bright bubbles, and stone and foam in the shade take some of the light around them.
+
+Speed
+- A phone steps the water with a program that fits its chip, leaves out dry ground the water can't have reached, and takes fewer, longer steps when
+  the frame rate is low.
+
+Switches, for one scene, in 18-look.js: `veilR = [0, 0.55, 0.9, 0.3]` with `veilS = [3.2, 4.6, 6, 0.25]` (soft strokes in falls), `chN = [0, 0.35, 0.45]`
+with `chS = 0.32` (flat strokes on the chute), `whtN = 0` with `hiN = [0.8, 1, 0]` (white in the sun's colour), `fmW = 0` (foam as before beside rock).
+Before the page loads: `window.TUFT = [0, 0.11, 0.09, 0.5]` (no tufts).
+
 ## v105 (24 December 2026)
 
 Things that float and roll, a camera that dives, and a faster water surface. `dist/creek-lab.html` sha256 `54952241a594703e43595e32af9d95c422684a85b98c34cd296ee92cab93bcf1`
