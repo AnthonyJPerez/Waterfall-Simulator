@@ -1715,6 +1715,10 @@ vec4 veT(vec2 p, float j, float lo){ return textureLod(uVe,(p+uVeS.w*vec2(0.7*si
 vec4 veF(float u, float te, float F, float uq, float asp, float lo){ float L=log2(max(F*uq/asp,0.25)), j=floor(L), r=exp2(j); float f=smoothstep(0.15,0.85,L-j); return clamp(0.5+(mix(veT(vec2(u,te*r),j,lo),veT(vec2(u,te*r*2.),j+1.,lo),f)-0.5)/sqrt(f*f+(1.-f)*(1.-f)),0.,1.); }
 in vec2 vUV; out vec4 o;
 float Hs(vec2 u){ return log(texture(uSheet,u).r+0.1*uThK); }
+// ((v106) when the water here left its lip (the log it is kept as) and how thick it is, both evened out: from the small picture that pAge
+// makes, where its water is of about the same age as this. y0, h0: this dot's own)
+uniform sampler2D uAge; uniform float uAgeK;
+vec2 evenA(float y0, float h0){ vec4 a=texture(uAge,vUV); if(a.z<0.02) return vec2(y0,h0); a.xy/=a.z; return mix(vec2(y0,h0),a.xy,uAgeK*smoothstep(0.02,0.4,a.z)*(1.-smoothstep(0.35,1.2,abs(a.x-y0)))); }
 void main(){
   vec4 t=texture(uSheet,vUV);
   if(uSeam.x>0.){ float zc=texture(uG,vUV).a, px=1./(zc*uFov/uRes.y*uUnit); vec2 dx=vec2(clamp(0.03*px,2.,12.)*uST.x,0.); vec4 s0=t, tl=textureLod(uSheet,vUV-dx,0.), tr=textureLod(uSheet,vUV+dx,0.); if(max(t.r,max(tl.r,tr.r))>0.3*uThK){ if(abs(textureLod(uG,vUV-dx,0.).a-zc)>0.025*zc) tl=t; if(abs(textureLod(uG,vUV+dx,0.).a-zc)>0.025*zc) tr=t; } else { tl=t; tr=t; } // (v105: where no water falls here or beside, the ground's picture is not asked)
@@ -1736,9 +1740,7 @@ void main(){
   // apart are blended to keep a lump uShX.z times as tall as wide (by its speed down, not the lip's: that made lumps in short falls wider than tall). A lump is as white as its own number, its middle more than
   // its edge, its upper side lit. (512 s holds a whole number of the table's repeats)
   float lump=0.5, lit=0., gr=0.5, spk=0., big=0.5; if(uVeK.x<=0. && tear>0.01){ float dG=texture(uG,vUV).a; vec3 Pw=(uEye+sRay(vUV*uRes)*dG*0.98)*uUnit; 
-    // (its age, evened out over 28 dots to either side among water of about the same age: each stream's own unevenness bent the pattern into waves)
-    float y0=log(max(young,2e-5)), sy=y0, sn=1.; for(int k=-4;k<=4;k++){ vec4 qa=texture(uSheet,vUV+vec2(float(k)*7.*uST.x,0.)); if(k!=0 && qa.r>0.1*uThK){ float yk=log(max(qa.a/qa.r,2e-5)), wk=(1.-abs(float(k))*0.2)*exp(-2.*(yk-y0)*(yk-y0)); sy+=wk*yk; sn+=wk; } }
-    float ageP=-0.06*sy/sn, uq=length(vec2(0.4,9.81*ageP*su)), te=mod(uTime*su,512.)-ageP*su, la=dot(Pw,uCam[0]), aR=ageP*su, lipY=uLcN.x>0. ? Pw.y+4.905*aR*aR : 0., pm=dG*uFov/uRes.y*uUnit;
+    float ageP=-0.06*evenA(log(max(young,2e-5)),hmm).x, uq=length(vec2(0.4,9.81*ageP*su)), te=mod(uTime*su,512.)-ageP*su, la=dot(Pw,uCam[0]), aR=ageP*su, lipY=uLcN.x>0. ? Pw.y+4.905*aR*aR : 0., pm=dG*uFov/uRes.y*uUnit;
     float Fq=min(uTear.y*uShX.y,0.16/pm), L=log2(max(Fq*uq/uShX.z,0.25)), j0=floor(L), r0=exp2(j0), f=fract(L), lo=max(log2(32.*Fq*pm),0.); vec2 wq=nz2(vec3(la*Fq*0.3,te*(uLcN.x>0. ? Fq*0.25 : r0*0.5),3.+6.*lipY))-0.5, dr=vec2(0.);
     if(uLcN.x>0.){ dr=vec2(6.,8.)*(nz2(vec3(la*Fq*0.04,te*Fq*0.02,40.+5.*lipY))-0.5); te+=0.5*lipY; } float lq=la*Fq+1.4*wq.x+dr.y+8.*lipY;
     vec4 ta=textureLod(uLc,lcR(vec2(te*r0+0.8*wq.y+dr.x,lq),j0),lo), tb=textureLod(uLc,uLcN.x>0. ? lcR(vec2(te*r0*2.+0.8*wq.y+dr.x,lq),j0+1.) : vec2(te*r0*2.+0.8*wq.y,lq)/32.+vec2(0.,0.37),lo);
@@ -1749,9 +1751,8 @@ void main(){
     lump=0.62*c0+0.2*c1+0.18*big; if(uLcN.y>0.) lump+=uLcN.y*(nz3(vec3(la*2.3,te*0.8,60.+6.*lipY))-0.5); lit=((mix(ta.a,tb.a,f)-0.5)+0.6*(mix(tc.a,td.a,f2)-0.5))*uShX.w*uTear.w*0.2;
     gr=0.45*c0+0.55*c1; spk=smoothstep(0.7,0.85,c1); gr=smoothstep(0.25,0.75,gr); }
   float gX=1., tv=0., vC=0., vL=1., vW=0., vS=0., vH=0.5, vE=0.12, vA=1., vB=0., vK=0.; if(uVeK.x>0.){ tv=min(uTear.x,1.)*uVeK.x*smoothstep(150.,450.,WeS); tear=0.; }
-  if(tv>0.01){ float cQ=1., dG=texture(uG,vUV).a; vec3 Pw=(uEye+sRay(vUV*uRes)*dG*0.98)*uUnit; float y0=log(max(young,2e-5)), sy=y0, sn=1., hq=hmm;
-    for(int k=-4;k<=4;k++){ vec4 qa=texture(uSheet,vUV+vec2(float(k)*7.*uST.x,0.)); if(k!=0 && qa.r>0.1*uThK){ float yk=log(max(qa.a/qa.r,2e-5)), wk=(1.-abs(float(k))*0.2)*exp(-2.*(yk-y0)*(yk-y0)); sy+=wk*yk; sn+=wk; hq+=wk*10.*qa.b/qa.r; } }
-    float aR=-0.06*sy/sn*su; float qm=clamp(qTru(1e-3*hq/sn,aR),0.001,0.12); gX=max(uVeG.x,1e-3)*pow(qm*qm/9.81,0.3333)*(cQ=calmQ(Pw.xz/uUnit,0.5*aR,qm)); gBs=12.26*max(aR,0.); tv*=smoothstep(70.,130.,19230.*pow(9.81*qm,0.3333)*qm); // ((v104) so many critical depths of this water, fewer the more stirred up it arrives)
+  if(tv>0.01){ float cQ=1., dG=texture(uG,vUV).a; vec3 Pw=(uEye+sRay(vUV*uRes)*dG*0.98)*uUnit; vec2 yh=evenA(log(max(young,2e-5)),hmm);
+    float aR=-0.06*yh.x*su; float qm=clamp(qTru(1e-3*yh.y,aR),0.001,0.12); gX=max(uVeG.x,1e-3)*pow(qm*qm/9.81,0.3333)*(cQ=calmQ(Pw.xz/uUnit,0.5*aR,qm)); gBs=12.26*max(aR,0.); tv*=smoothstep(70.,130.,19230.*pow(9.81*qm,0.3333)*qm); // ((v104) so many critical depths of this water, fewer the more stirred up it arrives)
     float fd=4.905*aR*aR, uq=length(vec2(0.8,9.81*aR)), lipY=Pw.y+fd, te=mod(uTime*su,512.)-aR+0.5*lipY, la=dot(Pw,uCam[0]), pm=dG*uFov/uRes.y*uUnit;
     float F=min(uVeK.y*clamp(0.0011/pm,1.,2.),0.35/pm), lo=max(log2(32.*F*pm)-uVeM.w,0.), of=8.*lipY, dd=min(0.0205*fd/pow(qm*qm/9.81,0.3333),1.);
     vec4 fi=veF(la*F+1.+of,te,F,uq,uVeS.x,lo), mi=veF(la*F*0.45+9.+of,te,F*0.45,uq,uVeS.y,max(lo-1.15,0.)), bg=veF(la*F*0.2+3.+of,te,F*0.2,uq,uVeS.z,max(lo-2.3,0.));
@@ -1942,6 +1943,16 @@ void main(){
   o=vec4(clamp(col,0.,1.),1.); }`);
     // ((v84) the soft picture: a quarter the size, four looks a pixel, each weighed down by its brightness so that one
     // glint does not make the glow flicker; its alpha, how much light through the leaves lies along the ray (5 looks))
+    // ((v106) falling water's age, evened out over 28 dots of the falls' picture to either side among water of about the same age: each stream's own
+    // unevenness bent the pattern that falls with the water into waves. A quarter of the screen's size, once: read at nine points for every dot of the screen,
+    // seven dots apart, the waves came back as zigzags as wide as that gap. x: the log of the age's share, y: millimetres thick, both times z, the share of water)
+    const pAge = E.program(`#version 300 es
+precision highp float; uniform sampler2D uSheet; uniform vec2 uST; uniform float uThK; in vec2 vUV; out vec4 o;
+void main(){
+  vec4 t=textureLod(uSheet,vUV,0.); o=vec4(0.); if(t.r>0.1*uThK){ float y0=log(max(t.a/t.r,2e-5)), sy=0., sh=0., sn=0.;
+    for(int j=-1;j<2;j++) for(int k=-7;k<8;k++){ vec4 q=textureLod(uSheet,vUV+vec2(4.*float(k),3.*float(j))*uST,0.); if(q.r>0.1*uThK){ float y=log(max(q.a/q.r,2e-5)), w=(1.-abs(float(k))*0.115)*(j==0 ? 1. : 0.6)*exp(-2.*(y-y0)*(y-y0)); sy+=w*y; sh+=w*10.*q.b/q.r; sn+=w; } }
+    o=vec4(sy/sn,sh/sn,1.,1.); }
+}`);
     const pDown = E.program(HEAD + `
 in vec2 vUV; out vec4 o; uniform sampler2D uSrc; uniform vec2 uTx; uniform vec4 uSh, uSwayS;
 void main(){ vec3 a=vec3(0.); float w=0., t=1e4;
@@ -1994,7 +2005,7 @@ void main(){ o=texture(uSrc,vUV)*0.227+(texture(uSrc,vUV+uTx*1.38)+texture(uSrc,
     // its slope tilts it; refrPx, how far it bends the scene behind (pixels at 3 mm); sheetK, its tint's stretch; hBrk,
     // the thickness (m) under which it is broken; rim, the lip's rim light; rMin, its particles' smallest radius (px);
     // dropShutter, the drops' streak time)
-    const K0 = { wetR: 0.45, hitK: 40, spC: 1, spW: 1, spP: 1, prQ: 1, prA: 0.7, prW: 0.25, bodW: 1, bodF: 1, wmT: 600, wmR: 0.012, wmS: 1, wmG: 0.009, wmH: 0.001, wmE: 1, refr: 0.35, pathMax: 6, trcN: 0, fleck: 0, sigK: 3, bankR: 6, brkK: 0.5, thK: 2.5, steep: 1.5, rate: [0.15, 2.5, 1.5, 3], spk: [4, 0.15, 0.35], shutter: 1 / 30,
+    const K0 = { ageK: 1, wetR: 0.45, hitK: 40, spC: 1, spW: 1, spP: 1, prQ: 1, prA: 0.7, prW: 0.25, bodW: 1, bodF: 1, wmT: 600, wmR: 0.012, wmS: 1, wmG: 0.009, wmH: 0.001, wmE: 1, refr: 0.35, pathMax: 6, trcN: 0, fleck: 0, sigK: 3, bankR: 6, brkK: 0.5, thK: 2.5, steep: 1.5, rate: [0.15, 2.5, 1.5, 3], spk: [4, 0.15, 0.35], shutter: 1 / 30,
       chute: 1, chuteN: 24, chuteW: 0.95, chuteR: 2.2, chLo: 0.38, chEd: 0.18, chDp: 0, // ((v78) fast water on a slope: on or off, streaks per metre, whiteness, roll waves per metre)
       patch: 96, blurT: 0.12, foamTau: 5, foamV: 0.6, jumpFr: 1.7, film: 0.012, spdF: 1.2, nrmK: 8, refrPx: 20, sheetK: 10, hBrk: 0.0004, rim: 0.4, rMin: 1.5, dropShutter: 1 / 110, rockK: 0.01, sheetScat: 0.6, dropA: 0.3, milk0: 0.05, milkH: 0.015, milkS: 0.04, milkT: 0.15, airS: 45, airD: 0.15, airCap: 0.75, airG: 0.85, foamE: 0.5, foamC: 0.6, foamCap: 0.5, raftA: 0.9, raftT: 1.1, raftE: 0.12, swellC: 1.2, mud: 1, mudW: 0.0015, mudC: [0.13, 0.1, 0.068], swA: 1, swM: 0.26, swB: 0.1, swellS: 1, swellH: 0.12, foamAlb: 0.6, rip: 1.2, ripD: 1.5, boilE: 2, leafN: 0, leafS: 0.04, wv: 1, wvB: 1, wvH: 0.5, wvI: 0.8, wvBt: 5, wvA: 0.4, wvAs: 0.5, wvAL: 0.18, wvAR: 0.6, wvPL: 0.25, wvPR: 0.38, wvT: 0.3, wvS: 1, wvG: 0.3, wvSh: 0.015, wvSl: 0.35, wvN: 1, wvBr: 0.35, strand: 1.2, tear: 1, shWhite: 1, shGrain: 0, shGrF: 40, shSpk: 0, shHole: 0, shVar: 0, shDk: 0, shMilk: 0.05, tearF: 34, tearT: 24, foamWp: 0.06, foamWf: 12, strandBig: 0.45, strandF: 19, strandG: 65, sheetClr: 0.45, sheetSc: 0.35, sheetLens: 1, sheetOp: 1, webF: 7, webG: 22, webT: 1.6, webW: 0.75, webP: 3.5, webHole: 0.45, webLo: 0.2, webHi: 0.5, webWarp: 0.2, airTint: 1, chopF: 9, chopS: 0.22, webRelief: 3, webShB: 0.08, webAirW: 0.85, webAirLo: 0.25, webAirHi: 0.75, sheetTu: 0, churnS: 18, churnN: 0.008, churnH: 1, dropR: 0.0015, bub: 1, bubB: 1500, bubLife: 4, bubSpread: 0.015, bubD: 0.000003, bubR: 0.0025, bubRMin: 0.8, bubA: 0.8 };
     // ((v75b) K0: the look's own defaults, kept apart; K: a copy (its arrays too) with window.SIMPLE_K over it, then the
@@ -2006,7 +2017,7 @@ void main(){ o=texture(uSrc,vUV)*0.227+(texture(uSrc,vUV+uTx*1.38)+texture(uSrc,
       milkL: 0.8, webLo: 0.16, webHi: 0.42, bubA: 0.4, bubRMin: 1.1, milkC: 1, sheetF: 0.25, sheetScat: 0.1, rim: 0.1, milkS: 0.04 /* (the falling water glowed in the shade: these were set for v74's brighter light) */ , bub: 130, bubR: 0.0014, bubLife: 2, bubA: 0.6, bubSpread: 0.05, bubD: 0.0001, bubX: 2 /* ((v104) one set of bubbles for all water) */ }, cur.def.sl || {});
     const K = Object.assign(JSON.parse(JSON.stringify(K0)), window.SIMPLE_K || {});
     S.K = K; S.n = 0; S.K0 = K0; S.__def = cur.def; if (window.CreekParams) CreekParams.applyTo(S);
-    let G = null, T = null, Q0 = null, Q1 = null, Q2 = null; // ((v84) Q0, Q1: the soft quarter-size picture)
+    let G = null, T = null, AG = null, Q0 = null, Q1 = null, Q2 = null; // ((v84) Q0, Q1: the soft quarter-size picture)
     const nrm3 = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
     const sun0 = (() => { const m = [...cfg.glsl.matchAll(/#define SUN_DIR normalize\(vec3\(([^)]*)\)\)/g)].pop(); return m ? m[1].split(',').map(Number) : [0.45, 0.75, 0.5]; })();
     // ((v81) what is drawn of the meshes: LT.ring the rings' own cells; LT.wat the cells near water, LT.sh and LT.dr the
@@ -2703,7 +2714,8 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
         else E.draw({ p: pSheet, U: SU, target: T, clear: [0, 0, 0, 0], blend: 'add', index: Li ? Li.sh : null, count: 6 * src.PW * src.PH });
         S.lastSheet = { U: SU, hw, hh, count: 6 * src.PW * src.PH, src, W, H }; // ((v73b) for the sheet check)
         E.copy(E.hdr, G); // ((v66) the scene with its water, for the sheet to bend and tint)
-        E.draw({ p: pComp, U: Object.assign({ uQs: L.state.a, uQb: L.simB, uQa: L.airTex(), uQd: cfg.domain, uVe: E.veTex || (E.veTex = veMake()), uSeam: K.seam, uVeG: K.veilG, uVeH: K.veilH, uVeB: K.veilB, uThr: K.thr.slice(0, 4), uThrL: K.thr.slice(4), uBead: K.bead, uBeadB: K.beadB, uThrQ: K.thrQ, uThrT: K.thrT, uShR: K.shR, uVeK: K.veil, uVeL: K.veilL, uVeM: K.veilM, uVeS: K.veilS, uDrpH: K.drpH, uEndK: K.ftS > 0 ? 1 : 0, uEndS: K.endS, uEndF: K.endF, uLipF: K.lipF, uShX: [1, K.shClF, K.shClA, K.shClS], uShK: K.light ? [K.milkL, K.milkC, K.sheetF, cine ? K.back : 0] : [1, 0, 0.05, 0], uSheet: T, uG: G, uThK: K.thK, uNrmK: K.nrmK, uRefrPx: K.refrPx, uSheetK: K.sheetK * unit, uRim: K.light ? K.rim : 0.4, uSheetScat: K.light ? K.sheetScat : 0.6, uMilk0: K.milk0, uMilkH: K.milkH * 1000, uMilkS: K.light ? K.milkS : 0.04, uMilkT: K.milkT, uUnit: unit, uLcN: [K.lcN, K.lcN > 0 ? K.shLong : 0], uTear: [K.tear, K.tearF, K.tearT, 3.5], uShW: [K.shWhite, K.shGrain, Math.min(K.shGrF, 0.4 / Math.max(1e-4, Math.hypot(view.eye[0] - view.target[0], view.eye[1] - view.target[1], view.eye[2] - view.target[2]) * U.uFov / H * unit)), K.shSpk], uShV: [K.shHole, K.shVar, K.shDk, K.shMilk], uSwK: [K.sheetClr, K.sheetSc, K.sheetLens, K.sheetOp], uDbg: K.dbg & 16 ? 2 : K.dbg & 8 ? 1 : 0, uST: [1 / hw, 1 / hh] }, U), target: E.hdr, blend: 'premul' });
+        { const aw = Math.ceil(hw / 2), ah = Math.ceil(hh / 2); if (!AG || AG.w !== aw || AG.h !== ah) { E.free(AG); AG = E.tex(aw, ah, { fmt: 'rgba16f', pic: true }); } E.pass(pAge, { uSheet: T, uST: [1 / hw, 1 / hh], uThK: K.thK }, AG); } // ((v106))
+        E.draw({ p: pComp, U: Object.assign({ uAge: AG, uAgeK: K.ageK, uQs: L.state.a, uQb: L.simB, uQa: L.airTex(), uQd: cfg.domain, uVe: E.veTex || (E.veTex = veMake()), uSeam: K.seam, uVeG: K.veilG, uVeH: K.veilH, uVeB: K.veilB, uThr: K.thr.slice(0, 4), uThrL: K.thr.slice(4), uBead: K.bead, uBeadB: K.beadB, uThrQ: K.thrQ, uThrT: K.thrT, uShR: K.shR, uVeK: K.veil, uVeL: K.veilL, uVeM: K.veilM, uVeS: K.veilS, uDrpH: K.drpH, uEndK: K.ftS > 0 ? 1 : 0, uEndS: K.endS, uEndF: K.endF, uLipF: K.lipF, uShX: [1, K.shClF, K.shClA, K.shClS], uShK: K.light ? [K.milkL, K.milkC, K.sheetF, cine ? K.back : 0] : [1, 0, 0.05, 0], uSheet: T, uG: G, uThK: K.thK, uNrmK: K.nrmK, uRefrPx: K.refrPx, uSheetK: K.sheetK * unit, uRim: K.light ? K.rim : 0.4, uSheetScat: K.light ? K.sheetScat : 0.6, uMilk0: K.milk0, uMilkH: K.milkH * 1000, uMilkS: K.light ? K.milkS : 0.04, uMilkT: K.milkT, uUnit: unit, uLcN: [K.lcN, K.lcN > 0 ? K.shLong : 0], uTear: [K.tear, K.tearF, K.tearT, 3.5], uShW: [K.shWhite, K.shGrain, Math.min(K.shGrF, 0.4 / Math.max(1e-4, Math.hypot(view.eye[0] - view.target[0], view.eye[1] - view.target[1], view.eye[2] - view.target[2]) * U.uFov / H * unit)), K.shSpk], uShV: [K.shHole, K.shVar, K.shDk, K.shMilk], uSwK: [K.sheetClr, K.sheetSc, K.sheetLens, K.sheetOp], uDbg: K.dbg & 16 ? 2 : K.dbg & 8 ? 1 : 0, uST: [1 / hw, 1 / hh] }, U), target: E.hdr, blend: 'premul' });
         if (!(K.dbg & 4)) E.draw({ p: pDrop, U: Object.assign({ uClr: K.drpH > 0 ? 1 : 0, uDropR: K.dropR, uAniso: 1, uDrops: 1, uShutter: src.look.dropShutter || K.dropShutter, uRMin: 0.7, uDropA: src.look.dropA || K.dropA }, PU), target: E.hdr, depth: 'less', blend: 'premul', index: Li ? Li.dr : null, count: 6 * src.PW * src.PH });
       }
       if ((spOn || prOn) && !(K.dbg & 2) && !uwFull()) { if (!src) E.copy(E.hdr, G); if (prOn) POR.draw(U, G); if (spOn) SPL.draw(U, G); } else if (SPL && !SPL.ready && !SPL.fall) SPL.warm(U, G); // ((v103))
