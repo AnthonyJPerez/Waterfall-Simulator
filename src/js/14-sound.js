@@ -52,8 +52,11 @@ window.WaterSound = (function () {
   }
   function norm(ch, peak) { let m = 1e-6; for (const a of ch) for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i])); for (const a of ch) for (let i = 0; i < a.length; i++) a[i] *= peak / m; return ch; }
   function mixInto(a, b, g) { for (let c = 0; c < 2; c++) for (let i = 0; i < a[c].length; i++) a[c][i] += b[c][i % b[c].length] * g; return a; }
+  // (made while the page loads, like the context below: together they held the first tap up by 50 to 120 ms)
+  const bufs = new Map(), bufOf = ch => { const b = new AudioBuffer({ length: ch[0].length, numberOfChannels: 2, sampleRate: SR }); b.copyToChannel(ch[0], 0); b.copyToChannel(ch[1], 1); bufs.set(ch, b); return b; };
+  let ctx0 = null; const newCtx = () => { const AC = window.AudioContext || window.webkitAudioContext; return AC ? new AC() : null; };
   function makeLayer(ch, gain0) {
-    const buf = ctx.createBuffer(2, ch[0].length, SR); buf.copyToChannel(ch[0], 0); buf.copyToChannel(ch[1], 1);
+    const buf = bufs.get(ch) || bufOf(ch);
     const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; const g = ctx.createGain(); g.gain.value = gain0;
     src.connect(g); g.connect(master); src.start(0, Math.random() * buf.duration); return { src, g };
   }
@@ -69,13 +72,13 @@ window.WaterSound = (function () {
     return { trickle, plunge, hiss };
   }
   const SR = 48000; let loops = null, making = false;
-  function ready(r) { loops = r; build(); }
+  function ready(r) { loops = r; if (!ctx) try { for (const k in r) bufOf(r[k]); } catch (e) { bufs.clear(); } build(); }
   function slices(g) { // fallback: keep each slice short so frames keep coming
     const t = performance.now(); let r; do { r = g.next(); } while (!r.done && performance.now() - t < 6);
     if (r.done) ready(r.value); else setTimeout(() => slices(g), 12);
   }
   function prepare() {
-    if (making) return; making = true;
+    if (making) return; making = true; if (!ctx) try { ctx0 = newCtx(); } catch (e) { ctx0 = null; } // (silent until start() resumes it at the first tap)
     try {
       const src = [rng, bubbleLoop, noiseLoop, norm, mixInto, synthAll].map(String).join('\n') +
         '\nonmessage = e => { const g = synthAll(e.data); let r; do r = g.next(); while (!r.done); const v = r.value, tr = []; for (const k in v) for (const a of v[k]) tr.push(a.buffer); postMessage(v, tr); };';
@@ -93,8 +96,7 @@ window.WaterSound = (function () {
   }
   function start() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ctx = new AC();
+    ctx = ctx0 || newCtx(); if (!ctx) return; if (ctx.state === 'suspended') ctx.resume();
     master = ctx.createGain(); master.gain.value = 0;
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; master.connect(comp); comp.connect(ctx.destination);
     prepare(); build();
