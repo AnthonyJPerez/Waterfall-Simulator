@@ -766,7 +766,7 @@ fn hi(t: texture_2d<f32>, uv: vec2<f32>) -> f32 { let n = vec2<i32>(textureDimen
       // one point per particle and event: its landing (to the cell under where it ended) and its birth (off its cell)
       FCS.depP = E.program(`#version 300 es
 precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; layout(location=2) out vec4 o2; void main(){ o0=vD; o1=vC; o2=vE; }`, HDR.replace('in vec2 vUV;', '') + `
-  flat out vec4 vD; flat out vec4 vC; flat out vec4 vE; uniform sampler2D uPos, uVel, uVol, uAux, uState, uBed, uCT; uniform ivec2 uSN; uniform float uAll, uSplit, uPocket, uCurt;
+  flat out vec4 vD; flat out vec4 vC; flat out vec4 vE; uniform sampler2D uPos, uVel, uVol, uAux, uState, uBed, uCT; uniform ivec2 uSN; uniform float uAll, uSplit, uPocket, uCurt, uCurF;
   // (v69) A landing splits like a jet striking a floor: (1 + cos a) / 2 of its water goes on forward and (1 - cos a) / 2
   // back (a, the angle between its path and the floor), each at the jet's full speed (momentum along the floor and
   // Bernoulli; the floor takes the rest of the momentum). Through a pool of depth d a plane jet of thickness b has
@@ -790,7 +790,10 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
       float kL= d>b && b>0. ? min(1.,2.47*sqrt(b/d)) : 1.;
       float qU=abs(ax.z)*U;
       // ((v70) the sheet as a curtain: its own landing recorded in the curtain field (the fourth point)...
-      if(wh==3){ if(uCurt>0.5){ gl_Position=vec4((vec2(k0)+0.5)/vec2(uSN)*2.-1.,0.,1.); vC=vec4(mq, mq*qU*h, mq*cs); vE=vec4(mq*max(-v.y,0.), mq, 0., 0.); } return; } // ((v98a) vE: the push of its landing)
+      // ((v107) but only where it has fallen: a sheet that comes down on the very edge it left, or behind it, has no pocket under it. As a
+      // curtain it stood in the way of its own stream, which piled up behind the edge. uCurF 0 (window.CURF): a curtain there too)
+      if(wh==3){ if(uCurt>0.5){ int ix=int(vl.w+0.5); gl_Position=vec4((vec2(k0)+0.5)/vec2(uSN)*2.-1.,0.,1.); vE=vec4(mq*max(-v.y,0.), mq, 0., 0.);
+        if(uCurF<0.5 || texelFetch(uBed,k0,0).r+b<texelFetch(uBed,ivec2(ix%uSN.x,ix/uSN.x),0).r) vC=vec4(mq, mq*qU*h, mq*cs); } return; } // ((v98a) vE: the push of its landing)
       // ...and the pocket's push on it where the flux pass holds the pocket (s of the cell it lands in): F = g (h_p^2 -
       // h_l^2) / 2 per metre, the pocket's depth taken halfway back to the lip (or a cell back), none where that cell's
       // floor stands above the water it lands in
@@ -800,7 +803,9 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
         // whole depth of the pool in it, a fall into deep water beside a rock threw nearly all of itself back at the rock)
         float zp=texelFetch(uBed,kp,0).r, z0=texelFetch(uBed,k0,0).r, zf=max(zp,z0);
         float hp=max(max(texelFetch(uState,kp,0).x,0.)+zp-zf,0.), h0=max(d+z0-zf,0.); if(zp>z0+d) hp=0.;
-        float F=0.5*9.81*(hp*hp-h0*h0)*texelFetch(uCT,k0,0).x;
+        // ((v107) with the push of the water's own speed, as where the flux pass weighs it: curW in 04-landscape.js)
+        float up=max(dot(texelFetch(uState,kp,0).yz,h),0.)*uCurF, u0=max(-dot(texelFetch(uState,k0,0).yz,h),0.)*uCurF;
+        float F=(hp*(2.*up*up+sqrt(9.81*hp)*up+4.905*hp)-h0*(2.*u0*u0+sqrt(9.81*h0)*u0+4.905*h0))*texelFetch(uCT,k0,0).x;
         cs=clamp(cs+F/qU,-1.,1.); }
       float mf=min(floor(mq*0.5*(1.+cs)+hsh(float(id)*0.618+dot(p.xz,vec2(12.9898,78.233))*43.1)),mq), mb=mq-mf;
       float m= wh==0 ? mf : mb, sg= wh==0 ? 1. : -1.;
@@ -835,7 +840,7 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
         FCS.flush = false; FCS.dirty = true; },
       // once a frame, after the steps: landings and births summed per cell, then into the grid and off the accounts
       land(all, ev) { if (!all && !FCS.dirty) return; FCS.dirty = false; progs(); // (landings counted once, whatever calls this)
-        E.draw({ p: FCS.depP, index: ev || undefined, U: { uPos: A.pos, uVel: A.vel, uVol: A.vol, uAux: A.aux, uState: L.state.a, uBed: L.simB, uSN: SN, uAll: all ? 1 : 0, uSplit: window.FALLS_SPLIT === 0 ? 0 : 1, uPocket: window.FALLS_POCKET === 0 ? 0 : 1, uDomain: L.cfg.domain, uCurt: LF.curtain ? 1 : 0, uCT: LF.cur }, target: [LF.dep, LF.curA, LF.hit], clear: [0, 0, 0, 0], blend: 'add', topology: 'points', count: P.count * 4 }); LF.hitN++; // ((v70) uCurt, curA: the curtain // ((v69) uSplit: landings split forward and back; window.FALLS_SPLIT = 0 for v66's)
+        E.draw({ p: FCS.depP, index: ev || undefined, U: { uPos: A.pos, uVel: A.vel, uVol: A.vol, uAux: A.aux, uState: L.state.a, uBed: L.simB, uSN: SN, uAll: all ? 1 : 0, uSplit: window.FALLS_SPLIT === 0 ? 0 : 1, uPocket: window.FALLS_POCKET === 0 ? 0 : 1, uDomain: L.cfg.domain, uCurt: LF.curtain ? 1 : 0, uCurF: window.CURF === 0 ? 0 : 1, uCT: LF.cur }, target: [LF.dep, LF.curA, LF.hit], clear: [0, 0, 0, 0], blend: 'add', topology: 'points', count: P.count * 4 }); LF.hitN++; // ((v70) uCurt, curA: the curtain // ((v69) uSplit: landings split forward and back; window.FALLS_SPLIT = 0 for v66's)
         LF.deposit(); FCS.flush = true; },
       reset() { for (const t of [A.vol, B.vol]) E.clear(t); FCS.flush = false; FCS.steps = 0; },
     };

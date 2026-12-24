@@ -645,7 +645,7 @@
   // ((v83g) once a scene has filled: a thirtieth of a second of its running water each way, three times, the first not
   // counted (it builds the programs). The water runs on meanwhile, so nothing is thrown away
   let compHold = false;
-  const WAYS = { draw: 'drawing', comp: 'compute', tile: 'tiles', strip: 'strips', lean: 'lean strips', pair: 'double strips', two: 'split strips' };
+  const WAYS = { draw: 'drawing', comp: 'compute', tile: 'tiles', strip: 'strips', lean: 'lean strips', pair: 'double strips' };
   const stepsOf = (def, simDt) => Math.max(1, Math.min(def.maxSteps || 22, Math.round((def.speed || 1) / 30 / simDt)));
   // every way in turn, after each has run once and the chip has been busy for hot ms; go() is one run. The ms a run of each,
   // and in t.clock whose time that is; a way that raises a graphics error counts as endless. every: no way drops out.
@@ -683,7 +683,7 @@
     Object.defineProperty(best, 'clock', { value: chip ? 'chip' : 'page' }); return best; }
   // ((v107) ways within a twentieth of the quickest are as good as level: of those the first in this list, so that a scene
   // opens the same way each time. window.PICK_LEVEL = 1: always the quickest)
-  const STEADY = ['comp', 'strip', 'tile', 'lean', 'pair', 'two', 'draw'];
+  const STEADY = ['comp', 'strip', 'tile', 'lean', 'pair', 'draw'];
   async function pickWay(simDt) {
     const c = cur, kn = c.L.nc1 && c.L.nc1.on && c.L.nc1.kn; if (!kn || c.L.core !== 'new') return;
     const n = stepsOf(c.def, simDt), soft = window.PICK_ROUNDS; c.L.nc1.allOn = 0; const was = kn.way;
