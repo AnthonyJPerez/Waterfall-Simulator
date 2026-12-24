@@ -270,11 +270,19 @@
   }
   function landRock() { const f = falling; falling = null; if (f && f.cur === cur) f.put(); }
   // (v105) loose stones and wood: a stroke of its own, ['b', radius, half length between the round ends, seed, spot]. Sizes follow the scene's own rocks (def.rock), as every tool's do
-  const LOOSE = new WeakMap();
+  // Where the things of a stroke last lay is kept with the scene (LAID: [x, y, z, turn] for each, 0 for one the water carried away), and there they are put back
+  const LOOSE = new WeakMap(), LAID = new WeakMap(), loosened = s => s[2] > 3 * s[1] ? 1 : 5;
+  function laid(s) { const o = LOOSE.get(s), B = cur.S && cur.S.bod;
+    if (o && B && o.S === cur.S && B.at) { const g = B.gens(o.ids), l = Array(loosened(s)).fill(0); o.ids.forEach((i, j) => { const b = g[j] === o.g[j] && B.at[i]; if (b && b.q) l[o.k[j]] = [b.x, b.y, b.z, ...b.q].map(v => q(v, 1e5)); }); LAID.set(s, l); }
+    return LAID.get(s) || 0; }
   function letGo(s, high) { const B = cur.S && cur.S.bod; if (!B) return; const [, r, hl, sd] = s, x = s[4][0] / Q4, z = s[4][1] / Q4, f = k => { const v = Math.sin(sd * 91.7 + k * 12.9898) * 43758.5453; return v - Math.floor(v); }, l = [];
     if (hl > 3 * r) l.push({ x, z, r, hl, rho: 0.45 + 0.2 * f(1), sd: 0.02 + 0.96 * f(2), yaw: 6.2832 * f(3), tilt: 0.3 * (f(4) - 0.5) });
     else for (let i = 0; i < 5; i++) { const a = 2.39996 * i + 6.28 * f(9), d = i ? 2.7 * r * Math.sqrt(i) : 0, k = i ? 0.6 + 0.65 * f(20 + i) : 1.15; l.push({ x: x + d * Math.cos(a), z: z + d * Math.sin(a), r: r * k, hl: r * k * 0.5 * f(30 + i), rho: 2.65, sd: 0.02 + 0.96 * f(40 + i), yaw: 6.2832 * f(50 + i), tilt: f(60 + i) - 0.5 }); }
-    const ids = B.add(l, high); LOOSE.set(s, { S: cur.S, ids, g: B.gens(ids) }); }
+    const at = LAID.get(s), k = l.map((b, i) => i).filter(i => !at || at[i]), ids = B.add(k.map(i => at ? { ...l[i], at: at[i] } : l[i]), high); LOOSE.set(s, { S: cur.S, ids, g: B.gens(ids), k }); }
+  // as many of them as the scene can hold, the newest first in line
+  function putBack() { const B = cur.S && cur.S.bod, l = []; if (!B) return; let n = 0;
+    for (const s of ED.strokes.filter(s => s[0] === 'b').reverse()) { const at = LAID.get(s); n += at ? at.filter(Boolean).length : loosened(s); if (n > B.max) break; l.unshift(s); }
+    for (const s of l) letGo(s, false); B.rest = save; }
   function loose(t, x, z, high) { if (!cur.S || !cur.S.bod || !LOOKS.simple) return; if (falling) landRock(); seed = (seed * 7.13 + 0.37) % 1; const k = cur.def.rock, r = t === 'log' ? k * [0.1, 0.18, 0.32][brushK] : k * [0.075, 0.15, 0.28][brushK];
     const s = ['b', q(r, 1e5), t === 'log' ? q(r * (8 + 4 * seed), 1e5) : 0, q(seed, 1e6), [Math.round(x * Q4), Math.round(z * Q4)]]; letGo(s, high); if (/^Taken back/.test(hint.textContent)) hint.classList.add('quiet'); commit(s); }
   function commit(s) {
@@ -292,16 +300,19 @@
     L.rebake(); cur.edited = true; GOALS.touch(); paintUndo(); save(); say('Taken back. The water finds its way again.', 3000); return true;
   }
   undoBtn.addEventListener('click', undo);
-  // saved per scene in localStorage: {v: 1, t: terrain size [w, h], s: strokes, g: goals done [0|1, 0|1, 0|1]}.
-  // Written after each stroke, undo and goal; read when the scene is entered
+  // saved per scene in localStorage: {v: 1, t: terrain size [w, h], s: strokes, g: goals done [0|1, 0|1, 0|1], b: where the
+  // loose things lie (LAID), stroke by stroke}. Written after each stroke, undo and goal, when loose things come to rest, and
+  // when the scene or the page is left; read when the scene is entered
   let saveWarned = false;
   function save() {
     if (!cur || !ED) return; const k = name;
     if (!ED.strokes.length && !ED.goals.some(Boolean)) { try { localStorage.removeItem(KEY(k)); } catch (e) {} return; }
-    const txt = JSON.stringify({ v: 1, t: [cur.L.cfg.terrRes[0], cur.L.cfg.terrRes[1]], s: ED.strokes, g: ED.goals });
+    const txt = JSON.stringify({ v: 1, t: [cur.L.cfg.terrRes[0], cur.L.cfg.terrRes[1]], s: ED.strokes, g: ED.goals, b: ED.strokes.filter(s => s[0] === 'b').map(laid) });
     let ok = txt.length <= MAXSAVE; if (ok) try { localStorage.setItem(KEY(k), txt); } catch (e) { ok = false; }
     if (!ok && !saveWarned) { saveWarned = true; say('This scene\u2019s changes are now too many to keep for your next visit; the newest are not saved.', 8000); }
   }
+  function keepLaid() { if (cur && ED && !dead && ED.strokes.some(s => s[0] === 'b')) save(); }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) keepLaid(); });
   // the saved strokes of scene k, checked: null when there are none, or they cannot be used (then they are let go)
   function readSave(k) {
     let txt = null; try { txt = localStorage.getItem(KEY(k)); } catch (e) { return null; }
@@ -316,6 +327,8 @@
         if (s[0] === 'r' && s[4].length !== 2) throw new Error('bad rock'); n += s[4].length / 2; }
       if (n > MAXOPS) throw new Error('too many');
       const g = Array.isArray(o.g) ? [0, 1, 2].map(i => o.g[i] ? 1 : 0) : [0, 0, 0];
+      const bs = o.s.filter(s => s[0] === 'b'), okL = (l, s) => Array.isArray(l) && l.length === loosened(s) && l.every(a => a === 0 || Array.isArray(a) && a.length === 7 && a.every(fin));
+      if (Array.isArray(o.b) && o.b.length === bs.length) bs.forEach((s, i) => { if (okL(o.b[i], s)) LAID.set(s, o.b[i]); }); // (else they are dropped again where they were)
       return { strokes: o.s, goals: g };
     } catch (e) { try { localStorage.removeItem(KEY(k)); } catch (e2) {} return { bad: String(e.message || e) }; }
   }
@@ -331,8 +344,8 @@
       for (let i = 0; i < ED.strokes.length; i++) { for (const op of opsOf(ED.strokes[i])) L.op(op); if (i + 1 === ED.baseAt) L.keep(); }
       if (ED.strokes.length) L.rebake();
       ED.dirty = ED.strokes.length > 0;
-      for (const s of ED.strokes.filter(s => s[0] === 'b').slice(-20)) letGo(s, false); // ((v105) where they were dropped)
     }
+    putBack(); // ((v105) loose things, where they lay)
     paintUndo(); GOALS.enter(k);
   }
   // Reset: the scene's ground as it was made, its saved work and its goals gone
@@ -483,7 +496,7 @@
   // the scene built now let go of, everything it holds on the GPU destroyed; nothing of it is drawn again (cur is null)
   function unload() {
     endFreshet(true); // ((v64) a freshet under way ends, the slider back where it was, for the next scene)
-    const b = live; if (!b) return; if (cur && cur.S && cur.S.dispose3) { try { cur.S.dispose3(); } catch (e) { console.error(String(e)); } } live = null; cur = null; stroke = null; ED = null; GOALS.enter(null); // ((v64) and its strokes)
+    const b = live; if (!b) return; keepLaid(); if (cur && cur.S && cur.S.dispose3) { try { cur.S.dispose3(); } catch (e) { console.error(String(e)); } } live = null; cur = null; stroke = null; ED = null; GOALS.enter(null); // ((v64) and its strokes)
     window.LIVE_SCENE = null; window.REPOUR = null; window.__P = null;
     if (b.rec && b.rec.L && b.rec.L.destroy) b.rec.L.destroy(); // (its particle systems first, then its own)
     E.release(b.own); // (anything else its setup made)
