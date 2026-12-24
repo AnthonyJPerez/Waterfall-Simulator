@@ -3064,10 +3064,10 @@ var<workgroup> wn: atomic<u32>;
   // ((v81) n fixed steps of dt. On phones they are taken together, as many at a time as fit in eight substeps (what the
   // blocks near water allow) and at most 1/40 s of real time, choosing the number that wastes least of its last substep:
   // the passes that run once a step (the fastest wave, the clock, the sources, the lips) then run a few times a frame)
-  L.steps = function (n, dt) {
+  L.steps = function (n, dt, fill) {
     if (L.core !== 'new' || !NC1.on || NC1.merge === 0) { for (let i = 0; i < n; i++) L.step(dt); return; }
     const cm = E.comp; E.comp = E.compCan && KN.way !== 'draw';
-    NC1.ck = ''; ncFill = n > 60; // (the scene's first fill: many steps are queued before the wave can be read back, and it is speeding up)
+    NC1.ck = ''; ncFill = !!fill; // (the scene's first fill: many steps are queued before the wave can be read back, and it is speeding up)
     while (n > 0) {
       const kw = KN.listed(), kd = dt * ncAmax * ncRoom() / (NCC.cfl * dx), top = Math.max(1, Math.min(n, Math.floor((kw && NC1.rk > 1 ? 12 : NCC.kmax) / kd + 1e-6), Math.max(1, Math.round(NC1.stepMax * (cfg.unit ? 1 / Math.sqrt(cfg.unit) : 1) / dt)))); let m = 1, best = 0;
       for (let j = 1; j <= top; j++) { const kj = Math.max(1, Math.ceil(j * kd - 1e-6)), e = j / ((kw ? plan(kj, NC1.rk).n / 2 : kj) + 2); if (e >= best) { best = e; m = j; } } // (2: the once-a-step passes cost about that many substeps on a phone)

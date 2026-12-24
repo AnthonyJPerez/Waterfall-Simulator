@@ -918,7 +918,7 @@
       if (compHold) return;
 if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk || 160) * simDt) { compHold = true; L.wayPick = {}; pickWay(simDt).catch(e => { console.warn('pick:', e); if (L.nc1 && L.nc1.kn) L.nc1.kn.way = 'draw'; }).finally(() => { compHold = false; }); return; } // ((v83g))
       // fast-forward the fill before showing the scene
-      const n = O.warmChunk || 160; cur.water.stepSolver(n, simDt); warmLeft -= n * simDt;
+      const n = O.warmChunk || 160; cur.water.stepSolver(n, simDt, true); warmLeft -= n * simDt;
       bar.style.width = (100 * (1 - Math.max(warmLeft, 0) / warmTotal)).toFixed(0) + '%'; veilmsg.textContent = 'Filling the creek.';
       if (warmLeft <= 0) { if (window.LOWRES && L.checkFast) L.checkFast(simDt); /* ((v81)) */ if (P) P.simulate(0.6, 1 / 120); if (L.warmTools && !L.toolsWarm) { L.toolsWarm = true; L.warmTools({ eye: eye(), target: cam.target, fov: cam.fov }); } lift(); fN = 0; fAcc = 0; }
       E.endFrame(); last = now;
