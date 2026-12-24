@@ -26,6 +26,9 @@ pieces, `SCENES`, `PLAY`); there are no modules and no bundler.
 | `npm run shaders` | opens all nine scenes with desktop and phone settings, and translates the shaders that `shaders/` lacks | Chrome, Playwright, naga |
 | `npm run scenes` | the same, but writes nothing and fails on a missing shader or any page or graphics error. Run it before a pull request | Chrome, Playwright |
 | `npm run shot -- desk out.png` | a picture of a scene (`tools/shot.js` lists the options); about 4 minutes for Desk fountain in software | Chrome, Playwright, naga for changed shaders |
+| `npm run looks` | measures each scene's picture and says what moved since the last release, and which known fault is back (see "Checking the look") | Chrome, Playwright, kept water; naga for changed shaders |
+| `npm run same` | runs each scene twice and says at which step, and in what, the two part | as above |
+| `npm run water` | fills scenes and keeps their running water for the two above | as above |
 | `npm run join` | the source page as one file | Node 20 |
 | `npm run import -- page.html` | the way back: takes a source page or a built page apart into `src/` (and `assets/`, `shaders/`) | Node 20 |
 
@@ -62,9 +65,34 @@ Older work on Creek Lab came as patch scripts that edit the whole page (`node pa
 
 `import` also takes a built page, with its pictures and shaders.
 
+## Checking the look
+
+A picture that got worse is easy to miss when nine scenes move. Two checks put numbers on it. Both start from running water, kept in
+`dist/water` (or in the folder that `CREEK_WATER` names), because filling a scene takes 7 to 35 minutes in software:
+
+    npm run water                                  # once: all nine scenes, three at a time, about an hour in software
+    npm run looks                                  # every scene against the numbers of the last release
+    npm run looks -- falls --against <commit>      # one scene, both pages run here; both pictures and their difference in shots/looks/
+
+`checks/` holds what they compare with:
+
+- `shots.json`: the parts of each scene's picture that are measured, as shares of its width and height (left, top, right, bottom).
+- `looks.json`: the last release's numbers: brightness, white share, warmth, the tint of its white, contrast, grain and movement of each part, each with its spread.
+  A release writes them with `npm run looks -- --save`, in its own commit.
+- `faults.json`: faults that were cured once. Each has a number that shows it, the bound it has to keep and the switch that brings it back.
+  `npm run looks -- --prove` turns each cure off and fails if the check doesn't notice, so run it for a fault you add.
+
+A move is news, not a failure: look at the picture and say in the pull request whether it was meant. A fault that is back, a page error or
+water that goes missing fails. The numbers come from the finished picture, so they hold whoever draws it, our own shaders or three.js.
+
+`npm run same` runs `src/` twice, from the same water with a fixed clock and fixed random numbers, and compares every texture after each
+step. It should find nothing. With `-- --against <commit>` it says at which step a change shows first and in what, which tells a change
+of the water from a change of the picture.
+
 ## Testing without a graphics card
 
-Headless Chrome then draws in software (SwiftShader): right, but 20 to 70 seconds for each second of water.
+Headless Chrome then draws in software (SwiftShader): right, but 20 to 70 seconds for each second of water. The phone's settings are about
+six times quicker there than the desktop's.
 
 - It cannot show a WebGPU canvas at all. The tools draw into a texture and read that back, so never judge by a browser screenshot.
 - It has every optional graphics feature, so what a phone does without them goes untested. `PLAY_OPTS.noFeat =

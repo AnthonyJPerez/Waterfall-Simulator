@@ -1,6 +1,9 @@
 // Opens the page in headless Chrome for the tools. Works without a graphics card (SwiftShader, slow: 20 to 70 seconds for
 // each simulated second) or with one (CREEK_GPU=hw).
-//  - The page's clock is replaced: one frame of 1/60 s runs only when the GPU has finished the last one, so runs repeat.
+//  - The page's clock is replaced: one frame of 1/60 s (or 1/fps) runs only when the last one is quite finished: its shaders made, its
+//    work done by the GPU and every read-back answered. The water picks its step from a read-back, so without that two runs part.
+//  - same: runs repeat to the last bit on the same machine. The page's other clock and its random numbers are fixed too, and shaders with
+//    their constants filled in (GPU_FIX), which come into use whenever they happen to be ready, stay off.
 //  - The picture is drawn into a texture and read back (GPU_OFFSCREEN). Showing any WebGPU canvas on SwiftShader destroys
 //    the device, so a screenshot of the page is no use there.
 //  - A shader the bundle lacks is translated on the spot and handed to the page; ctx.misses holds those new entries.
@@ -17,9 +20,10 @@ let browser = null;
 const start = async () => browser ??= await pw.chromium.launch({ headless: true, args: ARGS, ...(CHROME ? { executablePath: CHROME } : {}) });
 const stop = async () => { if (browser) await browser.close(); browser = null; };
 
-// o: html (the page's text), scene, w, h, phone (the phone's settings), flow, play (more PLAY_OPTS), init (script run before the page)
+// o: html (the page's text), scene, w, h, phone (the phone's settings), flow, fps (60), same, play (more PLAY_OPTS), init (script run
+// before the page)
 async function open(o) {
-  o = { scene: 'desk', w: 480, h: 270, phone: false, ...o };
+  o = { scene: 'desk', w: 480, h: 270, phone: false, fps: 60, ...o };
   const ctx = { errors: [], misses: {} };
   const server = http.createServer((req, res) => {
     if (req.method === 'GET') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(o.html); return; }
@@ -37,12 +41,20 @@ async function open(o) {
     window.__WGSL_MISS = (fs, vs, key) => { const x = new XMLHttpRequest(); x.open('POST', '/wgsl', false); x.send(JSON.stringify({ fs, vs, key })); return x.status === 200 ? JSON.parse(x.responseText) : null; };
     window.PLAY_OPTS = ${JSON.stringify(opts)}; window.GPU_OFFSCREEN = 1; window.GPU_PICK = 0; // (no race between the ways to draw water: it takes minutes on SwiftShader)
     ${o.flow != null ? `document.addEventListener('DOMContentLoaded', () => { document.getElementById('flow').value = ${+o.flow}; });` : ''}
-    (() => { let vt = 0, q = [], id = 0; const T = window.__T = { hold: false, frames: 0, ready: false, onFrame: null };
+    (() => { let vt = 0, q = [], id = 0, maps = 0; const T = window.__T = { hold: false, frames: 0, ready: false, onFrame: null };
+      if (window.GPUBuffer) { const map = GPUBuffer.prototype.mapAsync; GPUBuffer.prototype.mapAsync = function () { maps++; const p = map.apply(this, arguments), d = () => { maps--; }; p.then(d, d); return p; }; }
+      // the work asked of the graphics card, counted, for a change in cost that shows without a card to time it on
+      T.work = { passes: 0, draws: 0, computes: 0 }; const count = (C, f, k) => { if (!C) return; const was = C.prototype[f]; C.prototype[f] = function () { T.work[k]++; return was.apply(this, arguments); }; };
+      count(window.GPUCommandEncoder, 'beginRenderPass', 'passes'); for (const f of ['draw', 'drawIndexed', 'drawIndirect', 'drawIndexedIndirect']) { count(window.GPURenderPassEncoder, f, 'draws'); count(window.GPURenderBundleEncoder, f, 'draws'); } for (const f of ['dispatchWorkgroups', 'dispatchWorkgroupsIndirect']) count(window.GPUComputePassEncoder, f, 'computes');
+      const turn = () => new Promise(r => setTimeout(r, 0));
+      const quiet = async () => { for (let calm = 0; calm < 2;) { if (E.sent) await E.sent(); E.flush(); await E.gpu.queue.onSubmittedWorkDone(); await turn(); calm = maps ? 0 : calm + 1; } };
+      T.quiet = quiet; // (for a tool that moves the water itself, PLAY.advance: wait for this after each step)
+      ${o.same ? 'window.GPU_FIX = window.EV = 0; performance.now = () => vt; { let s = 1; Math.random = () => (s = s * 48271 % 2147483647) / 2147483647; }' : ''}
       window.requestAnimationFrame = cb => { q.push(cb); return ++id; };
-      const pump = () => { if (!T.hold && q.length) { const c = q; q = []; vt += 1000 / 60; for (const f of c) { try { f(vt); } catch (e) { console.error(String(e && e.stack || e)); } } T.frames++;
+      const pump = () => { if (!T.hold && q.length) { const c = q; q = []; vt += 1000 / ${+o.fps}; for (const f of c) { try { f(vt); } catch (e) { console.error(String(e && e.stack || e)); } } T.frames++;
           if (!T.ready && window.PLAY && PLAY.warmLeft <= 0 && !PLAY.switching && PLAY.cur) T.ready = T.hold = true;
           if (T.onFrame) T.onFrame();
-          if (window.E && E.gpu) { E.flush(); E.gpu.queue.onSubmittedWorkDone().then(() => setTimeout(pump, 0)); return; } }
+          if (window.E && E.gpu) { quiet().catch(() => {}).then(pump); return; } }
         setTimeout(pump, T.hold ? 20 : 0); };
       setTimeout(pump, 0); })();
     ${o.init || ''}`);
@@ -55,4 +67,6 @@ async function open(o) {
   ctx.close = async () => { await bc.close().catch(() => {}); server.close(); };
   return ctx;
 }
-module.exports = { open, stop, SCENES };
+// an empty page that can handle pictures, with nothing of Creek Lab in it
+async function blank() { const page = await (await start()).newPage(); await page.goto('about:blank'); return { page, eval: (f, a) => page.evaluate(f, a), close: () => page.close() }; }
+module.exports = { open, start, stop, blank, SCENES, HW };
