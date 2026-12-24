@@ -2153,7 +2153,7 @@ var<workgroup> fl: array<u32, 64>;
       if (LT) return LT; const R = 28, NX = SW + 2 * R, NZ = SH + 2 * R, list = n => ({ buf: E.buf(4 * n, 'INDEX STORAGE COPY_SRC', 'mesh list'), ind: E.buf(20, 'INDIRECT STORAGE COPY_DST COPY_SRC', 'mesh list') });
       return LT = { zero: E.zeroArgs(), ring: E.gridIndex(NX, NZ, (x, y) => x < R || y < R || x >= R + SW || y >= R + SH), wat: list(6 * (SW - 1) * (SH - 1)), list, sh: null, dr: null };
     };
-    S.lite = () => LT;
+    S.lite = () => LT; S.liteAt = 6; // (liteAt: the frame after which they are looked at)
     // ((v81) the lists of the frame just drawn against the same lists made here from the same water and particles)
     S.checkLite = function () {
       const Li = LT; if (!Li || !liteOn()) return Promise.resolve(null); if (Li.culled) return Promise.resolve(S.liteCheck || null); // ((v89) only the whole list can be checked)
@@ -2166,7 +2166,9 @@ var<workgroup> fl: array<u32, 64>;
         for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) if (a[4 * (y * SW + x)] > 1e-5) for (let j = Math.max(0, y - 1); j <= Math.min(NZ, y + 1); j++) for (let i = Math.max(0, x - 1); i <= Math.min(NX, x + 1); i++) near[j * SW + i] = 1;
         let n = 0, sum = 0; for (let y = 0; y < NZ; y++) for (let x = 0; x < NX; x++) { const i = y * SW + x; if (near[i] | near[i + 1] | near[i + SW] | near[i + SW + 1]) { n += 6; sum = (sum + 2 * id(x, y) + 2 * id(x + 1, y + 1) + id(x + 1, y) + id(x, y + 1)) % 4294967296; } }
         const res = [[w, [n, sum]]]; if (p) { const c = [[0, 0], [0, 0]]; for (let i = 0; i < p.length / 4; i++) if (p[4 * i + 3] > 0) { if (h && v[4 * i + 3] < 10 && !(h[4 * i + 1] > 0)) continue; const q = c[v[4 * i + 3] < 10 ? 0 : 1]; q[0] += 6; q[1] = (q[1] + 36 * i + 10) % 4294967296; } res.push([g0, c[0]], [g1, c[1]]); }
-        const ok = res.every(([g, c]) => g[0] === c[0] && g[1] === c[1]); if (!ok) { window.LITE = 0; console.warn('the lists of what to draw are off on this device', JSON.stringify(res)); }
+        const ok = res.every(([g, c]) => g[0] === c[0] && g[1] === c[1]); /* ((v107) one bad look can be a fluke, seen once in about 200 openings, and switching off lasts the whole visit: look again half a second later, and only then) */
+        if (!ok && !S.liteBad) { S.liteBad = JSON.stringify(res); S.liteAt = S.n + 30; console.info('the lists of what to draw did not match once, looking again', S.liteBad); }
+        else if (!ok) { window.LITE = 0; console.warn('the lists of what to draw are off on this device', S.liteBad, JSON.stringify(res)); }
         return S.liteCheck = { ok, n: res.map(r => r[0][0]), want: res.map(r => r[1][0]) }; }, () => null);
     };
     // (v67, three.js move phase 3) LOOKS.ground3: three.js draws the plot's ground geometry
@@ -2704,7 +2706,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
       Object.assign(U, { uLt: K.light > 0.5 ? [K.sunK, K.ambK, K.mirK, cine && K.hzA > 0 ? 0 : K.fogK] : [1, 1, 1, 1], uLt2: [pano ? 1 : 0, K.aoK, K.bncK, K.light > 0.5 ? 1 : 0] }, pano ? { uSky0: CK.sky.S0, uSkyB: CK.sky.SB } : {});
       sunMap(U);
       const Li = liteOn() ? lite() : null; // ((v81))
-      const wcull = Li && window.WCULL !== 0 && S.n !== 5 ? 1 : 0; // ((v89) not in the frame whose lists checkLite looks at)
+      const wcull = Li && window.WCULL !== 0 && S.n !== S.liteAt - 1 ? 1 : 0; // ((v89) not in the frame whose lists checkLite looks at)
       if (Li) { const c = U.uCam, e = view.eye, tx = U.uFov * W / (2 * H) * 1.02, ty = U.uFov / 2 * 1.02, F = new Float32Array(24), pl = (n, k) => { const v = [0, 1, 2].map(n); F.set([...v, -(v[0] * e[0] + v[1] * e[1] + v[2] * e[2])], k); };
         F.set([cfg.domain[0] / SW, cfg.domain[1] / SH, 0.15 * (L.maxH || 7), 0], 0); pl(i => c[6 + i] * tx + c[i], 4); pl(i => c[6 + i] * tx - c[i], 8); pl(i => c[6 + i] * ty + c[3 + i], 12); pl(i => c[6 + i] * ty - c[3 + i], 16); pl(i => c[6 + i], 20); Li.culled = wcull; Li.wu = new Uint32Array(F.buffer); }
       if (Li) E.compute(WAT_WGSL, { nm: 'water mesh list', tex: [L.state.a], tex2: [L.simB], buf: [Li.wat.buf, Li.wat.ind], u: [SW - 1, SH - 1, Math.ceil(SW / 8), wcull, ...Li.wu], n: [Math.ceil(Math.ceil(SW / 8) * Math.ceil(SH / 8) / 16)], reset: [[Li.wat.ind, Li.zero]] });
@@ -2823,7 +2825,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
       S.passes = (E._nd || 0) - n0;
     };
     // ((v75a) draws only: the state step (S.step) is the frame's advance, through Water.stepLook; dt is kept for callers)
-    S.frame = function (view, dt, def) { S.draw(view, def); S.n++; if (S.n === 6 && window.LOWRES) S.checkLite(); /* ((v81)) */ return true; };
+    S.frame = function (view, dt, def) { S.draw(view, def); S.n++; if (S.n === S.liteAt && window.LOWRES) S.checkLite(); /* ((v81)) */ return true; };
     // ((v73b) the sheet check (Measure, Simple look): what the falling sheet's drawing produced on this GPU, from the
     // last frame drawn. Particles by kind (alive: pos.w > 0; kind from vel.w), the sheet buffer drawn again with and
     // without the hidden-behind-the-scene test (texels reached, texels that would show, NaN), and the scene distances
