@@ -10,6 +10,7 @@
     "scenes": "node tools/shaders.js --check",
     "shot": "node tools/shot.js",
     "water": "node tools/water.js",
+    "looks": "node tools/looks.js",
     "same": "node tools/same.js",
     "join": "node tools/join.js",
     "import": "node tools/import.js",

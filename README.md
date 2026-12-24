@@ -28,6 +28,7 @@ Node 20 or newer; nothing to install.
 | `shaders/` | The page's GLSL shaders translated to WGSL (made by `npm run shaders`, not edited by hand) |
 | `vendor/` | three.js and Tweakpane |
 | `tools/` | Build, checks, test pictures |
+| `checks/` | What the picture check compares with: parts of each scene, the last release's numbers, faults cured once |
 | `docs/BUILD.md` | How the build works, and how to add or change a shader |
 | `CLAUDE.md` | How changes are made here: branches, commits, releases, rules for the water |
 | `CHANGELOG.md` | What each version changed |
