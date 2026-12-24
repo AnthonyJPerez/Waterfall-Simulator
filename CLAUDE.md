@@ -10,10 +10,14 @@ identify a person's device. `npm run check` catches some of it, not all.
 - `npm run build` makes `dist/creek-lab.html` and `dist/site/`. `npm start` serves `src/` on localhost.
 - `npm run check` before every commit. `npm run scenes` before every pull request (all nine scenes, a few minutes).
 - `npm run shaders` after any change to GLSL, committed with that change. It needs naga 30.0.2.
+- `npm run looks` before a pull request that changes what is seen: it says what moved in each scene's picture since the last release, and which
+  fault that was cured once is back. `npm run same` says at which step two versions part. `docs/BUILD.md`, "Checking the look".
+- Claude Code runs `npm run check` by itself before a commit (`.claude/settings.json`), and loads the rules in `.claude/rules/` with the files they are for.
 
 ## How changes are made
 - `src/` is the source of truth. Edit it directly; whole-page patch scripts go through `npm run join` and `npm run import`.
 - Work on a branch from the default branch. Work that builds on another unreleased branch starts from that branch.
+- What three.js or another well-kept library does well enough, it does, so that its fixes reach us. Code of our own needs a reason that holds, in the commit.
 - One commit for each change that could be taken back by itself. The first line says what is different for the viewer ("Falls in Garden
   falls land in white water"); the body says why, what it was checked against, and the value or switch that turns it off.
 - Merge through a pull request; CI has to pass. Don't rewrite a branch that others build on.
@@ -21,7 +25,8 @@ identify a person's device. `npm run check` catches some of it, not all.
 
 ## Releases
 A release is the pull request that sets `version` in `package.json` (v104 is `104.0.0`, a fix to it `104.1.0`) and adds its part at the top of
-`CHANGELOG.md`, with the sha256 that `npm run build` prints. The page that is published is the one that commit builds, so the sha256
+`CHANGELOG.md`, with the sha256 that `npm run build` prints. It also keeps its pictures' numbers (`npm run looks -- --save`) for the next version to be
+compared with. The page that is published is the one that commit builds, so the sha256
 says which commit a published page came from. `git log --oneline -- package.json` lists the releases.
 
 ## Rules for the water

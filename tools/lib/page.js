@@ -106,4 +106,6 @@ function unpack(b64) {
 const build = (shaders = readShaders()) => { const put = (s, k, v) => { if (s.split(MARK[k]).length !== 2) throw new Error('expected one ' + MARK[k]); return s.split(MARK[k]).join(v); };
   return put(put(put(join(), 'three', read(at(THREE_FILE))), 'assets', readAssets()), 'wgsl', pack(shaders)); };
 
-module.exports = { ROOT, at, read, write, sha256, MARK, join, includes, unfill, split, readAssets, writeAssets, readShaders, writeShaders, pack, unpack, build };
+// an object as text that git can compare: one line for each thing three levels down
+const spacedRows = (o, deep = 3, pad = '') => deep && o && typeof o === 'object' && !Array.isArray(o) ? '{\n' + Object.keys(o).map(k => pad + ' ' + JSON.stringify(k) + ': ' + spacedRows(o[k], deep - 1, pad + ' ')).join(',\n') + '\n' + pad + '}' + (pad ? '' : '\n') : JSON.stringify(o);
+module.exports = { spacedRows, ROOT, at, read, write, sha256, MARK, join, includes, unfill, split, readAssets, writeAssets, readShaders, writeShaders, pack, unpack, build };
