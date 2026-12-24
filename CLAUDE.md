@@ -9,7 +9,7 @@ identify a person's device. `npm run check` catches some of it, not all.
 ## Commands
 - `npm run build` makes `dist/creek-lab.html` and `dist/site/`. `npm start` serves `src/` on localhost.
 - `npm run check` before every commit. `npm run scenes` before every pull request (all nine scenes, a few minutes).
-- `npm run shaders` after any change to GLSL, committed with that change. It needs naga 30.0.2.
+- `npm run shaders` after any change to GLSL, committed with that change. It needs naga 30.0.2, and glslang and spirv-opt for shaders with `mediump` in them.
 - `npm run looks` before a pull request that changes what is seen: it says what moved in each scene's picture since the last release, and which
   fault that was cured once is back. `npm run same` says at which step two versions part. `docs/BUILD.md`, "Checking the look".
 - Claude Code runs `npm run check` by itself before a commit (`.claude/settings.json`), and loads the rules in `.claude/rules/` with the files they are for.

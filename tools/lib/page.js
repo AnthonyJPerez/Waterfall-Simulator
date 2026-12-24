@@ -70,35 +70,37 @@ function writeAssets(json) {
   return n;
 }
 
-// the shader bundle <-> shaders/: { key: { uniforms, samplers, outs, depth, ins?, fs, vs? } }, keyed by the hash of the GLSL
+// the shader bundle <-> shaders/: { key: { uniforms, samplers, outs, depth, ins?, fs, vs?, half? } }, keyed by the hash of the GLSL
+// (half: the fragment shader again in half precision, where the GLSL marks numbers mediump: convert.js)
+const TEXTS = ['fs', 'vs', 'half'];
 const INDEX = at('shaders/index.jsonl'), codeFile = h => at('shaders/code', h + '.wgsl');
 function readShaders() {
   const w = {}; if (!fs.existsSync(INDEX)) return w; const code = {}, get = h => code[h] ??= read(codeFile(h));
-  for (const l of read(INDEX).split('\n')) if (l) { const [k, e] = JSON.parse(l); e.fs = get(e.fs); if (e.vs) e.vs = get(e.vs); w[k] = e; }
+  for (const l of read(INDEX).split('\n')) if (l) { const [k, e] = JSON.parse(l); for (const t of TEXTS) if (e[t]) e[t] = get(e[t]); w[k] = e; }
   return w;
 }
 function writeShaders(w) {
   const used = new Set(), put = s => { const h = sha256(s).slice(0, 20), f = codeFile(h); if (!used.has(h) && !fs.existsSync(f)) write(f, s); used.add(h); return h; };
-  const lines = Object.keys(w).map(k => { const { scenes, ...e } = w[k]; e.fs = put(e.fs); if (e.vs) e.vs = put(e.vs); return JSON.stringify([k, e]); });
+  const lines = Object.keys(w).map(k => { const { scenes, ...e } = w[k]; for (const t of TEXTS) if (e[t]) e[t] = put(e[t]); return JSON.stringify([k, e]); });
   write(INDEX, lines.join('\n') + '\n');
   for (const f of fs.readdirSync(at('shaders/code'))) if (!used.has(f.replace(/\.wgsl$/, ''))) fs.unlinkSync(at('shaders/code', f));
   return lines.length;
 }
 // In the page each line of shader text is kept once, because every scene has its own copy of nearly every shader and the copies
-// differ in a few lines: { lines: [text], code: [runs], programs: { key: the entry, with its places in code as fs and vs } }. A shader
+// differ in a few lines: { lines: [text], code: [runs], programs: { key: the entry, with its places in code as fs, vs and half } }. A shader
 // is runs of lines, two numbers each: how far on from the end of the run before, and how many lines. E.wgslText puts it together
 function pack(w) {
   const lines = new Map(), code = [], done = new Map(), programs = {};
   const put = s => { if (done.has(s)) return done.get(s); const r = []; let end = 0;
     for (const l of s.split('\n')) { if (!lines.has(l)) lines.set(l, lines.size); const i = lines.get(l); if (r.length && i === end) r[r.length - 1]++; else r.push(i - end, 1); end = i + 1; }
     done.set(s, code.length); code.push(r); return code.length - 1; };
-  for (const k in w) { const e = programs[k] = { ...w[k] }; e.fs = put(e.fs); if (e.vs) e.vs = put(e.vs); }
+  for (const k in w) { const e = programs[k] = { ...w[k] }; for (const t of TEXTS) if (e[t]) e[t] = put(e[t]); }
   return zlib.gzipSync(Buffer.from(JSON.stringify({ lines: [...lines.keys()], code, programs })), { level: 9 }).toString('base64');
 }
 function unpack(b64) {
   const b = JSON.parse(zlib.gunzipSync(Buffer.from(b64.trim(), 'base64'))); if (!b.programs) return b; // (a page before v105 holds every shader in full)
   const text = i => { const r = b.code[i], t = []; for (let k = 0, at = 0; k < r.length; k += 2) { at += r[k]; for (let n = r[k + 1]; n > 0; n--) t.push(b.lines[at++]); } return t.join('\n'); };
-  for (const e of Object.values(b.programs)) { e.fs = text(e.fs); if (e.vs != null) e.vs = text(e.vs); }
+  for (const e of Object.values(b.programs)) for (const t of TEXTS) if (e[t] != null) e[t] = text(e[t]);
   return b.programs;
 }
 

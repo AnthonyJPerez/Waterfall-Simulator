@@ -37,6 +37,10 @@ Windows). naga is the shader translator, and it has to be this version, because 
 
     cargo install naga-cli --version 30.0.2 --locked
 
+A changed water shader also needs glslang and spirv-opt, for its copy in half precision (see "Half precision"):
+
+    apt-get install glslang-tools spirv-tools
+
 ## Shaders
 
 Shaders are written in GLSL, in template strings beside the code that uses them. WebGPU takes WGSL, so each one is translated ahead
@@ -51,6 +55,19 @@ shader when its scene opens. (`E.later()` is the exception: it holds the old Pho
 
 `shaders/index.jsonl` has one line for each shader; the code is in `shaders/code/`, one file for each different text. If two branches
 both added shaders, keep the lines of both.
+
+### Half precision
+
+Numbers that say how much, how strong or what colour can be marked `mediump` in a shader's GLSL. A chip that has 16-bit numbers may then hold
+and work them out in half the room, by GLSL's own rule: an operation is done in half when everything in it is `mediump` or a constant. The water's
+shader (`WATER_FS` in `18-look.js`) is marked. Such a shader gets a second text beside its first (`half` in `shaders/index.jsonl`): glslang keeps the
+marks, `spirv-opt --convert-relaxed-to-half` carries them out, naga writes the WGSL (`half` in `tools/lib/convert.js`). The page uses it only for the
+trimmed copy of the shader, only where the chip has `shader-f16`, and only if the chip's own clock finds it quicker (`E.halfPick` in `03-engine.js`;
+`window.GPU_HALF = 0` never, `1` always).
+
+Half holds about three digits, from 0.00006 to 65,504. So don't mark positions, distances along the view, normals, growing time, wave phases, or what
+something small is divided by: 0.001 times 0.001 is 0 in half, and 0 divided by 0 draws black dots. An operation stays in full as soon as one number in
+it is not marked, so one unmarked value is enough to protect a line.
 
 Old shaders stay in `shaders/`, so it only grows. `npm run scenes` prints how many of them the scenes ask for.
 

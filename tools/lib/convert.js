@@ -31,12 +31,12 @@ const pre = s => {
   }
   return s;
 };
-const takeUniforms = (s, list) => s.replace(/\buniform\s+(\w+)\s+([^;{]+);/g, (m, type, names) => { for (let n of names.split(',')) { n = n.trim(); if (!n) continue; if (/\[/.test(n)) throw new Error('uniform array ' + n); if (!list.find(u => u.name === n)) list.push({ name: n, type }); } return ''; });
-const header = (uni) => {
+const takeUniforms = (s, list, soft) => s.replace(/\buniform\s+(?:(mediump|highp)\s+)?(\w+)\s+([^;{]+);/g, (m, prec, type, names) => { for (let n of names.split(',')) { n = n.trim(); if (!n) continue; if (/\[/.test(n)) throw new Error('uniform array ' + n); if (!list.find(u => u.name === n)) list.push({ name: n, type }); if (soft && prec === 'mediump') soft.add(n); } return ''; });
+const header = (uni, soft = new Set()) => { const half = u => soft.has(u.name) ? 'mediump ' : '';
   const plain = uni.filter(u => u.type !== 'sampler2D'), samp = uni.filter(u => u.type === 'sampler2D');
   let h = '#version 450\n';
-  if (plain.length) h += 'layout(set=0,binding=0) uniform UB { ' + plain.map(u => u.type + ' ' + u.name + ';').join(' ') + ' };\n';
-  samp.forEach((u, i) => { h += `layout(set=1,binding=${2 * i}) uniform texture2D ${u.name}; layout(set=1,binding=${2 * i + 1}) uniform sampler ${u.name}_s;\n`; });
+  if (plain.length) h += 'layout(set=0,binding=0) uniform UB { ' + plain.map(u => half(u) + u.type + ' ' + u.name + ';').join(' ') + ' };\n';
+  samp.forEach((u, i) => { h += `layout(set=1,binding=${2 * i}) uniform ${half(u)}texture2D ${u.name}; layout(set=1,binding=${2 * i + 1}) uniform sampler ${u.name}_s;\n`; });
   return h;
 };
 const useSamplers = (s, uni) => { for (const u of uni) if (u.type === 'sampler2D') s = s.replace(new RegExp('\\b(texture|textureLod|texelFetch|textureSize)\\(\\s*' + u.name + '\\s*,', 'g'), `$1(sampler2D(${u.name},${u.name}_s),`); return s; };
@@ -52,10 +52,20 @@ const naga = (code, stage, name) => { const f = path.join(tmp(), name + '.' + st
   const r = cp.spawnSync(NAGA, ['--input-kind', 'glsl', '--shader-stage', stage, '--compact', '--entry-point', 'main', f, o], { encoding: 'utf8' });
   if (r.status !== 0) throw new Error((r.stderr || r.stdout).replace(/\x1b\[[0-9;]*m/g, '').slice(0, 1500));
   return fs.readFileSync(o, 'utf8'); };
+// The same shader in half precision, for a chip that has it (shader-f16) and is quicker with it: what the GLSL marks "mediump" is held and worked out in
+// 16 bits, by GLSL's own rule (an operation is done in half when everything in it is). naga's GLSL reader drops those marks, so this copy goes another way:
+// glslang keeps them, spirv-opt turns what they cover into 16-bit numbers, and naga writes the WGSL. It has the names and bindings of the first copy.
+//   apt-get install glslang-tools spirv-tools      ($GLSLANG and $SPIRV_OPT name them when they are not on the PATH)
+const run = (c, a) => { const r = cp.spawnSync(c, a, { encoding: 'utf8' }); if (r.error || r.status !== 0) throw new Error(c + ': ' + (r.error || (r.stdout + r.stderr).replace(/\x1b\[[0-9;]*m/g, '').slice(0, 1500))); };
+const HALF_STEPS = ['--eliminate-local-single-block', '--eliminate-local-single-store', '--ssa-rewrite', '--convert-relaxed-to-half', '--simplify-instructions', '--redundancy-elimination', '--eliminate-dead-code-aggressive'];
+const half = (code, name) => { const f = path.join(tmp(), name + '.half'), o = f + '.wgsl'; fs.writeFileSync(f + '.frag', code);
+  run(process.env.GLSLANG || 'glslang', ['-V', '-S', 'frag', '-o', f + '.spv', f + '.frag']); run(process.env.SPIRV_OPT || 'spirv-opt', [...HALF_STEPS, f + '.spv', '-o', f + '2.spv']);
+  run(NAGA, ['--input-kind', 'spv', f + '2.spv', o]); const t = fs.readFileSync(o, 'utf8').replace(/\bunnamed\b/g, 'global'); if (!t.startsWith('enable f16;')) throw new Error('no half precision came out of ' + name); return t; };
+const MARKS = /\b(mediump|highp)\s+/g;
 const convert = (FS, VS, K) => {
   const uni = []; let v = null, vOuts = null;
   if (VS) { v = takeUniforms(pre(VS), uni); }
-  let f = takeUniforms(pre(FS), uni);
+  const soft = new Set(), f0 = pre(FS), marked = /\bmediump\b/.test(f0); let f = takeUniforms(f0.replace(MARKS, ''), uni);
   if (v != null) {
     v = v.replace(/\bgl_VertexID\b/g, 'int(gl_VertexIndex)').replace(/\bgl_InstanceID\b/g, 'int(gl_InstanceIndex)').replace(/\bgl_PointSize\s*=[^;]*;/g, '');
     [v, vOuts] = ioAll(v, 'out', (n, i) => i);
@@ -65,12 +75,12 @@ const convert = (FS, VS, K) => {
     for (let at = 0; ;) { const m = /\btexture\(/g; m.lastIndex = at; const r = m.exec(v); if (!r) break; let i = r.index + r[0].length, d = 1; while (d > 0) { const c = v[i++]; if (c === '(') d++; else if (c === ')') d--; }
       v = v.slice(0, r.index) + 'textureLod(' + v.slice(r.index + r[0].length, i - 1) + ',0.)' + v.slice(i); at = r.index + 10; }
   }
-  let fIns, fOuts;
-  [f, fIns] = ioAll(f, 'in', (n, i) => { if (!vOuts) return i; const o = vOuts.find(o => o.name === n); if (!o) throw new Error('varying ' + n + ' not written by VS'); return o.loc; });
-  [f, fOuts] = ioAll(f, 'out', (n, i) => i);
-  f = header(uni) + useSamplers(f, uni);
+  let fIns, fOuts; const inOut = t => { [t, fIns] = ioAll(t, 'in', (n, i) => { if (!vOuts) return i; const o = vOuts.find(o => o.name === n); if (!o) throw new Error('varying ' + n + ' not written by VS'); return o.loc; });
+    [t, fOuts] = ioAll(t, 'out', (n, i) => i); return t; };
+  f = header(uni) + useSamplers(inOut(f), uni);
   const e = { uniforms: uni.filter(u => u.type !== 'sampler2D'), samplers: uni.filter(u => u.type === 'sampler2D').map(u => u.name), outs: fOuts.length, depth: /\bgl_FragDepth\b/.test(f), ins: fIns.map(i => i.name) };
   e.fs = naga(f, 'frag', K); if (v != null) e.vs = naga(v, 'vert', K);
+  if (marked) { const t = inOut(takeUniforms(f0, uni, soft)); e.half = half(header(uni, soft) + useSamplers(t, uni), K); }
   return e;
 };
-module.exports = { convert, pre, checkNaga };
+module.exports = { convert, pre, checkNaga, half };

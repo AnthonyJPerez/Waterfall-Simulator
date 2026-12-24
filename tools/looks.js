@@ -28,7 +28,8 @@ async function run(page, scene, init, needWater) {
   try { if (c.errors.length) return { errors: c.errors }; let from = 'filled here';
     if (keep) { const l = await W.load(c, dir); if (l.wrong) return { misfit: l.wrong[0] }; from = 'kept water, ' + l.seconds.toFixed(1) + ' s'; }
     await R.flow(c, set.settle, set.fps); const r = await M.sample(c, boxes(scene), set.samples, set.every, set.fps);
-    return { errors: c.errors, from, look: M.short(r.boxes), water: r.water, work: r.work, ...(B.HW ? { ms: +(await M.cost(c, set.fps)).toFixed(2) } : {}), png: r.picture.toString('base64') };
+    const ms = B.HW ? await M.cost(c) : null;
+    return { errors: c.errors, from, look: M.short(r.boxes), water: r.water, work: r.work, ...(ms ? { ms: +ms.toFixed(3) } : {}), png: r.picture.toString('base64') };
   } finally { await c.close(); }
 }
 const num = (m, v) => m === 'white' ? (100 * v).toFixed(1) + '%' : v.toFixed(3);
@@ -47,7 +48,7 @@ async function look(scene, { now, other, kept }) {
   else { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, scene + '-' + kind + '.png'), Buffer.from(r.png, 'base64')); }
   if (was) { const m = M.moved(was.look, r.look); for (const x of m.slice(0, 8)) out.push('  moved: ' + x.box + ' ' + x.what + ' ' + num(x.what, x.was) + ' to ' + num(x.what, x.is)); if (m.length > 8) out.push('  moved: ' + (m.length - 8) + ' more'); if (!m.length) out.push('  looks as before');
     const more = Object.keys(r.work).filter(k => was.work && Math.abs(r.work[k] - was.work[k]) > Math.max(1, 0.03 * was.work[k])); if (more.length) out.push('  work for the card in a frame: ' + more.map(k => k + ' ' + was.work[k] + ' to ' + r.work[k]).join(', ')); } else out.push('  not compared: no numbers kept for ' + key);
-  if (other && was && was.ms) out.push('  a frame takes ' + was.ms + ' ms there, ' + r.ms + ' ms here' + (Math.abs(r.ms / was.ms - 1) < 0.08 ? ' (no real difference)' : ''));
+  if (other && was && was.ms && r.ms) out.push('  a frame takes ' + was.ms + ' ms there, ' + r.ms + ' ms here' + (Math.abs(r.ms / was.ms - 1) < 0.08 ? ' (no real difference)' : ''));
   if (r.water) { const lost = Math.abs(r.water.missing) > 0.02; if (lost) ok = false; out.push('  over all its lips together: ' + r.water.taken.toFixed(2) + ' litres a second' + (lost ? ', of which ' + (100 * r.water.missing).toFixed(1) + '% GOES MISSING' : ', none missing')); }
   else out.push('  the falls\' account of water: not assessed, no water leaves the ground here');
   for (const f of mine(scene)) { const j = judge(f, r); if (j.state === 'BACK') ok = false; out.push('  ' + (j.state === 'BACK' ? 'FAULT IS BACK: ' : j.state === 'fine' ? 'still cured: ' : j.state + ': ') + f.what + (j.v == null ? '' : ' (' + said(f, j) + ')')); }
