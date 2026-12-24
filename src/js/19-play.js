@@ -640,7 +640,8 @@
     kn.way = 'draw'; for (const a = performance.now(); performance.now() - a < hot;) { go(); await E.sync(); if (!alive()) return null; }
     const best = {}; let on = ws, k = 1; for (let r = 0; r < rounds; r++) {
       for (let i = 0; i < on.length; i++) { const w = on[(i + r) % on.length]; if (t[w] >= 1e9) { best[w] = 1e9; continue; } const x = await one(w, k); if (!alive()) return null; best[w] = x >= 1e9 || best[w] >= 1e9 ? 1e9 : Math.min(best[w] || 1e8, x); }
-      if (r === 0 && rounds > 1) { const m = Math.min(...ws.map(w => best[w])); k = clamp(Math.ceil((window.RACE_MS || 24) / m), 1, 8); if (!every) on = ws.filter(w => best[w] <= 1.6 * m); if (k > 1) for (const w of on) if (best[w] < 1e9) best[w] = 0; } } // (one run at a time and several are not compared)
+      if (r === 0 && rounds > 1) { let m = Math.min(...ws.map(w => best[w])); for (const w of ws) if (best[w] < 1e9 && best[w] > 1.6 * m) { const x = await one(w); if (!alive()) return null; best[w] = x >= 1e9 ? 1e9 : Math.min(best[w], x); } m = Math.min(...ws.map(w => best[w])); // ((v106) one slow run is no reason to drop a way: it gets a second)
+        k = clamp(Math.ceil((window.RACE_MS || 24) / m), 1, 8); if (!every) on = ws.filter(w => best[w] <= 1.6 * m); if (k > 1) for (const w of on) if (best[w] < 1e9) best[w] = 0; } } // (one run at a time and several are not compared)
     for (const w of ws) if (on.includes(w) === false && best[w] < 1e9) best[w] = Math.max(best[w], 1.001 * Math.min(...on.map(o => best[o])));
     return best; }
   async function pickWay(simDt) {
