@@ -11,4 +11,6 @@ const s = P.split(page); if (s.page !== P.read(P.at('src/page.html')) || s.added
 try { P.readAssets(); } catch (e) { fail(e.message); }
 let n = 0; try { const w = P.readShaders(); for (const k in w) { n++; if (!/^[0-9a-f]{16}$/.test(k) || !w[k].fs) fail('shader ' + k); } } catch (e) { fail(e.message); }
 for (const f of parts.concat('src/page.html')) if (!f.startsWith('vendor/')) { const m = /\/home\/\w+\/|\/mnt\/project|[A-Z]:[\\/]Users|[\w.]+@(gmail|outlook|hotmail)\.|claude\.ai\/(artifact|code)/.exec(P.read(P.at(f))); if (m) fail(f + ' names something private: ' + m[0] + ' (this repository is public)'); }
+// new contents for a texture go in turn, behind work that waits for its shaders (E.put, 03-engine.js)
+for (const f of parts) if (f.startsWith('src/js/') && !f.endsWith('03-engine.js') && /queue\.writeTexture\(/.test(P.read(P.at(f)))) fail(f + ' writes a texture past the line: use E.put');
 if (bad) process.exit(1); console.log('ok:', parts.length, 'parts,', n, 'shaders, page', page.length, 'characters');
