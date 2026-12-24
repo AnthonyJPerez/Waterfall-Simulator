@@ -677,7 +677,7 @@ void main(){ vec4 b=texture(uSrc,vUV); float al=b.a;
       E.draw({ p: pPlant, U: Object.assign({ uPV: PL.v, uPH: PL.h, uPA: PL.a, uPC: PlantKit.tex.col, uPN: PlantKit.tex.nrm, uPK: [K.plB, K.plN, K.plT, K.plG] }, U), target, sc, depth: 'less', depthWrite: true, index: PL.index }); };
     // ---- the water surface ----
     const WATER_VS = HEAD + `
-uniform sampler2D uState, uSimB, uRip; uniform float uRipN; uniform vec2 uSN; out vec3 vP; out float vW; out float vS; out float vK; out vec3 vN; uniform float uSteepV, uWallB, uClg;
+uniform sampler2D uState, uSimB, uRip; uniform float uRipN; uniform vec2 uSN; out vec3 vP; out float vW; out float vS; out float vK; out float vG; out vec3 vN; uniform float uSteepV, uWallB, uClg;
 void main(){
   int NX=int(uSN.x)-1, NZ=int(uSN.y), id=gl_VertexID, q=id/6, k=id%6;
   ${CELL}
@@ -698,10 +698,11 @@ void main(){
   float hw=0.; if(uRipN>0. && s.x>WTHR){ vec2 e=vec2(c)+0.5; hw=0.25*uRipN*(textureLod(uRip,(e+vec2(-0.5,-0.5))/uSN,0.).r+textureLod(uRip,(e+vec2(0.5,-0.5))/uSN,0.).r+textureLod(uRip,(e+vec2(-0.5,0.5))/uSN,0.).r+textureLod(uRip,(e+vec2(0.5,0.5))/uSN,0.).r); } // ((v98a) the small waves lift the water; averaged over 3 x 3 cells, so a single cell under a fall is no tent)
   // how steep the solved surface is here (the largest drop to a wet neighbour, per cell): where water goes over a step
   // the height field joins the two levels with a wall one cell wide; that wall is not drawn (the falling particles are)
-  vS=0.; float e4[4]; float r4[4]; float dS=0.; float dx=uDomain.x/uSN.x; vec2 gb=vec2(0.);
+  vS=0.; float nq=s.x>WTHR ? 1. : 0., sq=nq*dot(s.yz,s.yz); float e4[4]; float r4[4]; float dS=0.; float dx=uDomain.x/uSN.x; vec2 gb=vec2(0.);
   for(int k=0;k<4;k++){ ivec2 n=clamp(c+ivec2(k==0?1:k==1?-1:0, k==2?1:k==3?-1:0),ivec2(0),M); vec4 sn=texelFetch(uState,n,0);
     float bn=texelFetch(uSimB,n,0).r, en=bn+sn.x; e4[k]=h; r4[k]=h; gb+=bn*vec2(k==0?1.:k==1?-1.:0.,k==2?1.:k==3?-1.:0.);
-    if(sn.x>WTHR){ r4[k]=en; dS=max(dS,abs(en-h)/dx*mix(1.,smoothstep(0.3,0.6,abs(bn-b)/max(abs(en-h),1e-4)),uWallB)); /* ((v100i) a wall only where the ground drops too) */ if(s.x>WTHR) vS=max(vS,abs(en-h)/dx); if(abs(en-h)<uSteepV*dx) e4[k]=en; } }
+    if(sn.x>WTHR){ nq+=1.; sq+=dot(sn.yz,sn.yz); r4[k]=en; dS=max(dS,abs(en-h)/dx*mix(1.,smoothstep(0.3,0.6,abs(bn-b)/max(abs(en-h),1e-4)),uWallB)); /* ((v100i) a wall only where the ground drops too) */ if(s.x>WTHR) vS=max(vS,abs(en-h)/dx); if(abs(en-h)<uSteepV*dx) e4[k]=en; } }
+  vG=sqrt(sq/max(nq,1.)); // ((v105) the speed of the water around here: ripples cross the thin line where an eddy meets the current and the water itself stands still)
   vK=smoothstep(0.4,0.9,dS)*smoothstep(0.35,0.9,max(abs(r4[0]+r4[1]-2.*h),abs(r4[2]+r4[3]-2.*h))/dx);
   // (v66) the solved surface's normal at this vertex, from its four neighbours (a neighbour that is dry, or across a
   // drop steeper than the drawn wall limit, counts at this level): interpolated over the triangles it shades the
@@ -744,7 +745,7 @@ uniform vec4 uMudC; uniform sampler2D uState, uSimB, uG, uTrc, uAir, uRip; unifo
 uniform float uAirF; uniform vec2 uWebS; uniform vec4 uMw, uMwT; uniform vec2 uMwL; uniform vec4 uGlit; uniform vec3 uGlA, uGlB, uGkA, uGkB, uGoA, uGoB; /* ((v98m) each small wave's share; ((v98w) its number over the one written below, and its beat) */ // ((v88) glitter: the flash, how fine the waves are (1: 16 to 3 cm), mean square slope of calm and of stirred water)
 uniform vec4 uCine; // ((v84) light through white water, the glint's cap, the leaves' sway)
 uniform float uBlurT, uFilm, uJumpFr, uFoamV, uSpdF, uDbgW, uChurnS, uChurnN, uChurnH, uAirG, uFoamE, uFoamC, uFoamCap, uSwellC, uSwellS, uSwellH, uFoamAlb, uOneSheet, uSsr, uGlitF, uGlitD, uMirC, uShFm, uRaftA, uRaftT, uRaftE; uniform vec4 uWeb, uWeb2, uWeb3, uSpk; uniform vec2 uWeb4, uFoamWp, uSpk2; uniform vec4 uChute; uniform vec3 uWeb5, uChB;
-in vec3 vP; in float vW; in float vS; in float vK; in vec3 vN; layout(location=0) out vec4 o; layout(location=1) out vec4 o1; // ((v85) o1: the bend in pixels, the bed's share)
+in vec3 vP; in float vW; in float vS; in float vK; in float vG; in vec3 vN; layout(location=0) out vec4 o; layout(location=1) out vec4 o1; // ((v85) o1: the bend in pixels, the bed's share)
 float etaAt(vec2 q, float e0){ vec4 s=texture(uState,q/uDomain); return s.x>WTHR ? texture(uSimB,q/uDomain).r+s.x : e0; }
 // (v66) a hydraulic jump through this point: the water a cell and a half upstream is supercritical (Froude number Fr1
 // above 1), a cell and a half downstream it is subcritical and deeper. Its strength: 0 for an undular jump (Fr1 under
@@ -823,9 +824,9 @@ void main(){
   // ((v104) ripples the current holds in place: four points of the lattice, each with its own wave)
   vec2 hd=vec2(0.); float hdA=0.; if(uSwL.y>0. && sp*sqrt(UNIT)>0.2 && dw>0.004){ vec2 vd=rd.xz/max(length(rd.xz),1e-4); vec3 J; hd=heldW(P.xz,tS*uFov/uRes.y,vd*sqrt(min(1./max(rd.y*rd.y,1e-4),150.)-1.),0.,hdA,J)*smoothstep(0.004,0.02,dw)*(1.-clamp(max(foamy,fc2),0.,1.)); n=normalize(n-vec3(hd.x,0.,hd.y)); }
   vec3 nW=n; vec2 rp=vec2(0.); float rpL=0., rp2=0.; // (nW: the water without its small waves)
-  if(uGlit.x>0. && dw>0.003){ rp2=uGlit.z*smoothstep(0.015,0.04,sp*sqrt(UNIT))+uGlit.w*min(1.,smoothstep(0.,0.3,fc2)+0.7*smoothstep(0.1,1.,sp*sqrt(UNIT)))*sizeRough(sizeWe(max(sp,0.5*fc2),dw)); float qF=smoothstep(1.,2.,sp/sqrt(9.81*max(dw,1e-4))), qS=smoothstep(0.2,0.45,length(nW.xz)/max(nW.y,0.05)), rx=rp2*(1.-(1.-qF)*(1.-qS)); rp2*=smoothstep(0.003,0.03,dw*UNIT)*(1.-0.75*smoothstep(0.02,0.1,hdA))*(1.-qF)*(1.-qS); // ((v104) waves that are not drawn, on fast or steep water, still spread the sun; a thin film is as rough as a thick one)
+  if(uGlit.x>0. && dw>0.003){ rp2=uGlit.z*smoothstep(0.015,0.04,vG*sqrt(UNIT))+uGlit.w*min(1.,smoothstep(0.,0.3,fc2)+0.7*smoothstep(0.1,1.,vG*sqrt(UNIT)))*sizeRough(sizeWe(max(vG,0.5*fc2),dw)); float qF=smoothstep(1.,2.,sp/sqrt(9.81*max(dw,1e-4))), qS=smoothstep(0.2,0.45,length(nW.xz)/max(nW.y,0.05)), rx=rp2*(1.-(1.-qF)*(1.-qS)); rp2*=smoothstep(0.003,0.03,dw*UNIT)*(1.-0.75*smoothstep(0.02,0.1,hdA))*(1.-qF)*(1.-qS); // ((v104) waves that are not drawn, on fast or steep water, still spread the sun; a thin film is as rough as a thick one)
     if(rp2>0.0005){ float pg=tS*uFov/uRes.y/sqrt(max(abs(rd.y),0.08))*UNIT, tm=mod(uTime,600.); vec2 q=P.xz*UNIT*uGlit.y; vec4 wn=vec4(nz2(vec3(q*4.,tm*0.6)),nz2(vec3(q*13.,tm))); q+=0.09*wn.xy+0.018*wn.zw; vec4 wg=0.3+1.4*smoothstep(0.2,0.8,wn); // (waves run in groups, and die away between them)
-      float a=sqrt(rp2/3.), p0=tS*uFov/uRes.y*UNIT*uGlit.y, ka=min(1./max(rd.y*rd.y,1e-4),150.)-1., pl, f, h; vec2 vd=rd.xz/max(length(rd.xz),1e-4);
+      float a=sqrt(rp2/3.)*smoothstep(0.0005,0.0015,rp2), p0=tS*uFov/uRes.y*UNIT*uGlit.y, ka=min(1./max(rd.y*rd.y,1e-4),150.)-1., pl, f, h; vec2 vd=rd.xz/max(length(rd.xz),1e-4);
       pl=dot(vec2(0.7648,0.6442),vd); f=1.-smoothstep(0.0320,0.0880,p0*uGkA.x*sqrt(1.+ka*pl*pl)); h=a*f*uGlA.x*wg.x*cos(dot(vec2(30.0353,25.2984),q)*uGkA.x-uGoA.x*tm+4.9000); rp+=vec2(0.7648,0.6442)*h; rpL+=(1.-f*f)*uGlA.x;
       pl=dot(vec2(-0.9991,0.0416),vd); f=1.-smoothstep(0.0230,0.0634,p0*uGkA.y*sqrt(1.+ka*pl*pl)); h=a*f*uGlA.y*wg.y*cos(dot(vec2(-54.4944,2.2679),q)*uGkA.y-uGoA.y*tm+21.7000); rp+=vec2(-0.9991,0.0416)*h; rpL+=(1.-f*f)*uGlA.y;
       pl=dot(vec2(0.7087,-0.7055),vd); f=1.-smoothstep(0.0166,0.0456,p0*uGkA.z*sqrt(1.+ka*pl*pl)); h=a*f*uGlA.z*wg.z*cos(dot(vec2(53.6833,-53.4462),q)*uGkA.z-uGoA.z*tm+38.5000); rp+=vec2(0.7087,-0.7055)*h; rpL+=(1.-f*f)*uGlA.z;
