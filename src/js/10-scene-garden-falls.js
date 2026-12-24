@@ -160,9 +160,10 @@ void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam
   float x=p.x;
   if(t<0.001){
     if(x>4.3 && B<0.15) d=max(d,0.16-B);
+    if(x<tierX(0.,p.y)-0.03 && abs(p.y-3.)<1.6) d=max(d,1.29-B); // (the spring's pool, full to its edge)
   }
   // spring rising out of the top tier
-  if(x<1.75 && x>1.35 && abs(p.y-3.0)<0.5 && uFlow>0.01){ d=max(d,1.24+0.06*uFlow-B); vel=vec2(0.2+0.25*uFlow,0.); }
+  if(x>1.359375 && x<1.734375 && abs(p.y-3.0)<0.515625 && uFlow>0.01) d+=0.0340*uFlow/(0.375*1.03125)*dt; // ((v104) see patch104wh.js)
   // pool overflow back to the pump
   float s=B+d; if(x>4.3 && s>0.17) d-=min(s-0.17,d)*0.05;
   // aeration at the foot of each tier and where the last spill hits the pool

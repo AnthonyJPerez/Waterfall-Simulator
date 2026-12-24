@@ -316,11 +316,7 @@ void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam
     float s=stepS(p); float k=floor(s); float lvl=3.0-STEPH*(k+step(0.63,fract(s)))+0.07;
     d=max(d,lvl-B); vel=vec2(1.,0.);
   }
-  #ifdef SWE_ON
-  if(p.x<0.35 && abs(p.y-zc(0.))<1.0 && uFlow>0.01){ d=max(d,elev(p)+float(SRC0)+float(SRC1)*uFlow-B); vel=vec2(0.5,0.); }
-#else
-  if(p.x<0.35 && abs(p.y-zc(0.))<1.0 && uFlow>0.01){ d=max(d,elev(p)+0.2+0.45*uFlow-B); vel=vec2(0.9+0.8*uFlow,0.); }
-#endif
+  if(p.x<0.375 && p.y>5.90625 && p.y<7.21875 && uFlow>0.01) d+=0.074*uFlow/(0.375*1.3125)*dt; // ((v104) see patch104wh.js)
   if(p.x>uDomain.x-0.3) d*=0.85;
   // boils at the foot of each step
   float f=fract(stepS(p));

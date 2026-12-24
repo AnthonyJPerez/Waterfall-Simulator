@@ -114,7 +114,7 @@ void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam
     if(pd>0.3 && B<0.0) d=max(d,0.0-B);
     if(pd<-0.05 && p.y>1.2 && p.y<4.8) d=max(d,0.57-B);
   }
-  if(p.x<0.3 && p.y>1.3 && p.y<4.7 && uFlow>0.01){ d=max(d,0.512+0.058*uFlow-B); vel=vec2(0.2+0.6*uFlow,0.); }
+  if(p.x<0.28125 && p.y>1.59375 && p.y<4.40625 && uFlow>0.01) d+=0.078*uFlow/(0.28125*2.8125)*dt; // ((v104) see patch104wh.js)
   if(p.x>uDomain.x-0.3) d*=0.9;
 }
 ${CK.FOREST_SKY}

@@ -295,7 +295,7 @@ void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam
   if(t<0.001){ float lv=swPool(p); if(swIn(p)>0.5 && B<lv) d=max(d,lv-B); }
   // the inflow: a discharge (L/s) added over the head pool's top band with no speed of its own (the head is a pool)
   if(p.x<${f(Y.band.x)} && abs(p.y-swC(0.))<${f(Y.band.w / 2)} && uFlow>0.01){
-    float Q=${f(Y.Qn)}*pow(uFlow,${f(Math.log(Y.Qhi / Y.Qn) / Math.log(1.6))})*0.001;
+    float Q=${f(Y.Qn)}*uFlow*0.001; // ((v104) see patch104wh.js)
     d+=Q*dt*SW_BAND_INV;
   }
   if(p.x>${f(Lx - 0.04)}) d*=0.85;
@@ -368,7 +368,7 @@ ${G ? `  if(gLog>0.5){ float tn=abs(gLogUV.x-${f(gl.u0)}); // (moss along the tr
       return { id: l.id, centre: [l.x, l.crest, l.z], dir: [n[0], 0, n[1]], width: l.w, R: l.R, crest: l.crest, fall: l.step, profile: l.segs, samples: pts };
     });
   }
-  const lps = key => { const Y = LAYOUTS[key], k = Math.log(Y.Qhi / Y.Qn) / Math.log(1.6); return fl => fl > 0.01 ? Y.Qn * Math.pow(fl, k) : 0; };
+  const lps = key => { const Y = LAYOUTS[key]; return fl => fl > 0.01 ? Y.Qn * fl : 0; };
   function makeScene(key) {
     const Y = LAYOUTS[key];
     let L = null, P = null, POURCFG = null;

@@ -218,7 +218,7 @@ float genTerrain(vec2 p){
 void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam, float dt, float t){
   float x=p.x; float sd=traySd(p); float dz=abs(p.y-chanZ(x));
   if(t<0.001){ if(sd<-0.2 && B<0.3 && x>4.2) d=max(d,0.3-B); }
-  if(x>2.05 && x<2.4 && dz<0.3 && uFlow>0.01) d+=0.075*pow(uFlow,1.6)*0.001*316.23/(0.35*0.6)*dt; // ((v76) L/s to scene units^3/s: 1 / unit^2.5)
+  if(x>2.05 && x<2.4 && dz<0.3 && uFlow>0.01) d+=0.075*uFlow*0.001*316.23/(0.35*0.6)*dt; // ((v76) L/s to scene units^3/s: 1 / unit^2.5)
   // the pump takes back what the ramp pours in, holding the pool at its level. It has to do that gently and evenly:
   // cutting every crest above the level on every step flattened each ripple within a few centimetres
 #ifndef POOL_RELAX
@@ -250,7 +250,26 @@ float rboxs(vec2 q, vec2 a, vec2 b, float s){ return smoothstep(a.x-s,a.x+s,q.x)
 // room seen past it is out of focus; its mirror image in rippled water is broken up anyway)
 #define SKY_ORIGIN
 vec3 gSkyO=vec3(4.5,0.,3.); float gSkyBlur=0.;
-vec3 skyColor(vec3 rd){
+vec4 gDeskP=vec4(0.);
+/* the desk's boards, 14 cm wide, running along x; q in units of 10 cm */
+vec3 deskTop(vec2 q, float sb){ float b=q.y/1.4, id=floor(b), e=abs(fract(b)-0.5)*1.4; float k=fract(sin(id*12.9898)*43758.5453);
+  float g=fbm(vec2(q.x*0.35+17.*k,q.y*5.+9.*k),3), g2=fbm(vec2(q.x*0.9+5.*k,q.y*17.),3);
+  vec3 c=mix(vec3(0.17,0.095,0.05),vec3(0.34,0.215,0.125),0.25+0.5*k+1.1*(g-0.5)+0.35*(g2-0.5)*(1.-0.7*gSkyBlur));
+  return c*(1.-0.55*smoothstep(0.7-0.03-0.09*sb,0.7,e)); }
+/* a mug, a pencil and two books, where a ray from the eye meets them. Upright cylinder: centre c, radius r, height h */
+vec4 deskThings(vec3 o, vec3 rd, float sb){ vec4 r=vec4(0.); float best=1e9;
+  { vec2 c=vec2(-1.9,5.1), d=o.xz-c; float a=dot(rd.xz,rd.xz), b=dot(d,rd.xz), rr=0.42, m=length(d-rd.xz*b/a), t=(-b-sqrt(max(b*b-a*(dot(d,d)-rr*rr),0.)))/a, y=o.y+rd.y*t, s2=0.05*sb;
+    float in1=smoothstep(rr+s2,rr-s2,m)*smoothstep(-s2,s2,y)*smoothstep(0.98+s2,0.98-s2,y);
+    if(t>0.&&in1>0.01){ vec2 n=(d+rd.xz*t)/rr; float l=0.35+0.65*max(dot(n,normalize(vec2(-0.7,-0.5))),0.); vec3 cc=mix(vec3(0.62,0.6,0.55),vec3(0.1,0.2,0.3),smoothstep(0.3-s2,0.3+s2,y)*smoothstep(0.8+s2,0.8-s2,y))*l; r=vec4(cc,in1); best=t; } }
+  { vec3 a=vec3(-3.2,0.,-0.9), b=vec3(-1.1,0.62,1.1), iv=1./rd, t0=(a-o)*iv, t1=(b-o)*iv, lo=min(t0,t1), hi=max(t0,t1); float n=max(max(lo.x,lo.y),lo.z), f=min(min(hi.x,hi.y),hi.z);
+    float in2=smoothstep(-0.03*sb,0.03*sb,f-n); if(n>0.&&in2>0.01&&n<best){ vec3 p=o+rd*n; float top=step(0.6,p.y), up=smoothstep(0.32-0.04*sb,0.32+0.04*sb,p.y); vec3 cv=mix(vec3(0.27,0.085,0.06),vec3(0.085,0.13,0.125),up);
+      float pg=(1.-top)*step(lo.x,max(lo.y,lo.z))*smoothstep(0.05,0.09,fract(p.y/0.31)*0.31)*smoothstep(0.27,0.23,fract(p.y/0.31)*0.31); cv=mix(cv,vec3(0.6,0.55,0.44),pg); r=mix(r,vec4(cv*(top>0.5 ? 1. : 0.6),1.),in2); r.a=max(r.a,in2); best=n; } }
+  if(rd.y<0.){ vec2 q=o.xz-rd.xz*o.y/rd.y, a=vec2(-0.9,-1.5), b=vec2(0.85,-1.95), ab=b-a; float h=dot(q-a,ab)/dot(ab,ab), w=length(q-a-ab*clamp(h,0.,1.)), in3=smoothstep(0.045+0.03*sb,0.03,w);
+    if(in3>0.01&&best>1e8){ vec3 pc=h>0.93 ? vec3(0.55,0.4,0.26) : h<0.05 ? vec3(0.55,0.22,0.2) : vec3(0.75,0.5,0.06); r=vec4(pc,in3); } }
+  return r; }
+vec3 skyRoom(vec3 rd);
+vec3 skyColor(vec3 rd){ gDeskP=vec4(0.); vec3 c=skyRoom(rd); return mix(c,gDeskP.rgb,gDeskP.a); }
+vec3 skyRoom(vec3 rd){
   vec3 o=gSkyO; float sb=0.06+0.5*gSkyBlur;
   // the room: walls x=-22 (books), x=+24, z=-12 (window), z=+26 (door); floor y=-8, ceiling y=21
   vec3 lo=vec3(-22.,-8.,-12.), hi=vec3(24.,21.,26.);
@@ -260,8 +279,10 @@ vec3 skyColor(vec3 rd){
   if(rd.y<0.){ float td=-o.y/rd.y; vec2 dq=o.xz+rd.xz*td;
     if(td<t && dq.x>-4. && dq.x<13. && dq.y>-2.5 && dq.y<7.5){
       float edge=smoothstep(0.,0.3,min(min(dq.x+4.,13.-dq.x),min(dq.y+2.5,7.5-dq.y)));
-      vec3 dc=vec3(0.27,0.18,0.11)*(0.85+0.3*fbm(vec2(dq.x*0.5,dq.y*7.),3)*(1.-gSkyBlur*0.6));
-      return mix(vec3(0.14,0.09,0.055),dc,edge)*(0.8+0.25*smoothstep(10.,-2.,dq.y)); } }
+      vec3 dc=deskTop(dq,sb);
+      vec4 dp=deskThings(o,rd,sb); dc=mix(vec3(0.14,0.09,0.055),dc,edge)*(0.8+0.25*smoothstep(10.,-2.,dq.y));
+      return mix(dc,dp.rgb,dp.a); } }
+  { vec4 dp=deskThings(o,rd,sb); if(dp.a>0.99) return dp.rgb; gDeskP=dp; }
   vec3 h=o+rd*t;
   // daylight falls off away from the window; corners are a little darker
   float fromWin=clamp((h.z+12.)/38.,0.,1.);
@@ -379,10 +400,10 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   // slate tray and walnut desk
   vec3 slate=vec3(0.045,0.05,0.055)*(0.8+0.4*fbm(x*6.,3));
   float edge=smoothstep(0.,0.6,min(min(x.x,uDomain.x-x.x),min(x.y,uDomain.y-x.y)));
-  vec3 desk=vec3(0.1,0.06,0.036)*(1.+edge*(0.9*(fbm(vec2(x.x*0.6,x.y*9.),4)-0.5)+0.15*(noise(vec2(x.x*2.,x.y*90.))-0.5)));
+  vec3 desk=deskTop(x,0.06)*0.45;
   float inTray=smoothstep(-0.15,-0.25,sd);
   a=mix(mix(desk,slate,smoothstep(0.06,0.03,sd)),a,inTray);
-  alb=a; rough=mix(mix(0.32,0.45,smoothstep(0.06,0.03,sd)),mix(0.7,0.95,mossM),inTray);
+  alb=a; rough=mix(mix(0.6,0.45,smoothstep(0.06,0.03,sd)),mix(0.7,0.95,mossM),inTray);
   vec3 g=fbmd(x*40.,3), g2=fbmd(x*13.+3.,3);
   nd=normalize(n+(vec3(-g.y,0.,-g.z)*0.07+vec3(-g2.y,0.,-g2.z)*0.09)*inTray);
 }
