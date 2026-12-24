@@ -255,7 +255,7 @@ void main(){ vec2 fc=gl_FragCoord.xy-0.5*uRes; float cr=cos(uSway.z), sr=sin(uSw
       float l=mix(0.42,1.12,smoothstep(0.02,0.55,t)); c=mix(c,a*l+0.05*smoothstep(0.3,0.7,t)*smoothstep(1.2,0.7,t),w*0.9); } }
   if(uWet.x>0.5){ float T=uWet.y, film=exp(-T*4.5); // a film runs off within half a second and leaves a few drops, each a small lens that shows the view upside down
     vec2 dd=vec2(0.); float br=0., mk=0.; // (how far the view is bent here, how much blurred, how much water there is)
-    if(film>0.02){ float n=nz2(vec3(uv.x*as.x*9.,uv.y*2.2+T*3.,uWet.z*7.)).x-0.5, n2=nz2(vec3(uv.x*as.x*23.,uv.y*5.+T*5.,uWet.z*7.+3.)).x-0.5; dd=vec2(n2*0.35+n*0.2,n)*0.09*film*as; br=0.010*film; mk=min(film*1.6,1.); }
+    if(film>0.02){ vec2 n=nz2(vec3(uv.x*as.x*8.,uv.y*as.y*4.5+T*4.,uWet.z*7.))-0.5, n2=nz2(vec3(uv.x*as.x*21.+3.*n.y,uv.y*as.y*11.+T*7.,uWet.z*7.+3.))-0.5; dd=(vec2(0.7*n.y,n.x)+0.6*n2)*0.055*film*as; br=0.012*film; mk=min(film*1.6,1.); }
     for(int i=0;i<7;i++){ vec2 h=h22(vec2(float(i)*1.7+uWet.z*13.1,4.1+uWet.z)), h2=h22(vec2(float(i)*3.1+9.,uWet.z*5.3+2.)); float lf=0.9+1.1*h2.x, k=smoothstep(0.12,0.4,T)*smoothstep(lf,lf*0.45,T); if(k<0.02) continue; // (a few run down and are gone within two seconds: soft smears, wider than high at no place, that bend the view a little)
       vec2 p=(h-0.5)*as; p.y=mix(p.y,0.5,0.35)-0.10*T-0.28*T*T*(0.4+h2.y); vec2 q=c2-p; q.x+=0.010*sin(q.y*23.+6.28*h.x)+0.006*sin(q.y*61.+h.y*9.); float r=0.020+0.022*h2.y, y=q.y>0. ? q.y/(r*(2.+7.*T)) : q.y/(1.2*r), l=length(vec2(q.x/r,y)); if(l>1.) continue; float w=(1.-l*l); w*=w*k;
       dd-=vec2(q.x,q.y>0. ? 0.15*q.y : q.y)*1.1*w; br+=0.012*w; mk=max(mk,min(1.6*w,1.)); }
