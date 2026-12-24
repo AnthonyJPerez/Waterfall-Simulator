@@ -2947,7 +2947,7 @@ var<workgroup> wn: atomic<u32>;
   let pNcSeedN = null, pNcSeedC = null; const pNcBed = E.program(SIMHDR + NCG + NC_BED);
   // ((v81) the one-pass step: on for phones, or window.NC_FAST = 1 / 0. allOn: steps still to run on every block, after
   // something changed the water or the ground from outside the step)
-  const NC1 = { on: window.NC_FAST !== undefined ? !!+window.NC_FAST : !!window.LOWRES, allOn: 8, r1: null, p: null, red: null };
+  const NC1 = { on: window.NC_FAST !== undefined ? !!+window.NC_FAST : !!window.LOWRES, allOn: 8, clks: new Map(), r1: null, p: null, red: null };
   if (NC1.on) { NC1.p = E.program((SIMHDR + NCG + NC_ONE).replace('in vec2 vUV;', ''), NC_BLKVS); NC1.red = E.program(HDR + NC_RED1); }
   L.nc1 = NC1; NC1.rk = window.NC_RK !== undefined ? +window.NC_RK : 1; /* ((v97n) 1: Heun. 6 or 2, the longer goes, let ripples grow in deep or fast water) */
   // ((v83i) a go: [substeps, stages, the state after this many stages is kept, and mixed in at the end of this one, by this much])
@@ -3002,11 +3002,17 @@ var<workgroup> wn: atomic<u32>;
     else if (NC1.on) { E.pass(NC1.red, { uR: L.q.a, uR1: NC1.r1.a, uRN: [SW, SH], uEps: NCC.eps, uKeep: 8, uDomain: cfg.domain }, NC1.r1.b); NC1.r1.swap(); }
     else E.pass(pNcRed, { uR: L.q.a, uRN: [SW, SH], uCh: 0, uEps: NCC.eps, uDomain: cfg.domain }, ncR1);
     if (!NC1.on) E.pass(pNcRed, { uR: ncR1, uRN: [R1W, R1H], uCh: 1, uDomain: cfg.domain }, ncR2);
-    if (!NC1.on || NC1.allOn > 0 || ncKf || NC1.ck !== dt + '/' + k) E.pass(pNcClk, { uR: ncR2, uRN: [R2W, R2H], uClk: ncClk.a, uReq: dt, uK: k, uCfl: NC1.on ? 1e6 : NCC.cfl, uDx: dx, uDomain: cfg.domain }, ncClk.b), ncClk.swap(); NC1.ck = ncKf ? '' : dt + '/' + k;
+    // ((v106) on a phone the clock says only how long this step and its substeps are, and the same few lengths come back in every
+    // picture: each is written once and kept. NC1.clks = null: written whenever the length changes, as before)
+    const ckey = dt + '/' + k, held = NC1.on && NC1.clks && !(NC1.allOn > 0) && !ncKf; let clk = held && NC1.clks.get(ckey);
+    if (held && !clk) { if (NC1.clks.size > 31) { for (const t of NC1.clks.values()) E.free(t); NC1.clks.clear(); }
+      clk = E.tex(2, 1, { fmt: 'rgba32f', nearest: true }); clk.lazy = true; NC1.clks.set(ckey, clk); E.pass(pNcClk, { uR: ncR2, uRN: [R2W, R2H], uClk: ncClk.a, uReq: dt, uK: k, uCfl: 1e6, uDx: dx, uDomain: cfg.domain }, clk); }
+    if (!held && (!NC1.on || NC1.allOn > 0 || ncKf || NC1.ck !== ckey)) E.pass(pNcClk, { uR: ncR2, uRN: [R2W, R2H], uClk: ncClk.a, uReq: dt, uK: k, uCfl: NC1.on ? 1e6 : NCC.cfl, uDx: dx, uDomain: cfg.domain }, ncClk.b), ncClk.swap();
+    if (!held) { NC1.ck = ncKf ? '' : ckey; clk = ncClk.a; }
     if (L.impStamp !== L.impSeen) {
       E.pass(pImpB, { uImpRaw: L.impact, uImpK: L.impactK, uDir: [1, 0], uFinal: 0, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time }, L.impT);
       E.pass(pImpB, { uImpRaw: L.impT, uImpK: 1, uDir: [0, 1], uFinal: 1, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time }, L.impB); L.impSeen = L.impStamp; }
-    const U = Object.assign({ uClock: ncClk.a, uEps: NCC.eps, uMann: cfg.mann, uNu: ncNu, uHc: ncHc, uD84: ncD84(), uImpB: L.impB, uFallsC: FC ? 1 : 0 }, UB); // ((v66) uFallsC)
+    const U = Object.assign({ uClock: clk, uEps: NCC.eps, uMann: cfg.mann, uNu: ncNu, uHc: ncHc, uD84: ncD84(), uImpB: L.impB, uFallsC: FC ? 1 : 0 }, UB); // ((v66) uFallsC)
     const pFx = FC && FC.curtain ? FC.fluxProg() : pNcFlux; if (pFx !== pNcFlux) U.uCur = FC.cur; // ((v70) sheets as curtains)
     if (NC1.on) { // ((v81) one pass a stage, only the blocks near water)
       const every = NC1.allOn > 0; U.uR1 = NC1.r1.a; U.uAll = NC1.allOn > 0 || k > 8 ? 1 : k > 4 ? -1 : 0; /* (-1: two blocks around, for 5 to 8 substeps) */ if (NC1.allOn > 0) NC1.allOn--; const cnt = 6 * R1W * R1H;
@@ -3024,7 +3030,7 @@ var<workgroup> wn: atomic<u32>;
         for (const [e, n, m0, m1, w] of pl.g) { let kept = null;
           for (let j = 1; j <= n; j++) { if (j === m0 + 1) kept = q; const mix = j === m1; Fv[4] = mix ? w : 0; Fv[15] = j > m0 && j <= m1 ? 1 - w : 1; Fv[11] = L.time + (t + e * (j - 1) / n) * dt / k;
             const to = T.find(x => x !== q && x !== kept);
-            E.runKernel(st1, KN.u8, [q, mix ? kept : KN.z, ncClk.a, cur, lip, L.impB, KN.list, KN.lk, to], wg); q = to; if (mix) kept = null; }
+            E.runKernel(st1, KN.u8, [q, mix ? kept : KN.z, clk, cur, lip, L.impB, KN.list, KN.lk, to], wg); q = to; if (mix) kept = null; }
           t += e; }
         { const r = T.filter(x => x !== q); L.q.a = q; L.q.b = r[0]; L.q1 = r[1]; }
         if (FC) FC.take(K.acc, KN);
@@ -3045,7 +3051,7 @@ var<workgroup> wn: atomic<u32>;
     if (FC && !ncKf) FC.afterStep(m, rl); // ((v81) not in the check below: a lip pass gives water back to the grid and changes the lips for the next step)
     // (v66) the lip pass, every few steps
     const bT = NC1.on ? NC1.bT : null, sT = bT && !(L.pour[3] > 0) && (NC1.sn = (NC1.sn || 0) + 1) % 4 ? bT : null;
-    E.draw({ p: pNcSrc, blkT: sT, blkR: NC1.bR, U: Object.assign({ uQ: L.q.a, uState: L.state.a, uClock: ncClk.a, uEps: NCC.eps, uImpact: L.impact, uImpactK: L.impactK, uPour: L.pour, uPourV: L.pourV, uFlow: L.flow, uRep: m, uEdL: window.EDL ?? (cfg.testbed ? 0 : 0.11), uEdC: Math.min(0.25, Math.max(0.2, 0.2 * rl)) }, UB, { uTime: L.time }), target: [L.state.b, L.q.b] });
+    E.draw({ p: pNcSrc, blkT: sT, blkR: NC1.bR, U: Object.assign({ uQ: L.q.a, uState: L.state.a, uClock: clk, uEps: NCC.eps, uImpact: L.impact, uImpactK: L.impactK, uPour: L.pour, uPourV: L.pourV, uFlow: L.flow, uRep: m, uEdL: window.EDL ?? (cfg.testbed ? 0 : 0.11), uEdC: Math.min(0.25, Math.max(0.2, 0.2 * rl)) }, UB, { uTime: L.time }), target: [L.state.b, L.q.b] });
     L.state.swap(); L.q.swap(); surfDirty = true;
     L.time += dt; st.steps += m; st.substeps += k; st.passes += 4 + (NC1.on ? 2 : 6) * k + (L.impSeen === L.impStamp ? 0 : 0);
     // the fastest wave and the clock come back now and then (asynchronously): they set k for the steps after
