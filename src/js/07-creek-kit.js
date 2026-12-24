@@ -613,7 +613,7 @@ CK.loadFxOnce = async function () {
   E.pass(CK.prog(CK.FX_SUB_FS), { uA: FT, uP: [g.PW, g.G, g.TN / 256, 0] }, sub);
   // ((v63b) a read-back that fails, the device lost, rejects: what this load made is let go and the creek's setup fails)
   const sv = await new Promise((r, j) => E.read(sub, 768, 256, r, j)).catch(err => { for (const t of [sub, FT, FB].concat(raw)) E.free(t); throw err; }); E.free(sub);
-  const FL = E.tex(1024, 4, { fmt: 'rgba16f' }); E.gpu.queue.writeTexture({ texture: FL.g }, CK.f16(CK.fxLut(sv)), { bytesPerRow: 1024 * 8 }, [1024, 4]);
+  const FL = E.tex(1024, 4, { fmt: 'rgba16f' }); E.put({ texture: FL.g }, CK.f16(CK.fxLut(sv)), { bytesPerRow: 1024 * 8 }, [1024, 4]);
   const msLut = performance.now() - tL;
   await E.sync();
   if (window.KIT_CHECK) CK.fxRaw = raw;

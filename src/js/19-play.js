@@ -628,7 +628,9 @@
     let best = 'draw'; for (const w in t) if (t[w] < t[best]) best = w;
     kn.way = E.simWay = best; c.L.wayPick = t; }
   // lifts the veil (a fill done, or a switch with nothing to fill) and shows the tool's hint, or the notice held for it
-  function lift() { veil.classList.add('gone'); say(note || HINTS[tool], note ? 15000 : 6000); note = ''; step('filled', name); }
+  // ((v105) the first picture may have to wait for its shaders (E.sent): the veil stays until it is out)
+  let lifting = false; const unveil = () => { veil.classList.add('gone'); say(note || HINTS[tool], note ? 15000 : 6000); note = ''; };
+  function lift() { step('filled', name); lifting = true; veilmsg.textContent = 'Drawing the first picture.'; }
   async function run(boot) {
     if (busy || dead || !started) return; busy = true;
     const back = name; // (the scene showing when this switch began: where a refused creek goes back to)
@@ -886,7 +888,7 @@
   function frame(now) {
     requestAnimationFrame(frame);
     if (!cur || document.hidden || busy) { last = now; return; } // (v57d, v63: busy, a switch under way: see run)
-    if (E.busy && E.busy()) return; // WebGPU: the last frames are still being drawn
+    if (E.busy && E.busy()) { if (E.held()) last = now; return; } // WebGPU: the last frames are still being drawn ((v105) or wait for shaders, which is not the water's time)
     if (profiling) { last = now; return; }
     const L = cur.L, P = cur.P, def = cur.def, simDt = def.simDt * L.dtK;
     const raw = (now - last) / 1000; let dt = Math.min(raw, window.LOWRES && !nativeOn() ? 0.05 : 0.1); last = now; /* ((v81) phones: 0.05; (v96) but not at Native, whose frames are longer than that) */ if (!(dt > 0)) dt = 1 / 60;
@@ -942,6 +944,7 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
       mLast = m;
     } else if (mTick % 10 === 0) mLast = cur.water.metrics(); // (the first read-out asked for)
     drawFrame(view, n, now); // ((v75a))
+    if (lifting) { lifting = false; E.sent().then(() => { if (!lifting && !busy && !dead) unveil(); }); }
     { const U = cur.S && cur.S.uw, s = U && U.on && U.st; WaterSound.under(s ? s.share : 0, s ? s.m.air : 0); } // ((v105))
     // adapt resolution to hold a playable frame rate
     fAcc += raw > 0 ? raw : dt; fN++;

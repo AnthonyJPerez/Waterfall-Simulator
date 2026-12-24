@@ -211,13 +211,13 @@ window.CreekState = (function () {
     for (const o of owners) for (const t of [...o.tex].sort((a, b) => a.id - b.id)) if (t.key) add('key:' + t.key, t, 'sim');
     if (S) for (const k of ['trc', 'bub']) if (S[k]) { add('S.' + k + '.a', S[k].a, 'look'); add('S.' + k + '.b', S[k].b, 'look'); }
     return out; }
-  async function readTex(t) { E.flush(); const dev = E.gpu, bpp = BPP[t.format], row = t.w * bpp, bpr = Math.ceil(row / 256) * 256;
+  async function readTex(t) { await E.sent(); const dev = E.gpu, bpp = BPP[t.format], row = t.w * bpp, bpr = Math.ceil(row / 256) * 256;
     const buf = dev.createBuffer({ size: bpr * t.h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
     const en = dev.createCommandEncoder(); en.copyTextureToBuffer({ texture: t.g }, { buffer: buf, bytesPerRow: bpr, rowsPerImage: t.h }, [t.w, t.h]); dev.queue.submit([en.finish()]);
     await buf.mapAsync(GPUMapMode.READ); const src = new Uint8Array(buf.getMappedRange()), out = new Uint8Array(row * t.h);
     for (let y = 0; y < t.h; y++) out.set(src.subarray(y * bpr, y * bpr + row), y * row); buf.unmap(); buf.destroy(); return out; }
   function writeTex(t, bytes) { const bpp = BPP[t.format]; if (bytes.byteLength !== t.w * t.h * bpp) throw new Error('write: ' + bytes.byteLength + ' bytes for a ' + t.w + 'x' + t.h + ' ' + t.format + ' texture');
-    E.flush(); E.gpu.queue.writeTexture({ texture: t.g }, bytes, { bytesPerRow: t.w * bpp, rowsPerImage: t.h }, [t.w, t.h]); }
+    E.flush(); E.put({ texture: t.g }, bytes, { bytesPerRow: t.w * bpp, rowsPerImage: t.h }, [t.w, t.h]); }
   let cache = null; // entries() as last listed (ids to textures), for read and write
   const find = id => { const e = (cache || (cache = entries())).find(x => x.id === id); if (!e || !e.t.g) throw new Error('no texture ' + id); return e; };
   const api = {

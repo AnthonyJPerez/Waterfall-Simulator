@@ -3126,7 +3126,7 @@ var<workgroup> wn: atomic<u32>;
     for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) { const i = y * SW + x;
       if (x + 1 < SW && (h[i] > 0 || h[i + 1] > 0)) fc[4 * i] = 0.5 * ((u ? u[i] : 0) + (u ? u[i + 1] : 0));
       if (y + 1 < SH && (h[i] > 0 || h[i + SW] > 0)) fc[4 * i + 1] = 0.5 * ((v ? v[i] : 0) + (v ? v[i + SW] : 0)); }
-    const put = (t, a) => E.gpu.queue.writeTexture({ texture: t.g }, a, { bytesPerRow: SW * 16, rowsPerImage: SH }, [SW, SH]);
+    const put = (t, a) => E.put({ texture: t.g }, a, { bytesPerRow: SW * 16, rowsPerImage: SH }, [SW, SH]);
     for (const t of [L.state.a, L.state.b]) put(t, st); for (const t of [L.q.a, L.q.b]) put(t, qq);
     if (L.face) for (const t of [L.face.a, L.face.b]) put(t, fc);
     for (const t of [L.flux.a, L.flux.b]) E.clear(t);

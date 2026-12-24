@@ -678,9 +678,9 @@ void main(){ vec4 b=texture(uSrc,vUV); float al=b.a;
   o=vec4(b.rgb,al); }`);
     let SY = null; // ((v88) { m, d: the two notes; key: the view they are of; n: frames since; mix: 0 to 1 as the wind comes up })
     let PL = null; const plant = list => { if (PL) { E.freeBuf(PL.index.buf); PL = null; } if (!list) return;
-      const b = PlantKit.build(list, !!window.LOWRES), vh = Math.ceil(b.V.length / 4 / 1024), q = E.gpu.queue, V = new Float32Array(1024 * vh * 4); V.set(b.V);
+      const b = PlantKit.build(list, !!window.LOWRES), vh = Math.ceil(b.V.length / 4 / 1024), V = new Float32Array(1024 * vh * 4); V.set(b.V);
       PL = { n: b.n, tris: b.tris, v: E.tex(1024, vh, { fmt: 'rgba32f', nearest: true }), a: E.tex(2 * b.n, 1, { fmt: 'rgba32f', nearest: true }), h: E.tex(b.n, 1, { fmt: 'rgba32f', nearest: true }), index: { buf: E.buf(b.I.byteLength, 'INDEX COPY_DST'), n: b.I.length }, src: null, ver: -1, at: (window.PNW_AT = (window.PNW_AT || 0) + 1) };
-      q.writeTexture({ texture: PL.v.g }, V, { bytesPerRow: 1024 * 16, rowsPerImage: vh }, [1024, vh]); q.writeTexture({ texture: PL.a.g }, b.A, { bytesPerRow: 2 * b.n * 16, rowsPerImage: 1 }, [2 * b.n, 1]); q.writeBuffer(PL.index.buf, 0, b.I); };
+      E.put({ texture: PL.v.g }, V, { bytesPerRow: 1024 * 16, rowsPerImage: vh }, [1024, vh]); E.put({ texture: PL.a.g }, b.A, { bytesPerRow: 2 * b.n * 16, rowsPerImage: 1 }, [2 * b.n, 1]); const ib = PL.index.buf; E.inOrder(() => E.gpu.queue.writeBuffer(ib, 0, b.I)); };
     if (window.PLANTS !== 0) plant((window.PNW_SCENES || {})[cur.def.plants]); S.plant = plant; // (S.plant(list): plants changed while the page runs, for tuning)
     S.plants = () => PL; S.windNote = () => SY;
     // the plants drawn, as the ground is (colour, distance in alpha, depth), right after it and into the same picture
@@ -1223,7 +1223,7 @@ void main(){ vec2 uv=gl_FragCoord.xy/(2.*uSN), P=uv*uDomain; vec4 s=textureLod(u
           // (the theory is for low waves; where a bead goes in it would stand at 60 degrees, and the mirror there flashed: no part steeper than 19 degrees, summed inward from RG.R. Under 11 degrees nothing changes)
           for (let j = N - 2, h1 = b[q + 4 * (N - 1)], dr = RG.R / (N - 1) / u; j >= 0; j--) { const h0 = b[q + 4 * j], g = (h0 - h1) / dr / 0.35; b[q + 4 * j] = b[q + 4 * (j + 1)] + (h0 - h1) / Math.sqrt(Math.sqrt(1 + g * g * g * g)); h1 = h0; }
           b[nr * N * 4 + 4 * i] = o.x; b[nr * N * 4 + 4 * i + 1] = o.z; }
-        E.flush(); E.gpu.queue.writeTexture({ texture: RG.t.g }, CK.f16(b), { bytesPerRow: N * 8, rowsPerImage: nr + 1 }, [N, nr + 1]);
+        E.flush(); E.put({ texture: RG.t.g }, CK.f16(b), { bytesPerRow: N * 8, rowsPerImage: nr + 1 }, [N, nr + 1]);
         E.pass(RG.pLv, { uState: L.state.a, uSimB: L.simB, uSpP: RG.t, uSN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, RG.lvT);
         const bT = L.nc1 && L.nc1.on && L.core === 'new' ? L.nc1.bT : null; E.draw({ p: RG.p, blkT: bT, blkR: L.nc1 ? L.nc1.bR : 0, target: S.rip.a, U: { uState: L.state.a, uSimB: L.simB, uPr: RG.t, uLv: RG.lvT, uSN: [SW, SH], uRg: [n, RG.R, 0.004 / u, 0], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow } }); };
     }
@@ -1252,7 +1252,7 @@ void main(){
     S.wv = wavOn ? E.pingpong(SW, SH, { fmt: 'rgba16f' }) : null; S.wvP = wavOn ? E.tex(SW, SH, { fmt: 'rgba16f' }) : null; S.wvL = [];
     if (wavOn) { E.clear(S.wv.a); E.clear(S.wv.b); E.clear(S.wvP); let w = SW, h = SH; for (let i = 0; i < WL; i++) { w = Math.ceil(w / 2); h = Math.ceil(h / 2); S.wvL.push(E.tex(w, h, { fmt: 'rgba16f' })); }
       S.wvT = E.tex(33, 4, { fmt: 'rgba16f' }); const T = WAVE_TAB, a = new Float32Array(33 * 4 * 4); T.forEach((r, x) => { for (let y = 0; y < 4; y++) for (let k = 0; k < 4; k++) a[4 * (y * 33 + x) + k] = r[4 * y + k]; });
-      E.gpu.queue.writeTexture({ texture: S.wvT.g }, CK.f16(a), { bytesPerRow: 33 * 8, rowsPerImage: 4 }, [33, 4]); }
+      E.put({ texture: S.wvT.g }, CK.f16(a), { bytesPerRow: 33 * 8, rowsPerImage: 4 }, [33, 4]); }
     // (v105) how fast the water comes down: sums over blocks of cells of power times speed, power, and the power of what falls in from above
     const FH = { h: 0, sv: 0, s: 0, pl: 0, t: 0, n: -1 }; if (wavOn) { FH.T = E.tex(24, 16, { fmt: 'rgba32f', nearest: true });
       FH.p = E.program(HEAD + `
@@ -1946,7 +1946,7 @@ void main(){ vec3 a=vec3(0.); float w=0., t=1e4;
     // the mist's noise: 256 x 256 random numbers, and in green the same ones 37 across and 17 down (the next layer of a 3-D noise)
     const nzMake = () => { const N = 256, r = new Uint8Array(N * N), r2 = new Uint8Array(N * N), d = new Uint8Array(N * N * 4); let q = 77; for (let i = 0; i < N * N; i++) { q = (Math.imul(q, 1664525) + 1013904223) >>> 0; r[i] = q >>> 24; } for (let i = 0; i < N * N; i++) { q = (Math.imul(q, 1664525) + 1013904223) >>> 0; r2[i] = q >>> 24; }
       for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = 4 * (y * N + x); d[i] = r[y * N + x]; d[i + 1] = r[((y + 17) % N) * N + (x + 37) % N]; d[i + 2] = r2[y * N + x]; d[i + 3] = r2[((y + 17) % N) * N + (x + 37) % N]; }
-      const was = E.own; E.own = null; let t; try { t = E.tex(N, N, { fmt: 'rgba8', repeat: true, who: 'mist noise' }); } finally { E.own = was; } /* (shared by all scenes: a scene must not own it, or it is freed with that scene) */ E.gpu.queue.writeTexture({ texture: t.g }, d, { bytesPerRow: N * 4, rowsPerImage: N }, [N, N]); return t; };
+      const was = E.own; E.own = null; let t; try { t = E.tex(N, N, { fmt: 'rgba8', repeat: true, who: 'mist noise' }); } finally { E.own = was; } /* (shared by all scenes: a scene must not own it, or it is freed with that scene) */ E.put({ texture: t.g }, d, { bytesPerRow: N * 4, rowsPerImage: N }, [N, N]); return t; };
     // ((v97) the web of foam, 32 x 32 cells that repeat, 32 dots to a cell)
     // ((v100) the same shader text in every scene: the picture is made once, by the first scene that draws)
     const pWeb = E.lcTex ? null : E.program(`#version 300 es
@@ -2081,8 +2081,8 @@ var<workgroup> fl: array<u32, 64>;
     // ((v81) the lists of the frame just drawn against the same lists made here from the same water and particles)
     S.checkLite = function () {
       const Li = LT; if (!Li || !liteOn()) return Promise.resolve(null); if (Li.culled) return Promise.resolve(S.liteCheck || null); // ((v89) only the whole list can be checked)
-      const get = l => { const buf = E.buf(l.buf.size + 20, 'MAP_READ COPY_DST', 'read-back'), en = E.gpu.createCommandEncoder(); en.copyBufferToBuffer(l.ind, 0, buf, 0, 20); en.copyBufferToBuffer(l.buf, 0, buf, 20, l.buf.size); E.flush(); E.gpu.queue.submit([en.finish()]);
-        return buf.mapAsync(GPUMapMode.READ).then(() => { const a = new Uint32Array(buf.getMappedRange()), n = a[0]; let x = 0; for (let i = 0; i < n; i++) x = (x + a[5 + i]) % 4294967296; buf.unmap(); E.freeBuf(buf); return [n, x]; }); };
+      const get = l => { const buf = E.buf(l.buf.size + 20, 'MAP_READ COPY_DST', 'read-back'), en = E.gpu.createCommandEncoder(); en.copyBufferToBuffer(l.ind, 0, buf, 0, 20); en.copyBufferToBuffer(l.buf, 0, buf, 20, l.buf.size); E.flush(); E.inOrder(() => E.gpu.queue.submit([en.finish()]));
+        return E.sent().then(() => buf.mapAsync(GPUMapMode.READ)).then(() => { const a = new Uint32Array(buf.getMappedRange()), n = a[0]; let x = 0; for (let i = 0; i < n; i++) x = (x + a[5 + i]) % 4294967296; buf.unmap(); E.freeBuf(buf); return [n, x]; }); };
       const src = S.lastSheet && S.lastSheet.src, rd = (t, w, h) => new Promise((res, rej) => E.read(t, w, h, res, rej));
       const jobs = [get(Li.wat), rd(L.state.a, SW, SH)]; if (src && Li.sh) jobs.push(get(Li.sh), get(Li.dr), rd(src.pos, src.PW, src.PH), rd(src.vel, src.PW, src.PH)); if (src && Li.sh && Li.shp) jobs.push(rd(Li.shp[1], src.PW, src.PH));
       return Promise.all(jobs).then(([w, a, g0, g1, p, v, h]) => {
@@ -2137,9 +2137,10 @@ var<workgroup> fl: array<u32, 64>;
         g3.rt = new T3.RenderTarget(W, H, { type: T3.FloatType, depthBuffer: true, generateMipmaps: false, minFilter: T3.NearestFilter, magFilter: T3.NearestFilter }); }
       if (G3.src !== L.terr.g || G3.ver !== (L.terrVer || 0)) { E.copy(L.terr, G3.terrC); G3.src = L.terr.g; G3.ver = L.terrVer || 0; }
       E.flush(); // (E's recorded passes first: the height map three.js reads is current)
-      const was = R3.getRenderTarget(), cc = R3.getClearColor(new T3.Color()), ca = R3.getClearAlpha();
-      R3.setRenderTarget(g3.rt); R3.setClearColor(0x000000, 0); R3.clear(); R3.render(G3.scene, E.cam3(view, W, H, G3.cam));
-      R3.setRenderTarget(was); R3.setClearColor(cc, ca);
+      const v3 = Object.assign({}, view, { eye: [...view.eye], target: [...view.target] }), go = () => { const was = R3.getRenderTarget(), cc = R3.getClearColor(new T3.Color()), ca = R3.getClearAlpha();
+        R3.setRenderTarget(g3.rt); R3.setClearColor(0x000000, 0); R3.clear(); R3.render(G3.scene, E.cam3(v3, W, H, G3.cam));
+        R3.setRenderTarget(was); R3.setClearColor(cc, ca); };
+      go(); if (E.held()) E.inOrder(go); // ((v105) while work waits for its shaders: once now, which makes the texture handed out below, and once in its place, when the height map is there)
       const g = R3.backend.get(g3.rt.texture).texture;
       if (!g3.e || g3.e.g !== g) { if (g3.e) E.free(g3.e); g3.e = E.wrap(g, { fmt: 'rgba32f', w: W, h: H }); }
       return g3.e;
@@ -2334,7 +2335,7 @@ void main(){ ${QUAD}
     if (POR) { const u = cfg.unit || 1, W = cfg.domain[0] * u, w = W / 0.9, G = 9.81, rt = Math.sqrt(u);
       const Q = Math.min(8e-3, 0.15e-3 * Math.pow(w, 1.6)), H = Math.min(0.7, 0.12 * Math.pow(w, 0.7)), v0 = 0.35 * Math.pow(w, 0.25), v1 = Math.sqrt(v0 * v0 + 2 * G * H), T = (v1 - v0) / G; // (metres and seconds)
       Object.assign(POR, { Q, H: H / u, v0: v0 / rt, v1: v1 / rt, T: T / rt, r0: Math.sqrt(Q / Math.PI / v0) / u, rb: Math.sqrt(Q / Math.PI / v1) / u, td: 2 * 0.45 * v1 / G / rt, qs: Q / (u * u * u) * rt });
-      E.gpu.queue.writeTexture({ texture: POR.h.g }, POR.a, { bytesPerRow: 512, rowsPerImage: 1 }, [32, 1]);
+      E.put({ texture: POR.h.g }, POR.a, { bytesPerRow: 512, rowsPerImage: 1 }, [32, 1]);
       POR.at = (x, y, z) => { POR.pend = [x, y, z]; };
       const get = t => { const f = Math.max(0, Math.min(POR.k, t / POR.dt)), i = Math.floor(f), g = f - i; if (POR.k - i > 30) return [0, 0, 0, 0]; const A = 4 * (i % 32), B = 4 * (Math.min(i + 1, POR.k) % 32), a = POR.a; return [0, 1, 2, 3].map(c => a[A + c] * (1 - g) + a[B + c] * g); };
       // before the frame's water steps: the time since the last frame gets its places; what left the hand POR.T ago lands now
@@ -2344,7 +2345,7 @@ void main(){ ${QUAD}
         if (!live) { if (POR.on) { POR.on = 0; POR.k = -1; L.pour[3] = 0; L.pourA[3] = 0; POR.push[3] = 0; a.fill(0); if (POR.ring) { POR.ring.Q = 0; POR.ring.old = 1; POR.ring = null; } } POR.t = t; return; }
         const k1 = Math.floor(t / POR.dt) + 1, c = POR.S || was || POR.last || [0, 0, 0], c0 = was || c; if (POR.k < 0 || k1 - POR.k > 31) { a.fill(0); POR.k = k1 - 2; for (let k = 0; k < 32; k++) { a[4 * k] = c[0]; a[4 * k + 1] = c[1]; a[4 * k + 2] = c[2]; } }
         for (let k = Math.min(POR.k, k1); k <= k1; k++) { const g = Math.max(0, Math.min(1, (k * POR.dt - POR.t) / Math.max(t - POR.t, 1e-6))), i = 4 * ((k + 32) % 32); if (k * POR.dt < POR.t && was) continue; for (let j = 0; j < 3; j++) a[i + j] = c0[j] * (1 - g) + c[j] * g; a[i + 3] = p ? 1 : 0; }
-        POR.k = k1; POR.on = 1; POR.last = c; POR.t = t; E.flush(); E.gpu.queue.writeTexture({ texture: POR.h.g }, a, { bytesPerRow: 512, rowsPerImage: 1 }, [32, 1]);
+        POR.k = k1; POR.on = 1; POR.last = c; POR.t = t; E.flush(); E.put({ texture: POR.h.g }, a, { bytesPerRow: 512, rowsPerImage: 1 }, [32, 1]);
         const l = get(t - POR.T), q = K.prQ * l[3], z = Math.max(1.4 * cfg.domain[0] / SW, 1.4 * POR.rb), big = Math.min(1, POR.rb * u / 0.02);
         L.pour.splice(0, 4, l[0], l[2], z, POR.qs * q / (Math.PI * z * z)); L.pourV = [0.6 * POR.v1, 1.5 * POR.rb, 0, 0]; L.pourA = [l[0], l[2], Math.max(z, 2.5 * POR.rb), K.prA * q * big * Math.max(0, Math.min(1, (v1 - 0.8) / 2.4))];
         if (q > 0) { const nc = L.nc1; if (nc) { nc.splT = Math.max(nc.splT || 0, t + 0.1 / rt); nc.splA = Math.max(t < (nc.splT || 0) ? nc.splA || 0 : 0, POR.v1); } }
@@ -2562,7 +2563,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
       const pass = (dt, n, k) => { E.draw({ p: BD.pU, U: Object.assign(ST(), { uTerr: L.terr, uDt: dt, uBK: [n, BD.still < 2 ? BD.runs % 6 : -1, BD.H, BD.n] }), target: BD.B }); const t = BD.A; BD.A = BD.B; BD.B = t; };
       const react = dt => { const dx = cfg.domain[0] / SW, U = Object.assign(ST(), { uF: BD.F, uFk: [dt, dx, SW, SH] }); if (E.floatBlend) { E.draw({ p: BD.pA, U, target: [L.q.a, L.q.b], blend: 'add', count: 42 * BD.n }); return; } E.draw({ p: BD.pF, U, target: BD.F, clear: [0, 0, 0, 0], blend: 'add', count: 42 * BD.n });
         E.draw({ p: BD.pQ, U: Object.assign({}, U, { uQ: L.q.a }), target: L.q.b, count: 6 * BD.n }); E.draw({ p: BD.pK, U: Object.assign({}, U, { uQ: L.q.b }), target: L.q.a, count: 6 * BD.n }); }; // (both copies the same, as the blocks at rest need)
-      const put = () => { E.flush(); E.gpu.queue.writeTexture({ texture: BD.P.g }, BD.a, { bytesPerRow: BDN * 16, rowsPerImage: 3 }, [BDN, 3]); BD.n = 0; let r = 9; for (let i = 0; i < BDN; i++) if (BD.a[4 * (BDN + i) + 3] > 0) { BD.n = i + 1; r = Math.min(r, BD.a[4 * i]); } BD.dt = Math.min(0.06, Math.max(0.026, 0.6 * Math.sqrt(2 * r / 9.81))); BD.at = null; BD.still = 0; BD.t = 0; BD.puts = (BD.puts || 0) + 1; };
+      const put = () => { E.flush(); E.put({ texture: BD.P.g }, BD.a, { bytesPerRow: BDN * 16, rowsPerImage: 3 }, [BDN, 3]); BD.n = 0; let r = 9; for (let i = 0; i < BDN; i++) if (BD.a[4 * (BDN + i) + 3] > 0) { BD.n = i + 1; r = Math.min(r, BD.a[4 * i]); } BD.dt = Math.min(0.06, Math.max(0.026, 0.6 * Math.sqrt(2 * r / 9.81))); BD.at = null; BD.still = 0; BD.t = 0; BD.puts = (BD.puts || 0) + 1; };
       // S.bod.add([{ x, z, r, hl, rho, sd, yaw, tilt, at }], high): let go together (high: from the height a rock is, with a splash; at: [x, y, z, turn], put back there, still); gives their numbers. remove(numbers), clear()
       BD.add = (list, high) => { const ids = [], a = BD.a; let r0 = 0, b0 = null; for (const b of list) { let i = 0; while (i < BDN && a[4 * (BDN + i) + 3] > 0) i++; if (i === BDN) { let g = 1e12; for (let k = 0; k < BDN; k++) if (a[4 * (BDN + k) + 3] < g && !ids.includes(k)) { g = a[4 * (BDN + k) + 3]; i = k; } } // (all in use: the oldest goes)
           a.set([b.r, b.hl, b.rho, b.sd], 4 * i); a.set(b.at ? [b.at[0], b.at[1] || 1e-6, b.at[2], ++BD.gen] : [b.x, 0, b.z, ++BD.gen], 4 * (BDN + i)); const y = b.yaw / 2, t = b.tilt / 2; a.set(b.at ? b.at.slice(3) : [Math.sin(t) * Math.sin(y), Math.sin(y) * Math.cos(t), Math.sin(t) * Math.cos(y), Math.cos(y) * Math.cos(t)], 4 * (2 * BDN + i)); ids.push(i); if (b.r > r0) { r0 = b.r; b0 = b; } }
