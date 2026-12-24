@@ -467,8 +467,13 @@ precision highp float; precision highp sampler2D;
     vec4 vol=texelFetch(uVol,c,0); float fcL= uFlush>0.5 && p.w<=0. ? vol.y : 0.; if(uFlush>0.5){ vol.y=0.; vol.z=0.; } // ((v98c) fcL: what it landed with last frame)
     // // ((v66) last frame's landings and births are in
 #endif
+    // ((v106) what a piece keeps from its birth to its landing is worked out once, not in every step of the pass: nw says it is due)
+    bool nw=true; float dr1=exp(-DRAG*uDt), dr2=exp(-DRAG*uDt*2.5), kLb=0., kOwn=0.;
+#ifdef FALLS_C
+    float kG=0., kQ=0., kAh=0.;
+#endif
     for(int ms=0;ms<uMK;ms++){ tNow=tReal()+float(ms)*uDt; // ((v87) the steps of this pass)
-    if(p.w<=0.){
+    if(p.w<=0.){ nw=true;
       vec3 hp, hv;
       vec4 ha;
 #ifdef FALLS_C
@@ -486,6 +491,12 @@ precision highp float; precision highp sampler2D;
       } } }
     } else {
       float kind=floor(v.w/10.);
+      if(nw){ nw=false; kLb=SHED_LBQ*6.*pow(max(SHEDQ*pow(PUNIT,1.5),1e-5),0.32)/PUNIT; kOwn=0.334*pow(max(ax.z,0.),0.6667)+0.01; // (kLb: Horeni's length is in metres)
+#ifdef FALLS_C
+        kQ=ax.z*pow(PUNIT,1.5); kG=chG(ax.z,PUNIT);
+        kAh=smoothstep(20.,60.,19230.*pow(9.81*max(kQ,0.),0.3333)*kQ)*sqrt(0.0612*pow(max(kQ,1e-5),0.32)/PUNIT);
+#endif
+      }
       v.y-=9.81*uDt;
       // a thin sheet clings to the face it pours over (surface tension and the Coanda pull of the wall): while there is
       // rock just behind it, little water is drawn back onto it; a heavy sheet carries too much momentum and springs clear
@@ -507,18 +518,18 @@ precision highp float; precision highp sampler2D;
 #else
       if(kind<0.5 && v.y<-0.5){
 #endif
-        float ag=2.-p.w, fd=4.905*ag*ag, Lb=SHED_LBQ*6.*pow(max(SHEDQ*pow(PUNIT,1.5),1e-5),0.32)/PUNIT; // ((v76) Horeni's length is in metres)
-        vec3 hs=hash33(vec3(id*0.0917+uTime*5.3, ag*11.7, id*0.0013+uTime*1.9));
-        if(fd>0.35*Lb && hs.x<SHED_RATE*uDt*smoothstep(0.35*Lb,Lb,fd)){
-          v.xyz+=vec3(hs.y-0.5,0.2*(hs.z-0.5),hs.z-0.5)*SHED_KICK; v.w=10.+fract(v.w); p.w=min(p.w,0.85); kind=1.; } }
-      v.xyz*=exp(-DRAG*uDt*(kind>0.5?2.5:1.));
+        float ag=2.-p.w, fd=4.905*ag*ag;
+        if(fd>0.35*kLb){ vec3 hs=hash33(vec3(id*0.0917+uTime*5.3, ag*11.7, id*0.0013+uTime*1.9));
+        if(hs.x<SHED_RATE*uDt*smoothstep(0.35*kLb,kLb,fd)){
+          v.xyz+=vec3(hs.y-0.5,0.2*(hs.z-0.5),hs.z-0.5)*SHED_KICK; v.w=10.+fract(v.w); p.w=min(p.w,0.85); kind=1.; } } }
+      v.xyz*=kind>0.5?dr2:dr1;
 #ifdef FALLS_C
       // ((v76) the gathering into cords: across the flow only, from nothing at the lip to nearly all of the way after the
       // time an edge takes to run half the distance between two cords)
       if(kind<0.5 && vol.x>0. && ax.w<0. && ax.z>0.){ int kp=int(-ax.w-0.5); vec2 of=vec2(float(kp/2048),float(kp-(kp/2048)*2048))/1023.5-1.;
-        if(uChn.x>0. && uLipG*chG(ax.z,PUNIT)>0.5){ float a0=2.-p.w, tb=uTime-a0; vec2 oo=of*(CORD_M/PUNIT); p.xyz+=chO(oo,a0+uDt,tb,ax.z,ax.xy,v.xz,PUNIT,uChn.y)-chO(oo,a0,tb,ax.z,ax.xy,v.xz,PUNIT,uChn.y); } else {
-        float ag=2.-p.w, hr=ax.z*pow(PUNIT,1.5)/max(length(v.xyz)*sqrt(PUNIT),0.05), tc=0.5*CORD_M/sqrt(1.456e-4/max(hr,1e-5))/sqrt(PUNIT);
-        float ah=smoothstep(20.,60.,19230.*pow(9.81*ax.z*pow(PUNIT,1.5),0.3333)*ax.z*pow(PUNIT,1.5))*sqrt(0.0612*pow(max(ax.z*pow(PUNIT,1.5),1e-5),0.32)/PUNIT); float f0=max(ag-ah,0.)/tc, f1=max(ag+uDt-ah,0.)/tc; p.xz+=of*(CORD_M/PUNIT)*(exp(-f0*f0)-exp(-f1*f1)); } }
+        if(uChn.x>0. && uLipG*kG>0.5){ float a0=2.-p.w, tb=uTime-a0; vec2 oo=of*(CORD_M/PUNIT); p.xyz+=chO(oo,a0+uDt,tb,ax.z,ax.xy,v.xz,PUNIT,uChn.y)-chO(oo,a0,tb,ax.z,ax.xy,v.xz,PUNIT,uChn.y); } else {
+        float ag=2.-p.w, hr=kQ/max(length(v.xyz)*sqrt(PUNIT),0.05), tc=0.5*CORD_M/sqrt(1.456e-4/max(hr,1e-5))/sqrt(PUNIT);
+        float f0=max(ag-kAh,0.)/tc, f1=max(ag+uDt-kAh,0.)/tc; p.xz+=of*(CORD_M/PUNIT)*(exp(-f0*f0)-exp(-f1*f1)); } }
 #endif
       p.xyz+=v.xyz*uDt;
       p.w-=uDt;
@@ -533,7 +544,7 @@ precision highp float; precision highp sampler2D;
       // ((v70) water carried off a lip ends where it strikes the bed or the pool, with the velocity it struck at (the
       // landing turns that into flow along the floor: the deposit pass). The crown and the film are left to drops that
       // carry no water: a crown or a film took the water's speed with it before the landing was counted (v66-v69)
-      own= uLipS>0. && vol.x>0. && kind<0.5 && s>p.y+4.905*age0*age0-0.334*pow(max(ax.z,0.),0.6667)-0.01;
+      own= uLipS>0. && vol.x>0. && kind<0.5 && s>p.y+4.905*age0*age0-kOwn;
       fcHit= vol.x>0. && ((p.y<b && (kind>0.5 || age0>0.03)) || (!own && v.y<0. && d>0.02 && p.y<s-0.01));
       if(fcHit){ p.w=0.; p.y=max(p.y,b); } else
 #endif
