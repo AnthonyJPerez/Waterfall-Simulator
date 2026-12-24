@@ -151,7 +151,7 @@
     }
     function start(s, from) { // from: the view it starts from, when that is not the scene's own (Dive tapped again on the way up)
       const v = from || viewNow(), t = [v.target[0] - v.eye[0], v.target[1] - v.eye[1], v.target[2] - v.eye[2]], l = Math.hypot(...t), yaw = Math.atan2(t[2], t[0]), L = Math.hypot(s.x - v.eye[0], s.y - v.eye[1], s.z - v.eye[2]);
-      d = { t: 0, T: 2.8, a: v.eye.slice(), ya: yaw, pa: Math.asin(t[1] / l), fa: v.fov, p: [s.x, s.y, s.z], yaw: turn(yaw, s.yaw), pitch: 0.07, v: [0, 0, 0], depth: s.depth, d0: s.depth, L, w: s.y, lv: null, wv: 0, sw: 1, back: null, e: v.eye.slice() };
+      d = { t: 0, T: 2.8, a: v.eye.slice(), ya: yaw, pa: Math.asin(t[1] / l), fa: v.fov, p: [s.x, s.y, s.z], yaw: turn(yaw, s.yaw), pitch: 0.07, v: [0, 0, 0], i: [0, 0, 0], depth: s.depth, d0: s.depth, L, w: s.y, lv: null, wv: 0, sw: 1, back: null, e: v.eye.slice() };
       const w = way(d.yaw, d.pitch), l2 = Math.max(6 * d.depth, 0.3 * L); d.way = looks(downAt, v.target, d.p.map((x, i) => x + w[i] * l2), yaw, d.pa, d.yaw, d.pitch); d.yaw = d.way.Y[N];
       btn(); say('Drag to look around. Pinch or scroll to swim. Two fingers or right-drag to drift.', 9000);
     }
@@ -178,8 +178,10 @@
     // the surface, where there is nothing to see. A steep boulder well under water is swum over, and any other after a move up by hand
     const slope = (x, z, U, e) => { const b = (i, j) => { const m = U.at(x + i * e, z + j * e); return m ? m.bed : d.lv; }, i = b(1, 0) - b(-1, 0), j = b(0, 1) - b(0, -1), l = Math.hypot(i, j); return l > 0 ? [i / l, j / l, l / (2 * e)] : [0, 0, 0]; }; // (the way up, and how steep)
     const wall = (m, m0, x, z, U) => { const f = floorAt(m, U), H = Math.max(d.depth, d.d0); if (f < d.p[1] || f <= floorAt(m0, U)) return false; const g = slope(x, z, U, 0.15 * H); if (g[2] < 1.1) return false; const a = U.at(x + 0.6 * H * g[0], z + 0.6 * H * g[1]); return !(swimmable(a) && room(a, m0, U) > 0.25 * H); };
+    // what a pinch or a drag gives is taken up over a tenth of a second and never faster than four depths a second, the rest after it: a hard pinch glides, it does not jump
+    function pull(dt) { const v = d.v, i = d.i, V = 4 * pace(), g = 1 - Math.exp(-12 * dt), n = i.map((x, k) => v[k] + x * g), l = Math.hypot(...n), l0 = Math.hypot(...v), q = l > V && l > l0 ? clamp((V - l0) / (l - l0), 0, 1) : 1; for (let k = 0; k < 3; k++) { v[k] += i[k] * g * q; i[k] *= 1 - g * q; } }
     function swim(dt, U) {
-      const p = d.p, v = d.v; level(dt, U); let m0 = U.at(p[0], p[2]); const dry = !wetAt(m0) || d.w > d.lv, r0 = dry ? 0 : Math.min(room(m0, m0, U), 0), s = Math.hypot(v[0], v[2]) * dt, st = Math.max(1, Math.ceil(s / (0.1 * d.depth + 1e-6)));
+      const p = d.p, v = d.v; pull(dt); level(dt, U); let m0 = U.at(p[0], p[2]); const dry = !wetAt(m0) || d.w > d.lv, r0 = dry ? 0 : Math.min(room(m0, m0, U), 0), s = Math.hypot(v[0], v[2]) * dt, st = Math.max(1, Math.ceil(s / (0.1 * d.depth + 1e-6)));
       for (let k = 0; k < Math.min(st, 12); k++) { const h = dt / st, go = (x, z) => { const m = U.at(x, z); if (!swimmable(m) || !(dry ? floorAt(m, U) < m.eta + 0.2 * m.depth : room(m, m0, U) >= r0) || wall(m, m0, x, z, U)) return false; p[0] = x; p[2] = z; if (wetAt(m0)) d.lv += m.eta - m0.eta; m0 = m; return true; };
         if (go(p[0] + v[0] * h, p[2] + v[2] * h)) continue; const c = slope(p[0], p[2], U, 0.3 * Math.max(d.depth, d.d0)), a = v[2] * c[0] - v[0] * c[1], b = 0.35 * Math.abs(a); if (a && (go(p[0] - a * c[1] * h, p[2] + a * c[0] * h) || go(p[0] - (a * c[1] + b * c[0]) * h, p[2] + (a * c[0] - b * c[1]) * h))) { v[0] = -a * c[1]; v[2] = a * c[0]; } else if (go(p[0] + v[0] * h, p[2])) v[2] = 0; else if (go(p[0], p[2] + v[2] * h)) v[0] = 0; else v[0] = v[2] = 0; }
       const u = v[1], q = Math.exp(-5 * dt); v[0] *= q; v[1] *= q; v[2] *= q; if (!wetAt(m0)) { d.w += u * dt; p[1] = d.w; return; } d.depth += (Math.max(m0.depth, 0.02 / un()) - d.depth) * (1 - Math.exp(-2 * dt));
@@ -187,7 +189,7 @@
       d.w = u < 0 ? Math.max(d.w + u * dt, Math.min(d.w, lo)) : d.w + u * dt; if (d.w > hi) { d.w += (hi - d.w) * (1 - Math.exp(-14 * dt)); if (v[1] > 0) v[1] = 0; }
       const to = Math.max(d.w, lo); p[1] += (to - p[1]) * (1 - Math.exp(-(to > p[1] ? 14 : 8) * dt)); d.sw += (clamp(dry ? 1 : room(m0, m0, U) / (2.5 * U.lens(m0)), 0.1, 1) - d.sw) * (1 - Math.exp(-3 * dt)); // (sw: close to a rock it sways less, or it would sway up it)
     }
-    const push = (f, r, u) => { if (!d || d.back) return; const w = way(d.yaw, d.pitch), k = 5; w[1] *= clamp(4 * Math.abs(d.pitch) - 0.4, 0, 1); /* (looking about level, ahead is level: it takes a look up, or a move up, to come out) */ d.v[0] += k * (w[0] * f - Math.sin(d.yaw) * r); d.v[1] += k * (w[1] * f + u); d.v[2] += k * (w[2] * f + Math.cos(d.yaw) * r); };
+    const push = (f, r, u) => { if (!d || d.back) return; const w = way(d.yaw, d.pitch), k = 5; w[1] *= clamp(4 * Math.abs(d.pitch) - 0.4, 0, 1); /* (looking about level, ahead is level: it takes a look up, or a move up, to come out) */ const i = d.i, m = 15 * pace(); i[0] += k * (w[0] * f - Math.sin(d.yaw) * r); i[1] += k * (w[1] * f + u); i[2] += k * (w[2] * f + Math.cos(d.yaw) * r); const l = Math.hypot(...i); if (l > m) for (let q = 0; q < 3; q++) i[q] *= m / l; };
     return {
       get on() { return !!d; }, get ready() { return fresh(); }, get took() { return took; }, get at() { return d && { p: d.e, yaw: d.yaw, pitch: d.pitch, t: d.t, back: !!d.back }; },
       go() { const U = uw(); if (!U || !U.P.on) { say('Dive needs the Simple look.'); return; } if (wait || !cur || busy) return; let from = null; if (d) { if (!d.back) return; from = this.view(); d = null; } U.wantLight = true; if (warmLeft <= 0 && fresh() && pre.list.length) { took = 0; start(best(pre.list), from); return; } wait = { n: -1, k: 6, at: performance.now() }; btn(); }, // (k: seconds until it gives up; a scene that is still filling dives when it is full)
