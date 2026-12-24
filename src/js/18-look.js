@@ -370,7 +370,8 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy);
 #endif
   o=vec4(skyColor(rd),1e4); gl_FragDepth=1.; }`);
     // ---- the ground ----
-    const GROUND_VS = HEAD + `
+    const LHEAD = HEAD.replace(E.GLSL_COMMON, () => E.GLSL_SAME); // (the ground asks again which stone lies where: the answer has to be the one that shaped it)
+    const GROUND_VS = LHEAD + `
 uniform vec4 uGrid, uPatch; uniform float uFine, uRingsOnly, uTop; out vec3 vP; out vec2 vQ; vec4 sDisc(vec3 P){ vec3 d=P-uEye; float l=max(length(d),1e-5); vec3 u=d/l; float r=length(u.xz); vec2 q=u.xz; if(u.y<0.) q*=(2.-r)/max(r,1e-4); return vec4(q,l/S_ZF*2.-1.+max(-0.1-u.y,0.)*40.,1.); }
 // the grid's lines: uGrid.x (z) cells over the plot, and uGrid.z rings outside it, each uGrid.w times wider than the last
 float gridC(int i, float n, float Ld){ float c0=Ld/n, R=uGrid.z, g=uGrid.w, fi=float(i);
@@ -407,7 +408,7 @@ void main(){
   // (v67) when three.js draws the plot's ground, this mesh draws only the rings around it
   if(uRingsOnly>0.5 && cc.x>=0 && cc.y>=0 && cc.x<int(uGrid.x) && cc.y<int(uGrid.y)) gl_Position=vec4(2.,2.,2.,1.);
 }`;
-    const GROUND_FS = HEAD + `
+    const GROUND_FS = LHEAD + `
 ${window.WETM === 0 ? '' : '#define WET_MAP'}
 uniform sampler2D uAlb, uNrm, uState, uSimB, uHit; uniform float uWetR, uHitOn, uHitK, uRockS, uDbgG, uFace; uniform vec2 uGridN, uTerrN;
 in vec3 vP; in vec2 vQ; out vec4 o;

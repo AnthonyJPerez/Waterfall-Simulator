@@ -54,6 +54,19 @@ float ggx(vec3 n, vec3 v, vec3 l, float rough){
   return D*G/(4.*nv+1e-4);
 }
 `;
+// The same random numbers on every chip, for shaders that lay out a scene. A chip may round once or twice when it multiplies and adds,
+// and these sums magnify the last digit: about 1 stone in 10 stood on one device and not on another. min() between the steps keeps
+// a chip from joining them, so all give what rounding after every step gives. Shaders that draw every frame keep the shorter way:
+// their patterns may differ. (window.SAME_HASH = 0 before the page loads: the shorter way everywhere, as before v107)
+E.GLSL_SAME = window.SAME_HASH === 0 ? E.GLSL_COMMON : E.GLSL_COMMON.replace(/float hash12\(vec2 p\)[^]*?(?=\/\/ value noise)/, `float one(float x){ return min(x,1e9); }
+vec2 one(vec2 x){ return min(x,vec2(1e9)); }
+vec3 one(vec3 x){ return min(x,vec3(1e9)); }
+vec3 hashAdd(vec3 p, vec3 q){ q=one(p*one(q)); return one(p+one(one(q.x+q.y)+q.z)); }
+float hash12(vec2 p){ vec3 p3=fract(one(one(vec3(p.xyx))*.1031)); p3=hashAdd(p3,p3.yzx+33.33); return fract(one(one(p3.x+p3.y)*p3.z)); }
+vec2 hash22(vec2 p){ vec3 p3=fract(one(one(vec3(p.xyx))*vec3(.1031,.1030,.0973))); p3=hashAdd(p3,p3.yzx+33.33); return fract(one(one(p3.xx+p3.yz)*p3.zy)); }
+float hash13(vec3 p3){ p3=fract(one(one(p3)*.1031)); p3=hashAdd(p3,p3.zyx+31.32); return fract(one(one(p3.x+p3.y)*p3.z)); }
+vec3 hash33(vec3 p3){ p3=fract(one(one(p3)*vec3(.1031,.1030,.0973))); p3=hashAdd(p3,p3.yxz+33.33); return fract(one(one(p3.xxy+p3.yxx)*p3.zyx)); }
+`);
 
 // Bloom + tonemap post
 E.POST_FS = `#version 300 es

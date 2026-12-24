@@ -44,6 +44,8 @@ A shader is made in the background (`soon` in `src/js/03-engine.js`), and work t
 - No writing to a vector with a changing index (`v[i] = x`): some phones' chips (Mali) get it wrong.
 - No declaration that mixes arrays and single values (`float a[4], b;`): naga refuses it.
 - In a shader written on one line, `//` comments out the rest. Use `/* */`.
+- Random numbers that decide where something stands come from `E.GLSL_SAME` (`src/js/03-engine.js`). The short ones in `E.GLSL_COMMON` differ
+  from chip to chip in the last digit, and about 1 stone in 10 stood on one device and not on another.
 - The ground shader is at WebGPU's limit of 16 textures.
 - A texture first made while a scene is being drawn belongs to that scene and goes when the scene does. Make shared ones with `E.own = null`, and
   test a switch between scenes.

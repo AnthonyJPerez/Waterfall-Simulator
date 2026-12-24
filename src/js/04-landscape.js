@@ -1574,7 +1574,7 @@ ${cfg.swe ? '#define SWE_ON\n#define SWE_MANN ' + (cfg.mann || 0.03).toFixed(4) 
 precision highp float; precision highp sampler2D;
 in vec2 vUV; out vec4 o;
 uniform vec2 uDomain; uniform float uTime, uFlow;
-${E.GLSL_COMMON}
+${E.GLSL_SAME}
 ${cfg.glsl}
 // ---- one set of water rules for every scene (a scene describes its ground, light and water colour, not how water behaves) ----
 #ifndef WW_SLOPE0
