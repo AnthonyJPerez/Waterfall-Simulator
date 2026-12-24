@@ -2133,12 +2133,12 @@ var<workgroup> fl: array<u32, 64>;
         G3 = { scene, mesh, terr, terrC, src: null, ver: -1, rt: null, e: null, cam: new T3.PerspectiveCamera(), geo, m };
       }
       const g3 = hi ? G3.hi || (G3.hi = { rt: null, e: null }) : G3;
-      if (!g3.rt || g3.rt.width !== W || g3.rt.height !== H) { if (g3.rt) g3.rt.dispose(); if (g3.e) E.free(g3.e); g3.e = null;
+      if (!g3.rt || g3.rt.width !== W || g3.rt.height !== H) { if (g3.rt) { const r = g3.rt; E.flush(); E.inOrder(() => r.dispose()); } if (g3.e) E.free(g3.e); g3.e = null; // (work that still waits for its shaders reads it)
         g3.rt = new T3.RenderTarget(W, H, { type: T3.FloatType, depthBuffer: true, generateMipmaps: false, minFilter: T3.NearestFilter, magFilter: T3.NearestFilter }); }
       if (G3.src !== L.terr.g || G3.ver !== (L.terrVer || 0)) { E.copy(L.terr, G3.terrC); G3.src = L.terr.g; G3.ver = L.terrVer || 0; }
       E.flush(); // (E's recorded passes first: the height map three.js reads is current)
-      const v3 = Object.assign({}, view, { eye: [...view.eye], target: [...view.target] }), go = () => { const was = R3.getRenderTarget(), cc = R3.getClearColor(new T3.Color()), ca = R3.getClearAlpha();
-        R3.setRenderTarget(g3.rt); R3.setClearColor(0x000000, 0); R3.clear(); R3.render(G3.scene, E.cam3(v3, W, H, G3.cam));
+      const v3 = Object.assign({}, view, { eye: [...view.eye], target: [...view.target] }), G = G3, rt = g3.rt, go = () => { const was = R3.getRenderTarget(), cc = R3.getClearColor(new T3.Color()), ca = R3.getClearAlpha();
+        R3.setRenderTarget(rt); R3.setClearColor(0x000000, 0); R3.clear(); R3.render(G.scene, E.cam3(v3, W, H, G.cam));
         R3.setRenderTarget(was); R3.setClearColor(cc, ca); };
       go(); if (E.held()) E.inOrder(go); // ((v105) while work waits for its shaders: once now, which makes the texture handed out below, and once in its place, when the height map is there)
       const g = R3.backend.get(g3.rt.texture).texture;
@@ -2152,7 +2152,8 @@ var<workgroup> fl: array<u32, 64>;
     S.ground3 = () => G3; S.lookK = K; S.kept = () => GK;
     // (v67) three.js's objects for this scene let go (E's textures go with the scene's owner)
     S.dispose3 = function () { if (PL) { E.freeBuf(PL.index.buf); PL = null; } if (LT) { const b = [LT.zero, LT.ring.buf, LT.wat.buf, LT.wat.ind].concat(LT.sh ? [LT.sh.buf, LT.sh.ind, LT.dr.buf, LT.dr.ind] : []); LT = null; E.dropComputeGroups(); for (const x of b) E.freeBuf(x); }
-      if (!G3) return; G3.geo.dispose(); G3.m.dispose(); G3.terr.dispose(); if (G3.rt) G3.rt.dispose(); if (G3.hi && G3.hi.rt) G3.hi.rt.dispose(); G3 = null; };
+      if (!G3) return; const G = G3; G3 = null; E.flush();
+      E.inOrder(() => { G.geo.dispose(); G.m.dispose(); G.terr.dispose(); if (G.rt) G.rt.dispose(); if (G.hi && G.hi.rt) G.hi.rt.dispose(); }); }; // ((v105) in its place: a scene left early still has work waiting that reads them)
     // the tracer carried on by dt simulated seconds
     S.tmNames = () => [[pTrc, 'foam'], [pBubU, 'bubbles move'], ...(RG ? [RG.pAcc, RG.pLv, RG.p].map(p => [p, 'rings']) : []), ...(wavOn ? [pWvP, pWv1, pWvD0, pWvD, pWv2, pSc].map(p => [p, 'small waves']) : []), [pSky, 'sky and ground'], [pGround, 'ground'], [pPlant, 'plants'], [pWater, 'water'], [pBub, 'bubbles'], ...(LFN ? [[pLfU, 'leaves'], [pLf, 'leaves']] : []), ...(S.bod ? [[S.bod.pU, 'dropped things'], [S.bod.pA, 'dropped things'], [S.bod.pF, 'dropped things'], [S.bod.pQ, 'dropped things'], [S.bod.pK, 'dropped things'], [S.bod.pT, 'dropped things'], [S.bod.pS, 'dropped things, drawn'], [S.bod.pB, 'dropped things, drawn']] : []), [pSheet, 'falling sheet'], [pSheet2, 'falling sheet'], [pShape, 'sheet shapes'], ...(E._dl ? [[E._dl.cnt, 'drop lists'], [E._dl.pre, 'drop lists'], [E._dl.put, 'drop lists']] : []), [pComp, 'sheet over'], [pDrop, 'drops'], [pDown, 'glow'], [pBlur, 'glow'], [pOut, 'finish'], [pUp, 'to screen'], [E.pFxaa, 'to screen']]; // ((v87) for Measure)
     // ---- ((v102b) see patch102wb.js) the wet map
