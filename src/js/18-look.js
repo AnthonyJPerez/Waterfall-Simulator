@@ -1949,7 +1949,7 @@ void main(){ o=texture(uSrc,vUV)*0.227+(texture(uSrc,vUV+uTx*1.38)+texture(uSrc,
     // its slope tilts it; refrPx, how far it bends the scene behind (pixels at 3 mm); sheetK, its tint's stretch; hBrk,
     // the thickness (m) under which it is broken; rim, the lip's rim light; rMin, its particles' smallest radius (px);
     // dropShutter, the drops' streak time)
-    const K0 = { wetR: 0.45, hitK: 40, spC: 1, spW: 1, spP: 1, prQ: 1, prA: 0.7, prW: 0.25, bodW: 1, wmT: 600, wmR: 0.012, wmS: 1, wmG: 0.009, wmH: 0.001, wmE: 1, refr: 0.35, pathMax: 6, trcN: 0, fleck: 0, sigK: 3, bankR: 6, brkK: 0.5, thK: 2.5, steep: 1.5, rate: [0.15, 2.5, 1.5, 3], spk: [4, 0.15, 0.35], shutter: 1 / 30,
+    const K0 = { wetR: 0.45, hitK: 40, spC: 1, spW: 1, spP: 1, prQ: 1, prA: 0.7, prW: 0.25, bodW: 1, bodF: 1, wmT: 600, wmR: 0.012, wmS: 1, wmG: 0.009, wmH: 0.001, wmE: 1, refr: 0.35, pathMax: 6, trcN: 0, fleck: 0, sigK: 3, bankR: 6, brkK: 0.5, thK: 2.5, steep: 1.5, rate: [0.15, 2.5, 1.5, 3], spk: [4, 0.15, 0.35], shutter: 1 / 30,
       chute: 1, chuteN: 24, chuteW: 0.95, chuteR: 2.2, chLo: 0.38, chEd: 0.18, chDp: 0, // ((v78) fast water on a slope: on or off, streaks per metre, whiteness, roll waves per metre)
       patch: 96, blurT: 0.12, foamTau: 5, foamV: 0.6, jumpFr: 1.7, film: 0.012, spdF: 1.2, nrmK: 8, refrPx: 20, sheetK: 10, hBrk: 0.0004, rim: 0.4, rMin: 1.5, dropShutter: 1 / 110, rockK: 0.01, sheetScat: 0.6, dropA: 0.3, milk0: 0.05, milkH: 0.015, milkS: 0.04, milkT: 0.15, airS: 45, airD: 0.15, airCap: 0.75, airG: 0.85, foamE: 0.5, foamC: 0.6, foamCap: 0.5, raftA: 0.9, raftT: 1.1, raftE: 0.12, swellC: 1.2, mud: 1, mudW: 0.0015, mudC: [0.13, 0.1, 0.068], swA: 1, swM: 0.26, swB: 0.1, swellS: 1, swellH: 0.12, foamAlb: 0.6, rip: 1.2, ripD: 1.5, boilE: 2, leafN: 0, leafS: 0.04, wv: 1, wvB: 1, wvH: 0.5, wvI: 1.15, wvBt: 5, wvA: 0.4, wvAs: 0.75, wvAL: 0.18, wvAR: 0.6, wvPL: 0.25, wvPR: 0.38, wvT: 0.3, wvS: 1, wvG: 0.3, wvSh: 0.015, wvSl: 0.35, wvN: 1, wvBr: 0.35, strand: 1.2, tear: 1, shWhite: 1, shGrain: 0, shGrF: 40, shSpk: 0, shHole: 0, shVar: 0, shDk: 0, shMilk: 0.05, tearF: 34, tearT: 24, foamWp: 0.06, foamWf: 12, strandBig: 0.45, strandF: 19, strandG: 65, sheetClr: 0.45, sheetSc: 0.35, sheetLens: 1, sheetOp: 1, webF: 7, webG: 22, webT: 1.6, webW: 0.75, webP: 3.5, webHole: 0.45, webLo: 0.2, webHi: 0.5, webWarp: 0.2, airTint: 1, chopF: 9, chopS: 0.22, webRelief: 3, webShB: 0.08, webAirW: 0.85, webAirLo: 0.25, webAirHi: 0.75, sheetTu: 0, churnS: 18, churnN: 0.008, churnH: 1, dropR: 0.0015, bub: 1, bubB: 1500, bubLife: 4, bubSpread: 0.015, bubD: 0.000003, bubR: 0.0025, bubRMin: 0.8, bubA: 0.8 };
     // ((v75b) K0: the look's own defaults, kept apart; K: a copy (its arrays too) with window.SIMPLE_K over it, then the
@@ -2115,7 +2115,7 @@ var<workgroup> fl: array<u32, 64>;
     S.dispose3 = function () { if (PL) { E.freeBuf(PL.index.buf); PL = null; } if (LT) { const b = [LT.zero, LT.ring.buf, LT.wat.buf, LT.wat.ind].concat(LT.sh ? [LT.sh.buf, LT.sh.ind, LT.dr.buf, LT.dr.ind] : []); LT = null; E.dropComputeGroups(); for (const x of b) E.freeBuf(x); }
       if (!G3) return; G3.geo.dispose(); G3.m.dispose(); G3.terr.dispose(); if (G3.rt) G3.rt.dispose(); if (G3.hi && G3.hi.rt) G3.hi.rt.dispose(); G3 = null; };
     // the tracer carried on by dt simulated seconds
-    S.tmNames = () => [[pTrc, 'foam'], [pBubU, 'bubbles move'], ...(RG ? [RG.pAcc, RG.pLv, RG.p].map(p => [p, 'rings']) : []), ...(wavOn ? [pWvP, pWv1, pWvD0, pWvD, pWv2, pSc].map(p => [p, 'small waves']) : []), [pSky, 'sky and ground'], [pGround, 'ground'], [pPlant, 'plants'], [pWater, 'water'], [pBub, 'bubbles'], ...(LFN ? [[pLfU, 'leaves'], [pLf, 'leaves']] : []), ...(S.bod ? [[S.bod.pU, 'dropped things'], [S.bod.pA, 'dropped things'], [S.bod.pF, 'dropped things'], [S.bod.pQ, 'dropped things'], [S.bod.pK, 'dropped things']] : []), [pSheet, 'falling sheet'], [pSheet2, 'falling sheet'], [pShape, 'sheet shapes'], ...(E._dl ? [[E._dl.cnt, 'drop lists'], [E._dl.pre, 'drop lists'], [E._dl.put, 'drop lists']] : []), [pComp, 'sheet over'], [pDrop, 'drops'], [pDown, 'glow'], [pBlur, 'glow'], [pOut, 'finish'], [pUp, 'to screen'], [E.pFxaa, 'to screen']]; // ((v87) for Measure)
+    S.tmNames = () => [[pTrc, 'foam'], [pBubU, 'bubbles move'], ...(RG ? [RG.pAcc, RG.pLv, RG.p].map(p => [p, 'rings']) : []), ...(wavOn ? [pWvP, pWv1, pWvD0, pWvD, pWv2, pSc].map(p => [p, 'small waves']) : []), [pSky, 'sky and ground'], [pGround, 'ground'], [pPlant, 'plants'], [pWater, 'water'], [pBub, 'bubbles'], ...(LFN ? [[pLfU, 'leaves'], [pLf, 'leaves']] : []), ...(S.bod ? [[S.bod.pU, 'dropped things'], [S.bod.pA, 'dropped things'], [S.bod.pF, 'dropped things'], [S.bod.pQ, 'dropped things'], [S.bod.pK, 'dropped things'], [S.bod.pT, 'dropped things']] : []), [pSheet, 'falling sheet'], [pSheet2, 'falling sheet'], [pShape, 'sheet shapes'], ...(E._dl ? [[E._dl.cnt, 'drop lists'], [E._dl.pre, 'drop lists'], [E._dl.put, 'drop lists']] : []), [pComp, 'sheet over'], [pDrop, 'drops'], [pDown, 'glow'], [pBlur, 'glow'], [pOut, 'finish'], [pUp, 'to screen'], [E.pFxaa, 'to screen']]; // ((v87) for Measure)
     // ---- ((v102b) see patch102wb.js) the wet map
     const WM = window.WETM === 0 ? null : { m: E.pingpong(SW, SH, { fmt: 'rgba32f', nearest: true }), sp: E.tex(SW, SH, { fmt: 'rgba16f', nearest: true }), n: 0, t: 0, now: 0 }; S.wm = WM;
     if (WM) { for (const t of [WM.m.a, WM.m.b, WM.sp]) t.lazy = true; WM.zero = () => { for (const t of [WM.m.a, WM.m.b]) E.clear(t, [-1000, 0, 0, -1000]); E.clear(WM.sp, [0, 0, 0, 0]); }; WM.zero();
@@ -2386,7 +2386,7 @@ void main(){
   float Ia=(wood ? 0.5 : 0.4)*m*r*r, Ip=hl>r ? m*(0.25*r*r+(hl+0.6*r)*(hl+0.6*r)/3.) : 0.4*m*r*r+0.33*m*hl*hl;
   int ns=hl>1.2*r ? 7 : hl>0.05*r ? 3 : 1; float dl=ns>1 ? 2.*hl/float(ns-1) : 0.; int n=int(uBK.x); float dt=uDt/float(n), e=max(0.6*r,1.*uDomain.x/float(textureSize(uTerr,0).x));
   // under each part: the water, where that was read with how steep the surface is there, and the ground with its slope. Read anew once the body has moved half a cell
-  vec4 st[7]; vec4 sp_[7]; vec4 sg[7]; float dw[7]; vec3 xs=x, as_=vec3(0.); bool rest=false; float Vw=0.;
+  vec4 st[7]; vec4 sp_[7]; vec4 sg[7]; float dw[7]; vec3 xs=x, as_=vec3(0.); bool rest=false, fo=false; float Vw=0.;
   for(int k=0;k<24;k++){ if(k>=n || rest) break;
     vec3 ax=bd_qrot(q,vec3(1.,0.,0.)); { vec3 a_=x-xs, b_=hl*(ax-as_); if(k==0 || dot(a_,a_)+dot(b_,b_)>0.25*e*e){ xs=x; as_=ax;
       for(int i=0;i<7;i++){ if(i>=ns) break; vec2 p=(x+ax*(ns>1 ? -hl+dl*float(i) : 0.)).xz; float g=bd_gnd(p), y=x.y+ax.y*(ns>1 ? -hl+dl*float(i) : 0.); vec4 W=bd_wat(p); vec2 gr=vec2(0.), gg=vec2(0.); st[i]=W;
@@ -2402,7 +2402,7 @@ void main(){
     float M=m+ca*Vw, sc=M/m, Ja=Ia, Jp=Ip*sc; if(!wood) Ja=Jp; v+=dt*F/M; { vec3 t=T; w+=dt*(t/Jp+ax*dot(ax,t)*(1./Ja-1./Jp)); }
     for(int i=0;i<7;i++){ if(i>=ns) break; float d=dw[i]; if(d<=0.) continue; float s=ns>1 ? -hl+dl*float(i) : 0.; vec3 ra=ax*s, p=x+ra; vec4 W=st[i]; bool en=i==0||i==ns-1; float cap=ns==1 ? 1. : en ? 0.5 : 0., L=ns==1 ? 0. : en ? 0.5*dl : dl;
       float bo=max(p.y-r,W.w), z=clamp((0.5*(bo+min(p.y+r,W.w+W.x))-W.w)/W.x,0.03,1.); vec2 u=W.yz*1.143*pow(z,0.143); // (slower near the bed)
-      vec4 sl=sp_[i]; float vy=dot(u,sl.zw); vec3 vr=vec3(u.x,clamp(vy,-1.,1.)*length(u),u.y)-(v+cross(w,ra)); vec3 al=ax*dot(vr,ax), cr=vr-al; float sp=length(vr); if(sp<1e-5) continue;
+      vec4 sl=sp_[i]; float vy=dot(u,sl.zw); vec3 vr=vec3(u.x,clamp(vy,-1.,1.)*length(u),u.y)-(v+cross(w,ra)); vec3 al=ax*dot(vr,ax), cr=vr-al; float sp=length(vr); if(sp<1e-5) continue; if(d<1.8*r && sp*sqrt(UNIT)>0.4) fo=true;
       float ch=2.*sqrt(max(min(d,r)*(2.*r-min(d,r)),0.)), as=bd_seg(d,r), re=max(sp*2.*r*UNIT*sqrt(UNIT)/1e-6,1.), cr_=cd+24./re+4./sqrt(re), hz=length(cr.xz), cs=max(length(cr),1e-6);
       float An=L*(d*hz+ch*abs(cr.y))/cs, kn=0.5*cr_*(An*cs+cap*as*sp), kt=0.5*(cr_*cap*as+(0.012+1.3/sqrt(re))*L*3.14159*d)*sp; // (across it, along it)
       float K=(1./M+s*s/Jp)*float(ns); vec3 j=cr*kn*dt/(1.+dt*kn*K)+al*kt*dt/(1.+dt*kt*K); j.y+=vr.y*0.2*sqrt(G9*r)*(L*ch+cap*3.14*r*r)*dt/(1.+dt*0.2*sqrt(G9*r)*(L*ch+cap*3.14*r*r)*K); // (bobbing sends out waves)
@@ -2433,7 +2433,7 @@ void main(){
     wet=mix(wet,1.,Vw>0.02*V ? 1. : 0.); rest=Jn>0. && max(dot(v,v),dot(w,w)*r*r)<4e-7*G9*r; // (lying still: the rest of the time passes without it)
   }
   float mg=2.*(r+hl); bool out_=x.x<-mg||x.z<-mg||x.x>uDomain.x+mg||x.z>uDomain.y+mg||x.y<-50.; if(!(dot(x,x)<1e8)) out_=true;
-  o0=vec4(x,out_ ? 0. : (wood ? 2. : 1.)+(Vw>0. ? 0.25 : 0.)); o1=vec4(v,S.w); o2=q; o3=vec4(w,wet);
+  o0=vec4(x,out_ ? 0. : (wood ? 2. : 1.)+(Vw>0. ? 0.25 : 0.)+(fo ? 0.125 : 0.)); o1=vec4(v,S.w); o2=q; o3=vec4(w,wet);
 }
 `);
       // what each part of a body takes from the water in a frame (uFk: the frame's time, a cell), spread over the cells round it
@@ -2451,6 +2451,8 @@ void main(){
       BD.pF = E.program(HEAD + `flat in vec2 vJ; in vec2 vQ; out vec4 o; void main(){ float k=max(1.-dot(vQ,vQ),0.); o=vec4(vJ*k*k,0.,0.); }`, PV);
       // the same added straight to both copies of the water, where the chip can blend 32-bit numbers: one pass instead of three
       BD.pA = E.program(HEAD + `flat in vec2 vJ; in vec2 vQ; uniform sampler2D uState; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; void main(){ float k=max(1.-dot(vQ,vQ),0.); vec4 f=texelFetch(uState,ivec2(gl_FragCoord.xy),0).x>2e-4/UNIT ? vec4(0.,vJ*k*k,0.) : vec4(0.); o0=f; o1=f; }`, PV);
+      // white water where one that stands out of the water is run past at more than 0.4 m/s: added to the foam the water carries (uFk.x: the frame's time)
+      BD.pT = E.program(HEAD + `flat in vec2 vJ; in vec2 vQ; out vec4 o; void main(){ float k=max(1.-dot(vQ,vQ),0.), n=noise3(vec3(gl_FragCoord.xy*0.45,uTime*4.)); o=vec4(0.,vJ.x*k*smoothstep(0.3,0.7,n),0.,0.); }`, PV.replace('float sp=length(vr), w=max(1.3*r,1.6*uFk.y)', 'float sp=length(vr), w=1.35*r+1.5*uFk.y').replace('vJ=-J;', 'vJ=vec2(7.*uFk.x*sqrt(UNIT)*smoothstep(0.4,1.3,sp*sqrt(UNIT))*smoothstep(2.,1.7,d/r),0.);'));
       const QV = HEAD + IN + `
 uniform vec4 uFk; void main(){
   ${QUAD}
@@ -2493,7 +2495,8 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
   vec3 p=ro+d*t, n; { float h=max(0.02,px); vec2 k=vec2(1.,-1.); n=normalize(k.xyy*bd_sd(p+k.xyy*h)+k.yyx*bd_sd(p+k.yyx*h)+k.yxy*bd_sd(p+k.yxy*h)+k.xxx*bd_sd(p+k.xxx*h)); }
   float T=t*r; vec3 P=uEye+rd*T, N=bd_qrot(vR,n), al; float sd=vP.w; bool wood=vX.w>1.5;
   if(wood){ float l=length(p.yz), en=smoothstep(0.55,0.85,abs(n.x))*step(L*0.9,abs(p.x)), an=atan(p.z,p.y); float gr=noise3(vec3(p.x*0.7+sd*31.,p.yz*5.)), fi=noise3(vec3(p.x*2.5,p.yz*16.+sd*5.)); vec3 bk=mix(vec3(0.052,0.036,0.024),vec3(0.17,0.125,0.085),gr*0.75+fi*0.35); bk=mix(bk,vec3(dot(bk,vec3(0.4,0.4,0.2)))*1.35,0.65*fract(sd*13.7)); // (some of it old and grey)
-    vec3 wd=mix(vec3(0.42,0.28,0.15),vec3(0.27,0.17,0.09),0.5+0.5*sin(l*(22.+6.*noise(p.yz*2.))+2.*noise(p.yz*3.)))*(0.7+0.5*fi); al=mix(bk,wd,en*0.8); n=normalize(n+0.25*(vec3(0.,noise3(vec3(p.x*1.5,p.yz*12.)),noise3(vec3(p.x*1.5,p.yz*12.)+9.))-vec3(0.,0.5,0.5))); N=bd_qrot(vR,n); }
+    float nr=1.-smoothstep(0.012,0.035,px), cr=nr>0. ? noise3(vec3(p.x*5.,p.yz*44.)+sd*11.) : 0.5; bk*=1.+nr*(1.5*(cr-0.5)-0.35*smoothstep(0.42,0.3,cr)); // (its cracks, once they are wider than a dot of the picture)
+    vec3 wd=mix(vec3(0.42,0.28,0.15),vec3(0.27,0.17,0.09),0.5+0.5*sin(l*(22.+6.*noise(p.yz*2.))+2.*noise(p.yz*3.)))*(0.7+0.5*fi); al=mix(bk,wd,en*0.8); n=normalize(n+0.25*(vec3(0.,noise3(vec3(p.x*1.5,p.yz*12.)),noise3(vec3(p.x*1.5,p.yz*12.)+9.))-vec3(0.,0.5,0.5))+0.5*nr*(cr-0.5)*vec3(0.,-p.z,p.y)/max(l,0.1)); N=bd_qrot(vR,n); }
   else { float f=fbm3(p*1.7+sd*50.,3), g=noise3(p*14.+sd*20.); al=mix(vec3(dot(vM,vec3(0.3,0.5,0.2))),vM,0.2)*mix(vec3(0.7,0.76,0.84),vec3(1.45,1.16,0.86),fract(sd*7.77))*(0.6+0.8*f)*(0.82+0.36*g); /* (grey to ochre; little of the moss round it) */ al=mix(al,vec3(0.5),0.55*smoothstep(0.035,0.,abs(dot(p,normalize(vec3(fract(sd*3.3)-0.5,0.7,fract(sd*9.1)-0.5)))-0.25+0.2*(f-0.5)))*step(0.55,fract(sd*21.3))); } // (a vein of quartz in some)
   float lv=mix(vW.x,vW.y,clamp(p.x/max(2.*L,1e-3)+0.5,0.,1.)), wt=max(vW.z*0.85,smoothstep(lv+0.35*r,lv+0.05*r,P.y)); if(lv<-1e2) lv=-1e3; al*=mix(1.,wood ? 0.5 : 0.55,wt); al*=uGnd;
   float ao=mix(0.4,1.,smoothstep(-0.1,1.3,(P.y-vW.w)/r+0.35*N.y)), vis=pow(sVis2(P.xz).x,uLt2.y); if(uLt2.w>0.5) gAmb=sAmb(N)*vis; float su=uLt2.w>0.5 ? sSun(P) : 1.;
@@ -2513,16 +2516,16 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
       BD.step = dt => { if (!BD.n) return; while (BD.q.length && L.time >= BD.q[0].t) { const s = BD.q.shift(); if (!SPL.fall) SPL.land(s.x, s.z, s.r, 0, s.sd, () => {}); } if (BD.at && !BD.at.some(b => b)) return; // (all of them have left the scene)
         // what they cost goes by what they do: a frame longer than the smallest of them takes to fall about a third of its radius (BD.dt) is cut into more passes, things that have not moved for half a second are looked at every sixth frame only, and dry ones leave the water alone
         if (BD.still < 2 || BD.runs % 6 === 0) { const m = Math.min(3, Math.max(1, Math.ceil(dt / BD.dt))), n = Math.min(24, Math.max(2, Math.ceil(dt / m / 0.006))); for (let k = 0; k < m; k++) pass(dt / m, n, k); }
-        if (K.bodW > 0 && (!BD.at || BD.at.some(b => b && b.wet))) react(dt * K.bodW); BD.t -= dt; if (BD.t <= 0 && !BD.busy) look(); BD.runs++; };
+        if (K.bodW > 0 && (!BD.at || BD.at.some(b => b && b.wet))) react(dt * K.bodW); if (K.bodF > 0 && BD.at && BD.at.some(b => b && b.foam)) E.draw({ p: BD.pT, U: Object.assign(ST(), { uFk: [dt * K.bodF, cfg.domain[0] / TN[0], 0, 0] }), target: S.trc.a, blend: 'add', count: 42 * BD.n }); BD.t -= dt; if (BD.t <= 0 && !BD.busy) look(); BD.runs++; };
       // where they are, read back four times a second
       const look = () => { const g = BD.puts; BD.busy = true; BD.t = 0.25; E.read(BD.A[0], BDN, 1, a => { BD.busy = false; if (g !== BD.puts) return; const at = []; let far = 0;
-        for (let i = 0; i < BD.n; i++) { const w = a[4 * i + 3], o = BD.at && BD.at[i]; if (!(w > 0.5)) { at.push(null); continue; } const b = { x: a[4 * i], y: a[4 * i + 1], z: a[4 * i + 2], R: BD.a[4 * i] + BD.a[4 * i + 1], wet: w % 1 > 0.1 }; far = Math.max(far, o ? Math.hypot(b.x - o.x, b.y - o.y, b.z - o.z) / BD.a[4 * i] : 1); at.push(b); }
+        for (let i = 0; i < BD.n; i++) { const w = a[4 * i + 3], o = BD.at && BD.at[i]; if (!(w > 0.5)) { at.push(null); continue; } const b = { x: a[4 * i], y: a[4 * i + 1], z: a[4 * i + 2], R: BD.a[4 * i] + BD.a[4 * i + 1], wet: w % 1 > 0.2, foam: w % 0.25 > 0.1 }; far = Math.max(far, o ? Math.hypot(b.x - o.x, b.y - o.y, b.z - o.z) / BD.a[4 * i] : 1); at.push(b); }
         BD.still = far < 0.002 ? BD.still + 1 : 0; BD.at = at; }, () => { BD.busy = false; }); };
       // may any of them, or its shadow, be in the picture? (a moving one: where it can be by the next look)
       BD.seen = U => { if (!BD.n) return false; if (!BD.at) return true; const e = U.uEye, c = U.uCam, h = U.uFov / 2, w = h * U.uRes[0] / U.uRes[1], d = BD.still ? 0 : 1 / uw; return BD.at.some(b => { if (!b) return false; const x = b.x - e[0], y = b.y - e[1], z = b.z - e[2], R = 5 * b.R + d, f = i => x * c[i] + y * c[i + 1] + z * c[i + 2], q = f(6); return q > -R && Math.abs(f(0)) < Math.max(q, 0) * w + 1.5 * R && Math.abs(f(3)) < Math.max(q, 0) * h + 1.5 * R; }); };
       BD.draw = (U, G) => { const V = Object.assign({}, U, ST(), { uG: G, uAlb: L.alb }), c = 6 * Math.max(1, BD.n); E.draw({ p: BD.pS, U: V, count: c, target: E.hdr, depth: 'less', blend: 'premul' }); E.draw({ p: BD.pB, U: V, count: c, target: E.hdr, depth: 'less', depthWrite: true }); };
       // made with the scene's first picture, out of sight
-      BD.warm = (U, G) => { pass(1e-6, 1, 0); const n = BD.n; BD.n = Math.max(1, n); react(1e-6); BD.n = n; BD.draw(U, G); };
+      BD.warm = (U, G) => { pass(1e-6, 1, 0); const n = BD.n; BD.n = Math.max(1, n); react(1e-6); E.draw({ p: BD.pT, U: Object.assign(ST(), { uFk: [0, 0.01, 0, 0] }), target: S.trc.a, blend: 'add', count: 42 }); BD.n = n; BD.draw(U, G); };
       if (SPL) { const w0 = SPL.warm; SPL.warm = (U, G) => { w0(U, G); if (!BD.n) BD.warm(U, G); }; } }
     S.step = function (dt) {
       if (!(dt > 0)) return;
