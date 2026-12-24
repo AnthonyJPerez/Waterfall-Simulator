@@ -40,7 +40,7 @@ input[type=range]{width:110px;accent-color:var(--accent)}
 .hud.over{z-index:1}
 .meter{width:min(260px,70%);height:4px;border-radius:4px;background:var(--line);overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
-@media (max-width:520px){ button{padding:.5rem .58rem} input[type=range]{width:84px} .sep{display:none} }
+@media (max-width:520px){ #tools{gap:2px} #tools button{padding:.5rem clamp(.2rem,calc((100vw - 300px)/16),.58rem)} .bar{max-width:calc(100% + 22px);margin:0 -11px;padding:8px 6px} button{padding:.5rem .58rem} input[type=range]{width:84px} .sep{display:none} }
 @media (prefers-reduced-motion:reduce){ .hint,.veil,.meter i{transition:none} }
 /* (v63) The scene picker: the Scene button (named after the scene showing, with a small chevron) opens a modal dialog of
    all nine scenes over a dimmed scrim, the water still running behind it: a panel in the middle of a wide screen, a
