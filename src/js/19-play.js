@@ -648,7 +648,7 @@
     else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = last;
     if (j >= 0) { e.preventDefault(); list[j].focus(); }
   });
-  addEventListener('pointerdown', () => { if (WaterSound.on) WaterSound.start(); }, { capture: true });
+  for (const k of ['pointerdown', 'pointerup']) addEventListener(k, () => { if (WaterSound.on) WaterSound.start(); }, { capture: true }); // (a finger may start sound only when it lifts)
   $('sound').addEventListener('click', () => { const v = WaterSound.toggle(); $('sound').textContent = v ? 'Sound on' : 'Sound off'; });
   // ((v64) and the scene's saved work and goals forgotten; a freshet stops, the slider back where it was)
   $('reset').addEventListener('click', () => { if (!cur || busy) return; endFreshet(true); cur.L.regen(); forget(); cur.L.clearWater(); setCamFrom(cur.def); warmLeft = warmTotal = cur.def.warm; say('Reset. The water is refilling.'); });
