@@ -2540,7 +2540,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // once per step: the scene's sources, then the layout everything else reads (o0: depth, velocity, foam, as the
   // classic state pass writes it; o1: the core's own state, with the fastest wave in each cell for the time step)
   const NC_SRC = `
-  uniform sampler2D uClock; uniform float uRep, uEdL; // ((v81) how many of the scene's fixed steps this step stands for)
+  uniform sampler2D uClock; uniform float uRep, uEdL, uEdC; // ((v81) how many of the scene's fixed steps this step stands for)
   vec4 Sl(ivec2 c){ return texelFetch(uState, clamp(c,ivec2(0),uN-1), 0); }
   vec4 Slbil(vec2 cc){ vec2 f=fract(cc-0.5); ivec2 i=ivec2(floor(cc-0.5)); return mix(mix(Sl(i),Sl(i+ivec2(1,0)),f.x), mix(Sl(i+ivec2(0,1)),Sl(i+ivec2(1,1)),f.x), f.y); }
   void main(){
@@ -2594,7 +2594,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
     vec2 m= d==q.x ? q.yz : d*u+mP;
     // ((v101w) neighbours trade momentum through the water's own eddies: a mixing length of uEdL depths, both sides of a face alike; none where the water runs smoothly, below a Reynolds number of 500)
     if(uEdL>0. && d>0.01) for(int k=0;k<4;k++){ vec4 n=Qf(c+(k==0?ivec2(1,0):k==1?ivec2(-1,0):k==2?ivec2(0,1):ivec2(0,-1))); if(n.x<0.01) continue;
-      float hm=min(q.x,n.x), l=uEdL*hm; vec2 nu=ncU(n), du=nu-u; m+=smoothstep(500.,12500.,hm*(length(u)+length(nu))*${(5e5 * (window.WFILM === 0 ? 1 : Math.pow(cfg.unit || 1, 1.5))).toFixed(1)})*min(l*l*length(du)*dtA/(uDx*uDx*uDx),0.2)*hm*du; }
+      float hm=min(q.x,n.x), l=uEdL*hm; vec2 nu=ncU(n), du=nu-u; m+=smoothstep(500.,12500.,hm*(length(u)+length(nu))*${(5e5 * (window.WFILM === 0 ? 1 : Math.pow(cfg.unit || 1, 1.5))).toFixed(1)})*min(l*l*length(du)*dtA/(uDx*uDx*uDx),uEdC)*hm*du; } // (uEdC: a face trades at most this share a step, 0.2 for 1/60 s; above 0.25 a cell could overshoot its neighbours)
     o1=vec4(d, m, bb);
   }`;
   // (v65) drain pass: the share of its outflow a cell can give this stage without going below empty (Bollermann et al.
@@ -2982,7 +2982,7 @@ var<workgroup> wn: atomic<u32>;
   const ncD84 = () => { const f = window.FRICTION || ncFr; if (f !== 'vpe') return 0;
     return cfg.d84 || (!cfg.testbed && window.CORE_D84 && window.PLAY && window.CORE_D84[window.PLAY.scene]) || 0; };
   const NCC = { cfl: cfg.cfl || window.CORE_CFL || (NC1.on ? 0.5 : 0.4), // ((v81) phones 0.5, the scheme's own limit; checked against the known answers)
-    kmax: cfg.kmax || window.CORE_KMAX || 6, eps: Math.min(1e-3, Math.max(1e-4, 0.05 * dx)) };
+    kmax: cfg.kmax || window.CORE_KMAX || (NC1.on ? 8 : 6), eps: Math.min(1e-3, Math.max(1e-4, 0.05 * dx)) };
   ncBedIn();
   L.coreStats = { core: L.core, k: 1, amax: 0, lost: 0, slowSteps: 0, steps: 0, substeps: 0, passes: 0, reads: 0 };
   let ncAmax = 4, ncReading = false, ncN = 0, ncM = 1.25; // ((v81) ncM: the room left for the fastest wave to grow before it is read back again, on phones: more while it is growing)
@@ -2995,6 +2995,7 @@ var<workgroup> wn: atomic<u32>;
     const kw = NC1.on && E.comp && KN.listed();
     let k = ncKf || Math.min(kw && NC1.rk > 1 ? Math.max(12, NCC.kmax) : NCC.kmax, Math.max(1, Math.ceil(dt * ncAmax * (NC1.on ? ncRoom() : 1.15) / (NCC.cfl * dx) - 1e-6)));
     const pl = kw ? plan(k, ncKf ? 1 : NC1.rk) : null; if (pl) k = pl.k;
+    const rl = dt * Math.sqrt(cfg.unit || 1) * 60; // ((v106) this step's length in 1/60 s: what is given or mixed once a step goes by it)
     st.k = k; if (kw) { if (!KN.k) knMake(); const I = KN.i32, Fv = KN.f32; I[0] = SW; I[1] = SH; I[2] = R1W; I[3] = R1H; Fv[5] = dx; Fv[6] = NCC.eps; Fv[16] = ncNu; Fv[17] = ncHc; }
     const UB = { uDomain: cfg.domain, uTime: L.time, uFlow: L.flow, uDx: dx, uN: [SW, SH], uB: L.simB };
     if (kw) { E.runKernel(KN.k.red, KN.u8, [L.q.a, NC1.r1.a, NC1.r1.b], Math.ceil(KN.nb / 64)); NC1.r1.swap(); }
@@ -3041,14 +3042,14 @@ var<workgroup> wn: atomic<u32>;
       E.pass(pNcDrn, U, L.drn);
       U.uStage = 1; if (FC) FC.upd(U, L.q.b); else E.pass(pNcUpd, U, L.q.b); L.q.swap(); // ((v66) FC.upd)
     }
-    if (FC && !ncKf) FC.afterStep(m); // ((v81) not in the check below: a lip pass gives water back to the grid and changes the lips for the next step)
+    if (FC && !ncKf) FC.afterStep(m, rl); // ((v81) not in the check below: a lip pass gives water back to the grid and changes the lips for the next step)
     // (v66) the lip pass, every few steps
     const bT = NC1.on ? NC1.bT : null, sT = bT && !(L.pour[3] > 0) && (NC1.sn = (NC1.sn || 0) + 1) % 4 ? bT : null;
-    E.draw({ p: pNcSrc, blkT: sT, blkR: NC1.bR, U: Object.assign({ uQ: L.q.a, uState: L.state.a, uClock: ncClk.a, uEps: NCC.eps, uImpact: L.impact, uImpactK: L.impactK, uPour: L.pour, uPourV: L.pourV, uFlow: L.flow, uRep: m, uEdL: window.EDL ?? (cfg.testbed ? 0 : 0.11) }, UB, { uTime: L.time }), target: [L.state.b, L.q.b] });
+    E.draw({ p: pNcSrc, blkT: sT, blkR: NC1.bR, U: Object.assign({ uQ: L.q.a, uState: L.state.a, uClock: ncClk.a, uEps: NCC.eps, uImpact: L.impact, uImpactK: L.impactK, uPour: L.pour, uPourV: L.pourV, uFlow: L.flow, uRep: m, uEdL: window.EDL ?? (cfg.testbed ? 0 : 0.11), uEdC: Math.min(0.25, Math.max(0.2, 0.2 * rl)) }, UB, { uTime: L.time }), target: [L.state.b, L.q.b] });
     L.state.swap(); L.q.swap(); surfDirty = true;
     L.time += dt; st.steps += m; st.substeps += k; st.passes += 4 + (NC1.on ? 2 : 6) * k + (L.impSeen === L.impStamp ? 0 : 0);
     // the fastest wave and the clock come back now and then (asynchronously): they set k for the steps after
-    if (!ncReading && (++ncN % (k > 6 ? 2 : m > 1 ? 3 : 8) === 0)) { ncReading = true; st.reads++;
+    if (!ncReading && (++ncN % (k > 6 || rl > 1.2 ? 2 : m > 1 ? 3 : 8) === 0)) { ncReading = true; st.reads++;
       const own = L.own;
       if (NC1.on) E.read(NC1.r1.a, R1W, R1H, b => { ncReading = false; if (own && own.dead) return; const w = []; let c = 0.05, top = 0;
         for (let i = 0; i < b.length; i += 4) if (b[i] > 0) { w.push(b[i]); if (b[i + 2] > c) c = b[i + 2]; if (b[i] > top) top = b[i]; } w.sort((x, y) => y - x);
@@ -3060,16 +3061,16 @@ var<workgroup> wn: atomic<u32>;
         () => { ncReading = false; }); }
   };
   L.step = function (dt) { return L.core === 'new' ? stepNew(dt) : stepClassic(dt); };
-  // ((v81) n fixed steps of dt. On phones they are taken together, as many at a time as fit in six substeps (what the
-  // blocks near water allow) and at most 1/60 s of scene time, choosing the number that wastes least of its last substep:
+  // ((v81) n fixed steps of dt. On phones they are taken together, as many at a time as fit in eight substeps (what the
+  // blocks near water allow) and at most 1/40 s of real time, choosing the number that wastes least of its last substep:
   // the passes that run once a step (the fastest wave, the clock, the sources, the lips) then run a few times a frame)
   L.steps = function (n, dt) {
     if (L.core !== 'new' || !NC1.on || NC1.merge === 0) { for (let i = 0; i < n; i++) L.step(dt); return; }
     const cm = E.comp; E.comp = E.compCan && KN.way !== 'draw';
     NC1.ck = ''; ncFill = n > 60; // (the scene's first fill: many steps are queued before the wave can be read back, and it is speeding up)
     while (n > 0) {
-      const kw = KN.listed(), kd = dt * ncAmax * ncRoom() / (NCC.cfl * dx), top = Math.max(1, Math.min(n, Math.floor((kw && NC1.rk > 1 ? 12 : 6) / kd + 1e-6), Math.max(1, Math.round(NC1.stepMax * (cfg.unit ? 1 / Math.sqrt(cfg.unit) : 1) / dt)))); let m = 1, best = 0;
-      for (let j = 1; j <= top; j++) { const kj = Math.max(1, Math.ceil(j * kd - 1e-6)), e = j / ((kw ? plan(kj, NC1.rk).n / 2 : kj) + 1.5); if (e >= best) { best = e; m = j; } } // (1.5: the once-a-step passes cost about that many substeps)
+      const kw = KN.listed(), kd = dt * ncAmax * ncRoom() / (NCC.cfl * dx), top = Math.max(1, Math.min(n, Math.floor((kw && NC1.rk > 1 ? 12 : NCC.kmax) / kd + 1e-6), Math.max(1, Math.round(NC1.stepMax * (cfg.unit ? 1 / Math.sqrt(cfg.unit) : 1) / dt)))); let m = 1, best = 0;
+      for (let j = 1; j <= top; j++) { const kj = Math.max(1, Math.ceil(j * kd - 1e-6)), e = j / ((kw ? plan(kj, NC1.rk).n / 2 : kj) + 2); if (e >= best) { best = e; m = j; } } // (2: the once-a-step passes cost about that many substeps on a phone)
       stepNew(m * dt, m); n -= m;
     }
     E.comp = cm;
@@ -3089,7 +3090,7 @@ var<workgroup> wn: atomic<u32>;
       const r = n ? e / Math.max(h, 1e-9) : 0, ok = !bad && r < 1e-4; /* (right: 1e-9 and less; friction gone wrong: 5e-4 and up) */ if (!ok) { KN.way = 'draw'; NC1.on = false; NCC.cfl = cfg.cfl || window.CORE_CFL || 0.4; console.warn('the one-pass water step is off on this device'); }
       return L.fastCheck = { ok, mm: n ? 1000 * e / n * (cfg.unit || 1) : 0, deep: n ? 1000 * h / n * (cfg.unit || 1) : 0, bad }; }, () => null);
   };
-  NC1.stepMax = 1 / 60; NC1.cc = NCC;
+  NC1.stepMax = 1 / 40; NC1.cc = NCC; // ((v106) was 1/60; 1/60 puts it back. Not longer: a full lip gives back at most 47 ms of its flow a time)
   // the water carried across a switch of core
   L.setCore = function (k) {
     k = k === 'classic' ? 'classic' : 'new'; if (k === L.core) return k;
@@ -3213,7 +3214,7 @@ var<workgroup> wn: atomic<u32>;
   // this cell's account, w quanta deposited in this cell by landing particles (y, z, w only for the ledger).
   const FLC = Object.assign({ every: 4, hmin: 0.001, dmin: 0.05, cling: 1.0, r0: 0.0, capT: 0.25, qh: 2e-4, curtain: 1, curA: 0.35 }, window.FALLS_OPTS || {}, cfg.fallsOpts || {});
   const FL_LIP = `
-  uniform sampler2D uAcc; uniform float uQv, uDmin, uCling, uR0, uCapT, uHmin;
+  uniform sampler2D uAcc; uniform float uQv, uDmin, uCling, uR0, uCapT, uHmin, uGb;
   ivec2 flE(int k){ return k==0?ivec2(1,0):k==1?ivec2(-1,0):k==2?ivec2(0,1):ivec2(0,-1); }
   void main(){
     ivec2 c=ivec2(gl_FragCoord.xy); vec4 q=Qf(c); float h=q.x, Bc=q.w; vec2 u=ncU(q);
@@ -3239,7 +3240,7 @@ var<workgroup> wn: atomic<u32>;
     vec4 a=texelFetch(uAcc,c,0); float ov=0., rs=0.;
     if(bi<0) rs=max(a.x, -h*uDx*uDx/uQv);                       // no lip here (any more): the account back to the cell
     else ov=max(a.x-(uCapT*rate*uDx/uQv+4.),0.);                // more waiting than the pool takes: down the face
-    ${window.LIPB === 0 ? '' : 'float gB=(0.1*h+0.05*uDx)*uDx*uDx/uQv; rs=min(rs,gB); ov=min(ov,max(gB,0.125*uCapT*rate*uDx/uQv)); // ((v101w) a little at a time: all at once stood up as a needle)'}
+    ${window.LIPB === 0 ? '' : 'float gB=uGb*(0.1*h+0.05*uDx)*uDx*uDx/uQv; rs=min(rs,gB); ov=min(ov,max(gB,uGb*0.125*uCapT*rate*uDx/uQv)); // ((v101w) a little at a time: all at once stood up as a needle. (v106) uGb: more after a step longer than 1/60 s, so that it is as much a second)'}
     o0=w; o1=vec4(float(bi), ov, rs, qb);
   }`;
   const FL_RET = `
@@ -3356,7 +3357,7 @@ var<workgroup> wn: atomic<u32>;
     // ((v83f) the lips' water of the kernels' stages into the accounts
     take(k, KN) { E.runKernel(k, KN.u8, [FLS.acc.a, KN.list, KN.lk, FLS.acc.b], KN.nb); FLS.acc.swap(); },
     // once per step, after the substeps: the lip pass every FLC.every steps (and the return pass after it)
-    afterStep(m = 1) { const n0 = FLS.n; FLS.n += m; if (m > 1 ? Math.ceil(n0 / FLC.every) * FLC.every >= n0 + m : n0 % FLC.every !== 0) return; const p = flProgs(), U = Object.assign({ uQ: L.q.a, uAcc: FLS.acc.a, uDmin: FLC.dmin, uCling: FLC.cling, uR0: FLC.r0, uCapT: FLC.capT, uHmin: FLC.hmin, uNu: ncNu }, flUB());
+    afterStep(m = 1, rl = 1) { const n0 = FLS.n; FLS.n += m; if (m > 1 ? Math.ceil(n0 / FLC.every) * FLC.every >= n0 + m : n0 % FLC.every !== 0) return; const p = flProgs(), U = Object.assign({ uQ: L.q.a, uAcc: FLS.acc.a, uDmin: FLC.dmin, uCling: FLC.cling, uR0: FLC.r0, uCapT: FLC.capT, uHmin: FLC.hmin, uNu: ncNu, uGb: Math.min(1.5, Math.max(1, rl)) }, flUB());
       const bT = NC1.on ? NC1.bT : null, blkR = NC1.bR;
       E.draw({ p: p.lip, U, target: [FLS.lipW, FLS.lipI], blkT: bT, blkR });
       E.draw({ p: p.ret, U: Object.assign(U, { uLipI: FLS.lipI }), target: [L.q.b, FLS.acc.b], blkT: bT, blkR }); L.q.swap(); FLS.acc.swap(); FLS.stats.lipPasses++; if (L.nc1.kn) L.nc1.kn.dirty = true; },
@@ -3381,7 +3382,7 @@ var<workgroup> wn: atomic<u32>;
     // (tests, data) the lip pass run once on the water as it is now, whether or not falls conserve here (the faces it
     // finds are what conserving would use), then lips()
     survey() { flMake(); if (!FLS.Q) FLS.Q = FLC.qh * dx * dx; const p = flProgs();
-      E.draw({ p: p.lip, U: Object.assign({ uQ: L.q.a, uAcc: FLS.acc.a, uDmin: FLC.dmin, uCling: FLC.cling, uR0: FLC.r0, uCapT: FLC.capT, uHmin: FLC.hmin, uNu: ncNu }, flUB()), target: [FLS.lipW, FLS.lipI] });
+      E.draw({ p: p.lip, U: Object.assign({ uQ: L.q.a, uAcc: FLS.acc.a, uDmin: FLC.dmin, uCling: FLC.cling, uR0: FLC.r0, uCapT: FLC.capT, uHmin: FLC.hmin, uNu: ncNu, uGb: 1 }, flUB()), target: [FLS.lipW, FLS.lipI] });
       return L.falls.lips(); },
     // (tests, data) every lip face now: cell, face (0 +x, 1 -x, 2 +y, 3 -y), its share w, the unit discharge across it
     // (m2/s, the cell's q.e), and the cell's main face; the flow per metre of lip is q
