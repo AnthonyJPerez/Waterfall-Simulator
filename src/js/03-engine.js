@@ -44,7 +44,7 @@ vec3 voronoi(vec2 x){
   return vec3(sqrt(md), hash12(mc), sqrt(md2)-sqrt(md));
 }
 vec3 ACES(vec3 x){ const float a=2.51,b=0.03,c=2.43,d=0.59,e=0.14; return clamp((x*(a*x+b))/(x*(c*x+d)+e),0.,1.); }
-float schlick(float c, float f0){ return f0+(1.-f0)*pow(1.-c,5.); }
+float schlick(float c, float f0){ return f0+(1.-f0)*pow(max(1.-c,0.),5.); } // (max: two unit vectors that point the same way can give a hair over 1 (rounding), and a power of a number below 0 is no number)
 float hgPhase(float c, float g){ float g2=g*g; return (1.-g2)/(4.*PI*pow(1.+g2-2.*g*c,1.5)); }
 // GGX specular D*G approx
 float ggx(vec3 n, vec3 v, vec3 l, float rough){

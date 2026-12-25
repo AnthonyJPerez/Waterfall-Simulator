@@ -609,7 +609,7 @@ void main(){
     lit=SUN_COL*max(dot(n,SUN_DIR),0.)*sv*sCanopy(P)+AMB_COL+alb*(AMB0+0.25*SUN0)*uLt2.z*(1.-vis);
   }
   alb*=uGnd; vec3 col=alb*lit;
-  if(uRimK>0.) col+=(alb+0.02)*SUN_COL*nn.z*uRimK*pow(1.-max(dot(n,-rd),0.),3.)*max(dot(rd,SUN_DIR),0.); // ((v84))
+  if(uRimK>0.) col+=(alb+0.02)*SUN_COL*nn.z*uRimK*pow(1.-clamp(dot(n,-rd),0.,1.),3.)*max(dot(rd,SUN_DIR),0.); // ((v84))
   // wet rock has a sheen: a little of the sky mirrored
   { vec3 nf=n; if(gShine>0.01) nf=normalize(n+0.45*gShine*(vec3(noise3(P*UNIT/0.016+3.),noise3(P*UNIT/0.016+19.),noise3(P*UNIT/0.016+37.))-0.5)); /* (a film lies over the stone's grain: glints, not a sheet) */ vec3 rr=reflect(rd,nf); float sh=mix(0.25*wet,0.8,gShine); if(uLt2.w>0.5) sh*=mix(1.,0.08+0.92*smoothstep(0.45,0.95,rr.y),wet); /* (a wall seen from in front mirrors the dark woods across from it, not the sky) */ rr.y=abs(rr.y); float dry=1.-smoothstep(WTHR,WTHR*4.,texture(uState,uv).x);
     col+=sh*(uLt2.w>0.5 ? dry*schlick(max(dot(-rd,nf),0.2),0.03) : schlick(max(dot(-rd,nf),0.),0.03))*skyColor(rr)*(uMat.x>0.5 ? 1. : 0.6)*nn.w; // ((v79) dry: not on the bed under water)
@@ -618,7 +618,7 @@ void main(){
 #ifdef SKY_ORIGIN
   if(deskO>0.5){ vec4 dp=deskThings(uEye,rd,0.06+pxw*8.); col=mix(col,dp.rgb*(AMB_COL*0.6+SUN_COL*0.12),dp.a); }
 #endif
-  o=vec4(applyFog(col,rd,t),t);
+  o=vec4(clamp(applyFog(col,rd,t),0.,6e4),t); // ((v112) a dot without a value would spoil a whole block of the bed's small copies, which the view under water reads: black walls)
 }`;
     const pGround = E.program(WIN(GROUND_FS), WIN(GROUND_VS));
     // (v67, three.js move phase 3) three.js draws the plot's ground as a mesh displaced from the height map, writing
@@ -1929,9 +1929,9 @@ void main(){
   // from the eye follows how thick it is here beside its thickest nearby (a cylinder: cos = half chord / radius). Before,
   // the slope of the log of the thickness stood in for it, and that is steep all along an edge: every clear fall was
   // drawn with a white outline, the whole sky mirrored in it)
-  vec2 gd=vec2(gx,gy)*(1.-fl); float gl=length(gd), kr=mix(t.r/max(rm,1e-3),1.,fl), cc=mix(1.,sqrt(clamp((kr-0.2000)/(1.-0.2000),0.12,1.)),smoothstep(0.02,0.25,gl)), sc=sqrt(1.-cc*cc);
+  vec2 gd=vec2(gx,gy)*(1.-fl); float gl=length(gd), kr=mix(t.r/max(rm,1e-3),1.,fl), cc=mix(1.,sqrt(clamp((kr-0.2000)/(1.-0.2000),0.12,1.)),smoothstep(0.02,0.25,gl)), sc=sqrt(max(1.-cc*cc,0.));
   float lipA=0.; if(uLipF>0. && young>0.15){ float wr=t.r, wp=0.04/(texture(uG,vUV).a*uFov/uRes.y*uUnit)*uST.x; for(int k=0;k<4;k++) wr=min(wr,texture(uSheet,vUV+vec2((k<2 ? 1. : 2.)*(k%2==0 ? wp : -wp),0.)).r); lipA=uLipF*(1.-smoothstep(0.1,0.4,wr/t.r)); }
-  float sf=min(uEndK,1.)*clamp(-t.g/t.r,0.,1.), se=gl>1e-4 ? (1.-smoothstep(60.,150.,WeS))*(1.-smoothstep(0.1,0.4,young))*smoothstep(0.45,0.85,uEndS*gd.y/gl) : 0.; cc=mix(cc,1.,max(max(smoothstep(0.35,0.8,sf),se),lipA*smoothstep(0.2,0.6,young))); sc=sqrt(1.-cc*cc); // ((v99a) no outline where it meets the pool)
+  float sf=min(uEndK,1.)*clamp(-t.g/t.r,0.,1.), se=gl>1e-4 ? (1.-smoothstep(60.,150.,WeS))*(1.-smoothstep(0.1,0.4,young))*smoothstep(0.45,0.85,uEndS*gd.y/gl) : 0.; cc=mix(cc,1.,max(max(smoothstep(0.35,0.8,sf),se),lipA*smoothstep(0.2,0.6,young))); sc=sqrt(max(1.-cc*cc,0.)); // ((v99a) no outline where it meets the pool)
   vec2 gu= gl>1e-4 ? gd/gl : vec2(0.);
   // ((v105) a sheet as smooth as glass shows almost nothing in the shade, and no real one is: water that arrives in turbulence (4 q / nu
   // from 2000 to 8000) keeps its ripples as it falls. They ride down with it, drawn out by its speed, and each bends and mirrors light as a
@@ -2765,7 +2765,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
   float lv=mix(vW.x,vW.y,clamp(p.x/max(2.*L,1e-3)+0.5,0.,1.)), wt=max(vW.z*0.85,smoothstep(lv+0.35*r,lv+0.05*r,P.y)); if(lv<-1e2) lv=-1e3; al*=mix(1.,wood ? 0.5 : 0.55,wt); al*=uGnd;
   float ao=mix(0.4,1.,smoothstep(-0.1,1.3,(P.y-vW.w)/r+0.35*N.y)), vis=pow(sVis2(P.xz).x,uLt2.y); if(uLt2.w>0.5) gAmb=sAmb(N)*vis; float su=uLt2.w>0.5 ? bd_sun(P) : 1.;
   vec3 col=al*(SUN_COL*max(dot(N,SUN_DIR),0.)*su*sCanopy(P)+AMB_COL*(uLt2.w>0.5 ? 0.75+0.25*N.y : 0.55+0.45*N.y)*ao+(AMB0*1.2+SUN0*0.16)*(0.5-0.5*N.y)*0.5*ao);
-  if(P.y>lv && wt>0.01){ vec3 rf=reflect(rd,N); float F=0.03+0.6*pow(1.-max(dot(N,-rd),0.),5.); col=mix(col,sSky(normalize(rf+vec3(0.,0.15,0.)),0.35)*vis,F*wt*(wood ? 0.6 : 1.)); col+=SUN_COL*su*sCanopy(P)*wt*0.25*pow(max(dot(rf,SUN_DIR),0.),wood ? 30. : 90.); }
+  if(P.y>lv && wt>0.01){ vec3 rf=reflect(rd,N); float F=0.03+0.6*pow(1.-clamp(dot(N,-rd),0.,1.),5.); col=mix(col,sSky(normalize(rf+vec3(0.,0.15,0.)),0.35)*vis,F*wt*(wood ? 0.6 : 1.)); col+=SUN_COL*su*sCanopy(P)*wt*0.25*pow(max(dot(rf,SUN_DIR),0.),wood ? 30. : 90.); }
   o=vec4(applyFog(col,rd,T),T); gl_FragDepth=clamp(dot(P-uEye,uCam[2])/S_ZF,0.,1.); }`, VS(0));
       const ST = () => ({ uB0: BD.A[0], uB1: BD.A[1], uB2: BD.A[2], uB3: BD.A[3], uP: BD.P, uState: L.state.a, uSimB: L.simB, uDomain: cfg.domain, uTime: L.time, uFlow: L.flow });
       const pass = (dt, n, k) => { E.draw({ p: BD.pU, U: Object.assign(ST(), { uTerr: L.terr, uDt: dt, uBK: [n, BD.still < 2 ? BD.runs % 6 : -1, BD.H, BD.n] }), target: BD.B }); const t = BD.A; BD.A = BD.B; BD.B = t; };
