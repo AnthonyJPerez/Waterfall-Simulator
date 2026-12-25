@@ -499,5 +499,30 @@
     "sha256": "9be65d1295ba2608ee45450b93b6003dffc6f6807c29627831352b08ce1a9e51"
    }
   }
+ },
+ "stone": {
+  "licence": "CC0 1.0: Poly Haven scans rock_08 (weathered, 1.5 m a tile) and rock_face_04 (split, 2 m), their colour over its own mean, times 0.24, and their relief out of the normal map: 24 mm from black to white, without the waves longer than about 25 cm",
+  "files": {
+   "weathered_color.webp": {
+    "b64": "",
+    "bytes": 356696,
+    "sha256": "1a42c503479ad24a164548a64a49d94884104e6bf71ffd64ac5200d110aa04c8"
+   },
+   "weathered_height.webp": {
+    "b64": "",
+    "bytes": 58690,
+    "sha256": "e76d1212845635da310fa46789c40235e3277a6f1d70a7dcec7ce30d380542fd"
+   },
+   "split_color.webp": {
+    "b64": "",
+    "bytes": 432998,
+    "sha256": "13b9142a216c8faef15dfa85bb5c914b7e9cb54b0f5287fa960f680df29ecb09"
+   },
+   "split_height.webp": {
+    "b64": "",
+    "bytes": 105334,
+    "sha256": "49049cdaff2694e5dce54e2539fd5898ad7484cfd1d48e8990410603da9eea3f"
+   }
+  }
  }
 }

@@ -158,8 +158,8 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   float sid, sc; float st=looseStones(x+vec2(4.1,1.3),4.2,0.03,0.08,0.4,sid,sc)*smoothstep(0.88,0.98,u)*smoothstep(1.25,1.1,u);
   vec3 stC=mix(vec3(0.14,0.14,0.13),vec3(0.26,0.25,0.23),fract(sid*7.3))*(0.75+0.5*fbm(x*8.+sid,4));
   stC=mix(stC,stC*vec3(0.55,0.75,0.4),smoothstep(CREST+0.04,CREST,p.y));
-  a=mix(a,stC,smoothstep(0.004,0.02,st)*smoothstep(0.,0.3,sc));
-  { float si2, sc2; float s2=springStones(x,u,si2,sc2); vec3 c2=mix(vec3(0.10,0.10,0.098),vec3(0.19,0.185,0.17),fract(si2*7.3))*(0.7+0.6*fbm(x*9.+si2,4)); c2=mix(c2,moss*0.9,smoothstep(CREST+0.05,CREST+0.12,p.y)*smoothstep(0.35,0.6,fbm(x*5.+si2*3.,3)+0.15)); a=mix(a,c2,smoothstep(0.004,0.02,s2)*smoothstep(0.,0.25,sc2)); }
+  float stK=smoothstep(0.004,0.02,st)*smoothstep(0.,0.3,sc); a=mix(a,stC,stK); // (stK: how much of this is stone)
+  { float si2, sc2; float s2=springStones(x,u,si2,sc2); vec3 c2=mix(vec3(0.10,0.10,0.098),vec3(0.19,0.185,0.17),fract(si2*7.3))*(0.7+0.6*fbm(x*9.+si2,4)); c2=mix(c2,moss*0.9,smoothstep(CREST+0.05,CREST+0.12,p.y)*smoothstep(0.35,0.6,fbm(x*5.+si2*3.,3)+0.15)); { float k2=smoothstep(0.004,0.02,s2)*smoothstep(0.,0.25,sc2); a=mix(a,c2,k2); stK=max(stK,k2); } }
   float lipK=(1.-smoothstep(0.3,0.45,length(x-LIP-vec2(0.05,0.)))) * step(CREST-0.12,p.y)*step(p.y,CREST+0.25);
   a=mix(a,stC*vec3(0.8,0.95,0.75),lipK);
   // the runnel bed: wet dark gravel
@@ -167,7 +167,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   a=mix(a,vec3(0.2,0.18,0.15)*(0.7+0.6*fbm(x*30.,3)),inRun);
   float pid, pm; shrubAt(x,pid,pm);
   if(pm>0.5){ float t=fract(pid*5.7); a=(t<0.45?vec3(0.022,0.055,0.014):t<0.8?vec3(0.035,0.08,0.02):vec3(0.06,0.105,0.028))*(0.8+0.4*fbm(x*3.,3)); }
-  alb=a; rough= pm>0.5 ? 1. : mix(0.6,0.85,onBank);
+  alb=a; rough= pm>0.5 ? 0.7 : mix(1.,0.8,max(max(onBank,stK),max(lipK,inRun))); // ((v112) over 0.86 is bare sand: the look (18-look.js, uSand) keeps the rock's pattern off it)
   vec3 g=fbmd(x*30.,3); vec3 gg=fbmd(x*90.,2);
   nd=normalize(n+vec3(-g.y,0.,-g.z)*0.05+vec3(-gg.y,0.,-gg.z)*0.03);
 }
