@@ -450,8 +450,7 @@ CK.loadGroundOnce = async function () {
 // decodes them when the creek is first built, as CK.loadKit does the kit, and unpacks them to linear rgba16f: S0 the
 // sharp level with its own mips (2x2 means, for a reflection's footprint narrower than the first blurred level), SB the
 // atlas (no mips: each tile is a level). A phone (window.LOWRES) gets S0 at half size (each texel the mean of four, in
-// linear); the atlas stays whole (its smallest tiles are 32 px). Only the creek's render program reads them (Landscape
-// cfg.rend, #define SKY_MAP); no other scene decodes or holds them. A missing or undecodable sky stops the creek as the
+// linear); the atlas stays whole (its smallest tiles are 32 px). No other scene decodes or holds them. A missing or undecodable sky stops the creek as the
 // kit does (its error's assets says whose fault it is), and nothing falls back to the procedural sky.
 // Unpack: linear = B * (exp2(c * K) - 1), c = byte / 255 (B, K: tools/sky.js checks the manifest's); uHalf (phones):
 // each texel the mean of four decoded texels
@@ -830,13 +829,11 @@ vec3 skyColor(vec3 rd){
   return c;
 }
 `;
-// (v59) reading the sky panorama (CK.loadSky) in the creek's render program. SKY_MAP is defined there only (Landscape
-// cfg.rend), which alone binds uSky0 (the sharp level, linear, with its own 2x2-mean mips) and uSkyB (the atlas: levels
+// (v59) reading the sky panorama (CK.loadSky), where SKY_MAP is defined (18-look.js): uSky0 (the sharp level, linear,
+// with its own 2x2-mean mips) and uSkyB (the atlas: levels
 // 1 to 6 blurred with Beckmann lobes of roughness 0.01*2^i, and the irradiance tile). The layout is hemi-octahedral with a
 // horizon bias of 0.2: the image centre is the zenith and its edges are 11.5 deg below the horizon; clamp to edge, no
-// seam. The engine's frame (+y up, azimuth atan(z, x)) and units (those of skyColor). The renderer reads it in three
-// places (LandscapeRenderSrc, #ifdef SKY_MAP): the mirror ray's sky (reflScene, at the roughness gSkyA that shadeWater
-// works out for its pixel), broken water's blurred sky (ROUGH_REFL), and the ground's sky light (skyIrr). The sun is the
+// seam. The engine's frame (+y up, azimuth atan(z, x)) and units (those of skyColor). The sun is the
 // engine's own: the map's was rolled off, and the glints are drawn as before.
 CK.SKY_GLSL = `
 #ifdef SKY_MAP

@@ -16,8 +16,7 @@
 //    and fed into the carried foam. Fast shallow water is rougher by its Froude number (the sky is blurred, the glint
 //    spread): solved quantities only, no drawn ripples
 //  - thin water (under K.film metres) is a wet, glossy film over the rock: no tint, no scattering, a mirror and glint
-// (v65) The Simple look: a second, cheaper way to draw the same simulation (the Look button: Photo / Simple). Photo is
-// the renderer above, unchanged. Simple draws only what the solver computed, as a traditional game draws its water:
+// (v65) The Simple look: it draws only what the solver computed, as a traditional game draws its water:
 //  - the ground: a grid mesh over the plot (one vertex per water cell, at the height map's mean over the cell, and
 //    rings of ever larger cells around it, out to the scene's own ground beyond the plot), lit by the sun through the
 //    baked shadow and by the sky through the baked AO; rock darker where it is wet (beside and just above the water,
