@@ -2006,6 +2006,31 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   vec4 F(ivec2 c){ if(c.x<0||c.y<0||c.x>=uN.x||c.y>=uN.y) return vec4(0); return texelFetch(uFlux, c, 0); }
   float B(ivec2 c){ return texelFetch(uB, clamp(c,ivec2(0),uN-1), 0).r; }
   `;
+  // ((v110) water that shoots down rock carries air. It stays glassy until the turbulence off the rock has grown through to its surface: 13.6 k
+  // (sin a)^0.08 (q / sqrt(g sin a k^3))^0.71 down the slope from where it ran slowly (Wood; q: flow per metre of width, k: the rock's roughness, 1 cm,
+  // which hardly matters), or until it leaps off a ledge, because it comes down stirred through and through. From there on it holds 0.9 sin a of air (Hager,
+  // from Straub and Anderson's flumes), and takes it in or loses it as fast as bubbles rise through it (0.4 m/s). The walk goes up the stream in
+  // steps of the way that water of this speed flies while it falls by half its own depth, so it finds ledges that matter to this water, small or large.
+  // uChuA 0: no such air)
+  const CHUTE_AIR = `
+  uniform float uChuA;
+  float chuBed(vec2 x){ vec2 f=fract(x-0.5); ivec2 i=ivec2(floor(x-0.5)); return mix(mix(B(i),B(i+ivec2(1,0)),f.x),mix(B(i+ivec2(0,1)),B(i+ivec2(1,1)),f.x),f.y); }
+  float chuteAir(vec2 cc, float d, vec2 vel, float foam, float dt){
+    float V=length(vel)*sqrt(UNIT), D=d*UNIT, o=foam;
+    for(int k=(uChuA>0. && D>0.002 && V>0.5 && V*V>28.4*D)?0:1; k<1; k++){
+      float q=V*D, h=max(max(V*sqrt(D/9.81),0.0115*pow(505.*q,0.713)),1.5*uDx*UNIT), z0=chuBed(cc)*UNIT, z1=z0, z2=z0, v1=V, d1=D, s=0., zs=z0, ss=0.; vec2 x=cc; bool leap=false;
+      for(int i=0;i<16;i++){
+        vec4 w=S(ivec2(x)); float v=length(w.yz); if(v<1e-4) break; x-=w.yz*(h/(v*uDx*UNIT));
+        if(x.x<1. || x.y<1. || x.x>float(uN.x)-1. || x.y>float(uN.y)-1.) break;
+        w=S(ivec2(x)); v=length(w.yz)*sqrt(UNIT); float dd=w.x*UNIT; if(dd<0.001 || v*v<14.1*dd) break;
+        float z=chuBed(x)*UNIT; // z, z1, z2: the rock here, a step and two steps further down; thrown water would keep to the slope and fall by g h^2 / 2 v^2
+        if(i>0 && 2.*z1-z-4.905*h*h/max(v1*v1,0.1)-z2>0.5*d1){ leap=true; break; }
+        z2=z1; z1=z; v1=v; d1=dd; s+=h; if(i<3){ zs=z; ss=s; } }
+      float t=ss>0. ? max((zs-z0)/ss,0.) : 0., sn=t/sqrt(1.+t*t), L=0.136*pow(max(sn,0.02),0.08)*pow(q/(sqrt(9.81*max(sn,0.02))*0.001),0.713), w=leap ? 1. : smoothstep(0.8,1.3,s*sqrt(1.+t*t)/L);
+      float C=w*min(0.9*sn,0.7)*sizeRough(sizeWe(V/sqrt(UNIT),d)), F=1.-exp(-5.*C);
+      o=mix(foam,F,(F>foam ? 1. : w)*uChuA*(1.-exp(-dt*sqrt(UNIT)*0.4/D))); }
+    return o; }
+  `;
   const FLUX_BODY = `
 #ifdef IMPACT_HEAD
 #ifndef IMPACT_PULSE
@@ -2148,6 +2173,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
     }
     vec2 p=(vec2(c)+0.5)*uDx;
     float bb=B(c);
+    foam=chuteAir(vec2(c)+0.5, d, vel, foam, uDt);
     simSources(p, bb, d, vel, foam, uDt, uTime);
     // falling water landing here (counted from the pour particles) churns air into the pool
     { float hit=texture(uImpact,(vec2(c)+0.5)/vec2(uN)).r*uImpactK;
@@ -2171,7 +2197,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
     if(d<0.002) foam*=0.9;
     o=vec4(d, vel, clamp(foam,0.,1.5));
   }`;
-  let pState = E.program(SIMHDR + STATE_BODY);
+  let pState = E.program(SIMHDR + CHUTE_AIR + STATE_BODY);
 
   // ---------- water with momentum (cfg.swe) ----------
   // The pipe solver above moves water by the slope of the surface where it stands, so nothing in it can overshoot,
@@ -2252,11 +2278,11 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   let pSurf = surfOn ? E.later(SIMHDR + window.LandscapeSurfSrc) : null;
   let surfDirty = true;
   L.surfUpdate = function () { if (!pSurf || !surfDirty) return; E.pass(pSurf, { uState: L.state.a, uB: L.simB, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time }, L.surf); surfDirty = false; };
-  L.time = 0; L.flow = 1; L.pour = [0, 0, 1, 0]; L.pourV = [0, 1, 0, 0]; L.pourA = [0, 0, 1, 0]; /* ((v103) see patch103wb.js) V: speed outward, the stream's radius; A: the air it takes in: x, z, radius, how much */ L.impact = E.tex(1, 1, { fmt: 'rgba16f' }); L.impactK = 0;
+  L.time = 0; L.flow = 1; L.pour = [0, 0, 1, 0]; L.pourV = [0, 1, 0, 0]; L.pourA = [0, 0, 1, 0]; /* ((v103) see patch103wb.js) V: speed outward, the stream's radius; A: the air it takes in: x, z, radius, how much */ L.impact = E.tex(1, 1, { fmt: 'rgba16f' }); L.impactK = 0; L.chuteAir = window.CHUTE_AIR ?? 1; /* ((v110) 0: water shooting down rock takes in no air) */
   L.clearWater = function () { for (const t of [L.state.a, L.state.b, L.flux.a, L.flux.b].concat(L.face ? [L.face.a, L.face.b] : [], L.air ? [L.air.a, L.air.b] : [])) E.clear(t); L.time = 0; };
   const MOMN = cfg.momN || window.MOMN || 6;
   L.step = function (dt) {
-    const U = { uFlow: L.flow, uPour: L.pour, uPourV: L.pourV, uImpact: L.impact, uImpactK: L.impactK, uState: L.state.a, uFlux: L.flux.a, uB: L.simB, uDt: dt, uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uImpB: L.impB, uMomN: ((L.stepN = (L.stepN || 0) + 1) % MOMN === 0) ? MOMN : 0 };
+    const U = { uFlow: L.flow, uChuA: L.chuteAir, uPour: L.pour, uPourV: L.pourV, uImpact: L.impact, uImpactK: L.impactK, uState: L.state.a, uFlux: L.flux.a, uB: L.simB, uDt: dt, uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uImpB: L.impB, uMomN: ((L.stepN = (L.stepN || 0) + 1) % MOMN === 0) ? MOMN : 0 };
     if (L.impStamp !== L.impSeen && impOn()) {
       E.pass(pImpB, { uImpRaw: L.impact, uImpK: L.impactK, uDir: [1, 0], uFinal: 0, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time }, L.impT);
       E.pass(pImpB, { uImpRaw: L.impT, uImpK: 1, uDir: [0, 1], uFinal: 1, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time }, L.impB); L.impSeen = L.impStamp; }
@@ -2574,6 +2600,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
     }
     vec2 p=(vec2(c)+0.5)*uDx;
     float bb=B(c);
+    foam=chuteAir(vec2(c)+0.5, d, vel, foam, dtA);
     for(int kr=0; kr<int(uRep+0.5); kr++) simSources(p, bb, d, vel, foam, dtA/uRep, uTime);
     { float hit=texture(uImpact,(vec2(c)+0.5)/vec2(uN)).r*uImpactK;
       for(int kh=(hit>0.001 && d>0.01)?0:1; kh<1; kh++){
@@ -2982,7 +3009,7 @@ var<workgroup> wn: atomic<u32>;
   const MRT = s => s.replace('in vec2 vUV; out vec4 o;', 'in vec2 vUV; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;');
   const MRT3 = s => s.replace('in vec2 vUV; out vec4 o;', 'in vec2 vUV; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; layout(location=2) out vec4 o2;');
   const ncCap = ncHc > 0 ? '\n#define NC_CURTAIN 1\n' + NC_CUR : ''; // ((v106) a scene with no falls has no sheets, but its water has edges too)
-  const pNcFlux = E.program(MRT3(SIMHDR + NCG + ncCap + NC_FLUX)), pNcUpd = E.program(SIMHDR + NCG + NC_UPD), pNcSrc = E.program(MRT(SIMHDR + NCG + NC_SRC));
+  const pNcFlux = E.program(MRT3(SIMHDR + NCG + ncCap + NC_FLUX)), pNcUpd = E.program(SIMHDR + NCG + NC_UPD), pNcSrc = E.program(MRT(SIMHDR + NCG + CHUTE_AIR + NC_SRC));
   const pNcRed = E.program(HDR + NC_RED), pNcClk = E.program(HDR + NC_CLK), pNcDrn = E.program(SIMHDR + NCG + NC_DRN);
   let pNcSeedN = null, pNcSeedC = null; const pNcBed = E.program(SIMHDR + NCG + NC_BED);
   // ((v81) the one-pass step: on for phones, or window.NC_FAST = 1 / 0. allOn: steps still to run on every block, after
@@ -3095,7 +3122,7 @@ var<workgroup> wn: atomic<u32>;
     if (FC && !ncKf) FC.afterStep(m, rl); // ((v81) not in the check below: a lip pass gives water back to the grid and changes the lips for the next step)
     // (v66) the lip pass, every few steps
     const bT = NC1.on ? NC1.bT : null, sT = bT && !(L.pour[3] > 0) && (NC1.sn = (NC1.sn || 0) + 1) % 4 ? bT : null;
-    E.draw({ p: pNcSrc, blkT: sT, blkR: NC1.bR, U: Object.assign({ uQ: L.q.a, uState: L.state.a, uClock: clk, uEps: NCC.eps, uImpact: L.impact, uImpactK: L.impactK, uPour: L.pour, uPourV: L.pourV, uFlow: L.flow, uRep: m, uEdL: window.EDL ?? (cfg.testbed ? 0 : 0.11), uEdC: Math.min(0.25, Math.max(0.2, 0.2 * rl)) }, UB, { uTime: L.time }), target: [L.state.b, L.q.b] });
+    E.draw({ p: pNcSrc, blkT: sT, blkR: NC1.bR, U: Object.assign({ uQ: L.q.a, uState: L.state.a, uClock: clk, uEps: NCC.eps, uImpact: L.impact, uImpactK: L.impactK, uPour: L.pour, uPourV: L.pourV, uFlow: L.flow, uRep: m, uChuA: L.chuteAir, uEdL: window.EDL ?? (cfg.testbed ? 0 : 0.11), uEdC: Math.min(0.25, Math.max(0.2, 0.2 * rl)) }, UB, { uTime: L.time }), target: [L.state.b, L.q.b] });
     L.state.swap(); L.q.swap(); surfDirty = true;
     L.time += dt; st.steps += m; st.substeps += k; st.passes += 4 + (NC1.on ? 2 : 6) * k + (L.impSeen === L.impStamp ? 0 : 0);
     // the fastest wave and the clock come back now and then (asynchronously): they set k for the steps after
@@ -3208,7 +3235,7 @@ var<workgroup> wn: atomic<u32>;
       flux: await T(() => E.draw({ p: pNcFlux, U, target: [L.fx, L.fy, L.sc] })),
       drn: await T(() => E.pass(pNcDrn, U, L.drn)),
       upd: await T(() => E.pass(pNcUpd, Object.assign({}, U, { uDrn: L.drn }), L.q1)),
-      src: await T(() => E.draw({ p: pNcSrc, U: Object.assign({}, U, { uState: L.state.a, uImpact: L.impact, uImpactK: L.impactK, uPour: [0, 0, 1, 0], uPourV: [0, 1, 0, 0], uRep: 1 }), target: [L.state.b, L.q.b] })),
+      src: await T(() => E.draw({ p: pNcSrc, U: Object.assign({}, U, { uState: L.state.a, uImpact: L.impact, uImpactK: L.impactK, uPour: [0, 0, 1, 0], uPourV: [0, 1, 0, 0], uChuA: L.chuteAir, uRep: 1 }), target: [L.state.b, L.q.b] })),
       classicStep: await T(() => stepClassic(dt)) };
   };
   // ((v103) see patch103wa.js) L.splash: a rock of radius R that has just been put at (x, z), its ground baked already, and struck the water at U
@@ -3454,7 +3481,7 @@ precision highp float; in vec3 vP; out vec4 o; uniform vec3 uEye; void main(){ o
   let pMesh = (window.MESH ?? 1) ? E.later(MESH_FS, meshVS()) : null; L.meshOn = !!pMesh;
   // debugging aid: recompile the render program in place (new #define values and/or a re-evaluated shader body)
   L.rebuildSim = function (defs) { L.hotSimDefs = Object.assign(L.hotSimDefs || {}, defs || {}); const H = withDefs(SIMHDR, L.hotSimDefs);
-    pState = E.program(H + STATE_BODY); pFlux = E.program(H + FLUX_BODY); if (cfg.swe) { pFace = E.program(H + FACE_BODY); pFluxS = E.program(H + FLUXS_BODY); } pImpB = E.program(H + IMPB_BODY); L.impSeen = -1;
+    pState = E.program(H + CHUTE_AIR + STATE_BODY); pFlux = E.program(H + FLUX_BODY); if (cfg.swe) { pFace = E.program(H + FACE_BODY); pFluxS = E.program(H + FLUXS_BODY); } pImpB = E.program(H + IMPB_BODY); L.impSeen = -1;
     if (!impOn()) E.clear(L.impB); return 'ok'; };
   // recompile the terrain generator and the baked colour/normal maps with new #define values, then re-bake:
   // changes to genTerrain or terrainMaterial take effect without restarting

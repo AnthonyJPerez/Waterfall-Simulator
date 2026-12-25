@@ -1,8 +1,8 @@
 // (no-falls scenes, 1 Dec 2026) Scene 10, rock slide chute: a smooth bedrock slab 3.5 m long at 25 degrees and 0.9 m
 // wide, fed by a calm pool-and-run, sliding into a plunge pool. True size: 8 x 5 m plot, 1.5 cm cells, real metres and
 // seconds. 10 L/s at the normal setting (0 to 16 L/s on the slider); the water comes in through the bed of the run, so
-// the flow is set exactly. Where the slab's water turns from glass to white follows the plan's calculation 12 (the
-// inception length of smooth chutes), worked out here from the flow per metre and the slab's roughness.
+// the flow is set exactly. Where the slab's water turns from glass to white follows from its flow, slope and ledges
+// (CHUTE_AIR in 04-landscape.js).
 // Scene-only: its own terrain, sources and material. No shared code is changed by this block.
 'use strict';
 window.SCENES = window.SCENES || {};
@@ -153,10 +153,6 @@ float genTerrain(vec2 p){
 float wallMask(vec3 q){ return smoothstep(0.02,0.15,bankD(q.xz)); }
 // the flow: 40 L/s at the normal setting ((v99wf) 20 before), put in through the bed at the top of the run
 float flowQ(){ return 0.040*uFlow; }
-// calculation 12: smooth-chute inception length L = 13.6 k (q / sqrt(g sin(a) k^3))^0.71, k the rock's roughness.
-// Water-worn rock: k = 6 mm. q is the flow per metre of trough width. (The coefficient is from memory in the math
-// report and needs checking.)
-float glassLen(){ float k=0.006, q=max(flowQ(),1e-5)/(2.*HW); return 13.6*k*pow(q/sqrt(9.81*0.4*k*k*k),0.71); }
 void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam, float dt, float t){
   float x=p.x;
   if(t<0.001){
@@ -165,13 +161,6 @@ void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam
   }
   // inflow through the bed of the run, over 0.3 x 0.6 m
   if(x>0.1 && x<0.4 && abs(p.y-midZ(x))<0.3){ d+=dt*flowQ()/(0.3*0.6); }
-  // glass to white: past the inception point the bed's turbulence reaches the surface, so the water carries air; most of it
-  // just below each ledge, less on the smooth rock between
-  if(x>X0 && x<X1+0.1 && d>0.001){
-    float s=(x-X0)*1.09, Lg=glassLen(), w=smoothstep(Lg,Lg+0.35,s), lg=0.;
-    for(int i=0;i<2;i++){ float q=x-ledgeX(i,p.y); lg=max(lg,smoothstep(-0.02,0.06,q)*exp(-max(q,0.)*2.2)); }
-    foam=max(foam,w*mix(0.5,0.92,lg)*(0.75+0.25*hash12(p*41.+floor(t*30.))));
-  }
   if(x>uDomain.x-0.2) d*=0.85;
 }
 ${CK.FOREST_SKY}
