@@ -1,7 +1,7 @@
 // ((v105) under water) what the camera sees once its lens is in the water. Nothing here runs while the lens is clear of it,
 // but for one small read-out of the water's level when the eye is low (UW.look). Everything follows from the lens's place in
 // the solved water and from real sizes: no scene has a value of its own.
-//   maps   (the water's grid) A: level, depth, air, how much of that air was plunged; B: current, foam, mud; C: the light that
+//   maps   (the water's grid) A: level, depth, air, how much of the depth that air fills; B: current, foam, mud; C: the light that
 //          reaches the water, sky's in rgb, the sun's share in a
 //   surf   the water surface as the lens sees it from below: slope, distance
 //   sky    everything above the water, all round, as a disc: a direction's place is its horizontal part. The bend at the
@@ -28,7 +28,7 @@ uniform sampler2D uState, uSimB, uTrc, uAir, uRip; uniform vec2 uSN; uniform flo
 in vec2 vUV; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 l;
 void main(){ ivec2 c=ivec2(gl_FragCoord.xy), M=ivec2(uSN)-1; vec2 uv=(vec2(c)+0.5)/uSN, p=uv*uDomain; vec4 s=texelFetch(uState,c,0); float bd=texelFetch(uSimB,c,0).r, e=uRef;
   if(s.x>WTHR) e=bd+s.x+uRipN*textureLod(uRip,uv,0.).r; else { float w=0., z=0.; for(int j=-2;j<=2;j++) for(int i=-2;i<=2;i++){ ivec2 n=clamp(c+ivec2(i,j),ivec2(0),M); vec4 q=texelFetch(uState,n,0); if(q.x>WTHR){ w+=1.; z+=q.x+texelFetch(uSimB,n,0).r; } } if(w>0.) e=z/w; s=vec4(0.); }
-  vec4 t=textureLod(uTrc,uv,0.); vec4 a4=textureLod(uAir,uv,0.); vec2 ar=vec2(a4.a==0. ? a4.r : min(abs(a4.a),1.),a4.g); /* ((v110) the cloud's density; the first channel is what it makes of the surface) */ vec3 P=vec3(p.x,e+0.01,p.y);
+  vec4 t=textureLod(uTrc,uv,0.); vec4 a4=textureLod(uAir,uv,0.); vec2 ar= a4.a==0. ? a4.rg : vec2(min(abs(a4.a),1.),a4.b); /* ((v110) the cloud's density; the first channel is what it makes of the surface) */ vec3 P=vec3(p.x,e+0.01,p.y);
   a=vec4(e-uRef,s.x,ar.x,ar.y); b=vec4(s.yz,max(clamp(s.w*FOAM_VIS,0.,1.),t.g),t.b);
   gAmb=vec3(1.); l=vec4(sAmb(vec3(0.,1.,0.))*uAmbT*uLt.y*mix(0.25,1.,sVis2(p).y),sSun(P)*sCanopy(P)); }`);
   // the same water for the script: cells of the plot, the highest ground and the water's level, depth and air; beside it the current
