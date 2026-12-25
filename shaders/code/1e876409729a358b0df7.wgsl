@@ -25,17 +25,10 @@ struct FragmentOutput {
 }
 
 const ROT: mat2x2<f32> = mat2x2<f32>(vec2<f32>(0.8f, 0.6f), vec2<f32>(-0.6f, 0.8f));
-const PC: vec2<f32> = vec2<f32>(1.7f, 1.5f);
-const CREST: f32 = 1f;
-const BANK: f32 = 1.13f;
-const BOTTOM: f32 = 0.55f;
-const LIP: vec2<f32> = vec2<f32>(2.72f, 1.5f);
-const GAPW: f32 = 0.175f;
-const VENT_R: f32 = 0.05f;
-const SUN0_: vec3<f32> = vec3<f32>(4f, 3.7f, 3f);
+const SUN0_: vec3<f32> = vec3<f32>(4.3f, 3.9f, 3.1f);
 const AMB0_: vec3<f32> = vec3<f32>(0.26f, 0.33f, 0.4f);
-const WSG0_: vec3<f32> = vec3<f32>(0.32f, 0.09f, 0.11f);
-const WSC0_: vec3<f32> = vec3<f32>(0.012f, 0.022f, 0.022f);
+const WSG0_: vec3<f32> = vec3<f32>(0.5f, 0.25f, 0.45f);
+const WSC0_: vec3<f32> = vec3<f32>(0.02f, 0.03f, 0.022f);
 
 @group(0) @binding(0) 
 var<uniform> global: UB;
@@ -357,23 +350,28 @@ fn main_1() {
     let _e170 = D;
     let _e171 = r_1;
     ao = ((0.9f * min(((((_e141 * _e142) / (_e144 * _e145)) * (1f + min((_e149 / _e150), 1f))) * max(((_e156.y / _e158) + 0.15f), 0f)), 1f)) * smoothstep(2.5f, 1.4f, (_e170 / _e171)));
-    let _e177 = global.uLt2_;
-    if (_e177.w > 0.5f) {
-        let _e181 = P_6;
-        let _e182 = sSun(_e181);
-        local_2 = _e182;
+    let _e176 = sh;
+    let _e179 = ao;
+    if ((_e176 <= 0f) && (_e179 <= 0f)) {
+        discard;
+    }
+    let _e184 = global.uLt2_;
+    if (_e184.w > 0.5f) {
+        let _e188 = P_6;
+        let _e189 = sSun(_e188);
+        local_2 = _e189;
     } else {
         local_2 = 1f;
     }
-    let _e185 = local_2;
-    let _e187 = P_6;
-    let _e188 = sShade(_e187);
-    su = ((0.78f * _e185) * _e188);
-    let _e195 = su;
-    let _e197 = sh;
-    let _e201 = su;
-    let _e204 = ao;
-    o = vec4<f32>(0f, 0f, 0f, (1f - ((_e195 * (1f - _e197)) + ((1f - _e201) * (1f - _e204)))));
+    let _e192 = local_2;
+    let _e194 = P_6;
+    let _e195 = sShade(_e194);
+    su = ((0.78f * _e192) * _e195);
+    let _e202 = su;
+    let _e204 = sh;
+    let _e208 = su;
+    let _e211 = ao;
+    o = vec4<f32>(0f, 0f, 0f, (1f - ((_e202 * (1f - _e204)) + ((1f - _e208) * (1f - _e211)))));
     return;
 }
 
