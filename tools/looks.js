@@ -51,7 +51,7 @@ const mine = scene => FAULTS.filter(f => f.scene === scene && f.is && (f.on || '
 
 async function look(scene, { now, other, kept }) {
   const name = B.SCENES[scene], out = [], r = await run(now, scene); let ok = true, was = kept && kept.scenes[scene];
-  if (r.misfit) { console.log(name + ': not assessed, the kept water does not fit this page (' + r.misfit + '). Try --fresh, or npm run water -- ' + scene + ' --again'); return { state: 'not assessed' }; }
+  if (r.misfit) { console.log(name + ': not assessed, the kept water does not fit this page (' + r.misfit + '). Try npm run water -- ' + scene + ' --fit <its folder>, into another CREEK_WATER, or --fresh'); return { state: 'not assessed' }; }
   if (r.errors.length) { console.log(name + ': error: ' + r.errors[0]); return false; }
   if (other) { const o = await run(other, scene); if (o.misfit || o.errors.length) out.push('  not compared: ' + (o.misfit || o.errors[0])); else { was = o; const c = await B.blank(); fs.mkdirSync(OUT, { recursive: true });
     fs.writeFileSync(path.join(OUT, scene + '-' + kind + '.png'), await M.beside(c, Buffer.from(o.png, 'base64'), Buffer.from(r.png, 'base64'))); await c.close(); } }

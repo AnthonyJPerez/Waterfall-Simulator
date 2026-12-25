@@ -372,7 +372,6 @@ ${G ? `  if(gLog>0.5){ float tn=abs(gLogUV.x-${f(gl.u0)}); // (moss along the tr
   function makeScene(key) {
     const Y = LAYOUTS[key];
     let L = null, P = null, POURCFG = null;
-    const n3 = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
     // (v63) the playable unloads the scene (its Landscape destroyed, with its particles): the module lets go of them,
     // so that a later visit builds the scene again
     function release() { L = null; P = null; POURCFG = null; }
@@ -380,11 +379,8 @@ ${G ? `  if(gLog>0.5){ float tn=abs(gLogUV.x-${f(gl.u0)}); // (moss along the tr
       if (L) return;
       const bi = bandInv(Y);
       const glsl = '#define SW_BAND_INV ' + f(bi.inv) + '\n' + sceneGlsl(Y, key, bi.dx);
-      const renderGlsl = `
-vec3 applyVolumes(vec3 col, vec3 ro, vec3 rd, float tHit, vec2 fc){ return col; }
-`;
       const low = window.LOWRES && !window.SHARP2K && !window.SHARP;
-      L = Landscape({ fluxDamp: 0.996, mann: key === 'dribble' ? 0.04 : 0.035, renderGlsl, domain: Y.domain, terrRes: low ? Y.terrResLow : Y.terrRes, simRes: Y.simRes.slice(), dt: Y.dt, glsl });
+      L = Landscape({ fluxDamp: 0.996, mann: key === 'dribble' ? 0.04 : 0.035, domain: Y.domain, terrRes: low ? Y.terrResLow : Y.terrRes, simRes: Y.simRes.slice(), dt: Y.dt, glsl });
       L.unit = 1; L.lps = lps(key); L.band = bi;
       { const G = Y.log; if (G) { const dx = G.b[0] - G.a[0], dz = G.b[1] - G.a[1], l = Math.hypot(dx, dz); L.trunk = { a: [G.a[0], G.a[1], dx / l, dz / l], b: [G.y, G.r, l, 1] }; } } // ((v82) for its bark)
       if (!window.NOFILL) L.fillPools(`max(swIn(p),step(B(c),swPool(p))*step(abs(p.y-swC(p.x)),${Y.run ? '0.6' : '0.9'}))`, 'swPool(p)'); // ((v80) out to the shore, or the first second is spent sloshing over the dry edge)
@@ -392,16 +388,13 @@ vec3 applyVolumes(vec3 col, vec3 ro, vec3 rd, float tHit, vec2 fc){ return col; 
       const Lx = Y.domain[0], Lz = Y.domain[1];
       POURCFG = () => ({ impactV: [1.0, 3.0, 1.5], res: window.LOWRES ? [256, 256] : [512, 512], emitGlsl: emitGlsl(Y), emitBox: [0, 0, Lx, Lz],
         defines: { TRIES: window.TRIES || 4, POUR_RATE: key === 'dribble' ? 0.6 : 2.0, SPRAY_BOOST: key === 'dribble' ? 0.3 : 1.0 },
-        look: { grow: 1.2, maxStretch: key === 'dribble' ? 0.004 : 0.01, dropA: 0.3, dropShutter: 1 / 110, fluidR: key === 'dribble' ? 0.003 : 0.008, blurR: key === 'dribble' ? 0.004 : 0.012,
-          edge0: key === 'dribble' ? 0.002 : 0.006, edge: key === 'dribble' ? 0.008 : 0.025, shutter: 1 / 400, dropR: key === 'dribble' ? 0.0012 : 0.002,
-          veil: { eAxis: [0, 1], geo: 1, geoV: key === 'dribble' ? 0.6 : 1.1 } },
-        sunDir: n3([0.45, 0.75, 0.5]), sunCol: [4.3, 3.9, 3.1], amb: [0.26, 0.33, 0.4] });
+        look: { dropA: 0.3, dropShutter: 1 / 110, fluidR: key === 'dribble' ? 0.003 : 0.008 } });
       P = window.NOPART ? null : Pour(L, POURCFG());
       window.LIVE_SCENE = { L, P, layout: Y, lips: lipSamples(key, bi.dx) };
-      window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; if (ov.look && ov.look.veil) ov.look.veil = Object.assign({}, cf.look.veil, ov.look.veil); Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(0.6, 1 / 120); return 'ok'; };
+      window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(0.6, 1 / 120); return 'ok'; };
       if (P) P.simulate(0.6, 1 / 120);
     }
-    return { frames: 144, setup, release, L: null, frame(i, skip) { this.L = L; const c = Y.cams.default; CK.frame(L, window.LIVE_SCENE.P, c, { i, skip, post: { exposure: 0.85, bloom: 0.2, thresh: 1.6 } }); } };
+    return { setup, release };
   }
   SCENES.brookWide = makeScene('brook');
   SCENES.dribbleWide = makeScene('dribble');

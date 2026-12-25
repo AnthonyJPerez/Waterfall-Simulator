@@ -196,9 +196,6 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   nd=normalize(n+(vec3(-g.y,0.,-g.z)*0.09+vec3(-g2.y,0.,-g2.z)*0.05)*mix(1.,0.25,trough));
 }
 `;
-  const renderGlsl = `
-vec3 applyVolumes(vec3 col, vec3 ro, vec3 rd, float tHit, vec2 fc){ return col; }
-`;
   let L = null;
   // (v63) the playable unloads the scene (its Landscape destroyed): the module lets go of it, so that a later visit
   // builds the scene again
@@ -206,14 +203,9 @@ vec3 applyVolumes(vec3 col, vec3 ro, vec3 rd, float tHit, vec2 fc){ return col; 
   function setup() {
     if (L) return;
     const lo = window.LOWRES && !window.SHARP2K && !window.SHARP;
-    L = Landscape({ fluxDamp: 0.996, mann: 0.014, momN: 2, renderGlsl, domain: [8, 5], terrRes: lo ? [1280, 800] : [2560, 1600], simRes: [528, 330], dt: 0.002, glsl });
+    L = Landscape({ fluxDamp: 0.996, mann: 0.014, momN: 2, domain: [8, 5], terrRes: lo ? [1280, 800] : [2560, 1600], simRes: [528, 330], dt: 0.002, glsl });
     L.simulate(window.WARM ?? 10, 0.002);
     window.LIVE_SCENE = { L, P: null };
   }
-  const POST = { exposure: 0.85, bloom: 0.2, thresh: 1.6 };
-  SCENES.slideWide = {
-    frames: 144, setup, release, L: null,
-    frame(i, skip) { this.L = L; const u = E.ease(i / this.frames);
-      CK.frame(L, null, { eye: E.mix3([7.6, 2.4, 0.6], [7.4, 2.3, 0.9], u), target: [3.6, 1.2, 2.5], fov: 0.7 }, { i, skip, post: POST }); }
-  };
+  SCENES.slideWide = { setup, release };
 })();

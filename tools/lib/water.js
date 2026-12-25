@@ -1,6 +1,7 @@
 // Running water kept in files, so that a check starts from a scene that has flowed for a while. Filling one takes 7 to 35 minutes on
 // SwiftShader, and two versions of the page can only be compared fairly from the same water.
 //   save(ctx, dir), load(ctx, dir): every texture and number the scene's water and look hold (window.CreekState in the page)
+//   fit(ctx, old, dir): water an older page kept, copied without the textures this page no longer has
 //   dirFor(root, o): the folder of a scene with these settings. The root is $CREEK_WATER, or dist/water
 // load() returns what is wrong when the water does not fit the page (another grid, other textures, stones that stand elsewhere): the scene
 // has to fill again then.
@@ -38,4 +39,18 @@ async function load(ctx, dir) {
   await ctx.eval(async js => { PLAY.state.setJS(js); PLAY.state.after(js); await E.sync(); }, m.js);
   return { wrong: null, seconds: m.js.L.time };
 }
-module.exports = { ROOT, dirFor, save, load, has, about };
+
+// Taking dead code out takes its textures out too, and then load() finds no place for them. This copies the rest and lets load() judge it.
+// One thing it can't see: textures of one size and kind are told apart by a number, in the order they are made. When one goes that was not the
+// last, those after it move up a number and get a neighbour's contents. So compare a page and its fitted water once with the page before
+async function fit(ctx, old, dir) {
+  if (path.resolve(old) === path.resolve(dir)) throw new Error('the older water stays where it is: name another folder in CREEK_WATER for the new one');
+  const m = JSON.parse(fs.readFileSync(path.join(old, 'water.json'), 'utf8')), here = new Set(await ctx.eval(async () => { await PLAY.state.settle(); return PLAY.state.list().map(e => e.id); }));
+  const keep = m.list.map((e, i) => [e, i]).filter(([e]) => e.lazy || e.side !== 'sim' || here.has(e.id)), gone = m.list.filter(e => !keep.some(k => k[0] === e)).map(e => e.id);
+  fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  keep.forEach(([, i], n) => fs.copyFileSync(path.join(old, i + '.gz'), path.join(dir, n + '.gz')));
+  fs.writeFileSync(path.join(dir, 'water.json'), JSON.stringify({ ...m, list: keep.map(k => k[0]) }, null, 1));
+  const r = await load(ctx, dir); if (r.wrong) fs.rmSync(dir, { recursive: true, force: true });
+  return { ...r, gone };
+}
+module.exports = { ROOT, dirFor, save, load, fit, has, about };

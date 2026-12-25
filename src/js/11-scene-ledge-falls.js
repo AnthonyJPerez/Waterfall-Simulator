@@ -139,37 +139,22 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   nd=normalize(n+vec3(-g.y,0.,-g.z)*0.09+vec3(-g2.y,0.,-g2.z)*0.05);
 }
 `;
-  const renderGlsl = `
-vec3 applyVolumes(vec3 col, vec3 ro, vec3 rd, float tHit, vec2 fc){ return col; }
-`;
   let L = null, P = null, POURCFG = null;
-  const n3 = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
   // (v63) the playable unloads the scene (its Landscape destroyed, with its particles): the module lets go of them, so
   // that a later visit builds the scene again
   function release() { L = null; P = null; POURCFG = null; }
   function setup() {
     if (L) return;
-    L = Landscape({ fluxDamp: 0.9992, renderGlsl, domain: [9, 6], terrRes: window.LOWRES && !window.SHARP2K && !window.SHARP ? [1152, 768] : [2304, 1536], simRes: [576, 384], dt: 0.003, glsl });
+    L = Landscape({ fluxDamp: 0.9992, domain: [9, 6], terrRes: window.LOWRES && !window.SHARP2K && !window.SHARP ? [1152, 768] : [2304, 1536], simRes: [576, 384], dt: 0.003, glsl });
     L.simulate(window.WARM ?? 25, 0.003);
     POURCFG = () => ({ impactV: [1.0, 3.6, 1.5], res: window.LOWRES ? [256, 256] : [512, 512], emitBox: [3.2, 1.0, 5.2, 5.0], defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.5, SPRAY_BOOST: 1.5 },
-      look: { fluidR: 0.012, blurR: 0.02, edge0: 0.012, edge: 0.05, grow: 1.5, maxStretch: 0.01, shutter: 1 / 400, dropA: 0.35, dropShutter: 1 / 140, dropR: 0.0022, veil: { eAxis: [0, 1], geo: 1, geoY: 0.56 } },
-      // falls rebuild: the lip runs along z between the banks, water leaves it in +x; a calm pool feeds it. Tu here is an effective 0.5%, below the report's 1 to 3% for still water: the skin rate was measured on 5 to 10 cm jets and, applied to millimetre sheets, whitened tongues far sooner than the clips (calibrated so white streaks start at about 55-60% of the fall)
-      tongue: window.NOTONGUE ? null : Object.assign({ axis: [0, 1], flow: [1, 0], s0: 0.8, s1: 5.2, x0: 3.4, x1: 5.0, Tu: 0.005, lbK: 0.42 }, window.TONGUE_OPTS || {}),
-      sunDir: n3([0.5, 0.78, -0.38]), sunCol: [5.0, 4.6, 3.9], amb: [0.3, 0.38, 0.48] });
+      look: { fluidR: 0.012, dropA: 0.35, dropShutter: 1 / 140 },
+      // falls rebuild: the lip runs along z between the banks, water leaves it in +x; a calm pool feeds it.
+      tongue: window.NOTONGUE ? null : Object.assign({ axis: [0, 1], flow: [1, 0], s0: 0.8, s1: 5.2, x0: 3.4, x1: 5.0, lbK: 0.42 }, window.TONGUE_OPTS || {}) });
     P = window.NOPART ? null : Pour(L, POURCFG());
     window.LIVE_SCENE = { L, P };
-    window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; if (ov.look && ov.look.veil) ov.look.veil = Object.assign({}, cf.look.veil, ov.look.veil); Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(1.2, 1 / 120); return 'ok'; };
+    window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(1.2, 1 / 120); return 'ok'; };
     if (P) P.simulate(1.0, 1 / 120);
   }
-  const POST = { exposure: 0.9, bloom: 0.2, thresh: 1.6 };
-  SCENES.fallsWide = {
-    frames: 144, setup, release, L: null,
-    frame(i, skip) { this.L = L; const u = E.ease(i / this.frames);
-      CK.frame(L, window.LIVE_SCENE.P, { eye: E.mix3([7.9, 1.75, 1.0], [7.5, 1.6, 1.5], u), target: [4.3, 0.15, 3.1], fov: 0.62 }, { i, skip, post: POST }); }
-  };
-  SCENES.fallsClose = {
-    frames: 120, setup, release, L: null,
-    frame(i, skip) { this.L = L; const u = E.ease(i / this.frames);
-      CK.frame(L, window.LIVE_SCENE.P, { eye: E.mix3([6.2, 0.75, 2.0], [5.9, 0.7, 2.5], u), target: [4.15, 0.22, 3.3], fov: 0.55 }, { i, skip, post: POST }); }
-  };
+  SCENES.fallsWide = { setup, release };
 })();

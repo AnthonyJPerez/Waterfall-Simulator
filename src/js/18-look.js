@@ -16,8 +16,7 @@
 //    and fed into the carried foam. Fast shallow water is rougher by its Froude number (the sky is blurred, the glint
 //    spread): solved quantities only, no drawn ripples
 //  - thin water (under K.film metres) is a wet, glossy film over the rock: no tint, no scattering, a mirror and glint
-// (v65) The Simple look: a second, cheaper way to draw the same simulation (the Look button: Photo / Simple). Photo is
-// the renderer above, unchanged. Simple draws only what the solver computed, as a traditional game draws its water:
+// (v65) The Simple look: it draws only what the solver computed, as a traditional game draws its water:
 //  - the ground: a grid mesh over the plot (one vertex per water cell, at the height map's mean over the cell, and
 //    rings of ever larger cells around it, out to the scene's own ground beyond the plot), lit by the sun through the
 //    baked shadow and by the sky through the baked AO; rock darker where it is wet (beside and just above the water,
@@ -2262,7 +2261,7 @@ var<workgroup> fl: array<u32, 64>;
     // (v75c) the forest panorama, for the outdoor scenes: read from the page's own sky set once (the creek's setup has it
     // already), used from the first frame after it is in; without it (missing, not decodable) the painted sky stays
     const outdoor = !/#define SKY_ORIGIN/.test(cfg.glsl);
-    S.ready = outdoor && window.CK && CK.loadSky ? CK.loadSky().then(() => { if (!CK.kitLoad && !CK.groundLoad && !CK.fxLoad) CK.releaseParsed(); }, e => { console.warn('sky panorama off: ' + (e && e.message || e)); }) : Promise.resolve();
+    S.ready = outdoor && window.CK && CK.loadSky ? CK.loadSky().then(() => { if (!CK.kitLoad && !CK.groundLoad) CK.releaseParsed(); }, e => { console.warn('sky panorama off: ' + (e && e.message || e)); }) : Promise.resolve();
     S.ready = Promise.all([S.ready, LookMats.load(), PL ? PlantKit.load() : null]);
     // (v75c) the sun map: drawn when the ground has changed, at most twice a second while it is being edited, on a phone less often
     let SM = null;
@@ -2952,10 +2951,6 @@ precision highp float; precision highp sampler2D; uniform sampler2D uA; in vec2 
     return E.adopt(S, own);
   })();
 };
-// (v65) LOOKS.simple: which look is drawn. Set by window.SIMPLE_LOOK (1 or 0), else the address (?look=simple or
-// ?look=photo), else PLAY_OPTS.look, else what the Look button chose last (localStorage creeklab-look), else Photo.
-// LOOKS.set('simple' | 'photo' | true | false) switches (the button and window.PLAY.look do); it is remembered unless
-// the page was told which look to start in.
 window.LOOKS = (function () {
   // ((v97) one look: what was called Simple. v95 is the last page with the Photo switch; what the switch remembered is not read any more)
   const LK = { simple: true, set() { return true; } }, paint = () => { };
@@ -2963,6 +2958,6 @@ window.LOOKS = (function () {
   // page's ground shader still lights it). On unless window.GROUND3 = 0, ?ground=ours or #ground=ours in the address
   // (then the page's own ground mesh, as in v66). It also turns itself off if three.js fails to draw it
   const g3 = () => { try { if (window.GROUND3 != null) return !!window.GROUND3; return !(new URLSearchParams(location.search).get('ground') === 'ours' || /ground=ours/.test(location.hash)); } catch (e) { return true; } };
-  LK.ground3 = g3(); addEventListener('hashchange', () => { LK.ground3 = g3(); E.histReset = true; });
+  LK.ground3 = g3(); addEventListener('hashchange', () => { LK.ground3 = g3(); });
   paint(); return LK;
 })();

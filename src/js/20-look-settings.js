@@ -205,8 +205,7 @@ window.CreekState = (function () {
     if (L.cookie) seen.add(L.cookie);
     for (const o of owners) for (const pp of o.pps) { add('pp:' + pp.k + '.a', pp.a, 'sim'); add('pp:' + pp.k + '.b', pp.b, 'sim'); }
     pours(c).forEach((P, i) => {
-      if (P.__ab) { const [A, B] = P.__ab(); for (const [n, X] of [['A', A], ['B', B]]) for (const f of ['pos', 'vel', 'aux', 'vol']) add('P' + i + '.' + n + '.' + f, X[f], 'sim'); }
-      if (P.fx && P.fx.__ab) { const [A, B] = P.fx.__ab(); for (const [n, X] of [['SA', A], ['SB', B]]) for (const f of ['pos', 'vel', 'aux']) add('P' + i + '.' + n + '.' + f, X[f], 'sim'); } });
+      if (P.__ab) { const [A, B] = P.__ab(); for (const [n, X] of [['A', A], ['B', B]]) for (const f of ['pos', 'vel', 'aux', 'vol']) add('P' + i + '.' + n + '.' + f, X[f], 'sim'); } });
     for (const k of ['terr', 'terr2', 'base']) add('L.' + k, L[k], 'sim');
     for (const o of owners) for (const t of [...o.tex].sort((a, b) => a.id - b.id)) if (t.key) add('key:' + t.key, t, 'sim');
     if (S) for (const k of ['trc', 'bub']) if (S[k]) { add('S.' + k + '.a', S[k].a, 'look'); add('S.' + k + '.b', S[k].b, 'look'); }
@@ -238,8 +237,7 @@ window.CreekState = (function () {
       if (o.Lc && L.__js) L.__js.set(o.Lc);
       pours(c).forEach((p, i) => { const q = o.P[i]; if (!q) return; p.time = q.time; if (q.fcs && p.__fcs) p.__fcs.set(q.fcs); });
       if (o.S && S) { S.n = o.S.n; if (o.S.unit != null) S.unit = o.S.unit; }
-      if (o.loop && window.CreekLoop) CreekLoop.acc = o.loop.acc;
-      E.histReset = true; },
+      if (o.loop && window.CreekLoop) CreekLoop.acc = o.loop.acc; },
     // the water at rest on the GPU: work submitted and done, no read-back of the step control still on its way (its
     // answer would land on the restored clock)
     async settle() { for (let k = 0; k < 200; k++) { await E.sync(); const c = scene(); if (!(c.L.__js && c.L.__js.get().ncReading)) return true; await new Promise(r => setTimeout(r, 10)); } return false; },

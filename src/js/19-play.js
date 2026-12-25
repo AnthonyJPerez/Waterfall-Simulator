@@ -15,7 +15,7 @@
       // small steps a frame at 60 frames a second, so this scene may take more steps a frame than the others
       pspeed: 3.16, maxSteps: 34,
       tall: { eye: [11, 3.3, 3.9], target: [3.4, 0.8, 3] }, eye: [8.6, 1.7, 5.2], target: [4, 0.6, 3],
-      post: { exposure: 0.85, bloom: 0.18, thresh: 1.7, sharp: 0.08 }, dof: 0.035,
+      post: { exposure: 0.85 }, dof: 0.035,
       fix(t) { t[0] = clamp(t[0], 1.5, 7.5); t[2] = clamp(t[2], 1.2, 4.8); t[1] = clamp(1.3 - 0.4 * (t[0] - 2.2), 0.3, 1.2); },
       box() { }, dist: [1.6, 12], lps: f => 0.075 * f, rock: 0.2,
       // ((v63b) ref, each scene: its first sound read-out after the fill at the normal flow, at the desktop and the phone
@@ -25,7 +25,7 @@
     falls: {
       label: 'Ledge falls', sl: { mud: 0.5, lipN: 0, mwE: 0.1, mirC: 0.35, exposure: 1, con: 0.8, sat: 1.15, ambK: 2.6, canK: 0.5, canS: 0.8, canC: 0.33, canW: 0.12, milkS: 0.08, matC: 0.65, mirK: 1.6, milkL: 0.5, milkT: 0.8, sheetScat: 0.6, strand: 0.6, strandBig: 0.35, swellS: 1.4, chopS: 0.5, foamWp: 0.05, foamWf: 4, moss: 0.6, bank: 0.85, gnd: [0.95,0.97,0.93], watS: [0.3,0.14,0.12], watC: [0.5,1.6,2.4], sun: [-0.35,0.72,-0.6], sunT: [1,0.98,0.94], ambT: [0.9,1,1.1], sunK: 2.2, hz: [0.72,0.82,0.86], hzA: 0.38, hz0: 3, hzL: 10, hzS: 0.5, hzY: 0.6, hzB: 1, hzH: 2.5, glow: 0.3, glowT: 1, foc: 0.35, focN: 0.4, focR: 1.2, back: 0.8, glint: 4, rimK: 0.2, gSh: [0.9,1,1.06], gHi: [1,1.01,1.01], vig: 0.3 }, plants: 'falls', blurb: 'A wide sheet of water spilling off a stone ledge into a pool', setup: () => SCENES.fallsWide.setup(), release: () => SCENES.fallsWide.release(), simDt: 0.003, warm: 9, fov: 0.62,
       tall: { eye: [8, 1.3, 3.1], target: [4.2, 0.35, 3.1] }, eye: [8, 1.55, 2.7], target: [4.1, 0.62, 3.1],
-      post: { exposure: 0.9, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
+      post: { exposure: 0.9 },
       fix(t) { t[0] = clamp(t[0], 2.0, 7.6); t[2] = clamp(t[2], 1.5, 4.5); t[1] = t[0] < 4.0 ? 0.55 : 0.05; },
       box() { }, dist: [1.4, 7], lps: f => 78 * f, rock: 0.22,
       sound: { trickle: 0.2, plunge: 0.75, hiss: 0.3, pitch: 0.85, ref: [[0.00721, 0.00604, 0.0943], [0.00810, 0.00739, 0.0984]] }
@@ -33,7 +33,7 @@
     creek: {
       label: 'Forest creek', sl: { mud: 1.5, mudC: [0.06, 0.044, 0.028], lipN: 0, foamV: 0.35, exposure: 1, con: 0.5, ambK: 3.4, canK: 0.8, canS: 0.6, canC: 0.46, canW: 0.1, milkL: 0.9, milkS: 0.05, foamWp: 0.12, foamWf: 6, moss: 0.8, gnd: [0.9,0.92,0.92], watS: [1,2.5,2.6], watC: [1.3,0.67,0.47], sun: [-0.34,0.71,0.62], sunT: [1,0.93,0.8], ambT: [0.85,1,0.95], sunK: 0.8, hz: [0.62,0.7,0.72], hzA: 0.42, hz0: 4, hzL: 9, hzS: 1.2, hzY: 0.4, hzB: 2.5, hzH: 8, shaft: 0.4, shaftL: 6, glow: 0.2, glowT: 1, foc: 0.6, focN: 0.5, focR: 0.8, back: 0.5, glint: 0.2, rimK: 0.3, mirK: 1, gSh: [0.92,1.02,1], gHi: [1.04,1,0.94], sat: 1, vig: 0.5 }, plants: 'creek', blurb: 'A stepped creek through mossy boulders', setup: tok => SCENES.cascadeWide.setup(tok), release: () => SCENES.cascadeWide.release(), simDt: 0.0045, warm: 10, fov: 0.8,
       tall: { eye: [12.2, 1.85, 4.9], target: [7, 1.75, 4.1] }, eye: [12.2, 1.6, 5], target: [7, 1.9, 4.2],
-      post: { exposure: 0.85, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
+      post: { exposure: 0.85 },
       fix(t) { t[0] = clamp(t[0], 2.5, 13.8); t[2] = clamp(t[2], zc(t[0]) - 2.6, zc(t[0]) + 2.6); t[1] = el(t[0]) + 0.1; },
       box(P, t) { P.box[0] = clamp(t[0] - 4.5, 0.4, 16); P.box[2] = clamp(t[0] + 5.0, 0.4, 16); },
       dist: [1.6, 8], lps: f => 74 * f, rock: 0.3,
@@ -42,7 +42,7 @@
     garden: {
       label: 'Garden falls', sl: { mud: 0.7, mudC: [0.06, 0.044, 0.028], lipN: 0, mirF: 0, swellS: 1.4, foamWp: 0.2, exposure: 1, con: 0.5, ambK: 2.6, matC: 0.8, sat: 0.95, canK: 0.4, canS: 0.6, canC: 0.44, canW: 0.12, moss: 0.75, gnd: [0.72,0.76,0.76], watS: [0.05,0.15,0.45], watC: [1.2,1,0.7], sun: [-0.03,0.57,-0.82], sunT: [1,0.95,0.86], ambT: [0.95,1,1], sunK: 1.1, sunSoft: 0.06, hz: [0.68,0.75,0.72], hzA: 0.55, hz0: 4, hzL: 7, hzS: 0.8, hzY: 0.5, hzB: 2, hzH: 3, shaft: 0.4, shaftL: 5, glow: 0.18, glowT: 1.1, foc: 0.5, focN: 0.3, focR: 0.8, back: 0.5, glint: 8, rimK: 0.4, mirK: 1.2, gSh: [0.96,1,0.98], gHi: [1.02,1.01,0.97], vig: 0.4 }, plants: 'garden', blurb: 'A cascade down layered rock into a garden pond', setup: () => SCENES.gardenWide.setup(), release: () => SCENES.gardenWide.release(), simDt: 0.0033, warm: 8, fov: 0.7,
       tall: { eye: [7.9, 1.4, 3.1], target: [3.2, 1.1, 3] }, eye: [7.8, 0.95, 3.7], target: [3.2, 1.2, 3],
-      post: { exposure: 0.78, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
+      post: { exposure: 0.78 },
       fix(t) { t[0] = clamp(t[0], 1.6, 7.8); t[2] = clamp(t[2], 1.2, 4.8); t[1] = clamp(1.25 - 0.45 * (t[0] - 2.0), 0.0, 1.2); },
       box() { }, dist: [1.4, 7], lps: f => 34 * f, rock: 0.22,
       // lowest the camera may sit: clear of the lawn outside the plot, and above the mound when it is behind it
@@ -54,7 +54,7 @@
       label: 'Small creek', sl: { mud: 1.2, mudC: [0.06, 0.044, 0.028], seam: [0, 1], sunSoft: 0.08, exposure: 0.78, con: 0.65, ambK: 2, canK: 0.75, canS: 0.9, canC: 0.47, canW: 0.08, canX: 15.6, canZ: 9.6, moss: 0.85, gnd: [0.8,0.84,0.84], watS: [0.8,0.6,0.36], watC: [1.5,1.8,2.7], sun: [-0.12,0.87,0.49], sunT: [1.05,0.96,0.8], ambT: [0.92,1,1.08], sunK: 1.2, hz: [0.66,0.76,0.78], hzA: 0.4, hz0: 3.2, hzL: 8, hzS: 0.9, hzY: 0.4, hzB: 1.5, hzH: 6, shaft: 0.7, shaftL: 5, glow: 0.25, glowT: 0.9, foc: 0.4, focN: 0.6, focR: 0.6, back: 0.4, glint: 6, rimK: 0.3, mirK: 1.5, gSh: [0.92,1,1.08], gHi: [1.04,1,0.92], sat: 1.15, vig: 0.4 }, plants: 'brook', blurb: 'A creek a metre wide with eleven small falls', setup: () => SCENES.brookWide.setup(), release: () => SCENES.brookWide.release(), simDt: 0.0013, warm: 5, fov: 0.66,
       tall: { eye: [7.25, 1.5, 3.45], target: [3.4, 1.05, 2.72] }, eye: [7.2, 1.2, 3.6], target: [3.5, 1.05, 2.72], lps: SMALLW.lps('brook'), // ((v84) tall)
      
-      post: { exposure: 0.85, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
+      post: { exposure: 0.85 },
       fix(t) { t[0] = clamp(t[0], 0.3, 7.8); t[2] = clamp(t[2], 1.2, 4.8); t[1] = clamp(t[1], 0.0, 1.9); },
       box() { }, dist: [0.35, 8], rock: 0.12, sheetTu: 0.1, // ((v73) the turbulence its falls carry over their lips: shallow water over stones
       sound: { trickle: 0.55, plunge: 0.3, hiss: 0.1, pitch: 1.1, ref: [[0.00353, 0.000542, 0.0133], [0.00377, 0.000615, 0.0130]] }
@@ -63,7 +63,7 @@
     dribble: {
       label: 'Dribbly stream', sl: { mud: 1.6, mudC: [0.06, 0.044, 0.028], leafN: 48, grnW: 0.8, airG: 0.8, webG: 50, webF: 24, mirC: 0.3, exposure: 1.5, con: 0.6, ambK: 4.4, canK: 0.9, canS: 0.35, canC: 0.52, canW: 0.1, canX: 1.1, canZ: 12, matR: 0.3, matC: 0.8, matU: 0.35, matV: 1, matB: 2, matM: 0.8, matD: 0.9, foamWp: 0.02, foamWf: 50, strk: 0.6, moss: 0.35, gnd: [1.2,0.98,0.82], sun: [-0.86,0.31,0.4], sunT: [1,0.72,0.42], ambT: [0.7,0.85,1.1], sunK: 2.1, hz: [0.5,0.42,0.3], hzA: 0.14, hz0: 1, hzL: 3, hzS: 1.5, shaft: 0.5, shaftL: 2, glow: 0.25, glowT: 0.9, foc: 1, focN: 0.8, focR: 0.35, back: 1.6, glint: 12, rimK: 0.6, mirK: 1, gSh: [0.9,0.98,1.06], gHi: [1.12,1,0.82], sat: 1.05, vig: 0.55 , }, plants: 'dribble', blurb: 'A narrow trickle running between pebbles and moss', setup: () => SCENES.dribbleWide.setup(), release: () => SCENES.dribbleWide.release(), simDt: 0.00075, maxSteps: 26, warm: 4, fov: 0.6,
       tall: { eye: [1.76, 0.6, 1.02], target: [1.1, 0.12, 0.8] }, eye: [1.74, 0.56, 1.08], target: [1.06, 0.13, 0.8], lps: SMALLW.lps('dribble'),
-      post: { exposure: 0.85, bloom: 0.18, thresh: 1.7, sharp: 0.08 }, dof: 0.01,
+      post: { exposure: 0.85 }, dof: 0.01,
       fix(t) { t[0] = clamp(t[0], 0.1, 2.3); t[2] = clamp(t[2], 0.3, 1.3); t[1] = clamp(t[1], 0.0, 0.45); },
       box() { }, dist: [0.12, 3], rock: 0.03,
       sound: { trickle: 0.7, plunge: 0.05, hiss: 0.03, pitch: 1.5 }
@@ -72,7 +72,7 @@
     braid: {
       label: 'Braided gravel stream', sl: { watC: [0.8,1.08,1.2], exposure: 0.5, ambK: 1.5, open: 1, sandK: 1, matG: 1, matV: 2, matB: 1.5, matM: 0.7, matR: 0.8, matS: 0.6, matD: 0.6, sat: 1.08, sun: [-0.41,0.53,-0.74], sunT: [1.12,0.92,0.7], ambT: [0.9,0.97,1.1], sunK: 2.4, canK: 0, hz: [0.95,0.92,0.88], hzA: 0.38, hz0: 5, hzL: 14, hzS: 1.2, hzY: 0.6, hzB: 2.5, hzH: 7, glow: 0.38, glowT: 1.2, foc: 0.25, focN: 0.2, focR: 2, back: 0.3, glint: 14, rimK: 0, mirK: 1.6, gSh: [0.91,0.98,1.09], gHi: [1.07,1,0.89], con: 0.7, vig: 0.3 }, plants: 'braid', blurb: 'Shallow threads of water splitting across a gravel bed', setup: () => SCENES.braidWide.setup(), release: () => SCENES.braidWide.release(), simDt: 0.004, warm: 8, fov: 0.62,
       tall: { eye: [11.7, 1.5, 3.65], target: [7, 0.52, 3.88] }, eye: [11.7, 1.3, 3.6], target: [7, 0.4, 3.9],
-      post: { exposure: 0.66, bloom: 0.16, thresh: 1.8, sharp: 0.06 },
+      post: { exposure: 0.66 },
       fix(t) { t[0] = clamp(t[0], 1.0, 11.0); t[2] = clamp(t[2], 1.5, 6.5); t[1] = 0.5 - 0.02 * t[0]; },
       box() { }, dist: [1.0, 9], rock: 0.12,
       lps: f => 34 * f,
@@ -81,7 +81,7 @@
     spring: {
       label: 'Spring pool', sl: { mud: 1.5, gnd: [0.8,0.78,0.74], mirC: 0.3, exposure: 1.9, ambK: 3.4, canK: 0.7, canS: 0.5, canC: 0.44, canW: 0.1, matS: 0.35, matU: 0, moss: 0.8, watS: [0.95,0.75,0.7], watC: [0.3,0.5,0.55], sun: [-0.37,0.82,0.44], sunT: [1,0.97,0.9], ambT: [0.85,0.95,1.15], sunK: 0.8, hz: [0.62,0.7,0.7], hzA: 0.22, hz0: 2.4, hzL: 5, hzS: 0.5, shaft: 0.2, shaftL: 3, glow: 0.3, glowT: 1, foc: 0.2, focN: 0.7, focR: 0.5, back: 0.2, glint: 0.12, rimK: 0.2, mirK: 1.4, gSh: [1.05,0.98,0.92], gHi: [0.95,0.98,1.08], con: 0.5, aoK: 0.5, sat: 0.9, vig: 0.4 }, plants: 'spring', blurb: 'A sandy pool welling up from below, spilling through a gap', setup: () => SCENES.springWide.setup(), release: () => SCENES.springWide.release(), simDt: 0.0018, warm: 6, fov: 0.8, maxSteps: 24,
       tall: { eye: [2.9, 2.1, 0.68], target: [1.47, 1, 1.58] }, eye: [2.85, 2, 0.55], target: [1.45, 1.05, 1.6],
-      post: { exposure: 0.85, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
+      post: { exposure: 0.85 },
       fix(t) { t[0] = clamp(t[0], 0.7, 3.6); t[2] = clamp(t[2], 0.5, 2.5); t[1] = t[0] > 2.75 ? 0.9 : 1.0; },
       box() { }, dist: [0.6, 5], rock: 0.08,
       lps: f => 1.5 * f,
@@ -90,7 +90,7 @@
     slide: {
       label: 'Rock slide', sl: { mud: 0.4, foamTau: 1.2, mirF: 0, chV: [1.05, 0.35, 1.2, 1], chDp: 0.15, chEd: 0.3, chLo: 0.27, chuteW: 1, exposure: 0.5, con: 0.7, ambK: 2.2, canK: 0.1, canS: 1.2, canC: 0.35, canW: 0.12, matC: 0.8, matR: 0.9, matV: 1, matB: 2, matD: 0.4, matF: 1, webG: 60, steep: 99, moss: 0.08, sun: [-0.431,0.902,-0.021], sunT: [1,0.985,0.95], ambT: [0.98,0.98,1], sunK: 1.4, hz: [0.75,0.78,0.8], hzA: 0.08, hz0: 4, hzL: 12, hzS: 0.3, glow: 0.22, glowT: 1.1, foc: 0.3, focN: 0.4, focR: 1.2, back: 0.9, glint: 0.2, rimK: 0.1, mirK: 1.2, gSh: [0.95,0.98,1.05], gHi: [1,1,1], sat: 0.95, vig: 0.4 , chuteN: 42, chopS: 0.4, chopF: 12, webF: 20, foamWp: 0.2,  }, plants: 'slide', blurb: 'Water sliding down a steep rock slab into a pool', setup: () => SCENES.slideWide.setup(), release: () => SCENES.slideWide.release(), simDt: 0.002, warm: 8, fov: 0.62, maxSteps: 24,
       tall: { eye: [7.8, 1.6, 2.45], target: [4.4, 0.95, 2.5] }, eye: [7.7, 1.25, 1.7], target: [4.3, 1, 2.5],
-      post: { exposure: 0.65, bloom: 0.2, thresh: 1.6, sharp: 0.06 },
+      post: { exposure: 0.65 },
       fix(t) { t[0] = clamp(t[0], 0.8, 7.4); t[2] = clamp(t[2], 1.2, 3.8); t[1] = t[0] < 1.7 ? 1.95 : t[0] > 5.1 ? 0.55 : 2.0 - 0.4348 * (t[0] - 1.7); },
       box() { }, dist: [0.8, 7], rock: 0.15,
       lps: f => 40 * f,
@@ -229,13 +229,12 @@
   })();
   // ---------- resolution ----------
   // The picture on screen is always at least 1080 pixels on its short side. The scene itself is drawn at a fraction of
-  // that (LEVELS, chosen to hold the frame rate) and built up to the full size over a few frames (see E.TAA_FS).
+  // that (LEVELS, chosen to hold the frame rate).
   const LITE_OUT = window.LOWRES && (window.QUALITY === 'auto' || window.QUALITY === 'native') && window.LITE_OUT !== 0; // ((v81) a phone on Auto)
   const nativeOn = () => LITE_OUT && window.QUALITY === 'native' && O.level == null && !O.scale && !!window.LOOKS && LOOKS.simple; // ((v96) every pixel of the 720 drawn; Photo, many times the work a pixel, keeps Auto's sizes)
   const LEVELS = LITE_OUT ? [1, 0.87, 0.75, 0.65, 0.56, 0.48, 0.41, 0.335] : window.SHARP ? [1, 0.92, 0.85, 0.78, 0.72, 0.66, 0.61, 0.56, 0.52, 0.48] : [1, 0.8, 0.65, 0.52, 0.42, 0.34, 0.27, 0.22, 0.18];
-  const TAA = O.taa ?? (window.TAA !== 0 && !O.scale);
   let sizeTop = 0, sizeUp = 0, sizeOf = null, sizeWait = 45, sizeAt = 0; // ((v83k), (v85) sizeWait: seconds a size that did not hold is left alone, sizeAt: until when)
-  let level = O.level ?? -1, cssW = 0, cssH = 0, frameNo = 0;
+  let level = O.level ?? -1, cssW = 0, cssH = 0;
   function targetSize() {
     const dprN = window.devicePixelRatio || 1, dpr = Math.min(dprN, 2);
     const r = canvas.getBoundingClientRect(); cssW = Math.max(r.width, 2); cssH = Math.max(r.height, 2);
@@ -596,7 +595,7 @@
   // Choosing a scene (the picker; PLAY.pick, PLAY.switchScene for the tools) sets target, and run() works until the
   // scene entered is the one chosen last. For each scene it builds: the veil goes up and the loop stops (busy); the scene
   // built before is unloaded (unload: its Landscape and particle systems destroyed, with every texture and program they
-  // made, anything else its setup made released, its module told to let go of it, the creek's four sets too, and the
+  // made, anything else its setup made released, its module told to let go of it, the creek's three sets too, and the
   // shared targets put back as a fresh page has them); only then is the chosen scene built, from nothing, and entered.
   // Coming back to a scene builds it again: its water refills, and rocks dropped and channels dug are gone. Choices made
   // during a switch are not queued: the last one wins. A scene built for an earlier choice is unloaded as soon as its
@@ -615,7 +614,7 @@
     window.LIVE_SCENE = null; window.REPOUR = null; window.__P = null;
     if (b.rec && b.rec.L && b.rec.L.destroy) b.rec.L.destroy(); // (its particle systems first, then its own)
     E.release(b.own); // (anything else its setup made)
-    DEFS[b.key].release(); // (its module forgets it; the creek's lets go of its four sets)
+    DEFS[b.key].release(); // (its module forgets it; the creek's lets go of its three sets)
     E.resetShared(); step('unloaded', b.key);
   }
   // scene k built: its setup runs as its owner; the creek's resolves once its sets are in and its ground is made, or
@@ -836,7 +835,6 @@
     try { if (window.LOOKS && LOOKS.simple && cur.S && cur.S.sheetCheck) sheetText = ' ' + await cur.S.sheetCheck(); } catch (e) { sheetText = ' Sheet check failed: ' + String(e.message || e).slice(0, 120); }
     try {
       const L = cur.L, P = cur.P, def = cur.def, view = { eye: eye(), target: cam.target, fov: cam.fov * Math.max(1, 0.62 * cssH / cssW) };
-      const T = async (f, n) => { f(); await E.sync(); const t = performance.now(); for (let i = 0; i < n; i++) f(); await E.sync(); return (performance.now() - t) / n; };
       const r = {}; await E.sync();
       if (window.LOOKS && LOOKS.simple && cur.S) { // ((v81) the Simple look's own frame)
         const S = cur.S, simDt = def.simDt * L.dtK, f = v => (v || 0).toFixed(1), n1 = L.nc1 || {}, on = n1.on, dt = 1 / 30, W = cur.water;
@@ -850,7 +848,7 @@
         const hg = window.HI_GROUND; if (S.hi && S.hi()) { for (let i = 0; i < 80 && !(S.hi().full && S.hi().mix >= 1); i++) { draw(); if (i % 6 === 5) await E.sync(); } r.draw = await G(draw, 6); S.hiForce = 1; r.hF = await G(draw, 6); S.hiForce = 0; window.HI_GROUND = 0; r.h0 = await G(draw, 6); window.HI_GROUND = hg; } // ((v85))
         r.no = []; if (S.lookK) for (const [k, n] of [['ssr', 'mirror'], ['glit', 'small waves'], ['wind', 'sway']]) if (S.lookK[k] > 0) { const v = S.lookK[k]; S.lookK[k] = 0; r.no.push([n, (await G(draw, 6)).ms]); S.lookK[k] = v; } // ((v89))
         const W0 = E.W, H0 = E.H, OW = E.OW, OH = E.OH, kz = nativeOn() ? 0.707 : 1.414, W1 = Math.round(W0 * kz / 4) * 4, H1 = Math.round(H0 * kz / 4) * 4;
-        E.resize(W1, H1, OW, OH); r.big = await G(draw, 4); E.resize(W0, H0, OW, OH); E.histReset = true;
+        E.resize(W1, H1, OW, OH); r.big = await G(draw, 4); E.resize(W0, H0, OW, OH);
         const lt = window.LITE, jn = E.join; window.LITE = 0; E.join = false; r.draw0 = await G(draw, 4); window.LITE = lt; E.join = jn;
         const cw = E.comp, vw = E.vis1, way = async (c, v, g, n) => { E.comp = c; E.vis1 = v; const x = await G(g, n); E.comp = cw; E.vis1 = vw; return x; };
         if (E.compCan) { const rest = () => { par(); oth(); }; const kn = n1.kn, kw = kn && kn.way; r.w = {}; if (kn) { const s0 = L.coreStats.substeps, t = await raceWays(kn, sim, window.PICK_ROUNDS || 5, 300, () => true, true); kn.way = kw; const s1 = L.coreStats.substeps, g0 = L.coreStats.stages || 0; for (const w in t) r.w[w] = { ms: t[w] }; for (let i = 0; i < 4; i++) { sim(); await E.sync(); } r.w.draw.sub = Math.round((L.coreStats.substeps - s1) / 4); r.w.draw.stg = Math.round(((L.coreStats.stages || 0) - g0) / 4); } r.rC = await way(true, true, rest, 4); r.rD = await way(false, true, rest, 4); { const sm = E.small; E.small = false; r.rN = await way(false, true, rest, 4); E.small = sm; } r.dO = await way(cw, false, draw, 4);
@@ -865,37 +863,7 @@
         profText += ' Water drawn in ' + (E.halfPick === 'half' ? 'half' : 'full') + ' precision (' + (E.halfMs ? 'half ' + E.halfMs.half.toFixed(2) + ' ms, full ' + E.halfMs.full.toFixed(2) : E.halfPick ? 'not timed' : 'still timing') + ').';
         profText += sheetText; window.PROF = r; if (!busy) { hint.textContent = profText; hint.classList.remove('quiet'); clearTimeout(hintTimer); }
         profiling = false; return; }
-      const simDt = def.simDt * L.dtK; r.sim = await T(() => L.step(simDt), 24); r.air = await T(() => L.airStep(1 / 30), 8);
-      if (P) { r.hit = await T(() => P.buildHit(), 8); r.part = await T(() => P.step(1 / 60), 8); r.splat = await T(() => P.splatImpact(), 4); r.veil = await T(() => P.drawFluid(view), 4); r.drops = await T(() => P.drawSprites(view), 4); }
-      const PU = Object.assign({ time: 1 }, def.post, def.dof ? { dof: { focus: cam.dist, aperture: def.dof } } : null), big = TAA || (E.OW || E.W) !== E.W;
-      r.scene = await T(() => L.render(view), 4); r.post = await T(() => E.post(Object.assign({ noOut: big }, PU)), 4);
-      if (big) r.out = Math.max(await T(() => E.post(Object.assign({}, PU, TAA ? { taa: view } : null)), 4) - r.post, 0);
-      r.search = await T(() => L.render(view, { uProf: 1 }), 4); r.noWater = await T(() => L.render(view, { uProf: 2 }), 4); r.noGround = await T(() => L.render(view, { uProf: 3 }), 4);
-      if (L.meshOn) { L.meshOn = false; r.oldSearch = await T(() => L.render(view, { uProf: 1 }), 4); L.meshOn = true; }
-      const steps = Math.min((1 / 30) * (def.speed || 1) / simDt, O.maxSteps || def.maxSteps || 22), f = v => (v || 0).toFixed(1);
-      const total = r.sim * steps + (r.air || 0) + (r.hit || 0) + (r.part || 0) * 2 + (r.splat || 0) + (r.veil || 0) + (r.drops || 0) + r.scene + r.post + (r.out || 0);
-      profText = E.backend + ' (colour writes ' + E.mrtBytes + ' B/px' + (E.mrtBytes < 64 ? ', falls step split' : '') + (E.floatBlend ? '' : ', no float32 blending') + (E.f32filter ? '' : ', no float32 filtering') + ') ' + (big ? E.OW + '×' + E.OH + ' on screen, drawn at ' : '') + E.W + '×' + E.H + ': water ' + f(r.sim) + ' ms ×' + steps.toFixed(1) + ', air ' + (r.air || 0).toFixed(2) + ', impacts ' + (r.hit || 0).toFixed(2) + ', particles ' + f(r.part) + ' ×2, landing ' + f(r.splat) + ', sheet ' + f(r.veil) + ', drops ' + f(r.drops) + ', scene ' + f(r.scene) + ' (search ' + f(r.search) + (r.oldSearch ? ', was ' + f(r.oldSearch) : '') + ', water ' + f(r.scene - r.noWater) + ', ground ' + f(r.scene - r.noGround) + '), finish ' + f(r.post) + (big ? ', to screen ' + f(r.out) : '') + '. About ' + total.toFixed(0) + ' ms a frame at 30 fps.';
-      if (big && !O.scale) { // the same picture drawn at twice the size each way, to show which costs grow with it
-        const W0 = E.W, H0 = E.H, OW = E.OW, OH = E.OH; E.resize(W0 * 2, H0 * 2, OW, OH); const d = {};
-        if (P) d.veil = await T(() => P.drawFluid(view), 3); d.scene = await T(() => L.render(view), 3); d.post = await T(() => E.post(Object.assign({ noOut: true }, PU)), 3);
-        E.resize(W0, H0, OW, OH); E.histReset = true; r.dbl = d; profText += ' Drawn at ' + W0 * 2 + '×' + H0 * 2 + ': sheet ' + f(d.veil) + ', scene ' + f(d.scene) + ', finish ' + f(d.post) + '.'; }
-      // whole frames, timed end to end: timing each part alone adds a wait per part, which on a phone inflates the small
-      // ones. Leaving one part out at a time shows what each really costs, and a larger picture what grows with size.
-      { const nS = Math.max(1, Math.round(steps)), ps = def.pspeed || 1, pr = window.PRATE || 60, kP = clamp(Math.round(ps * pr / 30), 1, Math.ceil(pr / 20 * ps));
-        const whole = o => {
-          if (!o.noSim) { for (let i = 0; i < nS; i++) L.step(simDt); L.airStep(nS * simDt);
-            if (P) { def.box(P, cam.target); P.buildHit(); P.steps(kP, ps / 30 / kP); P.splatImpact(); } }
-          L.render(view); if (P) { if (o.noSheet) P.drawSprites(view); else P.draw(view); }
-          E.post(Object.assign({}, PU, TAA ? { taa: view } : null)); };
-        const w = {}, dbg = window.DBG, sk = window.SHEET_K;
-        w.all = await T(() => whole({}), 6); w.noSim = await T(() => whole({ noSim: true }), 6);
-        if (P) { w.noSheet = await T(() => whole({ noSheet: true }), 6); window.SHEET_K = 2; w.halfSheet = await T(() => whole({}), 6); window.SHEET_K = sk; }
-        window.DBG = 10; w.noFoam = await T(() => whole({ noSim: true }), 6); window.DBG = dbg;
-        const W0 = E.W, H0 = E.H, OW = E.OW, OH = E.OH, W1 = Math.round(W0 * 1.414 / 4) * 4, H1 = Math.round(H0 * 1.414 / 4) * 4;
-        E.resize(W1, H1, OW, OH); w.big = await T(() => whole({}), 4); E.resize(W0, H0, OW, OH); E.histReset = true;
-        r.whole = w;
-        profText += ' Whole frames: ' + f(w.all) + ' ms; no simulation ' + f(w.noSim) + (P ? ', no sheet ' + f(w.noSheet) + ', half-size sheet ' + f(w.halfSheet) : '') + ', no simulation and no foam ' + f(w.noFoam) + ', at ' + W1 + '×' + H1 + ' ' + f(w.big) + '.'; }
-      profText += sheetText; window.PROF = r; if (!busy) { hint.textContent = profText; hint.classList.remove('quiet'); clearTimeout(hintTimer); } // ((v63) not over a switch begun meanwhile)
+      throw new Error('this scene has no picture to time');
     } catch (err) { say('Measuring failed: ' + String(err.message || err).slice(0, 80)); }
     E.fixHold = false; profiling = false;
   }
@@ -950,12 +918,10 @@
   // everything one frame draws, from view; n: the solver steps this frame took (the water module's draw is told them)
   function drawFrame(view, n, now) {
     const def = cur.def, simDt = def.simDt * cur.L.dtK; tNow = now;
-    E.jit = TAA ? E.jitterAt(frameNo++, 16) : [0, 0];
-    // (three.js move, phase 2) the water module draws the frame (Simple or Photo); a small object photographed up close
-    // is sharp where the camera is aimed, soft in front and behind (Photo's finish)
-    cur.water.draw(view, n, simDt, Object.assign({ time: now / 1000 }, def.post, def.dof ? { dof: { focus: cam.dist, aperture: def.dof } } : null, TAA ? { taa: view } : null));
+    const drew = cur.water.draw(view, n, simDt); // (three.js move, phase 2) the water module draws the frame
     E.view = view; // (the camera three.js draws with)
     E.endFrame();
+    return !!drew;
   }
   function frame(now) {
     requestAnimationFrame(frame);
@@ -1015,8 +981,8 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
       if (!heard) { heard = true; WaterSound.wake(); }
       mLast = m;
     } else if (mTick % 10 === 0) mLast = cur.water.metrics(); // (the first read-out asked for)
-    drawFrame(view, n, now); // ((v75a))
-    if (lifting) { lifting = false; E.sent().then(() => { if (!lifting && !busy && !dead) unveil(); }); }
+    const drew = drawFrame(view, n, now); // ((v75a))
+    if (lifting && drew) { lifting = false; E.sent().then(() => { if (!lifting && !busy && !dead) unveil(); }); }
     { const U = cur.S && cur.S.uw, s = U && U.on && U.st; WaterSound.under(s ? s.share : 0, s ? s.m.air : 0); } // ((v105))
     // adapt resolution to hold a playable frame rate
     fAcc += raw > 0 ? raw : dt; fN++;
