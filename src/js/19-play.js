@@ -433,8 +433,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     if (!cur || !ED) return; const k = name;
     if (!ED.strokes.length && !ED.goals.some(Boolean)) { try { localStorage.removeItem(KEY(k)); } catch (e) {} return; }
     const txt = JSON.stringify({ v: 1, t: [cur.L.cfg.terrRes[0], cur.L.cfg.terrRes[1]], s: ED.strokes, g: ED.goals, b: ED.strokes.filter(s => s[0] === 'b').map(laid) });
-    let ok = txt.length <= MAXSAVE; if (ok) try { localStorage.setItem(KEY(k), txt); } catch (e) { ok = false; }
-    if (!ok && !saveWarned) { saveWarned = true; say('This scene\u2019s changes are now too many to keep for your next visit; the newest are not saved.', 8000); }
+    let full = txt.length > MAXSAVE, ok = !full; if (ok) try { localStorage.setItem(KEY(k), txt); } catch (e) { ok = false; full = e.name === 'QuotaExceededError'; } // (any other error: the browser lets this page keep nothing, as in a frame without its own origin)
+    if (!ok && !saveWarned) { saveWarned = true; say(full ? 'This scene\u2019s changes are now too many to keep for your next visit; the newest are not saved.' : 'Your browser does not let this page keep your changes: they are gone once you close it.', 8000); }
   }
   function keepLaid() { if (cur && ED && !dead && ED.strokes.some(s => s[0] === 'b')) save(); }
   document.addEventListener('visibilitychange', () => { if (document.hidden) keepLaid(); });
