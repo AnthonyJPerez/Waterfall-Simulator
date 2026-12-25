@@ -53,6 +53,7 @@ struct UB {
     uGrn: vec4<f32>,
     uFtF: f32,
     uFoA: vec4<f32>,
+    uFlmG: vec2<f32>,
     uMudC: vec4<f32>,
     uRipT: vec2<f32>,
     uSimTexel: vec2<f32>,
@@ -135,10 +136,10 @@ struct VertexOutput {
 }
 
 const ROT: mat2x2<f32> = mat2x2<f32>(vec2<f32>(0.8f, 0.6f), vec2<f32>(-0.6f, 0.8f));
-const SUN0_: vec3<f32> = vec3<f32>(4.3f, 3.9f, 3.1f);
-const AMB0_: vec3<f32> = vec3<f32>(0.26f, 0.33f, 0.4f);
-const WSG0_: vec3<f32> = vec3<f32>(0.3f, 0.2f, 0.42f);
-const WSC0_: vec3<f32> = vec3<f32>(0.03f, 0.045f, 0.03f);
+const SUN0_: vec3<f32> = vec3<f32>(4.4f, 3.9f, 3.2f);
+const AMB0_: vec3<f32> = vec3<f32>(0.42f, 0.4f, 0.38f);
+const WSG0_: vec3<f32> = vec3<f32>(0.5f, 0.22f, 0.3f);
+const WSC0_: vec3<f32> = vec3<f32>(0.012f, 0.02f, 0.018f);
 
 @group(0) @binding(0) 
 var<uniform> global: UB;
@@ -337,7 +338,7 @@ fn main_1() {
     let _e138 = textureLoad(uSimB, _e136, 0i);
     b = _e138.x;
     let _e141 = b;
-    h = (_e141 - 0.13f);
+    h = (_e141 - 0.051999997f);
     vW = 0f;
     let _e146 = s;
     if (_e146.x > 0.004f) {
@@ -679,7 +680,7 @@ fn main_1() {
             let _e627 = wp;
             let _e628 = global.uWallP;
             let _e632 = fq;
-            wp = (_e627 * (_e628 * (1f - smoothstep(0.004f, 0.01f, (_e632 * 1f)))));
+            wp = (_e627 * (_e628 * (1f - smoothstep(0.004f, 0.01f, (_e632 * 0.03162278f)))));
             let _e639 = h;
             let _e640 = lp;
             let _e641 = wp;

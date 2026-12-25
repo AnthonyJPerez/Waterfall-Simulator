@@ -53,6 +53,7 @@ struct UB {
     uGrn: vec4<f32>,
     uFtF: f32,
     uFoA: vec4<f32>,
+    uFlmG: vec2<f32>,
     uMudC: vec4<f32>,
     uRipT: vec2<f32>,
     uSimTexel: vec2<f32>,
