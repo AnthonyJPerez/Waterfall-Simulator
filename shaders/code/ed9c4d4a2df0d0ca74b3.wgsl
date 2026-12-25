@@ -3464,7 +3464,7 @@ fn main_1() {
                         let _e2482 = dw;
                         let _e2489 = foamy;
                         let _e2490 = fc2_;
-                        ws = ((((_e2453.x * smoothstep(0.2f, 0.5f, _e2457)) * smoothstep(_e2460.x, _e2462.y, (1f - (length(_e2465.yz) / max(_e2468, 0.001f))))) * smoothstep(2000f, 8000f, ((((4000000f * _e2478) * 1f) * _e2482) * 1f))) * (1f - clamp(max(_e2489, _e2490), 0f, 1f)));
+                        ws = ((((_e2453.x * smoothstep(0.2f, 0.5f, _e2457)) * smoothstep(_e2460.x, _e2462.y, (1f - (length(_e2465.yz) / max(_e2468, 0.001f))))) * smoothstep(0.5f, 2f, ((((1000f * _e2478) * 1f) * _e2482) * 1f))) * (1f - clamp(max(_e2489, _e2490), 0f, 1f)));
                     }
                 }
             }
