@@ -109,7 +109,7 @@ precision highp float; precision highp sampler2D;
   let lip = null;
   if (TG) {
     const N = TG.n, mk1 = () => E.tex(N, 1, { fmt: 'rgba32f', nearest: true });
-    lip = { a: mk1(), b: mk1(), c: mk1(), d: mk1(), t0: mk1(), t1: mk1() };
+    lip = { a: mk1(), b: mk1() };
     const TGU = `uniform vec4 uTA, uTB; uniform vec2 uSdx;
   bool tgFalls(vec4 l){ return l.x>=TG_QDRIP && l.z>=0.5; }`;
     lip.scan = E.program(HDR + TGU + `
@@ -157,26 +157,6 @@ precision highp float; precision highp sampler2D;
     if(q<TG_QDRY) q=0.;
     o=vec4(q,max(ub,0.05),wf,c.w>-1e2?c.w:texelFetch(uL,ivec2(clamp(i+1,0,TG_N-1),0),0).w);
   }`);
-    lip.init = E.program(HDR + TGU + `
-  uniform sampler2D uL; in vec2 vUV; out vec4 o;
-  void main(){ int i=int(gl_FragCoord.x); vec4 l=texelFetch(uL,ivec2(i,0),0); float ds=(uTB.y-uTB.x)/float(TG_N);
-    bool f=tgFalls(l); o=f ? vec4(sqrt(l.x)*ds,l.x*ds,-1.,float(TG_N)) : vec4(0.,0.,float(i),float(i)); }`);
-    lip.step = E.program(HDR + TGU + `
-  uniform sampler2D uL; uniform float uK; in vec2 vUV; out vec4 o;
-  void main(){ int i=int(gl_FragCoord.x), k=int(uK); vec4 a=texelFetch(uL,ivec2(i,0),0);
-    if(i-k>=0){ vec4 b=texelFetch(uL,ivec2(i-k,0),0); a.xy+=b.xy; a.z=max(a.z,b.z); }
-    if(i+k<TG_N){ a.w=min(a.w,texelFetch(uL,ivec2(i+k,0),0).w); }
-    o=a; }`);
-    lip.fin = E.program(HDR + TGU + `
-  uniform sampler2D uL; out vec4 o1; in vec2 vUV; layout(location=0) out vec4 o0;
-  vec4 at(int j){ return texelFetch(uL,ivec2(clamp(j,0,TG_N-1),0),0); }
-  void main(){ int i=int(gl_FragCoord.x); vec4 a=at(i); int iL=int(a.z), iR=int(a.w);
-    vec4 l=iL>=0 ? at(iL) : vec4(0.); vec4 r=iR<TG_N ? at(iR) : at(TG_N-1);
-    // the middle of this tongue by its water (where its two edges meet): binary search on M
-    float Mm=0.5*(l.x+r.x); int lo=max(iL,0), hi=min(iR,TG_N-1);
-    for(int k=0;k<12;k++){ if(hi-lo<=1) break; int m=(lo+hi)/2; if(at(m).x<Mm) lo=m; else hi=m; }
-    float um=(float(hi)+0.5)/float(TG_N);
-    o0=vec4(a.x,l.x,r.x,um); o1=vec4(a.y,l.y,r.y,0.); }`.replace('out vec4 o1; in vec2 vUV; layout(location=0) out vec4 o0;', 'in vec2 vUV; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;'));
   }
   const tgU = () => TG ? { uTA: [TG.axis[0], TG.axis[1], TG.flow[0], TG.flow[1]], uTB: [TG.s0, TG.s1, TG.x0, TG.x1] } : {};
   P.buildLip = function () {
@@ -184,13 +164,9 @@ precision highp float; precision highp sampler2D;
     const U = Object.assign({ uDomain: L.cfg.domain, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uSdx: [L.cfg.domain[0] / L.state.a.w, L.cfg.domain[1] / L.state.a.h], uTime: P.time }, tgU());
     E.pass(lip.scan, U, lip.a);
     E.pass(lip.smooth, Object.assign({ uL: lip.a }, U), lip.b);
-    E.pass(lip.init, Object.assign({ uL: lip.b }, U), lip.c);
-    let src = lip.c, dst = lip.d;
-    for (let k = 1; k < TG.n; k *= 2) { E.pass(lip.step, Object.assign({ uL: src, uK: k }, U), dst); const t = src; src = dst; dst = t; }
-    E.draw({ p: lip.fin, U: Object.assign({ uL: src }, U), target: [lip.t0, lip.t1] });
   };
-  // (tests: the lip table as numbers: q, brink speed, leap weight, crest; and M, M_L, M_R, tongue middle)
-  P.readLip = () => new Promise((res, rej) => E.read(lip.b, TG.n, 1, a => E.read(lip.t0, TG.n, 1, b => E.read(lip.t1, TG.n, 1, c => res({ l: a.slice(), t0: b.slice(), t1: c.slice(), TG }), rej), rej), rej));
+  // (tests: the lip table as numbers: q, brink speed, leap weight, crest)
+  P.readLip = () => new Promise((res, rej) => E.read(lip.b, TG.n, 1, a => res({ l: a.slice(), TG }), rej));
   P.lip = lip;
   let pyrCur = pyr[0];
   P.hit = hitT;
