@@ -34,7 +34,7 @@ window.CreekParams = (function () {
     ['webAirW', 'Foam from rising bubbles', 0, 2, 0.01, 'x', 'fo'],
     ['webAirLo', 'Air where foam starts', 0, 1, 0.01, 'share', 'fo'],
     ['webAirHi', 'Air where foam is thickest', 0, 1, 0.01, 'share', 'fo'],
-    ['airTint', 'Bubble cloud takes the water green', 0, 1, 0.01, 'x', 'ai'],
+    ['airTint', 'Bubble cloud takes the water colour', 0, 2, 0.01, 'x', 'ai'],
     ['chopF', 'Stirred waves, size', 0, 40, 0.5, '/m x unit', 'sf'],
     ['chopS', 'Stirred waves, steepness', 0, 1, 0.01, '', 'sf'],
     ['foamV', 'Carried foam whiteness', 0, 1.5, 0.01, 'x', 'fo'],
