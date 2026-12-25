@@ -60,7 +60,7 @@ async function open(o) {
       setTimeout(pump, 0); })();
     ${o.init || ''}`);
   await page.goto('http://127.0.0.1:' + server.address().port + '/');
-  await page.waitForFunction(() => window.__T.ready || document.getElementById('veilmsg')?.className === 'err', null, { timeout: 1200000, polling: 200 });
+  await page.waitForFunction(() => window.__T.ready || document.getElementById('veilmsg')?.className === 'err', null, { timeout: (o.limit || 20) * 60000, polling: 200 }); // (limit: minutes)
   const bad = await page.evaluate(() => { const v = document.getElementById('veilmsg'); return v && v.className === 'err' && v.textContent; }); if (bad) ctx.errors.push('the page stopped: ' + bad);
   ctx.page = page; ctx.eval = (f, a) => page.evaluate(f, a);
   ctx.frames = n => page.evaluate(n => new Promise(r => { const end = __T.frames + n; __T.onFrame = () => { if (__T.frames >= end) { __T.hold = true; __T.onFrame = null; r(E.sync()); } }; __T.hold = false; }), n);
