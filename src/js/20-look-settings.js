@@ -1,6 +1,9 @@
 // ((v75b) review loop, part B) B1: the Simple look's parameter table (window.CreekParams, PLAY.params). B2: the tuning
 // panel (#tune in the address). B3: the saved water's page side (window.CreekState, PLAY.state).
-'use strict';
+import * as Tweakpane from 'tweakpane';
+import { CreekLoop, PLAY } from './19-play.js';
+import { E } from './03-engine.js';
+import { LOOKS } from './18-look.js';
 // ---------------- B1 ----------------
 // Every constant of the Simple look's K (SimpleLook), an array's elements as key.0, key.1, ... Each row: key, label, min,
 // max, step, unit, group; then live (true: read by S.step or S.draw each frame, so a change shows on the next frame
@@ -258,7 +261,7 @@ window.CreekState = (function () {
 (function () {
   let pane = null;
   const start = () => {
-    if (pane) return; if (!window.Tweakpane || !window.PLAY || !PLAY.params) { setTimeout(start, 200); return; }
+    if (pane) return; if (!window.PLAY || !PLAY.params) { setTimeout(start, 200); return; }
     const css = document.createElement('style'); css.id = 'tune-css';
     css.textContent = `#tune{position:fixed;z-index:6;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));width:min(330px,calc(100vw - 16px));max-height:60vh;max-height:60dvh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-user-select:text;user-select:text;border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.45);
 --tp-base-background-color:var(--panel-solid);--tp-base-font-family:var(--body);--tp-base-border-radius:10px;--tp-container-foreground-color:var(--fg);--tp-label-foreground-color:var(--muted);--tp-input-foreground-color:var(--fg);--tp-button-background-color:var(--accent);--tp-button-background-color-hover:#9be6d7;--tp-button-background-color-focus:#9be6d7;--tp-button-background-color-active:#b3eee2;--tp-button-foreground-color:var(--accent-ink);--tp-groove-foreground-color:rgba(214,240,230,.16);--tp-blade-value-width:150px}

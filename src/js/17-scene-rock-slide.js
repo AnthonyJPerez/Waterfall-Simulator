@@ -4,8 +4,9 @@
 // the flow is set exactly. Where the slab's water turns from glass to white follows from its flow, slope and ledges
 // (CHUTE_AIR in 04-landscape.js).
 // Scene-only: its own terrain, sources and material. No shared code is changed by this block.
-'use strict';
-window.SCENES = window.SCENES || {};
+import { CK } from './07-creek-kit.js';
+import { Landscape } from './04-landscape.js';
+import { SCENES } from './09-scene-forest-creek.js';
 (function () {
   const glsl = `
 #define MAXSTEP 0.1

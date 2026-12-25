@@ -2,8 +2,9 @@
 // and rejoin round low gravel bars, open sky and a bright sun. True size: 12 x 8 m plot, 2 cm cells, real metres and
 // seconds (g = 9.81). 15 L/s at the normal setting, 0 to 24 L/s on the slider, put in through the bed so it is exact.
 // Scene-only: its own terrain, sources and material. No shared code is changed by this block.
-'use strict';
-window.SCENES = window.SCENES || {};
+import { CK } from './07-creek-kit.js';
+import { Landscape } from './04-landscape.js';
+import { SCENES } from './09-scene-forest-creek.js';
 (function () {
   const glsl = `
 #define MAXSTEP 0.12

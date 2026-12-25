@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "checkJs": true, "noEmit": true, "strict": false, "target": "esnext", "module": "esnext", "moduleResolution": "bundler", "lib": ["esnext", "dom", "dom.iterable"], "types": [], "skipLibCheck": true },
+  "include": ["src/**/*.js", "src/globals.d.ts"]
+}

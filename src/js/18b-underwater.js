@@ -1,3 +1,5 @@
+import { E } from './03-engine.js';
+import { LookMats, PlantKit } from './18-look.js';
 // ((v105) under water) what the camera sees once its lens is in the water. Nothing here runs while the lens is clear of it,
 // but for one small read-out of the water's level when the eye is low (UW.look). Everything follows from the lens's place in
 // the solved water and from real sizes: no scene has a value of its own.
@@ -332,7 +334,7 @@ uniform sampler2D uSrc; in vec2 vUV; out vec4 o; void main(){ float s=0.; for(in
   // the ground from straight above, lit as its picture is (the same shader): what the water's underside mirrors. Only when the ground has changed
   const bedStep = (o, prep) => { const k = (L.terrVer || 0) + '|' + (window.LookMats && LookMats.tiles ? 1 : 0); if (!prep && k === bedK) return; if (!prep) { bedK = k; envK = ''; } const h = 60 * Math.max(D[0], D[1]);
     o.bed(T.g, { uTop: 1, uEye: [D[0] / 2, h, D[1] / 2], uFov: D[1] / h, uRes: [T.g.w, T.g.h], uWin: [0, 0, T.g.w, T.g.h] }, prep); if (!prep) E.genMips(T.g); };
-  const envStep = (U, eta, o, prep) => { const e = U.uEye, O = [e[0], eta + 0.004 / u, e[2]], k = (L.terrVer || 0) + '|' + (S.plants && S.plants() ? S.plants().at : 0) + '|' + (window.THREE && PlantKit.tex ? 1 : 0); // (drawn again when the lens has moved a hand's width, not in every picture)
+  const envStep = (U, eta, o, prep) => { const e = U.uEye, O = [e[0], eta + 0.004 / u, e[2]], k = (L.terrVer || 0) + '|' + (S.plants && S.plants() ? S.plants().at : 0) + '|' + (PlantKit.tex ? 1 : 0); // (drawn again when the lens has moved a hand's width, not in every picture)
     if (!prep && k === envK && (n - envAt < 6 || Math.hypot(O[0] - envO[0], O[1] - envO[1], O[2] - envO[2]) * u < 0.1)) return; if (!prep) { envK = k; envAt = n; envO = O; } const V = Object.assign({}, U, { uEye: O, uRes: [T.e.w, T.e.h], uWin: [0, 0, T.e.w, T.e.h] }), Rg = 22;
     E.draw({ p: pEnvS, U: V, target: T.e, clearDepth: true, depth: 'always', depthWrite: true, prep });
     o.bed(T.e, Object.assign(V, { uTop: 2, uFov: 2 }), prep); o.plants(T.e, V, prep);

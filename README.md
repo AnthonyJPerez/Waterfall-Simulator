@@ -14,19 +14,19 @@ It needs a browser with WebGPU. Tested in Chrome, on desktop and Android.
 
 ## Run it
 
-Node 20 or newer; nothing to install.
+Node 20.19, 22.12 or newer.
 
+    npm ci            # once: fetches three.js, Vite and the rest
     npm run build     # writes dist/creek-lab.html, the whole page in one file
-    npm start         # or: serves the page from src/ on http://localhost:5173, reload to see a change
+    npm start         # or: serves the page from src/ on http://localhost:5173, an edit shows at once
 
 ## Where things are
 
 | Path | What |
 |---|---|
-| `src/` | The page: `page.html`, `css/`, and `js/` in the order the page runs them |
+| `src/` | The page: `index.html`, `main.js` (names the scripts in the order they run), `js/` and `css/` |
 | `assets/` | Pictures of rock, moss, gravel, sky and plants |
 | `shaders/` | The page's GLSL shaders translated to WGSL (made by `npm run shaders`, not edited by hand) |
-| `vendor/` | three.js and Tweakpane |
 | `tools/` | Build, checks, test pictures |
 | `checks/` | What the picture check compares with: parts of each scene, the last release's numbers, faults cured once |
 | `docs/BUILD.md` | How the build works, and how to add or change a shader |

@@ -4,7 +4,7 @@
   "private": true,
   "description": "Real-time WebGPU simulation of creeks, small waterfalls and a desk fountain, in one web page",
   "scripts": {
-    "build": "node tools/build.js",
+    "build": "vite build",
     "check": "node tools/check.js",
     "shaders": "node tools/shaders.js",
     "scenes": "node tools/shaders.js --check",
@@ -12,10 +12,18 @@
     "water": "node tools/water.js",
     "looks": "node tools/looks.js",
     "same": "node tools/same.js",
-    "join": "node tools/join.js",
-    "import": "node tools/import.js",
-    "start": "node tools/serve.js"
+    "start": "vite"
   },
-  "engines": { "node": ">=20" },
-  "devDependencies": { "playwright-core": "^1.63.0" }
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "playwright-core": "^1.63.0",
+    "three": "0.187.0",
+    "tweakpane": "4.0.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
 }

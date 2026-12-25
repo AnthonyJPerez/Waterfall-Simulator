@@ -1,7 +1,9 @@
 // Desk-level water feature: a slate tray on a desk, a stack of rounded stones with two small ramps, clear water over pebbles.
 // One scene unit is 10 cm.
-'use strict';
-window.SCENES = window.SCENES || {};
+import { CK } from './07-creek-kit.js';
+import { Landscape } from './04-landscape.js';
+import { Pour } from './08-particles.js';
+import { SCENES } from './09-scene-forest-creek.js';
 (function () {
   const glsl = `
 #define MAXSTEP 0.1

@@ -1,7 +1,8 @@
 // Rendering engine: the WebGPU device, textures, draws and post-processing (WebGPU is the only graphics path).
 // Shaders are written in GLSL below; the build translates every one to WGSL and embeds it in the page (see E.init).
-'use strict';
-const E = {};
+import * as THREE from '../three.js';
+import { PLAY_OPTS } from './01-options.js';
+export const E = {};
 window.E = E;
 // ---------------- Shared GLSL ----------------
 E.GLSL_COMMON = `
@@ -200,33 +201,33 @@ E.init = async function (W, H, opts) {
     const en = dev.createCommandEncoder(); en.copyTextureToBuffer({ texture: offT.g }, { buffer: buf, bytesPerRow: bpr, rowsPerImage: h }, [w, h]); dev.queue.submit([en.finish()]); await buf.mapAsync(GPUMapMode.READ);
     const src = new Uint8Array(buf.getMappedRange()), id = new ImageData(w, h); for (let y = 0; y < h; y++) id.data.set(src.subarray(y * bpr, y * bpr + w * 4), y * w * 4); buf.unmap(); gGone(buf);
     const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; c2.getContext('2d').putImageData(id, 0, 0); return c2.toDataURL(type || 'image/png', q); };
-  E.gpu = dev; E.backend = 'three.js r' + window.THREE.REVISION + ' WebGPURenderer, shared device'; E.W = W; E.H = H; E.canvas = c; E.WGSL = bundle ? bundle.programs : {};
+  E.gpu = dev; E.backend = 'three.js r' + THREE.REVISION + ' WebGPURenderer, shared device'; E.W = W; E.H = H; E.canvas = c; E.WGSL = bundle ? bundle.programs : {};
   E.f32filter = feats.includes('float32-filterable'); E.floatBlend = feats.includes('float32-blendable'); E.adapterInfo = adapter.info || {}; // ((v73b) the GPU's name, for Measure)
   dev.lost.then(i => { if (i.reason === 'destroyed') return; E.gpuLost = i.message || i.reason || 'lost'; console.error('WebGPU device lost: ' + E.gpuLost); if (E.onLost) E.onLost(); });
   // (three.js move, phase 1) three.js r187's WebGPURenderer, on this same GPUDevice, owns the canvas and shows the
   // picture. E keeps issuing its own WebGPU passes; E.flush submits them before three.js's own submit, so order holds.
-  const T = window.THREE; if (!T || !T.WebGPURenderer) throw new Error('three.js did not load');
-  const R = new T.WebGPURenderer({ canvas: c, device: dev, antialias: false, alpha: false, depth: false, stencil: false });
-  R.setPixelRatio(1); R.setSize(W, H, false); R.outputColorSpace = T.LinearSRGBColorSpace; R.toneMapping = T.NoToneMapping;
+  
+  const R = new THREE.WebGPURenderer({ canvas: c, device: dev, antialias: false, alpha: false, depth: false, stencil: false });
+  R.setPixelRatio(1); R.setSize(W, H, false); R.outputColorSpace = THREE.LinearSRGBColorSpace; R.toneMapping = THREE.NoToneMapping;
   await R.init();
   E.three = R;
   let pq = null, pext = null, ptex = null;
-  const extFor = g => { const x = new T.ExternalTexture(g); x.minFilter = x.magFilter = T.NearestFilter; x.generateMipmaps = false; x.colorSpace = T.NoColorSpace; return x; };
+  const extFor = g => { const x = new THREE.ExternalTexture(g); x.minFilter = x.magFilter = THREE.NearestFilter; x.generateMipmaps = false; x.colorSpace = THREE.NoColorSpace; return x; };
   E.presentQuad = function () { if (!offT) return null;
-    if (!pq) { pext = extFor(offT.g); ptex = T.TSL.texture(pext, T.TSL.uv()); const m = new T.MeshBasicNodeMaterial(); m.colorNode = T.TSL.vec4(ptex.rgb, 1); m.toneMapped = false; pq = new T.QuadMesh(m); }
+    if (!pq) { pext = extFor(offT.g); ptex = THREE.TSL.texture(pext, THREE.TSL.uv()); const m = new THREE.MeshBasicNodeMaterial(); m.colorNode = THREE.TSL.vec4(ptex.rgb, 1); m.toneMapped = false; pq = new THREE.QuadMesh(m); }
     if (pext.sourceTexture !== offT.g) { pext.dispose(); pext = extFor(offT.g); ptex.value = pext; }
     return pq; };
   // (headless test rigs set GPU_OFFSCREEN: presenting any WebGPU canvas there destroys the device, three.js or not, so
   // they check the picture through E.capture / E.presentRead instead)
   // (phase 2) three.js's PerspectiveCamera for the page's view { eye, target, fov }: the page projects with
   // tan(half the vertical angle) = fov / 2, x along normalize(forward x up), y up, looking along +forward (E.lookAt)
-  E.cam3 = function (view, w, h, cam) { const c = cam || E._cam3 || (E._cam3 = new T.PerspectiveCamera());
+  E.cam3 = function (view, w, h, cam) { const c = cam || E._cam3 || (E._cam3 = new THREE.PerspectiveCamera());
     c.fov = 2 * Math.atan((view.fov || 0.9) / 2) * 180 / Math.PI; c.aspect = w / h; c.near = view.near || 0.02; c.far = view.far || 400;
     c.position.set(view.eye[0], view.eye[1], view.eye[2]); c.up.set(0, 1, 0); c.lookAt(view.target[0], view.target[1], view.target[2]);
     c.updateProjectionMatrix(); c.updateMatrixWorld(true); return c; };
   // eight points around the target projected by the page's formula (the Simple look's sProj) and by three.js: the
   // largest difference in normalised screen units
-  E.projTest = function (view, w, h) { const c = E.cam3(view, w, h, new T.PerspectiveCamera()), m = E.lookAt(view.eye, view.target), V = new T.Vector3(); let worst = 0;
+  E.projTest = function (view, w, h) { const c = E.cam3(view, w, h, new THREE.PerspectiveCamera()), m = E.lookAt(view.eye, view.target), V = new THREE.Vector3(); let worst = 0;
     const s = Math.hypot(view.target[0] - view.eye[0], view.target[1] - view.eye[1], view.target[2] - view.eye[2]) * 0.3;
     for (let k = 0; k < 8; k++) { const p = [view.target[0] + s * (k & 1 ? 1 : -1), view.target[1] + s * (k & 2 ? 0.5 : -0.5), view.target[2] + s * (k & 4 ? 1 : -1)];
       const d = [p[0] - view.eye[0], p[1] - view.eye[1], p[2] - view.eye[2]], ex = d[0] * m[0] + d[1] * m[1] + d[2] * m[2], ey = d[0] * m[3] + d[1] * m[4] + d[2] * m[5], ez = d[0] * m[6] + d[1] * m[7] + d[2] * m[8];
@@ -234,16 +235,16 @@ E.init = async function (W, H, opts) {
       worst = Math.max(worst, Math.abs(V.x - nx), Math.abs(V.y - ny)); }
     return worst; };
   // ?gizmo=1 (or #gizmo on an artifact page): three.js draws axes at the plot's corner and a grid over the plot, with the page's camera, over the picture
-  E.overlay = /[?&]gizmo=1/.test(location.search) || /#gizmo(?![\w-])/.test(location.hash.replace(/[&,;+]/g, '#')) || window.GIZMO ? new T.Scene() : null;
+  E.overlay = /[?&]gizmo=1/.test(location.search) || /#gizmo(?![\w-])/.test(location.hash.replace(/[&,;+]/g, '#')) || window.GIZMO ? new THREE.Scene() : null;
   E.gizmoFor = function (domain) { if (!E.overlay) return; E.overlay.clear(); const s = Math.max(domain[0], domain[1]);
-    const ax = new T.AxesHelper(0.3 * s); E.overlay.add(ax);
-    const g = new T.GridHelper(s, 10, 0xffe066, 0xffffff); g.position.set(s / 2, 0, s / 2); E.overlay.add(g);
+    const ax = new THREE.AxesHelper(0.3 * s); E.overlay.add(ax);
+    const g = new THREE.GridHelper(s, 10, 0xffe066, 0xffffff); g.position.set(s / 2, 0, s / 2); E.overlay.add(g);
     for (const o of E.overlay.children) { o.material.depthTest = false; o.material.depthWrite = false; o.renderOrder = 1; } };
   const drawOverlay = (w, h) => { if (!E.overlay || !E.view || !E.overlay.children.length) return; const ac = R.autoClear; R.autoClear = false; R.render(E.overlay, E.cam3(E.view, w, h)); R.autoClear = ac; };
   E.present = function () { if (window.GPU_OFFSCREEN) return; const q = E.presentQuad(); if (q) { q.render(R); drawOverlay(offT.w, offT.h); } };
   // (tests) the presented picture drawn into a three.js render target and read back, to compare with E.capture's offT
   E.presentRead = async function () { await E.sent(); const q = E.presentQuad(); if (!q) return null;
-    const rt = new T.RenderTarget(offT.w, offT.h, { depthBuffer: false, type: T.UnsignedByteType, generateMipmaps: false });
+    const rt = new THREE.RenderTarget(offT.w, offT.h, { depthBuffer: false, type: THREE.UnsignedByteType, generateMipmaps: false });
     const was = R.getRenderTarget(); R.setRenderTarget(rt); q.render(R); drawOverlay(offT.w, offT.h); R.setRenderTarget(was);
     const px = await R.readRenderTargetPixelsAsync(rt, 0, 0, offT.w, offT.h); rt.dispose(); return { w: offT.w, h: offT.h, px }; };
   E.offRead = async function () { await E.sent(); const w = offT.w, h = offT.h, bpr = Math.ceil(w * 4 / 256) * 256, buf = dev.createBuffer({ size: bpr * h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });

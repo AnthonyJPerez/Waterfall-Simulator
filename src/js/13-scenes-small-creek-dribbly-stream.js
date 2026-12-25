@@ -6,9 +6,11 @@
 // straight from SMALLW.lipSamples(). Layout numbers: water-ad/plans/creek-and-dribble-layout-spec.md.
 // This block adds two scene definitions and touches no shared code; the playable's DEFS, ORDER and status line know
 // about them through DEFS.brook / DEFS.dribble and def.lps (see the patch note).
-'use strict';
-window.SCENES = window.SCENES || {};
-window.SMALLW = (function () {
+import { CK } from './07-creek-kit.js';
+import { Landscape } from './04-landscape.js';
+import { Pour } from './08-particles.js';
+import { SCENES } from './09-scene-forest-creek.js';
+export const SMALLW = (function () {
   const f = v => { let s = (+v).toFixed(5); if (s.indexOf('.') < 0) s += '.'; return +v < 0 ? '(' + s + ')' : s; };
   const D2R = Math.PI / 180;
   // ---- the two layouts (spec z is measured from the plot's centre line; the engine's plot starts at z = 0) ----
@@ -401,4 +403,4 @@ ${G ? `  if(gLog>0.5){ float tn=abs(gLogUV.x-${f(gl.u0)}); // (moss along the tr
   // spec z to engine z for the cameras
   const cam = (key, v) => { const Y = LAYOUTS[key], zo = Y.domain[1] / 2, c = Y.cams[v]; return { eye: [c.eye[0], c.eye[1], c.eye[2] + zo], target: [c.target[0], c.target[1], c.target[2] + zo], fov: c.fov }; };
   return { LAYOUTS, lipsOf, lipSamples, lps, cam, terrainGlsl };
-})();
+})(); window.SMALLW = SMALLW;
