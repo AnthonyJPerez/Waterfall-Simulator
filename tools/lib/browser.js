@@ -51,7 +51,8 @@ async function open(o) {
       T.quiet = quiet; // (for a tool that moves the water itself, PLAY.advance: wait for this after each step)
       ${o.same ? 'window.GPU_FIX = window.EV = 0; performance.now = () => vt; { let s = 1; Math.random = () => (s = s * 48271 % 2147483647) / 2147483647; }' : ''}
       window.requestAnimationFrame = cb => { q.push(cb); return ++id; };
-      const pump = () => { if (!T.hold && q.length) { const c = q; q = []; vt += 1000 / ${+o.fps}; for (const f of c) { try { f(vt); } catch (e) { console.error(String(e && e.stack || e)); } } T.frames++;
+      const pump = () => { if (!T.ready && T.until && T.until()) T.ready = T.hold = true; // (until: when a tool wants the page to stop, asked before each frame)
+        if (!T.hold && q.length) { const c = q; q = []; vt += 1000 / ${+o.fps}; for (const f of c) { try { f(vt); } catch (e) { console.error(String(e && e.stack || e)); } } T.frames++;
           if (!T.ready && window.PLAY && PLAY.warmLeft <= 0 && !PLAY.switching && PLAY.cur) T.ready = T.hold = true;
           if (T.onFrame) T.onFrame();
           if (window.E && E.gpu) { quiet().catch(() => {}).then(pump); return; } }

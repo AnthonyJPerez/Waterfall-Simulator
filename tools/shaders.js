@@ -8,7 +8,7 @@
 // for the old Photo look, which the page no longer shows; its shaders are left out on purpose.)
 //
 // --prune takes out of shaders/ what no scene asks for any more. For that it opens every scene on weaker graphics chips as well (DEVICES), because
-// some of them ask for others: four times the work, about half an hour.
+// some of them ask for others: four times the work, about twelve minutes.
 // --tidy opens nothing: it takes out the lines whose text is gone, which joining two branches can bring back.
 'use strict';
 const P = require('./lib/page'), B = require('./lib/browser'), cp = require('child_process'), os = require('os');
@@ -22,16 +22,17 @@ const F32 = ['float32-filterable', 'float32-blendable'], DEVICES = prune ? [{}, 
 // shaders, and without this turn a phone with one of them could not open the page at all.
 const SIZES = [[true], [true, 'sharp'], [false]];
 
-// the scene counts as open once its water module and its look exist; nothing is filled or drawn
-const init = "window.__SH = []; const _t = setInterval(() => { if (window.PLAY && PLAY.cur && PLAY.cur.S && PLAY.cur.water) { __T.hold = __T.ready = true; clearInterval(_t); } }, 50);";
+// the scene counts as open once its water module and its look exist; nothing is filled or drawn. The page is stopped before its first frame: on
+// SwiftShader that one takes up to seven minutes, because every shader is made ready to draw
+const init = "window.__SH = []; __T.until = () => window.PLAY && PLAY.cur && PLAY.cur.S && PLAY.cur.water;";
 async function run(scenes) {
   const html = P.build(), all = {}, used = new Set(); let bad = 0;
   for (const scene of scenes) for (const [phone, q] of SIZES) for (const dev of DEVICES) { const t = Date.now(), c = await B.open({ html, scene, phone, w: 160, h: 90, init, play: { warm: 0.004, warmChunk: 2, ...(q && { quality: q }), ...dev } });
     if (!c.errors.length) await c.eval(async () => { PLAY.cur.L.op(['d', 0.5, 0.5, 0.05, 0.001, 0.3]); for (const k of ['classic', 'new']) PLAY.cur.L.setCore(k); await Promise.race([E.sync(), new Promise(r => setTimeout(r, 15000))]); });
     for (const k of await c.eval(() => __SH.map(x => x[2])).catch(() => [])) used.add(k);
     const n = Object.keys(c.misses).length; Object.assign(all, c.misses); bad += c.errors.length;
-    console.log(B.SCENES[scene].padEnd(22), (phone ? q ? 'phone, ' + q : 'phone' : 'desktop').padEnd(12), prune ? ((dev.noFeat ? 'no float32 ' : '') + (dev.mrtCap ? '48 bytes' : '') || 'as it is').padEnd(20) : '', String(n).padStart(4), 'new shaders', ((Date.now() - t) / 1000).toFixed(0) + ' s', c.errors.length ? '\n  ' + c.errors.slice(0, 3).join('\n  ') : ''); await c.close(); }
-  await B.stop(); return { all, bad, used: [...used] };
+    console.log(B.SCENES[scene].padEnd(22), (phone ? q ? 'phone, ' + q : 'phone' : 'desktop').padEnd(12), prune ? ((dev.noFeat ? 'no float32 ' : '') + (dev.mrtCap ? '48 bytes' : '') || 'as it is').padEnd(20) : '', String(n).padStart(4), 'new shaders', ((Date.now() - t) / 1000).toFixed(0) + ' s', c.errors.length ? '\n  ' + c.errors.slice(0, 3).join('\n  ') : ''); await c.close(); await B.stop(); } // (a browser of its own for each: the last page's shaders would still be made ready, and the next one waits behind them)
+  return { all, bad, used: [...used] };
 }
 (async () => {
   if (args.includes('--tidy')) { const gone = [], w = P.readShaders(gone); console.log('kept', P.writeShaders(w) + ', taken out', gone.length); return; }
