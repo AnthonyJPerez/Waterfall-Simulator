@@ -57,10 +57,13 @@ const naga = (code, stage, name) => { const f = path.join(tmp(), name + '.' + st
 // glslang keeps them, spirv-opt turns what they cover into 16-bit numbers, and naga writes the WGSL. It has the names and bindings of the first copy.
 //   apt-get install glslang-tools spirv-tools      ($GLSLANG and $SPIRV_OPT name them when they are not on the PATH)
 const run = (c, a) => { const r = cp.spawnSync(c, a, { encoding: 'utf8' }); if (r.error || r.status !== 0) throw new Error(c + ': ' + (r.error || (r.stdout + r.stderr).replace(/\x1b\[[0-9;]*m/g, '').slice(0, 1500))); };
+// A number that 16 bits cannot hold: naga writes it out without a word, and the browser refuses the whole shader. (Real cards only: SwiftShader has no half precision, so no picture here shows it.)
+const tooBig = t => { for (const m of t.matchAll(/\bf16\(\s*-?([\d.]+(?:e[+-]?\d+)?)f?\s*\)|(?<![\w.])([\d.]+(?:e[+-]?\d+)?)h\b/gi)) if (+(m[1] || m[2]) > 65504) return m[0]; return ''; };
 const HALF_STEPS = ['--eliminate-local-single-block', '--eliminate-local-single-store', '--ssa-rewrite', '--convert-relaxed-to-half', '--simplify-instructions', '--redundancy-elimination', '--eliminate-dead-code-aggressive'];
 const half = (code, name) => { const f = path.join(tmp(), name + '.half'), o = f + '.wgsl'; fs.writeFileSync(f + '.frag', code);
   run(process.env.GLSLANG || 'glslang', ['-V', '-S', 'frag', '-o', f + '.spv', f + '.frag']); run(process.env.SPIRV_OPT || 'spirv-opt', [...HALF_STEPS, f + '.spv', '-o', f + '2.spv']);
-  run(NAGA, ['--input-kind', 'spv', f + '2.spv', o]); const t = fs.readFileSync(o, 'utf8').replace(/\bunnamed\b/g, 'global'); if (!t.startsWith('enable f16;')) throw new Error('no half precision came out of ' + name); return t; };
+  run(NAGA, ['--input-kind', 'spv', f + '2.spv', o]); const t = fs.readFileSync(o, 'utf8').replace(/\bunnamed\b/g, 'global'); if (!t.startsWith('enable f16;')) throw new Error('no half precision came out of ' + name);
+  const big = tooBig(t); if (big) throw new Error(name + ': ' + big + ' is more than half precision holds (65504). A number marked mediump is multiplied by it: bring it down, or take the mark away'); return t; };
 const MARKS = /\b(mediump|highp)\s+/g;
 const convert = (FS, VS, K) => {
   const uni = []; let v = null, vOuts = null;
@@ -83,4 +86,4 @@ const convert = (FS, VS, K) => {
   if (marked) { const t = inOut(takeUniforms(f0, uni, soft)); e.half = half(header(uni, soft) + useSamplers(t, uni), K); }
   return e;
 };
-module.exports = { convert, pre, checkNaga, half };
+module.exports = { convert, pre, checkNaga, half, tooBig };
