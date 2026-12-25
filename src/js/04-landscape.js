@@ -326,7 +326,7 @@ float ph(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); re
     E.pass(pBakeN, Object.assign({ uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, BU), L.nrm);
     if (/#define TEX_LOD/.test(cfg.glsl)) { E.genMips(L.alb); E.genMips(L.nrm); }
   };
-  L.regen = function () { genTerr(); L.rebake(); };
+  L.regen = function () { genTerr(); L.rebake(); L.terrVer = (L.terrVer || 0) + 1; }; // ((v113) and what stands on the ground follows it, as in L.op)
 
   // ---------- bakes: material, normal/shadow/AO, tileable detail textures ----------
   const ALB_SRC = `uniform sampler2D uTerr; uniform vec2 uTT;

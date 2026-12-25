@@ -1,5 +1,37 @@
 # Versions
 
+## v112 (25 December 2026)
+
+Rock looks like rock, foam breaks up into fine lace, and Dive looks at the fall. `dist/creek-lab.html` sha256 `51537adba13f3fa1765bfbd997a6e3653ac9c7d18c199c81d20a0c89f6946d2c`
+
+Rock
+- Every scene's stone has cracks, chips and grain at their real size, from two scans of real rock (Poly Haven, CC0): split bedrock in Rock slide,
+  weathered stone in the others. It was put together from cut-outs of whole boulders, enlarged 2.7 times and drawn out on slopes (`matR` scales
+  the pattern, 1 is real; `matD` the near grain; `matK` which rock).
+- The grain stays sharp. Edge smoothing drew it out into brush strokes; on the ground it now touches outlines only (`edgO: 0`).
+- It stays sharp along flat views too: far slabs, gravel and moss turned into smooth clay there (`ani: 0`). It is averaged over what a dot really covers
+  by the slope that is seen flattest, so it doesn't sparkle as the view turns (`aniW`: over how many dots).
+- Moss lines the notch in Dribbly stream's log, and the bark's edges wander. They were cut out with straight edges.
+- Desk fountain's stones had no scan at all. Ledge falls' wet slabs have no pebbles painted on them any more. Spring pool's sand is plain sand.
+
+Foam and bubbles
+- White water breaks up into lace with clear water between, by one rule for every scene: as much of the water is foam as the bubble map says lies on
+  it. In Ledge falls an even net lay over the whole pool (`cov: 0`). Not right yet: from afar its white still ends rather suddenly.
+- The lace's cells are as wide as the fall makes them, 1.5 to 30 cm, and fade where they get finer than the picture's dots. They were 14 cm in nearly
+  every scene (`webF: 7`).
+- Single bubbles are whitish domes that crowd round the white water and end soon. They were thin rings strewn over the whole pool
+  (`bubC: 1`, `bubG: 0`, `bubS: 0`, `bub: 130`, `bubR: 0.0014`, `bubLife: 2`).
+- Foam in Desk fountain bursts as fast at 15 frames a second as at 60.
+
+Dive and Measure
+- Dive in Forest creek arrives in front of the fall. It often ended in a side pool, or right behind a rock.
+- No solid black walls under water. A dot whose colour was no number (a rounding fault in the shine) spoiled a block of the bed's small copies.
+- Measure shows its main numbers in a box that can be copied and closed. On a phone its text covered the buttons.
+
+Under the hood
+- The page's scripts are ES modules, Vite builds the page, and three.js and Tweakpane come from npm. `npm ci` comes before a build now.
+- The last of the old Photo drawing is gone: its shaders, its pictures and 12 passes a frame in Ledge falls.
+
 ## v111 (25 December 2026)
 
 White water is solid where it lands and then the pool is clear, by one rule in every scene. Stones and logs are cheaper to draw. `dist/creek-lab.html` sha256 `4763590b9ad58e8db73f9ff60dac82403d639ad2a3b22729087e960a05d5943c`
