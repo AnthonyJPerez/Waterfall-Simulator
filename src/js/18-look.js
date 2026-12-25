@@ -1153,9 +1153,11 @@ void main(){
   shF=mix(shF,1.,uShFm*smoothstep(0.1,0.7,max(foamy,fc2)));
   // ((v113) foam is as white as it is thick. A layer of bubbles catches light twice for each point it covers, mostly on its way forward, so it sends back 3 t / (4 + 3 t), t = 0.3
   // for each layer (the two-stream estimate that the bubbles under the surface have above). Where the water is still full of bubbles they come up faster than they burst and lie many
-  // layers deep, solid white; carried off it is one layer, at most, and the pool shows through (clips 57400 and 358693; whitecaps at sea lose their white in the same way: Koepke).
-  // uFoL: layers for each unit of the map's density; below 0: all foam solid white, as up to v112)
-  if(uFoL>=0. && aT.a>=0.) webC*=1.-1./(1.+0.225*(1.+uFoL*aT.a));
+  // layers deep, solid white; old foam is one layer, and the pool shows through (clips 57400 and 358693; whitecaps at sea lose their white in the same way: Koepke).
+  // uFoL: layers for each unit of the map's density; below 0: all foam solid white, as up to v112.
+  // Foam that was carried off takes its layers along: a share g of the water stays covered where g / (1 - g) layers rise in the time that one lasts, so that many still lie there. With
+  // the bubbles right below alone, the white heap round a trickle's landing was glassy where the current had moved it a hand on)
+  if(uFoL>=0. && aT.a>=0.){ mediump float g1=clamp(min(aT.g,aT.r),0.,0.97); webC*=1.-1./(1.+0.225*(1.+max(uFoL*aT.a,g1/(1.-g1)))); }
   mediump float fa=true ? webC : max(solid, uRaftA>0. ? uRaftA*smoothstep(uRaftT-uRaftE,uRaftT+uRaftE,tr+0.35*(streak-0.5)+0.2*(boil-0.5))*smoothstep(0.2,0.6,fc2)
                                 : min(uFoamC*fc2*smoothstep(0.3,1.,tr+0.3*(boil-0.5)+0.5*(streak-0.5)),uFoamCap));
   // the specks themselves: pale flecks on moving water, stretched along the current; none on still water
