@@ -1077,14 +1077,16 @@ void main(){
     mediump float dP=smoothstep(0.08,0.25,dw*UNIT), fL=uFtF.x*dP*smoothstep(0.1,0.35,st.w); // ((v110) where a fall lands in a deep pool the water is full of air from top to bottom, with no clear gaps (clip 358693). Over a hand's depth or less it stays broken)
     mediump float wd=uWeb.w*pow(am*mix(mix(mix(0.72,uFoamT.z,fR),1.06,pt),1.,src),uWeb2.x)*max(mix(1.,0.45+uWeb2.y*2.*swell,src)*(0.75+0.5*boil),fL);
     // (and where bubbles are coming up now, a churn's own foam: a small fall's too, whose air never saturates)
-    wd=max(wd,uWeb5.x*smoothstep(uWeb5.y,uWeb5.z,air)*max((0.4+0.8*swell)*(0.75+0.5*boil),fL));
+    // ((v111) gC: the foam on top closes shallow water: its own share of the surface, and a boil heaves up no clear water there)
+    mediump float gC=(1.-dP)*smoothstep(0.7,1.,min(aT.g,aT.r)); /* (aT.r: never more than uphill on steep water, flA) */
+    wd=max(wd,uWeb5.x*smoothstep(uWeb5.y,uWeb5.z,air)*max((0.4+0.8*swell)*(0.75+0.5*boil),max(fL,gC)));
     // ((v110) and the sheet is as closed as bubbles come up under it: closed where the water is full of them, lace and single bubbles where fewer
     // are left (clips 5008670 and 128640). The carried foam alone is at its limit over half a pool, which made it one white sheet with cut edges.
     // aM: the bubbles around here, not at this very place, and the way from lace to closed is a long one: a sheet that goes from open to closed
     // within a few hundredths of air ends along the lines of the foam's own cells, in straight cuts. Water less than a hand deep can't hold many
     // bubbles, so there the landing itself (st.w) keeps the foam closed: Dribbly stream's small white heap, clip 57400.
     // The churn's boils carry its edge in and out: the bubbles alone end along a smooth, nearly straight line)
-    if(uFoA.z<1.){ mediump float k=smoothstep(uFoA.x,uFoA.y,aM+(0.45*(swell-0.5)+0.2*(boil-0.5))*min(1.,4.*(1.-aM))); wd=min(wd,mix(uFoA.z*(0.7+0.6*swell),uFoA.w,max(k*k,(1.-dP)*smoothstep(0.3,0.9,st.w)))); }
+    if(uFoA.z<1.){ mediump float k=smoothstep(uFoA.x,uFoA.y,aM+(0.45*(swell-0.5)+0.2*(boil-0.5))*min(1.,4.*(1.-aM))); wd=min(wd,mix(uFoA.z*(0.7+0.6*swell),uFoA.w,max(k*k,max((1.-dP)*smoothstep(0.3,0.9,st.w),gC)))); }
     vec2 vf=st.yz; if(uWebS.x>0.){ vec2 d3=uWebS.y*uSimTexel; vec4 a1=texture(uState,uv+vec2(d3.x,0.)), a2=texture(uState,uv-vec2(d3.x,0.)), a3=texture(uState,uv+vec2(0.,d3.y)), a4=texture(uState,uv-vec2(0.,d3.y)); // ((v98p))
       vec4 w4=step(vec4(WTHR),vec4(a1.x,a2.x,a3.x,a4.x)); vf=(st.yz*2.+a1.yz*w4.x+a2.yz*w4.y+a3.yz*w4.z+a4.yz*w4.w)/(2.+dot(w4,vec4(1.)));
       float pull=length(vec4((a1.yz-a2.yz)*w4.x*w4.y,(a3.yz-a4.yz)*w4.z*w4.w))/(2.*uWebS.y*uSimTexel.x*uDomain.x)*0.5*uWeb.z; vf*=min(1.,uWebS.x/max(pull,1e-3)); }
@@ -1390,7 +1392,7 @@ void main(){
   // ((v99wb) bubbles take up room: over a cloud of them the surface wants to stand C d higher. Air and depth are read over a patch as wide as a cloud (uWvA.y, in
   // the grid's own measure), so the lift has no edge; the steady part only sets the level and is left out, the swing is uWvA.x, clouds pass in uWvA.w)
   float lift=0.; if(uWvA.x>0. && lp.g>0.004){ vec3 m=vec3(0.); for(int k=0;k<9;k++){ float an=0.7854*float(k); vec2 e= k==8 ? vec2(0.) : (k%2==0 ? 1. : 0.55)*vec2(cos(an),sin(an)); vec2 q=vUV+e*uWvA.y*vec2(1.,uSN.x/uSN.y);
-      float h=textureLod(uState,q,0.).x; if(h>=WTHR){ vec2 b=textureLod(uAir,q,0.).rg; m+=vec3(min(b.r*b.g,1.)*h,h,1.); } }
+      float h=textureLod(uState,q,0.).x; if(h>=WTHR){ vec2 b=textureLod(uAir,q,0.).ba; m+=vec3(min(abs(b.y)*b.x,1.)*h,h,1.); } }
     if(m.x>0.004*m.z) lift=uWvA.x*m.x/m.z*4.6*(noise3(vec3(gl_FragCoord.xy*dx*uWvA.z+17.,uTime*uWvA.w+5.))-0.5); }
   v.y+=uDt*(-9.81*(v.x-lift)+uWK.y*lap/(dx*dx)-uWK.x*(pu-mn));
   if(uPourP.w!=0.){ vec2 q=(gl_FragCoord.xy*dx-uPourP.xy)/uPourP.z; v.y-=uDt*uPourP.w*exp(-min(dot(q,q),40.))*smoothstep(0.3,1.5,s.x/uPourP.z); } // ((v103) poured water)
@@ -1587,7 +1589,7 @@ void main(){
     // not floating: a try at being born at a random point of the plot, taken with the chance that a bubble comes up
     // there this frame (uBK.w: the plot's area over the number of particles, so the births per square metre do not
     // depend on how many particles there are)
-    vec2 p=h.xy*uDomain; vec4 s=texture(uState,h.xy); float air=texture(uAir,h.xy).r*step(1.5*WTHR,s.x);
+    vec2 p=h.xy*uDomain; vec4 s=texture(uState,h.xy); vec4 qA=texture(uAir,h.xy); float air=(qA.a>0. ? 1.-exp(-6.*qA.a) : qA.r)*step(1.5*WTHR,s.x); /* ((v111) by how dense the bubbles are that come up here: qA.r counts the foam that has drifted here too) */
     float pr=uBK.x*uBK.w*uDt*smoothstep(0.15,0.7,air);
     if(h.z<pr){ vec3 h2=hash33(vec3(vec2(c)+0.5, fract(uTime*0.3771)*613.+5.));
       o=vec4(p, uBK.y*(0.1-log(max(h2.x,0.005))), uBK2.y*(0.45+1.8*h2.y*h2.y*h2.y*h2.y)); return; }
