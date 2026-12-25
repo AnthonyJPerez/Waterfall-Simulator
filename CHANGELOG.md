@@ -2,21 +2,29 @@
 
 ## v111 (25 December 2026)
 
-White water is solid where it lands and then the pool is clear, by one rule in every scene. Stones and logs are cheaper to draw. `dist/creek-lab.html` sha256 `7ae83ea4dcbc220010bfd81745a483948c8d2b0bedbccce88805d49fac3be2c9`
+White water is solid where it lands and then the pool is clear, by one rule in every scene. Stones and logs are cheaper to draw. `dist/creek-lab.html` sha256 `4763590b9ad58e8db73f9ff60dac82403d639ad2a3b22729087e960a05d5943c`
 
 Where it lands
 - White water ends where its bubbles have risen, by one rule in every scene: solid and milky where a fall or a chute lands, then lace, then a
   clear pool. A cloud of bubbles used to thin out for ever, and Forest creek and Rock slide hid that with a density of their own
   (`window.AIR_END = 0` before the page loads). Everyone's density is 90 now, as bubbles 3 mm wide scatter light (`airS`).
+- Bubbles that have come up lie on the water as foam. The current carries it off and it bursts after 2.5 seconds, so Dribbly stream's trickle
+  lands in a closed white heap that breaks up as it drifts (`window.AIR_LAY = 0` before the page loads).
 - The wave where Rock slide's chute lands is white through and through. Half of it was clear olive water, and its side towards the viewer a flat
   grey patch (`ftD: 0`, `foN: 0`).
 - Lumps in milky water move the light about and take none of it away. They made foaming waves grey (`chG: 1`).
-- Still off: in Ledge falls the white ends in a harder step than in film.
+- Still off: in Ledge falls the white ends in a harder step than in film. At Rock slide's highest flow a pointed white heap stands against the
+  foot of the chute: the water there gets deep within 5 cm, where real water takes about 2 m.
 
 On the stones
 - Rock slide's stream runs clear down the small step at its top. A blue-grey patch of grain like granite lay there (`hugs: 0`).
 - A thin film of water that runs over a stone takes on the stone's grain, so the sun glitters in it. It was one hard white bar
   (`flmG: [0, 0]`). Still water stays level, however thin it is.
+- That grain fades where it gets finer than the picture's dots along the stone. It was a comb of streaks on Rock slide's right bank (`flmF: 0`).
+
+Falling water
+- Dribbly stream's strands are white, grey and clear. Flat orange bands ran down their sides, because a strand bent the view to a sky below the
+  horizon (`lensG: 0`).
 
 Drawing
 - Dropped stones and logs take about half as long to draw and look the same: a dot beside a stone is done at once, and the sun is looked up
