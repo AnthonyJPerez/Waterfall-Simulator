@@ -10,7 +10,7 @@ import { Landscape } from './04-landscape.js';
   const KEY = 'creeklab-v65-core';
   const want = () => { let k = window.CORE; try { k = k || new URLSearchParams(location.search).get('core') || localStorage.getItem(KEY); } catch (e) { } return k === 'classic' ? 'classic' : 'new'; };
   const btn = document.getElementById('core');
-  const label = () => { if (!btn) return; const P = window.PLAY, k = P && P.cur && P.cur.L && P.cur.L.core || want(); btn.textContent = 'Core: ' + (k === 'classic' ? 'Classic' : 'New'); btn.setAttribute('aria-pressed', k === 'classic' ? 'false' : 'true'); };
+  const label = () => { if (!btn) return; const P = window.PLAY, k = P && P.cur && P.cur.L && P.cur.L.core || want(); const t = 'Core: ' + (k === 'classic' ? 'Classic' : 'New'); if (btn.textContent === t) return; btn.textContent = t; btn.setAttribute('aria-pressed', k === 'classic' ? 'false' : 'true'); };
   const set = k => { k = k === 'classic' ? 'classic' : 'new'; window.CORE = k; try { localStorage.setItem(KEY, k); } catch (e) { }
     const P = window.PLAY; if (P && P.cur && P.cur.L && P.cur.L.setCore) P.cur.L.setCore(k); label(); return k; };
   if (btn) { btn.addEventListener('click', () => { const k = set(want() === 'classic' ? 'new' : 'classic');
