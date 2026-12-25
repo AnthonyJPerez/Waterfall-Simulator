@@ -1,5 +1,33 @@
 # Versions
 
+## v110 (25 December 2026)
+
+Falls and their feet: torn water instead of dots, plates and cut edges. `dist/creek-lab.html` sha256 `2f6b8dbc4788a8c521ea7198dbc1dcb53c73a6c2bb01464115398d76ef0b9e80`
+
+Falling water
+- The free side of a fall sways and tears as it drops. It was a dead straight line (`edgW: 0`).
+- A sheet, however thin, hides the rock behind it as far as its own swirls have not eaten through it (`shHold: 0`), and it has the shade of the
+  trees once, not twice (`shN: 0`). What shows through it is shifted by 2 cm, not by a number of dots (`refrM: 0`).
+- No white cloth of foam up the rock behind a low fall (`flmA: 0`).
+
+Where it lands
+- A splash seen from near is torn lumps of water. It was round white dots (`tufR: 0`).
+- White water closes up where a fall lands in a deep pool, and the gaps further out are green like the pool. Ledge falls' foot had sky-blue holes
+  (`ftF: 0`, `airTint: 1`).
+- Rock slide's pool is broken white water that opens into lace further out. It was one closed white sheet with cut edges
+  (`foA: [0.5, 1, 1, 1.2]`). Still off: right under the slab, where the water lands, a small patch often stays clear.
+- Water that shoots down rock is white by its own slope, depth and speed, in every scene, and the white runs with the current. Rock slide's slab
+  had round white patches, laid there by a rule for that scene alone (`chF: 0`, and `window.CHUTE_AIR = 0` before the page loads).
+
+On the water
+- The sun's flash on a small wave in front of the camera is small. It was a flat white patch (`gltP: 0`).
+- Loose stones and logs take as much from the water as it pushes them with, so water stands a little higher upstream of a log.
+
+Tools
+- `npm run scenes` takes under 5 minutes in software and `npm run shaders -- --prune` about 16. Each scene used to wait for the shader work the last one
+  had left behind.
+- The look check says which water its numbers started from (`checks/looks.json`). The numbers of this version follow in a commit of their own.
+
 ## v109 (24 December 2026)
 
 Water that runs freely over a step, dry stones beside a fall, and a page a quarter smaller. `dist/creek-lab.html` sha256 `3f59840ab66b47786127d3921cfa6afd9b925a6e78e1807580fe59a508b8d3e7`
