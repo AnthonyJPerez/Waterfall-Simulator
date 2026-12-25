@@ -95,6 +95,11 @@ A picture that got worse is easy to miss when nine scenes move. Two checks put n
     npm run looks                                  # every scene against the numbers of the last release
     npm run looks -- falls --against <commit>      # one scene, both pages run here; both pictures and their difference in shots/looks/
 
+Kept water fits a page only while the solver's grid, its textures and the ground are the same. A change that only takes textures away doesn't
+need an hour of filling: `CREEK_WATER=<new folder> npm run water -- --fit <old folder>` copies what the page still has, in four minutes. Then
+compare once with the page before the change, each from its own folder. Textures of one size and kind go by their number, so taking out one that
+isn't the last of them gives the others the wrong contents.
+
 `checks/` holds what they compare with:
 
 - `shots.json`: the parts of each scene's picture that are measured, as shares of its width and height (left, top, right, bottom).
