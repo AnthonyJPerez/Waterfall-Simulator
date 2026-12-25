@@ -28,7 +28,7 @@ function args(a, valued) {
 // here, and handed to them in a file. What one() returns comes back in a list; an error in a scene is that scene's, and fails the run
 async function eachScene(file, scenes, one, given, done) {
   const job = process.env.CREEK_JOB && JSON.parse(process.env.CREEK_JOB);
-  if (job) { let r = null; try { r = { ok: await one(job.scene, JSON.parse(fs.readFileSync(job.given, 'utf8'))) }; } catch (e) { console.error(B.SCENES[job.scene] + ': ' + (e.stack || e)); } await B.stop().catch(() => {}); if (process.connected) process.send(r, () => { if (process.connected) process.disconnect(); }); return; }
+  if (job) { let r = null; try { r = { ok: await one(job.scene, JSON.parse(fs.readFileSync(job.given, 'utf8'))) }; } catch (e) { console.error(B.SCENES[job.scene] + ': ' + (e.stack || e)); } await B.stop().catch(() => {}); if (process.connected) process.send(r, () => process.exit()); return; } // (exit: after an error the page's own little server would keep this process alive, and its place taken)
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'creek-')), f = path.join(dir, 'given.json'), left = scenes.slice(), got = {}; const all = await given(); fs.writeFileSync(f, JSON.stringify(all));
   const run = async () => { while (left.length) { const scene = left.shift(); got[scene] = await new Promise(res => { let r = null; const c = cp.fork(file, process.argv.slice(2), { env: { ...process.env, CREEK_JOB: JSON.stringify({ scene, given: f }) } }); c.on('message', m => r = m); c.on('exit', () => res(r)); }); } };
   try { await Promise.all(Array.from({ length: Math.min(B.HW ? 1 : 3, scenes.length, Math.max(1, os.cpus().length - 1)) }, run)); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
