@@ -25,10 +25,17 @@ struct FragmentOutput {
 }
 
 const ROT: mat2x2<f32> = mat2x2<f32>(vec2<f32>(0.8f, 0.6f), vec2<f32>(-0.6f, 0.8f));
-const SUN0_: vec3<f32> = vec3<f32>(4.6f, 4.2f, 3.5f);
-const AMB0_: vec3<f32> = vec3<f32>(0.3f, 0.37f, 0.46f);
-const WSG0_: vec3<f32> = vec3<f32>(0.85f, 0.38f, 0.52f);
-const WSC0_: vec3<f32> = vec3<f32>(0.02f, 0.045f, 0.04f);
+const X0_: f32 = 1.7f;
+const X1_: f32 = 5.15f;
+const TOP: f32 = 2f;
+const CZ: f32 = 2.5f;
+const HW: f32 = 0.45f;
+const PLV: f32 = 0.5f;
+const SL: f32 = 0.4348f;
+const SUN0_: vec3<f32> = vec3<f32>(4f, 3.7f, 3.2f);
+const AMB0_: vec3<f32> = vec3<f32>(0.3f, 0.38f, 0.48f);
+const WSG0_: vec3<f32> = vec3<f32>(0.36f, 0.48f, 0.9f);
+const WSC0_: vec3<f32> = vec3<f32>(0.03f, 0.027f, 0.013f);
 
 @group(0) @binding(0) 
 var<uniform> global: UB;
@@ -63,9 +70,9 @@ fn sCanopy(p: vec3<f32>) -> f32 {
     let _e8 = global.uSunD;
     let _e11 = p_1;
     let _e15 = global.uSunD;
-    q = (_e6.xz + ((_e8.xz * (6f - _e11.y)) / vec2(_e15.y)));
+    q = (_e6.xz + ((_e8.xz * (30f - _e11.y)) / vec2(_e15.y)));
     let _e21 = q;
-    let _e30 = textureSample(uCookie, uCookie_s, ((_e21 - vec2<f32>(-20f, -20f)) / vec2<f32>(50f, 50f)));
+    let _e30 = textureSample(uCookie, uCookie_s, ((_e21 - vec2<f32>(-60f, -60f)) / vec2<f32>(140f, 140f)));
     return _e30.x;
 }
 
@@ -350,23 +357,28 @@ fn main_1() {
     let _e170 = D;
     let _e171 = r_1;
     ao = ((0.9f * min(((((_e141 * _e142) / (_e144 * _e145)) * (1f + min((_e149 / _e150), 1f))) * max(((_e156.y / _e158) + 0.15f), 0f)), 1f)) * smoothstep(2.5f, 1.4f, (_e170 / _e171)));
-    let _e177 = global.uLt2_;
-    if (_e177.w > 0.5f) {
-        let _e181 = P_6;
-        let _e182 = sSun(_e181);
-        local_2 = _e182;
+    let _e176 = sh;
+    let _e179 = ao;
+    if ((_e176 <= 0f) && (_e179 <= 0f)) {
+        discard;
+    }
+    let _e184 = global.uLt2_;
+    if (_e184.w > 0.5f) {
+        let _e188 = P_6;
+        let _e189 = sSun(_e188);
+        local_2 = _e189;
     } else {
         local_2 = 1f;
     }
-    let _e185 = local_2;
-    let _e187 = P_6;
-    let _e188 = sShade(_e187);
-    su = ((0.78f * _e185) * _e188);
-    let _e195 = su;
-    let _e197 = sh;
-    let _e201 = su;
-    let _e204 = ao;
-    o = vec4<f32>(0f, 0f, 0f, (1f - ((_e195 * (1f - _e197)) + ((1f - _e201) * (1f - _e204)))));
+    let _e192 = local_2;
+    let _e194 = P_6;
+    let _e195 = sShade(_e194);
+    su = ((0.78f * _e192) * _e195);
+    let _e202 = su;
+    let _e204 = sh;
+    let _e208 = su;
+    let _e211 = ao;
+    o = vec4<f32>(0f, 0f, 0f, (1f - ((_e202 * (1f - _e204)) + ((1f - _e208) * (1f - _e211)))));
     return;
 }
 
