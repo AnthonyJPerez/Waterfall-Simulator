@@ -38,7 +38,7 @@ struct UB {
     uMat4_: vec4<f32>,
     uSand: f32,
     uRimK: f32,
-    uAni: f32,
+    uAni: vec2<f32>,
     uLogA: vec4<f32>,
     uLogB: vec4<f32>,
     uWmK: vec4<f32>,
@@ -51,10 +51,10 @@ struct VertexOutput {
 }
 
 const ROT: mat2x2<f32> = mat2x2<f32>(vec2<f32>(0.8f, 0.6f), vec2<f32>(-0.6f, 0.8f));
-const SUN0_: vec3<f32> = vec3<f32>(4.3f, 3.9f, 3.1f);
-const AMB0_: vec3<f32> = vec3<f32>(0.26f, 0.33f, 0.4f);
-const WSG0_: vec3<f32> = vec3<f32>(0.5f, 0.25f, 0.45f);
-const WSC0_: vec3<f32> = vec3<f32>(0.02f, 0.03f, 0.022f);
+const SUN0_: vec3<f32> = vec3<f32>(4.4f, 3.9f, 3.2f);
+const AMB0_: vec3<f32> = vec3<f32>(0.42f, 0.4f, 0.38f);
+const WSG0_: vec3<f32> = vec3<f32>(0.5f, 0.22f, 0.3f);
+const WSC0_: vec3<f32> = vec3<f32>(0.012f, 0.02f, 0.018f);
 
 @group(0) @binding(0) 
 var<uniform> global: UB;
@@ -102,7 +102,7 @@ fn sProj(P_2: vec3<f32>) -> vec4<f32> {
     let _e29 = e;
     let _e37 = e;
     let _e40 = e;
-    p = vec4<f32>(((((_e11.x / _e13) * 2f) * _e17.y) / _e20.x), ((_e23.y / _e25) * 2f), ((((_e29.z / 60f) * 2f) - 1f) * _e37.z), _e40.z);
+    p = vec4<f32>(((((_e11.x / _e13) * 2f) * _e17.y) / _e20.x), ((_e23.y / _e25) * 2f), ((((_e29.z / 80f) * 2f) - 1f) * _e37.z), _e40.z);
     let _e44 = p;
     let _e46 = global.uRes;
     let _e48 = p;
@@ -165,7 +165,7 @@ fn sDisc(P_4: vec3<f32>) -> vec4<f32> {
     let _e38 = q_2;
     let _e39 = l;
     let _e47 = u;
-    return vec4<f32>(_e38.x, _e38.y, ((((_e39 / 60f) * 2f) - 1f) + (max((-0.1f - _e47.y), 0f) * 40f)), 1f);
+    return vec4<f32>(_e38.x, _e38.y, ((((_e39 / 80f) * 2f) - 1f) + (max((-0.1f - _e47.y), 0f) * 40f)), 1f);
 }
 
 fn gridC(i: i32, n: f32, Ld: f32) -> f32 {
@@ -480,7 +480,7 @@ fn main_1() {
             let _e318 = global.uDomain;
             let _e324 = (((_e317 / _e318) * 2f) - vec2(1f));
             let _e326 = h_1;
-            gl_Position = vec4<f32>(_e324.x, _e324.y, (0.5f - (_e326 / 11.68f)), 1f);
+            gl_Position = vec4<f32>(_e324.x, _e324.y, (0.5f - (_e326 / 10.4f)), 1f);
         }
     }
     let _e334 = q_3;
