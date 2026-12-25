@@ -2090,7 +2090,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // passes (a stream lands as a patch, and droplet-by-droplet counts would shake the pool at the grid's own scale),
   // and a flag on every cell close enough to feel it
   const IMPB_BODY = `
-  uniform sampler2D uImpRaw; uniform float uImpK; uniform ivec2 uDir; uniform int uFinal;
+  uniform sampler2D uImpRaw, uHitL; uniform float uImpK, uAirL; uniform ivec2 uDir; uniform int uFinal;
 #ifndef IMPACT_SIG
 #define IMPACT_SIG 2.5
 #endif
@@ -2098,20 +2098,29 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
 #define IMPACT_CAP 3.
 #endif
   void main(){
+    // ((v110) b: the air that this frame's landings take down (uHitL.b, falling water times its share of air; a: times how deep it goes), spread over the boil in which its bubbles
+    // come up again, about 0.4 of the water's depth to each side. Steps wider than a cell start at a place picked anew each frame, so none is counted twice)
+    ivec2 c=ivec2(gl_FragCoord.xy); vec2 a=vec2(0.); float wa=0.;
+    if(uAirL>0. && S(c).x>0.004){ float sg=max(0.4*S(c).x/uDx,1.), st=max(1.,floor(sg/2.5+0.5)), g=floor(st*fract(0.618034*floor(uTime*60.)+(uFinal==1?0.37:0.)));
+      for(int i=-7;i<=7;i++){ ivec2 n=c+uDir*int(float(i)*st+g); float k=exp(-(float(i)*st+g)*(float(i)*st+g)/(2.*sg*sg)); wa+=k; if(any(lessThan(n,ivec2(0)))||any(greaterThanEqual(n,uN))) continue;
+        a+=k*(uFinal==1 ? texelFetch(uImpRaw,n,0).ba : texelFetch(uHitL,n,0).ba); } a/=max(wa,1e-6); }
 #ifdef IMPACT_HEAD
-    ivec2 c=ivec2(gl_FragCoord.xy); float s=0., w=0., mx=0.;
+    float s=0., w=0., mx=0.;
     for(int i=-7;i<=7;i++){
       vec4 v=texelFetch(uImpRaw, clamp(c+uDir*i,ivec2(0),uN-1),0); mx=max(mx, uFinal==1 ? v.g : v.r);
       if(abs(i)<=6){ float k=exp(-float(i*i)/(2.*IMPACT_SIG*IMPACT_SIG)); s+=v.r*k; w+=k; } }
     s/=w;
-    o= uFinal==1 ? vec4(IMPACT_HEAD*min(s,IMPACT_CAP), mx>0.?1.:0., 0., 0.) : vec4(s*uImpK, mx, 0., 0.);
+    o= uFinal==1 ? vec4(IMPACT_HEAD*min(s,IMPACT_CAP), mx>0.?1.:0., a) : vec4(s*uImpK, mx, a);
 #else
-    o=vec4(0.);
+    o=vec4(0.,0.,a);
 #endif
   }`;
   let pImpB = E.program(SIMHDR + IMPB_BODY);
   L.impB = E.tex(SW, SH, { fmt: 'rgba16f' }); L.impT = E.tex(SW, SH, { fmt: 'rgba16f' });
   const impOn = () => true;
+  const impBlur = () => { const h = L.airEnd && L.air && L.falls && L.falls.on() ? L.falls.hit : null, U = { uState: L.state.a, uHitL: h || L.impact, uAirL: h ? 1 : 0, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uDx: dx };
+    E.pass(pImpB, Object.assign({ uImpRaw: L.impact, uImpK: L.impactK, uDir: [1, 0], uFinal: 0 }, U), L.impT);
+    E.pass(pImpB, Object.assign({ uImpRaw: L.impT, uImpK: 1, uDir: [0, 1], uFinal: 1 }, U), L.impB); L.impSeen = L.impStamp; if (h) L.airNew = true; };
   const STATE_BODY = `
 #ifdef SWE_ON
   uniform sampler2D uFaceS;
@@ -2284,8 +2293,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   L.step = function (dt) {
     const U = { uFlow: L.flow, uChuA: L.chuteAir, uPour: L.pour, uPourV: L.pourV, uImpact: L.impact, uImpactK: L.impactK, uState: L.state.a, uFlux: L.flux.a, uB: L.simB, uDt: dt, uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uImpB: L.impB, uMomN: ((L.stepN = (L.stepN || 0) + 1) % MOMN === 0) ? MOMN : 0 };
     if (L.impStamp !== L.impSeen && impOn()) {
-      E.pass(pImpB, { uImpRaw: L.impact, uImpK: L.impactK, uDir: [1, 0], uFinal: 0, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time }, L.impT);
-      E.pass(pImpB, { uImpRaw: L.impT, uImpK: 1, uDir: [0, 1], uFinal: 1, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time }, L.impB); L.impSeen = L.impStamp; }
+      impBlur(); }
     if (cfg.swe) {
       U.uFace = L.face.a; U.uAdvN = U.uMomN;
       E.pass(pFace, U, L.face.b); L.face.swap(); U.uFace = L.face.a; U.uFaceS = L.face.a;
@@ -2305,7 +2313,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // about 10 V b (Clanet and Lasheras; V its speed, b its thickness: 0.2 to 1.4 m for our falls), and from there they
   // take depth / 0.22 m/s to rise, 2 to 6 s. So the plunge's share of the air fades over the pool's depth (up to that
   // cone's) over the rise speed, up to AIR_LIFEP; the air of jumps, chutes and stones stays shallow (AIR_LIFE1).
-  const AIR_BODY = `
+  const AIR_BODY0 = `
   uniform sampler2D uAir, uHitA; uniform float uHitOn, uAirBoil; uniform vec4 uPourA;
 #ifndef AIR_GEN
 #define AIR_GEN 7.
@@ -2394,17 +2402,71 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
     air*=smoothstep(0.004,0.008,d);
     o=vec4(clamp(air,0.,1.),clamp(pl,0.,1.),0.,0.);
   }`;
+  // (v110) One budget for all bubbles, in metres of air over each cell, the same in every scene (up to v109 any fall or jump filled its water with 9% of air within
+  // a fifth of a second, however little water it was, and the cloud thinned out for ever: Forest creek held 81 L of air, and two scenes had to draw their bubbles 6 and 11
+  // times as clear as the others). The map: a = how dense the cloud is (1 = 9% of air; below 0 in water shooting down rock, whose air is drawn as its
+  // foam), b = how much of the water's depth it fills, so |a| b 0.09 depth = the air; r = how much of a look straight down meets a bubble (3 mm ones:
+  // 1 - exp(-500 times the metres of air)), so a film of water over a stone stays clear where a pool with the same share of air is white, g = the share that a fall drove down.
+  //  In: a sheet that lands faster than 1.1 m/s takes 0.2 (1 - 1.1 / V) sqrt(fall / thickness) of its own flow with it (Ervine; the drops' pass adds it up,
+  // impBlur spreads it over the boil), about 17 V b deep (sheets 1 cm thick at 2 to 6 m/s: Cummings and Chanson; a round jet 10 V b: Clanet and Lasheras); a jump 0.018 (Fr - 1)^1.25 of the flow, over its roller; water that shot
+  // down rock brings what is in it as bubbles, all but the 23% that only lie between its waves (Wilhelms and Gulliver).
+  //  Out: every bubble rises at about 0.25 m/s. In calm water its lower edge comes up and the cloud is gone after about its depth over that speed (m 0.4: small
+  // bubbles are slower, so it thins a little on the way). Only water whose turbulence (ed) outruns the bubbles keeps them stirred
+  // through; there the cloud thins by exp(-t w / depth) and never quite ends.
+  const AIR_BODY1 = `
+  uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO; uniform vec4 uPourA;
+  const float RISE=0.25, FULL=0.09;
+  vec3 A3(ivec2 c){ vec4 a=texelFetch(uAir, clamp(c,ivec2(0),uN-1), 0); float m=abs(a.a); return vec3(m, m*a.b, m*a.b*a.g); }
+  void main(){
+    ivec2 c=ivec2(gl_FragCoord.xy); vec4 s=S(c); float d=s.x;
+    if(d<0.004){ o=vec4(0.); return; }
+    vec2 vel=s.yz; float sp=length(vel), D=d*UNIT, V=sp*sqrt(UNIT), dT=uDt*sqrt(UNIT); // (metres, metres a second, seconds)
+    // carried along with the water: the share of air in a column stays the same while the column stretches, so what moves is density times share of the depth
+    // (where a fall lands its water spreads out: as a jet along the bed, and at the surface where it comes up, uSurfC, S.sc in 18-look.js. The whole cloud goes with that)
+    vec2 us=texture(uSurfC,(vec2(c)+0.5)/vec2(uN)).rg, cb=vec2(c)-(vel+us)*uDt/uDx, f=fract(cb); ivec2 i0=ivec2(floor(cb));
+    vec3 a=mix(mix(A3(i0),A3(i0+ivec2(1,0)),f.x), mix(A3(i0+ivec2(0,1)),A3(i0+ivec2(1,1)),f.x), f.y);
+    // ... and stirred to the sides by its eddies, which are 0.3 of the depth across and turn at a tenth of the stream's speed and three tenths of the boil's (as in
+    // S.sc): 0.03 V D m2/s in a stream (0.3 u* D: Elder, Fischer). Worked out as a share w of four neighbours h cells away. Dry ground takes no part
+    float ed=0.1*V+0.3*length(us)*sqrt(UNIT);
+    { float e=0.3*ed*D*dT/(uDx*uDx*UNIT*UNIT); int h=int(max(1.,ceil(sqrt(5.*e)))); float w=min(4.*e/float(h*h),0.8); vec4 n=vec4(0.);
+      for(int k=0;k<4;k++){ ivec2 j=c+h*(k==0?ivec2(1,0):k==1?ivec2(-1,0):k==2?ivec2(0,1):ivec2(0,-1)); if(S(j).x>0.25*d) n+=vec4(A3(j),1.); }
+      if(n.w>0.) a=mix(a,n.xyz/n.w,w*n.w*0.25); }
+    float cl= a.x>1e-4 ? min(a.y/a.x,1.) : 0., pl= a.y>1e-5 ? a.z/a.y : 0., w=RISE*dT, m=mix(0.4,1.,smoothstep(0.5,1.5,ed/RISE));
+    cl*=D; float air=a.x*exp(-m*w/max(cl,0.002)); cl=max(cl-(1.-m)*w,0.);
+    // a jump: slow, deep water looks back for shooting water that heads at it (the roller is about six times as long as the water behind the jump is deep)
+    float q=0., z=0.;
+    if(V*V<28.4*D && D>0.015){ float j0=6.2832*fract(0.618034*mod(floor(uTime*60.),1000.));
+      for(int k=0;k<8;k++){ float an=0.7854*float(k)+j0*0.125; vec2 u=vec2(cos(an),sin(an));
+        for(int j=0;j<5;j++){ float R=(j==0?0.06:(j==1?0.16:(j==2?0.32:(j==3?0.62:1.05))))/UNIT; if(j>2 && R>6.*d) break;
+          vec4 n=S(clamp(c+ivec2(u*R/uDx),ivec2(0),uN-1)); float v1=length(n.yz); if(n.x<0.001||v1<0.2) continue;
+          float F1=v1/sqrt(9.81*n.x); if(F1<1.7) continue;
+          float d2=0.5*n.x*(sqrt(1.+8.*F1*F1)-1.), e=0.018*pow(F1-1.,1.25)*v1*sqrt(UNIT)*n.x/(3.54*d2)*sizeRough(sizeWe(v1,n.x))*smoothstep(0.85,0.97,dot(n.yz/v1,-u))*exp(-R*R/(16.*d2*d2));
+          if(e>q){ q=e; z=d2*UNIT; } } } }
+    q*=dT; z*=q; float p=0.;
+    // falling water, and poured water
+    vec2 l=texelFetch(uImpB,c,0).ba*uLandA; q+=l.x; z+=l.y; p+=l.x;
+    if(uLandO>0.){ float h=0.03*dT*min(texture(uImpact,(vec2(c)+0.5)/vec2(uN)).r*uImpactK,1.); q+=h; z+=0.2*h; p+=h; } // (where the falls don't keep count of their water)
+    if(uPourA.w>0.){ float R=max(uPourA.z,0.5*d); vec2 x=((vec2(c)+0.5)*uDx-uPourA.xy)/R; float h=uPourA.w*dT*exp(-dot(x,x))/(3.1416*R*R*UNIT*UNIT); q+=h; z+=0.3*h; p+=h; }
+    // together: as deep as both clouds on average, never denser than 36%, never deeper than the water
+    q/=FULL; z= q>0. ? min(z/FULL/q,D) : 0.; float A=air*cl, g=(pl*A+p/FULL)/max(A+q,1e-6); cl=(cl*A+max(cl,z)*q)/max(A+q,1e-6); A+=q;
+    float C=0.; if(V*V>28.4*D && V>0.5) C=-0.2*log(1.-min(s.w,0.95)); // (water shooting down rock: the air that its foam stands for, chuteAir)
+    if(C>0.02){ A=max(A,max(C-0.23,0.)/FULL*D); cl=D; }
+    cl=min(max(cl,0.25*A),D); air= cl>1e-4 ? min(A/cl,4.)*smoothstep(0.004,0.008,d) : 0.;
+    o=vec4(1.-exp(-500.*(C>0.02 ? C*D : FULL*air*cl)),clamp(g,0.,1.),cl/D,C>0.02 ? -air : air);
+  }`;
+  L.airEnd = window.AIR_END ?? 1; // (0: the bubbles up to v109)
+  const AIR_BODY = L.airEnd ? AIR_BODY1 : AIR_BODY0;
   const airOn = !/#define NO_AIR/.test(cfg.glsl);
   let pAir = airOn ? E.program(SIMHDR + AIR_BODY) : null;
   L.air = airOn ? E.pingpong(SW, SH, { fmt: 'rgba16f' }) : null;
   L.airTex = () => L.air ? L.air.a : L.impact;
   L.hitMap = null; // set by the falling-water particles when the scene has them
-  const air1 = E.tex(1, 1, { fmt: 'rgba32f', nearest: true });
+  const air1 = E.tex(1, 1, { fmt: 'rgba32f', nearest: true }); let still = null; L.surfCur = null; // (the look hands over the current at the surface)
   L.airStep = function (dt) {
     if (!pAir || !(dt > 0)) return;
-    E.pass(pAir, { uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uDt: Math.min(dt, 0.1), uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow,
+    E.pass(pAir, { uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uDt: Math.min(dt, 0.1), uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow,
       uAirBoil: window.AIR_BOIL !== undefined ? window.AIR_BOIL : cfg.airBoil !== undefined ? cfg.airBoil : 1 }, L.air.b); // ((v71) the boil: 0 for v70's air
-    L.air.swap();
+    L.air.swap(); L.airNew = false;
   };
   L.simulate = function (seconds, dt) { dt = (dt || cfg.dt || 0.004) * L.dtK; const n = Math.round(seconds / dt); for (let i = 0; i < n; i += 4) { const k = Math.min(4, n - i); L.steps(k, dt); if (k === 4) L.airStep(4 * dt); } E.flush(); };
   // ---------- (v65) the new water core ----------
@@ -3080,8 +3142,7 @@ var<workgroup> wn: atomic<u32>;
     if (!held && (!NC1.on || NC1.allOn > 0 || ncKf || NC1.ck !== ckey)) E.pass(pNcClk, { uR: ncR2, uRN: [R2W, R2H], uClk: ncClk.a, uReq: dt, uK: k, uCfl: NC1.on ? 1e6 : NCC.cfl, uDx: dx, uDomain: cfg.domain }, ncClk.b), ncClk.swap();
     if (!held) { NC1.ck = ncKf ? '' : ckey; clk = ncClk.a; }
     if (L.impStamp !== L.impSeen) {
-      E.pass(pImpB, { uImpRaw: L.impact, uImpK: L.impactK, uDir: [1, 0], uFinal: 0, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time }, L.impT);
-      E.pass(pImpB, { uImpRaw: L.impT, uImpK: 1, uDir: [0, 1], uFinal: 1, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time }, L.impB); L.impSeen = L.impStamp; }
+      impBlur(); }
     const U = Object.assign({ uClock: clk, uEps: NCC.eps, uMann: cfg.mann, uNu: ncNu, uHc: ncHc, uCurF: curF(), uD84: ncD84(), uImpB: L.impB, uFallsC: FC ? 1 : 0 }, UB); // ((v66) uFallsC)
     const pFx = FC && FC.curtain ? FC.fluxProg() : pNcFlux; U.uCur = FC && FC.curtain ? FC.cur : noCur(); // ((v70) sheets as curtains)
     if (NC1.on) { // ((v81) one pass a stage, only the blocks near water)
@@ -3255,7 +3316,7 @@ var<workgroup> wn: atomic<u32>;
   const pSplA = splOn && L.air ? E.program(SIMHDR + `
   uniform sampler2D uAir, uSpM; uniform vec4 uRk; uniform float uPk;
   void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 a=texelFetch(uAir,c,0); float x=length((vec2(c)+0.5)*uDx-uRk.xy)/uRk.z, d=texelFetch(uState,c,0).x, k=uPk*exp(-0.35*x*x*x)*smoothstep(0.,0.25*uRk.z,d)*(1.-smoothstep(0.5*uRk.z,1.3*uRk.z,x<1. ? 0. : d+B(c)-texelFetch(uSpM,ivec2(0),0).y));
-    o=vec4(max(a.r,k),max(a.g,smoothstep(0.02,0.2,k)),a.ba); }`) : null;
+    o=vec4(max(a.r,k),max(a.g,smoothstep(0.02,0.2,k)),max(a.b,k>0.02 ? min(1.,2.*uRk.z/max(d,1e-4)) : 0.),max(a.a,k)); }`) : null;
   L.splashWarm = function (m) { if (!pSplQ) return; const UB = { uSpM: m, uB: L.simB, uN: [SW, SH], uDx: dx, uDomain: cfg.domain, uTime: L.time, uFlow: L.flow, uRk: [0, 0, 1e-4, 0] }; // (into the spare copies)
     if (L.core === 'new') E.pass(pSplQ, Object.assign({ uQ: L.q.a, uEps: NCC.eps, uPk: 0 }, UB), L.q.b); if (pSplA) E.pass(pSplA, Object.assign({ uAir: L.air.a, uState: L.state.a, uPk: 0 }, UB), L.air.b); };
   L.splash = function (x, z, R, U, push, m) { // (m: SPL.m, the level it struck)

@@ -104,6 +104,10 @@ A picture that got worse is easy to miss when nine scenes move. Two checks put n
 - `faults.json`: faults that were cured once. Each has a number that shows it, the bound it has to keep and the switch that brings it back.
   `npm run looks -- --prove` turns each cure off and fails if the check doesn't notice, so run it for a fault you add.
 
+From kept water the same page draws the same picture to the last bit, so a finished run is written down in `shots/looks/runs/` (not in the
+repository) and read there when the same page, water, settings and tools come again: the older version of a comparison is drawn once.
+The check says so where it did that; `--again` draws everything anew.
+
 A move is news, not a failure: look at the picture and say in the pull request whether it was meant. A fault that is back, a page error or
 water that goes missing fails. The numbers come from the finished picture, so they hold whoever draws it, our own shaders or three.js.
 

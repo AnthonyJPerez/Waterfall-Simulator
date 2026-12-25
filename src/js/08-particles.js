@@ -794,7 +794,9 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
       // ((v70) the sheet as a curtain: its own landing recorded in the curtain field (the fourth point)...
       // ((v107) but only where it has fallen: a sheet that comes down on the very edge it left, or behind it, has no pocket under it. As a
       // curtain it stood in the way of its own stream, which piled up behind the edge. uCurF 0 (window.CURF): a curtain there too)
-      if(wh==3){ if(uCurt>0.5){ int ix=int(vl.w+0.5); gl_Position=vec4((vec2(k0)+0.5)/vec2(uSN)*2.-1.,0.,1.); vE=vec4(mq*max(-v.y,0.), mq, 0., 0.);
+      if(wh==3){ if(uCurt>0.5){ int ix=int(vl.w+0.5); gl_Position=vec4((vec2(k0)+0.5)/vec2(uSN)*2.-1.,0.,1.); float V=max(-v.y,0.)*${Math.sqrt(PU).toFixed(6)}, qw=abs(ax.z)*${(PU ** 1.5).toFixed(7)};
+        float la= V>1.1 ? smoothstep(25.,150.,13736.*V*qw)*min(1.5,0.2*(1.-1.1/V)*sqrt(V*V*V/(19.62*max(qw,1e-5)))) : 0.; // ((v110) la: the air it takes down, as a share of its own flow; goes about 17 V b deep, as measured under sheets 1 cm thick. V: its speed down, or water that has only just left an edge would count)
+        vE=vec4(mq*max(-v.y,0.), mq, mq*la, mq*la*min(17.*qw,1.));
         if(uCurF<0.5 || texelFetch(uBed,k0,0).r+b<texelFetch(uBed,ivec2(ix%uSN.x,ix/uSN.x),0).r) vC=vec4(mq, mq*qU*h, mq*cs); } return; } // ((v98a) vE: the push of its landing)
       // ...and the pocket's push on it where the flux pass holds the pocket (s of the cell it lands in): F = g (h_p^2 -
       // h_l^2) / 2 per metre, the pocket's depth taken halfway back to the lip (or a cell back), none where that cell's
