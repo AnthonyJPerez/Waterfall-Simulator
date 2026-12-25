@@ -2360,8 +2360,8 @@ void main(){
   vec3 tr=exp(-WATER_SIGMA*hp), tc=tr*(1.-F)*mix(1.,0.45+0.55*smoothstep(0.05,0.6,cv),uCk.y), rr=reflect(-V,N); rr.y=abs(rr.y); float al=mix(0.65,0.92,uCk.y); // (al: how much of what is drawn already gives way to the bent picture of what is behind; a solid stream's edges bend light from far aside, and look dark)
   vec3 Nb=N-(1.-uCk.y)*Ng; vec2 off=clamp(-vec2(dot(Nb,uCam[0]),dot(Nb,uCam[1]))*uCk.x,vec2(-60.),vec2(60.)); 
   vec3 gR=thru(gl_FragCoord.xy+off);
-  vec3 c=al*tc*gR+skyColor(rr)*F+0.6*WATER_SCATTER*(AMB_COL*0.8+SUN_COL*gSun*0.3)*(1.-exp(-length(WATER_SIGMA)*hp))+min(SUN_COL*gSun*ggx(N,V,SUN_DIR,mix(0.22,0.12,uCk.y))*mix(0.6,0.25,uCk.y),vec3(2.5));
-  vec3 cW=(AMB_COL*1.3+SUN_COL*gSun*(0.18+0.3*max(dot(N,SUN_DIR),0.)))*0.95*uCk.z*uMoss.y; float w=clamp(vC.y*(0.55+1.3*smoothstep(0.35,0.75,0.6*noise3(vT*4.3+61.)+0.4*noise3(vT*11.+5.)))+uCk.w*rim,0.,1.);
+  vec3 c=al*tc*gR+skyColor(rr)*F+0.6*WATER_SCATTER*(AMB_COL*0.8+SUN_COL*0.3)*(1.-exp(-length(WATER_SIGMA)*hp))+min(SUN_COL*ggx(N,V,SUN_DIR,mix(0.22,0.12,uCk.y))*mix(0.6,0.25,uCk.y),vec3(2.5));
+  vec3 cW=(AMB_COL*1.3+SUN_COL*(0.18+0.3*max(dot(N,SUN_DIR),0.)))*0.95*uCk.z*uMoss.y; float w=clamp(vC.y*(0.55+1.3*smoothstep(0.35,0.75,0.6*noise3(vT*4.3+61.)+0.4*noise3(vT*11.+5.)))+uCk.w*rim,0.,1.);
   float k=smoothstep(0.,0.035,e)*min(vC.w,1.); o=vec4(mix(c,cW,w)*k,mix(al,1.,w)*k); }`;
       const SPL_HD = `
 uniform sampler2D uSpM, uState, uSimB; uniform vec4 uSp, uSq; // uSq: time since the knock, the rock's own number, its height, 0
