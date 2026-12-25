@@ -951,11 +951,10 @@
   function drawFrame(view, n, now) {
     const def = cur.def, simDt = def.simDt * cur.L.dtK; tNow = now;
     E.jit = TAA ? E.jitterAt(frameNo++, 16) : [0, 0];
-    // (three.js move, phase 2) the water module draws the frame (Simple or Photo); a small object photographed up close
-    // is sharp where the camera is aimed, soft in front and behind (Photo's finish)
-    cur.water.draw(view, n, simDt, Object.assign({ time: now / 1000 }, def.post, def.dof ? { dof: { focus: cam.dist, aperture: def.dof } } : null, TAA ? { taa: view } : null));
+    const drew = cur.water.draw(view, n, simDt); // (three.js move, phase 2) the water module draws the frame
     E.view = view; // (the camera three.js draws with)
     E.endFrame();
+    return !!drew;
   }
   function frame(now) {
     requestAnimationFrame(frame);
@@ -1015,8 +1014,8 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
       if (!heard) { heard = true; WaterSound.wake(); }
       mLast = m;
     } else if (mTick % 10 === 0) mLast = cur.water.metrics(); // (the first read-out asked for)
-    drawFrame(view, n, now); // ((v75a))
-    if (lifting) { lifting = false; E.sent().then(() => { if (!lifting && !busy && !dead) unveil(); }); }
+    const drew = drawFrame(view, n, now); // ((v75a))
+    if (lifting && drew) { lifting = false; E.sent().then(() => { if (!lifting && !busy && !dead) unveil(); }); }
     { const U = cur.S && cur.S.uw, s = U && U.on && U.st; WaterSound.under(s ? s.share : 0, s ? s.m.air : 0); } // ((v105))
     // adapt resolution to hold a playable frame rate
     fAcc += raw > 0 ? raw : dt; fN++;

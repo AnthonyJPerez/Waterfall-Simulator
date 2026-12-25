@@ -16,9 +16,8 @@ window.Water = function (cur) {
     // ((v75a) the Simple look's own state, the foam tracer and the bubbles, carried on by t simulated seconds; only when
     // the Simple look is on, as v73c did inside S.frame. draw() below no longer steps it)
     stepLook(t) { if (window.LOOKS && LOOKS.simple && cur.S) cur.S.step(t); },
-    // the picture: the Simple look when it is on and takes the frame, else Photo (ray march, particles, finish)
-    draw(view, n, simDt, post) { if (window.LOOKS && LOOKS.simple && cur.S && cur.S.frame(view, n * simDt, def)) return 'simple';
-      L.render(view); if (P) P.draw(view); E.post(post); return 'photo'; },
+    // the picture. Without a look, or when the look does not take the frame, nothing is drawn and the last picture stays: null
+    draw(view, n, simDt) { return window.LOOKS && LOOKS.simple && cur.S && cur.S.frame(view, n * simDt, def) ? 'simple' : null; },
     // what tools, sound and gameplay ask of it
     pick: (view, ndc, exact) => L.pick(view, ndc, exact),
     metrics: () => L.metrics(),
