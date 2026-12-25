@@ -479,7 +479,7 @@ void main(){
   vec2 E2=1.5*cw; vec3 nb=normalize(vec3((sBfW(P.xz-vec2(E2.x,0.))-sBfW(P.xz+vec2(E2.x,0.)))/(2.*E2.x),1.,(sBfW(P.xz-vec2(0.,E2.y))-sBfW(P.xz+vec2(0.,E2.y)))/(2.*E2.y)));
   // (on a steep face even that follows the height map's jagged outline of the stone: there the slope is the mean over
   // a ring of 8 looks 3 water cells out, which follows the stone's shape)
-  bool side=uMat4.y>0.5; if(nb.y<0.85 || side){ vec2 gs=vec2(0.); float rr=3.*cw.x;
+  vec3 n1=nb; bool side=uMat4.y>0.5; if(nb.y<0.85 || side){ vec2 gs=vec2(0.); float rr=3.*cw.x;
     for(int k=0;k<8;k++){ float an=float(k)*0.7854; vec2 d=vec2(cos(an),sin(an)); gs+=d*sBfW(P.xz+d*rr); }
     vec3 nr=normalize(vec3(-gs.x/(4.*rr),1.,-gs.y/(4.*rr)));
     nb=normalize(mix(nb,nr,side ? smoothstep(0.98,0.8,min(nb.y,nr.y)) : smoothstep(0.85,0.6,nb.y))); }
@@ -565,7 +565,7 @@ void main(){
       mo=max(mo,lCut); // ((v112) where the stream has cut into the trunk its bark is gone: moss lines the notch. The bark ran up the notch's sides like a bent board)
       kM=mix(kM,max(kM*lTop,mo),kW); kL*=1.-kW; kG*=1.-kW; }
     if(uMat2.z>0.5) kG*=smoothstep(0.4,0.6,ab.a); // ((v86) the gravel stream's boulders)
-    vec3 dn; vec2 g; vec4 c=stone(Pm/uMat2.x,px/uMat2.x,normalize(mix(nb,nt,smoothstep(0.6,0.4,nb.y))),dn); // the stone (by the smooth slope: nt goes in facets, and where two directions meet every facet took another one)
+    vec3 dn; vec2 g; vec4 c=stone(Pm/uMat2.x,px/uMat2.x,n1,dn); // the stone. (The direction goes by n1, the slope over three water cells. nb, the slope of the whole stone, let the pattern be drawn out into stripes on Rock slide's ridges, and nt goes in facets, each with a direction of its own)
     dn*=-0.024/uMat2.x*uMat3.y; c.rgb=mix(vec3(1.),c.rgb,uMat3.y); // (24 mm of relief from black to white; uMat3.y: how much of the stone's pattern shows; less on a scene's bare sand)
     // (litter and moss lie on a slope as on the flat: laid from above, or from the side a steep face turns to)
     int ax=nt.y>0.55 ? 1 : abs(nb.x)>abs(nb.z) ? 0 : 2; vec2 ql=(ax==1 ? Pm.xz : ax==0 ? Pm.zy : Pm.xy)*0.5;
