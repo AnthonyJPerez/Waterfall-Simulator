@@ -68,28 +68,6 @@ float hash13(vec3 p3){ p3=fract(one(one(p3)*.1031)); p3=hashAdd(p3,p3.zyx+31.32)
 vec3 hash33(vec3 p3){ p3=fract(one(one(p3)*vec3(.1031,.1030,.0973))); p3=hashAdd(p3,p3.yxz+33.33); return fract(one(one(p3.xxy+p3.yxx)*p3.zyx)); }
 `);
 
-// Bloom + tonemap post
-E.POST_FS = `#version 300 es
-precision highp float; in vec2 vUV; out vec4 o;
-uniform sampler2D uHDR, uBloom; uniform float uExposure, uTime, uFade, uBloomAmt, uGrain; uniform vec3 uGrade; uniform vec2 uRes;
-${E.GLSL_COMMON}
-void main(){
-  vec2 uv=vUV; vec2 cc=uv-0.5;
-  // subtle chromatic aberration
-  float ca=0.0012*dot(cc,cc)*4.;
-  vec3 col; col.r=texture(uHDR,uv-cc*ca).r; col.g=texture(uHDR,uv).g; col.b=texture(uHDR,uv+cc*ca).b;
-  col+=texture(uBloom,uv).rgb*uBloomAmt;
-  col*=uExposure*uGrade;
-  col=ACES(col);
-  col=pow(col,vec3(1./2.2));
-  // gentle filmic contrast curve & vignette
-  col=mix(col, col*col*(3.-2.*col), 0.25);
-  col*=1.-0.45*pow(length(cc)*1.25,2.6);
-  col+= (hash12(uv*uRes+fract(uTime*13.1)*100.)-0.5)*uGrain; // grain (added after the edge smoothing instead when that runs)
-  col*=uFade;
-  o=vec4(clamp(col,0.,1.),1);
-}`;
-
 // Edge anti-aliasing as the last step: smooths stair-stepped outlines, leaves low-contrast texture alone
 E.FXAA_FS = `#version 300 es
 precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc; uniform vec2 uTexel, uRes; uniform float uTime, uGrain, uSharp;
@@ -123,173 +101,21 @@ void main(){
 }`;
 E.fxaaBuild = function (d) { d = Object.assign({ FXAA_MIN: '0.05', FXAA_REL: '0.14', FXAA_SPAN: '6.' }, d || {}); let h = ''; for (const k in d) h += '#define ' + k + ' ' + d[k] + '\n'; E.pFxaa = E.program(E.FXAA_FS.replace('precision highp float;', 'precision highp float;\n' + h)); };
 
-E.BRIGHT_FS = `#version 300 es
-precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc; uniform vec2 uTexel; uniform float uThresh;
-void main(){ vec3 s=vec3(0); for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){ vec3 c=texture(uSrc,vUV+vec2(i,j)*uTexel).rgb; if(any(isnan(c))||any(isinf(c))) c=vec3(0); c=min(c,vec3(12.)); s+=max(c-uThresh,0.);} o=vec4(s/9.,1); }`;
-E.BLUR_FS = `#version 300 es
-precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc; uniform vec2 uDir;
-void main(){ float w[5]=float[](0.227027,0.1945946,0.1216216,0.054054,0.016216); vec3 s=texture(uSrc,vUV).rgb*w[0];
- for(int i=1;i<5;i++){ s+=texture(uSrc,vUV+uDir*float(i)).rgb*w[i]; s+=texture(uSrc,vUV-uDir*float(i)).rgb*w[i]; } o=vec4(s,1);} `;
-
-// Depth of field: a gather blur whose radius grows with distance from the focus plane (scene distance is in the HDR alpha)
-E.DOF_FS = `#version 300 es
-precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc; uniform vec2 uRes; uniform float uFocus, uAperture, uMaxR, uStep;
-float coc(float z){ return min(abs(1./uFocus-1./max(z,0.05))*uAperture*uRes.y, uMaxR); }
-void main(){
-  vec4 c0=texture(uSrc,vUV); if(any(isnan(c0.rgb))||any(isinf(c0.rgb))) c0.rgb=vec3(0.);
-  float z0=c0.a, r0=coc(z0); vec3 col=min(c0.rgb,vec3(20.)); float tot=1.; float rad=1.2, ang=0.;
-  for(int i=0;i<90;i++){ if(rad>uMaxR) break;
-    ang+=2.39996;
-    vec4 s=texture(uSrc,vUV+vec2(cos(ang),sin(ang))*rad/uRes); if(any(isnan(s.rgb))||any(isinf(s.rgb))) s.rgb=vec3(0.);
-    float rs=coc(s.a); if(s.a>z0) rs=clamp(rs,0.,r0*2.);
-    float m=smoothstep(rad-0.5,rad+0.5,rs);
-    col+=mix(col/tot,min(s.rgb,vec3(20.)),m); tot+=1.;
-    rad+=uStep/rad;
-  }
-  o=vec4(col/tot,z0);
-}`;
-// the half-size blur laid over the full-size picture by how far out of focus each pixel is
-E.DOFC_FS = `#version 300 es
-precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc, uBlur; uniform vec2 uRes; uniform float uFocus, uAperture;
-void main(){
-  vec4 c=texture(uSrc,vUV); if(any(isnan(c.rgb))||any(isinf(c.rgb))) c.rgb=vec3(0.);
-  vec3 b=texture(uBlur,vUV).rgb; if(any(isnan(b))||any(isinf(b))) b=vec3(0.);
-  float coc=abs(1./uFocus-1./max(c.a,0.05))*uAperture*uRes.y;
-  o=vec4(mix(min(c.rgb,vec3(20.)),b,smoothstep(0.8,2.6,coc)),c.a);
-}`;
-// Building the screen picture up over several frames. The scene is drawn at a reduced size, with the whole picture shifted
-// by a different fraction of a pixel each frame; this pass keeps a running picture at the full screen size and folds each
-// new frame into it, so that after a few frames every screen pixel has been drawn where it really is.
-// Where the view or the water has changed, the running picture is held to what the new frame shows around that pixel.
-E.TAA_FS = `#version 300 es
-precision highp float; in vec2 vUV; out vec4 o;
-uniform sampler2D uCur, uHist, uDepth; uniform vec2 uResI, uResO, uJit; uniform vec3 uEye, uEyeP; uniform mat3 uCam, uCamP; uniform float uFov, uReset, uStill;
-// a sharper enlargement of the drawn picture than plain blending between its pixels (five samples)
-vec3 bic(vec2 p, vec2 ti){
-  vec2 tc=floor(p-0.5)+0.5, f=p-tc;
-  vec2 w0=f*(-0.5+f*(1.-0.5*f)), w1=1.+f*f*(-2.5+1.5*f), w2=f*(0.5+f*(2.-1.5*f)), w3=f*f*(-0.5+0.5*f);
-  vec2 w12=w1+w2; vec2 t0=(tc-1.)*ti, t3=(tc+2.)*ti, t12=(tc+w2/w12)*ti;
-  vec4 r=vec4(texture(uCur,vec2(t12.x,t0.y)).rgb,1.)*(w12.x*w0.y)+vec4(texture(uCur,vec2(t0.x,t12.y)).rgb,1.)*(w0.x*w12.y)
-    +vec4(texture(uCur,t12).rgb,1.)*(w12.x*w12.y)+vec4(texture(uCur,vec2(t3.x,t12.y)).rgb,1.)*(w3.x*w12.y)+vec4(texture(uCur,vec2(t12.x,t3.y)).rgb,1.)*(w12.x*w3.y);
-  return r.rgb/r.a;
-}
-void main(){
-  vec2 ti=1./uResI;
-  vec2 q=vUV*uResI;          // this screen pixel, measured in pixels of the drawn picture
-  vec2 qc=q-uJit;            // the same place in this frame's shifted picture
-  vec2 kc=floor(qc)+0.5;     // the drawn pixel nearest to it
-  vec3 c0=texture(uCur,kc*ti).rgb;
-  vec3 c1=texture(uCur,(kc+vec2(1.,0.))*ti).rgb, c2=texture(uCur,(kc-vec2(1.,0.))*ti).rgb;
-  vec3 c3=texture(uCur,(kc+vec2(0.,1.))*ti).rgb, c4=texture(uCur,(kc-vec2(0.,1.))*ti).rgb;
-  vec3 mn=min(c0,min(min(c1,c2),min(c3,c4))), mx=max(c0,max(max(c1,c2),max(c3,c4)));
-  vec3 pad=(mx-mn)*0.12+0.004; mn-=pad; mx+=pad;
-  vec3 c=clamp(bic(qc,ti),mn,mx);
-  // where this point of the scene was on screen a frame ago
-  vec2 uvP=vUV;
-  if(uStill<0.5){
-    float t=texture(uDepth,kc*ti).a; t=(t>0.05 && t<2000.) ? t : 2000.;
-    vec2 ndc=(q-0.5*uResI)/uResI.y;
-    vec3 P=uEye+normalize(uCam*vec3(ndc*uFov,1.))*t;
-    vec3 d=P-uEyeP; vec3 e=vec3(dot(d,uCamP[0]),dot(d,uCamP[1]),dot(d,uCamP[2]));
-    uvP=(e.xy/max(e.z,1e-3)/uFov*uResI.y+0.5*uResI)*ti;
-  }
-  vec2 s=uResO/uResI;
-  vec2 ds=(qc-kc)*s;         // distance to that drawn pixel, in screen pixels
-  float conf=exp(-1.5*dot(ds,ds));
-  float a=mix(clamp(0.25/(s.x*s.y),0.012,0.1),0.5,conf);
-  if(uReset>0.5 || uvP.x<0. || uvP.y<0. || uvP.x>1. || uvP.y>1.) a=1.;
-  vec3 hr=texture(uHist,uvP).rgb, h=clamp(hr,mn,mx);
-  // where the running picture no longer agrees with the new frame (moving water, a moved view), follow the new frame smoothly
-  vec3 dh=abs(hr-h); a=max(a,smoothstep(0.012,0.06,dh.r+dh.g+dh.b));
-  if(a>=1.) h=c;
-  o=vec4(mix(h,c,a),1.);
-}`;
-// The last pass to the screen: restores fine contrast and adds film grain at the screen's own pixel size
-E.OUT_FS = `#version 300 es
-precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc; uniform vec2 uTexel, uRes; uniform float uTime, uGrain, uSharp;
-float h12(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
-void main(){
-  vec3 cM=texture(uSrc,vUV).rgb; vec3 col=cM;
-  if(uSharp>0.){
-    vec3 cN=texture(uSrc,vUV+vec2(0.,-1.)*uTexel).rgb, cS=texture(uSrc,vUV+vec2(0.,1.)*uTexel).rgb, cE=texture(uSrc,vUV+vec2(1.,0.)*uTexel).rgb, cW=texture(uSrc,vUV+vec2(-1.,0.)*uTexel).rgb;
-    vec3 mn=min(cM,min(min(cN,cS),min(cE,cW))), mx=max(cM,max(max(cN,cS),max(cE,cW)));
-    float a=sqrt(clamp(min(mn.g,1.-mx.g)/max(mx.g,1e-3),0.,1.));
-    float w=-uSharp*a;
-    col=clamp((col+(cN+cS+cE+cW)*w)/(1.+4.*w),0.,1.);
-  }
-  col+=(h12(vUV*uRes+fract(uTime*13.1)*100.)-0.5)*uGrain;
-  o=vec4(clamp(col,0.,1.),1.);
-}`;
 E.postTargets = function () {
   const W = E.W, H = E.H; // ((v63) who: 'post', shared by every scene, never a scene's: E.tex)
-  E.free(E.hdr); E.free(E.bl1); E.free(E.bl2); E.free(E.acc); E.free(E.dofT); E.dofT = E.tex(W, H, { fmt: 'rgba16f', who: 'post' });
-  E.free(E.ldr); E.ldr = E.tex(W, H, { fmt: 'rgba8', who: 'post' });
+  E.free(E.hdr); E.free(E.ldr); E.ldr = E.tex(W, H, { fmt: 'rgba8', who: 'post' });
   E.hdr = E.tex(W, H, { fmt: 'rgba16f', depth: true, who: 'post' });
-  E.bl1 = E.tex(W >> 2, H >> 2, { fmt: 'rgba16f', who: 'post' });
-  E.bl2 = E.tex(W >> 2, H >> 2, { fmt: 'rgba16f', who: 'post' });
-  E.acc = E.tex(W, H, { fmt: 'rgba16f', who: 'post' });
 };
 // (v63) when a scene is unloaded, the shared targets are put back as a fresh page load has them before its first frame,
-// so that a scene built again starts from what a page opened on it starts from: the post chain's made again (empty) at
-// the present size; those made when first drawn (depth of field, the edge-smoothing copy, the running picture's history)
-// let go, to be made again if the next scene draws them; the scratch depth buffers let go; the running picture restarts
-E.resetShared = function () {
-  E.postTargets(); E.free(E.dofH); E.free(E.ldr2); if (E.hist) { E.free(E.hist.a); E.free(E.hist.b); }
-  E.dofH = E.ldr2 = E.hist = null; E.taaPrev = null; E.histReset = true; E.dropScratch();
-};
+// so that a scene built again starts from what a page opened on it starts from: the picture's made again (empty) at
+// the present size; the scratch depth buffers let go
+E.resetShared = function () { E.postTargets(); E.dropScratch(); };
 // change the render resolution without recompiling anything (used by the live build's dynamic resolution)
 // (OW, OH: the size of the picture on screen, when it is larger than the size the scene is drawn at)
 E.resize = function (W, H, OW, OH) { OW = OW || W; OH = OH || H; const inner = W !== E.W || H !== E.H; E.W = W; E.H = H;
-  if (E.canvas.width !== OW || E.canvas.height !== OH) { if (E.three) E.three.setSize(OW, OH, false); else { E.canvas.width = OW; E.canvas.height = OH; } E.histReset = true; }
+  if (E.canvas.width !== OW || E.canvas.height !== OH) { if (E.three) E.three.setSize(OW, OH, false); else { E.canvas.width = OW; E.canvas.height = OH; } }
   E.OW = OW; E.OH = OH; if (inner) E.postTargets(); };
-E.setupPost = function () {
-  E.postTargets();
-  E.pCopy = E.program(`#version 300 es
-precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc; uniform float uW;
-void main(){ vec3 c=texture(uSrc,vUV).rgb; if(any(isnan(c))||any(isinf(c))) c=vec3(0); o=vec4(min(c,vec3(40.))*uW,1.); }`);
-  E.pPost = E.program(E.POST_FS); E.fxaaBuild(); E.pBright = E.program(E.BRIGHT_FS); E.pBlur = E.program(E.BLUR_FS); E.pDof = E.program(E.DOF_FS); E.pDofC = E.program(E.DOFC_FS); E.pTaa = E.program(E.TAA_FS); E.pOut = E.program(E.OUT_FS);
-};
-
-E.accClear = function () { E.clear(E.acc, [0, 0, 0, 1]); };
-E.accAdd = function (w) { E.draw({ p: E.pCopy, U: { uSrc: E.hdr, uW: w }, target: E.acc, blend: 'add' }); };
-E.post = function (U) {
-  let SRC = U.src || E.hdr;
-  if (U.dof && U.dof.aperture > 0) {
-    // the blur is gathered at half size each way (a quarter of the work) and laid over the sharp picture only where it is
-    // out of focus, so what is in focus keeps every pixel
-    const hw = Math.max(E.W >> 1, 1), hh = Math.max(E.H >> 1, 1);
-    if (!E.dofH || E.dofH.w !== hw || E.dofH.h !== hh) { E.free(E.dofH); E.dofH = E.tex(hw, hh, { fmt: 'rgba16f', who: 'post' }); }
-    E.pass(E.pDof, { uSrc: SRC, uRes: [hw, hh], uFocus: U.dof.focus, uAperture: U.dof.aperture, uMaxR: (U.dof.maxR || 0.014) * hh, uStep: window.LOWRES ? 1.6 : 1.0 }, E.dofH);
-    E.pass(E.pDofC, { uSrc: SRC, uBlur: E.dofH, uRes: [E.W, E.H], uFocus: U.dof.focus, uAperture: U.dof.aperture }, E.dofT); SRC = E.dofT; }
-  const w = E.W >> 2, h = E.H >> 2;
-  E.pass(E.pBright, { uSrc: SRC, uTexel: [1 / E.W * 2, 1 / E.H * 2], uThresh: U.thresh ?? 1.2 }, E.bl1);
-  for (let k = 0; k < 2; k++) {
-    E.pass(E.pBlur, { uSrc: E.bl1, uDir: [(1.5 + k * 2) / w, 0] }, E.bl2);
-    E.pass(E.pBlur, { uSrc: E.bl2, uDir: [0, (1.5 + k * 2) / h] }, E.bl1);
-  }
-  // tonemap into an 8-bit target, then smooth stair-stepped edges on the way to the screen (E.fxaa = false or U.fxaa = false skips it)
-  const aa = E.fxaa !== false && U.fxaa !== false, fade = U.fade ?? 1;
-  const OW = E.OW || E.W, OH = E.OH || E.H, big = OW !== E.W || OH !== E.H, T = U.taa, own = T || big || U.noOut;
-  E.pass(E.pPost, { uHDR: SRC, uBloom: E.bl1, uExposure: U.exposure ?? 1, uTime: U.time, uFade: fade, uBloomAmt: U.bloom ?? 0.25, uGrade: U.grade || [1, 1, 1], uRes: [E.W, E.H], uGrain: aa || own ? 0 : 0.022 }, aa || own ? E.ldr : null);
-  if (!own) { if (aa) E.pass(E.pFxaa, { uSrc: E.ldr, uTexel: [1 / E.W, 1 / E.H], uRes: [E.W, E.H], uTime: U.time, uGrain: 0.022 * fade, uSharp: U.sharp ?? 0 }, null); return; }
-  if (U.noOut) return; // (timing only: stop before the passes that run at the screen's size)
-  // the picture on screen is larger than the one drawn (or is built up over several frames)
-  let fin = E.ldr, ft = [1 / E.W, 1 / E.H];
-  // (edge smoothing here only without the running picture: before it, it softened the small drawn frame that the running
-  // picture then enlarged, and the running picture smooths edges itself from the shifted frames)
-  if (aa && !T) { if (!E.ldr2 || E.ldr2.w !== E.W || E.ldr2.h !== E.H) { E.free(E.ldr2); E.ldr2 = E.tex(E.W, E.H, { fmt: 'rgba8', who: 'post' }); }
-    E.pass(E.pFxaa, { uSrc: E.ldr, uTexel: [1 / E.W, 1 / E.H], uRes: [E.W, E.H], uTime: U.time, uGrain: 0, uSharp: 0 }, E.ldr2); fin = E.ldr2; }
-  if (T) {
-    if (!E.hist || E.hist.a.w !== OW || E.hist.a.h !== OH) { if (E.hist) { E.free(E.hist.a); E.free(E.hist.b); } E.hist = E.pingpong(OW, OH, { fmt: 'rgba16f', who: 'post' }); E.histReset = true; }
-    const P = E.taaPrev, cm = E.lookAt(T.eye, T.target), still = !!P && P.fov === T.fov && P.eye.every((v, i) => v === T.eye[i]) && P.cam.every((v, i) => v === cm[i]);
-    E.pass(E.pTaa, { uCur: fin, uHist: E.hist.a, uDepth: SRC, uResI: [E.W, E.H], uResO: [OW, OH], uJit: E.jit || [0, 0], uEye: T.eye, uCam: cm, uEyeP: P ? P.eye : T.eye, uCamP: P ? P.cam : cm, uFov: T.fov,
-      uReset: E.histReset || !P || P.fov !== T.fov ? 1 : 0, uStill: still ? 1 : 0 }, E.hist.b);
-    E.hist.swap(); E.histReset = false; E.taaPrev = { eye: T.eye.slice(), cam: cm, fov: T.fov }; fin = E.hist.a; ft = [1 / OW, 1 / OH];
-  }
-  E.pass(E.pOut, { uSrc: fin, uTexel: ft, uRes: [OW, OH], uTime: U.time, uGrain: 0.022 * fade, uSharp: U.sharp ?? (T ? 0.35 : 0.5) }, null);
-};
-// the sub-pixel shift of the drawn picture for frame i (a low-discrepancy sequence, so the shifts cover a pixel evenly)
-E.jitterAt = function (i, n) { i = i % (n || 16) + 1; const h = b => { let f = 1, r = 0, k = i; while (k > 0) { f /= b; r += f * (k % b); k = Math.floor(k / b); } return r; }; return [h(2) - 0.5, h(3) - 0.5]; };
+E.setupPost = function () { E.postTargets(); E.fxaaBuild(); };
 
 // camera helpers
 E.lookAt = function (eye, target) {

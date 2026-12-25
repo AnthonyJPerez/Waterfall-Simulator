@@ -238,8 +238,7 @@ window.CreekState = (function () {
       if (o.Lc && L.__js) L.__js.set(o.Lc);
       pours(c).forEach((p, i) => { const q = o.P[i]; if (!q) return; p.time = q.time; if (q.fcs && p.__fcs) p.__fcs.set(q.fcs); });
       if (o.S && S) { S.n = o.S.n; if (o.S.unit != null) S.unit = o.S.unit; }
-      if (o.loop && window.CreekLoop) CreekLoop.acc = o.loop.acc;
-      E.histReset = true; },
+      if (o.loop && window.CreekLoop) CreekLoop.acc = o.loop.acc; },
     // the water at rest on the GPU: work submitted and done, no read-back of the step control still on its way (its
     // answer would land on the restored clock)
     async settle() { for (let k = 0; k < 200; k++) { await E.sync(); const c = scene(); if (!(c.L.__js && c.L.__js.get().ncReading)) return true; await new Promise(r => setTimeout(r, 10)); } return false; },

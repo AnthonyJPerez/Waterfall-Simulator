@@ -2950,10 +2950,6 @@ precision highp float; precision highp sampler2D; uniform sampler2D uA; in vec2 
     return E.adopt(S, own);
   })();
 };
-// (v65) LOOKS.simple: which look is drawn. Set by window.SIMPLE_LOOK (1 or 0), else the address (?look=simple or
-// ?look=photo), else PLAY_OPTS.look, else what the Look button chose last (localStorage creeklab-look), else Photo.
-// LOOKS.set('simple' | 'photo' | true | false) switches (the button and window.PLAY.look do); it is remembered unless
-// the page was told which look to start in.
 window.LOOKS = (function () {
   // ((v97) one look: what was called Simple. v95 is the last page with the Photo switch; what the switch remembered is not read any more)
   const LK = { simple: true, set() { return true; } }, paint = () => { };
@@ -2961,6 +2957,6 @@ window.LOOKS = (function () {
   // page's ground shader still lights it). On unless window.GROUND3 = 0, ?ground=ours or #ground=ours in the address
   // (then the page's own ground mesh, as in v66). It also turns itself off if three.js fails to draw it
   const g3 = () => { try { if (window.GROUND3 != null) return !!window.GROUND3; return !(new URLSearchParams(location.search).get('ground') === 'ours' || /ground=ours/.test(location.hash)); } catch (e) { return true; } };
-  LK.ground3 = g3(); addEventListener('hashchange', () => { LK.ground3 = g3(); E.histReset = true; });
+  LK.ground3 = g3(); addEventListener('hashchange', () => { LK.ground3 = g3(); });
   paint(); return LK;
 })();
