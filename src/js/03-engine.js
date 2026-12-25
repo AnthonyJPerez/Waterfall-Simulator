@@ -257,8 +257,8 @@ E.init = async function (W, H, opts) {
 @vertex fn main(@builtin(vertex_index) i: u32) -> VO { let p = vec2<f32>(f32((i << 1u) & 2u) * 2.0 - 1.0, f32(i & 2u) * 2.0 - 1.0); return VO(vec4<f32>(p.x, ${flip ? '-p.y' : 'p.y'}, 0.0, 1.0), p * 0.5 + 0.5); }`;
   // render targets keep row 0 at the bottom (the convention the GLSL shaders are written in), so every pass but the one to the screen is drawn flipped
   const fsqData = dev.createShaderModule({ code: FSQ(true) }), fsqScreen = dev.createShaderModule({ code: FSQ(false) });
-  const samplers = {}; const samplerFor = t => { const k = (t.nearest ? 'n' : 'l') + (t.repeat ? 'r' : 'c') + (t.mips > 1 ? 'm' : '');
-    return samplers[k] || (samplers[k] = dev.createSampler({ magFilter: t.nearest ? 'nearest' : 'linear', minFilter: t.nearest ? 'nearest' : 'linear', mipmapFilter: (t.mips > 1 && !t.nearest) ? 'linear' : 'nearest', addressModeU: t.repeat ? 'repeat' : 'clamp-to-edge', addressModeV: t.repeat ? 'repeat' : 'clamp-to-edge' })); };
+  const samplers = {}; const samplerFor = t => { const k = (t.nearest ? 'n' : 'l') + (t.repeat ? 'r' : 'c') + (t.mips > 1 ? 'm' : '') + (t.aniso > 1 ? t.aniso : '');
+    return samplers[k] || (samplers[k] = dev.createSampler({ magFilter: t.nearest ? 'nearest' : 'linear', minFilter: t.nearest ? 'nearest' : 'linear', mipmapFilter: (t.mips > 1 && !t.nearest) ? 'linear' : 'nearest', addressModeU: t.repeat ? 'repeat' : 'clamp-to-edge', addressModeV: t.repeat ? 'repeat' : 'clamp-to-edge', maxAnisotropy: t.aniso || 1 })); };
   E._tid = 0; const progs = new Set();
   // ((v83) a phone's chip empties and refills itself around every drawing pass, and the water needs a hundred of them a
   // frame. The same shader run as compute needs no pass of its own. compCan: textures are made so that it can; comp: on
@@ -285,7 +285,7 @@ E.init = async function (W, H, opts) {
     const g = gTex({ size: [w, h], format: FMT[fmt], mipLevelCount: mips, usage: TU.RENDER_ATTACHMENT | TU.TEXTURE_BINDING | TU.COPY_SRC | TU.COPY_DST | (sto ? TU.STORAGE_BINDING : 0) }, who);
     // (lin: the texture is read through a filtering sampler, as every texture not made `nearest` is; without the
     // float32-filterable feature a float32 one cannot be, and its reads are blended in the shader instead: manual, below)
-    const t = { sto, g, w, h, id: ++E._tid, fmt, format: FMT[fmt], f32, unfilt: f32 && !E.f32filter, lin: !o.nearest, nearest: !!o.nearest || (f32 && !E.f32filter), repeat: !!o.repeat, mips, view: g.createView(), rt: g.createView({ baseMipLevel: 0, mipLevelCount: 1 }) };
+    const t = { sto, g, w, h, id: ++E._tid, fmt, format: FMT[fmt], f32, unfilt: f32 && !E.f32filter, lin: !o.nearest, nearest: !!o.nearest || (f32 && !E.f32filter), repeat: !!o.repeat, mips, aniso: o.nearest ? 1 : o.aniso || 1, view: g.createView(), rt: g.createView({ baseMipLevel: 0, mipLevelCount: 1 }) };
     if (o.depth) { t.dg = gTex({ size: [w, h], format: 'depth24plus', usage: TU.RENDER_ATTACHMENT | TU.COPY_SRC | TU.COPY_DST }, who); t.depthView = t.dg.createView(); }
     if (own) { t.own = own; own.tex.add(t); const sg = w + 'x' + h + ':' + fmt + (mips > 1 ? 'm' : ''); own.nk[sg] = (own.nk[sg] || 0) + 1; t.key = own.name + '#' + own.idx + '/' + sg + '#' + (own.nk[sg] - 1); t.lazy = !!own.built; } // ((v75b) key)
     if (E.track) E.track.push(t); // (v60b: a setup that may fail lists what it made, to free it: the creek's)

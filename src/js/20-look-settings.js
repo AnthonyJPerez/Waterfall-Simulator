@@ -133,6 +133,7 @@ window.CreekParams = (function () {
     ['matM', 'Litter and moss tile', 0.2, 4, 0.05, 'm', 'gr'],
     ['matV', 'Drawn from the side too (2: grassy banks)', 0, 2, 1, '', 'gr'],
     ['matD', 'Fine grain up close', 0, 1, 0.01, 'share', 'gr'],
+    ['ani', 'Grain kept sharp at a flat angle, up to (0: off)', 0, 16, 1, 'x', 'gr'],
     ['matL', 'Leaf litter on brown ground', 0, 1, 0.01, 'share', 'gr'],
     ['matH', 'Relief hollows darkened', 0, 1, 0.01, 'share', 'gr'],
     ['dbg', 'Debug bits: 1 water 2 falls 4 drops 8 milk 16 amount 32 tracer 64 bubbles', 0, 127, 1, 'bits', 'db'],
