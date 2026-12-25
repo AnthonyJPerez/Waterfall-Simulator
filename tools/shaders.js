@@ -2,8 +2,9 @@
 // and translates the shaders it asks for that shaders/ does not hold. --check writes nothing and fails on any such shader.
 // Page and graphics errors fail both. A scene is not filled with water first, so all nine take a few minutes on SwiftShader.
 //
-// A scene makes its shaders when it opens, and the ground tools' shader at the first edit, so one tiny edit is made here. A shader
-// that is first made later than that is NOT asked for, and the page would stop at it: make it when the scene opens. (E.later() is
+// A scene makes its shaders when it opens, the ground tools' shader at the first edit, and those that carry the water from one core to the
+// other when the button "Core" is pressed. So one tiny edit is made here, and the core is changed there and back. A shader that is first
+// made later than that is NOT asked for, and the page would stop at it: make it when the scene opens. (E.later() is
 // for the old Photo look, which the page no longer shows; its shaders are left out on purpose.)
 //
 // --prune takes out of shaders/ what no scene asks for any more. For that it opens every scene on weaker graphics chips as well (DEVICES), because
@@ -22,7 +23,7 @@ const init = "window.__SH = []; const _t = setInterval(() => { if (window.PLAY &
 async function run(scenes) {
   const html = P.build(), all = {}, used = new Set(); let bad = 0;
   for (const scene of scenes) for (const phone of [true, false]) for (const dev of DEVICES) { const t = Date.now(), c = await B.open({ html, scene, phone, w: 160, h: 90, init, play: { warm: 0.004, warmChunk: 2, ...dev } });
-    if (!c.errors.length) await c.eval(async () => { PLAY.cur.L.op(['d', 0.5, 0.5, 0.05, 0.001, 0.3]); await Promise.race([E.sync(), new Promise(r => setTimeout(r, 15000))]); });
+    if (!c.errors.length) await c.eval(async () => { PLAY.cur.L.op(['d', 0.5, 0.5, 0.05, 0.001, 0.3]); for (const k of ['classic', 'new']) PLAY.cur.L.setCore(k); await Promise.race([E.sync(), new Promise(r => setTimeout(r, 15000))]); });
     for (const k of await c.eval(() => __SH.map(x => x[2])).catch(() => [])) used.add(k);
     const n = Object.keys(c.misses).length; Object.assign(all, c.misses); bad += c.errors.length;
     console.log(B.SCENES[scene].padEnd(22), phone ? 'phone  ' : 'desktop', prune ? ((dev.noFeat ? 'no float32 ' : '') + (dev.mrtCap ? '48 bytes' : '') || 'as it is').padEnd(20) : '', String(n).padStart(4), 'new shaders', ((Date.now() - t) / 1000).toFixed(0) + ' s', c.errors.length ? '\n  ' + c.errors.slice(0, 3).join('\n  ') : ''); await c.close(); }
