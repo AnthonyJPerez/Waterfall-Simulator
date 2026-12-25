@@ -137,14 +137,17 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     const swimmable = m => m && m.eta > -999 && m.wet > 0.4 && m.depth * un() > 0.017;
     // the spot and the way to look: deep, open ahead for some eight times its depth, a fall's bubbles some three depths ahead where there are any, but not round the glass, not far from what the scene shows
     // ((v112) foam overhead takes off 0.45, was 0.9: every pool under a big fall has it, and at 0.9 a clear side pool 6 m from the view scored the same as the pool in front of Forest creek's fall)
+    // ((v112) near rock that fills the picture takes off too: the share of an upright view, 1.2 rad high and level, that the bed within two depths covers, the mean of the way
+    // ahead and 22 degrees to each side. The way ahead is looked at at the eye's own height, so a rock just below it cost nothing, and half the picture was dark stone)
     function* spot(U) { // (in slices of 2 ms, so that no picture waits for it)
       const C = [], sun = new Float64Array(3 * 25 * 25), m = { bed: 0, wet: 0, air: 0 }; let mx = 0, t0 = performance.now(); const D = cur.L.cfg.domain, key = (x, z) => 3 * (Math.round(x / D[0] * 24) + 25 * Math.round(z / D[1] * 24)), late = () => performance.now() - t0 > 2;
       for (let j = 0; j < U.rows; j++) { if (late()) { yield 0; t0 = performance.now(); } U.cells((x, z, b, e, dp, a, w, fm, su) => { dp = Math.min(dp, e - b); if (w > 0.95 && dp * un() > 0.02) { C.push([x, z, b, e, dp, a, fm, su]); mx = Math.max(mx, dp); } const k = key(x, z); sun[k] += su; sun[k + 1]++; sun[k + 2] += fm; }, j, j + 1); }
       const G = C.filter(c => c[4] > 0.25 * mx && c[5] < 0.14), air = C.filter(c => c[5] > 0.3), near = []; if (air.length) for (const c of G) { if (late()) { yield 0; t0 = performance.now(); } const r = 6 * c[4]; for (let i = 0; i < air.length; i += 3) if (Math.abs(air[i][0] - c[0]) < r && Math.abs(air[i][1] - c[1]) < r) { near.push(c); break; } }
       const B = near.length > 6 ? near : G.filter(c => c[4] > 0.5 * mx), st = Math.max(1, Math.floor(B.length / 110)), out = [];
-      for (let i = 0; i < B.length; i += st) { if (late()) { yield 0; t0 = performance.now(); } const c = B[i], y = c[3] - 0.55 * c[4], R = clamp(8 * c[4], 0.12 / un(), 3 / un());
+      for (let i = 0; i < B.length; i += st) { if (late()) { yield 0; t0 = performance.now(); } const c = B[i], y = c[3] - 0.55 * c[4], R = clamp(8 * c[4], 0.12 / un(), 3 / un()), near2 = [];
+        for (let h = 0; h < 16; h++) { const a = h * 0.3926991; let t = -9; for (let k = 1; k <= 6; k++) { const q = c[4] * k / 3; if (U.peek(c[0] + Math.cos(a) * q, c[1] + Math.sin(a) * q, m)) t = Math.max(t, (m.bed - y) / q); } near2.push(clamp(0.5 + Math.atan(t) / 1.2, 0, 1)); }
         for (let h = 0; h < 16; h++) { const a = h * 0.3926991, cx = Math.cos(a), cz = Math.sin(a); let open = 0, pl = 0, kp = 0, li = c[7], fo = c[6]; for (let k = 1; k <= 12; k++) { const X = c[0] + cx * R * k / 12, Z = c[1] + cz * R * k / 12; if (!U.peek(X, Z, m) || m.wet < 0.5 || m.bed > y) break; open = k; if (m.air > 0.12) { const q = R * k / 12 / c[4]; if (q < 1.3) pl -= 1; else if (m.air > 0.25) { kp = kp || q; pl += 0.12; } } const q = key(X, Z); if (sun[q + 1] > 0) { li += sun[q] / sun[q + 1]; if (k < 5) fo += sun[q + 2] / sun[q + 1]; } }
-          li /= open + 1; if (kp) open = Math.max(open, 11); const s = 1.3 * open / 12 + clamp(pl, -2, 0.6) + (kp ? 1.5 * Math.exp(-(((kp - 3) / 1.5) ** 2)) : 0) + 0.6 * Math.min(1, c[4] / (0.6 * mx)) + 0.9 * li * Math.min(1, open / 5) - 0.45 * Math.min(1, fo / 2); out.push({ s, x: c[0], z: c[1], y, eta: c[3], depth: c[4], yaw: a, kp, open, pl }); } }
+          li /= open + 1; if (kp) open = Math.max(open, 11); const s = 1.3 * open / 12 + clamp(pl, -2, 0.6) + (kp ? 1.5 * Math.exp(-(((kp - 3) / 1.5) ** 2)) : 0) + 0.6 * Math.min(1, c[4] / (0.6 * mx)) + 0.9 * li * Math.min(1, open / 5) - 0.45 * Math.min(1, fo / 2) - 2.5 * Math.max(0, (near2[(h + 15) % 16] + near2[h] + near2[(h + 1) % 16]) / 3 - 0.3); out.push({ s, x: c[0], z: c[1], y, eta: c[3], depth: c[4], yaw: a, kp, open, pl }); } }
       return out;
     }
     // the best of them for where the camera is now: ahead of it, and near what it looks at
@@ -837,8 +840,13 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   }
   // ---------- on-device timing: how long each part of a frame takes on this graphics chip ----------
   let profiling = false, profText = '';
+  // ((v112) what Measure found: the main numbers, all of them on request, and a way to close it. The whole text covered a phone and pushed the buttons off the screen)
+  function report(short, all) { const box = $('report'), t = $('report-text'), more = $('report-more'), set = on => { t.textContent = on ? all : short; more.textContent = on ? 'Less' : 'All numbers'; more.setAttribute('aria-expanded', String(on)); t.scrollTop = 0; };
+    set(false); more.onclick = () => set(more.getAttribute('aria-expanded') !== 'true'); box.hidden = false; hint.classList.add('quiet'); clearTimeout(hintTimer);
+    $('report-copy').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(all); b.textContent = 'Copied'; } catch (err) { set(true); b.textContent = 'Select the text'; } setTimeout(() => { b.textContent = 'Copy'; }, 2500); }; }
+  $('report-close').addEventListener('click', () => { $('report').hidden = true; });
   async function measure() {
-    if (profiling || !cur || warmLeft > 0 || busy) return; profiling = true; say('Measuring. This can take up to two minutes.');
+    if (profiling || !cur || warmLeft > 0 || busy) return; profiling = true; $('report').hidden = true; say('Measuring. This can take up to two minutes.');
     let sheetText = ''; // ((v73b) first, while the scene picture is still the Simple look's last frame)
     try { if (window.LOOKS && LOOKS.simple && cur.S && cur.S.sheetCheck) sheetText = ' ' + await cur.S.sheetCheck(); } catch (e) { sheetText = ' Sheet check failed: ' + String(e.message || e).slice(0, 120); }
     try {
@@ -869,7 +877,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
         profText = 'Simple look, ' + (E.OW || W0) + '×' + (E.OH || H0) + ' on screen, drawn at ' + W0 + '×' + H0 + ', now ' + fps.toFixed(0) + ' fps. One frame at 30 fps: ' + f(r.all.ms) + ' ms, at the end ' + f(r.allB.ms) + '; at 15 fps ' + f(r.all15.ms) + ' (page ' + f(r.all.js) + ', ' + r.all.np + ' passes).' + tmt + ' Water ' + f(r.sim.ms) + ', falling water ' + f(r.par.ms) + (r.par6 ? ' (a pass for each step ' + f(r.par6.ms) + ')' : '') + ', air and foam ' + f(r.oth.ms) + ', drawing ' + f(r.draw.ms) + ' (v80 meshes ' + f(r.draw0.ms) + '; at ' + W1 + '×' + H1 + ' ' + f(r.big.ms) + r.no.map(x => '; without the ' + x[0] + ' ' + f(x[1])).join('') + (r.h0 ? '; without the full-size ground ' + f(r.h0.ms) + ', while it is drawn in ' + f(r.hF.ms) : '') + ').' + wy + (r.chip ? ' Chip: ' + r.chip + '.' : '');
         const c1 = L.fastCheck, c2 = S.liteCheck; profText += ' Checks here: water step ' + (c1 ? (c1.ok ? 'same as v80' : 'WRONG, off') + ' (' + c1.mm.toFixed(4) + ' mm of ' + c1.deep.toFixed(0) + ')' : 'not run') + ', mesh lists ' + (c2 ? (c2.ok ? 'right' : 'WRONG, off') + ' (' + c2.n.join(', ') + ')' : 'not run') + '.';
         profText += ' Water drawn in ' + (E.halfPick === 'half' ? 'half' : 'full') + ' precision (' + (E.halfMs ? 'half ' + E.halfMs.half.toFixed(2) + ' ms, full ' + E.halfMs.full.toFixed(2) : E.halfPick ? 'not timed' : 'still timing') + ').';
-        profText += sheetText; window.PROF = r; if (!busy) { hint.textContent = profText; hint.classList.remove('quiet'); clearTimeout(hintTimer); }
+        profText += sheetText; window.PROF = r; if (!busy) { const by = r.tm && !r.tm.err ? r.tm.by.filter(x => x[1] >= 0.05).sort((a, b) => b[1] - a[1]) : [];
+          report(def.label + ' at ' + W0 + '×' + H0 + ': ' + fps.toFixed(0) + ' fps. One frame takes ' + f(r.allB.ms) + ' ms' + (by.length ? ', the graphics chip ' + f(r.tm.all) + ': ' + by.slice(0, 6).map(x => x[0] + ' ' + x[1].toFixed(1)).join(', ') + '.' : '.'), profText); }
         profiling = false; return; }
       throw new Error('this scene has no picture to time');
     } catch (err) { say('Measuring failed: ' + String(err.message || err).slice(0, 80)); }
