@@ -21,6 +21,10 @@
   </div>
   <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
     <div class="hint" id="hint" role="status">Drag to look around. Pinch or scroll to zoom.</div>
+    <div class="report" id="report" role="region" aria-label="Measurement" hidden>
+      <p id="report-text" tabindex="0"></p>
+      <div class="group"><button id="report-more" class="ghost" aria-expanded="false" aria-controls="report-text">All numbers</button><button id="report-copy" class="ghost">Copy</button><button id="report-close" class="ghost">Close</button></div>
+    </div>
     <div class="bar" role="toolbar" aria-label="Simulation tools">
       <div class="group" id="tools">
         <button id="tool-look" data-tool="look" aria-pressed="true">Look</button>

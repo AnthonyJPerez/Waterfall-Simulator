@@ -840,8 +840,13 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   }
   // ---------- on-device timing: how long each part of a frame takes on this graphics chip ----------
   let profiling = false, profText = '';
+  // ((v112) what Measure found: the main numbers, all of them on request, and a way to close it. The whole text covered a phone and pushed the buttons off the screen)
+  function report(short, all) { const box = $('report'), t = $('report-text'), more = $('report-more'), set = on => { t.textContent = on ? all : short; more.textContent = on ? 'Less' : 'All numbers'; more.setAttribute('aria-expanded', String(on)); t.scrollTop = 0; };
+    set(false); more.onclick = () => set(more.getAttribute('aria-expanded') !== 'true'); box.hidden = false; hint.classList.add('quiet'); clearTimeout(hintTimer);
+    $('report-copy').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(all); b.textContent = 'Copied'; } catch (err) { set(true); b.textContent = 'Select the text'; } setTimeout(() => { b.textContent = 'Copy'; }, 2500); }; }
+  $('report-close').addEventListener('click', () => { $('report').hidden = true; });
   async function measure() {
-    if (profiling || !cur || warmLeft > 0 || busy) return; profiling = true; say('Measuring. This can take up to two minutes.');
+    if (profiling || !cur || warmLeft > 0 || busy) return; profiling = true; $('report').hidden = true; say('Measuring. This can take up to two minutes.');
     let sheetText = ''; // ((v73b) first, while the scene picture is still the Simple look's last frame)
     try { if (window.LOOKS && LOOKS.simple && cur.S && cur.S.sheetCheck) sheetText = ' ' + await cur.S.sheetCheck(); } catch (e) { sheetText = ' Sheet check failed: ' + String(e.message || e).slice(0, 120); }
     try {
@@ -872,7 +877,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
         profText = 'Simple look, ' + (E.OW || W0) + '×' + (E.OH || H0) + ' on screen, drawn at ' + W0 + '×' + H0 + ', now ' + fps.toFixed(0) + ' fps. One frame at 30 fps: ' + f(r.all.ms) + ' ms, at the end ' + f(r.allB.ms) + '; at 15 fps ' + f(r.all15.ms) + ' (page ' + f(r.all.js) + ', ' + r.all.np + ' passes).' + tmt + ' Water ' + f(r.sim.ms) + ', falling water ' + f(r.par.ms) + (r.par6 ? ' (a pass for each step ' + f(r.par6.ms) + ')' : '') + ', air and foam ' + f(r.oth.ms) + ', drawing ' + f(r.draw.ms) + ' (v80 meshes ' + f(r.draw0.ms) + '; at ' + W1 + '×' + H1 + ' ' + f(r.big.ms) + r.no.map(x => '; without the ' + x[0] + ' ' + f(x[1])).join('') + (r.h0 ? '; without the full-size ground ' + f(r.h0.ms) + ', while it is drawn in ' + f(r.hF.ms) : '') + ').' + wy + (r.chip ? ' Chip: ' + r.chip + '.' : '');
         const c1 = L.fastCheck, c2 = S.liteCheck; profText += ' Checks here: water step ' + (c1 ? (c1.ok ? 'same as v80' : 'WRONG, off') + ' (' + c1.mm.toFixed(4) + ' mm of ' + c1.deep.toFixed(0) + ')' : 'not run') + ', mesh lists ' + (c2 ? (c2.ok ? 'right' : 'WRONG, off') + ' (' + c2.n.join(', ') + ')' : 'not run') + '.';
         profText += ' Water drawn in ' + (E.halfPick === 'half' ? 'half' : 'full') + ' precision (' + (E.halfMs ? 'half ' + E.halfMs.half.toFixed(2) + ' ms, full ' + E.halfMs.full.toFixed(2) : E.halfPick ? 'not timed' : 'still timing') + ').';
-        profText += sheetText; window.PROF = r; if (!busy) { hint.textContent = profText; hint.classList.remove('quiet'); clearTimeout(hintTimer); }
+        profText += sheetText; window.PROF = r; if (!busy) { const by = r.tm && !r.tm.err ? r.tm.by.filter(x => x[1] >= 0.05).sort((a, b) => b[1] - a[1]) : [];
+          report(def.label + ' at ' + W0 + '×' + H0 + ': ' + fps.toFixed(0) + ' fps. One frame takes ' + f(r.allB.ms) + ' ms' + (by.length ? ', the graphics chip ' + f(r.tm.all) + ': ' + by.slice(0, 6).map(x => x[0] + ' ' + x[1].toFixed(1)).join(', ') + '.' : '.'), profText); }
         profiling = false; return; }
       throw new Error('this scene has no picture to time');
     } catch (err) { say('Measuring failed: ' + String(err.message || err).slice(0, 80)); }
