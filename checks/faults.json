@@ -14,6 +14,8 @@
   { "id": "standstill", "cured": "v105", "scene": "all", "what": "The picture stands still for seconds after a scene opens", "eye": "needs a real card: window.GPU_HOLD = 0 brings it back" },
   { "id": "edge-hump", "cured": "after v107", "scene": "creek", "what": "The stream stands up in a clear hump just before it falls through a gap between two stones", "eye": "window.CURF = 0 brings it back within two seconds of flow; look from near at the gap in the upper step (x 3.5, z 7.6)" },
   { "id": "wet-stone", "cured": "after v107", "scene": "creek", "what": "White water runs down the face of an upright stone from almost its top, above the stream beside it", "eye": "window.LIP_E = 1 brings it back within a second of flow; look from near at the stone beside the gap in the upper step (x 3.7, z 7.35)" },
+  { "id": "foam-cloth", "cured": "after v109", "scene": "creek", "what": "The pool's foam hangs up the rock behind a low fall like a white cloth, or stands there as a white dome", "is": ["fall", "white"], "max": 0.65, "undo": "window.SIMPLE_K = { flmA: 0 };" },
+  { "id": "bare-sheet", "cured": "after v109", "scene": "creek", "what": "A low fall is a row of dark strips, because its thin sheet hardly hides the rock behind it", "eye": "PLAY.cur.S.K.shHold = 0 brings it back at once; look from near at the front fall (x 9.6, z 3.1 to 4.7)" },
   { "id": "another-creek", "cured": "after v106", "scene": "all", "what": "One stone in ten stands on one device and not on another, because the numbers that placed them depended on how the chip rounds", "eye": "needs two devices side by side" }
  ]
 }
