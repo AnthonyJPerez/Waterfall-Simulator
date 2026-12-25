@@ -1647,10 +1647,11 @@ var<workgroup> wn: atomic<u32>;
     if (L.core !== 'new' || !NC1.on || NC1.merge === 0) { for (let i = 0; i < n; i++) L.step(dt); return; }
     const cm = E.comp; E.comp = E.compCan && KN.way !== 'draw';
     NC1.ck = ''; ncFill = !!fill; // (the scene's first fill: many steps are queued before the wave can be read back, and it is speeding up)
-    while (n > 0) {
-      const kw = KN.listed(), kd = dt * ncAmax * ncRoom() / (NCC.cfl * dx), top = Math.max(1, Math.min(n, Math.floor((kw && NC1.rk > 1 ? 12 : NCC.kmax) / kd + 1e-6), Math.max(1, Math.round(NC1.stepMax * (cfg.unit ? 1 / Math.sqrt(cfg.unit) : 1) / dt)))); let m = 1, best = 0;
-      for (let j = 1; j <= top; j++) { const kj = Math.max(1, Math.ceil(j * kd - 1e-6)), e = j / ((kw ? plan(kj, NC1.rk).n / 2 : kj) + 2); if (e >= best) { best = e; m = j; } } // (2: the once-a-step passes cost about that many substeps on a phone)
-      stepNew(m * dt, m); n -= m;
+    while (n > 0) { // (the groups are chosen for all n at once: one at a time, by what suits the first best, 11 steps of 1.2 substeps went as 5 + 5 + 1 in place of 6 + 5, a tenth more)
+      const kw = KN.listed(), kd = dt * ncAmax * ncRoom() / (NCC.cfl * dx), top = Math.max(1, Math.min(n, Math.floor((kw && NC1.rk > 1 ? 12 : NCC.kmax) / kd + 1e-6), Math.max(1, Math.round(NC1.stepMax * (cfg.unit ? 1 / Math.sqrt(cfg.unit) : 1) / dt))));
+      const co = [0], m = [0], all = [0]; for (let i = 1; i <= n; i++) { if (i <= top) { const k = Math.max(1, Math.ceil(i * kd - 1e-6)); co[i] = (kw ? plan(k, NC1.rk).n / 2 : k) + 2; } // (2: the once-a-step passes cost about that many substeps on a phone)
+        all[i] = Infinity; for (let j = 1; j <= Math.min(i, top); j++) if (all[i - j] + co[j] <= all[i]) { all[i] = all[i - j] + co[j]; m[i] = j; } }
+      stepNew(m[n] * dt, m[n]); n -= m[n];
     }
     E.comp = cm;
   };
