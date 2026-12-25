@@ -1211,25 +1211,3 @@ vec3 skyRefl(vec3 d, float a){
 vec3 skyIrr(vec3 n){ return skyTile(skyUV(n),vec3(704.,288.,32.)); }
 #endif
 `;
-// render one output frame; K>1 integrates K sub-renders over an exposure window (long-exposure look)
-CK.frame = function (L, P, cam, opts) {
-  const K = opts.K || 1, win = opts.exposure || 0;
-  const dt = 1 / 24;
-  if (K === 1) {
-    L.simulate(dt); if (P) { P.buildHit(); for (let k = 0; k < 5; k++) P.step(1 / 120); P.splatImpact(); }
-    if (opts.skip) return;
-    L.render(cam); if (P) P.draw(cam);
-    E.post(Object.assign({ time: opts.i / 24 }, opts.post));
-    return;
-  }
-  L.simulate(dt); if (P) for (let k = 0; k < 5; k++) P.step(1 / 120);
-  if (opts.skip) return;
-  E.accClear();
-  for (let k = 0; k < K; k++) {
-    const tt = L.time - win * (k / (K - 1));
-    L.render(cam, { uTime: tt });
-    if (P) P.draw(cam, { uShutter: win / K });
-    E.accAdd(1 / K);
-  }
-  E.post(Object.assign({ time: opts.i / 24, src: E.acc }, opts.post));
-};

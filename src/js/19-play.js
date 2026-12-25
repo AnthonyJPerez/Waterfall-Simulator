@@ -229,13 +229,12 @@
   })();
   // ---------- resolution ----------
   // The picture on screen is always at least 1080 pixels on its short side. The scene itself is drawn at a fraction of
-  // that (LEVELS, chosen to hold the frame rate) and built up to the full size over a few frames (see E.TAA_FS).
+  // that (LEVELS, chosen to hold the frame rate).
   const LITE_OUT = window.LOWRES && (window.QUALITY === 'auto' || window.QUALITY === 'native') && window.LITE_OUT !== 0; // ((v81) a phone on Auto)
   const nativeOn = () => LITE_OUT && window.QUALITY === 'native' && O.level == null && !O.scale && !!window.LOOKS && LOOKS.simple; // ((v96) every pixel of the 720 drawn; Photo, many times the work a pixel, keeps Auto's sizes)
   const LEVELS = LITE_OUT ? [1, 0.87, 0.75, 0.65, 0.56, 0.48, 0.41, 0.335] : window.SHARP ? [1, 0.92, 0.85, 0.78, 0.72, 0.66, 0.61, 0.56, 0.52, 0.48] : [1, 0.8, 0.65, 0.52, 0.42, 0.34, 0.27, 0.22, 0.18];
-  const TAA = O.taa ?? (window.TAA !== 0 && !O.scale);
   let sizeTop = 0, sizeUp = 0, sizeOf = null, sizeWait = 45, sizeAt = 0; // ((v83k), (v85) sizeWait: seconds a size that did not hold is left alone, sizeAt: until when)
-  let level = O.level ?? -1, cssW = 0, cssH = 0, frameNo = 0;
+  let level = O.level ?? -1, cssW = 0, cssH = 0;
   function targetSize() {
     const dprN = window.devicePixelRatio || 1, dpr = Math.min(dprN, 2);
     const r = canvas.getBoundingClientRect(); cssW = Math.max(r.width, 2); cssH = Math.max(r.height, 2);
@@ -836,7 +835,6 @@
     try { if (window.LOOKS && LOOKS.simple && cur.S && cur.S.sheetCheck) sheetText = ' ' + await cur.S.sheetCheck(); } catch (e) { sheetText = ' Sheet check failed: ' + String(e.message || e).slice(0, 120); }
     try {
       const L = cur.L, P = cur.P, def = cur.def, view = { eye: eye(), target: cam.target, fov: cam.fov * Math.max(1, 0.62 * cssH / cssW) };
-      const T = async (f, n) => { f(); await E.sync(); const t = performance.now(); for (let i = 0; i < n; i++) f(); await E.sync(); return (performance.now() - t) / n; };
       const r = {}; await E.sync();
       if (window.LOOKS && LOOKS.simple && cur.S) { // ((v81) the Simple look's own frame)
         const S = cur.S, simDt = def.simDt * L.dtK, f = v => (v || 0).toFixed(1), n1 = L.nc1 || {}, on = n1.on, dt = 1 / 30, W = cur.water;
@@ -865,37 +863,7 @@
         profText += ' Water drawn in ' + (E.halfPick === 'half' ? 'half' : 'full') + ' precision (' + (E.halfMs ? 'half ' + E.halfMs.half.toFixed(2) + ' ms, full ' + E.halfMs.full.toFixed(2) : E.halfPick ? 'not timed' : 'still timing') + ').';
         profText += sheetText; window.PROF = r; if (!busy) { hint.textContent = profText; hint.classList.remove('quiet'); clearTimeout(hintTimer); }
         profiling = false; return; }
-      const simDt = def.simDt * L.dtK; r.sim = await T(() => L.step(simDt), 24); r.air = await T(() => L.airStep(1 / 30), 8);
-      if (P) { r.hit = await T(() => P.buildHit(), 8); r.part = await T(() => P.step(1 / 60), 8); r.splat = await T(() => P.splatImpact(), 4); r.veil = await T(() => P.drawFluid(view), 4); r.drops = await T(() => P.drawSprites(view), 4); }
-      const PU = Object.assign({ time: 1 }, def.post, def.dof ? { dof: { focus: cam.dist, aperture: def.dof } } : null), big = TAA || (E.OW || E.W) !== E.W;
-      r.scene = await T(() => L.render(view), 4); r.post = await T(() => E.post(Object.assign({ noOut: big }, PU)), 4);
-      if (big) r.out = Math.max(await T(() => E.post(Object.assign({}, PU, TAA ? { taa: view } : null)), 4) - r.post, 0);
-      r.search = await T(() => L.render(view, { uProf: 1 }), 4); r.noWater = await T(() => L.render(view, { uProf: 2 }), 4); r.noGround = await T(() => L.render(view, { uProf: 3 }), 4);
-      if (L.meshOn) { L.meshOn = false; r.oldSearch = await T(() => L.render(view, { uProf: 1 }), 4); L.meshOn = true; }
-      const steps = Math.min((1 / 30) * (def.speed || 1) / simDt, O.maxSteps || def.maxSteps || 22), f = v => (v || 0).toFixed(1);
-      const total = r.sim * steps + (r.air || 0) + (r.hit || 0) + (r.part || 0) * 2 + (r.splat || 0) + (r.veil || 0) + (r.drops || 0) + r.scene + r.post + (r.out || 0);
-      profText = E.backend + ' (colour writes ' + E.mrtBytes + ' B/px' + (E.mrtBytes < 64 ? ', falls step split' : '') + (E.floatBlend ? '' : ', no float32 blending') + (E.f32filter ? '' : ', no float32 filtering') + ') ' + (big ? E.OW + '×' + E.OH + ' on screen, drawn at ' : '') + E.W + '×' + E.H + ': water ' + f(r.sim) + ' ms ×' + steps.toFixed(1) + ', air ' + (r.air || 0).toFixed(2) + ', impacts ' + (r.hit || 0).toFixed(2) + ', particles ' + f(r.part) + ' ×2, landing ' + f(r.splat) + ', sheet ' + f(r.veil) + ', drops ' + f(r.drops) + ', scene ' + f(r.scene) + ' (search ' + f(r.search) + (r.oldSearch ? ', was ' + f(r.oldSearch) : '') + ', water ' + f(r.scene - r.noWater) + ', ground ' + f(r.scene - r.noGround) + '), finish ' + f(r.post) + (big ? ', to screen ' + f(r.out) : '') + '. About ' + total.toFixed(0) + ' ms a frame at 30 fps.';
-      if (big && !O.scale) { // the same picture drawn at twice the size each way, to show which costs grow with it
-        const W0 = E.W, H0 = E.H, OW = E.OW, OH = E.OH; E.resize(W0 * 2, H0 * 2, OW, OH); const d = {};
-        if (P) d.veil = await T(() => P.drawFluid(view), 3); d.scene = await T(() => L.render(view), 3); d.post = await T(() => E.post(Object.assign({ noOut: true }, PU)), 3);
-        E.resize(W0, H0, OW, OH); E.histReset = true; r.dbl = d; profText += ' Drawn at ' + W0 * 2 + '×' + H0 * 2 + ': sheet ' + f(d.veil) + ', scene ' + f(d.scene) + ', finish ' + f(d.post) + '.'; }
-      // whole frames, timed end to end: timing each part alone adds a wait per part, which on a phone inflates the small
-      // ones. Leaving one part out at a time shows what each really costs, and a larger picture what grows with size.
-      { const nS = Math.max(1, Math.round(steps)), ps = def.pspeed || 1, pr = window.PRATE || 60, kP = clamp(Math.round(ps * pr / 30), 1, Math.ceil(pr / 20 * ps));
-        const whole = o => {
-          if (!o.noSim) { for (let i = 0; i < nS; i++) L.step(simDt); L.airStep(nS * simDt);
-            if (P) { def.box(P, cam.target); P.buildHit(); P.steps(kP, ps / 30 / kP); P.splatImpact(); } }
-          L.render(view); if (P) { if (o.noSheet) P.drawSprites(view); else P.draw(view); }
-          E.post(Object.assign({}, PU, TAA ? { taa: view } : null)); };
-        const w = {}, dbg = window.DBG, sk = window.SHEET_K;
-        w.all = await T(() => whole({}), 6); w.noSim = await T(() => whole({ noSim: true }), 6);
-        if (P) { w.noSheet = await T(() => whole({ noSheet: true }), 6); window.SHEET_K = 2; w.halfSheet = await T(() => whole({}), 6); window.SHEET_K = sk; }
-        window.DBG = 10; w.noFoam = await T(() => whole({ noSim: true }), 6); window.DBG = dbg;
-        const W0 = E.W, H0 = E.H, OW = E.OW, OH = E.OH, W1 = Math.round(W0 * 1.414 / 4) * 4, H1 = Math.round(H0 * 1.414 / 4) * 4;
-        E.resize(W1, H1, OW, OH); w.big = await T(() => whole({}), 4); E.resize(W0, H0, OW, OH); E.histReset = true;
-        r.whole = w;
-        profText += ' Whole frames: ' + f(w.all) + ' ms; no simulation ' + f(w.noSim) + (P ? ', no sheet ' + f(w.noSheet) + ', half-size sheet ' + f(w.halfSheet) : '') + ', no simulation and no foam ' + f(w.noFoam) + ', at ' + W1 + '×' + H1 + ' ' + f(w.big) + '.'; }
-      profText += sheetText; window.PROF = r; if (!busy) { hint.textContent = profText; hint.classList.remove('quiet'); clearTimeout(hintTimer); } // ((v63) not over a switch begun meanwhile)
+      throw new Error('this scene has no picture to time');
     } catch (err) { say('Measuring failed: ' + String(err.message || err).slice(0, 80)); }
     E.fixHold = false; profiling = false;
   }
@@ -950,7 +918,6 @@
   // everything one frame draws, from view; n: the solver steps this frame took (the water module's draw is told them)
   function drawFrame(view, n, now) {
     const def = cur.def, simDt = def.simDt * cur.L.dtK; tNow = now;
-    E.jit = TAA ? E.jitterAt(frameNo++, 16) : [0, 0];
     const drew = cur.water.draw(view, n, simDt); // (three.js move, phase 2) the water module draws the frame
     E.view = view; // (the camera three.js draws with)
     E.endFrame();

@@ -302,16 +302,6 @@ function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
 function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
 function norm(a) { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; }
 E.norm = norm;
-E.mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-E.ease = t => t * t * (3 - 2 * t);
-// Catmull-Rom over keyframes [[t, eye, target], ...]
-E.camPath = function (keys, t) {
-  let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
-  const k0 = keys[Math.max(0, i - 1)], k1 = keys[i], k2 = keys[i + 1], k3 = keys[Math.min(keys.length - 1, i + 2)];
-  let u = (t - k1[0]) / (k2[0] - k1[0]); u = Math.min(1, Math.max(0, u));
-  const cr = (a, b, c, d) => a.map((_, j) => 0.5 * ((2 * b[j]) + (-a[j] + c[j]) * u + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * u * u + (-a[j] + 3 * b[j] - 3 * c[j] + d[j]) * u * u * u));
-  return { eye: cr(k0[1], k1[1], k2[1], k3[1]), target: cr(k0[2], k1[2], k2[2], k3[2]) };
-};
 
 // ---------------- WebGPU engine ----------------
 // E.program, tex, free, draw, pass, clear, read, flush, genMips. Shaders are the GLSL sources above translated to WGSL

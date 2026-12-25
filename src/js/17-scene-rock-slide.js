@@ -210,10 +210,5 @@ vec3 applyVolumes(vec3 col, vec3 ro, vec3 rd, float tHit, vec2 fc){ return col; 
     L.simulate(window.WARM ?? 10, 0.002);
     window.LIVE_SCENE = { L, P: null };
   }
-  const POST = { exposure: 0.85, bloom: 0.2, thresh: 1.6 };
-  SCENES.slideWide = {
-    frames: 144, setup, release, L: null,
-    frame(i, skip) { this.L = L; const u = E.ease(i / this.frames);
-      CK.frame(L, null, { eye: E.mix3([7.6, 2.4, 0.6], [7.4, 2.3, 0.9], u), target: [3.6, 1.2, 2.5], fov: 0.7 }, { i, skip, post: POST }); }
-  };
+  SCENES.slideWide = { setup, release };
 })();

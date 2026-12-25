@@ -401,7 +401,7 @@ vec3 applyVolumes(vec3 col, vec3 ro, vec3 rd, float tHit, vec2 fc){ return col; 
       window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; if (ov.look && ov.look.veil) ov.look.veil = Object.assign({}, cf.look.veil, ov.look.veil); Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(0.6, 1 / 120); return 'ok'; };
       if (P) P.simulate(0.6, 1 / 120);
     }
-    return { frames: 144, setup, release, L: null, frame(i, skip) { this.L = L; const c = Y.cams.default; CK.frame(L, window.LIVE_SCENE.P, c, { i, skip, post: { exposure: 0.85, bloom: 0.2, thresh: 1.6 } }); } };
+    return { setup, release };
   }
   SCENES.brookWide = makeScene('brook');
   SCENES.dribbleWide = makeScene('dribble');

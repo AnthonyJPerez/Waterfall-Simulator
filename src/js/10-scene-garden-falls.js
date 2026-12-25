@@ -291,22 +291,5 @@ vec3 pColor(vec3 p, vec3 rd, vec3 v, float seed){ return AMB_COL*1.4+SUN_COL*0.3
     window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; if (ov.look && ov.look.veil) ov.look.veil = Object.assign({}, cf.look.veil, ov.look.veil); Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(1.2, 1 / 120); return 'ok'; };
     if (P) P.simulate(1.0, 1 / 120);
   }
-  SCENES.gardenWide = {
-    frames: 144, setup, release, L: null,
-    frame(i, skip) {
-      this.L = L;
-      const u = E.ease(i / this.frames);
-      const eye = E.mix3([8.3, 1.45, 4.1], [7.9, 1.3, 3.4], u);
-      CK.frame(L, P, { eye, target: [3.4, 0.2, 3.0], fov: 0.7 }, { i, skip, post: { exposure: 0.78, bloom: 0.2, thresh: 1.6 } });
-    }
-  };
-  SCENES.gardenClose = {
-    frames: 120, setup, release, L: null,
-    frame(i, skip) {
-      this.L = L;
-      const u = E.ease(i / this.frames);
-      const eye = E.mix3([5.7, 1.0, 4.7], [5.35, 0.92, 4.25], u);
-      CK.frame(L, P, { eye, target: [3.0, 0.62, 3.0], fov: 0.55 }, { i, skip, post: { exposure: 0.78, bloom: 0.22, thresh: 1.6 } });
-    }
-  };
+  SCENES.gardenWide = { setup, release };
 })();

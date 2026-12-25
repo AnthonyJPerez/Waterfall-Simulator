@@ -437,10 +437,5 @@ vec3 applyVolumes(vec3 col, vec3 ro, vec3 rd, float tHit, vec2 fc){ return col; 
     window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; if (ov.look && ov.look.veil) ov.look.veil = Object.assign({}, cf.look.veil, ov.look.veil); Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(1.0, 1 / 120); return 'ok'; };
     if (P) P.simulate(0.8, 1 / 120);
   }
-  const POST = { exposure: 0.85, bloom: 0.18, thresh: 1.7 };
-  SCENES.tabletop = {
-    frames: 144, setup, release, L: null,
-    frame(i, skip) { this.L = L; const u = E.ease(i / this.frames);
-      CK.frame(L, window.LIVE_SCENE.P, { eye: E.mix3([8.2, 2.1, 5.0], [7.8, 1.9, 4.4], u), target: [3.9, 0.45, 3.0], fov: 0.6 }, { i, skip, post: POST }); }
-  };
+  SCENES.tabletop = { setup, release };
 })();

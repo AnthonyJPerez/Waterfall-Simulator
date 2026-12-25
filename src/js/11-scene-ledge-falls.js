@@ -161,15 +161,5 @@ vec3 applyVolumes(vec3 col, vec3 ro, vec3 rd, float tHit, vec2 fc){ return col; 
     window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; if (ov.look && ov.look.veil) ov.look.veil = Object.assign({}, cf.look.veil, ov.look.veil); Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(1.2, 1 / 120); return 'ok'; };
     if (P) P.simulate(1.0, 1 / 120);
   }
-  const POST = { exposure: 0.9, bloom: 0.2, thresh: 1.6 };
-  SCENES.fallsWide = {
-    frames: 144, setup, release, L: null,
-    frame(i, skip) { this.L = L; const u = E.ease(i / this.frames);
-      CK.frame(L, window.LIVE_SCENE.P, { eye: E.mix3([7.9, 1.75, 1.0], [7.5, 1.6, 1.5], u), target: [4.3, 0.15, 3.1], fov: 0.62 }, { i, skip, post: POST }); }
-  };
-  SCENES.fallsClose = {
-    frames: 120, setup, release, L: null,
-    frame(i, skip) { this.L = L; const u = E.ease(i / this.frames);
-      CK.frame(L, window.LIVE_SCENE.P, { eye: E.mix3([6.2, 0.75, 2.0], [5.9, 0.7, 2.5], u), target: [4.15, 0.22, 3.3], fov: 0.55 }, { i, skip, post: POST }); }
-  };
+  SCENES.fallsWide = { setup, release };
 })();

@@ -727,34 +727,5 @@ vec2 emitPos(vec3 h, vec3 h2){
   const zc = x => 6 + 1.5 * Math.sin(x * 0.42) + 0.55 * Math.sin(x * 1.07 + 1);
   const el = x => 3.0 - 0.32 * (x / 1.5);
   const lvl = x => { const s = x / 1.5; return 3.0 - 0.32 * (Math.floor(s) + (s % 1 > 0.63 ? 1 : 0)); };
-  SCENES.cascadeWide = {
-    frames: 144, setup, release, L: null,
-    frame(i, skip) {
-      this.L = L;
-      const u = E.ease(i / this.frames);
-      const ex = 13.6 - 0.7 * u, tx = 9.0 - 0.6 * u; if (P) { P.box[0] = 3.5; P.box[2] = 14.0; }
-      const eye = [ex, el(ex) + 0.95, zc(ex) + 0.7 - 0.5 * u];
-      CK.frame(L, P, { eye, target: [tx, el(tx) + 0.1, zc(tx)], fov: 0.75 }, { i, skip, post: { exposure: 0.85, bloom: 0.2, thresh: 1.6 } });
-    }
-  };
-  SCENES.cascadeClose = {
-    frames: 120, setup, release, L: null,
-    frame(i, skip) {
-      this.L = L;
-      const u = E.ease(i / this.frames);
-      const ex = 12.2 - 0.6 * u; if (P) { P.box[0] = 6.0; P.box[2] = 12.8; }
-      const eye = [ex, lvl(ex) + 1.25, zc(ex) - 1.3 + 0.4 * u];
-      CK.frame(L, P, { eye, target: [8.9, lvl(8.9) + 0.05, zc(8.9)], fov: 0.6 }, { i, skip, post: { exposure: 0.85, bloom: 0.22, thresh: 1.6 } });
-    }
-  };
-  SCENES.cascadeTop = {
-    frames: 120, setup, release, L: null,
-    frame(i, skip) {
-      this.L = L;
-      const u = E.ease(i / this.frames);
-      const tx = 6.0 + 2.2 * u; if (P) { P.box[0] = tx - 3.5; P.box[2] = tx + 4.0; }
-      const eye = [tx + 1.2, el(tx) + 4.2, zc(tx) + 0.6];
-      CK.frame(L, P, { eye, target: [tx, el(tx), zc(tx)], fov: 0.7 }, { i, skip, post: { exposure: 0.85, bloom: 0.2, thresh: 1.6 } });
-    }
-  };
+  SCENES.cascadeWide = { setup, release };
 })();
