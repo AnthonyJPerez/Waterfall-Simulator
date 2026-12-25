@@ -1014,10 +1014,11 @@ void main(){
   mediump float F=schlick(max(dot(v,n),0.),0.02); F=min(F,mix(1.,uAirF,smoothstep(0.25,0.7,air))); // ((v98s))
   vec3 Ls=SUN_DIR; vec3 hv=normalize(v+Ls);
   float rough=mix(0.02,0.06,smoothstep(0.02,0.3,sp*sqrt(UNIT)))+0.05*smoothstep(0.3,2.,sp)+0.22*rgh;
-  vec3 nG=n; if(uFlmG.x>0. && dw*UNIT<uFlmG.y){ float fg=uFlmG.x*(1.-smoothstep(0.3*uFlmG.y,uFlmG.y,dw*UNIT)), pm=tS*uFov/uRes.y*UNIT; vec3 q=P*UNIT/0.012;
+  vec3 nG=n; if(uFlmG.x>0. && dw*UNIT<uFlmG.y){ float fg=uFlmG.x*min(1.,sp*sp/(9.81*max(dw,1e-4)))*(1.-smoothstep(0.3*uFlmG.y,uFlmG.y,dw*UNIT)), pm=tS*uFov/uRes.y*UNIT; vec3 q=P*UNIT/0.012;
     vec2 g1=nz2(q.xzy)-0.5, g2=(nz2(3.*q.xzy+7.)-0.5)*0.6*(1.-smoothstep(0.0015,0.005,pm)); nG=normalize(n+fg*1.1*vec3(g1.x+g2.x,0.,g1.y+g2.y)); rough=mix(rough,max(rough,0.1),fg); }
   // ((v111) nG: a film of water a few millimetres thick follows the grain of the stone it runs over, so the sun breaks up on it into glints. As smooth
-  // as deep water it mirrored the sun in one hard white streak along a wet stone's edge)
+  // as deep water it mirrored the sun in one hard white streak along a wet stone's edge. The stone shows on the surface as much as the current drives
+  // the water over it, by the square of its Froude number: still water is level however thin it is, and Desk fountain's pool is 2 cm deep)
   mediump vec3 spec=sunW*ggx(nG,v,Ls,rough)*sh*PI*schlick(max(dot(v,hv),0.),0.02); spec/=1.+max(spec.r,max(spec.g,spec.b))/max(uCine.y,0.001);
   mediump vec3 glt=vec3(0.); // (where the small waves mirror the sun to the eye; waves too fine for a pixel spread the flash and dim it)
   if(rp2+rpL>0.0005 && sh>0.02){ vec2 gn=n.xz/max(n.y,0.25)-hv.xz/max(hv.y,0.1)-0.5*rp; float d0=uGlitD*clamp((rp2+rpL-0.0005)/0.005,0.001,1.), dn=min(d0,uGltB*(rp2+rpL)), dl=dn+rpL; vec2 df=gn;
