@@ -539,10 +539,11 @@ void main(){
     vec3 rock=mix(vec3(dot(alb,vec3(0.3,0.5,0.2))),alb,0.45)*mix(0.95,0.7,sto/max(stp,1e-3))*m; // (0.95: a face that nb did not know keeps the brightness it had)
     alb=mix(alb,rock,stp); }
   float wet=inP>0. ? sWet(P)*inP : 0., mAO=1.; gShine*=inP;
-  float matOn=uMat.x, kW=0.; vec2 lc=vec2(0.); vec3 lT=vec3(0.); float lTop=0.;
+  float matOn=uMat.x, kW=0.; vec2 lc=vec2(0.); vec3 lT=vec3(0.); float lTop=0., lCut=0.;
   if(uLogB.w>0.5 && matOn>0.5){ // ((v82) on the trunk? lc: along it, and round it by arc length; lT: the way round)
     vec2 lq=P.xz-uLogA.xy; float u=dot(lq,uLogA.zw), v=dot(lq,vec2(uLogA.w,-uLogA.z))+0.012*sin(u*4.2+0.5), R=uLogB.y, y=P.y-uLogB.x, k=v/R;
     float cap=y-R*sqrt(max(1.-k*k,0.)); kW=smoothstep(1.32,1.18,abs(k))*max(smoothstep(0.035,0.018,cap),smoothstep(0.25,0.6,stp)*smoothstep(0.20,0.14,cap))*smoothstep(-0.12,-0.02,u)*smoothstep(uLogB.z+0.12,uLogB.z+0.02,u); // (and the steep face above it, where the bank rests on it)
+    lCut=smoothstep(0.004,-0.008,cap)*smoothstep(0.95,0.8,abs(k)); // ((v112) below the round of its top: where the stream has cut into it)
     float th=atan(v,max(y,0.)); lc=vec2(u,y>0. ? R*th : sign(v)*(R*1.5708-y)); lTop=y>0. ? cos(th) : 0.; th=sin(th);
     vec3 ac=vec3(uLogA.w,0.,-uLogA.z); lT=normalize(ac*lTop-vec3(0.,1.,0.)*(y>0. ? th : sign(v))); }
 #ifdef SKY_ORIGIN
@@ -559,7 +560,9 @@ void main(){
     kM*=1.-(side ? 0.6*(1.-gr) : 1.)*smoothstep(0.15,0.6,stp+0.5*(noise3(Pm*12.)-0.5)); // (moss ends in tufts down a steep side, not in the colour map's smear)
     float dwB=texture(uState,uv).x*inP, flat_=smoothstep(0.8,0.94,min(nb.y,nt.y));
     float kG=(1.-kM)*(side && uMat2.z>0.5 ? 1. : flat_)*max(uMat2.z,uMat3.z*smoothstep(WTHR,WTHR*8.,dwB)); kL*=1.-kG;
-    if(kW>0.01){ float mo=smoothstep(0.50,0.66,noise(lc*vec2(7.,16.)+3.)*0.6+0.4*noise(lc*vec2(31.,47.))+0.30*lTop-0.12*wet); // ((v82) moss along its top and in patches down its side)
+    if(kW>0.01){ vec2 lw=lc+0.045*vec2(noise(lc*vec2(23.,29.)+11.)-0.5,noise(lc*vec2(27.,21.)+17.)-0.5)+0.012*vec2(noise(lc*vec2(97.,83.)+5.)-0.5,noise(lc*vec2(89.,101.)+29.)-0.5); // ((v112) the patches' edges wander: they had straight sides and corners, like boards)
+      float mo=smoothstep(0.46,0.68,noise(lw*vec2(7.,16.)+3.)*0.6+0.4*noise(lw*vec2(31.,47.))+0.30*lTop-0.12*wet); // ((v82) moss along its top and in patches down its side)
+      mo=max(mo,lCut); // ((v112) where the stream has cut into the trunk its bark is gone: moss lines the notch. The bark ran up the notch's sides like a bent board)
       kM=mix(kM,max(kM*lTop,mo),kW); kL*=1.-kW; kG*=1.-kW; }
     if(uMat2.z>0.5) kG*=smoothstep(0.4,0.6,ab.a); // ((v86) the gravel stream's boulders)
     vec3 dn; vec2 g; vec4 c=stone(Pm/uMat2.x,px/uMat2.x,normalize(mix(nb,nt,smoothstep(0.6,0.4,nb.y))),dn); // the stone (by the smooth slope: nt goes in facets, and where two directions meet every facet took another one)
