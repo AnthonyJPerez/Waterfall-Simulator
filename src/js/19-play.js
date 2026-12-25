@@ -711,7 +711,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       while (!dead && target && !(cur && name === target)) {
         const k = target;
         if (refused[k]) { target = cur ? name : null; continue; } // (never built again this visit)
-        showName(k); paintPicker();
+        showName(k); paintPicker(); $('report').hidden = true; // ((v113) its numbers are the last scene's)
         if (!boot || live) stat.textContent = DEFS[k].label; // ((v63b) the scene being built, until its frames say more)
         if (!boot || live) veilUp('Building ' + DEFS[k].label.toLowerCase() + '.'); // (at the start the page's own words)
         while (profiling) await later(50); // (a measurement under way ends first: it draws the scene)
