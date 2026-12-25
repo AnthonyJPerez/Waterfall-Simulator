@@ -15,7 +15,7 @@ identify a person's device. `npm run check` catches some of it, not all.
 - Claude Code runs `npm run check` by itself before a commit (`.claude/settings.json`), and loads the rules in `.claude/rules/` with the files they are for.
 
 ## How changes are made
-- `src/` is the source of truth. Edit it directly; whole-page patch scripts go through `npm run join` and `npm run import`.
+- `src/` is the source of truth. The scripts are ES modules: a name from another file needs an `import` (`docs/BUILD.md` says when it is `window.X` instead).
 - Work on a branch from the default branch. Work that builds on another unreleased branch starts from that branch.
 - What three.js or another well-kept library does well enough, it does, so that its fixes reach us. Code of our own needs a reason that holds, in the commit.
 - One commit for each change that could be taken back by itself. The first line says what is different for the viewer ("Falls in Garden

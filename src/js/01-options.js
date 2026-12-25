@@ -1,4 +1,4 @@
-window.PLAY_OPTS = window.PLAY_OPTS || {};
+export const PLAY_OPTS = window.PLAY_OPTS || {}; window.PLAY_OPTS = PLAY_OPTS;
 window.WARM = 0; window.LIVE_STEPS = 200;
 // 2K mode (the 2K button, or #2k in the address): every screen pixel is drawn, up to 2560 across. Phones keep their lighter
 // shading and water grid (those cost frame rate without adding sharpness) but get the full-size terrain. Remembered here.
@@ -12,11 +12,11 @@ if (window.QUALITY === 'native' && !window.LOWRES) window.QUALITY = 'auto';
 // ((v109) a level that does not open here would shut the page for good: it is remembered, and the error covers the button. So the page gives it up by
 // itself and starts at the usual one: at once when the first scene ends in an error (stepDown in 19-play.js), and after two visits in a row that never
 // got as far as a picture (a tab that ran out of memory). PICQ.fell: the level given up and why, for a line on the screen)
-window.PICQ = { usual: window.LOWRES ? 'native' : 'auto', fell: null,
+export const PICQ = { usual: window.LOWRES ? 'native' : 'auto', fell: null,
   asked: () => !window.PLAY_OPTS.quality && !window.PLAY_OPTS.sharp && window.QUALITY !== 'native' && window.QUALITY !== 'auto',
   drop() { for (const k of ['creeklab-quality', 'creeklab-2k', 'creeklab-opens']) localStorage.removeItem(k);
     history.replaceState(null, '', location.pathname + location.search + (/#tune(?![\w-])/.test(location.hash.replace(/[&,;+]/g, '#')) ? '#tune' : '')); },
-  shown() { try { localStorage.removeItem('creeklab-opens'); } catch (e) { } } };
+  shown() { try { localStorage.removeItem('creeklab-opens'); } catch (e) { } } }; window.PICQ = PICQ;
 if (PICQ.asked()) try { const n = +localStorage.getItem('creeklab-opens') || 0;
   if (n < 2) localStorage.setItem('creeklab-opens', n + 1); else { PICQ.fell = [window.QUALITY, 'two visits ended before the first picture']; PICQ.drop(); window.QUALITY = PICQ.usual; } } catch (e) { }
 // (SHARP2K: every pixel drawn, no resolution changes; 1080p is the same at up to 1920 across instead of 2560)

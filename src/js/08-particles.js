@@ -2,7 +2,7 @@
 // Water about to leave a lip, water slamming into a rock, and the plunge below a drop spawn ballistic droplets/sheet
 // fragments sampled from the live simulation (depth + velocity); they fall under gravity, collide with the terrain
 // and re-enter the simulated surface. Runs entirely on the GPU each frame, so it stays interactive.
-'use strict';
+import { E } from './03-engine.js';
 const PourMake = function (L, cfg) {
   const P = {};
   const PW = cfg.res[0], PH = cfg.res[1];
@@ -838,11 +838,11 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
 // (v63) A particle system owns everything it makes, as a Landscape does: the particle state, the hit and landing maps,
 // the lip table (cfg.tongue) and its programs. destroy() lets go of all of it; the Landscape it was made on destroys it first
 // (L.pours), so a system made again on the same ground (window.REPOUR, the tools') is let go with the scene too
-window.Pour = function (L, cfg) {
+export const Pour = function (L, cfg) {
   const own = E.owner('Pour'); let P;
   try { P = E.within(own, PourMake)(L, cfg); } catch (err) { E.release(own); throw err; }
   E.adopt(P, own); P.own = own; own.built = true; // ((v75b) lazy from here on)
   P.destroy = function () { E.release(own); };
   if (L.pours) L.pours.push(P);
   return P;
-};
+}; window.Pour = Pour;

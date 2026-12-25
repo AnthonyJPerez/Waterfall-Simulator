@@ -1,3 +1,4 @@
+import { Landscape } from './04-landscape.js';
 // (v65) the water core: New (the conservative solver, the default) or Classic (v64's), chosen with the Core button,
 // remembered on this device (localStorage creeklab-v65-core), or set for a visit by ?core=classic / window.CORE.
 // A scene built later takes the choice when it is made; the scene showing switches at once and keeps its water.

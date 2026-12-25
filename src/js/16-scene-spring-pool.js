@@ -3,8 +3,9 @@
 // plot, 8.3 mm cells, real metres and seconds. 0.5 to 2.4 L/s, 1.5 L/s at the normal setting. The vents put exactly
 // that much water in (a source in the bed, the plan's E10), so the flow is known, not tuned.
 // Scene-only: its own terrain, sources and material. No shared code is changed by this block.
-'use strict';
-window.SCENES = window.SCENES || {};
+import { CK } from './07-creek-kit.js';
+import { Landscape } from './04-landscape.js';
+import { SCENES } from './09-scene-forest-creek.js';
 (function () {
   const glsl = `
 #define MAXSTEP 0.06

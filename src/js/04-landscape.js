@@ -1,5 +1,5 @@
 // Heightfield landscape with GPU shallow-water simulation (virtual pipes model).
-'use strict';
+import { E } from './03-engine.js';
 const LandscapeMake = function (cfg) {
   const L = {};
   const [Lx, Lz] = cfg.domain;
@@ -1980,10 +1980,10 @@ void main(){ vec3 a=vec3(0.);
 // go of all of it, after the particle systems made on it (Pour pushes itself on L.pours; they read its maps). Made
 // once per visit to a scene: a scene left is destroyed, a scene come back to is made again. A constructor that throws
 // frees what it had made
-window.Landscape = function (cfg) {
+export const Landscape = function (cfg) {
   const own = E.owner('Landscape'); let L;
   try { L = E.within(own, LandscapeMake)(cfg); } catch (err) { E.release(own); throw err; }
   E.adopt(L, own); L.own = own; L.pours = []; own.built = true; // ((v75b) textures made from here on are `lazy`)
   L.destroy = function () { if (own.dead) return; for (const P of L.pours) P.destroy(); L.pours = []; E.release(own); };
   return L;
-};
+}; window.Landscape = Landscape;

@@ -1,6 +1,9 @@
 // Winding forest creek stepping down through many small ledges, angular rocks and foam (wide, close, overhead).
-'use strict';
-window.SCENES = window.SCENES || {};
+import { CK } from './07-creek-kit.js';
+import { E } from './03-engine.js';
+import { Landscape } from './04-landscape.js';
+import { Pour } from './08-particles.js';
+export const SCENES = window.SCENES || {}; window.SCENES = SCENES;
 (function () {
   // ((v60b) a function: the kit's and the ground set's descriptions are read into it only when the creek is first built,
   // after they are checked, CK.sets; v60 built it at page load)

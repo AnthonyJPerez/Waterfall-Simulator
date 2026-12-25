@@ -5,11 +5,12 @@ const git = (...a) => cp.execFileSync('git', a, { cwd: P.ROOT, encoding: 'utf8',
 
 // the page to run: from src/ as it is now, from a file, or built from a commit or branch ('release': the last release's)
 function page(from) {
-  if (!from) { let commit = ''; try { commit = git('rev-parse', '--short', 'HEAD') + (git('status', '--porcelain', 'src', 'shaders', 'assets', 'vendor') ? ' and changes' : ''); } catch (e) {}
+  if (!from) { let commit = ''; try { commit = git('rev-parse', '--short', 'HEAD') + (git('status', '--porcelain', 'src', 'shaders', 'assets', 'package-lock.json') ? ' and changes' : ''); } catch (e) {}
     return { html: P.build(), version: 'src (' + JSON.parse(P.read(P.at('package.json'))).version + ')', commit }; }
   if (/\.html?$/i.test(from) && fs.existsSync(from)) return { html: P.read(from), version: path.basename(from), commit: 'sha256 ' + P.sha256(fs.readFileSync(from)).slice(0, 12) };
   const commit = git('rev-parse', '--verify', from + '^{commit}'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'creek-'));
   try { const tar = path.join(dir, 'page.tar'); git('archive', '-o', tar, commit); cp.execFileSync('tar', ['-xf', 'page.tar'], { cwd: dir });
+    if (!fs.existsSync(path.join(dir, 'vendor'))) fs.symlinkSync(P.at('node_modules'), path.join(dir, 'node_modules'), 'junction'); // (a page from Vite's build; the packages are this checkout's)
     const old = require(path.join(dir, 'tools/lib/page')); return { html: old.build(), version: JSON.parse(P.read(path.join(dir, 'package.json'))).version, commit: commit.slice(0, 7) };
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }

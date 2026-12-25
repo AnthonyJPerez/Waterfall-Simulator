@@ -1,5 +1,12 @@
 // Live, playable build: orbit the camera, pour water, drop rocks, dig channels, change the flow.
-'use strict';
+import { SCENES } from './09-scene-forest-creek.js';
+import { SMALLW } from './13-scenes-small-creek-dribbly-stream.js';
+import { LOOKS, SimpleLook } from './18-look.js';
+import { E } from './03-engine.js';
+import { WaterSound } from './14-sound.js';
+import { Water } from './02-water-boundary.js';
+import { PICQ } from './01-options.js';
+export let PLAY, CreekLoop; // (made further down, when the page runs)
 (function () {
   const O = window.PLAY_OPTS || {};
   const $ = id => document.getElementById(id);
@@ -886,7 +893,7 @@
   // ---------- main loop ----------
   let mTick = 0, mLast = [0, 0, 0], heard = false;
   let last = 0, acc = 0, fAcc = 0, fN = 0, good = 0, settle = 0, fps = 0, seed = 1;
-  window.CreekLoop = { get acc() { return acc; }, set acc(v) { acc = +v || 0; } }; // ((v75b) for the saved water)
+  CreekLoop = window.CreekLoop = { get acc() { return acc; }, set acc(v) { acc = +v || 0; } }; // ((v75b) for the saved water)
   // ((v75a) one frame = input + advance + draw. The review rig calls the same advance and draw through PLAY.advance
   // and PLAY.shoot, so its pictures cannot drift from the live page's. tNow: the clock the last draw was given)
   let tNow = 0;
@@ -1024,7 +1031,7 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
       applySize();
       // (v63) pick(key): a scene chosen (switchScene(key) too; switchScene() the next in ORDER, as the cycle went);
       // openPicker, closePicker; scene: the key of the scene showing, switching: a switch under way, refused: key -> reason
-      window.PLAY = { cam, get cur() { return cur; }, setTool, switchScene, pick: choose, openPicker, closePicker, get scene() { return name; }, get switching() { return busy; },
+      PLAY = window.PLAY = { cam, get cur() { return cur; }, setTool, switchScene, pick: choose, openPicker, closePicker, get scene() { return name; }, get switching() { return busy; },
         get refused() { const r = {}; for (const k in refused) r[k] = refused[k].message; return r; }, get fps() { return fps; }, get warmLeft() { return warmLeft; }, get metrics() { return mLast; },
         // (v64) undo(), brush(k) (0 small to 2 large), freshet() and its state, the goals (GOALS: thresholds C, last
         // read-out's figures, holds); for the tests: stroke(tool, [[x, z], ...]) draws a ground tool's stroke through the

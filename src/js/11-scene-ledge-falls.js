@@ -1,6 +1,8 @@
 // Photo-match test bed: one small rock ledge across a sunlit creek, veil falls into a green plunge pool.
-'use strict';
-window.SCENES = window.SCENES || {};
+import { CK } from './07-creek-kit.js';
+import { Landscape } from './04-landscape.js';
+import { Pour } from './08-particles.js';
+import { SCENES } from './09-scene-forest-creek.js';
 (function () {
   const glsl = `
 #define MAXSTEP 0.1

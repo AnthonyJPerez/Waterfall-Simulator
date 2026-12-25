@@ -1,38 +1,42 @@
 # How the build works
 
-Creek Lab ships as one HTML page. The repository holds it in pieces that git can compare, and `npm run build` puts them together
-in about a second, with nothing to install:
+Creek Lab ships as one HTML page. The repository holds it in pieces that git can compare, and [Vite](https://vite.dev) puts them
+together in two seconds (`npm ci` once, then `npm run build`):
 
-    src/page.html + src/css + src/js   ->  the source page (npm run join writes it alone)
-    vendor/three-r187.min.js           ->  in place of <!--THREE-->
-    assets/                            ->  in place of <!--ASSETS-->  (one JSON text; the pictures as base64)
-    shaders/                           ->  in place of <!--WGSL-->    (one JSON text, gzipped, as base64; each line of shader text once)
+    src/index.html                     the page: names the style sheets and src/main.js
+    src/main.js                        names every script, in the order they run
+    src/js/, src/css/                  the scripts are ES modules: each says at its top what it uses from the others
+    three.js, Tweakpane                from npm, by the versions in package.json; only what the page uses goes in
+    assets/                            ->  one JSON text; the pictures as base64
+    shaders/                           ->  one JSON text, gzipped, as base64; each line of shader text once
 
-It writes `dist/creek-lab.html`, and `dist/site/`: the same page with the two big parts as files beside it, for hosts that limit the
-size of one file. The same commit always gives the same bytes, so the sha256 that the build prints says which version a page is.
-`CHANGELOG.md` lists it for each release.
+It writes `dist/creek-lab.html`, and `dist/site/`: the same page with the last two as files beside it, for hosts that limit the
+size of one file. `tools/vite-plugin.js` does that part; `vite.config.mjs` holds the settings. The same commit always gives the same bytes, because
+`package-lock.json` pins every package, so the sha256 that the build prints says which version a page is. `CHANGELOG.md` lists it for each release.
 
-`src/page.html` names every other part with a line like `<!--@ src/js/03-engine.js-->`. To add a script, write the file and name it
-there in its own `<script>` block. The scripts are plain ones that run in order and share globals (`E` the engine, `CK` shared
-pieces, `SCENES`, `PLAY`); there are no modules and no bundler.
+The build takes spaces and comments out of the scripts and leaves the rest as written. Leave it so: a minifier that works out sums or a
+`.replace()` while building may change the text of a shader, and the page finds a shader by the hash of its text.
+
+To add a script, write the file and name it in `src/main.js`. What other files use from it has an `export`, and they `import` it. Two things to know:
+
+- An import makes that file run first. A name from a file that runs later is read as `window.X` where it is used, inside a function.
+- Switches (`window.LOWRES`, `GPU_HOLD`, `PLAY_OPTS` and the like) are set before the page's scripts run. `E`, `PLAY`, `CK` and most other shared names are on `window` as well, for the tools and the console.
 
 ## Tools
 
 | Command | What it does | Needs |
 |---|---|---|
-| `npm run build` | the page, in `dist/` | Node 20 |
-| `npm run check` | every script parses, parts and markers fit, pictures match `assets/manifest.json`, every shader has its code, nothing private in the source. CI runs this and the build | Node 20 |
-| `npm start` | serves the page from `src/` on http://localhost:5173; reload to see a change | naga, for changed shaders |
+| `npm run build` | the page, in `dist/` | Node 20.19 or 22.12, `npm ci` |
+| `npm run check` | the page builds, no script uses a name that it neither makes nor imports, pictures match `assets/manifest.json`, every shader has its code, nothing private in the source. CI runs this and the build | as above |
+| `npm start` | serves the page from `src/` on http://localhost:5173; an edit shows at once | naga, for changed shaders |
 | `npm run shaders` | opens all nine scenes with desktop and phone settings, and translates the shaders that `shaders/` lacks | Chrome, Playwright, naga |
 | `npm run scenes` | the same, but writes nothing and fails on a missing shader or any page or graphics error. Run it before a pull request | Chrome, Playwright |
 | `npm run shot -- desk out.png` | a picture of a scene (`tools/shot.js` lists the options); about 4 minutes for Desk fountain in software | Chrome, Playwright, naga for changed shaders |
 | `npm run looks` | measures each scene's picture and says what moved since the last release, and which known fault is back (see "Checking the look") | Chrome, Playwright, kept water; naga for changed shaders |
 | `npm run same` | runs each scene twice and says at which step, and in what, the two part | as above |
 | `npm run water` | fills scenes and keeps their running water for the two above | as above |
-| `npm run join` | the source page as one file | Node 20 |
-| `npm run import -- page.html` | the way back: takes a source page or a built page apart into `src/` (and `assets/`, `shaders/`) | Node 20 |
 
-`npm install` fetches Playwright. `CREEK_CHROME` names another Chrome, `CREEK_GPU=hw` uses the real graphics card (the default on
+`npm ci` fetches the packages, Playwright among them. `CREEK_CHROME` names another Chrome, `CREEK_GPU=hw` uses the real graphics card (the default on
 Windows). naga is the shader translator, and it has to be this version, because another one words its output differently:
 
     cargo install naga-cli --version 30.0.2 --locked
@@ -58,7 +62,8 @@ both added shaders, keep the lines of both.
 
 A changed shader leaves its old text behind. `npm run shaders -- --prune` takes out all that no scene asks for any more. It opens the scenes on
 weaker graphics chips too, which can ask for others, and takes about three quarters of an hour. Do it now and then on the main branch, by itself: a
-branch made before it can bring the old lines back when it is joined. `npm run check` then says so, and `npm run shaders -- --tidy` takes them out.
+branch made before it can bring the old lines back when it is joined. `npm run check` then says so, and `npm run shaders -- --tidy` takes
+them out. Run `npm run shaders` after it: a line that the branch still needs may have shared its text with one that was taken out.
 
 ### Half precision
 
@@ -74,17 +79,6 @@ something small is divided by: 0.001 times 0.001 is 0 in half, and 0 divided by 
 it is not marked, so one unmarked value is enough to protect a line.
 
 Old shaders stay in `shaders/`, so it only grows. `npm run scenes` prints how many of them the scenes ask for.
-
-## Working with whole-page patches
-
-Older work on Creek Lab came as patch scripts that edit the whole page (`node patch.js in.html out.html`). They still work:
-
-    npm run join                                   # dist/creek-lab-source.html
-    node patch.js dist/creek-lab-source.html dist/patched.html
-    npm run import -- dist/patched.html            # back into src/; git diff shows what the patch did
-    npm run shaders
-
-`import` also takes a built page, with its pictures and shaders.
 
 ## Checking the look
 

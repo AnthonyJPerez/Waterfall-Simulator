@@ -1,7 +1,7 @@
 // (three.js move, phase 2) The water module's boundary (plan: water-ad/plans/threejs-move-plan.md, section 3). The frame
 // loop, the tools and the sound reach the water only through this object, and three.js code will reach it the same way.
 // Each method does exactly what the v66 loop did inline, in the same order, so the solver's numbers are unchanged.
-window.Water = function (cur) {
+export const Water = function (cur) {
   const L = cur.L, P = cur.P, def = cur.def;
   return {
     get time() { return L.time; }, get core() { return L.core; }, get metN() { return L.metN; }, get domain() { return L.cfg.domain; },
@@ -15,9 +15,9 @@ window.Water = function (cur) {
     stepAir(t) { L.airStep(t); },
     // ((v75a) the Simple look's own state, the foam tracer and the bubbles, carried on by t simulated seconds; only when
     // the Simple look is on, as v73c did inside S.frame. draw() below no longer steps it)
-    stepLook(t) { if (window.LOOKS && LOOKS.simple && cur.S) cur.S.step(t); },
+    stepLook(t) { if (window.LOOKS && window.LOOKS.simple && cur.S) cur.S.step(t); },
     // the picture. Without a look, or when the look does not take the frame, nothing is drawn and the last picture stays: null
-    draw(view, n, simDt) { return window.LOOKS && LOOKS.simple && cur.S && cur.S.frame(view, n * simDt, def) ? 'simple' : null; },
+    draw(view, n, simDt) { return window.LOOKS && window.LOOKS.simple && cur.S && cur.S.frame(view, n * simDt, def) ? 'simple' : null; },
     // what tools, sound and gameplay ask of it
     pick: (view, ndc, exact) => L.pick(view, ndc, exact),
     metrics: () => L.metrics(),
@@ -25,6 +25,6 @@ window.Water = function (cur) {
       return { depth: c.d[k], vx: c.u[k], vz: c.v[k] }; }); },
     // top-down textures for three.js materials (as ExternalTextures): solver state, water surface height, ground height
     maps: { get state() { return L.state.a; }, get surface() { return L.surf; }, get terrain() { return L.terr; } },
-    stats() { return { time: L.time, core: L.core, falls: L.falls ? L.falls.mode : null, particles: !!P, simple: !!cur.S, mem: E.mem() }; },
+    stats() { return { time: L.time, core: L.core, falls: L.falls ? L.falls.mode : null, particles: !!P, simple: !!cur.S, mem: window.E.mem() }; },
   };
-};
+}; window.Water = Water;

@@ -1,0 +1,22 @@
+// The page's scripts, in the order they run.
+import './js/01-options.js';
+import './js/02-water-boundary.js';
+import './js/03-engine.js';
+import './js/04-landscape.js';
+import './js/05-core-switch.js';
+import './js/06-falls-switch.js';
+import './js/07-creek-kit.js';
+import './js/08-particles.js';
+import './js/09-scene-forest-creek.js';
+import './js/10-scene-garden-falls.js';
+import './js/11-scene-ledge-falls.js';
+import './js/12-scene-desk-fountain.js';
+import './js/13-scenes-small-creek-dribbly-stream.js';
+import './js/14-sound.js';
+import './js/15-scene-braided-gravel-stream.js';
+import './js/16-scene-spring-pool.js';
+import './js/17-scene-rock-slide.js';
+import './js/18-look.js';
+import './js/18b-underwater.js';
+import './js/19-play.js';
+import './js/20-look-settings.js';

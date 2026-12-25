@@ -1,8 +1,7 @@
 // Procedural running-water sound. Real brook sound is mostly thousands of small air bubbles ringing as they are
 // pulled under (each a short sine "blip" whose pitch depends on bubble size), over a soft broadband hiss.
 // We synthesise loopable buffers of that once, then mix three layers live from what the water is doing.
-'use strict';
-window.WaterSound = (function () {
+export const WaterSound = (function () {
   let ctx = null, master = null, layers = null, on = true, target = { trickle: 0, plunge: 0, hiss: 0 };
   // ((v63b) quiet: no scene to be heard, from the start of a switch (hush) until the next scene's first mix (wake), and
   // before the first scene's; the master gain is 0.9 only when the sound is on and not quiet)
@@ -133,4 +132,4 @@ window.WaterSound = (function () {
       else for (const k in layers) { layers[k].g.gain.setTargetAtTime(Math.max(0, lv[k] || 0), t, 0.25); layers[k].src.playbackRate.setTargetAtTime(pitch || 1, t, 0.3); }
     }
   };
-})();
+})(); window.WaterSound = WaterSound;

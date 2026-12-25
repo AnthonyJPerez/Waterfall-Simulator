@@ -1,73 +1,21 @@
-// The page and its parts. Creek Lab ships as one HTML page; the repository holds it in pieces that git can compare:
-//   src/page.html        everything outside the style and script blocks, with a <!--@ path--> marker where each block goes
-//   src/css, src/js      the contents of those blocks, in page order
-//   vendor/              three.js and Tweakpane
+// The page's parts that are not code:
 //   assets/              the pictures, and manifest.json (sizes, licences, order)
 //   shaders/             the translated shaders: index.jsonl (one line each, in bundle order) and code/<sha256>.wgsl
-// join() puts the blocks back exactly as they were, so a page taken apart and joined again is the same page, byte for byte.
 'use strict';
-const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
-const ROOT = path.join(__dirname, '..', '..'), SRC = path.join(ROOT, 'src');
+const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto'), os = require('os'), cp = require('child_process');
+const ROOT = path.join(__dirname, '..', '..');
 const at = (...p) => path.join(ROOT, ...p), read = f => fs.readFileSync(f, 'utf8');
 const write = (f, s) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
 const sha256 = b => crypto.createHash('sha256').update(b).digest('hex');
-const THREE_FILE = 'vendor/three-r187.min.js';
-const MARK = { three: '<!--THREE-->', assets: '<!--ASSETS-->', wgsl: '<!--WGSL-->' };
-const INCLUDE = /<!--@ ([\w./-]+)-->/g;
-
-// the source page: page.html with every block in its place, and the three build markers still open
-const join = () => read(path.join(SRC, 'page.html')).replace(INCLUDE, (m, f) => read(at(f)));
-const includes = () => [...read(path.join(SRC, 'page.html')).matchAll(INCLUDE)].map(m => m[1]);
-
-// the three fillings of a built page, taken out again (a source page has none of them)
-function unfill(html) {
-  const got = {};
-  for (const id of ['wgsl', 'assets']) html = html.replace(new RegExp('(<script id="' + id + '"[^>]*>)([^<]*)(</script>)'), (m, a, b, c) => { if (b.trim()) got[id] = b; return a + MARK[id] + c; });
-  if (!html.includes(MARK.three)) { const three = read(at(THREE_FILE)), i = html.indexOf(three);
-    if (i < 0) throw new Error('the page holds another three.js than ' + THREE_FILE + ': update that file first');
-    html = html.slice(0, i) + MARK.three + html.slice(i + three.length); }
-  for (const k in MARK) if (html.split(MARK[k]).length !== 2) throw new Error('expected one ' + MARK[k] + ' in the page');
-  return { html, ...got };
-}
-
-// a source page taken apart into { page, files: { path: text }, added, gone }. Each block goes to the file that holds it now:
-// the same text first, then the same opening comment, then the file whose turn it is. A block no file fits gets a new one.
-function split(html) {
-  const old = includes().filter(f => !f.startsWith('vendor/')).map(f => ({ f, text: read(at(f)) }));
-  const vendor = includes().filter(f => f.startsWith('vendor/')).map(f => ({ f, text: read(at(f)) }));
-  const head = s => (s.split('\n').find(l => l.trim()) || '').trim(), blocks = [];
-  const re = /(<style[^>]*>\n?)([\s\S]*?)(<\/style>)|(<script(?![^>]*\bid=)[^>]*>\n?)([\s\S]*?)(<\/script>)/g;
-  for (let m; (m = re.exec(html));) { const css = m[1] != null, open = m[1] || m[4], text = css ? m[2] : m[5];
-    if (!text || text.includes(MARK.three)) continue; blocks.push({ css, start: m.index + open.length, text }); }
-  const left = new Set(old), take = (b, o) => { b.f = o.f; left.delete(o); };
-  for (const b of blocks) { const v = vendor.find(v => v.text === b.text); if (v) b.f = v.f; }
-  for (const b of blocks) if (!b.f) { const o = [...left].find(o => o.text === b.text); if (o) take(b, o); }
-  for (const b of blocks) if (!b.f) { const o = [...left].find(o => head(o.text) === head(b.text)); if (o) take(b, o); }
-  blocks.forEach((b, i) => { if (b.f) return; const before = blocks.slice(0, i).reverse().find(x => x.f && !x.f.startsWith('vendor/')), k = old.findIndex(o => before && o.f === before.f), o = old[k + 1];
-    if (o && left.has(o) && o.f.endsWith('.css') === b.css) take(b, o); });
-  const added = []; blocks.forEach((b, i) => { if (b.f) return; b.f = 'src/' + (b.css ? 'css/' : 'js/') + 'new-' + (i + 1) + (b.css ? '.css' : '.js'); added.push(b.f); });
-  let page = '', p = 0; const files = {};
-  for (const b of blocks) { page += html.slice(p, b.start) + '<!--@ ' + b.f + '-->'; p = b.start + b.text.length; if (!b.f.startsWith('vendor/')) files[b.f] = b.text; }
-  return { page: page + html.slice(p), files, added, gone: [...left].map(o => o.f) };
-}
-
-// assets.json <-> assets/: the pictures as files, everything else in manifest.json with an empty b64 where a picture goes
+// assets.json from assets/: the pictures are files, everything else is in manifest.json with an empty b64 where a picture goes
 // (written with a space after each comma and colon, as the page has always carried it)
 const spaced = o => Array.isArray(o) ? '[' + o.map(spaced).join(', ') + ']' : o && typeof o === 'object' ? '{' + Object.keys(o).map(k => JSON.stringify(k) + ': ' + spaced(o[k])).join(', ') + '}' : JSON.stringify(o);
 function readAssets() {
   const m = JSON.parse(read(at('assets/manifest.json')));
   (function walk(o, dir) { for (const k in o) { const v = o[k]; if (!v || typeof v !== 'object') continue;
-    if ('b64' in v) { const b = fs.readFileSync(path.join(dir, k)); if (v.bytes !== b.length || v.sha256 !== sha256(b)) throw new Error(path.join(dir, k) + ' is not the picture manifest.json describes (npm run assets)'); v.b64 = b.toString('base64'); }
+    if ('b64' in v) { const b = fs.readFileSync(path.join(dir, k)); if (v.bytes !== b.length || v.sha256 !== sha256(b)) throw new Error(path.join(dir, k) + ' is not the picture manifest.json describes'); v.b64 = b.toString('base64'); }
     else walk(v, k === 'files' ? dir : path.join(dir, k)); } })(m, at('assets'));
   return spaced(m);
-}
-function writeAssets(json) {
-  const m = JSON.parse(json); let n = 0;
-  (function walk(o, dir) { for (const k in o) { const v = o[k]; if (!v || typeof v !== 'object') continue;
-    if ('b64' in v) { write(path.join(dir, k), Buffer.from(v.b64, 'base64')); v.b64 = ''; n++; } else walk(v, k === 'files' ? dir : path.join(dir, k)); } })(m, at('assets'));
-  write(at('assets/manifest.json'), JSON.stringify(m, null, 1) + '\n');
-  if (readAssets() !== json) throw new Error('assets.json does not survive being taken apart');
-  return n;
 }
 
 // the shader bundle <-> shaders/: { key: { uniforms, samplers, outs, depth, ins?, fs, vs?, half? } }, keyed by the hash of the GLSL
@@ -99,17 +47,13 @@ function pack(w) {
   for (const k in w) { const e = programs[k] = { ...w[k] }; for (const t of TEXTS) if (e[t]) e[t] = put(e[t]); }
   return zlib.gzipSync(Buffer.from(JSON.stringify({ lines: [...lines.keys()], code, programs })), { level: 9 }).toString('base64');
 }
-function unpack(b64) {
-  const b = JSON.parse(zlib.gunzipSync(Buffer.from(b64.trim(), 'base64'))); if (!b.programs) return b; // (a page before v105 holds every shader in full)
-  const text = i => { const r = b.code[i], t = []; for (let k = 0, at = 0; k < r.length; k += 2) { at += r[k]; for (let n = r[k + 1]; n > 0; n--) t.push(b.lines[at++]); } return t.join('\n'); };
-  for (const e of Object.values(b.programs)) for (const t of TEXTS) if (e[t] != null) e[t] = text(e[t]);
-  return b.programs;
-}
 
-// the whole page
-const build = (shaders = readShaders()) => { const put = (s, k, v) => { if (s.split(MARK[k]).length !== 2) throw new Error('expected one ' + MARK[k]); return s.split(MARK[k]).join(v); };
-  return put(put(put(join(), 'three', read(at(THREE_FILE))), 'assets', readAssets()), 'wgsl', pack(shaders)); };
+// the whole page, as the build makes it (vite.config.mjs), for the tools that open it. (Several do so at once. Vite's lock keeps two builds from
+// writing to one place, and each has a folder of its own here)
+const build = () => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'creek-page-'));
+  try { cp.execFileSync(process.execPath, [at('node_modules/vite/bin/vite.js'), 'build', '--logLevel', 'error', '--bypass-lock', '--outDir', dir], { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] }); return read(path.join(dir, 'creek-lab.html')); }
+  finally { fs.rmSync(dir, { recursive: true, force: true }); } };
 
 // an object as text that git can compare: one line for each thing three levels down
 const spacedRows = (o, deep = 3, pad = '') => deep && o && typeof o === 'object' && !Array.isArray(o) ? '{\n' + Object.keys(o).map(k => pad + ' ' + JSON.stringify(k) + ': ' + spacedRows(o[k], deep - 1, pad + ' ')).join(',\n') + '\n' + pad + '}' + (pad ? '' : '\n') : JSON.stringify(o);
-module.exports = { spacedRows, ROOT, at, read, write, sha256, MARK, join, includes, unfill, split, readAssets, writeAssets, readShaders, writeShaders, pack, unpack, build };
+module.exports = { spacedRows, ROOT, at, read, write, sha256, readAssets, readShaders, writeShaders, pack, build };
