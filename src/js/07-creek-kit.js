@@ -215,17 +215,17 @@ void faceDetail(vec3 p, vec3 n, inout vec3 alb){
 // build (tools/kit.js): the manifest fields used here and the three WebP atlases. CK.loadKit decodes and uploads them
 // when the creek is first built (v57c; v57 did it before any scene, so a missing kit stopped all of them). Nothing falls
 // back to a blank texture: a missing or broken kit stops the creek, and no other scene needs it.
-// (v58) the creek's ground materials ride in the same JSON as its `ground` field (CK.loadGround, below), (v59) its sky
-// panorama as its `sky` field (CK.loadSky) and (v60) its baked foam and spray as its `fx` field (CK.loadFx).
+// (v58) the creek's ground materials ride in the same JSON as its `ground` field (CK.loadGround, below) and (v59) its sky
+// panorama as its `sky` field (CK.loadSky).
 // (v60b) The JSON is parsed only when the creek is first built (CK.sets; v60 parsed its 10.8 MB at every page load, for
 // any scene), and let go once the creek's sets are on the GPU or the creek is refused (CK.releaseAssets). Each set's
 // description is checked first, every field the page reads from it (present, of its type, finite, in range, and what
 // the page's shaders assume): a damaged one refuses the creek with the set and the field named (CK.setBad). v60 read
 // the fields blindly, and a missing one either broke the page at load or built a program its bundle lacks; both ended
 // the visit. CK.KIT is the whole JSON (the kit's fields are at its top), the others its fields
-CK.KIT = CK.GROUND = CK.SKY = CK.FX = null; CK.setBad = {};
-CK.SET_SAYS = { kit: 'its rock textures ', ground: 'its ground textures ', sky: 'its sky textures ', fx: 'its foam and spray textures ' };
-CK.SET_PART = { kit: 'rock kit', ground: 'ground textures', sky: 'sky textures', fx: 'foam and spray textures' };
+CK.KIT = CK.GROUND = CK.SKY = null; CK.setBad = {};
+CK.SET_SAYS = { kit: 'its rock textures ', ground: 'its ground textures ', sky: 'its sky textures ' };
+CK.SET_PART = { kit: 'rock kit', ground: 'ground textures', sky: 'sky textures' };
 // an error of set k, saying whose fault it is (assets: 'page' when this copy of the page lacks a sound set, 'device'
 // when the browser could not decode one)
 CK.bad = (k, m, dev) => Object.assign(new Error(CK.SET_SAYS[k] + m), { assets: dev ? 'device' : 'page', part: CK.SET_PART[k], set: k });
@@ -256,22 +256,14 @@ CK.checkSky = a => { const S = a && a.sky; if (!S) return null; const T = CK.T, 
   n('encoding.B', T.is(0.015625), true); n('encoding.K', T.is(10.323054760341646), true); // (CK.SKY_UNPACK_FS's B and K)
   n(['files', n('l0_file', T.str)], T.file); n(['files', n('blur_file', T.str)], T.file);
   return S; };
-CK.checkFx = a => { const F = a && a.fx; if (!F) return null; const T = CK.T, n = (p, t, nm) => CK.need('fx', F, p, t, nm);
-  n('gutter_px', T.is(8), true);
-  for (const k of CK.FX_TILES) { n(['files', n(['tiles', k, 'file'], T.str)], T.file); n(['tiles', k, 'px'], T.is(k === 'grain' ? 512 : 1024), true);
-    n(['tiles', k, 'world_m'], T.num(0.01, 50)); n(['tiles', k, 'height_m'], T.num(1e-4, 1)); }
-  for (const k of CK.FX_BOOKS) { n(['files', n(['flipbooks', k, 'file'], T.str)], T.file);
-    n(['flipbooks', k, 'px'], T.is(1536), true); n(['flipbooks', k, 'frame_px'], T.is(192), true); n(['flipbooks', k, 'frames'], T.is(64), true);
-    n(['flipbooks', k, 'life_s'], T.num(0.01, 30)); n(['flipbooks', k, 'world_m'], T.num(0.01, 20)); n(['flipbooks', k, 'origin_uv'], T.arr(2, T.num(0, 1))); }
-  return F; };
 CK.sets = function () {
   if (CK.setsRead) return; CK.setsRead = true;
   let a = null; try { const el = document.getElementById('assets'); a = el && el.textContent.trim() ? JSON.parse(el.textContent) : null; } catch (e) { a = null; }
   const chk = (k, f) => { try { return f(a); } catch (e) { CK.setBad[k] = e; return null; } };
-  CK.KIT = chk('kit', CK.checkKit); CK.GROUND = chk('ground', CK.checkGround); CK.SKY = chk('sky', CK.checkSky); CK.FX = chk('fx', CK.checkFx);
+  CK.KIT = chk('kit', CK.checkKit); CK.GROUND = chk('ground', CK.checkGround); CK.SKY = chk('sky', CK.checkSky);
 };
 // the JSON let go: its text in the page and the parsed sets (each loader drops its files once they are on the GPU)
-CK.releaseAssets = function () { CK.setsRead = true; const el = document.getElementById('assets'); if (el) el.textContent = ''; CK.KIT = CK.GROUND = CK.SKY = CK.FX = null; };
+CK.releaseAssets = function () { CK.setsRead = true; const el = document.getElementById('assets'); if (el) el.textContent = ''; CK.KIT = CK.GROUND = CK.SKY = null; };
 // a file of set k from description F: its bytes, checked against their length and (v60b) their sha256, then decoded
 // with no colour conversion and no premultiplied alpha, and checked to be w x h (no bitmap is left open on a failure)
 CK.decodeFile = async function (k, F, name, w, h) {
@@ -308,8 +300,8 @@ CK.dropSets = function (why) {
 CK.own = null;
 CK.mine = function (...ts) { if (!CK.own || CK.own.dead) CK.own = E.owner('creek sets'); for (const t of ts) if (t) E.claim(t, CK.own); };
 CK.freeSets = function () { if (CK.own) E.release(CK.own); CK.own = null;
-  CK.kit = CK.ground = CK.sky = CK.fx = CK.kitRaw = CK.groundRaw = CK.skyRaw = CK.fxRaw = null; CK.kitLoad = CK.groundLoad = CK.skyLoad = CK.fxLoad = null; };
-CK.releaseParsed = function () { CK.setsRead = false; CK.KIT = CK.GROUND = CK.SKY = CK.FX = null; };
+  CK.kit = CK.ground = CK.sky = CK.kitRaw = CK.groundRaw = CK.skyRaw = null; CK.kitLoad = CK.groundLoad = CK.skyLoad = null; };
+CK.releaseParsed = function () { CK.setsRead = false; CK.KIT = CK.GROUND = CK.SKY = null; };
 CK.unload = function () { CK.freeSets(); CK.releaseParsed(); };
 // (v63) the loaders' programs, made once and shared (every uniform and texture they read is given in each pass), so a
 // creek loaded again makes no new program objects; made with no owner, whichever owner is running
@@ -502,25 +494,6 @@ CK.loadSkyOnce = async function () {
   CK.sky = { S0, SB, N, half: !!half, msDecode: tDec - t0, ms: performance.now() - t0 };
   return CK.sky;
 };
-// ---------------- v60: baked foam and spray ----------------
-// The Forest creek's surface foam and its spray come from a set made for this engine (the creek-lab-assets project's
-// fx_a, pass 2, original work): three foam tiles of 2.4 m (foam_sparse, foam_lacy, foam_dense: cover, height, persistence
-// from a foam simulation on a torus, so they tile exactly), a 0.3 m tile of bubble grain for the near view (foam_grain),
-// and four flipbooks of 64 frames (spray_impact, spray_burst, spray_mist, spray_streaks: thickness, normal x, normal y,
-// coverage). Every sheet is a greyscale WebP holding its channels side by side in panes with an 8 px gutter (the
-// flipbooks' alpha stored as its square root). The build writes the eight files into the page's assets JSON beside the
-// kit, the ground set and the sky (tools/fx.js; the set's falling-sheet `curtain` is left out). CK.loadFx decodes them
-// when the creek is first built, as CK.loadKit does the kit, and unpacks them in one pass per file into two textures:
-//  - T, the foam atlas (rgba16f, mip-mapped): the four tiles side by side, sparse, lacy, dense, grain, each inside a
-//    gutter of its own wrapped texels (32 at full size), so that a level of the mip chain never mixes two tiles up to
-//    level 5 (its gutter one texel there); per texel cover, persistence and the height's gradient dG/du, dG/dv in units
-//    of the tile's G per tile (the mean of the full-size central differences, so every level holds its own slope)
-//  - B, the flipbook atlas (rgba8, mip-mapped): the four sheets in a 2 x 2 square, impact, burst / mist, streaks; per
-//    texel thickness, normal x, normal y and coverage (the stored root squared)
-// A phone (window.LOWRES) gets both at half size (each texel the mean of four). Only the creek's render program (foam:
-// Landscape cfg.rend, #define FOAM_TILES) and its spray (Pour cfg.fx) read them; no other scene decodes or holds them. A
-// missing or undecodable set stops the creek as the kit does (its error's assets says whose fault it is), and nothing
-// falls back to the procedural foam.
 // (the nearest float16 to a value of either sign, as CK.SKY_UNPACK_FS's near16: the GPU truncates a float32 it stores in
 // rgba16f, so every unpacked texel is rounded here first)
 CK.FX_NEAR16 = `float near16(float x){ float a=abs(x); if(a<6.103515625e-05) return x; float u=uintBitsToFloat(((floatBitsToUint(a)>>23u)-10u)<<23u); float t=floor(a/u)*u; return sign(x)*(a-t>=0.5*u ? t+u : t); }
@@ -546,131 +519,6 @@ CK.mips2 = function (t) {
     E.pass(p, { uA: src }, dst);
   }
 };
-// a foam or grain tile (uA, uN0 x uN0 texels with an 8 px wrapped gutter, panes R, G, B) into its pane of T: uP = the
-// pane's x in T, the tile's texels at this size, the pane's gutter, half (phones: each texel the mean of four)
-CK.FX_FOAM_FS = `#version 300 es
-precision highp float; precision highp sampler2D;
-in vec2 vUV; out vec4 o;
-uniform sampler2D uA; uniform vec4 uP; uniform float uN0;
-${CK.FX_NEAR16}
-// (the bytes, and their sums and differences, are whole numbers, exact in float32: each texel is rounded once, so a
-// half-size gradient whose four terms cancel is exactly 0, not float32 noise)
-float pane(int k, ivec2 c){ ivec2 N=ivec2(int(uN0)); c=((c%N)+N)%N; return floor(texelFetch(uA,ivec2(k*(N.x+16)+8,8)+c,0).r*255.+0.5); }
-// cover, persistence (bytes), and the central differences of the height (bytes), each way
-vec4 full(ivec2 c){ return vec4(pane(0,c), pane(2,c), pane(1,c+ivec2(1,0))-pane(1,c-ivec2(1,0)), pane(1,c+ivec2(0,1))-pane(1,c-ivec2(0,1))); }
-void main(){ ivec2 a=ivec2(gl_FragCoord.xy); int x0=int(uP.x), n=int(uP.y), g=int(uP.z);
-  if(a.x<x0 || a.x>=x0+n+2*g || a.y>=n+2*g) discard;
-  ivec2 c=a-ivec2(x0+g,g); c=((c%ivec2(n))+ivec2(n))%ivec2(n); // (the gutter holds the tile's own wrapped texels)
-  vec4 v; float k=1.; if(uP.w>0.5){ c*=2; v=full(c)+full(c+ivec2(1,0))+full(c+ivec2(0,1))+full(c+ivec2(1,1)); k=0.25; } else v=full(c);
-  // -> cover, persistence (0 to 1), dG/du, dG/dv (G per tile: the central difference per texel times the tile's texels)
-  o=near16(vec4(v.xy*(k/255.),v.zw*(k*0.5*uN0/255.))); }`;
-// a flipbook (uA, 1536 x 1536 texels in four panes R, G, B, sqrt(A) with an 8 px edge gutter) into its quarter of B:
-// uP = the quarter's x, y, its texels at this size, half
-CK.FX_BOOK_FS = `#version 300 es
-precision highp float; precision highp sampler2D;
-in vec2 vUV; out vec4 o;
-uniform sampler2D uA; uniform vec4 uP;
-float fp(int k, ivec2 c){ return texelFetch(uA,ivec2(k*1552+8,8)+c,0).r; }
-vec4 full(ivec2 c){ float a=fp(3,c); return vec4(fp(0,c),fp(1,c),fp(2,c),a*a); }
-void main(){ ivec2 c=ivec2(gl_FragCoord.xy)-ivec2(uP.xy); int n=int(uP.z);
-  if(c.x<0 || c.y<0 || c.x>=n || c.y>=n) discard;
-  if(uP.w>0.5){ c*=2; o=0.25*(full(c)+full(c+ivec2(1,0))+full(c+ivec2(0,1))+full(c+ivec2(1,1))); } else o=full(c); }`;
-CK.FX_TILES = ['sparse', 'lacy', 'dense', 'grain'];
-CK.FX_BOOKS = ['impact', 'burst', 'mist', 'streaks'];
-// the foam atlas's layout at full (half 0) or half size: tile and grain texels, gutter, pane width, atlas size, and the
-// coarsest mip level a tap may read (its gutter one texel)
-CK.fxGeo = half => { const TN = 1024 >> half, GN = 512 >> half, G = 32 >> half, PW = TN + 2 * G; return { TN, GN, G, PW, AW: 3 * PW + GN + 2 * G, AH: PW, NB: 1536 >> half, lodMax: 5 - half }; };
-// -> CK.fx = { T: the foam atlas (rgba16f), B: the flipbook atlas (rgba8), half, geo (CK.fxGeo), tiles and books (the
-// manifest's), msDecode, ms }. Only the creek's setup calls it, the first time the creek is built: it runs once (the
-// promise is kept, a failure too) and a later visit reuses it. Its errors say whose fault they are, as the kit's do
-CK.loadFx = function () { return CK.fxLoad || (CK.fxLoad = CK.loadFxOnce()); };
-CK.loadFxOnce = async function () {
-  if (CK.fx) return CK.fx;
-  if (CK.dropped) throw CK.dropped; // (v60b: the creek was refused, and its sets let go)
-  CK.sets(); if (CK.setBad.fx) throw CK.setBad.fx; // ((v60b) the description checked: CK.checkFx)
-  const t0 = performance.now(), F = CK.FX;
-  if (!F) throw CK.bad('fx', 'are missing from this copy of the page');
-  const T = F.tiles, B = F.flipbooks;
-  const list = CK.FX_TILES.map(k => [T[k].file, 3 * (T[k].px + 16), T[k].px + 16]).concat(CK.FX_BOOKS.map(k => [B[k].file, 4 * 1552, 1552]));
-  // (every decode is let finish before a failure is reported, so no bitmap is left open; the first in file order wins)
-  const bm = await CK.decodeAll('fx', F, list), tDec = performance.now();
-  const half = window.LOWRES ? 1 : 0, g = CK.fxGeo(half);
-  const pT = CK.prog(CK.FX_FOAM_FS), pB = CK.prog(CK.FX_BOOK_FS);
-  const FT = E.tex(g.AW, g.AH, { fmt: 'rgba16f', mips: true }), FB = E.tex(2 * g.NB, 2 * g.NB, { fmt: 'rgba8', mips: true });
-  // (one file at a time: a straight copy of its decoded bytes, no colour conversion, no premultiplied alpha; its unpack
-  // pass, which writes its own pane or quarter only; then the copy is let go, so at most one is held on the GPU)
-  const raw = [];
-  bm.forEach((b, i) => {
-    const t = E.tex(b.width, b.height, { fmt: 'rgba8' }); E.gpu.queue.copyExternalImageToTexture({ source: b }, { texture: t.g, premultipliedAlpha: false }, [b.width, b.height]); b.close();
-    if (i < 4) E.pass(pT, { uA: t, uP: [i * g.PW, i < 3 ? g.TN : g.GN, g.G, half], uN0: i < 3 ? 1024 : 512 }, FT);
-    else { const k = i - 4; E.pass(pB, { uA: t, uP: [(k & 1) * g.NB, (k >> 1) * g.NB, g.NB, half] }, FB); }
-    if (window.KIT_CHECK) raw.push(t); else E.free(t); // (KIT_CHECK: kept for tools/fxcheck.js)
-  });
-  E.genMips(FT); E.genMips(FB);
-  // (v60b) the tables of the foam's histogram-preserving blend (fxFoam, CK.fxLut), from a sample of each foam tile as
-  // unpacked: every fourth texel each way (every second on a phone), 256 x 256 a tile, read back
-  const tL = performance.now(), sub = E.tex(768, 256, { fmt: 'rgba32f', nearest: true });
-  E.pass(CK.prog(CK.FX_SUB_FS), { uA: FT, uP: [g.PW, g.G, g.TN / 256, 0] }, sub);
-  // ((v63b) a read-back that fails, the device lost, rejects: what this load made is let go and the creek's setup fails)
-  const sv = await new Promise((r, j) => E.read(sub, 768, 256, r, j)).catch(err => { for (const t of [sub, FT, FB].concat(raw)) E.free(t); throw err; }); E.free(sub);
-  const FL = E.tex(1024, 4, { fmt: 'rgba16f' }); E.put({ texture: FL.g }, CK.f16(CK.fxLut(sv)), { bytesPerRow: 1024 * 8 }, [1024, 4]);
-  const msLut = performance.now() - tL;
-  await E.sync();
-  if (window.KIT_CHECK) CK.fxRaw = raw;
-  CK.mine(FT, FB, FL, ...(CK.fxRaw || [])); // ((v63) freed when the creek is unloaded)
-  F.files = null;
-  CK.fx = { T: FT, B: FB, L: FL, half: !!half, geo: g, tiles: T, books: B, msDecode: tDec - t0, msLut, ms: performance.now() - t0 };
-  return CK.fx;
-};
-// (v60b) a sample of the three foam tiles as unpacked (uA = T, rgba16f): tile k at x 256 k to 256 k + 255, its texel
-// (G + s x, G + s y) of its pane at (x, y); cover, persistence. uP = pane width, gutter G, stride s
-CK.FX_SUB_FS = `#version 300 es
-precision highp float; precision highp sampler2D;
-in vec2 vUV; out vec4 o;
-uniform sampler2D uA; uniform vec4 uP;
-void main(){ ivec2 c=ivec2(gl_FragCoord.xy); int k=c.x/256, s=int(uP.z), g=int(uP.y);
-  o=vec4(texelFetch(uA,ivec2(k*int(uP.x)+g+(c.x-k*256)*s,g+c.y*s),0).rg,0.,1.); }`;
-// (v60b) The tables that let fxFoam blend its taps without changing how much foam shows (a histogram-preserving blend,
-// Heitz and Neyret 2018). Each tile's cover and persistence are carried into a standard normal variable z through the
-// tile's own distribution (z = Phi^-1(F(x)), F the mid-rank distribution of the sample, piecewise linear between the
-// values it holds), blended there with weights that sum to one, the tile's mean of z plus the weighted deviations over
-// the weights' length (so the blend keeps z's mean and spread whatever the weights), and carried back by the tile's
-// quantile (x = F^-1(Phi(z)), the sample's value of that rank). So the blend of two or three independent taps has the
-// distribution of one tap: as much foam, as bright, in the middle of a crossfade as at its ends.
-// sub: the sample (CK.FX_SUB_FS, 768 x 256 rgba32f, read back). -> 1024 x 4 texels rgba (float64): row k (0 sparse, 1
-// lacy, 2 dense): .r, .g at texel b (cover, persistence = b / 1020): z; .b, .a at texel j (z = -4.5 + 9 j / 1023): the
-// value (cover, persistence); row 3, texel k: the tile's mean of z (cover, persistence)
-CK.fxLut = function (sub) {
-  const N = 65536, W = 1024, f = new Float64Array(W * 4 * 4);
-  for (let k = 0; k < 3; k++) for (let ch = 0; ch < 2; ch++) {
-    // (values are whole steps of 1/1020: bytes / 255 at full size, means of four at half size; float16 keeps them apart)
-    const h = new Float64Array(1021);
-    for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) h[Math.min(1020, Math.max(0, Math.round(sub[(y * 768 + k * 256 + x) * 4 + ch] * 1020)))]++;
-    const Fm = new Float64Array(1021).fill(-1), C = new Float64Array(1022); let cum = 0, mz = 0;
-    for (let b = 0; b <= 1020; b++) { C[b] = cum; if (h[b] > 0) Fm[b] = Math.min(Math.max((cum + h[b] / 2) / N, 0.5 / N), 1 - 0.5 / N); cum += h[b]; }
-    C[1021] = cum;
-    // (between the values the sample holds, F is linear; beyond its first and last, flat)
-    let p = -1; for (let b = 0; b <= 1020; b++) if (Fm[b] >= 0) { if (p < 0) for (let i = 0; i < b; i++) Fm[i] = Fm[b]; else for (let i = p + 1; i < b; i++) Fm[i] = Fm[p] + (Fm[b] - Fm[p]) * (i - p) / (b - p); p = b; }
-    for (let i = p + 1; i <= 1020; i++) Fm[i] = Fm[p];
-    for (let b = 0; b < W; b++) { const z = CK.invPhi(Fm[Math.min(b, 1020)]); f[(k * W + b) * 4 + ch] = z; if (b <= 1020) mz += h[b] * z; }
-    f[(3 * W + k) * 4 + ch] = mz / N;
-    for (let j = 0, b = 0; j < W; j++) { const q = Math.min(Math.floor(CK.phi(-4.5 + 9 * j / (W - 1)) * N), N - 1); // (the sample's value of rank q)
-      while (b < 1020 && C[b + 1] <= q) b++; f[(k * W + j) * 4 + 2 + ch] = b / 1020; }
-  }
-  return f; };
-// the standard normal's quantile (Acklam's rational approximation, relative error under 1.2e-9) and its distribution
-// function (erfc as Numerical Recipes' Chebyshev fit, fractional error under 1.2e-7)
-CK.invPhi = p => { const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00],
-  b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01],
-  c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00],
-  d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
-  const tail = q => (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
-  if (p < 0.02425) return tail(Math.sqrt(-2 * Math.log(p)));
-  if (p > 1 - 0.02425) return -tail(Math.sqrt(-2 * Math.log(1 - p)));
-  const q = p - 0.5, r = q * q; return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1); };
-CK.phi = z => { const x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.5 * x);
-  const r = t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))));
-  return z >= 0 ? 1 - 0.5 * r : 0.5 * r; };
 // float64 values to float16 bits (round to nearest even), for a table written with writeTexture
 const WAVE_TAB = [[0.0,0.0,0.0,0.0,0.0,0.129,0.0,0.0,0.0137,0.0,0.0,0.0,0.0,0,0,0],[0.0,0.0,0.0,0.0,0.0,0.1532,0.0,0.0,0.0193,0.0,0.0,0.0,0.0,0,0,0],[0.0,0.0,0.0,0.0,0.0,0.1819,0.0,0.0,0.0271,0.0,0.0,0.0,0.0,0,0,0],[0.0,0.0,0.0,0.0,0.0,0.2158,0.0,0.0,0.0381,0.0,0.0,0.0,0.0,0,0,0],[0.0,0.0,0.0,0.0,0.0,0.2558,0.0,0.0,0.0534,0.0,0.0,0.0,0.0,0,0,0],[0.0,0.0,0.0,0.0,0.0,0.3029,0.0,0.0,0.0746,0.0,0.0,0.0,0.0,0,0,0],[0.0,0.0,0.0,0.0,0.0,0.358,0.0,0.0,0.104,0.0,0.0,0.0,0.0,0,0,0],[0.0382,0.0,0.0,0.0,0.0,0.3965,0.0,0.0,0.1445,0.0,0.0,0.0,0.0,0,0,0],[0.1124,0.0,0.0,0.0,0.0,0.4216,0.0,0.0,0.2,0.0,0.0,0.0,0.0,0,0,0],[0.2243,0.0,0.0,0.0,0.0,0.4329,0.0,0.0,0.2757,0.0,0.0,0.0,0.0,0,0,0],[0.3785,0.0,0.0,0.0,0.0,0.4278,0.0,0.0,0.3782,0.0,0.0,0.0,0.0,0,0,0],[0.5693,0.0,0.0007,0.0,0.0,0.4075,0.0,0.0,0.5156,0.0,0.0,0.0,0.0,0,0,0],[0.7607,0.0235,0.0005,0.0,0.0,0.3666,0.0,0.0,0.6977,0.0,0.0,0.0,0.0,0,0,0],[0.9218,0.0699,0.0,0.0,0.0,0.3245,0.0,0.0,0.9345,0.0,0.0,0.0002,0.0,0,0,0],[1.0164,0.1416,0.0,0.0,0.0,0.2983,0.0,0.0,1.1372,0.0275,0.0035,0.0,0.0,0,0,0],[1.0265,0.2311,0.0037,0.0,0.0,0.2988,0.0,0.0,1.2663,0.1021,0.0062,0.0,0.0,0,0,0],[0.9678,0.3253,0.0144,0.0,0.0,0.3228,0.0,0.0,1.3447,0.2083,0.0154,0.0,0.0,0,0,0],[0.8844,0.4051,0.0359,0.0,0.0,0.3547,0.0,0.0,1.3756,0.3356,0.0382,0.0,0.0,0,0,0],[0.827,0.4522,0.0713,0.0,0.0,0.3764,0.0,0.0,1.3883,0.46,0.0847,0.0,0.0,0,0,0],[0.8254,0.4566,0.1211,0.0,0.0001,0.3777,0.0,0.0,1.4311,0.5491,0.1661,0.0,0.0002,0,0,0],[0.8747,0.4395,0.1675,0.0053,0.0,0.3574,0.0,0.0,1.497,0.6076,0.2703,0.0094,0.0,0,0,0],[0.9431,0.4124,0.2059,0.0161,0.0,0.3296,0.0,0.0,1.5964,0.6305,0.3911,0.0331,0.0,0,0,0],[0.9934,0.3928,0.2287,0.0338,0.0,0.3091,0.0,0.0,1.6992,0.6378,0.5089,0.0806,0.0,0,0,0],[1.0034,0.3909,0.2331,0.0573,0.0004,0.3044,0.0,0.0,1.7515,0.6635,0.599,0.1624,0.0,0,0,0],[0.9769,0.4001,0.229,0.0791,0.0033,0.3155,0.0,0.0,1.7673,0.7006,0.6667,0.2646,0.0094,0,0,0],[0.936,0.4147,0.2206,0.0967,0.0091,0.3325,0.0,0.0,1.7488,0.7499,0.712,0.3783,0.0347,0,0,0],[0.9077,0.4248,0.2145,0.1071,0.0182,0.3442,0.0,0.0,1.7231,0.7974,0.7454,0.4875,0.0842,0,0,0],[0.9103,0.424,0.2146,0.1092,0.0301,0.3431,0.0,0.0,1.7247,0.8242,0.7813,0.5758,0.1655,0,0,0],[0.9474,0.411,0.2217,0.1043,0.0437,0.3276,0.0,0.0,1.7759,0.8183,0.8294,0.6328,0.2816,0,0,0],[1.0098,0.3891,0.2339,0.095,0.0575,0.3017,0.0,0.0,1.8798,0.7785,0.8922,0.6568,0.4294,0,0,0],[1.0824,0.3636,0.248,0.0839,0.07,0.2715,0.0,0.0,2.0226,0.7131,0.9657,0.6537,0.599,0,0,0],[1.1507,0.3397,0.2613,0.0737,0.0802,0.2431,0.0,0.0,2.1819,0.6355,1.0425,0.6336,0.7761,0,0,0],[1.2054,0.3205,0.2719,0.0655,0.0877,0.2203,0.0,0.0,2.3363,0.5584,1.1151,0.6066,0.9466,0,0,0]]; // ((v98a) the small waves' weights: 33 depths (h / cell from 1/8 to 32, four a doubling), 16 numbers each)
 CK.f16 = a => { const f = new Float32Array(1), u = new Uint32Array(f.buffer), o = new Uint16Array(a.length);
@@ -681,141 +529,6 @@ CK.f16 = a => { const f = new Float32Array(1), u = new Uint32Array(f.buffer), o 
     else { let r = (E << 10) | (m >>> 13); const rem = m & 0x1fff; if (rem > 0x1000 || (rem === 0x1000 && (r & 1))) r++; h = s | r; }
     o[i] = h; }
   return o; };
-// (v60) The GLSL that draws the creek's foam from the tiles (inside #ifdef FOAM_TILES, which only the creek's render
-// program defines: Landscape cfg.rend binds uFoamT there and nowhere else). shadeWater calls fxFoam with how much of each
-// tile is present; the carried foam and air decide how much, the tiles what it looks like (README v60).
-//  - Advected: two phases ride the current in turn, each for 1/FX_RATE s, then jump to new placements, as the ripples
-//    do; each phase's weight rises from 0 at its jump to 1 half way and falls back (the two always sum to one), so no
-//    pop.
-//  - The repeat hidden: each phase lays the tile in hex cells FX_CELL m across, each cell with its own random offset and
-//    turn (the ground tiles' stochastic sampling, CK.groundGlsl, on the advected position), weights to the FX_SHARP
-//    power; so no two places 2.4 m apart show the same patch (a bare tile laid 3 x 3 does).
-//  - (v60b) Blended without changing how much foam shows: the six taps of a tile (two phases, three cells) are blended
-//    by their weights in the tile's own normal variable (a histogram-preserving blend, CK.fxLut), and the blend carried
-//    back is ramped once. v60 took the max over the phases for the light tiles (HOOK_NOTES 2a): in the middle of each
-//    crossfade both phases showed in full, so the foam's light swung 1.65 times twice a second; its dense tile's
-//    blend and the cells' plain blend of covers dimmed the crossfades and the bands between cells (to 0.68 to 0.81).
-//  - Streaked: in running water the tile is stretched FX_STREAK times along the flow, about each cell's centre (stretched
-//    about the world's origin, a change of direction across the stream would curl it into contour lines).
-//  - Persistence ramp: with amount a a texel shows in full where its persistence is at least 1.25 (1 - a) and fades
-//    over 0.25 below it (the notes' rule): the thick foam stays, the veils go first.
-//  - Grain: near the camera (a pixel under about 1.5 mm of water) the 0.3 m bubble tile multiplies in, at the winning
-//    tap's placement.
-// It returns the cover and, in g, the world slope (m per m) of the foam's top for its normal.
-CK.fxGlsl = function (F) {
-  const g = CK.fxGeo(window.LOWRES ? 1 : 0), T = (F && F.tiles) || {}, f5 = v => (+v).toFixed(5);
-  const M = T.sparse ? T.sparse.world_m : 2.4, H = T.sparse ? T.sparse.height_m : 0.012, GM = T.grain ? T.grain.world_m : 0.3, GH = T.grain ? T.grain.height_m : 0.006;
-  return `
-#ifdef FOAM_TILES
-uniform sampler2D uFoamT; // the foam atlas (CK.loadFx): per tile cover, persistence, dG/du, dG/dv
-uniform sampler2D uFoamL; // (v60b) the tables of its blend (CK.fxLut)
-#define FX_M ${f5(M)}
-#define FX_H ${f5(H)}
-#define FX_GM ${f5(GM)}
-#define FX_GH ${f5(GH)}
-#define FX_TN ${g.TN}.
-#define FX_GN ${g.GN}.
-#define FX_G ${g.G}.
-#define FX_PW ${g.PW}.
-#define FX_AW ${g.AW}.
-#define FX_AH ${g.AH}.
-#define FX_LODMAX ${g.lodMax}.
-#ifndef FX_RATE
-#define FX_RATE 1.0
-#endif
-#ifndef FX_CELL
-#define FX_CELL 1.68
-#endif
-#ifndef FX_SHARP
-#define FX_SHARP 6.
-#endif
-#ifndef FX_STREAK
-#define FX_STREAK 1.5
-#endif
-// (the tiles' world size times FX_SCALE: the set was made for falls of 0.5 to 1 m, the creek's ledges are about half that)
-// FX_DENSE0, FX_DENSE1: over that dense amount the light tiles give way to the dense one
-#ifndef FX_DENSE0
-#define FX_DENSE0 0.3
-#define FX_DENSE1 0.8
-#endif
-#ifndef FX_SCALE
-#define FX_SCALE 0.6
-#endif
-// tile k (0 sparse, 1 lacy, 2 dense, 3 grain) at tile coordinate u (wraps), mip level lod
-vec4 fxTap(int k, vec2 u, float lod){
-  vec2 o=vec2(float(k)*FX_PW+FX_G,FX_G); float n= k==3 ? FX_GN : FX_TN;
-  return textureLod(uFoamT,(o+fract(u)*n)/vec2(FX_AW,FX_AH),clamp(lod,0.,FX_LODMAX)); }
-// the three hex cells around x (cells cs m across): their lattice ids, centres (m) and sharpened weights
-void fxHex(vec2 x, float cs, out vec2 v1, out vec2 v2, out vec2 v3, out vec2 c1, out vec2 c2, out vec2 c3, out vec3 w){
-  vec2 q=x/cs; vec2 s=vec2(q.x-q.y*0.57735027,q.y*1.15470054);
-  vec2 b=floor(s), f=fract(s); float t=1.-f.x-f.y;
-  if(t>0.){ w=vec3(t,f.y,f.x); v1=b; v2=b+vec2(0.,1.); v3=b+vec2(1.,0.); }
-  else { w=vec3(-t,1.-f.y,1.-f.x); v1=b+1.; v2=b+vec2(1.,0.); v3=b+vec2(0.,1.); }
-  w=pow(max(w,vec3(0.)),vec3(FX_SHARP)); w/=max(w.x+w.y+w.z,1e-6);
-  c1=vec2(v1.x+v1.y*0.5,v1.y*0.8660254)*cs; c2=vec2(v2.x+v2.y*0.5,v2.y*0.8660254)*cs; c3=vec2(v3.x+v3.y*0.5,v3.y*0.8660254)*cs; }
-// how much of tile k a tap shows (cover after the persistence ramp at threshold th)
-float fxRamp(vec4 a, float th){ return a.r*clamp(1.+(a.g-th)*4.,0.,1.); }
-// (v60b) tile k's cover and persistence carried into its normal variable z, and back (the tables: CK.fxLut)
-vec2 fxZ(int k, vec2 a){ float y=(float(k)+0.5)*0.25; vec2 u=(clamp(a,0.,1.)*1020.+0.5)/1024.;
-  return vec2(textureLod(uFoamL,vec2(u.x,y),0.).r,textureLod(uFoamL,vec2(u.y,y),0.).g); }
-vec2 fxUnZ(int k, vec2 z){ float y=(float(k)+0.5)*0.25; vec2 u=((clamp(z,-4.5,4.5)+4.5)*(1023./9.)+0.5)/1024.;
-  return vec2(textureLod(uFoamL,vec2(u.x,y),0.).b,textureLod(uFoamL,vec2(u.y,y),0.).a); }
-// tile k's blend: sz the weighted sum of its taps' z, sw the sum of their weights, l the weights' length (their squares
-// summed, square-rooted): the tile's mean of z plus the weighted deviations over l, carried back (cover, persistence)
-vec2 fxBlend(int k, vec2 sz, float sw, float l){ vec2 mu=texelFetch(uFoamL,ivec2(k,3),0).rg; return fxUnZ(k,mu+(sz-mu*sw)/l); }
-// p: position (m), vel: the current, t: time, amt: how much of sparse, lacy, dense is present (0 to 1), lod: mip level of
-// the tiles at FX_M, near: the grain's share. -> cover; g: the slope of the foam's top (m per m)
-float fxFoam(vec2 p, vec2 vel, float t, vec3 amt, float lod, float near, out vec2 g){
-  float M=FX_M*FX_SCALE; lod-=log2(FX_SCALE);
-  // (v60b) per tile (sparse, lacy, dense): the weighted sums of its taps' z and of their slopes; the weights' sum and the
-  // sum of their squares (the same for every tile)
-  vec2 z0=vec2(0.), z1=vec2(0.), z2=vec2(0.), s0=vec2(0.), s1=vec2(0.), s2=vec2(0.); float sw=0., w2=0.;
-  vec2 uw=vec2(0.), dw=vec2(1.,0.); float aw=0., kw=1., wk=0.;
-  for(int ph=0;ph<2;ph++){
-    float tp=t*FX_RATE+0.5*float(ph), f=fract(tp), gen=floor(tp), wp=1.-abs(2.*f-1.);
-    if(wp<0.001) continue; // (a phase at its jump shows nothing)
-    vec2 pa=p-vel*(f-0.5)/FX_RATE;
-    vec2 v1, v2, v3, c1, c2, c3; vec3 w; fxHex(pa,FX_CELL*FX_SCALE,v1,v2,v3,c1,c2,c3,w);
-    // each cell is stretched along the current at its own centre, about its centre: within a cell the streaks are
-    // straight, and a bend of the current shows only where the cells meet
-    vec2 dr1, dr2, dr3; float k1, k2, k3;
-    { vec2 vc=texture(uState,c1/uDomain).yz; float s1=length(vc); dr1= s1>0.02 ? vc/s1 : vec2(1.,0.); k1=mix(1.,FX_STREAK,smoothstep(0.15,0.8,s1));
-      vc=texture(uState,c2/uDomain).yz; s1=length(vc); dr2= s1>0.02 ? vc/s1 : vec2(1.,0.); k2=mix(1.,FX_STREAK,smoothstep(0.15,0.8,s1));
-      vc=texture(uState,c3/uDomain).yz; s1=length(vc); dr3= s1>0.02 ? vc/s1 : vec2(1.,0.); k3=mix(1.,FX_STREAK,smoothstep(0.15,0.8,s1)); }
-    for(int i=0;i<3;i++){ float wi= i==0 ? w.x : i==1 ? w.y : w.z; if(wi<0.003) continue;
-      vec2 vi= i==0 ? v1 : i==1 ? v2 : v3, ci0= i==0 ? c1 : i==1 ? c2 : c3, dr= i==0 ? dr1 : i==1 ? dr2 : dr3; float ks= i==0 ? k1 : i==1 ? k2 : k3;
-      vec2 pr=vec2(-dr.y,dr.x);
-      vec2 h=hash22(vi+vec2(gen*7.31+float(ph)*13.7,gen*3.17+float(ph)*5.1)); float an=hash12(vi*1.73+vec2(gen*5.3,float(ph)*2.9))*6.2832;
-      float ca=cos(an), sa=sin(an);
-      vec2 d=pa-ci0, s=vec2(dot(d,dr)/ks,dot(d,pr)); vec2 u=vec2(ca*s.x-sa*s.y,sa*s.x+ca*s.y)/M+h;
-      // (the tap's weight: its phase's times its cell's. A weight left out (under 0.003) changes neither the blend's
-      // mean nor its spread: the sums below carry only the taps read)
-      float W=wp*wi; sw+=W; w2+=W*W;
-      for(int k=0;k<3;k++){ float ak= k==0 ? amt.x : k==1 ? amt.y : amt.z; if(ak<0.002) continue;
-        vec4 a=fxTap(k,u,lod); vec2 z=fxZ(k,a.rg);
-        // (the slope back in the world: through the turn, the stretch and the flow's frame; only where the tap has foam)
-        vec2 q=vec2(ca*a.z+sa*a.w,-sa*a.z+ca*a.w); vec2 gi=(dr*(q.x/ks)+pr*q.y)*(FX_H/M)*clamp(a.r*4.,0.,1.);
-        if(k==0){ z0+=W*z; s0+=W*gi; } else if(k==1){ z1+=W*z; s1+=W*gi; } else { z2+=W*z; s2+=W*gi; } }
-      if(wp>=0.5 && wi>wk){ wk=wi; uw=u; aw=an; dw=dr; kw=ks; } } }
-  // each tile's blend carried back and ramped once, at its amount; the slope's blend, mean 0, over the weights' length
-  float l=sqrt(max(w2,1e-12)), c0=0., c1=0., cD=0.;
-  if(amt.x>=0.002){ vec2 x=fxBlend(0,z0,sw,l); c0=fxRamp(vec4(x,0.,0.),1.25*(1.-amt.x)); }
-  if(amt.y>=0.002){ vec2 x=fxBlend(1,z1,sw,l); c1=fxRamp(vec4(x,0.,0.),1.25*(1.-amt.y)); }
-  if(amt.z>=0.002){ vec2 x=fxBlend(2,z2,sw,l); cD=fxRamp(vec4(x,0.,0.),1.25*(1.-amt.z)); }
-  // the light tiles (sparse and, from FX_LACY0, lacy over it) the larger of the two; the dense one over them by its amount
-  float cL=max(c0,c1); vec2 gL=(c1>c0 ? s1 : s0)/l; float wd=smoothstep(FX_DENSE0,FX_DENSE1,amt.z);
-  float best=mix(cL,cD,wd); g=mix(gL,s2/l,wd);
-  if(near>0.001 && best>0.02){
-    // the bubbles of a full raft, at the placement of the leading phase's main tap (its tile coordinate x M/FX_GM)
-    vec4 gr=fxTap(3,uw*(M/FX_GM),lod+log2(M/FX_TN*FX_GN/FX_GM));
-    float ca=cos(aw), sa=sin(aw); vec2 q=vec2(ca*gr.z+sa*gr.w,-sa*gr.z+ca*gr.w), pr=vec2(-dw.y,dw.x);
-    best*=mix(1.,min(gr.r*1.18,1.),near); g+=near*(dw*(q.x/kw)+pr*q.y)*(FX_GH/FX_GM);
-  }
-  return best;
-}
-#endif
-`;
-};
 // The GLSL that reads the ground materials in the programs that make the creek's ground (inside #ifdef GROUND_TILES):
 // grMatK(x, ...) gives material K at ground point x (m): its albedo (linear), height (0 to 1), AO, roughness and slope
 // (m per m), read at the mip level of one terrain texel (uKitTexel) and without visible repetition: hex-grid stochastic

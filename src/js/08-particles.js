@@ -597,15 +597,14 @@ precision highp float; precision highp sampler2D;
   }`;
   const pUpd = E.program(UPD_SRC); // (v66)
   P.time = 0; P.box = box;
-  P.steps = function (n, dt) { // ((v87) n steps, in one pass; one at a time where the flipbook spray reads the droplets between them)
-    if (FX || window.PMERGE === 0) {
+  P.steps = function (n, dt) { // ((v87) n steps, in one pass; one at a time where the scene asks for it: cfg.eachStep)
+    if (cfg.eachStep || window.PMERGE === 0) {
       for (let i = 0; i < n; i++) P.step(dt); return; }
     for (; n > 0; n -= 16) P.step(dt, Math.min(n, 16)); };
   P.step = function (dt, mk = 1) {
     if (FCP && FCP.on()) FCP.step(dt, mk); else // (v66) with the water exchange
     E.draw({ p: pUpd, U: Object.assign({ uMK: mk, uPos: A.pos, uVel: A.vel, uAux: A.aux, uTime: P.time, uDt: dt, uTuft: window.TUFT || [0.6, 0.11, 0.09, 0.5], uTufs: window.TUFS || [0.3, 0.5, 0.8, 0], uDomain: L.cfg.domain, uBox: P.box, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uHit: hitT, uPyr: pyrCur, uPour: [L.pour[0], L.pour[1], L.pour[2], L.pourNew ? 0 : L.pour[3]] }, TG ? Object.assign({ uLip: lip.b }, tgU()) : {}), target: [B.pos, B.vel, B.aux] });
     const t = A; A = B; B = t;
-    if (FX) FX.step(dt); // (v60: the flipbook spray, read from the droplets just stepped)
     P.time += dt * mk;
   };
   // (tests: every particle's position and velocity)
@@ -670,7 +669,6 @@ fn hi(t: texture_2d<f32>, uv: vec2<f32>) -> f32 { let n = vec2<i32>(textureDimen
     const ev = evList();
     E.draw({ p: pImp, index: ev ? ev.a : undefined, U: { uPos: A.pos, uVel: A.vel, uAux: A.aux, uDomain: L.cfg.domain, uState: L.state.a, uSimB: L.simB, uTerr: L.terr }, target: P.impact, clear: [0, 0, 0, 0], blend: 'add', topology: 'points', count: P.count * 4 });
     L.impact = P.impact; L.impactK = cfg.impactK ?? (0.25 * (512 * 512) / P.count); L.impStamp = (L.impStamp || 0) + 1;
-    if (FX) FX.land();
     if (FCP && FCP.on()) FCP.land(false, ev && ev.b); // (v66) landings into the grid, births off the accounts
   };
   // ---------- (v66) falling water that conserves water: the particles' side ----------
@@ -834,241 +832,16 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
     P.fallsCtl = () => new Promise((res, rej) => E.read(FCS.pyr.a, AW, AH, a => res({ T: a[4 * (OX[NL] + 1)], m: a[4 * (OX[NL] + 1) + 1], p: a[4 * (OX[NL] + 1) + 2], D: a[4 * (OX[NL] + 1) + 3], NL, AW, AH }), rej));
   }
   // ---------- (v66) end ----------
-  // ---------- (v60) flipbook spray: a few large baked events in place of discs ----------
-  // Only a scene that passes cfg.fx (the Forest creek: CK.loadFx's flipbook atlas and what lights it) has this; for any
-  // other every program above is as it was. A small pool of its own (FXW x FXH, 256 on a desktop, 128 on a phone),
-  // stepped with the droplets, so the droplets and their landings (which the water reads) are exactly as before:
-  //  - impact (spray_impact) and mist (spray_mist) where falling water lands: placed in proportion to the landing signal
-  //    (fxLanding below, the one read of it, summed into a 128 x 128 map and a sum pyramid like the rock-hit map's)
-  //  - burst (spray_burst) where fast water strikes a standing stone, placed by the rock-hit map (P.hit), as the splash
-  //    droplets are, so a dropped rock gets them too; frame x along the flow at the stone
-  //  - streaks (spray_streaks) riding detached falling water: a drop shed by a breaking sheet (a droplet of kind 1 that
-  //    left a lip), found by sampling the droplets (fxDetached below, the one read of them)
-  // Impact and burst are held where they were born (anchor "fixed"): no velocity, no gravity. Mist rises and drifts at
-  // FX_MIST_G of gravity; streaks fall. Each event's size is the set's world size times s (FX_*S0 to FX_*S1 by its
-  // strength) and its life the set's life times sqrt(s) (HOOK_NOTES 2c: Froude scaling). The frame is the nearest to its
-  // age (no blending), drawn as a billboard upright (impact, burst, streaks; seen from steeply above it fades out) or
-  // facing the camera (mist), flipped and turned a little at random, lit by its baked normal and thickness with the sun
-  // (through the ground's shadow under it and the canopy) and the panorama's sky light, and soft where it meets water
-  // and rock (the scene's distance, copied from the frame's alpha before the sprites are drawn).
-  const FXC = cfg.fx || null;
-  const FX = FXC ? (() => {
-    const X = {}, FXW = 32, FXH = window.LOWRES ? 4 : 8, N = FXW * FXH;
-    // slots by event: impact, burst, mist, streaks (ends of each range)
-    const nI = N / 4, nB = nI + N / 4, nM = nB + 3 * N / 8;
-    // FX_RI, FX_RB, FX_RM: events a second per unit of their signal (the landing map's total, the hit map's total);
-    // FX_RS: the chance a free streak slot looks for a shed drop each step (FX_TRY droplets sampled); FX_WREF: the
-    // landing weight of a map cell that makes a full-strength event; FX_*S0, FX_*S1: the scale s of the set's size by
-    // strength; FX_SS: the streaks' scale; FX_MIST_G: the share of gravity a mist cloud falls by; FX_SPR_A: each kind's
-    // alpha (impact, burst, mist, streaks); FX_EDGE: the share of a frame's width over which its sides fade (FX_EDGE_B: its bottom, for a frame held on the water); FX_SOFT: the depth (m) over which a sprite fades into what is behind it;
-    // FX_SPR_SUN, FX_SPR_SKY: its sun and sky light
-    const FD = Object.assign({ FX_RI: 0.012, FX_RB: 1.5, FX_RM: 0.003, FX_RS: 0.5, FX_WREF: 100, FX_IS0: 0.25, FX_IS1: 0.45, FX_BS0: 0.3, FX_BS1: 0.6, FX_MS0: 0.4, FX_MS1: 0.7, FX_SS: 0.4, FX_SH: 0.05, FX_MIST_G: 0.15, FX_TRY: 8,
-      FX_SPR_A: 'vec4(1.3,1.6,1.,1.5)', FX_EDGE: 0.2, FX_EDGE_B: 0.15, FX_SOFT: 0.06, FX_SPR_SUN: 1, FX_SPR_SKY: 0.6 }, FXC.defines || {});
-    const fdefs = Object.keys(FD).map(k => `#define ${k} ${typeof FD[k] === 'string' ? FD[k] : k === 'FX_TRY' ? FD[k] : (+FD[k]).toFixed(4)}`).join('\n');
-    const B = FXC.books;
-    const mkS = () => ({ pos: E.tex(FXW, FXH, { fmt: 'rgba32f', nearest: true }), vel: E.tex(FXW, FXH, { fmt: 'rgba32f', nearest: true }), aux: E.tex(FXW, FXH, { fmt: 'rgba32f', nearest: true }) });
-    let SA = mkS(), SB = mkS();
-    const landT = E.tex(HN, HN, { fmt: 'rgba32f', nearest: true });
-    const lpyr = [E.tex(HN, HN / 2, { fmt: 'r32f', nearest: true }), E.tex(HN, HN / 2, { fmt: 'r32f', nearest: true })]; let lpyrCur = lpyr[0], landN = 0;
-    // the landing map: per cell of 128 x 128 over the scene, in .a, how hard falling water lands there
-    const pLand = E.program(HDR + `
-  in vec2 vUV; out vec4 o; uniform sampler2D uImpact; uniform float uImpactK;
-  // (v60) WHERE AND HOW HARD FALLING WATER LANDS: the one read of the engine's signal for it, for the spray at the foot
-  // of the drops (impact and mist). Today it is the landing count the droplets splat into P.impact each frame (pImp:
-  // every sheet or splash droplet landing in water while falling, weighted by its impact energy over impactV[0]; the
-  // same count the water reads for its foam, air and impact head), integrated over the box q0..q1 (m) and scaled as the
-  // water scales it (impactK). Re-point this function, and only it, to follow another signal
-  float fxLanding(vec2 q0, vec2 q1){
-    float s=0.; for(int j=0;j<4;j++) for(int i=0;i<4;i++) s+=texture(uImpact,mix(q0,q1,(vec2(float(i),float(j))+0.5)/4.)/uDomain).r;
-    vec2 n=vec2(textureSize(uImpact,0))*(q1-q0)/uDomain; return s/16.*n.x*n.y*uImpactK; }
-  void main(){ vec2 cell=uDomain/${HN}., q0=floor(gl_FragCoord.xy)*cell; o=vec4(0.,0.,0.,fxLanding(q0,q0+cell)); }`);
-    const pUpdX = E.program(HDR + `
-  in vec2 vUV; layout(location=0) out vec4 oPos; layout(location=1) out vec4 oVel; layout(location=2) out vec4 oAux;
-  uniform sampler2D uFxP, uFxV, uFxA, uHit, uPyr, uLand, uLPyr, uPos, uVel, uAux;
-  ${fdefs}
-  ${HITF}
-  float lpyrW(int l, ivec2 p){ return l==0 ? texelFetch(uLand,p,0).a : texelFetch(uLPyr,ivec2(pyrOff(l)+p.x,p.y),0).r; }
-  // a cell of the landing map in proportion to its weight (u: a uniform random number), as hitEmit walks the hit map
-  bool landPick(float u, out ivec2 p){ p=ivec2(0);
-    for(int l=7;l>=1;l--){ ivec2 b=p*2; float w0=lpyrW(l-1,b), w1=lpyrW(l-1,b+ivec2(1,0)), w2=lpyrW(l-1,b+ivec2(0,1)), w3=lpyrW(l-1,b+ivec2(1,1));
-      float x=u*(w0+w1+w2+w3); if(w0+w1+w2+w3<=0.) return false;
-      if(x<w0){ u=x/w0; p=b; } else if(x<w0+w1){ u=(x-w0)/w1; p=b+ivec2(1,0); } else if(x<w0+w1+w2){ u=(x-w0-w1)/w2; p=b+ivec2(0,1); } else { u=(x-w0-w1-w2)/w3; p=b+ivec2(1,1); }
-      u=clamp(u,0.,0.9999); }
-    return lpyrW(0,p)>0.; }
-  bool hitPick(float u, out ivec2 p){ p=ivec2(0);
-    for(int l=7;l>=1;l--){ ivec2 b=p*2; float w0=pyrW(l-1,b), w1=pyrW(l-1,b+ivec2(1,0)), w2=pyrW(l-1,b+ivec2(0,1)), w3=pyrW(l-1,b+ivec2(1,1));
-      float x=u*(w0+w1+w2+w3); if(w0+w1+w2+w3<=0.) return false;
-      if(x<w0){ u=x/w0; p=b; } else if(x<w0+w1){ u=(x-w0)/w1; p=b+ivec2(1,0); } else if(x<w0+w1+w2){ u=(x-w0-w1)/w2; p=b+ivec2(0,1); } else { u=(x-w0-w1-w2)/w3; p=b+ivec2(1,1); }
-      u=clamp(u,0.,0.9999); }
-    return texelFetch(uHit,p,0).a>0.; }
-  // (v60) DETACHED FALLING WATER: the one read of the droplets for the streaks. A drop shed by a breaking sheet is a
-  // droplet of kind 1 (v.w 10 to 20) that carries its lip's flow in aux.z (the splash off a rock face carries 0), still
-  // falling, at least FX_SH m above the water. Re-point this function, and only it, when the falling sheets change
-  bool fxDetached(vec4 p, vec4 v, vec4 ax){ float d; float s=Surf(p.xz,d);
-    return p.w>0.15 && v.w>=10. && v.w<20. && ax.z>0. && v.y<-0.3 && p.y>max(s,Bt(p.xz))+FX_SH; }
-  void main(){
-    ivec2 c=ivec2(gl_FragCoord.xy); vec4 p=texelFetch(uFxP,c,0), v=texelFetch(uFxV,c,0), ax=texelFetch(uFxA,c,0);
-    int id=c.y*${FXW}+c.x; int ty= id<${nI} ? 0 : id<${nB} ? 1 : id<${nM} ? 2 : 3;
-    float nS= ty==0 ? ${nI}. : ty==1 ? ${nB - nI}. : ty==2 ? ${nM - nB}. : ${N - nM}.;
-    if(p.w<=0.){
-      vec3 h=hash33(vec3(float(id)*0.377+11.3, uTime*31.7+float(ty)*3.1, float(id)*0.0131+uTime*1.7));
-      vec3 h2=hash33(h*71.3+vec3(float(id)*0.011,5.3,uTime));
-      p=vec4(0.); v=vec4(0.); ax=vec4(0.);
-      if(ty==0 || ty==2){
-        // where falling water lands: an impact held on the water, or a cloud of mist lifting off it
-        float Wt=texelFetch(uLPyr,ivec2(126,0),0).r, rate= ty==0 ? FX_RI : FX_RM;
-        ivec2 q; if(Wt>0. && h.x<clamp(rate*Wt*uDt/nS,0.,1.) && landPick(h.y,q)){
-          vec2 cell=uDomain/128., qq=(vec2(q)+h2.xy)*cell; float d; float s=Surf(qq,d);
-          if(d>0.02){ float st=sqrt(texelFetch(uLand,q,0).a/FX_WREF);
-            if(ty==0){ float sz=clamp(mix(FX_IS0,FX_IS1,st),FX_IS0,FX_IS1); ax=vec4(${B.impact.world_m.toFixed(4)}*sz, ${B.impact.life_s.toFixed(4)}*sqrt(sz), 0., 0.); p=vec4(qq.x,s,qq.y,ax.y); }
-            else { float sz=clamp(mix(FX_MS0,FX_MS1,st),FX_MS0,FX_MS1); ax=vec4(${B.mist.world_m.toFixed(4)}*sz, ${B.mist.life_s.toFixed(4)}*sqrt(sz), 0., 0.);
-              p=vec4(qq.x,s+0.35*ax.x,qq.y,ax.y); v.xyz=vec3((h2.z-0.5)*0.3,0.15+0.25*h.z,(fract(h2.z*7.3)-0.5)*0.3); } } }
-      } else if(ty==1){
-        // where fast water strikes a stone that stands in it (the rock-hit map, as hitEmit): a burst held at the face
-        float Wt=texelFetch(uPyr,ivec2(126,0),0).r; ivec2 q;
-        if(Wt>0. && h.x<clamp(FX_RB*Wt*uDt/nS,0.,1.) && hitPick(h.y,q)){
-          vec4 hm=texelFetch(uHit,q,0); int code=int(hm.r+0.5), k=code/16, sub=code-k*16;
-          vec2 e=hitDir(k), cell=uDomain/128.;
-          vec2 qq=(vec2(q)+(vec2(float(sub-(sub/HIT_S)*HIT_S),float(sub/HIT_S))+0.5)/float(HIT_S))*cell+vec2(-e.y,e.x)*(h2.x-0.5)*cell/float(HIT_S);
-          float d; float s=Surf(qq,d);
-          // (up to the face: the hit is read in the water just upstream of it)
-          for(int j=0;j<6;j++){ vec2 qn=qq+e*0.02; if(Bt(qn)>s) break; qq=qn; }
-          if(d>0.01){ float sz=clamp(mix(FX_BS0,FX_BS1,(hm.g-HIT_V0)/1.2),FX_BS0,FX_BS1);
-            ax=vec4(${B.burst.world_m.toFixed(4)}*sz, ${B.burst.life_s.toFixed(4)}*sqrt(sz), e); p=vec4(qq.x,s,qq.y,ax.y); } }
-      } else if(h.x<FX_RS){
-        // a drop shed by a breaking sheet, still high: the streaks ride it from here on
-        for(int j=0;j<FX_TRY;j++){ vec3 hj=hash33(h2*float(j+3)*1.37+vec3(uTime,float(id),float(j)));
-          ivec2 m=ivec2(hj.xy*vec2(textureSize(uPos,0))); vec4 mp=texelFetch(uPos,m,0), mv=texelFetch(uVel,m,0), ma=texelFetch(uAux,m,0);
-          if(fxDetached(mp,mv,ma)){ ax=vec4(${B.streaks.world_m.toFixed(4)}*FX_SS, ${B.streaks.life_s.toFixed(4)}*sqrt(FX_SS), 0., 0.); p=vec4(mp.xyz,ax.y); v.xyz=mv.xyz; break; } } }
-      if(p.w>0.) v.w=float(ty)*10.+h.z*0.999;
-    } else {
-      if(ty==2){ v.y-=9.81*FX_MIST_G*uDt; v.xyz*=exp(-1.5*uDt); p.xyz+=v.xyz*uDt; }
-      else if(ty==3){ v.y-=9.81*uDt; v.xyz*=exp(-0.3*uDt); p.xyz+=v.xyz*uDt; if(p.y<Bt(p.xz)-0.1) p.w=0.; }
-      p.w-=uDt; if(p.w<=0.) p.w=0.;
-      if(p.x<0.||p.z<0.||p.x>uDomain.x||p.z>uDomain.y) p.w=0.;
-    }
-    oPos=p; oVel=v; oAux=ax;
-  }`);
-    // the sprites. Per event: its sheet's quarter of the atlas (B.x, B.y), its frame's origin (where the event's point
-    // sits in the frame, from the bottom left), how far it may be turned (rad) and whether it stands upright
-    const ORG = { impact: B.impact.origin_uv, burst: B.burst.origin_uv, mist: B.mist.origin_uv, streaks: B.streaks.origin_uv };
-    const v2 = a => 'vec2(' + a.map(x => (+x).toFixed(4)).join(',') + ')';
-    const FP = FXC.fp || 192; // (a frame's texels: half on a phone)
-    const pDraw = E.later(`#version 300 es
-precision highp float; precision highp sampler2D;
-in vec2 vUV, vF; in float vLod, vA, vSh, vMist, vBot; in vec3 vR, vU, vN; in float vDist; out vec4 o;
-uniform sampler2D uBook, uZ, uSkyB; uniform vec3 uSunDir, uSunCol;
-${fdefs}
-vec2 skyUV(vec3 d){ vec3 q=vec3(d.x,max(d.y+0.2,0.),d.z); q/=max(abs(q.x)+q.y+abs(q.z),1e-6); return 0.5+0.5*vec2(q.x+q.z,q.x-q.z); }
-vec3 skyIrr(vec3 n){ return textureLod(uSkyB,(vec2(704.,288.)+clamp(skyUV(n)*32.,vec2(0.5),vec2(31.5)))/vec2(768.,512.),0.).rgb; }
-void main(){
-  vec4 t=textureLod(uBook,vUV,vLod);
-  float a=t.a*vA;
-  // (the baked drops reach the frame's sides in some frames: faded over its outer FX_EDGE, so no sprite shows a square
-  // edge; a frame held on the water over its lowest FX_EDGE_B only, so its dense base rises out of the foam instead of
-  // standing on the water as a white block where the water is seen at a low angle)
-  a*=smoothstep(0.,FX_EDGE,vF.x)*smoothstep(0.,FX_EDGE,1.-vF.x)*smoothstep(0.,FX_EDGE,1.-vF.y)*smoothstep(0.,vBot>0.5 ? FX_EDGE_B : FX_EDGE,vF.y);
-  if(a<0.002) discard;
-  // soft where it meets the water and the rock: faded over the last FX_SOFT m in front of what the scene drew there
-  a*=clamp((texelFetch(uZ,ivec2(gl_FragCoord.xy),0).r-vDist)/FX_SOFT,0.,1.); if(a<0.002) discard;
-  vec3 n=vec3(1.-2.*t.g,1.-2.*t.b,0.); n.z=sqrt(max(1.-dot(n.xy,n.xy),0.));
-  vec3 nW=normalize(vR*n.x+vU*n.y+vN*n.z);
-  vec3 sky=skyIrr(nW)*FX_SPR_SKY, sun=uSunCol*vSh*FX_SPR_SUN;
-  // thick or broken water is white, thin water clear (HOOK_NOTES 2c); the sun through the ground's shadow and the canopy
-  vec3 white=sky*1.25+sun*(0.2+0.45*max(dot(nW,uSunDir),0.)), glass=sky*0.7+sun*0.12;
-  vec3 c=mix(glass,white,clamp(smoothstep(0.02,0.25,t.r)+0.5*(1.-t.a),0.,1.));
-  if(vMist>0.5) c=white*(0.8+0.2*t.r); // (mist is white wherever it is, brighter where dense)
-  o=vec4(c*a,a);
-}`, `#version 300 es
-precision highp float; precision highp sampler2D;
-${E.GLSL_COMMON}
-uniform sampler2D uFxP, uFxV, uFxA, uNrm, uCookie; uniform vec3 uEye, uSunDir; uniform mat3 uCam; uniform float uFov, uTime, uCanH; uniform vec2 uRes, uDomain; uniform vec4 uCanR;
-out vec2 vUV, vF; out float vLod, vA, vSh, vMist, vBot; out vec3 vR, vU, vN; out float vDist;
-${fdefs}
-void main(){
-  int id=gl_VertexID/6; ivec2 c=ivec2(id%${FXW}, id/${FXW});
-  vec4 p=texelFetch(uFxP,c,0), v=texelFetch(uFxV,c,0), ax=texelFetch(uFxA,c,0);
-  vec2 Q[6]=vec2[](vec2(-1,-1),vec2(1,-1),vec2(1,1),vec2(-1,-1),vec2(1,1),vec2(-1,1));
-  vec2 q=Q[gl_VertexID%6];
-  gl_Position=vec4(2.,2.,2.,1.); vUV=vec2(0.); vF=vec2(0.); vBot=0.; vLod=0.; vA=0.; vSh=0.; vMist=0.; vR=vec3(0.); vU=vec3(0.); vN=vec3(0.); vDist=0.;
-  if(p.w<=0.) return;
-  int ty=int(floor(v.w/10.)); float seed=fract(v.w/10.)*10.; seed=fract(seed);
-  vec3 rel=p.xyz-uEye; float dz=dot(rel,uCam[2]); if(dz<0.15) return;
-  float sz=ax.x, life=ax.y, age=life-p.w;
-  float i0=floor(clamp(age/life,0.,1.)*63.+0.5); // (the nearest frame, no blending: HOOK_NOTES 2c)
-  vec2 org= ty==0 ? ${v2(ORG.impact)} : ty==1 ? ${v2(ORG.burst)} : ty==2 ? ${v2(ORG.mist)} : ${v2(ORG.streaks)};
-  // axes: the mist faces the camera; the others stand upright, facing it across
-  vec3 R, U; float face=1.;
-  if(ty==2){ R=uCam[0]; U=uCam[1]; }
-  else { R=normalize(vec3(uCam[0].x,0.,uCam[0].z)+vec3(1e-5,0.,0.)); U=vec3(0.,1.,0.); face=smoothstep(0.2,0.45,length(normalize(rel).xz)); }
-  float h1=hash12(vec2(seed*91.7,3.1)), h2=hash12(vec2(seed*37.3,7.9));
-  float fl= ty==1 ? (abs(dot(vec3(ax.z,0.,ax.w),R))>0.15 ? sign(dot(vec3(ax.z,0.,ax.w),R)) : (h1<0.5 ? -1. : 1.)) : (h1<0.5 ? -1. : 1.);
-  float an=(h2-0.5)*2.*(ty==2 ? 0.35 : 0.08);
-  vec3 Rr=R*cos(an)+U*sin(an), Ur=U*cos(an)-R*sin(an);
-  vec2 fu=0.5+0.5*q; float ox= fl>0. ? org.x : 1.-org.x;
-  // (v60b) culled whole when any of its four corners is nearer than 0.05 m to the eye's plane (the view depth is linear
-  // over the frame, so the nearest corner is the sum of the two sides' nearer ends): v60 culled each corner on its own,
-  // and a frame reaching past that plane was drawn as stray slivers of its two triangles
-  { float dR=dot(Rr,uCam[2])*sz, dU=dot(Ur,uCam[2])*sz;
-    if(dot(p.xyz-uEye,uCam[2])+min(-dR*ox,dR*(1.-ox))+min(-dU*org.y,dU*(1.-org.y))<0.05) return; }
-  vec3 P=p.xyz+(Rr*(fu.x-ox)+Ur*(fu.y-org.y))*sz;
-  vec3 vw=transpose(uCam)*(P-uEye);
-  vec2 s=0.5*uRes+uRes.y*(vw.xy/vw.z)/uFov;
-  float tu= fl>0. ? fu.x : 1.-fu.x;
-  vec2 cell=vec2(mod(i0,8.),floor(i0/8.)), quad=vec2(float(ty%2),float(ty/2));
-  vUV=(quad+(cell+vec2(tu,1.-fu.y))/8.)*0.5;
-  float px=sz*uRes.y/(dz*uFov); vLod=clamp(log2(${FP.toFixed(1)}/max(px,1.)),0.,3.);
-  vA=face*(ty==0 ? FX_SPR_A.x : ty==1 ? FX_SPR_A.y : ty==2 ? FX_SPR_A.z : FX_SPR_A.w);
-  // the sun at the event: the ground's baked shadow under it and the canopy (as the render program's canopy())
-  vec2 cq=p.xz+uSunDir.xz*(uCanH-p.y)/uSunDir.y+vec2(sin(uTime*0.7),cos(uTime*0.53))*0.04;
-  vSh=textureLod(uNrm,p.xz/uDomain,2.).z*texture(uCookie,(cq-uCanR.xy)/uCanR.zw).r;
-  vF=fu; vBot= ty<2 ? 1. : 0.; vMist= ty==2 ? 1. : 0.; vR=Rr*fl; vU=Ur; vN=-normalize(rel); vDist=length(P-uEye);
-  gl_Position=vec4(s/uRes*2.-1., (length(rel)/1000.)*2.-1., 1.);
-}`);
-    // the scene's distance, before any sprite: the render program keeps it in the frame's alpha (the sheets' and
-    // droplets' premultiplied blend leaves alpha alone), but the frame cannot be read while it is drawn into
-    const pZ = E.later(`#version 300 es
-precision highp float; precision highp sampler2D;
-in vec2 vUV; out vec4 o; uniform sampler2D uSrc;
-void main(){ o=vec4(texelFetch(uSrc,ivec2(gl_FragCoord.xy),0).a,0.,0.,1.); }`);
-    let zT = null;
-    X.N = N; X.__ab = () => [SA, SB]; // ((v75b) the spray's current and next sets)
-    X.land = () => {
-      if (landN++ % hitEvery) return; // ((v81))
-      E.draw({ p: pLand, U: { uImpact: P.impact, uImpactK: L.impactK, uDomain: L.cfg.domain, uState: L.state.a, uSimB: L.simB, uTerr: L.terr }, target: landT });
-      for (let l = 1; l <= 7; l++) { const src = lpyr[(l + 1) & 1], dst = lpyr[l & 1]; E.draw({ p: pPyr, U: { uHit: landT, uPyr: src, uLvl: l }, target: dst }); lpyrCur = dst; }
-    };
-    X.step = dt => {
-      E.draw({ p: pUpdX, U: { uFxP: SA.pos, uFxV: SA.vel, uFxA: SA.aux, uHit: hitT, uPyr: pyrCur, uLand: landT, uLPyr: lpyrCur, uPos: A.pos, uVel: A.vel, uAux: A.aux,
-        uTime: P.time, uDt: dt, uDomain: L.cfg.domain, uState: L.state.a, uSimB: L.simB, uTerr: L.terr }, target: [SB.pos, SB.vel, SB.aux] });
-      const t = SA; SA = SB; SB = t;
-    };
-    X.draw = cam => {
-      if (!zT || zT.w !== E.W || zT.h !== E.H) { E.free(zT); zT = E.tex(E.W, E.H, { fmt: 'r16f', nearest: true }); }
-      E.pass(pZ, { uSrc: E.hdr }, zT);
-      E.draw({ p: pDraw, U: { uFxP: SA.pos, uFxV: SA.vel, uFxA: SA.aux, uNrm: FXC.nrm, uCookie: FXC.cookie, uBook: FXC.B, uZ: zT, uSkyB: FXC.sky,
-        uEye: cam.eye, uCam: E.lookAt(cam.eye, cam.target), uFov: cam.fov || 0.9, uRes: [E.W, E.H], uDomain: L.cfg.domain, uTime: L.time,
-        uSunDir: cfg.sunDir, uSunCol: cfg.sunCol, uCanH: FXC.canopy[0], uCanR: FXC.canopy.slice(1) }, target: E.hdr, depth: 'less', blend: 'premul', count: 6 * N });
-    };
-    // (tests: how many events are alive, by kind, and the signals they follow)
-    // (near: [x, z, r] counts the events within r m of (x, z) as well)
-    X.stats = near => new Promise((res, rej) => E.read(SA.pos, FXW, FXH, a => E.read(SA.vel, FXW, FXH, b => E.read(lpyrCur, HN, HN / 2, lp => E.read(pyrCur, HN, HN / 2, hp => E.read(landT, HN, HN, lm => {
-      const n = [0, 0, 0, 0], nn = [0, 0, 0, 0]; for (let i = 0; i < N; i++) if (a[i * 4 + 3] > 0) { const k = Math.floor(b[i * 4 + 3] / 10); n[k]++; if (near && Math.hypot(a[i * 4] - near[0], a[i * 4 + 2] - near[1]) < near[2]) nn[k]++; }
-      let mx = 0, nz = 0; for (let i = 3; i < lm.length; i += 4) { if (lm[i] > mx) mx = lm[i]; if (lm[i] > 0) nz++; }
-      res({ alive: n, near: near ? nn : undefined, slots: [nI, nB - nI, nM - nB, N - nM], landing: lp[126 * 4], landingCellMax: mx, landingCells: nz, hit: hp[126 * 4] }); }, rej), rej), rej), rej), rej));
-    return X;
-  })() : null;
-  P.fx = FX;
   const look = cfg.look || {}; // (for the look: fluidR, dropA, dropShutter)
   return P;
 };
 // (v63) A particle system owns everything it makes, as a Landscape does: the particle state, the hit and landing maps,
-// the lip table (cfg.tongue), the flipbook spray's state (cfg.fx) and its programs. destroy() lets go of all of it; the Landscape it was made on destroys it first
+// the lip table (cfg.tongue) and its programs. destroy() lets go of all of it; the Landscape it was made on destroys it first
 // (L.pours), so a system made again on the same ground (window.REPOUR, the tools') is let go with the scene too
 window.Pour = function (L, cfg) {
   const own = E.owner('Pour'); let P;
   try { P = E.within(own, PourMake)(L, cfg); } catch (err) { E.release(own); throw err; }
-  E.adopt(P, own); if (P.fx) E.adopt(P.fx, own); P.own = own; own.built = true; // ((v75b) lazy from here on) // (P.fx: the spray's own draw remakes its depth copy)
+  E.adopt(P, own); P.own = own; own.built = true; // ((v75b) lazy from here on)
   P.destroy = function () { E.release(own); };
   if (L.pours) L.pours.push(P);
   return P;

@@ -9,7 +9,7 @@
 | The skills `visual-validation`, `temporal-stability`, `water-optics` and `plants-and-rock`, adapted from [Threejs-Awesome-Graphics-Agent-Skills](https://github.com/scottstts/Threejs-Awesome-Graphics-Agent-Skills/tree/9384ecd) (commit 9384ecd) | `.claude/skills/` | MIT, below |
 | Inter and Space Grotesk, loaded from Google Fonts when the page opens (not in this repository) | `src/page.html` | SIL Open Font License 1.1 |
 
-The foam and spray pictures (`assets/fx/`) and the plants (`assets/pnw/`) were made for this project.
+The plants (`assets/pnw/`) were made for this project.
 
 The three.js bundle is made from this entry file with three 0.187.0:
 

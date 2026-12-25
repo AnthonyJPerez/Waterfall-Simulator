@@ -669,17 +669,14 @@ vec2 emitPos(vec3 h, vec3 h2){
     // and the creek is built only when both are in. If both fail, the kit's failure is the one reported
     // (v59) and its sky panorama (CK.loadSky), the same way, for its render program only (cfg.rend, #define SKY_MAP):
     // what its water mirrors and its ground's sky light. Failures are reported in the order kit, ground, sky
-    // (v60) and its baked foam and spray (CK.loadFx), the same way, for its render program (cfg.rend, #define
-    // FOAM_TILES: the foam) and its particles (Pour cfg.fx: the spray). Failures are reported in the order kit, ground,
-    // sky, foam and spray
-    const [rk, rg, rs, rf] = await Promise.allSettled([CK.loadKit(), CK.loadGround(), CK.loadSky(), CK.loadFx()]); if (L) return;
+    const [rk, rg, rs] = await Promise.allSettled([CK.loadKit(), CK.loadGround(), CK.loadSky()]); if (L) return;
     // (v60b) a refused creek lets go of every set that did load (CK.dropSets): v60 kept them for the rest of the visit
-    const no = [rk, rg, rs, rf].find(r => r.status === 'rejected');
+    const no = [rk, rg, rs].find(r => r.status === 'rejected');
     if (no) { CK.dropSets(no.reason); throw no.reason; }
     // (v63) chosen away from while its sets loaded: they are let go again and nothing more is made; the playable builds
     // the scene chosen since (a later visit loads the sets again)
     if (tok && tok.cancelled) { CK.unload(); throw Object.assign(new Error('the forest creek was left before it was built'), { cancelled: true }); }
-    const kit = rk.value, ground = rg.value, sky = rs.value, fx = rf.value;
+    const kit = rk.value, ground = rg.value, sky = rs.value;
     // (v60b) anything that throws while the creek is built from its sets (the GLSL made from their descriptions, a
     // program the page's bundle lacks because a define changed with them) refuses the creek, as a damaged set does; and
     // what was made so far is freed (E.track). A device that has failed (lost, or no WebGPU) is still the end (fail)
@@ -688,19 +685,15 @@ vec2 emitPos(vec3 h, vec3 h2){
     if (!kit || !kit.D || !kit.C) throw Object.assign(new Error('its rock textures were not loaded'), { assets: 'page' });
     if (!ground || ground.C.length !== 5 || ground.A.length !== 5) throw Object.assign(new Error('its ground textures were not loaded'), { assets: 'page', part: 'ground textures' });
     if (!sky || !sky.S0 || !sky.SB) throw Object.assign(new Error('its sky textures were not loaded'), { assets: 'page', part: 'sky textures' });
-    if (!fx || !fx.T || !fx.B || !fx.L) throw Object.assign(new Error('its foam and spray textures were not loaded'), { assets: 'page', part: 'foam and spray textures' });
     const terrRes = window.LOWRES && !window.SHARP2K && !window.SHARP ? [1024, 768] : [2048, 1536];
     const U = { uKitD: kit.D, uKitC: kit.C, uKitTexel: 16 / terrRes[0] };
     ground.C.forEach((t, i) => { U['uGrC' + i] = t; U['uGrA' + i] = ground.A[i]; });
     L = Landscape({ fluxDamp: 0.996, mann: 0.025, momN: 2, renderGlsl, domain: [16, 12], terrRes, simRes: [512, 384], dt: 0.0045, glsl: glslOf(),
       bake: { defs: '#define ROCK_KIT\n#define GROUND_TILES\n', U, nrmTail: '#ifdef GROUND_TILES\n      ao*=gGrAO;\n#endif\n' },
-      rend: { defs: '#define SKY_MAP\n#define FOAM_TILES\n', U: { uSky0: sky.S0, uSkyB: sky.SB, uFoamT: fx.T, uFoamL: fx.L }, glsl: CK.fxGlsl(fx) } });
+      rend: { defs: '#define SKY_MAP\n', U: { uSky0: sky.S0, uSkyB: sky.SB } } });
     L.simulate(window.WARM ?? 60, 0.0045);
-    POURCFG = () => ({ impactV: [1.0, 3.0, 1.5], res: window.LOWRES ? [256, 256] : [512, 512], emitGlsl: EMIT, defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.5 }, look: { flipbooks: true, dropA: 0.3, dropShutter: 1 / 110, fluidR: 0.010 }, emitBox: [0.4, 2.0, 16, 10.5],
-      sunDir: norm3([0.45, 0.75, 0.5]), sunCol: [4.3, 3.9, 3.1], amb: [0.26, 0.33, 0.4],
-      // (v60) the flipbook spray (Pour cfg.fx): the atlas, and what lights it (the ground's baked shadow, the canopy's
-      // cookie and its height and range, CANOPY_H and CANOPY_RANGE of the creek's GLSL, and the panorama's sky light)
-      fx: { B: fx.B, books: fx.books, fp: fx.geo.NB / 8, nrm: L.nrm, cookie: L.cookie, sky: sky.SB, canopy: [9, -30, -30, 80, 80], defines: window.FX_DEFS || {} } });
+    POURCFG = () => ({ impactV: [1.0, 3.0, 1.5], res: window.LOWRES ? [256, 256] : [512, 512], emitGlsl: EMIT, defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.5 }, look: { dropA: 0.3, dropShutter: 1 / 110, fluidR: 0.010 }, emitBox: [0.4, 2.0, 16, 10.5],
+      eachStep: true }); // (its water was made and judged with a pass for each step: several in one pass would change it)
     P = window.NOPART ? null : Pour(L, POURCFG());
     window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.__P = P; window.LIVE_SCENE.P = P; P.simulate(1.2, 1 / 120); return P; };
     window.__P = P; window.LIVE_SCENE = { L, P, zc, lvl, el };
@@ -720,9 +713,8 @@ vec2 emitPos(vec3 h, vec3 h2){
     CK.releaseParsed();
   }
   // (v63) the playable unloads the creek (its Landscape and particles destroyed first): the module lets go of them, and
-  // of the four sets, so that a later visit builds it all again
+  // of the three sets, so that a later visit builds it all again
   function release() { L = null; P = null; POURCFG = null; CK.unload(); }
-  const norm3 = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
   const zc = x => 6 + 1.5 * Math.sin(x * 0.42) + 0.55 * Math.sin(x * 1.07 + 1);
   const el = x => 3.0 - 0.32 * (x / 1.5);
   const lvl = x => { const s = x / 1.5; return 3.0 - 0.32 * (Math.floor(s) + (s % 1 > 0.63 ? 1 : 0)); };

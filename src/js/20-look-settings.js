@@ -205,8 +205,7 @@ window.CreekState = (function () {
     if (L.cookie) seen.add(L.cookie);
     for (const o of owners) for (const pp of o.pps) { add('pp:' + pp.k + '.a', pp.a, 'sim'); add('pp:' + pp.k + '.b', pp.b, 'sim'); }
     pours(c).forEach((P, i) => {
-      if (P.__ab) { const [A, B] = P.__ab(); for (const [n, X] of [['A', A], ['B', B]]) for (const f of ['pos', 'vel', 'aux', 'vol']) add('P' + i + '.' + n + '.' + f, X[f], 'sim'); }
-      if (P.fx && P.fx.__ab) { const [A, B] = P.fx.__ab(); for (const [n, X] of [['SA', A], ['SB', B]]) for (const f of ['pos', 'vel', 'aux']) add('P' + i + '.' + n + '.' + f, X[f], 'sim'); } });
+      if (P.__ab) { const [A, B] = P.__ab(); for (const [n, X] of [['A', A], ['B', B]]) for (const f of ['pos', 'vel', 'aux', 'vol']) add('P' + i + '.' + n + '.' + f, X[f], 'sim'); } });
     for (const k of ['terr', 'terr2', 'base']) add('L.' + k, L[k], 'sim');
     for (const o of owners) for (const t of [...o.tex].sort((a, b) => a.id - b.id)) if (t.key) add('key:' + t.key, t, 'sim');
     if (S) for (const k of ['trc', 'bub']) if (S[k]) { add('S.' + k + '.a', S[k].a, 'look'); add('S.' + k + '.b', S[k].b, 'look'); }

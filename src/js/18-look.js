@@ -2260,7 +2260,7 @@ var<workgroup> fl: array<u32, 64>;
     // (v75c) the forest panorama, for the outdoor scenes: read from the page's own sky set once (the creek's setup has it
     // already), used from the first frame after it is in; without it (missing, not decodable) the painted sky stays
     const outdoor = !/#define SKY_ORIGIN/.test(cfg.glsl);
-    S.ready = outdoor && window.CK && CK.loadSky ? CK.loadSky().then(() => { if (!CK.kitLoad && !CK.groundLoad && !CK.fxLoad) CK.releaseParsed(); }, e => { console.warn('sky panorama off: ' + (e && e.message || e)); }) : Promise.resolve();
+    S.ready = outdoor && window.CK && CK.loadSky ? CK.loadSky().then(() => { if (!CK.kitLoad && !CK.groundLoad) CK.releaseParsed(); }, e => { console.warn('sky panorama off: ' + (e && e.message || e)); }) : Promise.resolve();
     S.ready = Promise.all([S.ready, LookMats.load(), PL ? PlantKit.load() : null]);
     // (v75c) the sun map: drawn when the ground has changed, at most twice a second while it is being edited, on a phone less often
     let SM = null;
