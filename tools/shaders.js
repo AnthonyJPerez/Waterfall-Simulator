@@ -1,4 +1,4 @@
-// node tools/shaders.js [--check | --prune | --tidy] [scene,...]: opens every scene in headless Chrome, with the desktop's and the phone's settings,
+// node tools/shaders.js [--check | --prune | --tidy] [scene,...]: opens every scene in headless Chrome, with the desktop's and the phone's settings (SIZES),
 // and translates the shaders it asks for that shaders/ does not hold. --check writes nothing and fails on any such shader.
 // Page and graphics errors fail both. A scene is not filled with water first, so all nine take a few minutes on SwiftShader.
 //
@@ -18,15 +18,19 @@ const scenes = (names[0] ? names[0].split(',') : Object.keys(B.SCENES)); for (co
 // what a visitor's graphics chip may lack: filtering and adding up in 32-bit textures, and writing 64 bytes a pixel at once (48 is the least the page takes)
 const F32 = ['float32-filterable', 'float32-blendable'], DEVICES = prune ? [{}, { noFeat: F32 }, { mrtCap: 48 }, { noFeat: F32, mrtCap: 48 }] : [{}];
 
+// The phone's settings with the desktop's fine ground: what the qualities Sharp, 1080p and 2K are on a phone. The size of the ground is written into some
+// shaders, and without this turn a phone with one of them could not open the page at all.
+const SIZES = [[true], [true, 'sharp'], [false]];
+
 // the scene counts as open once its water module and its look exist; nothing is filled or drawn
 const init = "window.__SH = []; const _t = setInterval(() => { if (window.PLAY && PLAY.cur && PLAY.cur.S && PLAY.cur.water) { __T.hold = __T.ready = true; clearInterval(_t); } }, 50);";
 async function run(scenes) {
   const html = P.build(), all = {}, used = new Set(); let bad = 0;
-  for (const scene of scenes) for (const phone of [true, false]) for (const dev of DEVICES) { const t = Date.now(), c = await B.open({ html, scene, phone, w: 160, h: 90, init, play: { warm: 0.004, warmChunk: 2, ...dev } });
+  for (const scene of scenes) for (const [phone, q] of SIZES) for (const dev of DEVICES) { const t = Date.now(), c = await B.open({ html, scene, phone, w: 160, h: 90, init, play: { warm: 0.004, warmChunk: 2, ...(q && { quality: q }), ...dev } });
     if (!c.errors.length) await c.eval(async () => { PLAY.cur.L.op(['d', 0.5, 0.5, 0.05, 0.001, 0.3]); for (const k of ['classic', 'new']) PLAY.cur.L.setCore(k); await Promise.race([E.sync(), new Promise(r => setTimeout(r, 15000))]); });
     for (const k of await c.eval(() => __SH.map(x => x[2])).catch(() => [])) used.add(k);
     const n = Object.keys(c.misses).length; Object.assign(all, c.misses); bad += c.errors.length;
-    console.log(B.SCENES[scene].padEnd(22), phone ? 'phone  ' : 'desktop', prune ? ((dev.noFeat ? 'no float32 ' : '') + (dev.mrtCap ? '48 bytes' : '') || 'as it is').padEnd(20) : '', String(n).padStart(4), 'new shaders', ((Date.now() - t) / 1000).toFixed(0) + ' s', c.errors.length ? '\n  ' + c.errors.slice(0, 3).join('\n  ') : ''); await c.close(); }
+    console.log(B.SCENES[scene].padEnd(22), (phone ? q ? 'phone, ' + q : 'phone' : 'desktop').padEnd(12), prune ? ((dev.noFeat ? 'no float32 ' : '') + (dev.mrtCap ? '48 bytes' : '') || 'as it is').padEnd(20) : '', String(n).padStart(4), 'new shaders', ((Date.now() - t) / 1000).toFixed(0) + ' s', c.errors.length ? '\n  ' + c.errors.slice(0, 3).join('\n  ') : ''); await c.close(); }
   await B.stop(); return { all, bad, used: [...used] };
 }
 (async () => {
