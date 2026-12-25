@@ -1058,7 +1058,7 @@ void main(){
     // (dP, fL, gC: ((v110) where a fall lands in a deep pool the water is full of air from top to bottom, with no clear gaps (clip 358693). Over a hand's depth or less it
     // stays broken. ((v111) And the foam on top closes shallow water: its own share of the surface, and a boil heaves up no clear water there (aT.r: never more than
     // uphill on steep water, flA))
-    mediump float wd=0., dP=smoothstep(0.08,0.25,dw*UNIT), fL=uFtF.x*dP*smoothstep(0.1,0.35,st.w), gC=(1.-dP)*smoothstep(0.7,1.,min(aT.g,aT.r)); // (wd: how much foam, the net's limit)
+    mediump float wd=0., dP=smoothstep(0.08,0.25,dw*UNIT), fL=uFtF.x*dP*smoothstep(0.1,0.35,st.w), gC=aT.a<0. ? 0. : (1.-dP)*smoothstep(0.7,1.,min(aT.g,aT.r)); // (wd: how much foam, the net's limit)
     // ((v112) as much of the water is foam as the bubble map says lies on it (aT.g), no more: what rose there, was carried along and has not burst yet
     // (AIR_BODY1). The cells' numbers lie round 0.27, spread by 0.28 to either side, so that share gives the net's limit; closed from about eight tenths on,
     // but for the clear water that boils heave up in a churn that isn't full of air. In water less than a hand deep no boil pulls the foam apart, and its bubbles draw
