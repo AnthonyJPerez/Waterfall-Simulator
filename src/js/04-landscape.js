@@ -799,7 +799,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   const AIR_BODY1 = `
   uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay; uniform vec4 uPourA;
   const float RISE=0.25, FULL=0.09;
-  vec3 A3(ivec2 c){ vec4 a=texelFetch(uAir, clamp(c,ivec2(0),uN-1), 0); float m=abs(a.a); return vec3(m, m*a.b, a.g); }
+  vec3 A3(ivec2 c){ vec4 a=texelFetch(uAir, clamp(c,ivec2(0),uN-1), 0); float m=abs(a.a); return vec3(m, m*a.b, a.a<0. ? 0. : a.g); } // (what lies on water that shoots down rock is not on its way into the pool)
   void main(){
     ivec2 c=ivec2(gl_FragCoord.xy); vec4 s=S(c); float d=s.x;
     if(d<0.004){ o=vec4(0.); return; }
@@ -840,7 +840,9 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
     // In deep water most of the white is below the surface; in a few centimetres nearly all of it lies on top: without this, Dribbly stream's trickle landed
     // in clear water (clip 57400: a closed white heap that drifts off and breaks up into single bubbles)
     float g= uLay>0. ? 1.-(1.-clamp(a.z,0.,1.)*exp(-dT/uLay))*exp(-RISE*FULL/0.0018*air*dT) : 0.; if(C>0.02) g=0.;
-    o=vec4(1.-(1.-g)*exp(C>0.02 ? -500.*C*D : -500.*FULL*air*cl),g,cl/D,C>0.02 ? -air : max(air,1e-4));
+    // (water shooting down rock: g = what r says. With 0 there, the strip between it and the pool, where the map is read halfway, had too little foam: a thin dark line)
+    float r=1.-(1.-g)*exp(C>0.02 ? -500.*C*D : -500.*FULL*air*cl); air=max(air,1e-4);
+    o=vec4(r,C>0.02 ? r : g,cl/D,C>0.02 ? -air : air);
   }`;
   L.airLay = window.AIR_LAY ?? 2.5; // (how long foam lasts on the water, seconds; 0: only the bubbles that are still in the water count as white)
   L.airEnd = window.AIR_END ?? 1; // (0: the bubbles up to v109)
@@ -853,7 +855,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   const air1 = E.tex(1, 1, { fmt: 'rgba32f', nearest: true }); let still = null; L.surfCur = null; // (the look hands over the current at the surface)
   L.airStep = function (dt) {
     if (!pAir || !(dt > 0)) return;
-    E.pass(pAir, { uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1), uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow,
+    E.pass(pAir, { uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow,
       uAirBoil: window.AIR_BOIL !== undefined ? window.AIR_BOIL : cfg.airBoil !== undefined ? cfg.airBoil : 1 }, L.air.b); // ((v71) the boil: 0 for v70's air
     L.air.swap(); L.airNew = false;
   };

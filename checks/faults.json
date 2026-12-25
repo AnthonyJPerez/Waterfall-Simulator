@@ -1,7 +1,7 @@
 {
  "how": "Faults that were cured once. is: [part of the picture (shots.json), number (tools/lib/measure.js)], min and max: its bounds, undo: script that turns the cure off, run before the page's own. npm run looks -- --prove <id> shows that the check notices. A fault without is has no number yet: look for it yourself.",
  "faults": [
-  { "id": "no-foam-sheet", "since": "v104", "cured": "v105", "scene": "falls", "what": "Past the foot of Ledge falls the pool is bare: no sheet of foam that thins into lace", "is": ["pool past the foot", "white"], "min": 0.085, "undo": "window.SIMPLE_K = { foamT: [0, 8, 0.72, 0] };" },
+  { "id": "no-foam-sheet", "since": "v104", "cured": "v105", "scene": "falls", "what": "Past the foot of Ledge falls the pool is bare: no sheet of foam that thins into lace", "is": ["pool past the foot", "white"], "min": 0.05, "film": "clip 358693, the same place seen from its foot: 5.5 to 15.2% over 16 seconds", "undo": "window.AIR_LAY = 0;" },
   { "id": "pale-lip", "cured": "v105", "scene": "creek", "what": "Pale patches with hard edges at the top of Forest creek's fall", "is": ["lip of the fall", "white"], "max": 0.06, "undo": "window.LANDV = 0;" },
   { "id": "white-pool", "cured": "v105", "scene": "slide", "what": "Rock slide's pool is white from wall to wall instead of clear at both sides", "is": ["pool's right side", "white"], "max": 0.55, "undo": "window.AIR_END = 0; window.JMPW = 0;" },
   { "id": "glaring-leaves", "cured": "v106", "scene": "brook", "what": "Hanging boughs glare cream white in the sun instead of green", "is": ["hanging leaves", "white"], "max": 0.01, "undo": "window.SIMPLE_K = { plR: 0.38 };" },
