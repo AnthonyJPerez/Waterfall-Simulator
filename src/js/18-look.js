@@ -2450,11 +2450,14 @@ void main(){ int id=gl_VertexID/6, k=gl_VertexID-id*6; ivec2 c1=k==0?ivec2(0):k=
   if(uJet<0.5){ int i=id/SP_NT, j=id-i*SP_NT; float sh=smoothstep(0.12,0.4,gM.x/gR); if(sh<=0.) return;
     // (column by column, its far side first, so that the near side is laid over it)
     vec2 tc=uEye.xz-uSp.xy; float af=atan(-tc.y,-tc.x), i2=float(i/2+c1.x), az=af+((i/2)*2==i ? 1. : -1.)*i2*6.28318/float(SP_NA), xm=min(1.,t/gT), v=float(j+c1.y)/float(SP_NT), x=xm*v*v*(1.6-0.6*v);
-    vec3 p=crP(az,x,t), pa=crP(az+0.05,x,t), px=crP(az,min(x+0.03,1.),t); if(x>0.97) px=2.*p-crP(az,x-0.03,t); vec2 e=vec2(cos(az),sin(az)), ub=(uSp.xy+e*1.9*gR)/uDomain; float ga=max(t-x*gT,0.)/gT;
-    vN=cross(pa-p,px-p); if(dot(vN,vN)<1e-16) vN=vec3(e.x,0.,e.y); vP=p; vT=vec3(e*3.4,x*3.6+17.*uSq.y);
+    vec3 p=crP(az,x,t), pa=crP(az+0.05,x,t), px=crP(az,min(x+0.03,1.),t); if(x>0.97) px=2.*p-crP(az,x-0.03,t); vec2 e=vec2(cos(az),sin(az)); float ga=max(t-x*gT,0.)/gT;
+    vN=cross(pa-p,px-p); if(dot(vN,vN)<1e-16) vN=vec3(e.x,0.,e.y); vT=vec3(e*3.4,x*3.6+17.*uSq.y);
+    // ((v112) a rock wall in the way: the water stops at it and what is left of its throw runs up the stone, about half as far. It went through the wall)
+    { float rp=dot(p.xz-uSp.xy,e), hi=max(p.y,gM.y+0.15*gR), g0=gM.y; if(rp>0.7*gR) for(int m=1;m<9;m++){ float rm=mix(0.6*gR,rp,float(m)/8.), g=textureLod(uSimB,clamp((uSp.xy+e*rm)/uDomain,0.,1.),0.).r;
+        if(g>hi){ float rw=rm-(rp-0.6*gR)*0.125*clamp((g-hi)/max(g-g0,1e-4),0.,1.)-0.04*gR; p.xz+=e*(rw-rp); p.y+=min(0.5*(rp-rw),0.6*gR)*x; break; } g0=g; } } vP=p;
     { vec2 u=clamp(p.xz/uDomain,0.,1.); float lv=textureLod(uSimB,u,0.).r+max(textureLod(uState,u,0.).x,0.); if(lv>gM.y-0.8*gR) p.y=mix(p.y,min(p.y,lv-0.03*gR),smoothstep(0.62,1.,v)); vP=p; } // (its foot stays on the water, unless that is over a ledge)
     float out_=step(0.,min(min(p.x,p.z),min(uDomain.x-p.x,uDomain.y-p.z)));
-    vC=vec4(0.17+0.33*smoothstep(0.3,1.5,ga)*(1.2-x)+0.25*exp(-9.*x)*smoothstep(0.05,0.5,ga)+0.6*smoothstep(1.6,3.2,ga), big*(0.04+0.6*exp(-8.*x)*smoothstep(0.05,0.6,ga)+0.12*smoothstep(1.,2.4,ga)), 1.6*gR/(1.+1.2*ga), sh*out_*(1.-smoothstep(0.1*gR,0.35*gR,textureLod(uSimB,clamp(ub,0.,1.),0.).r-gM.y))); }
+    vC=vec4(0.17+0.33*smoothstep(0.3,1.5,ga)*(1.2-x)+0.25*exp(-9.*x)*smoothstep(0.05,0.5,ga)+0.6*smoothstep(1.6,3.2,ga), big*(0.04+0.6*exp(-8.*x)*smoothstep(0.05,0.6,ga)+0.12*smoothstep(1.,2.4,ga)), 1.6*gR/(1.+1.2*ga), sh*out_); }
   else { float dj=jD(), tj=t-2.1*gS; if(dj<0.05||tj<=0.) return; int i=id/SP_JR, j=id-i*SP_JR; float xm=min(1.,tj/(0.35*gS)), v=float(j+c1.y)/float(SP_JR), x=xm*v, w0=gJ*gU*dj*(1.-x);
     vec3 p0=jC(x,tj), p1=jC(x+0.04,tj); vec2 tc=uEye.xz-uSp.xy; float az=atan(-tc.y,-tc.x)+((i/2)*2==i ? 1. : -1.)*float(i/2+c1.x)*6.28318/float(SP_JA), dy=abs(p0.y-p1.y)/0.04/gR, ph=clamp(tj*4.905/(gJ*gU*dj),0.,1.); vec2 e=vec2(cos(az),sin(az));
     float lp=noise3(vec3(e*0.8+uSq.y*20.,x*7.))+0.5*noise3(vec3(e*1.7+uSq.y*31.,x*17.))-0.75, r=gR*sqrt(1.1*dj*(0.3+0.7*x)/(dy+0.7))*(1.+(0.9+1.1*ph)*lp)*smoothstep(-0.004,0.05,x); r+=0.55*gR*dj*exp(-max(p0.y-gM.y,0.)/(0.3*gR)); // (it stands on a cone of water)
