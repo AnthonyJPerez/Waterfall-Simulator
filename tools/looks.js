@@ -25,11 +25,11 @@ const key = kind + ', ' + card + ', ' + set.fps + ' frames a second';
 async function run(page, scene, init, needWater) {
   const dir = W.dirFor({ scene, phone, flow: opt('flow') }), keep = !has('fresh') && !B.HW && W.has(dir);
   const c = await B.open({ html: page.html, scene, phone, same: true, flow: opt('flow'), w: size[0], h: size[1], init, play: keep ? { warm: 0.02, warmChunk: 2 } : { warmChunk: 40 } });
-  try { if (c.errors.length) return { errors: c.errors }; let from = 'filled here';
-    if (keep) { const l = await W.load(c, dir); if (l.wrong) return { misfit: l.wrong[0] }; from = 'kept water, ' + l.seconds.toFixed(1) + ' s'; }
+  try { if (c.errors.length) return { errors: c.errors }; let from = 'filled here', start = 'filled by the page itself';
+    if (keep) { const l = await W.load(c, dir); if (l.wrong) return { misfit: l.wrong[0] }; const f = W.about(dir).from; start = 'water that ' + (f ? 'version ' + f.version + ' (' + f.commit + ')' : 'an unknown page') + ' filled, ' + l.seconds.toFixed(1) + ' s'; from = 'kept ' + start; }
     await R.flow(c, set.settle, set.fps); const r = await M.sample(c, boxes(scene), set.samples, set.every, set.fps);
     const ms = B.HW ? await M.cost(c) : null;
-    return { errors: c.errors, from, look: M.short(r.boxes), water: r.water, work: r.work, ...(ms ? { ms: +ms.toFixed(3) } : {}), png: r.picture.toString('base64') };
+    return { errors: c.errors, from, start, look: M.short(r.boxes), water: r.water, work: r.work, ...(ms ? { ms: +ms.toFixed(3) } : {}), png: r.picture.toString('base64') };
   } finally { await c.close(); }
 }
 const num = (m, v) => m === 'white' ? (100 * v).toFixed(1) + '%' : v.toFixed(3);
@@ -46,6 +46,7 @@ async function look(scene, { now, other, kept }) {
   if (other) { const o = await run(other, scene); if (o.misfit || o.errors.length) out.push('  not compared: ' + (o.misfit || o.errors[0])); else { was = o; const c = await B.blank(); fs.mkdirSync(OUT, { recursive: true });
     fs.writeFileSync(path.join(OUT, scene + '-' + kind + '.png'), await M.beside(c, Buffer.from(o.png, 'base64'), Buffer.from(r.png, 'base64'))); await c.close(); } }
   else { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, scene + '-' + kind + '.png'), Buffer.from(r.png, 'base64')); }
+  if (was && !other && was.start !== r.start) out.push('  other water: the numbers in ' + KEPT + ' started from ' + (was.start || 'water of an unknown page') + ', so what moved may come from that');
   if (was) { const m = M.moved(was.look, r.look); for (const x of m.slice(0, 8)) out.push('  moved: ' + x.box + ' ' + x.what + ' ' + num(x.what, x.was) + ' to ' + num(x.what, x.is)); if (m.length > 8) out.push('  moved: ' + (m.length - 8) + ' more'); if (!m.length) out.push('  looks as before');
     const more = Object.keys(r.work).filter(k => was.work && Math.abs(r.work[k] - was.work[k]) > Math.max(1, 0.03 * was.work[k])); if (more.length) out.push('  work for the card in a frame: ' + more.map(k => k + ' ' + was.work[k] + ' to ' + r.work[k]).join(', ')); } else out.push('  not compared: no numbers kept for ' + key);
   if (other && was && was.ms && r.ms) out.push('  a frame takes ' + was.ms + ' ms there, ' + r.ms + ' ms here' + (Math.abs(r.ms / was.ms - 1) < 0.08 ? ' (no real difference)' : ''));

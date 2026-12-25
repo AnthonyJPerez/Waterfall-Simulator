@@ -99,7 +99,8 @@ A picture that got worse is easy to miss when nine scenes move. Two checks put n
 
 - `shots.json`: the parts of each scene's picture that are measured, as shares of its width and height (left, top, right, bottom).
 - `looks.json`: the last release's numbers: brightness, white share, warmth, the tint of its white, contrast, grain and movement of each part, each with its spread.
-  A release writes them with `npm run looks -- --save`, in its own commit.
+  A release writes them with `npm run looks -- --save`, in its own commit, from water its own page has filled (`npm run water`). Each scene's
+  row says which water that was, and the check says so when yours is another.
 - `faults.json`: faults that were cured once. Each has a number that shows it, the bound it has to keep and the switch that brings it back.
   `npm run looks -- --prove` turns each cure off and fails if the check doesn't notice, so run it for a fault you add.
 
