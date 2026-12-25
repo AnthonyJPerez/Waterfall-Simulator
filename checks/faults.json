@@ -20,6 +20,7 @@
   { "id": "clear-trickle", "cured": "after v110", "scene": "dribble", "what": "Dribbly stream's trickle lands in clear water with a faint veil instead of a closed white heap, because bubbles vanish the moment they come up", "is": ["foot", "white"], "min": 0.15, "undo": "window.AIR_LAY = 0;" },
   { "id": "bare-sheet", "cured": "after v109", "scene": "creek", "what": "A low fall is a row of dark strips, because its thin sheet hardly hides the rock behind it", "eye": "PLAY.cur.S.K.shHold = 0 brings it back at once; look from near at the front fall (x 9.6, z 3.1 to 4.7)" },
   { "id": "another-creek", "cured": "after v106", "scene": "all", "what": "One stone in ten stands on one device and not on another, because the numbers that placed them depended on how the chip rounds", "eye": "needs two devices side by side" },
-    { "id": "white-line", "cured": "after v112", "scene": "falls", "what": "The white at the foot of Ledge falls ends in a line across the pool, instead of in tongues and patches that the current draws out (clip 358693)", "eye": "window.AIR_EDDY = 0 brings it back within three seconds of flow" }
+    { "id": "white-line", "cured": "after v112", "scene": "falls", "what": "The white at the foot of Ledge falls ends in a line across the pool, instead of in tongues and patches that the current draws out (clip 358693)", "eye": "window.AIR_EDDY = 0 brings it back within three seconds of flow" },
+    { "id": "painted-foam", "cured": "after v112", "scene": "dribble", "what": "Dribbly stream's foam is one flat white patch with cut edges; in film it is solid only where the water lands and thins out until the leaves show through (clip 57400)", "eye": "window.SIMPLE_K = { foL: 0 } before the page loads brings it back" }
  ]
 }
