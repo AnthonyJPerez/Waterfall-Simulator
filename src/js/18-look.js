@@ -1647,7 +1647,10 @@ void main(){
   vec4 b=texelFetch(uBub,c,0);
   gl_Position=vec4(2.,2.,2.,1.); vQ=q; vA=0.; vR=0.; vRd=0.;
   if(b.z<=0.) return;
-  vec2 uv=b.xy/uDomain; vec4 s=texture(uState,uv); if(s.x<WTHR) return; float bFr=1.-smoothstep(0.8,1.6,length(s.yz)/sqrt(9.81*s.x)); if(bFr<=0.) return; // ((v104) none on water faster than its own waves)
+  vec2 uv=b.xy/uDomain; vec4 s=texture(uState,uv); if(s.x<WTHR) return; float bFr=1.-smoothstep(0.8,1.6,length(s.yz)/sqrt(9.81*s.x)); { vec2 d=1./vec2(textureSize(uState,0)); // ((v112) and none where the water hangs down a face or falls past it: the map's surface goes down a cliff there, and domes stood in the air in front of Dribbly stream's log)
+    #define LV(k) (texture(uSimB,uv+(k)*d).r+max(texture(uState,uv+(k)*d).x,0.))
+    vec2 sl=vec2(LV(vec2(1.,0.))-LV(vec2(-1.,0.)),LV(vec2(0.,1.))-LV(vec2(0.,-1.)))/(2.*d*uDomain); bFr*=1.-smoothstep(0.5,0.9,length(sl)); }
+  if(bFr<=0.) return; // ((v104) none on water faster than its own waves)
   vec3 P=vec3(b.x, texture(uSimB,uv).r+s.x+uRipN*texture(uRip,uv).r+0.5*b.w, b.y);
   vec3 e=sView(P); if(e.z<0.05) return;
   vec2 s1=0.5*uRes+uRes.y*(e.xy/e.z)/uFov;
