@@ -692,7 +692,7 @@
     kn.way = E.simWay = best; c.L.wayPick = t; }
   // lifts the veil (a fill done, or a switch with nothing to fill) and shows the tool's hint, or the notice held for it
   // ((v105) the first picture may have to wait for its shaders (E.sent): the veil stays until it is out)
-  let lifting = false; const unveil = () => { veil.classList.add('gone'); say(note || HINTS[tool], note ? 15000 : 6000); note = ''; };
+  let lifting = false, shown = false; const unveil = () => { veil.classList.add('gone'); if (!shown) { shown = true; PICQ.shown(); } say(note || HINTS[tool], note ? 15000 : 6000); note = ''; };
   function lift() { step('filled', name); lifting = true; veilmsg.textContent = 'Drawing the first picture.'; }
   async function run(boot) {
     if (busy || dead || !started) return; busy = true;
@@ -813,8 +813,16 @@
   const kitWhy = err => err.message + (err.assets === 'device' ? '. Reload the page to try again, or open it in another up-to-date browser.'
     : '. This copy of the page is incomplete: it has to be built with its ' + (err.part || 'rock kit') + '.');
   function shout(t) { WaterSound.hush(); veil.classList.remove('gone'); veilmsg.className = 'err'; veilmsg.textContent = t; bar.parentElement.hidden = true; }
+  // (v109) a picture quality that does not open on this device: back to the usual one, by a reload as the button makes it (PICQ in 01-options.js).
+  // Not when a picture was out already and the device stopped later: that level does open here
+  function stepDown(err) {
+    if (!PICQ.asked() || shown && !busy || err && (err.noGPU || err.assets)) return false;
+    try { const k = target || name; sessionStorage.setItem('creeklab-fell', JSON.stringify([window.QUALITY, String(err && err.message || err).slice(0, 140)]));
+      if (k && !refused[k]) sessionStorage.setItem('creeklab-scene', k); PICQ.drop(); } catch (e) { return false; }
+    veilUp(QN[window.QUALITY] + ' does not open on this device. Going back to ' + QN[PICQ.usual] + '.'); setTimeout(() => location.reload(), 60); return true;
+  }
   function fail(err) {
-    dead = true; console.error(err); closePicker();
+    dead = true; console.error(err); closePicker(); if (stepDown(err)) return;
     shout(err && err.noGPU
       ? 'Creek Lab runs on WebGPU, and ' + err.message + '. Open it in an up-to-date Chrome or Edge (desktop or Android) or Safari 26 or later (iPhone, iPad or Mac).'
       : err && err.assets ? 'Creek Lab cannot build the forest creek: ' + kitWhy(err)
@@ -1043,6 +1051,8 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
       // (v63) the scene asked for (PLAY_OPTS.scene, as the tools run it), or the one chosen while the device started
       // ((v63b) or the scene the quality button's reload was made in)
       const back = (() => { try { const k = sessionStorage.getItem('creeklab-scene'); sessionStorage.removeItem('creeklab-scene'); return DEFS[k] ? k : null; } catch (e) { return null; } })();
+      const fell = (() => { try { const f = JSON.parse(sessionStorage.getItem('creeklab-fell')); sessionStorage.removeItem('creeklab-fell'); return f; } catch (e) { return null; } })() || PICQ.fell;
+      if (fell) { note = QN[fell[0]] + ' did not open on this device, so the picture is back to ' + QN[window.QUALITY] + '.'; console.warn(note, fell[1]); }
       started = true; if (!target) target = O.scene || back || 'desk'; asked = target;
       await run(true); if (dead) return;
       applySize();

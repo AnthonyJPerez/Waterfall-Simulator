@@ -50,14 +50,14 @@ with a changed shader and an old `shaders/` stops with "this shader is not in th
 1. `npm start` while working: it translates on the spot and keeps nothing.
 2. `npm run shaders` when done, and commit `shaders/` together with the change.
 
-That opens each scene and makes one small edit to its ground. A shader the page first makes later than that is not found, so make every
-shader when its scene opens. (`E.later()` is the exception: it holds the old Photo look's shaders, which the page no longer shows.)
+That opens each scene as a desktop, as a phone and as a phone at the quality Sharp, makes one small edit to its ground and changes the core there
+and back (the button "Core"). A shader the page first makes later than that is not found, so make every shader when its scene opens. (`E.later()` is the exception: it holds the old Photo look's shaders, which the page no longer shows.)
 
 `shaders/index.jsonl` has one line for each shader; the code is in `shaders/code/`, one file for each different text. If two branches
 both added shaders, keep the lines of both.
 
 A changed shader leaves its old text behind. `npm run shaders -- --prune` takes out all that no scene asks for any more. It opens the scenes on
-weaker graphics chips too, which ask for a few others, and takes about half an hour. Do it now and then on the main branch, by itself: a
+weaker graphics chips too, which can ask for others, and takes about three quarters of an hour. Do it now and then on the main branch, by itself: a
 branch made before it can bring the old lines back when it is joined. `npm run check` then says so, and `npm run shaders -- --tidy` takes them out.
 
 ### Half precision
