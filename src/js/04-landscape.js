@@ -856,6 +856,44 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   L.airEnd = window.AIR_END ?? 1; // (0: the bubbles up to v109)
   L.airEddy = window.AIR_EDDY ?? 1; // (0: the eddies only blur the bubbles and the foam, as up to v112)
   const AIR_BODY = L.airEnd ? AIR_BODY1 : AIR_BODY0;
+  // ((v112) a hydraulic jump as long as it is in nature. Water deep and slow against water shallow and fast: depth-averaged water makes that a step one cell long, a
+  // pointed heap at the foot of Rock slide's chute. In a real jump the head that is lost first turns into turbulence, and turbulence presses as water does:
+  // it holds the surface down at first and lets it rise as it dies away. TK holds that turbulence, k (its energy for each kg): the current carries it, it gains
+  // the head that slowing water loses on its way, less what its own press takes up (TK_A k), and it dies away with TK_C k^1.5 / depth, as in any k model, where
+  // turbulence also mixes, with 0.09 / TK_C sqrt(k) depth: the water beside a jet is dragged along, and the turbulence itself spreads. Without that a jet stayed as
+  // narrow as it came, in a trough of its own. The solver does the pressing and the mixing (ncTurb). The two numbers were fitted to measured jumps (Chanson: surface
+  // (x / roller)^0.44, roller 160 tanh(Fr / 20) - 12 depths) at Froude numbers 2.5, 4, 6.2 and 8, off by 19% of the roller on average; there is no length in the
+  // rule, so it is the same at any size. Once a frame: a frame's way is followed back up the stream, so it holds at 15 frames a second.
+  // o: k, whether there is any here or beside, how strongly it mixes)
+  const TK_A = 1.5, TK_C = 0.5, TK_BODY = `
+  uniform sampler2D uTk;
+  void main(){
+    ivec2 c=ivec2(gl_FragCoord.xy); vec4 s=S(c); o=vec4(0.); if(s.x<=1e-3) return;
+    float top=s.x+B(c), H=0., K=0., W=0.; vec2 V=vec2(0.), p=vec2(c)+0.5, v=s.yz;
+    // (most water has none and makes none: where there was none here or beside nor where this water comes from, and it has not lost the hundredth of its depth below
+    // which k counts as nothing, that is the answer. A third of the reads)
+    float m=max(max(texelFetch(uTk,max(c-ivec2(1,0),ivec2(0)),0).r,texelFetch(uTk,min(c+ivec2(1,0),uN-1),0).r),max(texelFetch(uTk,max(c-ivec2(0,1),ivec2(0)),0).r,texelFetch(uTk,min(c+ivec2(0,1),uN-1),0).r));
+    if(m==0.){ ivec2 h=clamp(ivec2(floor(p-0.5*v*uDt/uDx)),ivec2(0),uN-1); vec4 a=S(h); vec2 b=a.x>1e-3 && B(h)<top ? a.yz : v; ivec2 n=clamp(ivec2(floor(p-b*uDt/uDx)),ivec2(0),uN-1); a=S(n);
+      if(dot(a.yz,a.yz)-dot(v,v)<0.02*s.x && texelFetch(uTk,c,0).r==0. && texelFetch(uTk,n,0).g==0.) return; }
+    // (back up the stream for a frame, with the current that runs half the way there: first there, then all the way. One cell's current in place of the mean of four was too
+    // rough a guide: spikes of 15 to 25 cm came and went at 15 frames a second)
+    for(int g=0;g<2;g++){ vec2 q=p-v*uDt/uDx*(g==0 ? 0.5 : 1.)-0.5, f=fract(q); ivec2 i=ivec2(floor(q)); H=0.; K=0.; W=0.; V=vec2(0.);
+      for(int j=0;j<4;j++){ ivec2 e=ivec2(j%2,j/2), n=clamp(i+e,ivec2(0),uN-1); vec4 a=S(n); float z=B(n); // (only water that this water hangs together with: not what leaps from a ledge above)
+        if(a.x>1e-3 && z<top){ float w=(e.x==1 ? f.x : 1.-f.x)*(e.y==1 ? f.y : 1.-f.y); W+=w; V+=w*a.yz; H+=w*(0.5*dot(a.yz,a.yz)+9.81*(a.x+z)); K+=w*texelFetch(uTk,n,0).r; } }
+      if(g==0 && W>1e-3) v=V/W; }
+    float k=0.; if(W>1e-3){ H/=W; K/=W; V/=W; float d=(H-0.5*dot(s.yz,s.yz)-9.81*top)/(1.+A_);
+      k=max(K+min(d,max(dot(V,V)-dot(s.yz,s.yz),0.)*0.5),0.); } // (no more than it lost by slowing down: what rubs off on the bed stays out)
+    float r=1.+0.5*uDt*C_*sqrt(k)/s.x; k/=r*r;
+    // (it spreads: four places round where the water came from, as far off as it mixes in a frame)
+    float l=2.*sqrt(uDt*M_*sqrt(max(k,K))*s.x)/uDx; if(l>0.5){ float a=0., b=0.;
+      for(int j=0;j<4;j++){ vec2 e=(j<2 ? vec2(0.8,0.6) : vec2(-0.6,0.8))*(j%2==0 ? l : -l); ivec2 n=clamp(ivec2(floor(p-v*uDt/uDx+e)),ivec2(0),uN-1); if(S(n).x>1e-3 && B(n)<top){ a+=texelFetch(uTk,n,0).r; b+=1.; } }
+      if(b>0.) k=max(k+(a/b-K)*0.25*b,0.); }
+    if(k<1e-2*s.x) k=0.;
+    o=vec4(k,max(k,m)>0. ? 1. : 0.,M_*sqrt(k)*s.x,0.); }`.replace(/A_/g, TK_A.toFixed(2)).replace(/C_/g, TK_C.toFixed(2)).replace(/M_/g, (0.09 / TK_C).toFixed(3));
+  L.jumpA = window.JUMP_A ?? TK_A; const pTk = L.jumpA > 0 ? E.program(SIMHDR + TK_BODY) : null; let tkZ = null; L.tk = null; L.tkN = 0; // (window.JUMP_A = 0: jumps as steps, as up to v111)
+  L.tkTex = () => L.tk ? L.tk.a : tkZ || (tkZ = E.tex(1, 1, { fmt: 'rgba16f', nearest: true }));
+  const tkStep = dt => { if (!pTk) return; if (!L.tk) { const o = E.own; E.own = L.own || o; L.tk = E.pingpong(SW, SH, { fmt: 'rgba16f', nearest: true }); E.own = o; L.tk.a.lazy = L.tk.b.lazy = true; E.clear(L.tk.a); }
+    E.pass(pTk, { uTk: L.tk.a, uState: L.state.a, uB: L.simB, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain }, L.tk.b); L.tk.swap(); L.tkN++; };
   const airOn = !/#define NO_AIR/.test(cfg.glsl);
   let pAir = airOn ? E.program(SIMHDR + AIR_BODY) : null;
   L.air = airOn ? E.pingpong(SW, SH, { fmt: 'rgba16f' }) : null;
@@ -863,6 +901,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   L.hitMap = null; // set by the falling-water particles when the scene has them
   const air1 = E.tex(1, 1, { fmt: 'rgba32f', nearest: true }); let still = null; L.surfCur = null; // (the look hands over the current at the surface)
   L.airStep = function (dt) {
+    if (dt > 0) tkStep(dt);
     if (!pAir || !(dt > 0)) return;
     E.pass(pAir, { uEddy: L.surfCur ? L.airEddy : 0, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow,
       uAirBoil: window.AIR_BOIL !== undefined ? window.AIR_BOIL : cfg.airBoil !== undefined ? cfg.airBoil : 1 }, L.air.b); // ((v71) the boil: 0 for v70's air
@@ -891,7 +930,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // written: L.state (depth, velocity, foam), so the foam, air, particles, rendering, picking, sound and goals are
   // unchanged. The classic solver above stays, and the two can be swapped live (L.setCore): the switch carries the water.
   const NCG = `
-  uniform sampler2D uQ; uniform float uEps, uNu;
+  uniform sampler2D uQ, uTk; uniform float uEps, uNu, uTkA;
 #define NC_G 9.81
 #define NC_TH 1.3
 #define NC_HDRY 1e-5
@@ -901,8 +940,17 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   float ncSteep(vec2 sx, vec2 sy){ vec2 g=vec2(sx.y-sx.x, sy.y-sy.x)/uDx; return uNu>0. ? sqrt(min(1.+dot(g,g),30.)) : 1.; }
   // ((v104) what friction leaves of the discharge m after dt: a smooth film's law and a rough bed's (cf), solved together, exactly. k: ncSteep's)
   float ncDrag(float m, float hf, float cf, float k, float dt){ float v=dt*k/(hf*hf), a=1.+3.*uNu*v, b=v*cf*m/max(m+500.*uNu,1e-12); return 2./(a+sqrt(a*a+4.*b*m)); }
+  // ((v112) turbulence (TK_BODY) presses as water does, A grad(depth k), and mixes neighbours that hang together: what the two take from a cell's flow in a second.
+  // The mixing goes no faster than the step can follow. p, E, W, N, S: (depth, surface, velocity) of the cell and its four neighbours, which the step has read already: reading
+  // them here again took half of the time)
+  vec2 ncTurbF(vec4 p, vec4 a, float m, float lim){ float h=min(min(p.x,a.x),min(p.y-a.y+a.x,a.y-p.y+p.x)); return h>1e-3 ? h*min(0.5*m/uDx,lim)*(a.zw-p.zw) : vec2(0.); }
+  vec2 ncTurb(ivec2 c, vec4 p, vec4 E, vec4 W, vec4 N, vec4 S, float dt){ if(uTkA<=0. || p.x<=NC_HDRY) return vec2(0.); vec4 tk=texelFetch(uTk,c,0); if(tk.g<=0.) return vec2(0.);
+    vec4 e=texelFetch(uTk,min(c+ivec2(1,0),uN-1),0), w=texelFetch(uTk,max(c-ivec2(1,0),ivec2(0)),0), n=texelFetch(uTk,min(c+ivec2(0,1),uN-1),0), s=texelFetch(uTk,max(c-ivec2(0,1),ivec2(0)),0);
+    float lim=0.2*uDx/dt;
+    return (0.5*uTkA*vec2(E.x*e.r-W.x*w.r, N.x*n.r-S.x*s.r)-ncTurbF(p,E,tk.b+e.b,lim)-ncTurbF(p,W,tk.b+w.b,lim)-ncTurbF(p,N,tk.b+n.b,lim)-ncTurbF(p,S,tk.b+s.b,lim))/uDx; }
   // the velocity of a cell's water, kept finite as its depth goes to nothing (exact once the depth passes uEps)
   vec2 ncU(vec4 q){ float h2=q.x*q.x; return q.x>NC_HDRY ? 2.*q.x*q.yz/(h2+max(h2,uEps*uEps)) : vec2(0.); }
+  vec4 ncP(vec4 q){ return vec4(q.x,q.x+q.w,ncU(q)); }
   // the generalised minmod slope of (depth, surface, normal velocity, tangential velocity), all four at once
   vec4 ncLim(vec4 m, vec4 c, vec4 p){ vec4 a=NC_TH*(c-m), b=0.5*(p-m), d=NC_TH*(p-c);
     vec4 lo=min(a,min(b,d)), hi=max(a,max(b,d)); return max(lo,vec4(0.))+min(hi,vec4(0.)); }
@@ -1007,6 +1055,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
 #endif
       vec3 dq=vec3(fW.x-fE.x+fS.x-fN.x, fW.w-fE.y+fS.z-fN.z, fW.z-fE.z+fS.w-fN.y)/uDx;
       vec4 sc4=texelFetch(uSC,c,0); dq.yz+=sc4.xy;
+      if(uTkA>0.) dq.yz-=ncTurb(c,ncP(q4),ncP(Qf(c+X)),ncP(Qf(c-X)),ncP(Qf(c+Y)),ncP(Qf(c-Y)),dt); // ((v112))
 #ifdef IMPACT_HEAD
       // falling water presses on the pool where it lands, as in the classic solver (a pressure head, uneven in time)
       { vec4 ic=texelFetch(uImpB,c,0);
@@ -1173,6 +1222,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
 #endif
         vec3 dq=vec3(fW.x-fE.x+fS.x-fN.x, fW.w-fE.y+fS.z-fN.z, fW.z-fE.z+fS.w-fN.y)/uDx;
         dq.yz+=sc;
+      dq.yz-=ncTurb(c,vec4(q4.x,q4.x+q4.w,u),vec4(qE.x,qE.x+qE.w,uE),vec4(qW.x,qW.x+qW.w,uW),vec4(qN.x,qN.x+qN.w,uN_),vec4(qS.x,qS.x+qS.w,uS),dt); // ((v112))
 #ifdef IMPACT_HEAD
         if(uFallsC<0.5 && q4.x>NC_HDRY){ vec4 ic=texelFetch(uImpB,c,0);
           if(ic.g>0.){ vec2 pw=(vec2(c)+0.5)*uDx; float im=max(0.,0.3+2.*(2.*noise3(vec3(pw/0.5, uTime*3.))-1.));
@@ -1203,7 +1253,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
     gl_Position= on>0.5 ? vec4(p*2.-1., 0., 1.) : vec4(2.,2.,0.,1.); }`;
   // ((v83f) the same stage in WGSL. P: the numbers; q cells hold (depth, discharge x, discharge y, bed)
   const K_HEAD = `
-struct PP { n: vec2<i32>, bn: vec2<i32>, stage: f32, dx: f32, eps: f32, mann: f32, d84: f32, qv: f32, fallsC: f32, time: f32, all: f32, rad: f32, falls: f32, wk: f32, nu: f32, hc: f32, at: f32, sdt: f32, lim: f32, idx: f32, fa: f32, fb: f32, cf: f32 }
+struct PP { n: vec2<i32>, bn: vec2<i32>, stage: f32, dx: f32, eps: f32, mann: f32, d84: f32, qv: f32, fallsC: f32, time: f32, all: f32, rad: f32, falls: f32, wk: f32, nu: f32, hc: f32, at: f32, sdt: f32, lim: f32, idx: f32, fa: f32, fb: f32, cf: f32, tka: f32 }
 // (at: which stage of the step this is, from 1; sdt: the substep's length;
 // lim: the fastest a cell may be in it before it is slowed, half a cell a substep; idx: 1 / dx; fa, fb: what friction needs that is the same for every cell)
 // (stage: how much of the kept state this stage mixes in, 0 none; wk: how much of this stage is in the end result; rad: how many cells water can move in this step)
@@ -1212,7 +1262,7 @@ const G = 9.81; const HDRY = 1e-5;
 `, K_LIB = K_HEAD + `
 @group(1) @binding(0) var tQ: texture_2d<f32>; @group(1) @binding(1) var tQ0: texture_2d<f32>; @group(1) @binding(2) var tClk: texture_2d<f32>;
 @group(1) @binding(3) var tCur: texture_2d<f32>; @group(1) @binding(4) var tLip: texture_2d<f32>; @group(1) @binding(5) var tImp: texture_2d<f32>;
-@group(1) @binding(6) var<storage, read> list: array<u32>; @group(1) @binding(7) var<storage, read_write> lk: array<f32>; @group(1) @binding(8) var oQ: texture_storage_2d<rgba32float, write>;
+@group(1) @binding(6) var<storage, read> list: array<u32>; @group(1) @binding(7) var<storage, read_write> lk: array<f32>; @group(1) @binding(8) var oQ: texture_storage_2d<rgba32float, write>; @group(1) @binding(9) var tTk: texture_2d<f32>;
 fn Qf(c: vec2<i32>) -> vec4<f32> { return textureLoad(tQ, clamp(c, vec2<i32>(0), P.n - 1), 0); }
 // (depth, surface, velocity): what the slopes are taken of
 fn prim(q: vec4<f32>) -> vec4<f32> { let h2 = q.x * q.x; let k = select(0.0, 2.0 * q.x / (h2 + max(h2, P.eps * P.eps)), q.x > HDRY); return vec4<f32>(q.x, q.x + q.w, k * q.yz); }
@@ -1247,6 +1297,13 @@ fn face(a: vec2<i32>, e: vec2<i32>, l: vec4<f32>, r: vec4<f32>, ha: f32, hb: f32
   if (fl || rim(ha, hb)) { let sg = curS(a, e, ha, hb); if (sg > 0.0) { f = mix(f, vec4<f32>(0.0, wall(l.x, l.z), 0.0, wall(r.x, -r.z)), sg); } }
   let m = 0.5 * select(hb, ha, f.x > 0.0) * P.dx / dt; return f * select(1.0, m / abs(f.x), abs(f.x) > m) * pc; }
 fn Lw(c: vec2<i32>) -> vec4<f32> { if (any(c < vec2<i32>(0)) || any(c >= P.n)) { return vec4<f32>(0.0); } return textureLoad(tLip, c, 0); }
+// ((v112) turbulence (TK_BODY) presses as water does, and mixes: what it takes from a cell's flow, times dx. The mixing goes no faster than the substep can follow)
+fn turbF(p: vec4<f32>, a: vec4<f32>, m: f32, lim: f32) -> vec2<f32> { let h = min(min(p.x, a.x), min(p.y - a.y + a.x, a.y - p.y + p.x)); return select(vec2<f32>(0.0), h * min(0.5 * m / P.dx, lim) * (a.zw - p.zw), h > 1e-3); }
+fn Tk(c: vec2<i32>) -> vec4<f32> { if (P.tka <= 0.0) { return vec4<f32>(0.0); } return textureLoad(tTk, clamp(c, vec2<i32>(0), P.n - 1), 0); }
+fn turb5(p: vec4<f32>, E: vec4<f32>, W: vec4<f32>, N: vec4<f32>, S: vec4<f32>, tk: vec4<f32>, e: vec4<f32>, w: vec4<f32>, n: vec4<f32>, s: vec4<f32>, dt: f32) -> vec2<f32> { let lim = 0.2 * P.dx / dt;
+  return 0.5 * P.tka * vec2<f32>(E.x * e.r - W.x * w.r, N.x * n.r - S.x * s.r) - turbF(p, E, tk.b + e.b, lim) - turbF(p, W, tk.b + w.b, lim) - turbF(p, N, tk.b + n.b, lim) - turbF(p, S, tk.b + s.b, lim); }
+fn turb(c: vec2<i32>, p: vec4<f32>, E: vec4<f32>, W: vec4<f32>, N: vec4<f32>, S: vec4<f32>, dt: f32) -> vec2<f32> { if (P.tka <= 0.0 || p.x <= HDRY) { return vec2<f32>(0.0); } let tk = Tk(c); if (tk.g <= 0.0) { return vec2<f32>(0.0); }
+  let X = vec2<i32>(1, 0); let Y = vec2<i32>(0, 1); return turb5(p, E, W, N, S, tk, Tk(c + X), Tk(c - X), Tk(c + Y), Tk(c - Y), dt); }
 fn hash13(p: vec3<f32>) -> f32 { var p3 = fract(p * 0.1031); p3 = p3 + dot(p3, p3.zyx + 31.32); return fract((p3.x + p3.y) * p3.z); }
 fn noise3(x: vec3<f32>) -> f32 { let i = floor(x); var f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(hash13(i), hash13(i + vec3<f32>(1.0, 0.0, 0.0)), f.x), mix(hash13(i + vec3<f32>(0.0, 1.0, 0.0)), hash13(i + vec3<f32>(1.0, 1.0, 0.0)), f.x), f.y),
@@ -1258,14 +1315,14 @@ fn pull(c: vec4<f32>, s: vec4<f32>, un: f32, sn: f32, edge: bool) -> f32 { let l
 fn steep(sx: vec2<f32>, sy: vec2<f32>) -> f32 { let g = vec2<f32>(sx.y - sx.x, sy.y - sy.x) * (2.0 / P.dx); return select(1.0, sqrt(min(1.0 + dot(g, g), 30.0)), P.nu > 0.0); }
 fn drag(m: f32, v: f32, cf: f32) -> f32 { let a = 1.0 + 3.0 * P.nu * v; let b = v * cf * m / max(m + 500.0 * P.nu, 1e-12); return 2.0 / (a + sqrt(a * a + 4.0 * b * m)); }
 // the end of the stage for one cell: its four faces (west, east, south, north) and the pull into the new state
-fn done(c: vec2<i32>, q: vec4<f32>, fW0: vec4<f32>, fE0: vec4<f32>, fS0: vec4<f32>, fN0: vec4<f32>, sc: vec2<f32>, sk: f32, dt: f32, fl: bool) {
+fn done(c: vec2<i32>, q: vec4<f32>, tb: vec2<f32>, fW0: vec4<f32>, fE0: vec4<f32>, fS0: vec4<f32>, fN0: vec4<f32>, sc: vec2<f32>, sk: f32, dt: f32, fl: bool) {
   var fW = fW0; var fE = fE0; var fS = fS0; var fN = fN0; var qs = vec3<f32>(q.x, 0.0, 0.0);
   if (q.x > HDRY || fE.x != 0.0 || fW.x != 0.0 || fN.x != 0.0 || fS.x != 0.0) {
     if (fl) { let wc = Lw(c); let rem = max(fE.x, 0.0) * wc.x + max(-fW.x, 0.0) * wc.y + max(fN.x, 0.0) * wc.z + max(-fS.x, 0.0) * wc.w;
       if (fW.x > 0.0) { fW = fW - Lw(c - vec2<i32>(1, 0)).x * vec4<f32>(fW.x, 0.0, fW.z, fW.y); } if (fE.x < 0.0) { fE = fE - Lw(c + vec2<i32>(1, 0)).y * vec4<f32>(fE.x, fE.w, fE.z, 0.0); }
       if (fS.x > 0.0) { fS = fS - Lw(c - vec2<i32>(0, 1)).z * vec4<f32>(fS.x, 0.0, fS.z, fS.y); } if (fN.x < 0.0) { fN = fN - Lw(c + vec2<i32>(0, 1)).w * vec4<f32>(fN.x, fN.w, fN.z, 0.0); }
       if (rem > 0.0) { let i = c.y * P.n.x + c.x; lk[i] = lk[i] + P.wk * dt * rem * P.dx / P.qv; } }
-    var dq = vec3<f32>(fW.x - fE.x + fS.x - fN.x, fW.w - fE.y + fS.z - fN.z, fW.z - fE.z + fS.w - fN.y) / P.dx; dq = dq + vec3<f32>(0.0, sc);
+    var dq = vec3<f32>(fW.x - fE.x + fS.x - fN.x, fW.w - fE.y + fS.z - fN.z, fW.z - fE.z + fS.w - fN.y) / P.dx; dq = dq + vec3<f32>(0.0, sc - tb / P.dx);
     if (P.fallsC < 0.5 && q.x > HDRY) { let ic = textureLoad(tImp, c, 0); if (ic.g > 0.0) { let pw = (vec2<f32>(c) + 0.5) * P.dx; let im = max(0.0, IMP_BASE + IMP_PULSE * (2.0 * noise3(vec3<f32>(pw / IMP_L, P.time * IMP_HZ)) - 1.0));
       let X = vec2<i32>(1, 0); let Y = vec2<i32>(0, 1); let z = vec2<i32>(0); let gr = vec2<f32>(textureLoad(tImp, min(c + X, P.n - 1), 0).r - textureLoad(tImp, max(c - X, z), 0).r, textureLoad(tImp, min(c + Y, P.n - 1), 0).r - textureLoad(tImp, max(c - Y, z), 0).r);
       dq = dq - vec3<f32>(0.0, G * q.x * im * gr / (2.0 * P.dx)); } }
@@ -1281,7 +1338,7 @@ var<workgroup> tp: array<vec4<f32>, 144>; var<workgroup> sx: array<vec4<f32>, 80
 fn at(x: i32, y: i32) -> i32 { return (y + 2) * 12 + x + 2; }
 @compute @workgroup_size(64) fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) li: u32) {
   if (wid.x >= list[0]) { return; }
-  let e = list[wid.x + 4u]; if (f32(e >> 25u) > P.at) { return; } let b = i32(e & 0xffffffu); let fl = ((e >> 24u) & 1u) != 0u; let o = vec2<i32>(b % P.bn.x, b / P.bn.x) * 8; let dt = textureLoad(tClk, vec2<i32>(0), 0).x;
+  let e = list[wid.x + 4u]; if (f32(e >> 25u) > P.at) { return; } let b = i32(e & 0x7fffffu); let fl = ((e >> 24u) & 1u) != 0u; let tq = (e & 0x800000u) != 0u; let o = vec2<i32>(b % P.bn.x, b / P.bn.x) * 8; let dt = textureLoad(tClk, vec2<i32>(0), 0).x;
   for (var i = i32(li); i < 144; i = i + 64) { tp[i] = prim(Qf(o + vec2<i32>(i % 12, i / 12) - 2)); }
   workgroupBarrier();
   for (var i = i32(li); i < 160; i = i + 64) { if (i < 80) { let x = i % 10 - 1; let y = i / 10; let k = at(x, y); sx[i] = slope(tp[k - 1], tp[k], tp[k + 1]); } else { let j = i - 80; let x = j % 8; let y = j / 8 - 1; let k = at(x, y); sy[j] = slope(tp[k - 12], tp[k], tp[k + 12]); } }
@@ -1295,12 +1352,13 @@ fn at(x: i32, y: i32) -> i32 { return (y + 2) * 12 + x + 2; }
   let x = i32(li % 8u); let y = i32(li / 8u); let c = o + vec2<i32>(x, y); if (any(c >= P.n)) { return; }
   let q = textureLoad(tQ, c, 0); let p = tp[at(x, y)]; let a = sx[y * 10 + x + 1]; let d = sy[(y + 1) * 8 + x];
   let sc = vec2<f32>(pull(p, a, p.z, a.z, c.x == 0), pull(p, d, p.w, d.w, c.y == 0)) * pace(p, dt);
-  done(c, q, fx[y * 9 + x], fx[y * 9 + x + 1], fy[y * 8 + x], fy[(y + 1) * 8 + x], sc, steep(a.xy, d.xy), dt, fl); }`,
+  var tb = vec2<f32>(0.0); if (tq) { tb = turb(c, p, tp[at(x + 1, y)], tp[at(x - 1, y)], tp[at(x, y + 1)], tp[at(x, y - 1)], dt); }
+  done(c, q, tb, fx[y * 9 + x], fx[y * 9 + x + 1], fy[y * 8 + x], fy[(y + 1) * 8 + x], sc, steep(a.xy, d.xy), dt, fl); }`,
   K_STRIP = K_LIB + `
 @compute @workgroup_size(64) fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) li: u32) {
   let w = wid.x * 8u + li / 8u; if (w >= list[0]) { return; }
-  let e = list[w + 4u]; if (f32(e >> 25u) > P.at) { return; } let b = i32(e & 0xffffffu); let fl = ((e >> 24u) & 1u) != 0u; let o = vec2<i32>(b % P.bn.x, b / P.bn.x) * 8 + vec2<i32>(0, i32(li % 8u)); if (o.y >= P.n.y) { return; } let dt = textureLoad(tClk, vec2<i32>(0), 0).x;
-  let X = vec2<i32>(1, 0); let Y = vec2<i32>(0, 1); var q = Qf(o); var p = prim(q); var pm = prim(Qf(o - X)); var q1 = Qf(o + X); var p1 = prim(q1);
+  let e = list[w + 4u]; if (f32(e >> 25u) > P.at) { return; } let b = i32(e & 0x7fffffu); let fl = ((e >> 24u) & 1u) != 0u; let tq = (e & 0x800000u) != 0u; let o = vec2<i32>(b % P.bn.x, b / P.bn.x) * 8 + vec2<i32>(0, i32(li % 8u)); if (o.y >= P.n.y) { return; } let dt = textureLoad(tClk, vec2<i32>(0), 0).x;
+  let X = vec2<i32>(1, 0); let Y = vec2<i32>(0, 1); var q = Qf(o); var p = prim(q); var kW = vec4<f32>(0.0); var kC = kW; if (tq) { kW = Tk(o - X); kC = Tk(o); } var pm = prim(Qf(o - X)); var q1 = Qf(o + X); var p1 = prim(q1);
   var s = slope(pm, p, p1); var fW = vec4<f32>(0.0); if (o.x > 0 && max(pm.x, p.x) > HDRY) { fW = face(o - X, X, pm + slope(prim(Qf(o - 2 * X)), pm, p), p - s, pm.x, p.x, min(pace(pm, dt), pace(p, dt)), dt, fl); }
   for (var i = 0; i < 8; i = i + 1) { let c = o + vec2<i32>(i, 0); if (c.x >= P.n.x) { break; }
     let q2 = Qf(c + 2 * X); let p2 = prim(q2); let s1 = slope(p, p1, p2); let pc = pace(p, dt); var fE = vec4<f32>(0.0); let ex = c.x + 1 < P.n.x;
@@ -1309,8 +1367,9 @@ fn at(x: i32, y: i32) -> i32 { return (y + 2) * 12 + x + 2; }
     if (max(p.x, max(pS.x, pN.x)) > HDRY) { let t = slope(pS, p, pN); sc.y = pull(p, t, p.w, t.w, c.y == 0); sk = steep(s.xy, t.xy); let ey = c.y + 1 < P.n.y;
       if (max(p.x, pN.x) > HDRY) { let l = (p + t).xywz; fN = face(c, Y, l, select(mirror(l), (pN - slope(p, pN, prim(Qf(c + 2 * Y)))).xywz, ey), p.x, pN.x, min(pc, pace(pN, dt)), dt, fl && ey); }
       if (c.y > 0 && max(p.x, pS.x) > HDRY) { fS = face(c - Y, Y, (pS + slope(prim(Qf(c - 2 * Y)), pS, p)).xywz, (p - t).xywz, pS.x, p.x, min(pc, pace(pS, dt)), dt, fl); } }
-    done(c, q, fW, fE, fS, fN, sc * pc, sk, dt, fl);
-    q = q1; p = p1; s = s1; q1 = q2; p1 = p2; fW = fE; } }`,
+    var tb = vec2<f32>(0.0); if (tq) { let kE = Tk(c + X); if (kC.g > 0.0 && p.x > HDRY) { tb = turb5(p, p1, pm, pN, pS, kC, kE, kW, Tk(c + Y), Tk(c - Y), dt); } kW = kC; kC = kE; }
+    done(c, q, tb, fW, fE, fS, fN, sc * pc, sk, dt, fl);
+    q = q1; pm = p; p = p1; s = s1; q1 = q2; p1 = p2; fW = fE; } }`,
   // ((v96) the same stage, leaner)
   K_LEAN = K_LIB + `
 fn paceL(p: vec4<f32>) -> f32 { let m = max(abs(p.z), abs(p.w)); let g = G * max(p.x, 0.0); let r = P.lim - m; if (r > 0.0 && g <= r * r) { return 1.0; } return min(1.0, P.lim / max(m + sqrt(g), 1e-6)); }
@@ -1329,22 +1388,22 @@ fn push(c: vec2<i32>, h: f32) -> vec2<f32> { let ic = textureLoad(tImp, c, 0); i
 fn rub(hf: f32, m: f32, sk: f32) -> f32 { var bb = 0.0; if (P.d84 > 0.0) { let h2 = hf * hf; bb = P.fa * (42.25 + 6.25 * pow(hf * P.fb, 1.6666667)) / (h2 * h2); } else { bb = P.fa * pow(hf, -2.3333333); }
   let a = 1.0 + 3.0 * P.nu * P.sdt * sk / (hf * hf); bb = bb * sk * m / max(m + 500.0 * P.nu, 1e-12); return 2.0 / (a + sqrt(a * a + 4.0 * bb * m)); }
 // the new state of a cell, from what its faces and the bed bring it (d, before the division by dx)
-fn put(c: vec2<i32>, q: vec4<f32>, d0: vec3<f32>, sk: f32) { var d = d0; if (P.fallsC < 0.5 && q.x > HDRY) { d = d - vec3<f32>(0.0, push(c, q.x)); }
+fn put(c: vec2<i32>, q: vec4<f32>, tb: vec2<f32>, d0: vec3<f32>, sk: f32) { var d = d0 - vec3<f32>(0.0, tb); if (P.fallsC < 0.5 && q.x > HDRY) { d = d - vec3<f32>(0.0, push(c, q.x)); }
   var qs = q.xyz + P.sdt * P.idx * d; qs.x = max(qs.x, 0.0); if (qs.x > HDRY) { qs = vec3<f32>(qs.x, qs.yz * rub(max(qs.x, P.eps), length(qs.yz), sk)); } else { qs = vec3<f32>(qs.x, 0.0, 0.0); }
   if (P.stage > 0.0) { qs = mix(qs, textureLoad(tQ0, c, 0).xyz, P.stage); } textureStore(oQ, c, vec4<f32>(max(qs.x, 0.0), qs.yz, q.w)); }
-fn doneL(c: vec2<i32>, q: vec4<f32>, fW0: vec4<f32>, fE0: vec4<f32>, fS0: vec4<f32>, fN0: vec4<f32>, sc: vec2<f32>, sk: f32, fl: bool) {
+fn doneL(c: vec2<i32>, q: vec4<f32>, tb: vec2<f32>, fW0: vec4<f32>, fE0: vec4<f32>, fS0: vec4<f32>, fN0: vec4<f32>, sc: vec2<f32>, sk: f32, fl: bool) {
   var fW = fW0; var fE = fE0; var fS = fS0; var fN = fN0;
   if (fl) { let wc = Lw(c); let rem = max(fE.x, 0.0) * wc.x + max(-fW.x, 0.0) * wc.y + max(fN.x, 0.0) * wc.z + max(-fS.x, 0.0) * wc.w;
     if (fW.x > 0.0) { fW = fW - Lw(c - vec2<i32>(1, 0)).x * vec4<f32>(fW.x, 0.0, fW.z, fW.y); } if (fE.x < 0.0) { fE = fE - Lw(c + vec2<i32>(1, 0)).y * vec4<f32>(fE.x, fE.w, fE.z, 0.0); }
     if (fS.x > 0.0) { fS = fS - Lw(c - vec2<i32>(0, 1)).z * vec4<f32>(fS.x, 0.0, fS.z, fS.y); } if (fN.x < 0.0) { fN = fN - Lw(c + vec2<i32>(0, 1)).w * vec4<f32>(fN.x, fN.w, fN.z, 0.0); }
     if (rem > 0.0) { let i = c.y * P.n.x + c.x; lk[i] = lk[i] + P.wk * P.sdt * rem * P.dx / P.qv; } }
-  put(c, q, vec3<f32>(fW.x - fE.x + fS.x - fN.x, fW.w - fE.y + fS.z - fN.z + sc.x, fW.z - fE.z + fS.w - fN.y + sc.y), sk); }
+  put(c, q, tb, vec3<f32>(fW.x - fE.x + fS.x - fN.x, fW.w - fE.y + fS.z - fN.z + sc.x, fW.z - fE.z + fS.w - fN.y + sc.y), sk); }
 `,
   K_STRIP1 = `
 @compute @workgroup_size(64) fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) li: u32) {
   let w = wid.x * 8u + li / 8u; if (w >= list[0]) { return; }
-  let e = list[w + 4u]; if (f32(e >> 25u) > P.at) { return; } let b = i32(e & 0xffffffu); let fl = ((e >> 24u) & 1u) != 0u; let o = vec2<i32>(b % P.bn.x, b / P.bn.x) * 8 + vec2<i32>(0, i32(li % 8u)); if (o.y >= P.n.y) { return; }
-  let X = vec2<i32>(1, 0); let Y = vec2<i32>(0, 1); var q = Qf(o); var p = prim(q); var pm = prim(Qf(o - X)); var q1 = Qf(o + X); var p1 = prim(q1); var pc = paceL(p);
+  let e = list[w + 4u]; if (f32(e >> 25u) > P.at) { return; } let b = i32(e & 0x7fffffu); let fl = ((e >> 24u) & 1u) != 0u; let tq = (e & 0x800000u) != 0u; let o = vec2<i32>(b % P.bn.x, b / P.bn.x) * 8 + vec2<i32>(0, i32(li % 8u)); if (o.y >= P.n.y) { return; }
+  let X = vec2<i32>(1, 0); let Y = vec2<i32>(0, 1); var q = Qf(o); var p = prim(q); var kW = vec4<f32>(0.0); var kC = kW; if (tq) { kW = Tk(o - X); kC = Tk(o); } var pm = prim(Qf(o - X)); var q1 = Qf(o + X); var p1 = prim(q1); var pc = paceL(p);
   var s = slope(pm, p, p1); var fW = vec4<f32>(0.0); if (o.x > 0 && max(pm.x, p.x) > HDRY) { fW = faceL(o - X, X, pm + slope(prim(Qf(o - 2 * X)), pm, p), p - s, pm.x, p.x, min(paceL(pm), pc), fl); }
   for (var i = 0; i < 8; i = i + 1) { let c = o + vec2<i32>(i, 0); if (c.x >= P.n.x) { break; }
     let q2 = Qf(c + 2 * X); let p2 = prim(q2); let s1 = slope(p, p1, p2); let pc1 = paceL(p1); var fE = vec4<f32>(0.0); let ex = c.x + 1 < P.n.x;
@@ -1353,18 +1412,19 @@ fn doneL(c: vec2<i32>, q: vec4<f32>, fW0: vec4<f32>, fE0: vec4<f32>, fS0: vec4<f
     if (max(p.x, max(pS.x, pN.x)) > HDRY) { let t = slope(pS, p, pN); sc.y = pullL(p, t, p.w, t.w, c.y == 0); sk = steep(s.xy, t.xy); let ey = c.y + 1 < P.n.y;
       if (max(p.x, pN.x) > HDRY) { let l = (p + t).xywz; fN = faceL(c, Y, l, select(mirror(l), (pN - slope(p, pN, prim(Qf(c + 2 * Y)))).xywz, ey), p.x, pN.x, min(pc, paceL(pN)), fl && ey); }
       if (c.y > 0 && max(p.x, pS.x) > HDRY) { fS = faceL(c - Y, Y, (pS + slope(prim(Qf(c - 2 * Y)), pS, p)).xywz, (p - t).xywz, pS.x, p.x, min(pc, paceL(pS)), fl); } }
-    doneL(c, q, fW, fE, fS, fN, sc * pc, sk, fl);
-    q = q1; p = p1; s = s1; pc = pc1; q1 = q2; p1 = p2; fW = fE; } }`,
+    var tb = vec2<f32>(0.0); if (tq) { let kE = Tk(c + X); if (kC.g > 0.0 && p.x > HDRY) { tb = turb5(p, p1, pm, pN, pS, kC, kE, kW, Tk(c + Y), Tk(c - Y), P.sdt); } kW = kC; kC = kE; }
+    doneL(c, q, tb, fW, fE, fS, fN, sc * pc, sk, fl);
+    q = q1; pm = p; p = p1; s = s1; pc = pc1; q1 = q2; p1 = p2; fW = fE; } }`,
   // (rows a and b, b above a; S and N the rows below and above them)
   K_PAIR = `
 @compute @workgroup_size(64) fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) li: u32) {
   let w = wid.x * 16u + li / 4u; if (w >= list[0]) { return; }
-  let e = list[w + 4u]; if (f32(e >> 25u) > P.at) { return; } let bk = i32(e & 0xffffffu); let fl = ((e >> 24u) & 1u) != 0u; let o = vec2<i32>(bk % P.bn.x, bk / P.bn.x) * 8 + vec2<i32>(0, 2 * i32(li % 4u)); if (o.y >= P.n.y) { return; }
+  let e = list[w + 4u]; if (f32(e >> 25u) > P.at) { return; } let bk = i32(e & 0x7fffffu); let fl = ((e >> 24u) & 1u) != 0u; let tq = (e & 0x800000u) != 0u; let o = vec2<i32>(bk % P.bn.x, bk / P.bn.x) * 8 + vec2<i32>(0, 2 * i32(li % 4u)); if (o.y >= P.n.y) { return; }
   let X = vec2<i32>(1, 0); let Y = vec2<i32>(0, 1); let two = o.y + 1 < P.n.y; let ey = o.y + 2 < P.n.y;
   var a = prim(Qf(o)); var a1 = prim(Qf(o + X)); var ca = paceL(a); var b = prim(Qf(o + Y)); var b1 = prim(Qf(o + X + Y)); var cb = paceL(b);
-  var sa: vec4<f32>; var sb: vec4<f32>; var wa = vec4<f32>(0.0); var wb = vec4<f32>(0.0);
-  { let m = prim(Qf(o - X)); sa = slope(m, a, a1); if (o.x > 0 && max(m.x, a.x) > HDRY) { wa = faceL(o - X, X, m + slope(prim(Qf(o - 2 * X)), m, a), a - sa, m.x, a.x, min(paceL(m), ca), fl); } }
-  { let m = prim(Qf(o - X + Y)); sb = slope(m, b, b1); if (o.x > 0 && max(m.x, b.x) > HDRY) { wb = faceL(o - X + Y, X, m + slope(prim(Qf(o - 2 * X + Y)), m, b), b - sb, m.x, b.x, min(paceL(m), cb), fl); } }
+  var la: vec4<f32>; var lb: vec4<f32>; var ka = vec4<f32>(0.0); var kb = ka; var ja = ka; var jb = ka; if (tq) { ka = Tk(o); kb = Tk(o + Y); ja = Tk(o - X); jb = Tk(o - X + Y); } var sa: vec4<f32>; var sb: vec4<f32>; var wa = vec4<f32>(0.0); var wb = vec4<f32>(0.0);
+  { let m = prim(Qf(o - X)); la = m; sa = slope(m, a, a1); if (o.x > 0 && max(m.x, a.x) > HDRY) { wa = faceL(o - X, X, m + slope(prim(Qf(o - 2 * X)), m, a), a - sa, m.x, a.x, min(paceL(m), ca), fl); } }
+  { let m = prim(Qf(o - X + Y)); lb = m; sb = slope(m, b, b1); if (o.x > 0 && max(m.x, b.x) > HDRY) { wb = faceL(o - X + Y, X, m + slope(prim(Qf(o - 2 * X + Y)), m, b), b - sb, m.x, b.x, min(paceL(m), cb), fl); } }
   for (var i = 0; i < 8; i = i + 1) { let c = o + vec2<i32>(i, 0); if (c.x >= P.n.x) { break; } let ex = c.x + 1 < P.n.x;
     let a2 = prim(Qf(c + 2 * X)); let ta = slope(a, a1, a2); let ca1 = paceL(a1); var ea = vec4<f32>(0.0); if (max(a.x, a1.x) > HDRY) { let l = a + sa; ea = faceL(c, X, l, select(mirror(l), a1 - ta, ex), a.x, a1.x, min(ca, ca1), fl && ex); }
     let b2 = prim(Qf(c + 2 * X + Y)); let tb = slope(b, b1, b2); let cb1 = paceL(b1); var eb = vec4<f32>(0.0); if (max(b.x, b1.x) > HDRY) { let l = b + sb; eb = faceL(c + Y, X, l, select(mirror(l), b1 - tb, ex), b.x, b1.x, min(cb, cb1), fl && ex); }
@@ -1373,8 +1433,10 @@ fn doneL(c: vec2<i32>, q: vec4<f32>, fW0: vec4<f32>, fE0: vec4<f32>, fS0: vec4<f
     if (c.y > 0 && max(a.x, S.x) > HDRY) { fS = faceL(c - Y, Y, (S + slope(prim(Qf(c - 2 * Y)), S, a)).xywz, (a - ya).xywz, S.x, a.x, min(ca, paceL(S)), fl); }
     if (max(a.x, b.x) > HDRY) { let l = (a + ya).xywz; fM = faceL(c, Y, l, select(mirror(l), (b - yb).xywz, two), a.x, b.x, min(ca, cb), fl && two); }
     if (max(b.x, N.x) > HDRY) { let l = (b + yb).xywz; fN = faceL(c + Y, Y, l, select(mirror(l), (N - slope(b, N, prim(Qf(c + 3 * Y)))).xywz, ey), b.x, N.x, min(cb, paceL(N)), fl && ey); }
-    doneL(c, textureLoad(tQ, c, 0), wa, ea, fS, fM, pa, steep(sa.xy, ya.xy), fl); if (two) { doneL(c + Y, textureLoad(tQ, c + Y, 0), wb, eb, fM, fN, pb, steep(sb.xy, yb.xy), fl); }
-    a = a1; sa = ta; ca = ca1; a1 = a2; wa = ea; b = b1; sb = tb; cb = cb1; b1 = b2; wb = eb; } }`,
+    var ua = vec2<f32>(0.0); var ub = vec2<f32>(0.0); if (tq) { let ia = Tk(c + X); let ib = Tk(c + X + Y); if (ka.g > 0.0 && a.x > HDRY) { ua = turb5(a, a1, la, b, S, ka, ia, ja, kb, Tk(c - Y), P.sdt); }
+    if (kb.g > 0.0 && b.x > HDRY) { ub = turb5(b, b1, lb, N, a, kb, ib, jb, Tk(c + 2 * Y), ka, P.sdt); } ja = ka; ka = ia; jb = kb; kb = ib; }
+    doneL(c, textureLoad(tQ, c, 0), ua, wa, ea, fS, fM, pa, steep(sa.xy, ya.xy), fl); if (two) { doneL(c + Y, textureLoad(tQ, c + Y, 0), ub, wb, eb, fM, fN, pb, steep(sb.xy, yb.xy), fl); }
+    la = a; lb = b; a = a1; sa = ta; ca = ca1; a1 = a2; wa = ea; b = b1; sb = tb; cb = cb1; b1 = b2; wb = eb; } }`,
   // the block map in place of NC_RED1, with the cells the water spans in w: x0 + 8 x1 + 64 y0 + 512 y1
   K_RED = K_HEAD + `
 @group(1) @binding(0) var tR: texture_2d<f32>; @group(1) @binding(1) var tP: texture_2d<f32>; @group(1) @binding(2) var oR: texture_storage_2d<rgba32float, write>;
@@ -1384,7 +1446,8 @@ fn doneL(c: vec2<i32>, q: vec4<f32>, fW0: vec4<f32>, fE0: vec4<f32>, fS0: vec4<f
     if (v.x > HDRY) { let cw = sqrt(G * v.x); g = max(g, cw); a = max(a, max(abs(v.y), abs(v.z)) / max(v.x, P.eps) + cw); lo = min(lo, vec2<i32>(i, j)); hi = max(hi, vec2<i32>(i, j)); } } }
   if (hi.x >= 0) { textureStore(oR, bc, vec4<f32>(a, 8.0, g, f32(lo.x + 8 * hi.x + 64 * lo.y + 512 * hi.y))); } else { textureStore(oR, bc, vec4<f32>(0.0, max(textureLoad(tP, bc, 0).y - 1.0, 0.0), 0.0, 0.0)); } }`,
   // the list: every block that has water in it, had it a few steps ago, or that water could get into in this step (P.rad
-  // cells, counted along the grid's lines; P.all: every block), with a mark on the blocks where a lip or a falling sheet's curtain touches (kept in fbit by K_FALL). list[0]: how many
+  // cells, counted along the grid's lines; P.all: every block), with a mark on the blocks where a lip or a falling sheet's curtain touches (kept in fbit by K_FALL),
+  // and one (bit 23) on those with turbulence in them (K_TURB): the others need not look for it. list[0]: how many
   // ((v106) from bit 25: how many cells away the water still is, 0 where a block holds some or did a few steps ago. Water moves one cell a stage, so
   // a stage leaves the blocks alone that it can't have reached: dry in every copy of the state, or they would still be counted as wet)
   K_LIST = K_HEAD + `
@@ -1394,18 +1457,23 @@ var<workgroup> wn: atomic<u32>;
   for (var b = i32(li); b < nb; b = b + 256) { let c = vec2<i32>(b % P.bn.x, b / P.bn.x); var far = select(99, 0, P.all > 0.5 || textureLoad(tR, c, 0).y > 0.5);
     for (var j = -r; j <= r && far > 0; j = j + 1) { for (var i = -r; i <= r; i = i + 1) { let m = c + vec2<i32>(i, j); if (all(m >= vec2<i32>(0)) && all(m < P.bn)) { let t = textureLoad(tR, m, 0);
       if (t.y > 7.5) { let w = i32(t.w); let z = vec2<i32>(0); let gap = max(z, max(m * 8 + vec2<i32>(w & 7, (w >> 6u) & 7) - c * 8 - 7, c * 8 - m * 8 - vec2<i32>((w >> 3u) & 7, (w >> 9u) & 7))); far = min(far, gap.x + gap.y); } } } }
-    if (far <= reach) { let e = u32(b) | (u32(far) << 25u); list[atomicAdd(&wn, 1u) + 4u] = select(e, e | (1u << 24u), P.falls > 0.5 && fbit[b] != 0u); } }
+    if (far <= reach) { let e = u32(b) | (u32(far) << 25u) | (fbit[nb + b] << 23u); list[atomicAdd(&wn, 1u) + 4u] = select(e, e | (1u << 24u), P.falls > 0.5 && fbit[b] != 0u); } }
   workgroupBarrier(); if (li == 0u) { list[0] = atomicLoad(&wn); } }`,
   K_FALL = K_HEAD + `
 @group(1) @binding(0) var tCur: texture_2d<f32>; @group(1) @binding(1) var tLip: texture_2d<f32>; @group(1) @binding(2) var<storage, read_write> fbit: array<u32>;
 @compute @workgroup_size(64) fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) li: u32) { let b = i32(wid.x * 64u + li); if (b >= P.bn.x * P.bn.y) { return; }
   let o = vec2<i32>(b % P.bn.x, b / P.bn.x) * 8; var on = 0u; for (var j = -1; j <= 8 && on == 0u; j = j + 1) { for (var i = -1; i <= 8; i = i + 1) { let c = o + vec2<i32>(i, j); if (all(c >= vec2<i32>(0)) && all(c < P.n)) { if (textureLoad(tCur, c, 0).x > 0.0 || any(textureLoad(tLip, c, 0) != vec4<f32>(0.0))) { on = 1u; } } } }
   fbit[b] = on; }`,
+  K_TURB = K_HEAD + `
+@group(1) @binding(0) var tTk: texture_2d<f32>; @group(1) @binding(1) var<storage, read_write> fbit: array<u32>;
+@compute @workgroup_size(64) fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) li: u32) { let nb = P.bn.x * P.bn.y; let b = i32(wid.x * 64u + li); if (b >= nb) { return; }
+  let o = vec2<i32>(b % P.bn.x, b / P.bn.x) * 8; let m = min(vec2<i32>(8), P.n - o); var on = 0u; for (var j = 0; j < m.y && on == 0u; j = j + 1) { for (var i = 0; i < m.x; i = i + 1) { if (textureLoad(tTk, o + vec2<i32>(i, j), 0).g > 0.0) { on = 1u; break; } } }
+  fbit[nb + b] = on; }`,
   // the water the lips took in this step's stages, into the accounts
   K_ACC = K_HEAD + `
 @group(1) @binding(0) var tA: texture_2d<f32>; @group(1) @binding(1) var<storage, read> list: array<u32>; @group(1) @binding(2) var<storage, read_write> lk: array<f32>; @group(1) @binding(3) var oA: texture_storage_2d<rgba32float, write>;
 @compute @workgroup_size(64) fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) li: u32) { if (wid.x >= list[0]) { return; }
-  let b = i32(list[wid.x + 4u] & 0xffffffu); let c = vec2<i32>(b % P.bn.x, b / P.bn.x) * 8 + vec2<i32>(i32(li % 8u), i32(li / 8u)); if (any(c >= P.n)) { return; } let i = c.y * P.n.x + c.x; let v = lk[i]; if (v != 0.0) { lk[i] = 0.0; }
+  let b = i32(list[wid.x + 4u] & 0x7fffffu); let c = vec2<i32>(b % P.bn.x, b / P.bn.x) * 8 + vec2<i32>(i32(li % 8u), i32(li / 8u)); if (any(c >= P.n)) { return; } let i = c.y * P.n.x + c.x; let v = lk[i]; if (v != 0.0) { lk[i] = 0.0; }
   textureStore(oA, c, textureLoad(tA, c, 0) + vec4<f32>(v, v, 0.0, 0.0)); }`;
   // the first reduction, with the block map's countdown beside the fastest wave
   const NC_RED1 = `
@@ -1493,8 +1561,8 @@ var<workgroup> wn: atomic<u32>;
   const LISTED = { tile: 1, strip: 8, lean: 8, pair: 16 }, KB = 112; // (KB: bytes in PP) ((v96) the ways that work through the list of blocks: how many blocks each group of 64 takes)
   const KN = { listed: () => !!LISTED[KN.way], way: E.compCan && E.simWay || 'draw', k: null, dirty: true, u8: new Uint8Array(KB) }; KN.i32 = new Int32Array(KN.u8.buffer); KN.f32 = new Float32Array(KN.u8.buffer); NC1.kn = KN;
   const knMake = () => { const imp = t => t.replace(/IMP_BASE/g, '0.3').replace(/IMP_PULSE/g, '2.0').replace(/IMP_L/g, '0.5').replace(/IMP_HZ/g, '3.0');
-    KN.k = E._kn || (E._kn = { tile: E.kernel(imp(K_TILE), 'ttttttrbo', KB), strip: E.kernel(imp(K_STRIP), 'ttttttrbo', KB), lean: E.kernel(imp(K_LEAN + K_STRIP1), 'ttttttrbo', KB), pair: E.kernel(imp(K_LEAN + K_PAIR), 'ttttttrbo', KB), list: E.kernel(K_LIST, 'tbr', KB), red: E.kernel(K_RED, 'tto', KB), fall: E.kernel(K_FALL, 'ttb', KB), acc: E.kernel(K_ACC, 'trbo', KB) });
-    KN.nb = R1W * R1H; KN.list = E.kbuf(4 * (KN.nb + 4), 'water blocks'); KN.fbit = E.kbuf(4 * KN.nb, 'fall blocks'); KN.lk = E.kbuf(4 * SW * SH, 'lip water'); KN.z = E.tex(1, 1, { fmt: 'rgba32f', nearest: true }); E.clear(KN.z, [0, 0, 0, 0]); };
+    KN.k = E._kn || (E._kn = { tile: E.kernel(imp(K_TILE), 'ttttttrbot', KB), strip: E.kernel(imp(K_STRIP), 'ttttttrbot', KB), lean: E.kernel(imp(K_LEAN + K_STRIP1), 'ttttttrbot', KB), pair: E.kernel(imp(K_LEAN + K_PAIR), 'ttttttrbot', KB), list: E.kernel(K_LIST, 'tbr', KB), red: E.kernel(K_RED, 'tto', KB), fall: E.kernel(K_FALL, 'ttb', KB), turb: E.kernel(K_TURB, 'tb', KB), acc: E.kernel(K_ACC, 'trbo', KB) });
+    KN.nb = R1W * R1H; KN.list = E.kbuf(4 * (KN.nb + 4), 'water blocks'); KN.fbit = E.kbuf(8 * KN.nb, 'fall blocks'); KN.tkN = -1; KN.lk = E.kbuf(4 * SW * SH, 'lip water'); KN.z = E.tex(1, 1, { fmt: 'rgba32f', nearest: true }); E.clear(KN.z, [0, 0, 0, 0]); };
   L.q = E.pingpong(SW, SH, { fmt: 'rgba32f', nearest: true }); L.q1 = E.tex(SW, SH, { fmt: 'rgba32f', nearest: true });
   L.drn = E.tex(SW, SH, { fmt: 'r32f', nearest: true });
   L.fx = E.tex(SW, SH, { fmt: 'rgba32f', nearest: true }); L.fy = E.tex(SW, SH, { fmt: 'rgba32f', nearest: true }); L.sc = E.tex(SW, SH, { fmt: 'rgba32f', nearest: true });
@@ -1528,7 +1596,7 @@ var<workgroup> wn: atomic<u32>;
     let k = ncKf || Math.min(kw && NC1.rk > 1 ? Math.max(12, NCC.kmax) : NCC.kmax, Math.max(1, Math.ceil(dt * ncAmax * (NC1.on ? ncRoom() : 1.15) / (NCC.cfl * dx) - 1e-6)));
     const pl = kw ? plan(k, ncKf ? 1 : NC1.rk) : null; if (pl) k = pl.k;
     const rl = dt * Math.sqrt(cfg.unit || 1) * 60; // ((v106) this step's length in 1/60 s: what is given or mixed once a step goes by it)
-    st.k = k; if (kw) { if (!KN.k) knMake(); const I = KN.i32, Fv = KN.f32; I[0] = SW; I[1] = SH; I[2] = R1W; I[3] = R1H; Fv[5] = dx; Fv[6] = NCC.eps; Fv[16] = ncNu; Fv[17] = ncHc; Fv[24] = curF(); }
+    st.k = k; if (kw) { if (!KN.k) knMake(); const I = KN.i32, Fv = KN.f32; I[0] = SW; I[1] = SH; I[2] = R1W; I[3] = R1H; Fv[5] = dx; Fv[6] = NCC.eps; Fv[16] = ncNu; Fv[17] = ncHc; Fv[24] = curF(); Fv[25] = L.jumpA; }
     const UB = { uDomain: cfg.domain, uTime: L.time, uFlow: L.flow, uDx: dx, uN: [SW, SH], uB: L.simB };
     if (kw) { E.runKernel(KN.k.red, KN.u8, [L.q.a, NC1.r1.a, NC1.r1.b], Math.ceil(KN.nb / 64)); NC1.r1.swap(); }
     else if (NC1.on) { E.pass(NC1.red, { uR: L.q.a, uR1: NC1.r1.a, uRN: [SW, SH], uEps: NCC.eps, uKeep: 8, uDomain: cfg.domain }, NC1.r1.b); NC1.r1.swap(); }
@@ -1543,7 +1611,7 @@ var<workgroup> wn: atomic<u32>;
     if (!held) { NC1.ck = ncKf ? '' : ckey; clk = ncClk.a; }
     if (L.impStamp !== L.impSeen) {
       impBlur(); }
-    const U = Object.assign({ uClock: clk, uEps: NCC.eps, uMann: cfg.mann, uNu: ncNu, uHc: ncHc, uCurF: curF(), uD84: ncD84(), uImpB: L.impB, uFallsC: FC ? 1 : 0 }, UB); // ((v66) uFallsC)
+    const U = Object.assign({ uClock: clk, uEps: NCC.eps, uMann: cfg.mann, uNu: ncNu, uHc: ncHc, uCurF: curF(), uD84: ncD84(), uImpB: L.impB, uTk: L.tkTex(), uTkA: L.jumpA, uFallsC: FC ? 1 : 0 }, UB); // ((v66) uFallsC)
     const pFx = FC && FC.curtain ? FC.fluxProg() : pNcFlux; U.uCur = FC && FC.curtain ? FC.cur : noCur(); // ((v70) sheets as curtains)
     if (NC1.on) { // ((v81) one pass a stage, only the blocks near water)
       const every = NC1.allOn > 0; U.uR1 = NC1.r1.a; U.uAll = NC1.allOn > 0 || k > 8 ? 1 : k > 4 ? -1 : 0; /* (-1: two blocks around, for 5 to 8 substeps) */ if (NC1.allOn > 0) NC1.allOn--; const cnt = 6 * R1W * R1H;
@@ -1555,6 +1623,7 @@ var<workgroup> wn: atomic<u32>;
         NC1.bR = every ? 0 : Math.ceil(pl.n / 8); NC1.bT = every ? null : NC1.r1.a; st.stages = (st.stages || 0) + pl.n;
         if (FC && FC.curtain && cur.w !== SW) throw new Error('curtain size');
         if (FC && KN.dirty) { E.runKernel(K.fall, KN.u8, [FC.curtain ? cur : FC.lipW, lip, KN.fbit], Math.ceil(KN.nb / 64)); KN.dirty = false; }
+        if (L.tk && (every || KN.tkN !== L.tkN)) { E.runKernel(K.turb, KN.u8, [L.tk.a, KN.fbit], Math.ceil(KN.nb / 64)); KN.tkN = L.tkN; }
         E.runKernel(K.list, KN.u8, [NC1.r1.a, KN.list, KN.fbit], 1);
         const st1 = K[KN.way];
         // (three states of the grid: the one read, the one kept while it is needed, and one free to write)
@@ -1562,7 +1631,7 @@ var<workgroup> wn: atomic<u32>;
         for (const [e, n, m0, m1, w] of pl.g) { let kept = null;
           for (let j = 1; j <= n; j++) { if (j === m0 + 1) kept = q; const mix = j === m1; Fv[18] = NC1.gap === false ? 99 : ++at; Fv[4] = mix ? w : 0; Fv[15] = j > m0 && j <= m1 ? 1 - w : 1; Fv[11] = L.time + (t + e * (j - 1) / n) * dt / k;
             const to = T.find(x => x !== q && x !== kept);
-            const rs = [q, mix ? kept : KN.z, clk, cur, lip, L.impB, KN.list, KN.lk, to]; E.runKernel(st1, KN.u8, rs, wg); q = to; if (mix) kept = null; }
+            const rs = [q, mix ? kept : KN.z, clk, cur, lip, L.impB, KN.list, KN.lk, to, L.tkTex()]; E.runKernel(st1, KN.u8, rs, wg); q = to; if (mix) kept = null; }
           t += e; }
         { const r = T.filter(x => x !== q); L.q.a = q; L.q.b = r[0]; L.q1 = r[1]; }
         if (FC) FC.take(K.acc, KN);
@@ -1606,10 +1675,11 @@ var<workgroup> wn: atomic<u32>;
     if (L.core !== 'new' || !NC1.on || NC1.merge === 0) { for (let i = 0; i < n; i++) L.step(dt); return; }
     const cm = E.comp; E.comp = E.compCan && KN.way !== 'draw';
     NC1.ck = ''; ncFill = !!fill; // (the scene's first fill: many steps are queued before the wave can be read back, and it is speeding up)
-    while (n > 0) {
-      const kw = KN.listed(), kd = dt * ncAmax * ncRoom() / (NCC.cfl * dx), top = Math.max(1, Math.min(n, Math.floor((kw && NC1.rk > 1 ? 12 : NCC.kmax) / kd + 1e-6), Math.max(1, Math.round(NC1.stepMax * (cfg.unit ? 1 / Math.sqrt(cfg.unit) : 1) / dt)))); let m = 1, best = 0;
-      for (let j = 1; j <= top; j++) { const kj = Math.max(1, Math.ceil(j * kd - 1e-6)), e = j / ((kw ? plan(kj, NC1.rk).n / 2 : kj) + 2); if (e >= best) { best = e; m = j; } } // (2: the once-a-step passes cost about that many substeps on a phone)
-      stepNew(m * dt, m); n -= m;
+    while (n > 0) { // (the groups are chosen for all n at once: one at a time, by what suits the first best, 11 steps of 1.2 substeps went as 5 + 5 + 1 in place of 6 + 5, a tenth more)
+      const kw = KN.listed(), kd = dt * ncAmax * ncRoom() / (NCC.cfl * dx), top = Math.max(1, Math.min(n, Math.floor((kw && NC1.rk > 1 ? 12 : NCC.kmax) / kd + 1e-6), Math.max(1, Math.round(NC1.stepMax * (cfg.unit ? 1 / Math.sqrt(cfg.unit) : 1) / dt))));
+      const co = [0], m = [0], all = [0]; for (let i = 1; i <= n; i++) { if (i <= top) { const k = Math.max(1, Math.ceil(i * kd - 1e-6)); co[i] = (kw ? plan(k, NC1.rk).n / 2 : k) + 2; } // (2: the once-a-step passes cost about that many substeps on a phone)
+        all[i] = Infinity; for (let j = 1; j <= Math.min(i, top); j++) if (all[i - j] + co[j] <= all[i]) { all[i] = all[i - j] + co[j]; m[i] = j; } }
+      stepNew(m[n] * dt, m[n]); n -= m[n];
     }
     E.comp = cm;
   };
@@ -1688,7 +1758,7 @@ var<workgroup> wn: atomic<u32>;
   };
   // (v65, tests) each of the core's passes timed alone, n times
   L.coreProfile = async function (n) {
-    const dt = cfg.dt || 0.002, U = { uDomain: cfg.domain, uTime: L.time, uFlow: L.flow, uDx: dx, uN: [SW, SH], uB: L.simB, uClock: ncClk.a, uEps: NCC.eps, uMann: cfg.mann, uNu: ncNu, uHc: ncHc, uCurF: curF(), uCur: noCur(), uD84: 0, uImpB: L.impB, uQ: L.q.a, uQ0: L.q.a, uFX: L.fx, uFY: L.fy, uSC: L.sc, uStage: 0 };
+    const dt = cfg.dt || 0.002, U = { uDomain: cfg.domain, uTime: L.time, uFlow: L.flow, uDx: dx, uN: [SW, SH], uB: L.simB, uClock: ncClk.a, uEps: NCC.eps, uMann: cfg.mann, uNu: ncNu, uHc: ncHc, uCurF: curF(), uCur: noCur(), uD84: 0, uImpB: L.impB, uTk: L.tkTex(), uTkA: L.jumpA, uQ: L.q.a, uQ0: L.q.a, uFX: L.fx, uFY: L.fy, uSC: L.sc, uStage: 0 };
     const T = async f => { f(); await E.sync(); const t = performance.now(); for (let i = 0; i < n; i++) f(); await E.sync(); return (performance.now() - t) / n; };
     return { red1: await T(() => E.pass(pNcRed, { uR: L.q.a, uRN: [SW, SH], uCh: 0, uEps: NCC.eps, uDomain: cfg.domain }, ncR1)),
       red2: await T(() => E.pass(pNcRed, { uR: ncR1, uRN: [R1W, R1H], uCh: 1, uDomain: cfg.domain }, ncR2)),
