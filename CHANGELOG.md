@@ -1,5 +1,35 @@
 # Versions
 
+## v109 (24 December 2026)
+
+Water that runs freely over a step, dry stones beside a fall, and a page a quarter smaller. `dist/creek-lab.html` sha256 `3f59840ab66b47786127d3921cfa6afd9b925a6e78e1807580fe59a508b8d3e7`
+
+Water
+- Forest creek's upper step: the water runs over the edge between the two stones as a free fall. It used to run up into a clear dome just before
+  it, with a white bulge under it (`window.CURF = 0` brings that back). The creek holds 4% less water for it and settles within about a minute.
+- A stone beside a fall is dry above the water. White water used to run down it from 10 cm above the stream that feeds the fall
+  (`window.LIP_E = 1` brings that back).
+
+Under water
+- No straight edges flash up in the clouds of bubbles in Ledge falls and Rock slide any more.
+- Coming up under Ledge falls the view glides out about 9 cm deep, so the dark wall behind the fall stays out of sight.
+
+Buttons
+- The picture qualities Sharp, 1080p and 2K open on a phone. They stopped the page there, and because the level is remembered every later visit
+  ended the same way. A level that does not open is given up now: the page goes back to Native (Auto on a computer) by itself and says so.
+- "Core" works on the scene that is showing. It used to take effect only in a scene opened afterwards.
+
+Speed
+- 60% more of the water shader's sums are done in half precision, on chips that are quicker with it: the sun's sparkle, the light on the bed and
+  the light in the foam. At most 0.25% of the pixels differ by more than 8 of 255, and films show no flicker from it. No gain is
+  promised: a phone's chip found v108's copy only 1.5% quicker and kept full precision, and this one is not measured there yet.
+- The page is 18.2 MB instead of 24.2: 3,758 shaders that no scene asks for any more are gone.
+
+For whoever works on it
+- `npm run shaders` and `npm run scenes` open every scene as a phone at Sharp too, and press "Core" there and back.
+- `npm run shaders -- --prune` takes out shaders that no scene asks for, `-- --tidy` the index lines a merge with an older branch can bring back
+  (docs/BUILD.md).
+
 ## v108 (24 December 2026)
 
 Faster water on phones, and truer bubbles under a fall. `dist/creek-lab.html` sha256 `c45e988ec6145284ca434907720ea95262db96e4407594affb6995d60dc03473`
