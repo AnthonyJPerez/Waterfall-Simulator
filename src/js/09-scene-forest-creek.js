@@ -696,14 +696,13 @@ vec2 emitPos(vec3 h, vec3 h2){
       bake: { defs: '#define ROCK_KIT\n#define GROUND_TILES\n', U, nrmTail: '#ifdef GROUND_TILES\n      ao*=gGrAO;\n#endif\n' },
       rend: { defs: '#define SKY_MAP\n#define FOAM_TILES\n', U: { uSky0: sky.S0, uSkyB: sky.SB, uFoamT: fx.T, uFoamL: fx.L }, glsl: CK.fxGlsl(fx) } });
     L.simulate(window.WARM ?? 60, 0.0045);
-    POURCFG = () => ({ impactV: [1.0, 3.0, 1.5], res: window.LOWRES ? [256, 256] : [512, 512], emitGlsl: EMIT, defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.5 }, look: { flipbooks: true, grow: 1.2, maxStretch: 0.012, dropA: 0.3, dropShutter: 1 / 110, fluidR: 0.010, blurR: 0.016, edge0: 0.008, edge: 0.035, shutter: 1 / 400, dropR: 0.0025,
-        veil: { eAxis: [0, 1], geo: 1, geoV: 1.4 } }, emitBox: [0.4, 2.0, 16, 10.5],
+    POURCFG = () => ({ impactV: [1.0, 3.0, 1.5], res: window.LOWRES ? [256, 256] : [512, 512], emitGlsl: EMIT, defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.5 }, look: { flipbooks: true, dropA: 0.3, dropShutter: 1 / 110, fluidR: 0.010 }, emitBox: [0.4, 2.0, 16, 10.5],
       sunDir: norm3([0.45, 0.75, 0.5]), sunCol: [4.3, 3.9, 3.1], amb: [0.26, 0.33, 0.4],
       // (v60) the flipbook spray (Pour cfg.fx): the atlas, and what lights it (the ground's baked shadow, the canopy's
       // cookie and its height and range, CANOPY_H and CANOPY_RANGE of the creek's GLSL, and the panorama's sky light)
       fx: { B: fx.B, books: fx.books, fp: fx.geo.NB / 8, nrm: L.nrm, cookie: L.cookie, sky: sky.SB, canopy: [9, -30, -30, 80, 80], defines: window.FX_DEFS || {} } });
     P = window.NOPART ? null : Pour(L, POURCFG());
-    window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; if (ov.look && ov.look.veil) ov.look.veil = Object.assign({}, cf.look.veil, ov.look.veil); Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.__P = P; window.LIVE_SCENE.P = P; P.simulate(1.2, 1 / 120); return P; };
+    window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.__P = P; window.LIVE_SCENE.P = P; P.simulate(1.2, 1 / 120); return P; };
     window.__P = P; window.LIVE_SCENE = { L, P, zc, lvl, el };
     if (P) P.simulate(1.0, 1 / 120);
     } catch (err) {

@@ -283,12 +283,10 @@ vec3 pColor(vec3 p, vec3 rd, vec3 v, float seed){ return AMB_COL*1.4+SUN_COL*0.3
     L = Landscape({ fluxDamp: 0.996, renderGlsl, domain: [9.5, 6], terrRes: window.LOWRES && !window.SHARP2K && !window.SHARP ? [1216, 768] : [2432, 1536], simRes: [608, 384], dt: 0.0033, glsl });
     L.simulate(window.WARM ?? 30, 0.0033);
     POURCFG = () => ({ impactV: [1.0, 2.8, 1.5], res: window.LOWRES ? [256, 256] : [384, 384], emitBox: [1.8, 2.0, 4.4, 4.0], defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.5 },
-      look: { fluidR: 0.011, blurR: 0.018, edge0: 0.01, edge: 0.04, grow: 1.0, maxStretch: 0.01, shutter: 1 / 400, dropA: 0.35, dropShutter: 1 / 140, dropR: 0.002,
-        veil: { eAxis: [0, 1], geo: 1, geoV: 1.3 } },
-      sunDir: [0.55, 0.7, -0.45].map(x => x / Math.hypot(0.55, 0.7, 0.45)), sunCol: [4.6, 4.2, 3.5], amb: [0.3, 0.37, 0.46] });
+      look: { fluidR: 0.011, dropA: 0.35, dropShutter: 1 / 140 } });
     P = window.NOPART ? null : Pour(L, POURCFG());
     window.LIVE_SCENE = { L, P };
-    window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; if (ov.look && ov.look.veil) ov.look.veil = Object.assign({}, cf.look.veil, ov.look.veil); Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(1.2, 1 / 120); return 'ok'; };
+    window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(1.2, 1 / 120); return 'ok'; };
     if (P) P.simulate(1.0, 1 / 120);
   }
   SCENES.gardenWide = { setup, release };

@@ -412,7 +412,6 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
 vec3 applyVolumes(vec3 col, vec3 ro, vec3 rd, float tHit, vec2 fc){ return col; }
 `;
   let L = null, P = null, POURCFG = null;
-  const n3 = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
   // (v63) the playable unloads the scene (its Landscape destroyed, with its particles): the module lets go of them, so
   // that a later visit builds the scene again
   function release() { L = null; P = null; POURCFG = null; }
@@ -423,18 +422,10 @@ vec3 applyVolumes(vec3 col, vec3 ro, vec3 rd, float tHit, vec2 fc){ return col; 
     POURCFG = () => ({ impactV: [1.0, 3.4, 1.5], impactK: 0.1, res: window.LOWRES ? [192, 192] : [384, 384], emitBox: [3.7, 2.2, 4.5, 3.9], // emission is a steady rate with most of the particle pool left idle: when every free particle was re-used at once,
       // each clump that landed set off the next one and the ropes pulsed
       defines: { TRIES: 4, POUR_RATE: 0.26, POUR_PER_SEC: 1, PLUNGE_RATE: 0.2, POUR_D0: 0.012, POUR_D1: 0.1, POUR_DROP: 0.3, SPRAY_BOOST: 0.3, JET_H: 2.0, JET_P: 0.02, FILM_LIFT: 0.018 },
-      look: { fluidR: 0.015, blurR: 0.018, edge0: 0.016, edge: 0.05, grow: 1.0, maxStretch: 0.01, shutter: 1 / 400, dropA: 0.1, dropShutter: 1 / 30, dropR: 0.002, puffR: 0.035, puffA: 0.08, puffShare: 0.06,
-        // a small flow falls as a few clear ropes with bright cores that hold together from the lip to the pool;
-        // even their white parts stay see-through (aHi), with blue-grey hollows (tint), fine threads running their
-        // length (fibre) and no blown-out crests (crest), and only a little loose spray
-        // (lengths here are tenths of a metre, so the flow per metre of lip reads about 30 times larger than in the
-        // metre-scale scenes: the trickle-to-sheet thresholds and Horeni's breakup length are scaled to match; the
-        // threads are fixed to the scene, like Ledge falls, so overlapping water cannot bend them into worms)
-        veil: { geo: 1, eAxis: [0, 1], rQ0: 0.12, rQ1: 1.4, lbK: 1.0 } },
-      sunDir: n3([0.45, 0.7, -0.55]), sunCol: [4.4, 3.9, 3.2], amb: [0.42, 0.4, 0.38] });
+      look: { fluidR: 0.015, dropA: 0.1, dropShutter: 1 / 30 } });
     P = window.NOPART ? null : Pour(L, POURCFG());
     window.LIVE_SCENE = { L, P };
-    window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; if (ov.look && ov.look.veil) ov.look.veil = Object.assign({}, cf.look.veil, ov.look.veil); Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(1.0, 1 / 120); return 'ok'; };
+    window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(1.0, 1 / 120); return 'ok'; };
     if (P) P.simulate(0.8, 1 / 120);
   }
   SCENES.tabletop = { setup, release };
