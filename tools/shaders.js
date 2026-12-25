@@ -4,8 +4,8 @@
 //
 // A scene makes its shaders when it opens, the ground tools' shader at the first edit, and those that carry the water from one core to the
 // other when the button "Core" is pressed. So one tiny edit is made here, and the core is changed there and back. A shader that is first
-// made later than that is NOT asked for, and the page would stop at it: make it when the scene opens. (E.later() is
-// for the old Photo look, which the page no longer shows; its shaders are left out on purpose.)
+// made later than that is NOT asked for, and the page would stop at it: make it when the scene opens. (E.later()
+// makes a shader at its first draw; the look under water uses it, and makes all of its shaders at once while a page is built.)
 //
 // --prune takes out of shaders/ what no scene asks for any more. For that it opens every scene on weaker graphics chips as well (DEVICES), because
 // some of them ask for others: four times the work, about twelve minutes.

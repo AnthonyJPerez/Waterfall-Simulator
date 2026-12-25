@@ -250,37 +250,13 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   nd=normalize(n+vec3(-gg.y,0.,-gg.z)*0.02);
 }
 `;
-  const renderGlsl = `
-vec3 applyVolumes(vec3 col, vec3 ro, vec3 rd, float tHit, vec2 fc){ return col; }
-`;
-  const pglsl = `
-#define PLIFE 0.6
-#define DRAG 3.
-#define SUN_DIR normalize(vec3(0.55,0.7,-0.45))
-#define SUN_COL vec3(4.6,4.2,3.5)
-#define AMB_COL vec3(0.3,0.37,0.46)
-float tierX(float k, float z){ return 2.0+0.6*k+0.08*sin(z*5.+k*2.1)+0.05*sin(z*11.+k); }
-void emit(float id, float t, out vec3 pos, out vec3 vel, out float life){
-  vec3 h=hash33(vec3(id*0.71,t*13.1,id*0.013+t));
-  float k=floor(h.x*3.999); float z=2.55+h.y*0.9; float x=tierX(k,z)+0.12;
-  pos=vec3(x,1.25-0.27*(k+1.)+0.02,z);
-  float a=h.z*6.283;
-  vel=vec3(cos(a)*0.3+0.25,0.25+0.6*h.y*h.y,sin(a)*0.3);
-  life=0.15+0.3*fract(h.y*7.1);
-}
-vec3 turbulence(vec3 p, float t){ return vec3(noise(p.xz*6.+t)-0.5,0.,noise(p.zx*6.-t)-0.5)*1.5; }
-bool collide(vec3 p){ return false; }
-float pRadius(float seed, float life){ return 0.0012+0.0018*seed; }
-float pAlpha(float seed, float life){ return 0.35*smoothstep(0.,0.08,life); }
-vec3 pColor(vec3 p, vec3 rd, vec3 v, float seed){ return AMB_COL*1.4+SUN_COL*0.35; }
-`;
   let L = null, P = null, POURCFG = null;
   // (v63) the playable unloads the scene (its Landscape destroyed, with its particles): the module lets go of them, so
   // that a later visit builds the scene again
   function release() { L = null; P = null; POURCFG = null; }
   function setup() {
     if (L) return;
-    L = Landscape({ fluxDamp: 0.996, renderGlsl, domain: [9.5, 6], terrRes: window.LOWRES && !window.SHARP2K && !window.SHARP ? [1216, 768] : [2432, 1536], simRes: [608, 384], dt: 0.0033, glsl });
+    L = Landscape({ fluxDamp: 0.996, domain: [9.5, 6], terrRes: window.LOWRES && !window.SHARP2K && !window.SHARP ? [1216, 768] : [2432, 1536], simRes: [608, 384], dt: 0.0033, glsl });
     L.simulate(window.WARM ?? 30, 0.0033);
     POURCFG = () => ({ impactV: [1.0, 2.8, 1.5], res: window.LOWRES ? [256, 256] : [384, 384], emitBox: [1.8, 2.0, 4.4, 4.0], defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.5 },
       look: { fluidR: 0.011, dropA: 0.35, dropShutter: 1 / 140 } });

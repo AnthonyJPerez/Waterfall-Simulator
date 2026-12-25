@@ -268,7 +268,7 @@ E.init = async function (W, H, opts) {
   // are made and later (their methods run as their owner: E.adopt; the mesh target remade at a new size, the edit's
   // scratch copy, the pick and metrics targets), and E.release frees them all at once; a scene's setup runs as the
   // scene's owner, so anything else it makes is the scene's. A texture made with no owner (E.own null), or named by
-  // o.who, is shared: the post chain, the dummy texture
+  // o.who, is shared: the picture's targets, the dummy texture
   E.own = null;
   E.owners = new Set(); // ((v75b) live owners, for the saved water: E.owner numbers each (idx) among those of its name)
   E.owner = name => { const o = { name, tex: new Set(), progs: new Set(), dead: false, nk: {}, pps: [] }; let i = 0; const used = new Set(); for (const x of E.owners) if (x.name === name && !x.dead) used.add(x.idx); while (used.has(i)) i++; o.idx = i; E.owners.add(o); return o; };

@@ -1969,7 +1969,7 @@ void main(){ vec3 a=vec3(0.);
   return L;
 };
 // (v63) A Landscape owns every texture and program it makes (E.owner): the terrain, its bakes and the water's state when
-// it is made; the edit's scratch copy, the coarse-search and mesh targets (remade at each new picture size), the pick
+// it is made; the edit's scratch copy, the pick
 // and metrics targets and any program it compiles later, since its methods run as its owner (E.adopt). destroy() lets
 // go of all of it, after the particle systems made on it (Pour pushes itself on L.pours; they read its maps). Made
 // once per visit to a scene: a scene left is destroyed, a scene come back to is made again. A constructor that throws

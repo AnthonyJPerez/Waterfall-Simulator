@@ -379,11 +379,8 @@ ${G ? `  if(gLog>0.5){ float tn=abs(gLogUV.x-${f(gl.u0)}); // (moss along the tr
       if (L) return;
       const bi = bandInv(Y);
       const glsl = '#define SW_BAND_INV ' + f(bi.inv) + '\n' + sceneGlsl(Y, key, bi.dx);
-      const renderGlsl = `
-vec3 applyVolumes(vec3 col, vec3 ro, vec3 rd, float tHit, vec2 fc){ return col; }
-`;
       const low = window.LOWRES && !window.SHARP2K && !window.SHARP;
-      L = Landscape({ fluxDamp: 0.996, mann: key === 'dribble' ? 0.04 : 0.035, renderGlsl, domain: Y.domain, terrRes: low ? Y.terrResLow : Y.terrRes, simRes: Y.simRes.slice(), dt: Y.dt, glsl });
+      L = Landscape({ fluxDamp: 0.996, mann: key === 'dribble' ? 0.04 : 0.035, domain: Y.domain, terrRes: low ? Y.terrResLow : Y.terrRes, simRes: Y.simRes.slice(), dt: Y.dt, glsl });
       L.unit = 1; L.lps = lps(key); L.band = bi;
       { const G = Y.log; if (G) { const dx = G.b[0] - G.a[0], dz = G.b[1] - G.a[1], l = Math.hypot(dx, dz); L.trunk = { a: [G.a[0], G.a[1], dx / l, dz / l], b: [G.y, G.r, l, 1] }; } } // ((v82) for its bark)
       if (!window.NOFILL) L.fillPools(`max(swIn(p),step(B(c),swPool(p))*step(abs(p.y-swC(p.x)),${Y.run ? '0.6' : '0.9'}))`, 'swPool(p)'); // ((v80) out to the shore, or the first second is spent sloshing over the dry edge)

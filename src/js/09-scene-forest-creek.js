@@ -616,36 +616,6 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
 #endif
 }
 `;
-  const renderGlsl = CK.DROPS_GLSL + `
-vec3 applyVolumes(vec3 col, vec3 ro, vec3 rd, float tHit, vec2 fc){
-  float jit=hash12(fc+fract(uTime*3.7)*97.);
-  return col;
-}
-`;
-  const pglsl = `
-#define PLIFE 0.8
-#define DRAG 2.5
-#define SUN_DIR normalize(vec3(0.45,0.75,0.5))
-#define SUN_COL vec3(5.0,4.5,3.6)
-#define AMB_COL vec3(0.28,0.36,0.44)
-#define STEPL 1.5
-#define STEPH 0.32
-float zc(float x){ return 6.+1.5*sin(x*0.42)+0.55*sin(x*1.07+1.); }
-float elevS(float x){ return 3.0-STEPH*(x/STEPL); }
-void emit(float id, float t, out vec3 pos, out vec3 vel, out float life){
-  vec3 h=hash33(vec3(id*0.71,t*13.1,id*0.013+t));
-  float k=floor(1.+h.x*11.); float x=STEPL*(k+0.72)+h.y*0.1;
-  pos=vec3(x,3.0-STEPH*(k+1.)+0.09,zc(x)+(h.z-0.5)*1.8);
-  float a=h.z*6.283;
-  vel=vec3(cos(a)*0.4+0.4,0.4+1.0*h.y*h.y,sin(a)*0.4);
-  life=0.2+0.4*fract(h.y*7.1);
-}
-vec3 turbulence(vec3 p, float t){ return vec3(noise(p.xz*3.+t)-0.5,0.,noise(p.zx*3.-t)-0.5)*2.; }
-bool collide(vec3 p){ return false; }
-float pRadius(float seed, float life){ return 0.002+0.003*seed; }
-float pAlpha(float seed, float life){ return 0.3*smoothstep(0.,0.1,life); }
-vec3 pColor(vec3 p, vec3 rd, vec3 v, float seed){ return AMB_COL*1.4+SUN_COL*0.35; }
-`;
   const EMIT = `
 #define STEPL 1.5
 float zcE(float x){ return 6.+1.5*sin(x*0.42)+0.55*sin(x*1.07+1.); }
@@ -688,7 +658,7 @@ vec2 emitPos(vec3 h, vec3 h2){
     const terrRes = window.LOWRES && !window.SHARP2K && !window.SHARP ? [1024, 768] : [2048, 1536];
     const U = { uKitD: kit.D, uKitC: kit.C, uKitTexel: 16 / terrRes[0] };
     ground.C.forEach((t, i) => { U['uGrC' + i] = t; U['uGrA' + i] = ground.A[i]; });
-    L = Landscape({ fluxDamp: 0.996, mann: 0.025, momN: 2, renderGlsl, domain: [16, 12], terrRes, simRes: [512, 384], dt: 0.0045, glsl: glslOf(),
+    L = Landscape({ fluxDamp: 0.996, mann: 0.025, momN: 2, domain: [16, 12], terrRes, simRes: [512, 384], dt: 0.0045, glsl: glslOf(),
       bake: { defs: '#define ROCK_KIT\n#define GROUND_TILES\n', U, nrmTail: '#ifdef GROUND_TILES\n      ao*=gGrAO;\n#endif\n' } });
     L.simulate(window.WARM ?? 60, 0.0045);
     POURCFG = () => ({ impactV: [1.0, 3.0, 1.5], res: window.LOWRES ? [256, 256] : [512, 512], emitGlsl: EMIT, defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.5 }, look: { dropA: 0.3, dropShutter: 1 / 110, fluidR: 0.010 }, emitBox: [0.4, 2.0, 16, 10.5],

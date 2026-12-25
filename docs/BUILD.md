@@ -51,7 +51,7 @@ with a changed shader and an old `shaders/` stops with "this shader is not in th
 2. `npm run shaders` when done, and commit `shaders/` together with the change.
 
 That opens each scene as a desktop, as a phone and as a phone at the quality Sharp, makes one small edit to its ground and changes the core there
-and back (the button "Core"). A shader the page first makes later than that is not found, so make every shader when its scene opens. (`E.later()` is the exception: it holds the old Photo look's shaders, which the page no longer shows.)
+and back (the button "Core"). A shader the page first makes later than that is not found, so make every shader when its scene opens. (`E.later()` is the exception: it makes a shader at its first draw. The look under water uses it, and makes all of its shaders at once while the page is built.)
 
 `shaders/index.jsonl` has one line for each shader; the code is in `shaders/code/`, one file for each different text. If two branches
 both added shaders, keep the lines of both.

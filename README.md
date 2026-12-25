@@ -24,7 +24,7 @@ Node 20 or newer; nothing to install.
 | Path | What |
 |---|---|
 | `src/` | The page: `page.html`, `css/`, and `js/` in the order the page runs them |
-| `assets/` | Pictures of rock, moss, gravel, foam, spray, sky and plants |
+| `assets/` | Pictures of rock, moss, gravel, sky and plants |
 | `shaders/` | The page's GLSL shaders translated to WGSL (made by `npm run shaders`, not edited by hand) |
 | `vendor/` | three.js and Tweakpane |
 | `tools/` | Build, checks, test pictures |

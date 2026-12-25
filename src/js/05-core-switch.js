@@ -57,7 +57,6 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
 `;
     // (the grid exactly as asked: a phone's two-thirds grid (window.LOWRES) is not applied to a test bed)
     const PO = window.PLAY_OPTS || (window.PLAY_OPTS = {}), keep = PO.simScale; PO.simScale = 1;
-    try { return Landscape({ domain: o.domain, simRes: o.simRes.slice(), terrRes: o.terrRes || [o.simRes[0] * 2, o.simRes[1] * 2], dt: o.dt || 0.002, mann: o.mann || 1e-6, d84: o.d84, friction: o.friction, core: o.core, testbed: true,
-      renderGlsl: 'vec3 applyVolumes(vec3 col, vec3 ro, vec3 rd, float tHit, vec2 fc){ return col; }', glsl }); } finally { if (keep === undefined) delete PO.simScale; else PO.simScale = keep; }
+    try { return Landscape({ domain: o.domain, simRes: o.simRes.slice(), terrRes: o.terrRes || [o.simRes[0] * 2, o.simRes[1] * 2], dt: o.dt || 0.002, mann: o.mann || 1e-6, d84: o.d84, friction: o.friction, core: o.core, testbed: true, glsl }); } finally { if (keep === undefined) delete PO.simScale; else PO.simScale = keep; }
   };
 })();

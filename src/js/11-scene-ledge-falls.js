@@ -139,16 +139,13 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   nd=normalize(n+vec3(-g.y,0.,-g.z)*0.09+vec3(-g2.y,0.,-g2.z)*0.05);
 }
 `;
-  const renderGlsl = `
-vec3 applyVolumes(vec3 col, vec3 ro, vec3 rd, float tHit, vec2 fc){ return col; }
-`;
   let L = null, P = null, POURCFG = null;
   // (v63) the playable unloads the scene (its Landscape destroyed, with its particles): the module lets go of them, so
   // that a later visit builds the scene again
   function release() { L = null; P = null; POURCFG = null; }
   function setup() {
     if (L) return;
-    L = Landscape({ fluxDamp: 0.9992, renderGlsl, domain: [9, 6], terrRes: window.LOWRES && !window.SHARP2K && !window.SHARP ? [1152, 768] : [2304, 1536], simRes: [576, 384], dt: 0.003, glsl });
+    L = Landscape({ fluxDamp: 0.9992, domain: [9, 6], terrRes: window.LOWRES && !window.SHARP2K && !window.SHARP ? [1152, 768] : [2304, 1536], simRes: [576, 384], dt: 0.003, glsl });
     L.simulate(window.WARM ?? 25, 0.003);
     POURCFG = () => ({ impactV: [1.0, 3.6, 1.5], res: window.LOWRES ? [256, 256] : [512, 512], emitBox: [3.2, 1.0, 5.2, 5.0], defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.5, SPRAY_BOOST: 1.5 },
       look: { fluidR: 0.012, dropA: 0.35, dropShutter: 1 / 140 },

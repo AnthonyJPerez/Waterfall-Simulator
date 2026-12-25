@@ -408,16 +408,13 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   nd=normalize(n+(vec3(-g.y,0.,-g.z)*0.07+vec3(-g2.y,0.,-g2.z)*0.09)*inTray);
 }
 `;
-  const renderGlsl = `
-vec3 applyVolumes(vec3 col, vec3 ro, vec3 rd, float tHit, vec2 fc){ return col; }
-`;
   let L = null, P = null, POURCFG = null;
   // (v63) the playable unloads the scene (its Landscape destroyed, with its particles): the module lets go of them, so
   // that a later visit builds the scene again
   function release() { L = null; P = null; POURCFG = null; }
   function setup() {
     if (L) return;
-    L = Landscape({ unit: 0.1, fluxDamp: 0.9988, renderGlsl, domain: [9, 6], terrRes: window.LOWRES && !window.SHARP2K && !window.SHARP ? [1152, 768] : [2304, 1536], simRes: [576, 384], dt: 0.003, glsl });
+    L = Landscape({ unit: 0.1, fluxDamp: 0.9988, domain: [9, 6], terrRes: window.LOWRES && !window.SHARP2K && !window.SHARP ? [1152, 768] : [2304, 1536], simRes: [576, 384], dt: 0.003, glsl });
     L.simulate(window.WARM ?? 20, 0.003);
     POURCFG = () => ({ impactV: [1.0, 3.4, 1.5], impactK: 0.1, res: window.LOWRES ? [192, 192] : [384, 384], emitBox: [3.7, 2.2, 4.5, 3.9], // emission is a steady rate with most of the particle pool left idle: when every free particle was re-used at once,
       // each clump that landed set off the next one and the ropes pulsed

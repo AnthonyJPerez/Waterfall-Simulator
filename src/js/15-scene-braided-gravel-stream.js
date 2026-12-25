@@ -192,9 +192,6 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   nd=normalize(n+s*(vec3(-g.y,0.,-g.z)*mix(0.08,0.04,a)+vec3(-gg.y,0.,-gg.z)*mix(0.06,0.02,a)));
 }
 `;
-  const renderGlsl = `
-vec3 applyVolumes(vec3 col, vec3 ro, vec3 rd, float tHit, vec2 fc){ return col; }
-`;
   let L = null;
   // (v63) the playable unloads the scene (its Landscape destroyed): the module lets go of it, so that a later visit
   // builds the scene again
@@ -202,7 +199,7 @@ vec3 applyVolumes(vec3 col, vec3 ro, vec3 rd, float tHit, vec2 fc){ return col; 
   function setup() {
     if (L) return;
     const lo = window.LOWRES && !window.SHARP2K && !window.SHARP;
-    L = Landscape({ fluxDamp: 0.996, mann: 0.032, momN: 2, renderGlsl, domain: [12, 8], terrRes: lo ? [1536, 1024] : [3072, 2048], simRes: [600, 400], dt: 0.004, glsl });
+    L = Landscape({ fluxDamp: 0.996, mann: 0.032, momN: 2, domain: [12, 8], terrRes: lo ? [1536, 1024] : [3072, 2048], simRes: [600, 400], dt: 0.004, glsl });
     L.simulate(window.WARM ?? 20, 0.004);
     window.LIVE_SCENE = { L, P: null };
   }
