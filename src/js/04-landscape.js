@@ -797,7 +797,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // bubbles are slower, so it thins a little on the way). Only water whose turbulence (ed) outruns the bubbles keeps them stirred
   // through; there the cloud thins by exp(-t w / depth) and never quite ends.
   const AIR_BODY1 = `
-  uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay; uniform vec4 uPourA;
+  uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay, uEddy; uniform vec4 uPourA;
   const float RISE=0.25, FULL=0.09;
   vec3 A3(ivec2 c){ vec4 a=texelFetch(uAir, clamp(c,ivec2(0),uN-1), 0); float m=abs(a.a); return vec3(m, m*a.b, a.a<0. ? 0. : a.g); } // (what lies on water that shoots down rock is not on its way into the pool)
   void main(){
@@ -806,12 +806,15 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
     vec2 vel=s.yz; float sp=length(vel), D=d*UNIT, V=sp*sqrt(UNIT), dT=uDt*sqrt(UNIT); // (metres, metres a second, seconds)
     // carried along with the water: the share of air in a column stays the same while the column stretches, so what moves is density times share of the depth
     // (where a fall lands its water spreads out: as a jet along the bed, and at the surface where it comes up, uSurfC, S.sc in 18-look.js. The whole cloud goes with that)
-    vec2 us=texture(uSurfC,(vec2(c)+0.5)/vec2(uN)).rg, cb=vec2(c)-(vel+us)*uDt/uDx, f=fract(cb); ivec2 i0=ivec2(floor(cb));
+    // ((v113) and with the pool's own eddies, the ones that carry the bubbles, the specks and the leaves too: S.sc's third and fourth channel)
+    vec2 pc=(vec2(c)+0.5)/vec2(uN); vec4 sc=texture(uSurfC,pc); vec2 us=sc.rg, cb=vec2(c)-(vel+us+uEddy*sc.ba)*uDt/uDx, f=fract(cb); ivec2 i0=ivec2(floor(cb));
     vec3 a=mix(mix(A3(i0),A3(i0+ivec2(1,0)),f.x), mix(A3(i0+ivec2(0,1)),A3(i0+ivec2(1,1)),f.x), f.y);
     // ... and stirred to the sides by its eddies, which are 0.3 of the depth across and turn at a tenth of the stream's speed and three tenths of the boil's (as in
-    // S.sc): 0.03 V D m2/s in a stream (0.3 u* D: Elder, Fischer). Worked out as a share w of four neighbours h cells away. Dry ground takes no part
+    // S.sc): 0.03 V D m2/s in a stream (0.3 u* D: Elder, Fischer). Worked out as a share w of four neighbours h cells away. Dry ground takes no part.
+    // ((v113) That is what eddies do on average. At any one moment they carry foam out in tongues and draw it into streaks along the current; blurred, the white of Ledge falls and
+    // Dribbly stream ended in a line. The large ones carry it now (sc.ba), a tenth is left for those too small to be seen one by one)
     float ed=0.1*V+0.3*length(us)*sqrt(UNIT);
-    { float e=0.3*ed*D*dT/(uDx*uDx*UNIT*UNIT); int h=int(max(1.,ceil(sqrt(5.*e)))); float w=min(4.*e/float(h*h),0.8); vec4 n=vec4(0.);
+    { float e=(1.-0.9*uEddy)*0.3*ed*D*dT/(uDx*uDx*UNIT*UNIT); int h=int(max(1.,ceil(sqrt(5.*e)))); float w=min(4.*e/float(h*h),0.8); vec4 n=vec4(0.);
       for(int k=0;k<4;k++){ ivec2 j=c+h*(k==0?ivec2(1,0):k==1?ivec2(-1,0):k==2?ivec2(0,1):ivec2(0,-1)); if(S(j).x>0.25*d) n+=vec4(A3(j),1.); }
       if(n.w>0.) a=mix(a,n.xyz/n.w,w*n.w*0.25); }
     float cl= a.x>1e-4 ? min(a.y/a.x,1.) : 0., w=RISE*dT, m=mix(0.4,1.,smoothstep(0.5,1.5,ed/RISE));
@@ -839,6 +842,8 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
     // RISE FULL air metres of bubbles come up in a second, and 1.8 mm of them (3 mm wide, side by side) would close all of it: each lands on what is still open.
     // In deep water most of the white is below the surface; in a few centimetres nearly all of it lies on top: without this, Dribbly stream's trickle landed
     // in clear water (clip 57400: a closed white heap that drifts off and breaks up into single bubbles)
+    // ((v113) foam floats, so where the eddies' water comes together and goes down it stays and gathers, and where they bring up water from below it is pushed apart)
+    if(uEddy>0. && a.z>0.){ vec2 h=1.5/vec2(uN); a.z*=exp(-uDt*uEddy*(texture(uSurfC,pc+vec2(h.x,0.)).b-texture(uSurfC,pc-vec2(h.x,0.)).b+texture(uSurfC,pc+vec2(0.,h.y)).a-texture(uSurfC,pc-vec2(0.,h.y)).a)/(3.*uDx)); }
     float g= uLay>0. ? 1.-(1.-clamp(a.z,0.,1.)*exp(-dT/uLay))*exp(-RISE*FULL/0.0018*air*dT) : 0.; if(C>0.02) g=0.;
     // (water shooting down rock: g = what r says. With 0 there, the strip between it and the pool, where the map is read halfway, had too little foam: a thin dark line)
     float r=1.-(1.-g)*exp(C>0.02 ? -500.*C*D : -500.*FULL*air*cl); air=max(air,1e-4);
@@ -846,6 +851,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   }`;
   L.airLay = window.AIR_LAY ?? 2.5; // (how long foam lasts on the water, seconds; 0: only the bubbles that are still in the water count as white)
   L.airEnd = window.AIR_END ?? 1; // (0: the bubbles up to v109)
+  L.airEddy = window.AIR_EDDY ?? 1; // (0: the eddies only blur the bubbles and the foam, as up to v112)
   const AIR_BODY = L.airEnd ? AIR_BODY1 : AIR_BODY0;
   const airOn = !/#define NO_AIR/.test(cfg.glsl);
   let pAir = airOn ? E.program(SIMHDR + AIR_BODY) : null;
@@ -855,7 +861,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   const air1 = E.tex(1, 1, { fmt: 'rgba32f', nearest: true }); let still = null; L.surfCur = null; // (the look hands over the current at the surface)
   L.airStep = function (dt) {
     if (!pAir || !(dt > 0)) return;
-    E.pass(pAir, { uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow,
+    E.pass(pAir, { uEddy: L.surfCur ? L.airEddy : 0, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow,
       uAirBoil: window.AIR_BOIL !== undefined ? window.AIR_BOIL : cfg.airBoil !== undefined ? cfg.airBoil : 1 }, L.air.b); // ((v71) the boil: 0 for v70's air
     L.air.swap(); L.airNew = false;
   };
