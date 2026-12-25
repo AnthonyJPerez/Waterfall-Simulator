@@ -31,6 +31,7 @@ Node 20 or newer; nothing to install.
 | `checks/` | What the picture check compares with: parts of each scene, the last release's numbers, faults cured once |
 | `docs/BUILD.md` | How the build works, and how to add or change a shader |
 | `CLAUDE.md` | How changes are made here: branches, commits, releases, rules for the water |
+| `.claude/` | For Claude Code: rules for the files they name, a check before each commit, and skills (debugging, judging the look, motion, water, plants and rock) |
 | `CHANGELOG.md` | What each version changed |
 
 Third-party parts and their licences are in `THIRD-PARTY.md`.
