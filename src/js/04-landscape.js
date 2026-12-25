@@ -320,39 +320,7 @@ float ph(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); re
   };
   // (v64) the fine ground read back as heights (one float per texel, row 0 at z = 0), for the tests and the harness
   L.readTerr = function () { return new Promise((res, rej) => E.read(L.terr, TW, TH, b => { const h = new Float32Array(TW * TH); for (let i = 0; i < h.length; i++) h[i] = b[i * 4]; res({ h, TW, TH }); }, rej)); };
-  // coarse map of the tallest ground near each spot: the ray march may only take long strides where nothing nearby
-  // stands above the ray, so thin tall stones are never stepped over
-  const maxMip = /#define MAXMIP/.test(cfg.glsl);
-  const MMW = Math.round(Lx / 0.0625), MMH = Math.round(Lz / 0.0625), MMK = Math.ceil(TW / MMW) + 1;
-  let pMaxA = null, pMaxB = null, mmTmp = null;
-  const bakeMax = function () {
-    if (!maxMip) return;
-    if (!pMaxA) {
-      pMaxA = E.program(HDR + `uniform sampler2D uFine; uniform vec2 uMM;
-        void main(){ ivec2 N=textureSize(uFine,0); ivec2 b=ivec2(floor((gl_FragCoord.xy-0.5)/uMM*vec2(N))); float m=-1e3;
-          for(int j=0;j<${MMK};j++) for(int i=0;i<${MMK};i++) m=max(m,texelFetch(uFine,clamp(b+ivec2(i,j),ivec2(0),N-1),0).r);
-          o=vec4(m,0,0,1); }`);
-      pMaxB = E.program(HDR + `uniform sampler2D uFine;
-        void main(){ ivec2 N=textureSize(uFine,0); ivec2 c=ivec2(gl_FragCoord.xy); float m=-1e3;
-          for(int j=-2;j<=2;j++) for(int i=-2;i<=2;i++) m=max(m,texelFetch(uFine,clamp(c+ivec2(i,j),ivec2(0),N-1),0).r);
-          o=vec4(m,0,0,1); }`);
-      mmTmp = E.tex(MMW, MMH, { fmt: 'r32f', nearest: true }); L.terrMax = E.tex(MMW, MMH, { fmt: 'r32f', nearest: true });
-    }
-    E.pass(pMaxA, { uFine: L.terr, uMM: [MMW, MMH], uDomain: cfg.domain, uTime: 0 }, mmTmp);
-    E.pass(pMaxB, { uFine: mmTmp, uDomain: cfg.domain, uTime: 0 }, L.terrMax);
-  };
-  // tallest ground in each cell of the scene mesh (see MESH_VS in the render shader)
-  const GNX = 256, GNZ = Math.max(8, Math.round(256 * Lz / Lx)), GR = 24, GG = 1.28, GK = Math.ceil(TW / GNX) + 1;
-  let pCell = null; L.cellMax = E.tex(GNX, GNZ, { fmt: 'r32f', nearest: true });
-  const bakeCell = function () {
-    if (!pCell) pCell = E.program(HDR + `uniform sampler2D uFine; uniform vec2 uMM;
-        void main(){ ivec2 N=textureSize(uFine,0); ivec2 b=ivec2(floor((gl_FragCoord.xy-0.5)/uMM*vec2(N)))-1; float m=-1e3;
-          for(int j=0;j<${GK + 2};j++) for(int i=0;i<${GK + 2};i++) m=max(m,texelFetch(uFine,clamp(b+ivec2(i,j),ivec2(0),N-1),0).r);
-          o=vec4(m,0,0,1); }`);
-    E.pass(pCell, { uFine: L.terr, uMM: [GNX, GNZ], uDomain: cfg.domain, uTime: 0 }, L.cellMax);
-  };
   L.rebake = function () {
-    bakeMax(); bakeCell();
     E.pass(pDown, { uFine: L.terr, uSimTexel: [1 / SW, 1 / SH], uDomain: cfg.domain }, L.simB);
     E.pass(pBakeAlb, Object.assign({ uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, BU), L.alb);
     E.pass(pBakeN, Object.assign({ uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, BU), L.nrm);
@@ -401,34 +369,6 @@ ${BAKE.nrmTail || ''}      o=vec4(nd.x, nd.z, sh, ao); }`;
   E.pass(pBakeAlb, Object.assign({ uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, BU), L.alb);
   E.pass(pBakeN, Object.assign({ uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, BU), L.nrm);
   if (texLod) { E.genMips(L.alb); E.genMips(L.nrm); }
-  bakeMax(); bakeCell();
-  const TILE = `
-    float hT(vec2 i,float P){ return hash12(mod(i,P)); }
-    vec3 noisedT(vec2 x,float P){ vec2 i=floor(x), f=fract(x);
-      vec2 u=f*f*f*(f*(f*6.-15.)+10.), du=30.*f*f*(f*(f-2.)+1.);
-      float a=hT(i,P), b=hT(i+vec2(1,0),P), c=hT(i+vec2(0,1),P), d=hT(i+vec2(1,1),P);
-      float k1=b-a,k2=c-a,k4=a-b-c+d; return vec3(a+k1*u.x+k2*u.y+k4*u.x*u.y, du*vec2(k1+k4*u.y,k2+k4*u.x)); }
-    vec3 fbmdT(vec2 x,float P,int oct){ vec3 s=vec3(0); float a=0.5, f=1.; for(int i=0;i<6;i++){ if(i>=oct) break; vec3 n=noisedT(x*f,P*f); s+=a*vec3(n.x,n.yz*f); f*=2.; a*=0.5; } return s; }
-    vec3 voronoiT(vec2 x,float P){ vec2 n=floor(x), f=fract(x); float md=8., md2=8.;
-      for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 g=vec2(i,j); vec2 o=hash22(mod(n+g,P)); vec2 r=g+o-f; float d=dot(r,r); if(d<md){md2=md;md=d;} else if(d<md2) md2=d; }
-      return vec3(sqrt(md),0.,sqrt(md2)-sqrt(md)); }`;
-  const pBakeTile = E.program(HDR + TILE + `void main(){ vec2 x=vUV*8.;
-      vec3 w=fbmdT(x,8.,5);                 // wave height + gradient (per unit of x)
-      float fo=fbmdT(x*1.,8.,5).x;
-      vec3 v=voronoiT(x*3.,24.);
-      vec3 c=voronoiT(x*1.5+0.3,12.);
-      o=vec4(w.yz*0.25, fo, 0.); }`);
-  const pBakeTile2 = E.program(HDR + TILE + `void main(){ vec2 x=vUV*8.;
-      float fo=fbmdT(x+3.1,8.,5).x;
-      vec3 v=voronoiT(x*3.,24.);
-      vec3 c=voronoiT(x*1.5,12.);
-      float ca=exp(-c.z*7.);
-      o=vec4(fo, smoothstep(0.08,0.5,v.x), ca, 1.); }`);
-  L.tileW = E.tex(1024, 1024, { fmt: 'rgba16f', repeat: true, mips: texLod });
-  L.tileF = E.tex(1024, 1024, { fmt: 'rgba8', repeat: true, mips: texLod });
-  E.pass(pBakeTile, { uDomain: cfg.domain, uTime: 0 }, L.tileW);
-  E.pass(pBakeTile2, { uDomain: cfg.domain, uTime: 0 }, L.tileF);
-  if (texLod) { E.genMips(L.tileW); E.genMips(L.tileF); }
   // canopy light cookie over projected plane
   L.cookie = E.tex(1024, 1024, { fmt: 'rgba8' });
   const pBakeC = E.program(HDR + `void main(){ vec2 q=CANOPY_RANGE.xy+vUV*CANOPY_RANGE.zw; o=vec4(canopyQ(q),0,0,1); }`);
