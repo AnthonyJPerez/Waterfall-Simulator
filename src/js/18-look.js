@@ -580,7 +580,7 @@ void main(){
     if(kG>0.01){ vec4 m; if(side) m=tGrav(Pm*0.5,px*0.5,aw,dt); else { m=mGrav(Pm.xz*0.5,px*0.5,g); dt=-vec3(g.x,0.,g.y); } float w=smoothstep(0.35,0.65,kG+(m.a-c.a)*0.35); c=mix(c,m,w); dn=mix(dn,dt*0.01,w); }
     if(kL>0.01){ vec4 m; if(side) m=tLeaf(mt+0.19,mx1,aw,dt); else { m=mLeaf(ql+0.19,px*0.5,g); dt=-tilt(g,ax); } float w=smoothstep(0.35,0.65,kL+(m.a-c.a)*0.35); c=mix(c,m,w); dn=mix(dn,dt*0.012,w); tone=mix(tone,mix(vec3(0.085,0.062,0.036),alb,uMat.z),w); }
     if(kM>0.01){ vec4 m; if(side) m=tMoss(mt+0.57,mx1,aw,dt); else { m=mMoss(ql+0.57,px*0.5,g); dt=-tilt(g,ax); } float w=smoothstep(0.3,0.7,kM+(m.a-c.a)*0.5); c=mix(c,m,w); dn=mix(dn,dt*0.025,w); tone=mix(tone,mix(vec3(0.05,0.066,0.014),alb,uMat.z),w); }
-    if(uSand>0.){ float kS=uSand*(1.-kM)*flat_*smoothstep(0.86,0.97,ab.a)*(uMat2.z>0.5 ? smoothstep(0.86,0.95,nb.y) : 1.); // ((v80) bare sand: fine-grained, almost without relief)
+    if(uSand>0.){ float kS=uSand*(1.-kM)*(uMat2.z>0.5 ? flat_*smoothstep(0.86,0.95,nb.y) : smoothstep(0.66,0.8,nb.y))*smoothstep(0.86,0.97,ab.a); // ((v80) bare sand: fine-grained, almost without relief; (v112) up to as steep as sand stands, 34 to 40 degrees: Spring pool's mounds of it had the rock's pattern)
       c=mix(c,vec4(vec3(0.92+0.16*noise3(Pm*vec3(110.,1.,110.))),0.5),kS); dn*=1.-0.9*kS; }
     alb=tone*pow(max(c.rgb,1e-3),vec3(uMat.y));
     n=normalize(n+dn*uMat2.y); mAO=mix(1.,smoothstep(-0.1,0.55,c.a),uMat2.w);
