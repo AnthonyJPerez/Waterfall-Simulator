@@ -870,7 +870,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
     o=vec4(r,C>0.02 ? r : g,cl/D,C>0.02 ? -air : air);
   }`;
   L.airLay = window.AIR_LAY ?? 2.5; // (how long foam lasts on the water, seconds; 0: only the bubbles that are still in the water count as white)
-  L.airMrg = window.AIR_MERGE ?? 8; // (bubbles that touch on the water merge: this over their width in mm, per second, for the smaller they are the sooner they touch. 4 for Dribbly stream's 2 mm, 2.7 for the 3 mm under a high fall. 0: up to v113)
+  L.airMrg = window.AIR_MERGE ?? 4.5; // (bubbles that touch on the water merge: this over their width in mm, per second, for the smaller they are the sooner they touch. 2.3 for Dribbly stream's 2 mm, 1.5 for the 3 mm under a high fall. 0: up to v113)
   L.airTear = window.AIR_TEAR ?? 2; // (G layers lose the rate above times G^(1 + this) a second. 1: a net of single bubbles goes nearly as fast as closed foam. 2: thick foam collapses, and what is torn loose drifts on)
   L.fineF = () => L.airFine; // (the share of fine bubbles: see slow() above)
   // ((v114) how wide the bubbles of a cloud are on average, mm: 1 below a jet that falls 3 cm, 3 from 30 cm on (Redor and others 2024). The same air in smaller bubbles hides more: 1 / width)
