@@ -154,6 +154,11 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   a 55 cm grid, slow the gravel stream from 0.415 to 0.370 m/s (flow over cross-section, 32 L/s) and leave 55% of it over a Froude number of 0.41. 14 stones look scattered and slow it almost
   as much (0.377). Cones with flat cuts looked like thimbles: a stream wears stones round (`RIFFLE_ROCKS`).
   In the kept water half of them stood out by more than 4 cm, up to 9, and looked too tall; lower ones of 21 to 30 cm (half under 2 cm) keep the same mean speed, 0.37 m/s.
+- **A creek's steps are rows of single blocks,** not a ruled edge (films 41600391, 5717357, creek-through-ferns). In Small creek each step's edge is now cut into blocks 10 to 25 cm wide, broken off up to
+  7 cm back or forth, their tops up to 2 cm higher or lower than the next one's, with a joint between. A lip's depth is 1 to 3 cm there, so 2 cm is as much as the tops may differ: the eleven steps
+  still run over 86% of their width, as with straight edges, and the quarter of a step with the most water carries 27 to 73% of it (31 to 83% before). The mean speed stays, 0.173 m/s
+  (0.165 before; Comiti 2007 gives 0.15 to 0.21), and so do the shares of pool, run, riffle and shooting water (52 / 20 / 14 / 14%). Stones are blocks with a tilted top, six uneven sides, two broken
+  corners and a few ledges along the bedding (`crRock`); smooth domes gave wet rock no faces to glint on.
 - **Water starts to move stones** at about 0.6 to 0.7 m/s for 2 cm, 1.2 for 9 cm, 1.7 for 30 cm. Novak and Nalluri's flume formula (1984) gives 0.60, 1.02 and 1.62.
 - **How steep a heap of pebbles stands** depends on the pour: 35 to 39 degrees from 3 cm above it, 17 to 31 from 25 cm.
 - **What they take from the water** has to be the same sum on both sides. With two sums the water lost only 34 to 41% of what stones gained.

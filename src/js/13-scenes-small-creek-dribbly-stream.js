@@ -93,18 +93,55 @@ export const SMALLW = (function () {
     });
   }
   // ---- GLSL: the channel, the lips and the pools ----
+  // ((v118) Small creek's stones: those lodged on the lips and those fallen down the steps' faces, two to four a step, so no face is one flat panel)
+  const table = (name, rows) => `vec4 ${name}(int i){ ${rows.map((r, i) => `if(i==${i}) return vec4(${r.map(f).join(',')});`).join(' ')} return vec4(0.); }\n`;
+  function stonesOf(Y, L) {
+    const out = []; let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (const l of L) { const sn = Math.sin(l.th), cs = Math.cos(l.th);
+      for (const g of l.segs) if (g.h > 0 && g.stone) { const t = (g.t0 + g.t1) / 2, hw = (g.t1 - g.t0) / 2, rf = Math.max(hw * 0.9, Math.min(0.06, l.w * 0.2)), dd = -0.3 * rf;
+        out.push([l.x + dd * cs - t * sn, l.z + dd * sn + t * cs, rf, hw * 1.05, cs, sn, l.crest + g.h, g.h + 0.7 * rf]); } }
+    if (!Y.noFallen) for (const l of L) { const sn = Math.sin(l.th), cs = Math.cos(l.th), run = Math.max(0.5 * l.step, 0.01), n = 2 + Math.floor(rnd() * 3);
+      for (let k = 0; k < n; k++) { const t = (rnd() - 0.5) * l.w * 0.9, r = (0.12 + 0.25 * rnd()) * Math.max(l.w, 0.3) * 0.45, dd = run * (0.3 + 0.7 * rnd()), top = l.crest - l.step * (0.25 + 0.4 * rnd());
+        out.push([l.x + dd * cs - t * sn, l.z + dd * sn + t * cs, r, r / 1.2, 1, 0, top, r * 0.9]); } }
+    return out; }
   function terrainGlsl(Y, dx, key) {
     const C = Y.ch, L = lipsOf(Y), zo = Y.domain[1] / 2, tp = 2 * Math.PI;
     const e0 = Math.max(dx, 0.004); // a sharp lip's face: one cell
-    let s = `
+    // ((v118) creek rock: blocks with a tilted top, five or six steep sides set unevenly, corners broken off and a few thin ledges along the bedding, as in films 41600391 and 5717357.
+    // The stones were smooth domes and the steps' edges ruled lines, so wet rock had no faces to glint on. In units of the stone: 1 at its top, 0 about one radius out)
+    const rock = key !== 'dribble', stones = rock ? stonesOf(Y, L) : [];
+    let s = (rock ? `
+float crMin(float a, float b, float k){ float h=clamp(0.5+0.5*(b-a)/k,0.,1.); return mix(b,a,h)-k*h*(1.-h); }
+float crRock(vec2 q, float s){
+  float a0=6.2832*hash12(vec2(s,1.7)), b=6.2832*hash12(vec2(s,3.1)); vec2 w=q+0.12*(vec2(noise(q*1.9+s),noise(q*1.9+s+31.))-0.5);
+  float h=0.95+(0.08+0.2*hash12(vec2(s,4.3)))*dot(w,vec2(cos(b),sin(b)));
+  for(int i=0;i<6;i++){ float fi=float(i), a=a0+1.0472*(fi+0.7*(hash12(vec2(s+fi,7.3))-0.5)), d=0.8+0.24*hash12(vec2(s+fi,9.1)), k=1.2+2.4*hash12(vec2(s+fi,11.9));
+    h=crMin(h,0.42+k*(d-dot(w,vec2(cos(a),sin(a)))),0.07); }
+  for(int i=0;i<2;i++){ float fi=float(i), a=6.2832*hash12(vec2(s+fi,13.7)), d=0.42+0.35*hash12(vec2(s+fi,15.1)), k=0.45+0.5*hash12(vec2(s+fi,17.3));
+    h=crMin(h,0.78+k*(d-dot(w,vec2(cos(a),sin(a)))),0.05); }
+  float c=0.22*dot(w,vec2(cos(b+1.2),sin(b+1.2)))+0.12*noise(w*1.3+s), y=(h+c)*3.3+s, fl=floor(y), fr=y-fl;
+  h=mix(h,(fl+smoothstep(0.45,1.,fr)-s)/3.3-c,0.65*hash12(vec2(fl,s)));
+  return h+0.05*(noise(w*4.+s)-0.5)+0.02*(noise(w*13.+s)-0.5); }
+// a step's edge is a row of blocks 10 to 25 cm wide. x: how far each is broken off, back or forth (up to 7 cm); y: how much higher or lower its top lies than the next one's
+// (up to 2 cm, less than the water over it is deep, so the step still runs over its whole width), with a joint between them (metres). lay: its face comes down in two or three layers
+vec2 crRag(vec2 p, float s){ float z=p.y*6.+s*7.3+0.9*noise(vec2(p.y*2.7+s,3.)), i=floor(z), t=z-i, m=smoothstep(0.82,1.,t);
+  vec2 a=vec2(hash12(vec2(i,s)),hash12(vec2(i,s+9.))), b=vec2(hash12(vec2(i+1.,s)),hash12(vec2(i+1.,s+9.)));
+  a=mix(a,b,m)-0.5; a.x=0.13*a.x+0.07*(hash12(vec2(i,s+5.))-0.5)*(t-0.45)*(1.-m); a.y=0.04*a.y-0.012*smoothstep(0.7,0.91,t)*smoothstep(1.12,0.91,t); return a; }
+float crLay(float tt, float s, float r){ float n=2.+floor(1.99*hash12(vec2(s,2.3))), y=tt*n+0.35*r*smoothstep(0.,0.2,tt)*smoothstep(1.,0.8,tt), i=floor(y); return clamp(mix(tt,(i+smoothstep(0.35,0.95,y-i))/n,0.7),0.,1.); }
+// the stones by hand: middle, radii along x and z once turned (metres); cos and sin of the turn, height of the top, how much of it the shape takes
+// (one table and one loop: written out stone by stone, a chip's compiler was busy for minutes)
+${table('crA', stones.map(q => q.slice(0, 4)))}${table('crB', stones.map(q => q.slice(4, 8)))}` : '') + `
 float swC(float x){ return ${f(zo)}+${f(C.a1)}*sin(${f(tp / C.l1)}*x+${f(C.p1)})+${f(C.a2)}*sin(${f(tp / C.l2)}*x+${f(C.p2)}); }
 float swW0(float x){ return ${f(C.w0)}+${f(C.w1)}*sin(${f(tp / C.lw)}*x+${f(C.pw)}); }
 // signed distance past lip i along x, with z held to the channel so that lip lines cannot cross out on the banks
 float swD(vec2 p, vec2 c, float tn, float cz, float hw){ float zz=clamp(p.y,cz-hw,cz+hw); return (p.x-c.x)+tn*(zz-c.y); }
-// the channel bed without stones (and the channel's local half-width there, pinched to the lip at each lip)
+${rock ? `// the step whose edge is nearest (z), and how that edge is broken there (x, y as in crRag); w: its layers' unevenness. Worked out once, not step by step: a chip's compiler writes it out at every use
+vec4 crEdge(vec2 p, float c, float hw){ float m=1e3, i=0., d;
+${L.map(l => `  d=abs(swD(p,vec2(${f(l.x)},${f(l.z)}),${f(Math.tan(l.th))},c,hw)); if(d<m){ m=d; i=${f(l.i)}; }\n`).join('')}  vec2 a=crRag(p,i); a.x*=smoothstep(0.25,0.14,m); return vec4(a,i,noise(p*5.+i)-0.5); }
+` : ''}// the channel bed without stones (and the channel's local half-width there, pinched to the lip at each lip)
 float swBed(vec2 p, out float hw){
   float c=swC(p.x); float W=swW0(p.x); float hwc=0.5*W+0.15;
-  float h=${f(L[0].crest)}; float wl=W, dd, u, e;
+  float h=${f(L[0].crest)}; float wl=W, dd, u, e;${rock ? ' vec4 ce=crEdge(p,c,hwc);' : ''}
   // the head pool above the first lip
   dd=swD(p,vec2(${f(L[0].x)},${f(L[0].z)}),${f(Math.tan(L[0].th))},c,hwc);
   h-=${f(Y.head.depth)}*smoothstep(-0.03,-0.15,dd)*smoothstep(0.,0.12,p.x+0.05);
@@ -113,9 +150,9 @@ float swBed(vec2 p, out float hw){
       const e = l.R > 0.02 ? Math.min(l.R, 0.5 * l.step) : e0; // a rounded lip: its face is as wide as its radius
       const run = Y.run ? Math.max(0.012, Y.run * l.step) : Math.max(2 * e, 0.5 * l.step); // the face leans back (about 63 degrees overall), sheer only near the top
       s += `  // ${l.id}: crest ${l.crest} m, step ${l.step.toFixed(3)} m, ${l.w} m wide, R ${l.R} m
-  dd=swD(p,vec2(${f(l.x)},${f(l.z)}),${f(Math.tan(l.th))},c,hwc);
+  dd=swD(p,vec2(${f(l.x)},${f(l.z)}),${f(Math.tan(l.th))},c,hwc);${rock ? ` if(ce.z==${f(l.i)}){ dd+=ce.x; h+=ce.y*smoothstep(-0.25,-0.1,dd)*smoothstep(${f(run)},0.,dd); }` : ''}
   e=mix(${f(e)},0.5*W,smoothstep(0.5*W,0.9*W,abs(p.y-c)));
-  { float tt=clamp(dd/max(${f(run)},2.*e),0.,1.); h-=${f(l.step)}*(1.-(1.-tt)*(1.-tt)); }
+  { float tt=clamp(dd/max(${f(run)},2.*e),0.,1.);${rock ? ` tt=crLay(tt,${f(l.i)},ce.w);` : ''} h-=${f(l.step)}*(1.-(1.-tt)*(1.-tt)); }
   u=(dd-${f(run)})/${f(l.gap)}; h-=${f(l.pool)}*smoothstep(0.,${f(Math.max(l.land / l.gap, 0.08))},u)*(1.-smoothstep(${f(Math.max(l.land / l.gap + 0.1, 0.55))},1.,u))*step(0.,u)*step(u,1.);
   wl=mix(wl,${f(l.w)},exp(-dd*dd/${f(Math.pow(0.12 * l.w + 0.06, 2))}));
 `;
@@ -123,17 +160,18 @@ float swBed(vec2 p, out float hw){
     s += `  hw=0.5*wl; return h; }
 // the stones and raised parts of every lip's crest (spec's crest profiles), standing on the crest
 float swCrest(vec2 p, float h, out float stoneM){
-  stoneM=0.; float c=swC(p.x), W=swW0(p.x), hwc=0.5*W+0.15; float dd,t,q,a;
+  stoneM=0.; float c=swC(p.x), W=swW0(p.x), hwc=0.5*W+0.15; float dd,t,q,a;${rock ? ' vec4 ce=crEdge(p,c,hwc);' : ''}
 `;
     for (const l of L) {
       const sn = Math.sin(l.th), cs = Math.cos(l.th);
-      s += `  dd=swD(p,vec2(${f(l.x)},${f(l.z)}),${f(Math.tan(l.th))},c,hwc)*${f(cs)}; t=-(p.x-${f(l.x)})*${f(sn)}+(p.y-${f(l.z)})*${f(cs)};\n`;
+      s += `  dd=(swD(p,vec2(${f(l.x)},${f(l.z)}),${f(Math.tan(l.th))},c,hwc)${rock ? `+ce.x*step(abs(ce.z-${f(l.i)}),0.5)` : ''})*${f(cs)}; t=-(p.x-${f(l.x)})*${f(sn)}+(p.y-${f(l.z)})*${f(cs)};\n`;
       for (const g of l.segs) {
         if (g.h <= 0) continue;
         const tc = (g.t0 + g.t1) / 2, hw = (g.t1 - g.t0) / 2;
         if (g.stone) {
           const rf = Math.max(hw * 0.9, Math.min(0.06, l.w * 0.2)); const hh = g.h;
           // a stone lodged on the lip: a domed, slightly lumpy top, over the edge a little and standing on the crest
+          if (rock) continue; // (stonesOf)
           s += `  q=length(vec2((t-${f(tc)})/${f(hw * 1.05)},(dd+${f(rf * 0.3)})/${f(rf)}))*(1.+0.12*(noise(p*${f(3 / hw)})-0.5)); if(q<1.){ a=${f(l.crest - 0.7 * rf)}+${f(hh + 0.7 * rf)}*pow(1.-q*q,0.5); if(a>h){ h=a; stoneM=1.; } }\n`;
         } else {
           // a raised part of the crest (a shallow side of the lip): flat, soft at its ends, from upstream of the edge to it
@@ -145,7 +183,7 @@ float swCrest(vec2 p, float h, out float stoneM){
     // stones fallen down each face (two to four a lip), so no face is one flat panel
     let seed = 7;
     const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    if (!Y.noFallen) for (const l of L) {
+    if (!Y.noFallen && !rock) for (const l of L) {
       const sn = Math.sin(l.th), cs = Math.cos(l.th), run = Math.max(0.5 * l.step, 0.01), nS = 2 + Math.floor(rnd() * 3);
       for (let k = 0; k < nS; k++) {
         const t = (rnd() - 0.5) * l.w * 0.9, r = (0.12 + 0.25 * rnd()) * Math.max(l.w, 0.3) * (key === 'dribble' ? 0.6 : 0.45);
@@ -154,6 +192,7 @@ float swCrest(vec2 p, float h, out float stoneM){
         s += `  { vec2 q=(p-vec2(${f(cx)},${f(cz)}))/${f(r)}; float rr=length(q*vec2(1.,1.25))*(1.+0.12*(noise(q*2.7+${f(k + l.i * 5)})-0.5)); if(rr<1.){ a=${f(top)}+${f(r * 0.9)}*(pow(1.-rr*rr,0.5)-1.); if(a>h){ h=a; stoneM=1.; } } }\n`;
       }
     }
+    if (rock) s += `  for(int i=0;i<${stones.length};i++){ vec4 A=crA(i), B=crB(i); vec2 q=p-A.xy; if(dot(q,q)<2.6*max(A.z,A.w)*max(A.z,A.w)){ q=vec2(q.x*B.x+q.y*B.y,q.y*B.x-q.x*B.y)/A.zw; if(dot(q,q)<2.6){ a=B.z+B.w*(crRock(q,3.+float(i)*1.37)-1.); if(a>h){ h=a; stoneM=1.; } } } }\n`;
     s += `  return h; }
 // the level the pools stand at (the crest of the next lip downstream), for the first fill and the wet band
 float swPool(vec2 p){
@@ -205,7 +244,9 @@ float trunk(vec2 p){
 ` : '';
     // hand-placed rounded boulders
     let bould = '';
-    for (const [x, z, r, hgt] of Y.boulders) { if (!r) continue;
+    const rock = key !== 'dribble', big = rock ? Y.boulders.filter(b => b[2]) : [];
+    if (rock) bould = `  for(int i=0;i<${big.length};i++){ vec4 A=crC(i); vec2 q=(p-A.xy)/A.z; if(dot(q,q)<2.6){ float bh; float a=swBed(A.xy,bh)+A.w*(crRock(q,80.+float(i)*2.3)-0.25); if(a>h){ h=a; bm=1.; } } }\n`;
+    else for (const [x, z, r, hgt] of Y.boulders) { if (!r) continue;
       bould += `  { vec2 q=(p-vec2(${f(x)},${f(z + zo)}))/${f(r)}; q.x*=1.+0.15*sin(${f(x * 7)}); float rr=length(q)*(1.+0.1*(noise(q*2.3+${f(x)})-0.5)); if(rr<1.){ float a=swBed(vec2(${f(x)},${f(z + zo)}),hw)+${f(hgt * 0.7)}*(pow(1.-rr*rr,0.35)-0.25)+${f(hgt * 0.08)}*(noise(q*3.1+${f(z)})-0.5); if(a>h){ h=a; bm=1.; } } }\n`; }
     const bar = Y.bar ? `  { float bx=smoothstep(${f(Y.bar.x0 - 0.2)},${f(Y.bar.x0)},p.x)*smoothstep(${f(Y.bar.x1 + 0.2)},${f(Y.bar.x1)},p.x); bankH=mix(bankH,${f(Y.bar.h)},bx*step(0.,${Y.bar.side > 0 ? '' : '-'}(p.y-c))); }\n` : '';
     const B = C.bank, cb = Y.cobble;
@@ -269,7 +310,7 @@ float trunk(vec2 p){
 ${CK.ROCK_GLSL}
 void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-49.); h=0.1; }
 ${terrainGlsl(Y, dx, key)}
-float gStone=0.;
+${rock ? table('crC', big.map(([x, z, r, h]) => [x, z + zo, r, h * 0.7])) : ''}float gStone=0.;
 ${logGlsl}float genTerrain(vec2 p){
   float hw; float h=swBed(p,hw); float c=swC(p.x); float dz=abs(p.y-c);
   // a dished cross-section, then the banks: soft soil rising ${B} m above the bed, a little noisy
@@ -281,7 +322,7 @@ ${bar}  float bk=smoothstep(0.55*hw,hw+${f(B * C.bankSlope * 4.)},dz+0.3*hw*(fbm
   h=mix(h,max(h,vb),bk);
   // cobbles on the bed (kept off each lip's crest, so the crest profiles stay as specified) and bank stones
   float sid,core; float cbl=looseStones(p,${f(cb.scale)},${f(cb.hmin)},${f(cb.hmax)},${f(cb.keep)},sid,core);
-  float onCrest=0.; { float tmp; float h0=swCrest(p,-1e3,tmp); onCrest=step(-1e2,h0); }
+${rock ? '  float smC; float hC=swCrest(p,-1e3,smC); float onCrest=step(-1e2,hC);' : '  float onCrest=0.; { float tmp; float h0=swCrest(p,-1e3,tmp); onCrest=step(-1e2,h0); }'}
   float keepB=(1.-onCrest)*smoothstep(0.04,0.12,swNearLip(p));
   h+=cbl*keepB*smoothstep(hw*1.1,hw*0.7,dz);
   float bm=0.; float bid; float bb=boulder(p+7.3,${f(1.4 / TX)},${f(B * 0.3)},${f(B * 1.1)},bid)*step(0.85,fract(bid*5.3))*smoothstep(hw+0.05,hw+${f(0.35 * TX)},dz)*smoothstep(hw+${f(2.5 * TX)},hw+${f(0.8 * TX)},dz);
@@ -290,7 +331,7 @@ ${bar}  float bk=smoothstep(0.55*hw,hw+${f(B * C.bankSlope * 4.)},dz+0.3*hw*(fbm
     float eb=boulder(p+3.1,${f(2.6 / TX)},${f(B * 0.35)},${f(B * 0.9)},eid)*step(0.2,fract(eid*7.1))*ring*(1.-onCrest)*smoothstep(0.05,0.15,swNearLip(p));
     if(eb>0.01){ float a=swBed(p,hw)+eb; if(a>h){ h=mix(h,a,smoothstep(0.01,0.04,eb)); bm=1.; } } }
 ${bould}  // the lips' crest stones and raised sides go on last, on the crest itself
-  float sm; h=max(h,swCrest(p,h,sm)); gStone=max(bm,sm);
+${rock ? '  gStone=max(bm*step(hC,h),smC*step(h,hC)); h=max(h,hC);' : '  float sm; h=max(h,swCrest(p,h,sm)); gStone=max(bm,sm);'}
 ${G ? '  { float lg=trunk(p); gLog=0.; if(lg>h){ h=lg; gLog=1.; gStone=0.; } }\n' : ''}  return h;
 }
 void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam, float dt, float t){
