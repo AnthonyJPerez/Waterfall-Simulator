@@ -521,8 +521,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     // spilling off a mound just raised, or into a hollow just dug, is not taken for a fall or a pool)
     const C = { every: 0.25, smooth: 1, settle: 3,
       pool: { depth: 0.30, speed: 0.2, area: 0.25, hold: 20 },
-      split: { wet: 0.005, share: 0.15, gap: 0.15, len: 0.5, margin: 0.45, hold: 2 },
-      fall: { q: 0.002, drop: 0.15, away: 0.4, flow: 0.7, hold: 5, native: [] } };
+      split: { wet: 0.005, share: 0.15, gap: 0.15, len: 0.8, margin: 0.45, hold: 2 },
+      fall: { q: 0.002, drop: 0.15, away: 0.4, flow: 2.1, hold: 5, native: [[5.99, 2.69]] } };
     const IDS = ['pool', 'split', 'fall'], NAMES = ['Hold a pool', 'Split the stream', 'Make a waterfall of your own'];
     const card = $('goals'); let on = false, pending = false, nextAt = 0, since = [null, null, null], fails = [0, 0, 0], lips = null, last = null, gen = 0, avg = null, quiet = 0;
     function paint() { if (!on || !ED) return; IDS.forEach((id, i) => { const li = $('goal-' + id), d = !!ED.goals[i]; li.classList.toggle('done', d); li.querySelector('.vh').textContent = d ? ' (done)' : ' (not yet)'; }); }
