@@ -161,7 +161,7 @@ export const PlantKit = (function () {
       leaf(s, y, o) { flat(['leaf_red', 'leaf_orange', 'leaf_gold', 'leaf_orange'][Math.floor(Math.abs(y) * 7) % 4], [0, 0.03, 0], s, y, vary([0.72, 0.66, 0.62], 0.35), Array.isArray(o) ? o : undefined); return [0, 0, 0]; },
     };
     for (const [kind, x, z, size, yaw, opt, big, up] of list) { if (big && low || !K[kind]) continue; seed = Math.abs(Math.round(x * 7919 + z * 104729 + size * 31)) % 0x7fffffff + 11; rnd(); P = A.length / 8; FX = FLEX[kind] || 0; W = 0;
-      const [r, h, d] = K[kind](size, (yaw || 0) * R3, opt === null ? undefined : opt); A.push(x, z, r, h, d, up || 0, kind === 'leaf' ? 9 : kind === 'skunk' || kind === 'sedge' || kind === 'horse' || kind === 'maiden' ? 0.25 : 0.05, up ? 1 : 0); }
+      const [r, h, d] = K[kind](size, (yaw || 0) * R3, opt === null ? undefined : opt); A.push(x, z, r, h, d, up || 0, kind === 'leaf' || kind === 'log' || kind === 'trunk' || kind === 'tree' ? 9 /* ((v116) big wood stays where it lies in high water: at Small creek's top flow the log across it was gone after a change of scene */ : kind === 'skunk' || kind === 'sedge' || kind === 'horse' || kind === 'maiden' ? 0.25 : 0.05, up ? 1 : 0); }
     return { n: A.length / 8, V: new Float32Array(V), I: new Uint32Array(I), A: new Float32Array(A), tris: I.length / 3 };
   };
   M.C = C; return M;
