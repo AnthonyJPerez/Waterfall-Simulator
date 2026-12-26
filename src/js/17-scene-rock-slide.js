@@ -1,6 +1,6 @@
 // (no-falls scenes, 1 Dec 2026) Scene 10, rock slide chute: a smooth bedrock slab 3.5 m long at 25 degrees and 0.9 m
 // wide, fed by a calm pool-and-run, sliding into a plunge pool. True size: 8 x 5 m plot, 1.5 cm cells, real metres and
-// seconds. 10 L/s at the normal setting (0 to 16 L/s on the slider); the water comes in through the bed of the run, so
+// seconds. 20 L/s at the normal setting (0 to 80 L/s on the slider); the water comes in through the bed of the run, so
 // the flow is set exactly. Where the slab's water turns from glass to white follows from its flow, slope and ledges
 // (CHUTE_AIR in 04-landscape.js).
 // Scene-only: its own terrain, sources and material. No shared code is changed by this block.
@@ -155,12 +155,13 @@ float genTerrain(vec2 p){
   return h;
 }
 float wallMask(vec3 q){ return smoothstep(0.02,0.15,bankD(q.xz)); }
-// the flow: 40 L/s at the normal setting ((v99wf) 20 before), put in through the bed at the top of the run
-float flowQ(){ return 0.040*uFlow; }
+// the flow: 20 L/s at the normal setting ((v114) 40 from v99 to v113: its white reached the near edge of the picture, where clip 128640 has clear water. The slider goes up to 80), put
+// in through the bed at the top of the run
+float flowQ(){ return 0.020*uFlow; }
 void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam, float dt, float t){
   float x=p.x;
   if(t<0.001){
-    if(x<X0-0.05 && abs(p.y-midZ(x))<halfW(x)+0.05) d=max(d,TOP+0.087-B); // (the level the flow keeps: 1.5 critical depths over the brow, q = 50 L/s per metre. 2 cm below the brow the run took 6 s to fill)
+    if(x<X0-0.05 && abs(p.y-midZ(x))<halfW(x)+0.05) d=max(d,TOP+0.025-B); // (the level this flow keeps, measured after 14 s: 2 cm over the brow's height, 12 cm deep in the run. 2 cm below the brow the run took 6 s to fill)
     if(x>X1-0.4 && x<7.35 && poolR(p)<1.1) d=max(d,PLV-B);
   }
   // inflow through the bed of the run, over 0.3 x 0.6 m
