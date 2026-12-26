@@ -54,8 +54,9 @@
 - **Out:** bubbles rise at 0.25 m/s at 3 mm, 0.19 at 2 mm, 0.12 at 1 mm. They are 1 mm wide under a fall of 3 cm and 3 mm from 30 cm on (Redor and others 2024).
 - **The last of a cloud:** no bubble rises more slowly than one half a millimetre wide, 0.05 m/s (`AIR_MIN`). Before, what was left rose ever more slowly and never came up: a grey veil lay over
   Rock slide's pool to 1.8 m past the landing, where 128640 is clear from 0.6 to 1 m on.
-- **A tenth of a fresh cloud is fine bubbles** (`AIR_FINE`, read off the pictures). A tenth of what is there, not a fixed amount: averaged over the depth a fresh cloud holds 0.3 in Rock slide
-  and Dribbly stream, 2 in Garden falls and Ledge falls (1 = 9% air), so the page measures it. With one fixed amount either Rock slide's pool is milky or Ledge falls has no haze.
+- **A tenth of a thin fresh cloud is fine bubbles,** and at most 0.06 of a full one (`AIR_FINE`, read off the pictures): 0.06 (1 − exp(−a / 0.6)), a = how dense the fresh cloud is, averaged over
+  the depth (1 = 9% air), which the page measures: 0.17 in Dribbly stream, 0.3 in Rock slide, 1.3 in Garden falls, 1.8 in Ledge falls. One fixed amount leaves either Rock slide's pool milky or
+  Ledge falls without haze. A tenth at any density let Ledge falls' milky water run on: half-white in steps of one bank height 62, 47, 37, 33, 29, 26%, film 358693 47, 25, 16, 12, 13, 17.
 - **A deep pool drowns the jump.** A free jump takes its air in along its roller, about six times as long as the water behind it is deep. Where the pool is deeper than that the fast water dives,
   and the stretch is shorter by as much (`AIR_DROWN`). Rock slide's pool took air in up to 1 m from the landing.
 - **Foam on top:** 1.8 mm of air closes the surface once. In fresh water it lasts 2.2 to 2.5 s, in salt water half as long again (Monahan and Zietlow).
