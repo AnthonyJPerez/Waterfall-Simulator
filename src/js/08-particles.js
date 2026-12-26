@@ -13,7 +13,7 @@ const PourMake = function (L, cfg) {
   }
   let A = mk(), B = mk();
   const box = cfg.emitBox || [0, 0, L.cfg.domain[0], L.cfg.domain[1]];
-  const D = Object.assign({ POUR_DROP: 0.06, POUR_RATE: 1.0, POUR_D0: 0.004, POUR_D1: 0.04, SPLASH_RATE: 1.0, PLUNGE_RATE: 1.0, TRIES: 4, DRAG: 0.6, SPRAY_MOD: 6, SPRAY_BOOST: 6,
+  const D = Object.assign({ POUR_DROP: 0.06, POUR_RATE: 1.0, POUR_D0: 0.004, POUR_D1: 0.04, SPLASH_RATE: 1.0, PLUNGE_RATE: 1.0, TRIES: 4, SHEET_VT: 18, DROP_VT0: 4, DROP_VT1: 9, SPRAY_MOD: 6, SPRAY_BOOST: 6,
     // water hitting rocks: HIT_V0 is the approach speed below which water just wraps round a stone, HIT_RATE how many
     // splash droplets a second each unit of impact energy flux throws, HIT_S the sample points per side of each map cell
     HIT_V0: 0.4, HIT_RATE: 0.12, HIT_S: 2, HIT_UP: 0.3, HIT_IMPW: 1.0,
@@ -469,7 +469,7 @@ precision highp float; precision highp sampler2D;
     // // ((v66) last frame's landings and births are in
 #endif
     // ((v106) what a piece keeps from its birth to its landing is worked out once, not in every step of the pass: nw says it is due)
-    bool nw=true; float dr1=exp(-DRAG*uDt), dr2=exp(-DRAG*uDt*2.5), kLb=0., kOwn=0.;
+    bool nw=true; float kLb=0., kOwn=0.;
 #ifdef FALLS_C
     float kG=0., kQ=0., kAh=0.;
 #endif
@@ -523,7 +523,10 @@ precision highp float; precision highp sampler2D;
         if(fd>0.35*kLb){ vec3 hs=hash33(vec3(id*0.0917+uTime*5.3, ag*11.7, id*0.0013+uTime*1.9));
         if(hs.x<SHED_RATE*uDt*smoothstep(0.35*kLb,kLb,fd)){
           v.xyz+=vec3(hs.y-0.5,0.2*(hs.z-0.5),hs.z-0.5)*SHED_KICK; v.w=10.+fract(v.w); p.w=min(p.w,0.85); kind=1.; } } }
-      v.xyz*=kind>0.5?dr2:dr1;
+      // ((v114) the air holds falling water back with the square of its speed, so that it falls freely at first and levels off: sheets and strands at 18 m/s (measured in films
+      // of tall falls), drops of 1 to 5 mm at 4 to 9 m/s (Gunn and Kinzer 1949), each its own. Up to v113 it was in proportion to the speed, and after a fall of 1 m a sheet was
+      // 9% too slow, a drop 21%)
+      { float vt=kind>0.5 ? mix(DROP_VT0,DROP_VT1,fract(v.w)) : SHEET_VT; v.xyz/=1.+9.81*PUNIT/(vt*vt)*length(v.xyz)*uDt; }
 #ifdef FALLS_C
       // ((v76) the gathering into cords: across the flow only, from nothing at the lip to nearly all of the way after the
       // time an edge takes to run half the distance between two cords)
@@ -609,7 +612,7 @@ precision highp float; precision highp sampler2D;
   };
   // (tests: every particle's position and velocity)
   P.__ab = () => [A, B]; // ((v75b) the saved water: the current set (A) and the next (B))
-  P.simpleSrc = () => ({ pos: A.pos, vel: A.vel, aux: A.aux, PW, PH, look, time: P.time, dragK: 2.5 * D.DRAG }); // ((v65) the Simple look draws from these)
+  P.simpleSrc = () => ({ pos: A.pos, vel: A.vel, aux: A.aux, PW, PH, look, time: P.time, dragK: 9.81 * D.PUNIT / 49 }); // ((v65) the Simple look draws from these)
   // ((v66) read only, for drawing: vol per particle (x quanta of water carried, Q m3 each), and whether falls conserve now)
   P.fallsSrc = () => ({ vol: A.vol || null, Q: L.falls ? L.falls.Q : 0, on: !!(FCP && FCP.on()), PW, PH });
   P.dump = () => new Promise((res, rej) => E.read(A.pos, PW, PH, a => E.read(A.vel, PW, PH, b => res({ pos: a.slice(), vel: b.slice() }), rej), rej));
