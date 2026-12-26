@@ -1,5 +1,27 @@
 # Versions
 
+## v117 (26 December 2026)
+
+Small water, third part: clear creeks and thin sheets. `dist/creek-lab.html` sha256 `021b7aeea75732ec04f5aa011ca32e065dd5160bc620343c59c3584d55ec202d`
+
+Colour of water
+- Pools in Small creek and the gravel stream are clear and show their brown bed. They were green: the page took more light from the water than a forest creek does, and measured
+  its way through the water as if light ran on straight below the surface (`sigP: 0`; the creeks' own numbers are `sigK`, `watS` and `watC` in `src/js/19-play.js`).
+- A thin falling sheet has no colour. In Garden falls, Small creek and Ledge falls they were jade; only a sheet thicker than about 1.5 to 8 cm shows the water's green
+  (`veilB`, last number 1).
+
+Rock slide
+- The splash at the foot of the slide is made of threads and drops. It was one flat grey-white shape with a cut edge, like torn paper (`splT: 0`).
+
+Gravel stream
+- The stones are lower and rounder; half of them stand out less than 2 cm.
+
+Small creek
+- No pale strips with straight edges on small stones in the pools, seen from normal distance (`lipR: 0`). From very close one is left on the shoulder of a stone.
+
+All scenes
+- About twice as many sun flashes on moving water, each half the size, as in film of small creeks (`spk: 0.4`, `spkN: 3`, `spkS: 0.012`).
+
 ## v116 (26 December 2026)
 
 Small water, second part: fast water on rock, low steps and riffles. `dist/creek-lab.html` sha256 `b24c176c3429461073e08ccc7d91143ed0d2856ecabff829a9104daa695faa78`
