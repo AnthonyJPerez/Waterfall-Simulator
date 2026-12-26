@@ -21,7 +21,7 @@ export const SMALLW = (function () {
       ch: { a1: 0.55, l1: 5.2, p1: 0.4, a2: 0.18, l2: 1.9, p2: 1.3, w0: 1.05, w1: 0.25, lw: 2.7, pw: 0.9, bank: 0.2, bankSlope: 1.5 },
       head: { x1: 0.75, depth: 0.10, w: 0.9 }, tail: { depth: 0.20 },
       // flow: normal and high discharge (L/s); the slider's 1 is normal, its 1.6 is high, 0 is none
-      Qn: 7, Qhi: 15, Qlo: 3, band: { x: 0.09375, w: 0.8 },
+      Qn: 21, Qhi: 45, Qlo: 7, band: { x: 0.09375, w: 0.8 },
       // id, centre x, z, heading (deg), crest y, lip width, edge radius R (m), crest profile [width cm, height cm, stone?]
       // pools: [depth below the next crest (cm), deepest point from the lip (cm)]
       lips: [

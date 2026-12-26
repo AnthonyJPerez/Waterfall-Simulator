@@ -512,7 +512,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   //   fall: a wet block with at least fall.q m2/s of discharge whose water surface is at least fall.drop m above that of a
   //     wet block 1 to 3 blocks on (up to 19 cm) in the direction it flows; such blocks at least fall.away m from every
   //     drop of the creek as it was made (its eleven lips, and the spots fall.native the untouched creek's own water was
-  //     found to drop at in the v64 tests), side by side, carrying at least fall.flow L/s between them, held fall.hold s
+  //     found to drop at in the v64 and v115 tests), side by side, carrying at least fall.flow L/s between them, a tenth of the
+  //     creek (more when the slider gives more than the normal flow: a flood falls over the banks in places by itself), held fall.hold s
   //   a hold is broken by two read-outs in a row that fail, not by one (water sloshes)
   const GOALS = (function () {
     // (v64: the fields are judged as a running mean over about C.smooth s of simulated time, so a thread that sloshes from
@@ -521,8 +522,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     // spilling off a mound just raised, or into a hollow just dug, is not taken for a fall or a pool)
     const C = { every: 0.25, smooth: 1, settle: 3,
       pool: { depth: 0.30, speed: 0.2, area: 0.25, hold: 20 },
-      split: { wet: 0.005, share: 0.15, gap: 0.15, len: 0.5, margin: 0.45, hold: 2 },
-      fall: { q: 0.002, drop: 0.15, away: 0.4, flow: 0.7, hold: 5, native: [] } };
+      split: { wet: 0.005, share: 0.15, gap: 0.15, len: 0.8, margin: 0.45, hold: 2 },
+      fall: { q: 0.002, drop: 0.15, away: 0.4, flow: 2.1, hold: 5, native: [[5.99, 2.69]] } };
     const IDS = ['pool', 'split', 'fall'], NAMES = ['Hold a pool', 'Split the stream', 'Make a waterfall of your own'];
     const card = $('goals'); let on = false, pending = false, nextAt = 0, since = [null, null, null], fails = [0, 0, 0], lips = null, last = null, gen = 0, avg = null, quiet = 0;
     function paint() { if (!on || !ED) return; IDS.forEach((id, i) => { const li = $('goal-' + id), d = !!ED.goals[i]; li.classList.toggle('done', d); li.querySelector('.vh').textContent = d ? ' (done)' : ' (not yet)'; }); }
@@ -587,7 +588,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     const sx0 = (g, GW, cx) => g.reduce((s, m) => s + ((m % GW) + 0.5) * cx, 0) / g.length, sz0 = (g, GW, cz) => g.reduce((s, m) => s + (((m / GW) | 0) + 0.5) * cz, 0) / g.length;
     // simulated time t: what the last read-out said, each goal's hold counted, a goal met remembered
     function take(r, t) {
-      last = r; const ok = [r.pool >= C.pool.area, r.split >= C.split.len, r.fall >= C.fall.flow], hold = [C.pool.hold, C.split.hold, C.fall.hold];
+      last = r; const ok = [r.pool >= C.pool.area, r.split >= C.split.len, r.fall >= C.fall.flow * Math.max(1, cur.L.flow)], hold = [C.pool.hold, C.split.hold, C.fall.hold];
       let changed = false;
       ok.forEach((v, i) => { if (!v) { if (++fails[i] >= 2) since[i] = null; return; } fails[i] = 0; if (since[i] == null) since[i] = t;
         if (!ED.goals[i] && t - since[i] >= hold[i]) { ED.goals[i] = 1; changed = true; say('Goal: ' + NAMES[i] + '. Done.', 5000); } });
