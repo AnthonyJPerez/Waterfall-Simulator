@@ -55,6 +55,7 @@ struct UB {
     uLpA: vec4<f32>,
     uLpF: vec4<f32>,
     uLpB: f32,
+    uSwF: vec4<f32>,
     uChN: vec3<f32>,
     uChF: f32,
     uChTk: vec2<f32>,

@@ -55,6 +55,7 @@ struct UB {
     uLpA: vec4<f32>,
     uLpF: vec4<f32>,
     uLpB: f32,
+    uSwF: vec4<f32>,
     uChN: vec3<f32>,
     uChF: f32,
     uChTk: vec2<f32>,
@@ -156,17 +157,10 @@ struct VertexOutput {
 }
 
 const ROT: mat2x2<f32> = mat2x2<f32>(vec2<f32>(0.8f, 0.6f), vec2<f32>(-0.6f, 0.8f));
-const X0_: f32 = 1.7f;
-const X1_: f32 = 5.15f;
-const TOP: f32 = 2f;
-const CZ: f32 = 2.5f;
-const HW: f32 = 0.45f;
-const PLV: f32 = 0.5f;
-const SL: f32 = 0.4348f;
-const SUN0_: vec3<f32> = vec3<f32>(4f, 3.7f, 3.2f);
-const AMB0_: vec3<f32> = vec3<f32>(0.3f, 0.38f, 0.48f);
-const WSG0_: vec3<f32> = vec3<f32>(0.36f, 0.48f, 0.9f);
-const WSC0_: vec3<f32> = vec3<f32>(0.03f, 0.027f, 0.013f);
+const SUN0_: vec3<f32> = vec3<f32>(4.4f, 3.9f, 3.2f);
+const AMB0_: vec3<f32> = vec3<f32>(0.42f, 0.4f, 0.38f);
+const WSG0_: vec3<f32> = vec3<f32>(0.5f, 0.22f, 0.3f);
+const WSC0_: vec3<f32> = vec3<f32>(0.012f, 0.02f, 0.018f);
 
 @group(0) @binding(0) 
 var<uniform> global: UB;
@@ -222,7 +216,7 @@ fn sProj(P_2: vec3<f32>) -> vec4<f32> {
     let _e27 = e;
     let _e35 = e;
     let _e38 = e;
-    return vec4<f32>(((((_e9.x / _e11) * 2f) * _e15.y) / _e18.x), ((_e21.y / _e23) * 2f), ((((_e27.z / 60f) * 2f) - 1f) * _e35.z), _e38.z);
+    return vec4<f32>(((((_e9.x / _e11) * 2f) * _e15.y) / _e18.x), ((_e21.y / _e23) * 2f), ((((_e27.z / 80f) * 2f) - 1f) * _e35.z), _e38.z);
 }
 
 fn main_1() {
@@ -375,7 +369,7 @@ fn main_1() {
     let _e141 = textureLoad(uSimB, _e139, 0i);
     b = _e141.x;
     let _e144 = b;
-    h = (_e144 - 0.064f);
+    h = (_e144 - 0.051999997f);
     vW = 0f;
     let _e149 = s;
     if (_e149.x > 0.004f) {
@@ -718,7 +712,7 @@ fn main_1() {
             let _e635 = wp;
             let _e636 = global.uWallP;
             let _e640 = fq;
-            wp = (_e635 * (_e636 * (1f - smoothstep(0.004f, 0.01f, (_e640 * 1f)))));
+            wp = (_e635 * (_e636 * (1f - smoothstep(0.004f, 0.01f, (_e640 * 0.03162278f)))));
             let _e647 = h;
             let _e648 = lp;
             let _e649 = wp;
@@ -833,19 +827,19 @@ fn main_1() {
     {
         let _e802 = s;
         let _e804 = s;
-        U2_ = (dot(_e802.yz, _e804.yz) * 1f);
+        U2_ = (dot(_e802.yz, _e804.yz) * 0.1f);
         let _e810 = global.uSpJ;
         let _e814 = s;
         let _e819 = U2_;
         let _e823 = U2_;
         let _e825 = s;
-        if ((((_e810.x > 0f) && (_e814.x > 0.004f)) && (_e819 > 1f)) && (_e823 > ((39f * _e825.x) * 1f))) {
+        if ((((_e810.x > 0f) && (_e814.x > 0.004f)) && (_e819 > 1f)) && (_e823 > ((39f * _e825.x) * 0.1f))) {
             {
                 let _e832 = s;
                 let _e834 = s;
                 dr_1 = (_e832.yz / vec2(length(_e834.yz)));
                 let _e840 = s;
-                dm = (_e840.x * 1f);
+                dm = (_e840.x * 0.1f);
                 let _e846 = dm;
                 let _e850 = U2_;
                 let _e853 = dm;
@@ -853,7 +847,7 @@ fn main_1() {
                 let _e862 = global.uSpJ;
                 let _e864 = y2_;
                 let _e866 = global.uSpJ;
-                hs = (min((_e862.x * _e864), _e866.y) / 1f);
+                hs = (min((_e862.x * _e864), _e866.y) / 0.1f);
                 loop {
                     let _e874 = k_5;
                     if !((_e874 <= 4i)) {
@@ -866,7 +860,7 @@ fn main_1() {
                         let _e885 = global.uSpJ;
                         let _e889 = dx;
                         let _e901 = M;
-                        n_2 = clamp((_e881 + vec2<i32>(floor(((_e882 * ((f32(_e883) * _e885.z) / (1f * _e889))) + vec2(0.5f))))), vec2(0i), _e901);
+                        n_2 = clamp((_e881 + vec2<i32>(floor(((_e882 * ((f32(_e883) * _e885.z) / (0.1f * _e889))) + vec2(0.5f))))), vec2(0i), _e901);
                         let _e904 = n_2;
                         let _e906 = textureLoad(uState, _e904, 0i);
                         sn_2 = _e906;
