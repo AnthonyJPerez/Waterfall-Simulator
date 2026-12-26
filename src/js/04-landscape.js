@@ -804,7 +804,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // large ones are gone first, and what is left is finer and rises more slowly: a small share stays in the water long after the foam's bubbles have come up, a milky light green
   // round the white and past its end (clip 358693). m: the density averaged over the depth. Result: how fast what is left rises, 1 for the whole mixture. Worked out from that
   // spread and measured rise speeds (Clift, Grace and Weber: 0.25 m/s at 3 mm, 0.09 at 0.8, 0.015 at 0.2) it is within 0.07 of 1.1 x / (x + 0.1), x the part of the cloud that is
-  // left. Close to where it lands, a cloud fills the water with a density of about 1, averaged over its depth, under a fall of 0.1 m as under one of 1 m: so uFine is about a tenth of that, in every
+  // left. Close to where it lands, a cloud fills the water with a density of about 1, averaged over its depth, under a fall of 0.1 m as under one of 1 m: so uFine is a tenth of that, in every
   // scene. Three times as much (up to v113 it grew with the fall's height) lay as an even fog over half of Ledge falls' pool: a cloud that spreads out gets thin without getting finer.
   // In clip 358693 the white is closed for about one fall's height, and the milky water ends about half a height past it. In clip 57400 a soft grey cloud lies under clear water past the small white heap, twice as long as the trickle
   // is wide, and leaves show through it)
