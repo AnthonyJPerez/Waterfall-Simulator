@@ -142,11 +142,16 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   pool, by where the box is put. Ours had 7 and 5. Doubling the chance of a glint hardly helped; halving its size from 12 to 5 mm brought 12 and 9 (`spkS`, `spkN`).
 - **None below 0.23 m/s.** Above it two sets stand on running water: long ones of 0.55 U² m (Dolcetti 2016, Horoshenkov 2013, and our own fit) and fine ones by surface tension, 10 mm at 0.25
   m/s, 6 at 0.3, 4 at 0.35, 3 at 0.4, 2 at 0.5. Height about 7.4 mm × U^2.8, ± 28%.
-- **On film the fine ones flicker,** gone in under 0.1 s; only 1 to 2% of the pattern stands still.
+- **On film the fine ones flicker,** gone in under 0.1 s; only 1 to 2% of the pattern stands still. That is the waves' own beat: a ripple of 1 cm swings 25 times a second
+  (ω² = g k + σ k³ / ρ). Share of the pattern that is still alike after one picture: 41695293 0.20 (0.02 s), nps-rocky-mountain-riffle 0.24 (0.04 s), 41596103 0.57 (0.017 s) and 0.12 (0.033 s).
+- **They cover a riffle from bank to bank** (41695293, seen from about a metre). Contrast of the pattern between 3 and 20 dots of a picture 720 wide, as the spread of the logarithm of the light: 0.27
+  on film, 0.19 in the gravel stream up to version 117, 0.21 (at 0.3 m/s) and 0.27 (faster) with ripples that beat (`swF`: slope 0.6, humps of 11 mm);
+  0.17 of that pattern is still alike after 0.02 s. The stones on the bed then show only as soft patches of
+  colour, as on film. In pictures 2.6 times smaller, about what a phone shows from the usual view, the film's ripples are still there as grain.
 - **Riffles are not white:** the bright patches are sky.
 - **Rings in a desk fountain** (2089448): 9 to 36 mm, most light at 18 mm; each trickle about 4 to 13 mL/s. To find a film's scale from ripples, fit the ridge of its space-time spectrum to the
   wave law.
-- **Failed:** ripples as plain waves in round patches placed by chance (stamps on the water); a few plain waves (evenly spaced lines); a new random step in each frame for floating things (jitter).
+- **Failed:** ripples as plain waves in round patches placed by chance (stamps on the water); a few plain waves (evenly spaced lines); fine ripples as height lines of a hump (fans like fingerprints, and most of the water bare); humps of 4 mm (frosted glass); a new random step in each frame for floating things (jitter).
 
 ## Stones and logs
 
