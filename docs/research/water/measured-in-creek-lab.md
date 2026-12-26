@@ -143,6 +143,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   shooting water draws them out, from a Froude number of 1 to 2.2 (`spkF`).
 - **Sun flashes:** dots 0.15 brighter, in linear light, than the median of 15 × 15 dots around them. 128640 has 22 to 36 in a thousand dots on the foam past the landing and 8 to 27 on the clear
   pool, by where the box is put. Ours had 7 and 5. Doubling the chance of a glint hardly helped; halving its size from 12 to 5 mm brought 12 and 9 (`spkS`, `spkN`).
+- **Flashes come in patches,** because waves come in groups. How much their number differs from block to block of 16 dots, against pure chance (1): 1.50 on 128640's clear pool, 1.27 with a chance that
+  is the same everywhere, 1.55 with patches of 7 to 12 cm that come and go within a second or so (`spkP` 0.1). As many flashes as before, to a tenth.
 - **None below 0.23 m/s.** Above it two sets stand on running water: long ones of 0.55 U² m (Dolcetti 2016, Horoshenkov 2013, and our own fit) and fine ones by surface tension, 10 mm at 0.25
   m/s, 6 at 0.3, 4 at 0.35, 3 at 0.4, 2 at 0.5. Height about 7.4 mm × U^2.8, ± 28%.
 - **On film the fine ones flicker,** gone in under 0.1 s; only 1 to 2% of the pattern stands still.
