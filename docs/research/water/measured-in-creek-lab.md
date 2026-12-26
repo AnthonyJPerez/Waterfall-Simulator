@@ -192,6 +192,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - Hide one layer at a time before you guess where a fault comes from, and paint each part in one flat colour.
 - Try a pattern in numpy first: a few seconds, against minutes for a page.
 - Compare at 15, 30 and 60 pictures a second.
+- Look for a beat in how much changes from picture to picture. At 60 pictures a second the gravel stream's swung by 12% at 13.3 times a second: the solver took two or three steps for a picture,
+  12 or 18 ms in place of 16.7, and foam and ripples went by its clock. They go by the picture's own time now (`L.clock`; `window.EVEN_CLOCK = 0` is the old way).
 
 ## Still open
 
