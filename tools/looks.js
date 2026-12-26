@@ -20,7 +20,7 @@ const fs = require('fs'), path = require('path'), P = require('./lib/page'), B =
 const { opt, has, scenes, named } = R.args(process.argv.slice(2), ['against', 'from', 'fps', 'samples', 'every', 'settle', 'flow', 'image', 'box', 'prove']);
 const read = f => fs.existsSync(P.at(f)) ? JSON.parse(P.read(P.at(f))) : {}, SHOTS = read('checks/shots.json'), FAULTS = read('checks/faults.json').faults || [], KEPT = 'checks/looks.json', OUT = P.at('shots', 'looks');
 const phone = !has('desktop'), kind = phone ? 'phone' : 'desktop', set = { fps: +opt('fps', 15), samples: +opt('samples', B.HW ? 12 : 5), every: +opt('every', 0.133), settle: +opt('settle', B.HW ? 10 : 0.533) }, size = phone ? [360, 692] : [960, 540];
-const boxes = scene => ({ picture: [0, 0, 1, 1], ...(SHOTS[scene] || {})[kind] }), card = B.HW ? 'a graphics card' : 'software';
+const boxes = scene => ({ picture: [0, 0, 1, 1], ...(SHOTS[scene] || {})[kind] }), places = scene => (SHOTS[scene] || {}).ground || {}, card = B.HW ? 'a graphics card' : 'software';
 const key = kind + ', ' + card + ', ' + set.fps + ' frames a second';
 
 // a scene of a page, filled or from kept water, run on and measured. init: more for the page, before it starts (a cure turned off).
@@ -29,7 +29,7 @@ const key = kind + ', ' + card + ', ' + set.fps + ' frames a second';
 const TOOLS = ['tools/looks.js', ...fs.readdirSync(P.at('tools', 'lib')).sort().map(f => 'tools/lib/' + f)].map(f => P.read(P.at(f)));
 async function run(page, scene, init) {
   const dir = W.dirFor({ scene, phone, flow: opt('flow') }), keep = !has('fresh') && !B.HW && W.has(dir); if (!keep) return play(page, scene, init, dir, keep);
-  const on = [page.html, TOOLS, scene, kind, set, size, boxes(scene), opt('flow'), init, P.read(path.join(dir, 'water.json')), (await B.start()).version()], f = path.join(OUT, 'runs', P.sha256(JSON.stringify(on)).slice(0, 20) + '.json');
+  const on = [page.html, TOOLS, scene, kind, set, size, boxes(scene), places(scene), opt('flow'), init, P.read(path.join(dir, 'water.json')), (await B.start()).version()], f = path.join(OUT, 'runs', P.sha256(JSON.stringify(on)).slice(0, 20) + '.json');
   if (!has('again') && fs.existsSync(f)) return { ...JSON.parse(P.read(f)), again: true };
   const r = await play(page, scene, init, dir, keep); if (!r.misfit && !r.errors.length) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f + process.pid, JSON.stringify(r)); fs.renameSync(f + process.pid, f); } return r;
 }
@@ -37,14 +37,14 @@ async function play(page, scene, init, dir, keep) {
   const c = await B.open({ html: page.html, scene, phone, same: true, flow: opt('flow'), w: size[0], h: size[1], init, play: keep ? { warm: 0.02, warmChunk: 2 } : { warmChunk: 40 } });
   try { if (c.errors.length) return { errors: c.errors }; let from = 'filled here', start = 'filled by the page itself';
     if (keep) { const l = await W.load(c, dir); if (l.wrong) return { misfit: l.wrong[0] }; const f = W.about(dir).from; start = 'water that ' + (f ? 'version ' + f.version + ' (' + f.commit + ')' : 'an unknown page') + ' filled, ' + l.seconds.toFixed(1) + ' s'; from = 'kept ' + start; }
-    await R.flow(c, set.settle, set.fps); const r = await M.sample(c, boxes(scene), set.samples, set.every, set.fps);
+    await R.flow(c, set.settle, set.fps); const r = await M.sample(c, boxes(scene), set.samples, set.every, set.fps, places(scene));
     const ms = B.HW ? await M.cost(c) : null;
-    return { errors: c.errors, from, start, look: M.short(r.boxes), water: r.water, work: r.work, ...(ms ? { ms: +ms.toFixed(3) } : {}), png: r.picture.toString('base64') };
+    return { errors: c.errors, from, start, look: M.short(r.boxes), water: r.water, hollow: r.hollow, work: r.work, ...(ms ? { ms: +ms.toFixed(3) } : {}), png: r.picture.toString('base64') };
   } finally { await c.close(); }
 }
-const num = (m, v) => m === 'white' ? (100 * v).toFixed(1) + '%' : v.toFixed(3);
-// a fault's own number, and whether it is within its bounds. fault.is: [box, measure] of the picture, or a number of the water's
-function judge(f, r) { const v = f.is[0] === 'water' ? r.water && r.water[f.is[1]] : (((r.look[f.is[0]] || {})[f.is[1]] || [])[0]); if (v == null) return { state: 'not assessed' };
+const num = (m, v) => m === 'white' ? (100 * v).toFixed(1) + '%' : m === 'hollow' ? v.toFixed(1) + ' dm2' : v.toFixed(3);
+// a fault's own number, and whether it is within its bounds. fault.is: [box, measure] of the picture, a number of the water's, or [place on the ground, 'hollow']
+function judge(f, r) { const v = f.is[0] === 'water' ? r.water && r.water[f.is[1]] : f.is[1] === 'hollow' ? (r.hollow || {})[f.is[0]] : (((r.look[f.is[0]] || {})[f.is[1]] || [])[0]); if (v == null) return { state: 'not assessed' };
   return { v, state: (f.min == null || v >= f.min) && (f.max == null || v <= f.max) ? 'fine' : 'BACK' }; }
 const said = (f, j) => (f.is[0] === 'water' ? f.is[1] : f.is.join(' ')) + ' ' + num(f.is[1], j.v) + ', ' + [f.min != null && 'at least ' + num(f.is[1], f.min), f.max != null && 'at most ' + num(f.is[1], f.max)].filter(Boolean).join(' and ');
 const mine = scene => FAULTS.filter(f => f.scene === scene && f.is && (f.on || 'phone') === kind);

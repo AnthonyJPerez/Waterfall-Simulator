@@ -27,17 +27,22 @@ const IN_PAGE = `window.__measure = (() => {
 
 // n pictures, every so many seconds of water apart, measured in each box: { box: { light: [n numbers], ... } }, and the last picture.
 // The falls' account: water taken off at the lips, less what came back, landed, waits or flies, in litres. Nothing may be missing
-async function sample(c, boxes, n, every, fps) {
+// hollow: for places on the ground ([x0, z0, x1, z1] in the scene's own units), how much of the pool there, in square decimetres, lies more than 4 cm under the
+// pool's level (the middle height of all water in the place whose ground lies 8 cm or more under it)
+async function sample(c, boxes, n, every, fps, places = {}) {
   await c.page.evaluate(IN_PAGE);
-  const r = await c.eval(async ([boxes, n, steps, dt, names]) => {
+  const r = await c.eval(async ([boxes, n, steps, dt, names, places]) => {
     const out = {}, name = k => Object.fromEntries(names.map(m => [m, []])); for (const k in boxes) out[k] = name(k);
     const L = PLAY.cur.L, unit = (L.cfg.unit || 1) ** 3 * 1000, led = async () => { if (!L.falls || !L.falls.ledger || !L.falls.on()) return null; const l = await L.falls.ledger(); return { all: l.total * unit, taken: l.removed * unit, gone: (l.removed - l.returned - l.deposited - l.pending - l.flight) * unit, flying: l.flight * unit }; };
     const a = await led(), t0 = L.time; let was = null, last = null, work = null;
     for (let i = 0; i <= n; i++) { if (i) for (let k = 0; k < steps; k++) { PLAY.advance(dt); await __T.quiet(); } const w0 = { ...__T.work }; PLAY.shoot(); await __T.quiet(); if (i) work = Object.fromEntries(Object.keys(w0).map(k => [k, __T.work[k] - w0[k]]));
       last = await E.capture('image/png'); const im = await __measure.pixels(last); if (i) for (const k in boxes) { const m = __measure.box(im, was, boxes[k]); for (const x of names) if (m[x] != null) out[k][x].push(m[x]); } was = im; }
-    const b = await led(), sec = L.time - t0;
-    return { boxes: out, picture: last, size: [was.width, was.height], water: b && { litres: b.all, flying: b.flying, taken: (b.taken - a.taken) / sec, missing: (b.gone - a.gone) / Math.max(1e-9, b.taken - a.taken) }, work: { ...work, mb: Math.round((E.mem().texBytes + E.mem().bufBytes) / 1e6) }, seconds: sec };
-  }, [boxes, n, Math.max(1, Math.round(every * fps)), 1 / fps, NAMES]);
+    const b = await led(), sec = L.time - t0, hollow = {}, u = L.cfg.unit || 1, [X, Z] = L.cfg.domain, read = t => new Promise((ok, no) => { E.read(t, t.w, t.h, ok, no); E.sent && E.sent(); });
+    if (Object.keys(places).length) { const { w, h } = L.state.a, q = await read(L.state.a), bed = await read(L.simB);
+      for (const k in places) { const [x0, z0, x1, z1] = places[k], top = []; for (let y = Math.round(z0 / Z * h); y < z1 / Z * h; y++) for (let x = Math.round(x0 / X * w); x < x1 / X * w; x++) { const i = 4 * (y * w + x); if (q[i] > 0.01) top.push([(q[i] + bed[i]) * u, bed[i] * u]); }
+        const mid = a => a.sort((x, y) => x[0] - y[0])[a.length >> 1][0], level = mid(top.filter(t => t[1] < mid(top) - 0.08)); hollow[k] = top.filter(t => t[1] < level - 0.08 && t[0] < level - 0.04).length * X / w * Z / h * u * u * 100; } }
+    return { boxes: out, picture: last, size: [was.width, was.height], water: b && { litres: b.all, flying: b.flying, taken: (b.taken - a.taken) / sec, missing: (b.gone - a.gone) / Math.max(1e-9, b.taken - a.taken) }, work: { ...work, mb: Math.round((E.mem().texBytes + E.mem().bufBytes) / 1e6) }, seconds: sec, hollow };
+  }, [boxes, n, Math.max(1, Math.round(every * fps)), 1 / fps, NAMES, places]);
   r.picture = Buffer.from(r.picture.split(',')[1], 'base64'); return r;
 }
 // milliseconds of the graphics card's own time for a frame at 60 a second, water and picture: the middle one of nine rounds of 10 (E.chipTimes, as in
