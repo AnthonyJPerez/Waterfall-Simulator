@@ -165,8 +165,8 @@ function ground(L, D, wake) { const cx = D[0] / L.terr.w, cz = D[1] / L.terr.h, 
 
 // ---- one scene's things. SPL: its splash (18-look.js)
 export const Things = function (L, cfg, SPL) {
-  const u = cfg.unit || 1, D = cfg.domain, cell = D[0] / L.state.a.w, X = new Float32Array(4 * N * ROWS), list = new Array(N).fill(null); let gr = null, pic = 0, time = 0, own = 0, lead = 0, answers = [], terrVer = 0, dirty = false, still = true;
-  const T = { n: 0, max: N, most: 0.4, list, tex: E.tex(N, ROWS, { nearest: true }), gen: 0, wet: false, foam: false, rest: null, load, cost: { ms: 0, top: 0, late: 0, awake: 0, steps: 0, raised: 0 } }; E.clear(T.tex);
+  const u = cfg.unit || 1, D = cfg.domain, cell = D[0] / L.state.a.w, X = new Float32Array(4 * N * ROWS), list = new Array(N).fill(null); let gr = null, pic = 0, time = 0, own = 0, pace = 1, each = 0, lead = 0, answers = [], terrVer = 0, dirty = false, still = true;
+  const T = { n: 0, max: N, most: 0.4, list, tex: E.tex(N, ROWS, { nearest: true }), gen: 0, wet: false, foam: false, rest: null, load, cost: { ms: 0, top: 0, late: 0, awake: 0, steps: 0, pace: 1, raised: 0 } }; E.clear(T.tex);
   passes(); // (its shaders asked for when the scene opens: `npm run shaders` translates what a scene asks for then)
   // At rest a thing is fixed, as a part of the ground (o.fix): a throw onto a heap of 240 pebbles woke them all, and a picture then took ten times as long. It is let loose again when something hits it, when what it may rest on
   // leaves its place, when the ground under it changes, and when the water's push on it changes
@@ -199,7 +199,7 @@ export const Things = function (L, cfg, SPL) {
     if ((L.terrVer || 0) !== terrVer) { terrVer = L.terrVer || 0; gr.stale(); }
     if (answers.length) { const S = answers.pop(); answers = []; S.who.forEach((o, i) => { if (o && list[i] === o && 56 * (i + 1) <= S.a.length) o.W = S.a.subarray(56 * i, 56 * i + 56); }); lead += 0.1 * (time - S.time + 0.5 * dt - lead); T.cost.late += 0.1 * (pic - S.pic - T.cost.late); }
     // which can go, and in how many steps: no stone moves more than one and a half of its radii in one (it is swept along its way), no log more than two thirds, 24 at most. What is fixed is looked at every sixth picture only
-    let n = Math.max(2, Math.ceil(dt / T.h)), wait = 0, news = 0; const turn = o => (pic + o.i) % 6 === 0 || !o.F0, goes = [], fixed = [];
+    let wait = 0, news = 0; const turn = o => (pic + o.i) % 6 === 0 || !o.F0, goes = [], fixed = [];
     for (const o of list) if (o) { if (!o.b && news < 8) { begin(o); if (o.b) news++; } if (!o.b) { wait++; continue; } const { s, d } = o, R = d.r + d.hl; if (o.old) wait++; if (o.fix) { if (turn(o)) gr.need(s.p[0], s.p[2], R, 0, d.lv); fixed.push(o); continue; }
       const sp = Math.hypot(...s.v), ok = gr.need(s.p[0], s.p[2], R + sp * dt, 0.15 * Math.hypot(s.v[0], s.v[2]) + 2 * d.r, d.lv);
       if (o.held) { if (!ok) continue; W.wake(o.b); W.vel(o.b, o.held.v, o.held.w); o.held = null; } else if (!ok && o.b.IsActive()) { o.held = { v: s.v.slice(), w: s.w.slice() }; W.sleep(o.b); continue; } // (held where its ground has not come back yet)
@@ -209,18 +209,22 @@ export const Things = function (L, cfg, SPL) {
       const hit = fixed.filter(q => q.fix && v * d.m / (d.m + q.d.m) > 0.25 * Math.sqrt(G * q.d.r) && s.v[0] * (q.s.p[0] - s.p[0]) + s.v[1] * (q.s.p[1] - s.p[1]) + s.v[2] * (q.s.p[2] - s.p[2]) > 0), k = Math.min(12, Math.ceil(3 * v * dt / d.r)); // (along its way in this picture, up to the first that it meets)
       for (let i = 0, on = hit.length > 0; on && i <= k; i++) for (const q of hit) if (gap(o, q, i * dt / k) < 0.15 * Math.min(d.r, q.d.r)) { wake(q); on = false; } }
     if (wait && goes.length < 12) fixed.filter(o => o.old).sort((a, b) => a.s.p[1] - b.s.p[1]).slice(0, 12 - goes.length).forEach(wake);
-    for (const o of goes) { const s = o.s, wa = s.w[0] * s.ax[0] + s.w[1] * s.ax[1] + s.w[2] * s.ax[2], wp = Math.sqrt(Math.max(0, s.w[0] ** 2 + s.w[1] ** 2 + s.w[2] ** 2 - wa * wa)); n = Math.max(n, Math.ceil(dt * (Math.hypot(...s.v) + wp * o.d.hl + G * dt) / (o.d.r * (o.d.wood ? 2 / 3 : 1.5)))); } // (a bar turning about its own length sweeps nothing)
-    n = Math.min(24, n); const h = dt / n, seen = []; let ran = n;
+    const steps = t => { const f = pace < 1 ? 1.67 : 1; let n = Math.max(pace < 1 ? 1 : 2, Math.ceil(t / T.h / f)); for (const o of goes) { const s = o.s, wa = s.w[0] * s.ax[0] + s.w[1] * s.ax[1] + s.w[2] * s.ax[2], wp = Math.sqrt(Math.max(0, s.w[0] ** 2 + s.w[1] ** 2 + s.w[2] ** 2 - wa * wa)); n = Math.max(n, Math.ceil(t * (Math.hypot(...s.v) + wp * o.d.hl + G * t) / (o.d.r * (o.d.wood ? 2 / 3 : 1.5 * f)))); } return Math.min(24, n); }; // (a bar turning about its own length sweeps nothing)
+    // T.most: the share of a picture's time that things may take. Where they would need more (each: what a step has cost for one thing), their steps get longer by two thirds, and all of them go slower than in life for a moment, at half speed at the least: without it one slow picture asked for more steps in the next, and a fast pour snowballed on a slow phone.
+    // Their pace goes there over a quarter of a second, so that nothing judders
+    const may = Math.max(6, 1000 * T.most * dt), full = steps(dt) * goes.length * each; pace += (clamp(full > 0 ? (may - now() + t0) / full : 1, 0.5, 1) - pace) * Math.min(1, 4 * dt); if (pace > 0.98) pace = 1;
+    const n = steps(pace * dt), h = pace * dt / n, most = 2 * Math.max(may, n * goes.length * each), seen = []; let ran = n;
     // the water's push on what is fixed. That is let loose when the push has changed by 5% of its weight, or when it floats and is pushed: unless that did not move it the last time, because something holds it
     for (const o of fixed) { if (o.fix) { if (!turn(o)) continue; const F = o.F, Z = o.F0, mg = o.d.m * G; o.K.fill(0); o.L.fill(0); o.sp.fill(0); water(o, h, u, n); seen.push(o);
         if ((Z && Math.hypot(F[0] - Z[0], F[1] - Z[1], F[2] - Z[2]) > 0.05 * mg) || (F[1] > 0.95 * mg && Math.hypot(F[0], F[2]) > 0.001 * mg && Math.hypot(...o.s.p.map((x, i) => x - o.z[i])) > 0.02 * o.d.r)) { wake(o); o.z = o.s.p.slice(); } else if (!Z) o.F0 = F.slice(); } if (!o.fix) goes.push(o); }
     const logs = goes.filter(o => o.d.wood), live = goes.length; W.listen(logs.length > 0); for (const o of goes) { o.K.fill(0); o.L.fill(0); o.sp.fill(0); }
-    const give = o => { for (let i = 0; i < 3; i++) { o.v0[i] = o.s.v[i]; o.J0[i] = h * (o.F[i] - (i === 1 ? o.d.m * G : 0)); } W.push(o.b, o.F, o.T); };
+    const t1 = now(), give = o => { for (let i = 0; i < 3; i++) { o.v0[i] = o.s.v[i]; o.J0[i] = h * (o.F[i] - (i === 1 ? o.d.m * G : 0)); } W.push(o.b, o.F, o.T); };
     if (live) for (let k = 0; k < n; k++) {
       for (const o of goes) { o.sl = !o.b.IsActive(); if (o.sl) { o.C.n = 0; o.s.v.fill(0); o.s.w.fill(0); continue; } W.read(o.b, o.s); turned(o); if (o.d.wood) pushes(o); water(o, h, u, 1); }
       for (const o of logs) if (!o.sl) rolling(o, h);
       for (const o of goes) if (!o.sl) give(o); for (const o of logs) o.C.n = 0; W.step(h); ran = k + 1;
-      if (k > 0 && now() - t0 > Math.max(6, 1000 * T.most * dt)) break; } // (T.most: the share of a picture's time that things may take. Beyond it they go slower than in life for a moment: without it one slow picture asked for more steps in the next, and a fast pour snowballed on a slow phone)
+      if (now() - t0 > most) break; } // (dearer by far than was to be expected)
+    if (live) { const e = (now() - t1) / (ran * live); each += (each ? 0.2 : 1) * (e - each); }
     for (const o of logs) { const f = !o.sl && o.in && !o.C.n && (Math.hypot(...o.s.v) > 0.002 / u || Math.max(...o.sp) > 0.002 / u); if (f !== o.drifts) W.drifts(o.b, o.drifts = f); } // (Jolt lays to rest what is slow: not a log that drifts in a slow current and touches nothing)
     // where each is now, and what the water loses by it: a column of X for each
     let gone = false; for (const o of goes) { const { r, hl } = o.d, s = o.s, vy = s.v[1], S = o.splash; W.read(o.b, s); if (S && (o.in || s.p[1] < S.y + r)) { o.splash = null; if (SPL && !SPL.fall && -Math.min(vy, s.v[1]) > S.v) SPL.land(s.p[0], s.p[2], S.r, 0, o.d.sd, () => {}); } // (its splash when it meets the water, if it still falls at half the speed it should have by then)
@@ -235,7 +239,7 @@ export const Things = function (L, cfg, SPL) {
     const fresh = new Set([...goes, ...seen]); T.wet = T.foam = false; for (const o of list) if (o) { if (dirty || !o.b || o.held || fresh.has(o)) put(o); T.wet ||= o.pw; T.foam ||= o.pf; }
     if (gone) changed(); time += dt; own += ran * h; const quiet = !live && !wait;
     if (!quiet || dirty || seen.some(o => o.pw)) { E.flush(); E.put({ texture: T.tex.g }, X, { bytesPerRow: 16 * N, rowsPerImage: ROWS }, [Math.max(1, T.n), ROWS]); dirty = false; } if (T.n && (!quiet || pic % 6 === 0)) gather();
-    if (quiet && !still && T.rest) T.rest(); still = quiet; const ms = now() - t0; T.cost.ms += 0.05 * (ms - T.cost.ms); T.cost.top = Math.max(T.cost.top, ms); T.cost.awake = live; T.cost.steps = ran; };
+    if (quiet && !still && T.rest) T.rest(); still = quiet; const ms = now() - t0; T.cost.ms += 0.05 * (ms - T.cost.ms); T.cost.top = Math.max(T.cost.top, ms); T.cost.awake = live; T.cost.steps = ran; T.cost.pace = live ? ran * h / dt : 1; };
   // its shaders asked for with the scene's first picture, out of sight, and Jolt a little after it
   T.warm = () => { const P = passes(); E.pass(P.g, { uB: T.tex, uState: L.state.a, uSimB: L.simB, uDomain: D, uGk: [0, u, 1, 0] }, P.G); E.pass(P.t, { uTerr: L.terr, uAt: [0, 0] }, P.T); setTimeout(() => load().catch(() => {}), 3000); };
   T.water = water; // (for the tests)
