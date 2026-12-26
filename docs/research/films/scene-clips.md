@@ -1,6 +1,6 @@
 # Films to compare each scene with
 
-> Collected from 26 November to 23 December 2026. None of the films is in this repository. Names are the ones the cuts have in our own collection; the number at the front is the site's own.
+> Collected from 26 November to 23 December 2026. None of these films is in this repository; our own videos are, in [our-own/](our-own/README.md). Names are the ones the cuts have in our own collection; the number at the front is the site's own.
 > The larger collection, by kind of water, is in [kinds-of-water.md](kinds-of-water.md).
 
 ## Which film for which scene
@@ -17,6 +17,9 @@
 | Braided gravel stream | 8347654, 30783756, 41695293, 41596103 | From the air; a standing wave that keeps breaking; riffles with fine ripple lines |
 | Spring pool | Schwindebeck sand boils | Sand churning in a spring |
 | A dropped stone | 4510319, 4174029 | Crown, jet, ring and foam disc of a boulder; thin clear crowns of small stones |
+
+**Our own, at real speed** ([our-own/](our-own/README.md)): `creek-through-ferns` for Small creek and Dribbly stream, `garden-fall` for Garden falls, `ledge-between-logs` for Ledge falls,
+`forest-cascade` and `chute-between-boulders` for Rock slide. Most have a photo of the same place beside them.
 
 **Speed.** Pexels tags nearly everything "slow motion", so the tag means nothing. Track how fast the falling water speeds up and see what height of frame gravity implies. Real time fits
 10008516, 3224479, 3043346, 36407603, 40103518, 31201865 and 31201867. The last two repeat one frame in six (25 fps saved as 30): drop the repeats before measuring motion.

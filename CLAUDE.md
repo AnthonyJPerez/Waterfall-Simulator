@@ -5,7 +5,8 @@ Real-time WebGPU water in one web page: nine scenes from a desk fountain to a cr
 water and what was tried and failed; look there before work on the water or its look, and add what you find out in the same pull request.
 
 **This repository is public.** Commit no photos, reference videos, names, paths from someone's computer, private links or readings that
-identify a person's device. `npm run check` catches some of it, not all.
+identify a person's device. `npm run check` catches some of it, not all. One exception: photos and videos that the owner took and allowed,
+with their hidden data taken out, in `docs/research/films/our-own/` (its `README.md` says how).
 
 ## Commands
 - `npm run build` makes `dist/creek-lab.html` and `dist/site/`. `npm start` serves `src/` on localhost.

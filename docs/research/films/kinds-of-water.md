@@ -1,7 +1,8 @@
 # Films and photos by kind of water
 
 > 187 films and 102 photos in 20 kinds, collected on 26 December 2026. None of them is in this repository: this page has the links, the licences and what was
-> checked. What was measured on them is in [measured-on-film.md](measured-on-film.md).
+> checked. What was measured on them is in [measured-on-film.md](measured-on-film.md). Our own photos and videos, which are in the
+> repository, are in [our-own/](our-own/README.md).
 
 **Licences.** Films and photos on pexels.com: [Pexels licence](https://www.pexels.com/license/), free to use, no credit needed, not to be passed on as they are. Names that
 start with `nps`: National Park Service, public domain. Kinds 19 and 20: lab films on Zenodo, Creative Commons Attribution 4.0, credit the authors.
