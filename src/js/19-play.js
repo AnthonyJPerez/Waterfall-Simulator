@@ -398,7 +398,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // Where the things of a stroke last lay is kept with the scene (LAID: [x, y, z, turn] for each, 0 for one the water carried away), and there they are put back
   const LOOSE = new WeakMap(), LAID = new WeakMap(), loosened = s => s[2] > 3 * s[1] ? 1 : 5;
   function laid(s) { const o = LOOSE.get(s), B = cur.S && cur.S.bod;
-    if (o && B && o.S === cur.S && B.at) { const g = B.gens(o.ids), l = Array(loosened(s)).fill(0); o.ids.forEach((i, j) => { const b = g[j] === o.g[j] && B.at[i]; if (b && b.q) l[o.k[j]] = [b.x, b.y, b.z, ...b.q].map(v => q(v, 1e5)); }); LAID.set(s, l); }
+    if (o && B && o.S === cur.S) { const l = Array(loosened(s)).fill(0), at = o.ids.map((i, j) => B.where(i, o.g[j])); if (!at.includes(undefined)) { at.forEach((b, j) => { if (b) l[o.k[j]] = b.map(v => q(v, 1e5)); }); LAID.set(s, l); } }
     return LAID.get(s) || 0; }
   function letGo(s, high) { const B = cur.S && cur.S.bod; if (!B) return; const [, r, hl, sd] = s, x = s[4][0] / Q4, z = s[4][1] / Q4, f = k => { const v = Math.sin(sd * 91.7 + k * 12.9898) * 43758.5453; return v - Math.floor(v); }, l = [];
     if (hl > 3 * r) l.push({ x, z, r, hl, rho: 0.45 + 0.2 * f(1), sd: 0.02 + 0.96 * f(2), yaw: 6.2832 * f(3), tilt: 0.3 * (f(4) - 0.5) });
@@ -408,7 +408,9 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   function putBack() { const B = cur.S && cur.S.bod, l = []; if (!B) return; let n = 0;
     for (const s of ED.strokes.filter(s => s[0] === 'b').reverse()) { const at = LAID.get(s); n += at ? at.filter(Boolean).length : loosened(s); if (n > B.max) break; l.unshift(s); }
     for (const s of l) letGo(s, false); B.rest = save; }
-  function loose(t, x, z, high) { if (!cur.S || !cur.S.bod || !LOOKS.simple) return; if (falling) landRock(); seed = (seed * 7.13 + 0.37) % 1; const k = cur.def.rock, r = t === 'log' ? k * [0.1, 0.18, 0.32][brushK] : k * [0.075, 0.15, 0.28][brushK];
+  function loose(t, x, z, high) { if (!cur.S || !cur.S.bod || !LOOKS.simple) return; cur.S.bod.load().catch(e => { console.warn(e); say('Stones and logs could not be loaded. Check the connection and try again.', 6000); });
+    if (!cur.S.bod.room(t === 'log' ? 1 : 5)) { say(`This scene is full: it holds ${cur.S.bod.max} stones and logs. Undo takes back the last ones, Reset clears them all.`, 6000); return; }
+    if (falling) landRock(); seed = (seed * 7.13 + 0.37) % 1; const k = cur.def.rock, r = t === 'log' ? k * [0.1, 0.18, 0.32][brushK] : k * [0.075, 0.15, 0.28][brushK];
     const s = ['b', q(r, 1e5), t === 'log' ? q(r * (8 + 4 * seed), 1e5) : 0, q(seed, 1e6), [Math.round(x * Q4), Math.round(z * Q4)]]; letGo(s, high); if (/^Taken back/.test(hint.textContent)) hint.classList.add('quiet'); commit(s); }
   function commit(s) {
     ED.strokes.push(s);
@@ -433,8 +435,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     if (!cur || !ED) return; const k = name;
     if (!ED.strokes.length && !ED.goals.some(Boolean)) { try { localStorage.removeItem(KEY(k)); } catch (e) {} return; }
     const txt = JSON.stringify({ v: 1, t: [cur.L.cfg.terrRes[0], cur.L.cfg.terrRes[1]], s: ED.strokes, g: ED.goals, b: ED.strokes.filter(s => s[0] === 'b').map(laid) });
-    let ok = txt.length <= MAXSAVE; if (ok) try { localStorage.setItem(KEY(k), txt); } catch (e) { ok = false; }
-    if (!ok && !saveWarned) { saveWarned = true; say('This scene\u2019s changes are now too many to keep for your next visit; the newest are not saved.', 8000); }
+    let full = txt.length > MAXSAVE, ok = !full; if (ok) try { localStorage.setItem(KEY(k), txt); } catch (e) { ok = false; full = e.name === 'QuotaExceededError'; } // (any other error: the browser lets this page keep nothing, as in a frame without its own origin)
+    if (!ok && !saveWarned) { saveWarned = true; say(full ? 'This scene\u2019s changes are now too many to keep for your next visit; the newest are not saved.' : 'Your browser does not let this page keep your changes: they are gone once you close it.', 8000); }
   }
   function keepLaid() { if (cur && ED && !dead && ED.strokes.some(s => s[0] === 'b')) save(); }
   document.addEventListener('visibilitychange', () => { if (document.hidden) keepLaid(); });
@@ -877,6 +879,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
         profText = 'Simple look, ' + (E.OW || W0) + '×' + (E.OH || H0) + ' on screen, drawn at ' + W0 + '×' + H0 + ', now ' + fps.toFixed(0) + ' fps. One frame at 30 fps: ' + f(r.all.ms) + ' ms, at the end ' + f(r.allB.ms) + '; at 15 fps ' + f(r.all15.ms) + ' (page ' + f(r.all.js) + ', ' + r.all.np + ' passes).' + tmt + ' Water ' + f(r.sim.ms) + ', falling water ' + f(r.par.ms) + (r.par6 ? ' (a pass for each step ' + f(r.par6.ms) + ')' : '') + ', air and foam ' + f(r.oth.ms) + ', drawing ' + f(r.draw.ms) + ' (v80 meshes ' + f(r.draw0.ms) + '; at ' + W1 + '×' + H1 + ' ' + f(r.big.ms) + r.no.map(x => '; without the ' + x[0] + ' ' + f(x[1])).join('') + (r.h0 ? '; without the full-size ground ' + f(r.h0.ms) + ', while it is drawn in ' + f(r.hF.ms) : '') + ').' + wy + (r.chip ? ' Chip: ' + r.chip + '.' : '');
         const c1 = L.fastCheck, c2 = S.liteCheck; profText += ' Checks here: water step ' + (c1 ? (c1.ok ? 'same as v80' : 'WRONG, off') + ' (' + c1.mm.toFixed(4) + ' mm of ' + c1.deep.toFixed(0) + ')' : 'not run') + ', mesh lists ' + (c2 ? (c2.ok ? 'right' : 'WRONG, off') + ' (' + c2.n.join(', ') + ')' : 'not run') + '.';
         profText += ' Water drawn in ' + (E.halfPick === 'half' ? 'half' : 'full') + ' precision (' + (E.halfMs ? 'half ' + E.halfMs.half.toFixed(2) + ' ms, full ' + E.halfMs.full.toFixed(2) : E.halfPick ? 'not timed' : 'still timing') + ').';
+        if (S.bod && S.bod.n) { const c = S.bod.cost; profText += ' Stones and logs: ' + S.bod.n + ', ' + c.awake + ' of them moving, ' + c.ms.toFixed(2) + ' ms of the processor (the slowest picture so far ' + c.top.toFixed(1) + '), ' + c.steps + ' steps, water back after ' + c.late.toFixed(1) + ' pictures.'; }
         profText += sheetText; window.PROF = r; if (!busy) { const by = r.tm && !r.tm.err ? r.tm.by.filter(x => x[1] >= 0.05).sort((a, b) => b[1] - a[1]) : [];
           report(def.label + ' at ' + W0 + '×' + H0 + ': ' + fps.toFixed(0) + ' fps. One frame takes ' + f(r.allB.ms) + ' ms' + (by.length ? ', the graphics chip ' + f(r.tm.all) + ': ' + by.slice(0, 6).map(x => x[0] + ' ' + x[1].toFixed(1)).join(', ') + '.' : '.'), profText); }
         profiling = false; return; }

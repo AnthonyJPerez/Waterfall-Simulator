@@ -16,6 +16,7 @@ import './js/14-sound.js';
 import './js/15-scene-braided-gravel-stream.js';
 import './js/16-scene-spring-pool.js';
 import './js/17-scene-rock-slide.js';
+import './js/18c-stones-and-logs.js';
 import './js/18-look.js';
 import './js/18b-underwater.js';
 import './js/19-play.js';

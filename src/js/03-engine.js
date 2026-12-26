@@ -136,19 +136,17 @@ E.norm = norm;
 E.hash = function (s) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
   h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0'); };
-E.loadWGSL = async function () {
-  const el = document.getElementById('wgsl'); if (!el || el.textContent.length < 100) return null;
-  const bin = Uint8Array.from(atob(el.textContent.trim()), c => c.charCodeAt(0));
-  return await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
-};
+// ((v75e) a part of the page that is not code (tools/vite-plugin.js): it stands in the page, or in a file beside it, which is read when it is asked for. Gives its text. E.unpack: a packed one as a Response)
+E.part = async id => { const el = document.getElementById(id); if (!el) return ''; if (el.dataset.src && !el.textContent.trim()) { const r = await fetch(el.dataset.src);
+  if (!r.ok) throw new Error('part of the page did not load (' + el.dataset.src + ', ' + r.status + '): check the connection and open it again'); el.textContent = await r.text(); } return el.textContent.trim(); };
+E.unpack = text => new Response(new Blob([Uint8Array.from(atob(text), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip')));
+E.loadWGSL = async () => { const t = await E.part('wgsl'); return t.length < 100 ? null : E.unpack(t).json(); };
 // ((v105) the bundle keeps each line of shader text once, and a shader as runs of lines (pack in tools/lib/page.js). A shader's text
 // is put together when a scene first asks for it: most are for other scenes, and all of them in full take 100 MB)
 E.wgslText = function (b, i) { const r = b.code[i], t = []; for (let k = 0, at = 0; k < r.length; k += 2) { at += r[k]; for (let n = r[k + 1]; n > 0; n--) t.push(b.lines[at++]); } return t.join('\n'); };
 E.init = async function (W, H, opts) {
   if (!navigator.gpu) throw Object.assign(new Error('this browser has no WebGPU'), { noGPU: true });
-  // ((v75e) what the page keeps in files beside it: read in before anything asks for it)
-  await Promise.all(['wgsl', 'assets'].map(async id => { const el = document.getElementById(id); if (!el || !el.dataset.src || el.textContent.trim()) return;
-    const r = await fetch(el.dataset.src); if (!r.ok) throw new Error('part of the page did not load (' + el.dataset.src + ', ' + r.status + '): check the connection and open it again'); el.textContent = await r.text(); }));
+  await Promise.all(['wgsl', 'assets'].map(E.part));
   const bundle = await E.loadWGSL(); if (!bundle && !window.__WGSL_MISS) throw new Error('the page is missing its translated shaders');
   const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }); if (!adapter) throw Object.assign(new Error('WebGPU found no usable graphics chip'), { noGPU: true });
   const feats = ['float32-filterable', 'float32-blendable'].filter(f => adapter.features.has(f) && !(opts.noFeat || []).includes(f));

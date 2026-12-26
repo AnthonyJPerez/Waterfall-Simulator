@@ -1,11 +1,13 @@
 # Creek Lab
 
 A live simulation of small moving water in one web page: creeks, little waterfalls, a rock slide, a spring pool and a desk
-fountain. You can look around, pour water, drop rocks, dig, pile and smooth the ground, and change the flow, and the water
+fountain. You can look around, pour water, drop rocks, pebbles and logs, dig, pile and smooth the ground, and change the flow, and the water
 answers. **Dive** takes the camera under water: drag to look round, pinch, wheel or WASD to swim, Surface to come up.
 
 - **Water** is a shallow-water solver on the graphics card. Water that leaves an edge becomes falling particles that carry it and
   give it back where they land.
+- **Pebbles and logs** roll, float, pile up and jam: the physics library [Jolt](https://github.com/jrouwe/JoltPhysics.js) moves them, pushed by the page's own
+  water, which loses what they gain.
 - **Nine scenes**, laid out at their real sizes and flows, from 0.3 litres a second to a creek.
 - **The picture** is drawn with WebGPU on three.js: refraction, reflections, foam, bubbles, wet stone, sunlight through leaves.
 - **The sound** is made live from what the water is doing.

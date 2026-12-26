@@ -6,11 +6,12 @@ together in two seconds (`npm ci` once, then `npm run build`):
     src/index.html                     the page: names the style sheets and src/main.js
     src/main.js                        names every script, in the order they run
     src/js/, src/css/                  the scripts are ES modules: each says at its top what it uses from the others
-    three.js, Tweakpane                from npm, by the versions in package.json; only what the page uses goes in
+    three.js, Tweakpane, Jolt          from npm, by the versions in package.json; only what the page uses of three.js goes in
     assets/                            ->  one JSON text; the pictures as base64
     shaders/                           ->  one JSON text, gzipped, as base64; each line of shader text once
+    Jolt's program (WebAssembly)       ->  gzipped, as base64; read when stones or logs are first needed, or 3 seconds after the first picture
 
-It writes `dist/creek-lab.html`, and `dist/site/`: the same page with the last two as files beside it, for hosts that limit the
+It writes `dist/creek-lab.html`, and `dist/site/`: the same page with the last three as files beside it, for hosts that limit the
 size of one file. `tools/vite-plugin.js` does that part; `vite.config.mjs` holds the settings. The same commit always gives the same bytes, because
 `package-lock.json` pins every package, so the sha256 that the build prints says which version a page is. `CHANGELOG.md` lists it for each release.
 
@@ -28,6 +29,7 @@ To add a script, write the file and name it in `src/main.js`. What other files u
 |---|---|---|
 | `npm run build` | the page, in `dist/` | Node 20.19 or 22.12, `npm ci` |
 | `npm run check` | the page builds, no script uses a name that it neither makes nor imports, pictures match `assets/manifest.json`, every shader has its code, nothing private in the source. CI runs this and the build | as above |
+| `npm run things` | stones and logs against known answers: heaps that come to rest, logs on slopes, afloat and jammed, and that the water loses what they gain. Three seconds; run it after a change to `18c-stones-and-logs.js` and after a new Jolt. CI runs it too | as above |
 | `npm start` | serves the page from `src/` on http://localhost:5173; an edit shows at once | naga, for changed shaders |
 | `npm run shaders` | opens all nine scenes with desktop and phone settings, and translates the shaders that `shaders/` lacks | Chrome, Playwright, naga |
 | `npm run scenes` | the same, but writes nothing and fails on a missing shader or any page or graphics error. Run it before a pull request | Chrome, Playwright |

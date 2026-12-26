@@ -45,8 +45,9 @@ function pack(w) {
     for (const l of s.split('\n')) { if (!lines.has(l)) lines.set(l, lines.size); const i = lines.get(l); if (r.length && i === end) r[r.length - 1]++; else r.push(i - end, 1); end = i + 1; }
     done.set(s, code.length); code.push(r); return code.length - 1; };
   for (const k in w) { const e = programs[k] = { ...w[k] }; for (const t of TEXTS) if (e[t]) e[t] = put(e[t]); }
-  return zlib.gzipSync(Buffer.from(JSON.stringify({ lines: [...lines.keys()], code, programs })), { level: 9 }).toString('base64');
+  return packed(Buffer.from(JSON.stringify({ lines: [...lines.keys()], code, programs })));
 }
+const packed = b => zlib.gzipSync(b, { level: 9 }).toString('base64'), readBytes = f => fs.readFileSync(f);
 
 // the whole page, as the build makes it (vite.config.mjs), for the tools that open it. (Several do so at once. Vite's lock keeps two builds from
 // writing to one place, and each has a folder of its own here)
@@ -56,4 +57,4 @@ const build = () => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'creek-p
 
 // an object as text that git can compare: one line for each thing three levels down
 const spacedRows = (o, deep = 3, pad = '') => deep && o && typeof o === 'object' && !Array.isArray(o) ? '{\n' + Object.keys(o).map(k => pad + ' ' + JSON.stringify(k) + ': ' + spacedRows(o[k], deep - 1, pad + ' ')).join(',\n') + '\n' + pad + '}' + (pad ? '' : '\n') : JSON.stringify(o);
-module.exports = { spacedRows, ROOT, at, read, write, sha256, readAssets, readShaders, writeShaders, pack, build };
+module.exports = { spacedRows, ROOT, at, read, write, sha256, readAssets, readShaders, writeShaders, pack, packed, readBytes, build };
