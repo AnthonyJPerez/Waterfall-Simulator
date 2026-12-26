@@ -1681,6 +1681,21 @@ void main(){
       vec2 gn=(vec2(noise3(P+vec3(0.3,0.,0.)),noise3(P+vec3(0.,0.3,0.)))-n0)/0.3; w+=b*vec2(0.87*gn.y+0.5*gn.x,-0.87*gn.x+0.5*gn.y); } } v+=1.6*qs*w/sqrt(W+1e-6); } }
   o=vec4(cu,v*smoothstep(0.,uBo.y,s.x)); // (rg: the boil's current, kept to be smoothed in time; ba: the eddies)
 }`);
+    // ((v117) water that comes in through the bed (cfg.springs) rises as a round jet and lifts the surface over it: by its speed squared over 2 g, as wide as the jet has grown on its way
+    // up. Before, the water only appeared at the bottom of the column, and Spring pool looked the same at 0.1 and at 6 litres a second. Q through a disc of radius R, twice as fast
+    // in the middle as on average, has the momentum M = 4/3 Q^2 / (pi R^2); z above it the middle still moves at 6.8 sqrt(M) / z, never faster than at the start (Fischer and
+    // others 1979), and M gives the width. Its turbulence is a quarter of that speed, in eddies as wide as the jet, and the jet sways by a quarter of its width. window.SPRING_LIFT = 0: as before)
+    let sprT = 0; // (counted on step by step: a rate that changes with the flow must not turn the whole past over again)
+    const SPR = cfg.springs, pSpr = wavOn && SPR && E.program(HEAD + `
+uniform sampler2D uWv, uState; uniform float uDt, uSpT; uniform vec4 uSp0, uSp1, uSp2, uSp3; // up to four springs: x, z, water (m^3/s), radius (m); uSpT: how many times their eddies have turned over
+in vec2 vUV; out vec4 o;
+void main(){
+  o=texelFetch(uWv,ivec2(gl_FragCoord.xy),0); if(o.a<0.5) return; vec2 p=vUV*uDomain; float w=0.;
+  for(int i=0;i<4;i++){ vec4 q= i==0 ? uSp0 : i==1 ? uSp1 : i==2 ? uSp2 : uSp3; if(q.z<=0.) continue; float R=q.w, z=max(textureLod(uState,q.xy/uDomain,0.).x*UNIT,R), W=q.z/(3.1416*R*R), sm=1.1547*W*R*1.7725, wc=min(6.8*sm/z,2.*W); if(wc<0.02) continue;
+    float b=0.798*sm/wc, k=17.3*float(i); vec2 d=p*UNIT-q.xy*UNIT-b*(vec2(noise3(vec3(k,3.1,uSpT)),noise3(vec3(k,8.7,uSpT)))-0.5);
+    float g=exp(-dot(d,d)/(b*b)); if(g<0.01) continue; w+=wc*(g+sqrt(g)*1.1*(noise3(vec3(d/b*1.3+k,2.*uSpT))-0.5)); }
+  o.g+=uDt*0.5*w*abs(w)/UNIT;
+}`), sprU = i => { const a = SPR.at[i]; return a ? [a[0], a[1], SPR.q * L.flow / SPR.at.length, SPR.r] : [0, 0, 0, 1]; };
     // the longest steady step: 1.8 over the fastest wave the grid holds (the operator's largest value, gravity and surface tension)
     const wavDt = 1.8 / Math.sqrt(3.4 * 9.81 / wdx + 31 * wsg / (wdx * wdx * wdx));
     const wvM = S.wvL.flatMap((t, i) => [1 / (t.w * (2 << i)), 1 / (t.h * (2 << i))]);
@@ -1696,6 +1711,7 @@ void main(){
       const lv = Math.max(0, Math.min(WL - 1, Math.round(Math.log2(0.5 * LP / (0.62 * wdx))) - 1)); // (a copy l halvings down spreads a landing over 0.62 cells times 2^l, a standard deviation)
       for (let i = 0; i < n; i++) {
         E.pass(pWv1, { uPourP: POR ? POR.push : [0, 0, 1, 0], uWv: S.wv.a, uWvP: S.wvP, uLp: S.wvL[lv], uWn: [K.wvI, 1 / (1.6 * LP), K.wvPR * VF / (1.6 * LP), K.wvT], uWr: [K.wvR, 0.004 / wu], uAir: L.airTex(), uMp: wvM.slice(2 * lv, 2 * lv + 2), uWvA: [K.wvAs * (FH.s > 0 ? 0.25 + 0.75 * FH.pl / FH.s : 1) * Math.min(0.3, K.wvA * Math.max(0, 1 - 1 / (VF * Math.sqrt(wu)))), 0.5 * LC / cfg.domain[0], 1 / (1.6 * LC), K.wvAR * VF / HF], uState: L.state.a, uSN: [SW, SH], uDt: h, uWK: WK, uDomain: cfg.domain, uTime: L.time - dt + h * (i + 1), uFlow: L.flow }, S.wv.b); S.wv.swap();
+        if (pSpr && window.SPRING_LIFT !== 0) { sprT += h * 18.9 * SPR.q * L.flow / SPR.at.length / (SPR.r * SPR.z * SPR.z); E.pass(pSpr, { uWv: S.wv.a, uState: L.state.a, uDt: h, uSpT: sprT, uSp0: sprU(0), uSp1: sprU(1), uSp2: sprU(2), uSp3: sprU(3), uDomain: cfg.domain, uTime: L.time - dt + h * (i + 1), uFlow: L.flow }, S.wv.b); S.wv.swap(); }
         E.pass(pWvD0, { uWv: S.wv.a, uWvP: S.wvP, uM: [SW, SH] }, S.wvL[0]); for (let l = 1; l < WL; l++) E.pass(pWvD, { uWv: S.wvL[l - 1], uM: [S.wvL[l - 1].w, S.wvL[l - 1].h] }, S.wvL[l]);
         E.pass(pWv2, { uWv: S.wv.a, uWvP: S.wvP, uState: L.state.a, uL1: S.wvL[0], uL2: S.wvL[1], uL3: S.wvL[2], uL4: S.wvL[3], uL5: S.wvL[4], uWvT: S.wvT, uM1: wvM.slice(0, 4), uM2: wvM.slice(4, 8), uM5: wvM.slice(8), uWv2: [K.wvN / Math.sqrt(wu), K.wvBr, K.wvBt, 0], uSN: [SW, SH], uDt: h, uWK: WK, uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, S.wv.b); S.wv.swap(); }
       S.wvN = n;
