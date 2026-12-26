@@ -811,9 +811,10 @@ void main(){
     if(flm>0. && cv<1.2){ float rv=nz3(vec3(vP.xz*UNIT/0.014,vP.y*UNIT/0.07+uTime*0.06)); flm*=max(smoothstep(-0.07,0.07,0.2+0.6*cv-rv),smoothstep(0.8,1.2,cv)); }
     // ((v110) flA: water on the face of a step comes from above, so it carries no more foam than the water there, 1.2 and 2.4 cells uphill: fU, its
     // air, carried foam and the solver's. The foam maps are flat, and the triangle between a fall's lip and its pool took the pool's: a white
-    // cloth up the rock, behind the falling water)
+    // cloth up the rock, behind the falling water. ((v114) Dry stone uphill says nothing about the water: a wave thrown against a stone's side keeps its own foam. It was drawn
+    // clear, a small black patch in white water)
     if(uFlmH.z>0. && sb>0.3){ flA=uFlmH.z*smoothstep(0.6,1.1,fsl)*smoothstep(0.3,0.7,sb); vec2 fq=vP.xz/uDomain, fs=1.2*c1*fdd/uDomain;
-      for(int k=0;k<2;k++){ fq-=fs; vec4 su=textureLod(uState,fq,0.); fU=min(fU,su.x>WTHR ? vec3(textureLod(uAir,fq,0.).r,textureLod(uTrc,fq,0.).g,su.w) : vec3(0.)); } } }
+      for(int k=0;k<2;k++){ fq-=fs; vec4 su=textureLod(uState,fq,0.); if(su.x>WTHR) fU=min(fU,vec3(textureLod(uAir,fq,0.).r,textureLod(uTrc,fq,0.).g,su.w)); } } }
   if(vW<0.5 || bnk>0.98 || (flm<0.02 && (lipO>=0. ? lipO>0.98 : vS>uSteep))) discard;
   vec3 P=vP; vec3 V=P-uEye; float tS=length(V); vec3 rd=V/tS; vec3 v=-rd;
   vec2 uv=P.xz/uDomain, Pf=P.xz-uFwY*P.y; mediump vec4 st=texture(uState,uv); float dw=max(st.x,0.); mediump float sp=length(st.yz); // (Pf: where the foam's patterns are read (v100h))
