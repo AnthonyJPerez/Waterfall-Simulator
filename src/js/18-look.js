@@ -864,8 +864,11 @@ void main(){
     // cloth up the rock, behind the falling water. ((v114) Dry stone uphill says nothing about the water: a wave thrown against a stone's side keeps its own foam. It was drawn
     // clear, a small black patch in white water)
     if(uFlmH.z>0. && sb>0.3){ float fs6=smoothstep(0.6,1.1,fsl); flA=uFlmH.z*smoothstep(0.3,0.7,sb); vec2 fq=vP.xz/uDomain, fs=1.2*c1*fdd/uDomain;
+      // ((v117) fH: where a fall lands, the pool is a cloud of air and stands as a heap of froth against the rock behind the fall: up to half as high as the cloud reaches down, in metres. Without
+      // it the white ended at the pool's level in a hard line, with black rock between the strands above it)
+      float fH=0.; if(uLipR>0.){ vec2 pq=(vP.xz+c1*fdd)/uDomain; vec4 aq=textureLod(uAir,pq,0.); fH=0.5*aq.b*max(textureLod(uState,pq,0.).x,0.)*UNIT*smoothstep(0.5,2.,aq.a); }
       // ((v114) the pool's white licks up the face by uFlmU.x metres, torn. It ended along the edges of the mesh's triangles, like cut paper)
-      if(uFlmU.x>0.){ ivec2 dq=ivec2((vP.xz+0.4*c1*fdd)/uDomain/uSimTexel); float hP=(vP.y-texelFetch(uSimB,dq,0).r-max(texelFetch(uState,dq,0).x,0.))*UNIT; if(hP<3.*uFlmU.x) flA*=smoothstep(0.2,1.,hP/uFlmU.x-uFlmU.y*(nz3(vec3(vP.xz*UNIT/0.016,vP.y*UNIT/0.03+uTime*sqrt(UNIT)*4.))-0.5)); }
+      if(uFlmU.x>0.){ ivec2 dq=ivec2((vP.xz+0.4*c1*fdd)/uDomain/uSimTexel); float hP=(vP.y-texelFetch(uSimB,dq,0).r-max(texelFetch(uState,dq,0).x,0.))*UNIT; float hU=uFlmU.x+fH; if(hP<3.*hU) flA*=smoothstep(0.2,1.,hP/hU-uFlmU.y*(nz3(vec3(vP.xz*UNIT/0.016,vP.y*UNIT/0.03+uTime*sqrt(UNIT)*4.))-0.5)); }
       // ((v116) White water that stands on a shelf reaches up to the wall behind it. A film on that wall, less than 0.4 to 0.8 as deep as the water at the first look (uFlmU.z),
       // is not where the white comes from, so its lack of foam says nothing: it cut a dark gap through the white at the foot of a step. Where the first look too is far
       // shallower than the water below the face, there is no shelf but a stone in the pool, and the film is all that runs down it)
@@ -876,7 +879,7 @@ void main(){
       // ((v117) so where next to nothing comes down from above, this face is no water at all: the mesh hung the pool on the stone like a cloth, pale strips and clear folds with straight edges. A pool
       // reaches up a stone only as far as its own speed throws it, U^2 / 2g, and uLipR metres more, in a torn line; above that the stone shows)
       if(uLipR>0. && lipO>=0. && d1<0.6*sd.x){ ivec2 dq=clamp(ivec2((vP.xz+c1*fdd)/uDomain/uSimTexel),ivec2(0),ivec2(1./uSimTexel+0.5)-1); vec4 sq=texelFetch(uState,dq,0); float hp=(vP.y-texelFetch(uSimB,dq,0).r-max(sq.x,0.))*UNIT;
-        float wL=fs6*smoothstep(0.3,0.7,sb)*(1.-smoothstep(0.3,0.6,d1/max(sd.x,WTHR)))*smoothstep(0.6,1.4,hp/(uLipR+dot(sq.yz,sq.yz)*UNIT/19.6)+1.2*(nz3(vec3(vP.xz*UNIT/0.012,vP.y*UNIT/0.03+uTime*sqrt(UNIT)*3.))-0.5));
+        float wL=fs6*smoothstep(0.3,0.7,sb)*(1.-smoothstep(0.3,0.6,d1/max(sd.x,WTHR)))*smoothstep(0.6,1.4,hp/(uLipR+fH+dot(sq.yz,sq.yz)*UNIT/19.6)+1.2*(nz3(vec3(vP.xz*UNIT/0.012,vP.y*UNIT/0.03+uTime*sqrt(UNIT)*3.))-0.5));
         lipO=max(lipO,wL); wL=smoothstep(0.02,0.3,wL); flA=max(flA,wL); fU*=1.-wL; dU.y=max(dU.y,wL); } } }
   if(vW<0.5 || bnk>0.98 || (flm<0.02 && (lipO>=0. ? lipO>0.98 : vS>uSteep))) discard;
   vec3 P=vP; vec3 V=P-uEye; float tS=length(V); vec3 rd=V/tS; vec3 v=-rd;
