@@ -1,0 +1,162 @@
+struct UB {
+    uDomain: vec2<f32>,
+    uTime: f32,
+    uFlow: f32,
+    uSunD: vec3<f32>,
+    uEye: vec3<f32>,
+    uCam: mat3x3<f32>,
+    uFov: f32,
+    uRes: vec2<f32>,
+    uSunT: vec3<f32>,
+    uAmbT: vec3<f32>,
+    uGnd: vec3<f32>,
+    uMoss: vec3<f32>,
+    uSunR: vec4<f32>,
+    uLt: vec4<f32>,
+    uLt2_: vec4<f32>,
+    uLt3_: vec4<f32>,
+    uWatS: vec3<f32>,
+    uWatC: vec3<f32>,
+    uCan: vec4<f32>,
+    uPW: f32,
+    uAniso: f32,
+    uK: f32,
+    uNoOcc: f32,
+}
+
+struct VertexOutput {
+    @location(0) vQ: vec2<f32>,
+    @location(1) vLen: f32,
+    @location(2) vA: vec4<f32>,
+    @location(3) vD: f32,
+    @location(4) vT: f32,
+    @builtin(position) gl_Position: vec4<f32>,
+}
+
+const ROT: mat2x2<f32> = mat2x2<f32>(vec2<f32>(0.8f, 0.6f), vec2<f32>(-0.6f, 0.8f));
+const SUN0_: vec3<f32> = vec3<f32>(4.3f, 3.9f, 3.1f);
+const AMB0_: vec3<f32> = vec3<f32>(0.26f, 0.33f, 0.4f);
+const WSG0_: vec3<f32> = vec3<f32>(0.6f, 1.1f, 2.4f);
+const WSC0_: vec3<f32> = vec3<f32>(0.03f, 0.021f, 0.01f);
+
+@group(0) @binding(0) 
+var<uniform> global: UB;
+@group(1) @binding(12) 
+var uS0_: texture_2d<f32>;
+@group(1) @binding(14) 
+var uS1_: texture_2d<f32>;
+@group(1) @binding(16) 
+var uS2_: texture_2d<f32>;
+var<private> vQ: vec2<f32>;
+var<private> vLen: f32;
+var<private> vA: vec4<f32>;
+var<private> vD: f32;
+var<private> vT: f32;
+var<private> gl_VertexIndex_1: u32;
+var<private> gl_Position: vec4<f32>;
+
+fn main_1() {
+    var Q: array<vec2<f32>, 6> = array<vec2<f32>, 6>(vec2<f32>(-1f, -1f), vec2<f32>(1f, -1f), vec2<f32>(1f, 1f), vec2<f32>(-1f, -1f), vec2<f32>(1f, 1f), vec2<f32>(-1f, 1f));
+    var PW: i32;
+    var id: i32;
+    var c: vec2<i32>;
+    var q: vec2<f32>;
+    var a: vec4<f32>;
+    var b: vec4<f32>;
+    var hl: f32;
+    var rpx: f32;
+    var mid: vec2<f32>;
+    var dir: vec2<f32>;
+    var perp: vec2<f32>;
+    var sp: vec2<f32>;
+
+    let _e34 = global.uPW;
+    PW = i32(_e34);
+    let _e38 = gl_VertexIndex_1;
+    id = (i32(_e38) / 6i);
+    let _e43 = id;
+    let _e44 = PW;
+    let _e46 = id;
+    let _e47 = PW;
+    c = vec2<i32>((_e43 % _e44), (_e46 / _e47));
+    let _e51 = gl_VertexIndex_1;
+    let _e56 = Q[(i32(_e51) % 6i)];
+    q = _e56;
+    let _e58 = c;
+    let _e60 = textureLoad(uS0_, _e58, 0i);
+    a = _e60;
+    let _e62 = c;
+    let _e64 = textureLoad(uS1_, _e62, 0i);
+    b = _e64;
+    gl_Position = vec4<f32>(2f, 2f, 2f, 1f);
+    vQ = vec2(0f);
+    vLen = 0f;
+    vA = vec4(0f);
+    vD = 0f;
+    let _e78 = a;
+    vT = _e78.w;
+    let _e80 = b;
+    if (_e80.y <= 0f) {
+        return;
+    }
+    let _e84 = b;
+    hl = _e84.x;
+    let _e87 = b;
+    rpx = _e87.y;
+    let _e90 = a;
+    mid = _e90.xy;
+    let _e93 = a;
+    let _e96 = a;
+    dir = vec2<f32>(cos(_e93.z), sin(_e96.z));
+    let _e101 = dir;
+    let _e104 = dir;
+    perp = vec2<f32>(-(_e101.y), _e104.x);
+    let _e108 = mid;
+    let _e109 = dir;
+    let _e110 = q;
+    let _e113 = hl;
+    let _e116 = perp;
+    let _e117 = q;
+    let _e120 = rpx;
+    let _e122 = global.uAniso;
+    sp = ((_e108 + ((_e109 * _e110.x) * _e113)) + (((_e116 * _e117.y) * _e120) * (_e122 * 0.3f)));
+    let _e128 = b;
+    vLen = _e128.z;
+    let _e130 = q;
+    let _e132 = vLen;
+    let _e136 = q;
+    vQ = vec2<f32>((_e130.x * (_e132 + 1f)), _e136.y);
+    let _e139 = b;
+    vD = _e139.w;
+    let _e141 = c;
+    let _e143 = textureLoad(uS2_, _e141, 0i);
+    vA = _e143;
+    let _e144 = sp;
+    let _e145 = global.uRes;
+    let _e151 = (((_e144 / _e145) * 2f) - vec2(1f));
+    gl_Position = vec4<f32>(_e151.x, _e151.y, 0f, 1f);
+    return;
+}
+
+fn main_2() {
+    main_1();
+    let _e2 = gl_Position;
+    gl_Position.y = -(_e2.y);
+    let _e6 = gl_Position;
+    let _e8 = gl_Position;
+    gl_Position.z = ((_e6.z + _e8.w) * 0.5f);
+    return;
+}
+
+@vertex 
+fn main(@builtin(vertex_index) gl_VertexIndex: u32) -> VertexOutput {
+    gl_VertexIndex_1 = gl_VertexIndex;
+    main_2();
+    let _e3 = vQ;
+    let _e5 = vLen;
+    let _e7 = vA;
+    let _e9 = vD;
+    let _e11 = vT;
+    let _e13 = gl_Position;
+    return VertexOutput(_e3, _e5, _e7, _e9, _e11, _e13);
+}
