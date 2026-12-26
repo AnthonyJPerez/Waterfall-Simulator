@@ -1,0 +1,151 @@
+# Light and materials: what an article on realistic scenes had that we lacked
+
+> 21 December 2026, against version 73: an article on realistic three.js scenes, read point by point against Creek Lab. Since then: real light, shadows and rock materials (75), mist and
+> Pacific Northwest plants (84), one cinematic look for all scenes (97), the under-water camera (105). `CHANGELOG.md` and the skills in `.claude/skills/` hold the rules that came out of it.
+
+## Short version
+
+Creek Lab already does most of what the article says about water and about checking its own pictures. It lacks most of what the article says about light, and light is where our frames sit furthest from the reference clips.
+
+- **Water.** Reflection, refraction, depth colour, foam and bubbles are in the Simple look, and a real solver drives them. Caustics, sun shadows in the water and an underwater camera are missing.
+- **Light and surroundings.** The Simple look uses flat sun and sky terms over a top-down colour bake. Measured on our own comparison sheets, 19% of clip 57400 is near black and 0% of our Small creek frame is.
+- **Checking its own renders.** We already render in headless Chrome through Playwright and compare with the clips. But every version rewrites its scripts, and one script flaw hid foam from v66 to v71.
+- **Engine and packaging.** We are on three.js r187's WebGPU renderer in one HTML page. The water stays our own module. The article's shader advice applies to rocks, plants, light and lens.
+
+Order of work: the review loop and tuning panel, then light, then rock and ground materials, then light through the water, then lens effects, then plants and props. An underwater camera is last and optional.
+
+Nothing was built or rendered for this plan.
+
+## The article against Creek Lab v73
+
+Of the article's 17 points, Creek Lab has 6, has 6 in part, and lacks 5. "Item" numbers point to the priority list below.
+
+| The article's advice | Creek Lab v73 today | Plan |
+| --- | --- | --- |
+| three.js WebGPURenderer, with materials written in TSL | Partly. The renderer is in: r187, sharing one GPU device with our water passes. three.js draws only the plot's ground mesh, and our own shader still colours it. | Use TSL for rocks, ground, plants, light and lens (items 2 to 6). Keep the water as it is. |
+| Physically based materials | Partly. The page ships a scanned rock kit and five ground sets with colour, height, shading and roughness maps (about 4.5 MB). Only the Photo look's Forest creek reads them. Simple uses one top-down colour bake, which smears down steep faces. | Item 3 |
+| Environment reflections from a free HDRI | Partly. A Poly Haven forest panorama ships in the page (2.7 MB). Only Photo's Forest creek uses it. Simple's water mirrors a computed sky colour and a four-sample guess at the banks. | Item 2 |
+| Dynamic shadows | Partly. The sun's shadow is a top-down bake from the height map, plus a still canopy pattern. It cannot shade a steep face properly and knows nothing of props. | Item 2 |
+| Ambient occlusion | Partly. Baked top-down, with the same limits. | Item 2 |
+| Volumetric fog and light shafts | Lack. Distance haze only. | Item 5, as sunlit mist at the foot of falls |
+| ACES tone mapping | Have. Both looks use our exposure, grade and ACES curve. Photo also has bloom, depth of field and frame blending. Simple dropped those for speed. | Item 5 |
+| Surface waves | Have. The surface is the solved water level, and the Froude number sets how rough fast shallow water looks. Nothing scrolls. Waves smaller than a 3 cm cell are not drawn. | Item 4 adds standing waves from our research |
+| Fresnel reflection | Have. | Keep |
+| Refraction of the bed | Have: one bent lookup into the picture of the ground. | Keep |
+| Depth colour | Have: absorption along the view path, set per scene. Simple triples it so shallow pools read as water. | Item 4 tests the tripling |
+| Caustics | Lack in Simple. Photo has a drawn pattern, not a solved one. | Item 4 |
+| Camera under the water | Lack. | Item 7, optional |
+| The AI checks its own renders with Playwright | Partly. Playwright and headless Chrome capture stills and clips of every build. Scripts, cameras and the by-eye review change with each version. | Item 1 |
+| Tweakpane control panel | Lack. There is one Flow slider. Over 50 look constants can be set only in code, before a scene loads. | Item 1 |
+| One small HTML file | Have: 16.42 MB against a 16.78 MB limit for a page. About 0.36 MB of room is left. | Item 6 moves to a split build |
+| Level of detail, instancing, texture compression | Lack. There are no instanced plants. Textures are WebP and unpack to full-size GPU textures. | Item 6 |
+
+Creek Lab also has what the article's scene does not: a water solver, foam and air fields, floating bubbles, and falls that keep a water ledger checked against Rand's drop formulas.
+
+## Gaps worth adopting, in priority order
+
+Light comes before water effects because the measured gap is tonal. Each item ends in one runnable page, a sheet of before, after and reference, and a note. Day counts are guesses for one builder in the cloud container.
+
+| Frame (from our v72 comparison sheets) | Median brightness | Darkest 5% of pixels | Share darker than 0.10 | Mean saturation |
+| --- | --- | --- | --- | --- |
+| Small creek, v72 | 0.62 | 0.33 | 0% | 0.18 |
+| Clip 57400 | 0.20 | 0.06 | 19% | 0.35 |
+| Ledge falls, v72 | 0.79 | 0.49 | 0% | 0.03 |
+| Clip 358693 | 0.58 | 0.01 | 14% | 0.27 |
+
+Brightness is the screen value from 0 to 1, one frame each, with different framing. On Ledge falls the share of clipped white already matches the clip: 16% against 15%.
+
+1. **Review loop and tuning panel (1 to 2 days).** Every later item is judged with it. The next section sets it out.
+2. **Light: real shadows, sky light from the panorama, contact shading (2 to 3 days).**
+   - three.js casts the sun's shadows from a shadow map, on steep faces and from props, and hands the map to the water module. The move plan already defines that hand-off.
+   - The forest panorama we ship becomes the environment light and the water's mirror in every outdoor scene.
+   - three.js's ambient occlusion pass darkens crevices and the foot of each rock.
+   - Exposure and contrast are then set against the clips' brightness spread, as measured above.
+3. **Rock and ground materials (2 to 4 days).**
+   - Video-study sheets 1 and 2 show dark wet stone, sharp moss and leaf litter. Ours are smooth pale domes with streaks down their sides.
+   - The scanned rock kit and ground sets move onto three.js standard materials, projected from three sides so steep faces stop smearing.
+   - Wet stone gets darker and glossier from the water module's wet map, in place of today's flat halving.
+4. **Light through the water (2 to 3 days).**
+   - Caustics from the solved surface: one top-down pass in our module works out where the surface focuses sunlight on the bed. They move only as the water moves.
+   - The solver's 3 cm cells give broad patches only. The fine net needs the standing-wave table from our research: no ripple stands below 0.23 m/s, and a 10 cm wave stands at 0.4 m/s in 5 cm of water.
+   - Rock shadows fall on the bed and through the water body.
+   - Once the surroundings are dark, test true absorption against the tripled value.
+5. **Lens and air (2 to 3 days, desktop first).**
+   - The clips are shot at about 1/50 to 1/100 s: falls are silky, spray is dashes, whites clip and glow, close shots have shallow focus.
+   - three.js's post nodes supply bloom, depth of field, temporal anti-aliasing, and motion blur fed by the water's own velocity.
+   - Sunlit mist at the foot of falls, lit through the canopy pattern.
+   - Phones keep these off until measured.
+6. **Plants, props and packaging (asset making is the long part).**
+   - Ferns, grass, leaf litter and a few logs as instanced meshes, with levels of detail and GPU-compressed textures.
+   - This needs the split build: page, three.js and assets as separate files. Binary assets are about a quarter smaller than the text-encoded ones in today's page.
+7. **Camera under the water (optional, 2 to 3 days).** Our water is mostly 5 to 30 cm deep, so this pays only in plunge pools. It needs the surface drawn from below, haze from the eye, and the bubble cloud drawn as a volume.
+
+Items 2, 3 and 5 are phases 3 to 5 of the three.js move plan, put in order of visible gain. The falls and churn work (v74) continues on its own track and is judged by the same loop.
+
+## What not to adopt
+
+Four parts of the article do not fit Creek Lab.
+
+- **Rewriting the water in TSL.** v73 builds 645 shaders for our own passes, and the solver's results are checked against known formulas. The move plan measured three.js's node path at 3.2 ms per 300 passes against 0.4 ms for ours. TSL goes on the scene, not the solver.
+- **Ripples from two scrolling normal maps.** This is the article's kind of water surface, and three.js's own example does it. Such ripples move with a clock, not with the water. The Simple look left drawn ripples out from its start in v65 for that reason.
+- **"Keep going until it looks right."** Without a fixed target a loop drifts and never ends. Ours has fixed shots, a reference frame for each, a score sheet and stop rules.
+- **Rain, and 40,000-triangle trees.** Our cameras sit close to the water. Ferns, moss and litter within two metres of it matter more than tree geometry.
+
+The three.js version stays pinned at r187 until the hardware test. r188 is out.
+
+## The review loop
+
+One plans and scores, another builds, and one rig renders the same shots every round beside frames from the reference clips.
+
+1. **Brief:** names the fault in a shot, the rule and the pass mark.
+2. **Build:** makes the change, then runs the rig on the target shots.
+3. **Render:** fixed shots from saved water, beside their reference frames.
+4. **Score:** a fresh reviewer gets sheets and numbers, not what the builder says.
+5. **Pass:** publish. **No pass:** next round, four at most.
+
+A failed score goes back to a new brief. The reviewer is a fresh one because a reviewer shown the builder's summary tends to agree with it.
+
+### Built once, as item 1
+
+- **One rig.** `review.js` replaces the per-version scripts. It calls the page's own frame function, so the rig and the live page cannot drift apart again.
+- **A shot list.** About 12 fixed shots: scene, camera, flow, warm-up time, and the clip frame each is judged against. Two shots run with phone limits.
+- **Saved water.** After warm-up the rig saves each shot's water, particles, foam and specks. A look-only round reloads them and draws, with no simulation. The container needs 20 to 70 seconds per simulated second, but only 2 to 8 seconds to draw a Simple frame.
+- **A parameter table.** Each look constant gets a name, range and unit in one table. The Tweakpane panel (opened with `#tune`) and the rig both read it. Sliders can be moved on the phone and export the settings. The rig can draw one setting at five values as a strip.
+- **Numbers per shot.** Brightness spread, clipped white, saturation and fine contrast in fixed crops, against the reference frame. For clips, the motion map and streak length from `tools/vstudy.py`.
+- **A score sheet.** Eight lines scored 1 to 5: tone, water colour and depth, surface, white water, falling water, rocks and banks, light, motion. Each score names what it rests on in the frame and in the reference.
+
+| Scene | Reference clip | Basis |
+| --- | --- | --- |
+| Small creek pool | 57400 | Used in the v72 review |
+| Ledge falls, scene view and close | 358693 | Used in the v72 and v74 reviews |
+| Rock slide | 128640 | Used in the v65 look review |
+| Forest creek rapid | 372408, 271161, 85173 | Used in rounds 38 and 39 |
+| Braided stream | 8347654-braided-stream | Matched by name, not yet compared |
+| Desk fountain | 4163900-tabletop-fountain | Matched by name, not yet compared |
+| Spring pool | Schwindebeck sand boils | Matched by name, not yet compared |
+
+### Rules
+
+- Four rounds at most for an item. Two rounds with no gain stop it, and the best sheet is kept with the reason.
+- A lower score on any other shot blocks a pass.
+- A look-only round that moves a solver number is rejected.
+- Rounds that change settings only skip the build, which takes about 5 minutes.
+
+### Where it runs
+
+- **Cloud container, now.** A software GPU. Pictures are read back from a texture, because showing a WebGPU canvas there destroys the GPU device. Playwright's own screenshot cannot be used, and no frame rate means anything.
+- **A desktop computer with a graphics card.** The same command on a real GPU: real screenshots, real time, clips and long runs.
+- **A phone.** The only place that shows the faults of phone graphics chips.
+
+## What was checked
+
+This plan rests on reading the source and notes, two measured frame pairs, and current library documentation. No page was built, run or rendered.
+
+- **Read:** `creek-lab-v73-source.html` (the Simple look's ground and water shaders, its constants, the three.js hooks), `threejs-move-plan.md`, the three-move, v65 look, v72, v73 and v74 notes, `engine-vs-ultra-realistic-water.md`, `new-falling-water-math.md` (candidates 7 and 8), and `creek-lab-build.md` in project memory.
+- **Looked at:** video-study sheets 1 and 2, the v72 comparison sheets against clips 57400 and 358693, and v72 stills of Small creek and Ledge falls.
+- **Measured:** the brightness and saturation table, from the two v72 comparison sheets at 640 by 360. One frame per pair, with different framing.
+- **Asset sizes:** from the page's asset file. Sky panorama 2.7 MB, spray and foam sheets 3.8 MB, ground sets 3.3 MB, rock kit 1.2 MB, as text-encoded.
+- **three.js:** ambient occlusion, bloom, depth of field, motion blur, temporal anti-aliasing, volume lighting, and refraction through the shared viewport texture are in the current docs. The core names are in our pinned r187 bundle. The post-effect add-ons and the glTF and compressed-texture loaders are not in that bundle yet.
+- **Versions on npm today:** three 0.188.0, tweakpane 4.0.5, playwright 1.66.1.
+
+Not checked: whether the water's state can be saved and reloaded exactly (only `setWater` and `readCore` exist today), the cost of any item on a real GPU or a phone, and the three clip pairings marked "matched by name".

@@ -1,10 +1,12 @@
 # Creek Lab
 
 Real-time WebGPU water in one web page: nine scenes from a desk fountain to a creek. `README.md` says what is where,
-`docs/BUILD.md` how the build works; read that one before touching a shader or the tools.
+`docs/BUILD.md` how the build works; read that one before touching a shader or the tools. `docs/research/README.md` lists what we know about real
+water and what was tried and failed; look there before work on the water or its look, and add what you find out in the same pull request.
 
 **This repository is public.** Commit no photos, reference videos, names, paths from someone's computer, private links or readings that
-identify a person's device. `npm run check` catches some of it, not all.
+identify a person's device. `npm run check` catches some of it, not all. One exception: photos and videos that the owner took and allowed,
+with their hidden data taken out, in `docs/research/films/our-own/` (its `README.md` says how).
 
 ## Commands
 - `npm run build` makes `dist/creek-lab.html` and `dist/site/`. `npm start` serves `src/` on localhost.
@@ -35,7 +37,7 @@ says which commit a published page came from. `git log --oneline -- package.json
   made for one scene. A change that helps one scene is checked in the others, Dribbly stream and Rock slide above all.
 - Everything has a real size. Scenes are in metres (`cfg.unit` is metres for one scene unit; Desk fountain's is 0.1), flows in litres a second.
   How water looks follows from its size and flow, and plants and stones fit that size.
-- Judge the look against film of real water of the same size, after at least 10 seconds of flow, at phone size as well as desktop.
+- Judge the look against film of real water of the same size (`docs/research/films/scene-clips.md` says which), after at least 10 seconds of flow, at phone size as well as desktop.
 - The solver's step exists in several copies (desktop passes, the phone's single pass, compute kernels). A change to the physics goes into all.
 - Water is conserved: what leaves the grid at an edge comes back where it lands. Check that at 15 and 30 frames a second as well as 60.
 

@@ -32,6 +32,7 @@ Node 20.19, 22.12 or newer.
 | `tools/` | Build, checks, test pictures |
 | `checks/` | What the picture check compares with: parts of each scene, the last release's numbers, faults cured once |
 | `docs/BUILD.md` | How the build works, and how to add or change a shader |
+| `docs/research/` | Everything we found out about real water, its films, its look, and engines; start with its `README.md` |
 | `CLAUDE.md` | How changes are made here: branches, commits, releases, rules for the water |
 | `.claude/` | For Claude Code: rules for the files they name, a check before each commit, and skills (debugging, judging the look, motion, water, plants and rock) |
 | `CHANGELOG.md` | What each version changed |

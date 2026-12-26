@@ -1,8 +1,8 @@
 // node tools/check.js: what can be checked without a browser. The page builds (every script parses, every import is there), no script uses a
 // name that it neither makes nor imports, every script is in the page, every picture is the one manifest.json describes, every shader in the index has its code and no
-// number too large for half precision, and nothing private is in the source.
+// number too large for half precision, and nothing private is in the source or in what people read.
 'use strict';
-const { tooBig } = require('./lib/convert'), P = require('./lib/page'), fs = require('fs'), cp = require('child_process');
+const { tooBig } = require('./lib/convert'), { hidden } = require('./lib/hidden'), P = require('./lib/page'), fs = require('fs'), cp = require('child_process');
 if (!fs.existsSync(P.at('node_modules/vite'))) { console.error('run `npm ci` first: the build and this check need the packages'); process.exit(1); }
 let bad = 0; const fail = m => { bad++; console.error('FAIL', m); };
 const js = fs.readdirSync(P.at('src/js')).map(f => 'src/js/' + f), css = fs.readdirSync(P.at('src/css')).map(f => 'src/css/' + f), main = P.read(P.at('src/main.js')), html = P.read(P.at('src/index.html'));
@@ -10,7 +10,15 @@ for (const f of js) if (!main.includes("'./" + f.slice(4) + "'")) fail(f + ' is 
 for (const f of css) if (!html.includes('"./' + f.slice(4) + '"')) fail(f + ' is in no page: name it in src/index.html');
 try { P.readAssets(); } catch (e) { fail(e.message); }
 let n = 0; try { const gone = [], w = P.readShaders(gone); if (gone.length) fail(gone.length + ' lines in shaders/index.jsonl name a text that is not there: npm run shaders -- --tidy takes them out'); for (const k in w) { n++; if (!/^[0-9a-f]{16}$/.test(k) || !w[k].fs) fail('shader ' + k); const big = w[k].half && tooBig(w[k].half); if (big) fail('shader ' + k + ': its half-precision copy holds ' + big + ', more than 16 bits can (65504), so the browser refuses it'); } } catch (e) { fail(e.message); }
-for (const f of [...js, ...css, 'src/index.html', 'src/main.js', 'src/three.js']) { const m = /\/home\/\w+\/|\/mnt\/project|[A-Z]:[\\/]Users|[\w.]+@(gmail|outlook|hotmail)\.|claude\.ai\/(artifact|code)/.exec(P.read(P.at(f))); if (m) fail(f + ' names something private: ' + m[0] + ' (this repository is public)'); }
+// what people read (the pages in docs/, their scripts, the rules and skills) is public too, and holds links to other people's films and papers, never the files.
+// The owner's own photos and videos have one folder, and hold no place, date or camera
+const under = d => fs.readdirSync(P.at(d), { recursive: true, withFileTypes: true }).filter(e => e.isFile()).map(e => (e.parentPath || e.path).slice(P.ROOT.length + 1).replace(/\\/g, '/') + '/' + e.name);
+const pages = [...under('docs'), ...under('.claude'), ...fs.readdirSync(P.at('.')).filter(f => f.endsWith('.md'))], text = pages.filter(f => /\.(md|py|js|json)$/.test(f));
+for (const f of pages) if (f.startsWith('docs/') && !text.includes(f)) {
+  if (!/^docs\/research\/films\/our-own\/[\w-]+\.(jpg|mp4)$/.test(f)) { fail(f + ' is no text: docs/ holds links to films, photos and papers, not the files (our own go in docs/research/films/our-own/)'); continue; }
+  const found = hidden(fs.readFileSync(P.at(f))); if (found) fail(f + ' holds ' + found + ' beside its picture: run docs/research/scripts/film/remove-private-data.py on it');
+}
+for (const f of [...js, ...css, 'src/index.html', 'src/main.js', 'src/three.js', ...text]) { const m = /\/home\/\w+\/|\/mnt\/project|[A-Z]:[\\/]Users|[\w.]+@(gmail|outlook|hotmail)\.|claude\.ai\/(artifact|code)/.exec(P.read(P.at(f))); if (m) fail(f + ' names something private: ' + m[0] + ' (this repository is public)'); }
 // new contents for a texture go in turn, behind work that waits for its shaders (E.put, 03-engine.js)
 for (const f of js) if (!f.endsWith('03-engine.js') && /queue\.writeTexture\(/.test(P.read(P.at(f)))) fail(f + ' writes a texture past the line: use E.put');
 try { P.build(); } catch (e) { fail('the page does not build'); } // (Vite has said why)
