@@ -103,6 +103,13 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   dots, and streaks longer than real ones. 57400: 21% white, 52% grey, 19% cut edges. White that is equally thick everywhere looks cut out of paper.
 - **A grey cloud under a trickle is air below the surface,** not grey foam: leaves show through it.
 - Subtract pictures in linear light. In their 0 to 255 values a brown cloud looked neutral.
+- **A thin falling sheet has no colour of its own.** A few millimetres of water take 0.3% of the light at an absorption of 1 a metre. In our own films (creek-through-ferns, garden-fall, and
+  gorge-ledge, where the sheet lands in a green pool) small falls are grey and white. In 358693 a river falls, several centimetres thick, and its gaps are pale green. So the tint grows with
+  the sheet's thickness, from 1.5 to 8 cm (`veilB`).
+- **Light bends where it enters the water,** so the way to the bed is depth / √(1 − cos² a / 1.77), a the angle above the water: 1.4 depths at 17 degrees, not 3.4. Without that a creek seen
+  from low down is as green as if it were two or three times as deep (`sigP`). With it, and each water's own absorption ([under-water.md](under-water.md)), pools a hand deep are clear and brown.
+- **A splash is lumps and drops with air between.** Drawn in one tone from its middle to its rim it looks like torn paper; white only in the middle and threads a few millimetres wide do not
+  (Rock slide's foot, `splT`).
 
 ## Fast water down rock
 
@@ -135,6 +142,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 
 - **Glints on a pool are points** (128640). Drawn out along the current by 0.02 s they were fine on the chute, but upright white grains where a pool runs toward the viewer. Now only
   shooting water draws them out, from a Froude number of 1 to 2.2 (`spkF`).
+- **Sun flashes:** dots 0.15 brighter, in linear light, than the median of 15 × 15 dots around them. 128640 has 22 to 36 in a thousand dots on the foam past the landing and 8 to 27 on the clear
+  pool, by where the box is put. Ours had 7 and 5. Doubling the chance of a glint hardly helped; halving its size from 12 to 5 mm brought 12 and 9 (`spkS`, `spkN`).
 - **None below 0.23 m/s.** Above it two sets stand on running water: long ones of 0.55 U² m (Dolcetti 2016, Horoshenkov 2013, and our own fit) and fine ones by surface tension, 10 mm at 0.25
   m/s, 6 at 0.3, 4 at 0.35, 3 at 0.4, 2 at 0.5. Height about 7.4 mm × U^2.8, ± 28%.
 - **On film the fine ones flicker,** gone in under 0.1 s; only 1 to 2% of the pattern stands still.
@@ -145,9 +154,10 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 
 ## Stones and logs
 
-- **A riffle needs stones that stand out of it** (41695293, nps-rocky-mountain-riffle). 24 round ones, 20 to 27 cm across and 2 to 6 cm out of the water, one in three of every four squares of
+- **A riffle needs stones that stand out of it** (41695293, nps-rocky-mountain-riffle). 24 round ones, 20 to 27 cm across and 2 to 6 cm out of the water by plan, one in three of every four squares of
   a 55 cm grid, slow the gravel stream from 0.415 to 0.370 m/s (flow over cross-section, 32 L/s) and leave 55% of it over a Froude number of 0.41. 14 stones look scattered and slow it almost
   as much (0.377). Cones with flat cuts looked like thimbles: a stream wears stones round (`RIFFLE_ROCKS`).
+  In the kept water half of them stood out by more than 4 cm, up to 9, and looked too tall; lower ones of 21 to 30 cm (half under 2 cm) keep the same mean speed, 0.37 m/s.
 - **Water starts to move stones** at about 0.6 to 0.7 m/s for 2 cm, 1.2 for 9 cm, 1.7 for 30 cm. Novak and Nalluri's flume formula (1984) gives 0.60, 1.02 and 1.62.
 - **How steep a heap of pebbles stands** depends on the pour: 35 to 39 degrees from 3 cm above it, 17 to 31 from 25 cm.
 - **What they take from the water** has to be the same sum on both sides. With two sums the water lost only 34 to 41% of what stones gained.
@@ -168,4 +178,5 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 
 - No good source yet for how bright white water in rivers is, for small sheets into shallow pools, or for thin water on rough rock.
 - No film yet of a storm fall on bare rock close up, of Yosemite's Horsetail and Ribbon falls, or of a garden fall that ends in gravel.
+- Where Rock slide's pool should clear: 128640 is clear 0.6 to 1 m past the landing, ours keeps a level haze of bubbles (0.25% air) all the way down.
 - The flicker of fine ripples and the white after a flat ledge have not been compared with film in Garden falls and Ledge falls.
