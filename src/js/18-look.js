@@ -770,7 +770,7 @@ uniform mediump float uChF;
 mediump vec2 chFlow(vec2 x, vec2 vel, vec2 dir, float pm){ float F=min(uChD*0.45,0.3/pm), L=log2(F), r=exp2(floor(L)), ph=smoothstep(0.2,0.8,L-floor(L)), lo=max(log2(32.*r*pm)-0.8,0.), an=atan(dir.y,dir.x)/0.392699, a0=floor(an), fa=smoothstep(0.3,0.7,an-a0), W=0.; mediump vec4 fi=vec4(0.), mi=vec4(0.), bg=vec4(0.);
   for(int p=0;p<2;p++){ float tt=uTime/0.4+0.5*float(p), t=fract(tt), id=mod(floor(tt),512.)*2.+float(p), wt=1.-abs(2.*t-1.); vec2 y=(x-vel*((t-0.5)*0.4))*UNIT;
     for(int k=0;k<2;k++){ float w=wt*(k==0 ? 1.-fa : fa); if(w<0.02) continue; float se=mod(a0+float(k)+16.,16.), th=se*0.392699; vec2 e=vec2(cos(th),sin(th)), q=vec2(dot(y,vec2(-e.y,e.x)),dot(y,e)/uChF)*r+hash22(vec2(id,se+7.))*32.; W+=w*w;
-      fi+=w*(mix(cvT(q,1.,lo),cvT(q*2.,2.,lo+1.),ph)-0.5); mi+=w*(cvT(q*0.45,3.,max(lo-1.15,0.))-0.5); bg+=w*(cvT(q*0.2,4.,max(lo-2.3,0.))-0.5); } }
+      if(ph<1.) fi+=w*(1.-ph)*(cvT(q,1.,lo)-0.5); if(ph>0.) fi+=w*ph*(cvT(q*2.,2.,lo+1.)-0.5); /* ((v113) a size that isn't seen isn't read) */ mi+=w*(cvT(q*0.45,3.,max(lo-1.15,0.))-0.5); bg+=w*(cvT(q*0.2,4.,max(lo-2.3,0.))-0.5); } }
   float g=1./sqrt(max(W,1e-4)); return chNet(clamp(0.5+fi*g/sqrt(ph*ph+(1.-ph)*(1.-ph)),0.,1.),clamp(0.5+mi*g,0.,1.),clamp(0.5+bg*g,0.,1.)); }
 uniform sampler2D uPv; uniform float uClg;
 uniform sampler2D uLc; uniform mediump vec4 uGrn; // (uGrn: clumps on or off, the most of them a metre, how wide the broken edge is, how round they look)
@@ -1144,7 +1144,7 @@ void main(){
       vec2 q=(P.xz-st.yz*((t-0.5)*T)+of)*uChute.y, qr=(P.xz-1.5*st.yz*((t-0.5)*T)+of);
       if(uChV.x<=0. && uChD>0.){ float r=exp2(floor(log2(clamp(0.22/(pgc*UNIT),8.,uChD))+0.5)); vec2 qd=(P.xz-st.yz*((t-0.5)*T)+of)*UNIT*r; vec4 tc=textureLod(uLc,lcR(qd,floor(log2(r)+0.5)),max(log2(32.*r*pgc*UNIT),0.)); if(ph==0){ ia=tc.b; ga=tc.g; wa=wt; } else { ib=tc.b; gb=tc.g; } }
       for(int k=-2;k<3;k++) v+=wt*0.2*noise3(vec3(q+dir*float(k)*1.3,uTime*0.8));
-      fk+=wt*mix(0.5,noise3(vec3(q*3.+dir*0.4,uTime*2.)),fn);
+      fk+=wt*0.5; if(fn>0.) fk+=wt*fn*(noise3(vec3(q*3.+dir*0.4,uTime*2.))-0.5);
       rl+=wt*noise3(vec3(dot(qr,dir)*uChute.w,dot(qr,vec2(-dir.y,dir.x))*uChute.w*0.35,id)); }
     mediump float d=v+(uOneSheet>0.5 ? 0.42 : 0.18)*(fk-0.5)+0.22*(rl-0.5), cv=smoothstep(uChB.x,uChB.x+uChB.y,d+0.45*(min(st.w,0.8)-0.8)+uChB.z*(smoothstep(0.006,0.05,dw*UNIT)-0.6));
     if(uChV.x>0.){ mediump vec2 cv2; if(uChF>0.) cv2=chFlow(P.xz,st.yz,dir,px*UNIT); else cv2=chVeil(P,px*UNIT); mediump float vC=1.-exp(-1.7*clamp(mix(-0.35,uChV.x+0.25,cv)+uChV.z*cv2.x,0.,2.)), vL=max(1.+uChV.z*cv2.y,0.); chL=mix(1.,pow(vL*mix(0.5,1.,smoothstep(uChV.y,uChV.y+0.75,vC*vL)),1.25),smoothstep(0.,0.25,chu)); cv=pow(vC,1.25);
