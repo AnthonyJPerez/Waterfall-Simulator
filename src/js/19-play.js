@@ -100,7 +100,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       post: { exposure: 0.65 },
       fix(t) { t[0] = clamp(t[0], 0.8, 7.4); t[2] = clamp(t[2], 1.2, 3.8); t[1] = t[0] < 1.7 ? 1.95 : t[0] > 5.1 ? 0.55 : 2.0 - 0.4348 * (t[0] - 1.7); },
       box() { }, dist: [0.8, 7], rock: 0.15,
-      lps: f => 40 * f,
+      lps: f => 20 * f,
       sound: { trickle: 0.3, plunge: 0.4, hiss: 0.35, pitch: 1.0 }
     }
   };
