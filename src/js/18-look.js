@@ -2107,7 +2107,7 @@ void main(){
     // (v117) Lq: that length, over a lip of natural rock: the last 15 cm of rough stone stir up the lowest 8 mm by 0.15 of its speed (uTieB.z; Nezu and Nakagawa 1993: 1.5 shear speeds, a tenth of the speed each), a share of the sheet
     // that shrinks as it gets thicker (0.7 yc at the edge). A smooth steel lip hardly does, so sheets in the lab stay clear for metres. sT: water that comes
     // off a landing, torn and full of air. sX: how much of the sheet is no thicker than the lumps in it (uTier.z metres): there it has holes, and little white
-    float yq=pow(qm*qm/9.81,0.3333), tQ=0.000784/(cQ*cQ), Tq=sqrt(tQ+uTieB.z*uTieB.z*min(0.0533*max(0.15,uTieB.x*yq)/(0.7*yq),1.)*clamp(1.0784-100.*tQ,0.,1.)), Lq=0.85*yq/pow(1.07*Tq,0.82), sT=smoothstep(0.09,0.17,sqrt(tQ));
+    float yq=pow(qm*qm/9.81,0.3333), tQ=0.000784/(cQ*cQ), Tq=sqrt(tQ+uTieB.z*uTieB.z*min(0.0533*max(0.15,uTieB.x*yq)/(0.7*yq),1.)*clamp(1.0784-100.*tQ,0.,1.)), Lq=0.85*yq/pow(1.07*Tq,0.82), sT=smoothstep(0.09,0.17,sqrt(tQ))*smoothstep(0.3,1.2,4.905*aR*aR/yq); /* (it shows once the sheet has dropped by about its own depth: above that it is still the surface of the pool, and a white piece lay on it) */
     float fd=4.905*aR*aR, uq=length(vec2(0.8,9.81*aR)), sX=exp(-qm/(uq*uTier.z)), lipY=Pw.y+fd, te=mod(uTime*su,512.)-aR+0.5*lipY, la=dot(Pw,uCam[0]), pm=dG*uFov/uRes.y*uUnit;
     float F=min(uVeK.y*clamp(0.0011/pm,1.,2.),0.35/pm), lo=max(log2(32.*F*pm)-uVeM.w,0.), of=8.*lipY, dd=min(0.0205*fd/pow(qm*qm/9.81,0.3333),1.);
     vec2 Fv=veS2(F,uVeK.y);
