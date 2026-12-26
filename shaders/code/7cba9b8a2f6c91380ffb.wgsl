@@ -44,6 +44,7 @@ struct UB {
     uGltP: f32,
     uStrT: f32,
     uMirN: f32,
+    uMirB: vec2<f32>,
     uChV: vec4<f32>,
     uLipAir: f32,
     uFlmW: vec3<f32>,
