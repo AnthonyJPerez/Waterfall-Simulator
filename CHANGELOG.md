@@ -1,5 +1,29 @@
 # Versions
 
+## v115 (26 December 2026)
+
+Small water: riffles, steps and low cascades. `dist/creek-lab.html` sha256 `ec701518d52856e20c97a45293f73123b35fa56f5fe9947cda61287b5229ce26`
+
+Running water
+- Shallow water that runs faster than 0.23 m a second carries short waves with fine ripples on their upstream fronts, 2 to 10 mm apart as
+  surface tension sets them (`swF: [0, ...]`). Slow pools stay smooth.
+- Small creek carries 21 litres a second, three times as much: curtains between the stones and white at the foot of each step, as in film of
+  real step-pool creeks. It was a trickle (`Qn: 7`). The slider still goes from none to four times the normal flow,
+  and two of its goals ask for more, because the larger creek met them by itself.
+- Glints on thin fast water, as on Rock slide, ride with it on small ripples of its own. They stood still, like glitter on dry stone (`thn: [0, 1, 1.5, 0.3]`).
+- The gravel stream lies in neutral daylight, is seen from higher up, and winds on beyond the edge of the plot (`outS: 0`).
+
+Foam
+- Loose foam past a fall is thin see-through streaks with single bright specks. It was white scraps with a cut edge (`torS: [1, 0, 0.7, 1]`).
+- Behind a fall that lands hard, the closed white opens into specks. It ended in a net of lines and solid scraps (`torE: [-2, -1, 0, 1]`).
+- It drifts farther before it is gone, and water falls at its real speed.
+- The pools of Ledge falls and Garden falls clear up past the white. They were milky far out (`window.AIR_DEEP = 0`).
+- Rock slide's white starts at each ledge and opens up below it (`window.CHUTE_AIR = -1`).
+- The smallest floating bubbles no longer show as round pale discs, and dark patches on a pool have no thin pale outline.
+
+Wet rock
+- Water that creeps down a wall lies smooth over the stone. It followed every grain, which strewed the wall with white dots (`flmS: 0`).
+
 ## v114 (26 December 2026)
 
 White water looks like white water: grey where it is thin, torn at its edges, and neutral in colour. Rock slide runs with half the water, dark and clear at the top. `dist/creek-lab.html` sha256 `81d7e8d6b493b2953266652527520feeb992cd3c9ba47a3ad954453921f6a1ca`
