@@ -111,9 +111,39 @@ float cobbles(vec2 p, float ck, out float id, out float core){
   float b=looseStones(p+vec2(1.3,2.9),15.,0.006,0.018,0.8,i2,c2)*step(fract(i2*3.9),0.04+0.5*smoothstep(0.5,0.66,fbm(p*1.9+8.,3))+0.75*ck);
   if(a>0.001 && a>=b){ id=i1; core=c1; return a; } id=fract(i2+0.43); core=b>0.001 ? c2 : 0.; return b;
 }
+// ((v116) riffles: where a thread crosses over from one bend into the next it runs straight, shallow and fast, and floods have left their coarsest
+// stones there, 19 to 27 cm across and just too tall for the water to cover. The bends between are its pools and stay clear
+float riffle(vec2 p){
+  float r=0.;
+  for(int k=0;k<3;k++){
+    float z=threadZ(k,p.x), u=abs(p.y-z)/threadW(k,p.x), b=abs(threadZ(k,p.x+0.4)-2.*z+threadZ(k,p.x-0.4));
+    r=max(r,(1.-smoothstep(0.55,0.95,u))*(1.-smoothstep(0.03,0.055,b)));
+  }
+  return r*smoothstep(0.8,1.3,p.x)*(1.-smoothstep(11.,11.4,p.x));
+}
+// one such stone in RIFFLE_ROCKS of the squares of a 55 cm grid that lies askew to the stream (0.: none), each well inside its square: two of
+// them stay a hand's width apart, or the water between them would be too narrow for the solver. Shaped as looseStones, but rounder: worn by the stream
+#define RIFFLE_ROCKS 0.75
+float standing(vec2 p, out float id, out float core){
+  vec2 q=vec2(0.89*p.x-0.456*p.y,0.456*p.x+0.89*p.y)/0.55+vec2(7.3,3.6), n=floor(q); id=hash12(n+vec2(3.7,11.9)); core=0.;
+  if(hash12(vec2(id*17.3,2.9))>RIFFLE_ROCKS) return 0.;
+  vec2 o=0.2*(hash22(n+vec2(19.1,5.3))-0.5), d=(fract(q)-0.5)*0.55-o, c=(n+0.5-vec2(7.3,3.6))*0.55+o;
+  float k=riffle(vec2(0.89*c.x+0.456*c.y,-0.456*c.x+0.89*c.y)); if(k<0.3) return 0.; // (by its middle: a stone is there whole or not at all)
+  float a=id*19., ca=cos(a), sa=sin(a);
+  d=vec2(ca*d.x+sa*d.y,-sa*d.x+ca*d.y); d.y/=mix(0.65,1.,hash12(vec2(id*37.,1.7)));
+  float R=mix(0.095,0.135,hash12(vec2(id*53.,4.1))), ang=atan(d.y,d.x), rr=length(d)/(R*(1.+0.13*sin(ang*3.+id*40.)+0.07*sin(ang*5.+id*70.)));
+  if(rr>=1.) return 0.;
+  float h=pow(1.-pow(rr,2.2),0.62);
+  for(int i=0;i<2;i++){ float fi=float(i), b=hash12(vec2(id*71.+fi,8.3))*6.2832;
+    float pl=0.82+0.3*hash12(vec2(id*29.+fi,6.1))+dot(d,vec2(cos(b),sin(b)))/R*(0.15+0.35*hash12(vec2(id*11.+fi,3.3))), hq=max(0.14-abs(h-pl),0.)/0.14; h=min(h,pl)-hq*hq*0.035; }
+  core=smoothstep(0.,0.3,1.-rr);
+  return mix(0.105,0.155,fract(id*13.7))*max(h,0.);
+}
 float boulders(vec2 p, out float id, out float core){
   // a few larger stones the flow has to split round
-  return looseStones(p+vec2(11.3,2.9),1.4,0.07,0.15,0.13,id,core);
+  float i2, c2, h=looseStones(p+vec2(11.3,2.9),1.4,0.07,0.15,0.13,id,core), s=standing(p,i2,c2);
+  if(s>h){ h=s; id=i2; core=c2; }
+  return h;
 }
 void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-49.); h=0.1; }
 float genTerrain(vec2 p){

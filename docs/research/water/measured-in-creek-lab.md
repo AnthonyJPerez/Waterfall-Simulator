@@ -30,6 +30,9 @@
 
 ## Water in the air
 
+- **Froth at the foot of a low step:** a piece of falling water is drawn 1.75 shutters back along its way, 6 cm in a fall of 8. So froth set once for the whole piece stood as a hard white block
+  at the lip. It fades where that picture reaches back over 0.6 to 0.9 of the way (`ftT`). It also needs white water under it (`ftA`). **Failed:** the second rule alone. It took out 0.6 of 14%
+  white, because the pool a few centimetres below the lip is white in truth.
 - **Speed:** gravity alone for the first metres. Thin columns level off at about 18 m/s, thick curtains at 21 to 27 (table in [../films/measured-on-film.md](../films/measured-on-film.md)). So
   drag goes with the square of the speed: sheets level off at 18 m/s, drops at 4 to 9 by size. Up to version 114 it went with the speed itself, and a 1 m fall landed 8% too slow, its
   drops 21%.
@@ -104,6 +107,9 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **A ledge counts by the speed at which the thrown water strikes the rock,** full from 0.8 m/s (`CHUTE_LEAP`). Weighing it by its height in water depths lost the first ledge's burst too.
 - **Shares on film:** 3788550 47% white, streaks 1.8 times as long as wide; 13808002 25%, 1.4 to 1.7; 5580491 60%, 1.4. 128640's smooth slab is clear to its foot. Streaks 7 times as long
   as wide looked like brushed cloth.
+- **Between its white a chute is grey, not bare rock.** White / grey / clear in the upper and lower half: 128640 6/48/47 and 9/53/38; Rock slide in version 115 11/28/61 and 15/30/56. The
+  grey is a veil of bubbles too fine to see one by one. It hides what lies under it by 1.5 (1 − g) / D for each metre of air, g the light's forward share and D the bubble: 45 for 4.5 mm
+  (`shn`, third number). With it Rock slide has 13/40/47 and 15/35/50. At 90 it is milk with clean edges.
 - **Rock slide as computed:** 2.0 to 3.4 cm deep, 2.0 to 3.3 m/s, Froude 4 to 7.6 at 40 L/s; 1.1 to 2.5 cm and 1.7 to 2.9 m/s at 20.
 - **Thin fast water is dimpled all over,** 2 to 2.5 cm from dimple to dimple, glints gone within a frame (128640, 9722029). The eddies lift the surface by q² / (2 (g + σk²/ρ)), q a tenth of
   the water's speed (Brocchini and Peregrine 2001). Grain fixed to the stone made glints that stood still: 4.3 times likelier than chance to come again, on film 1.6 to 3.0.
@@ -123,6 +129,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 
 ## Ripples
 
+- **Glints on a pool are points** (128640). Drawn out along the current by 0.02 s they were fine on the chute, but upright white grains where a pool runs toward the viewer. Now only
+  shooting water draws them out, from a Froude number of 1 to 2.2 (`spkF`).
 - **None below 0.23 m/s.** Above it two sets stand on running water: long ones of 0.55 U² m (Dolcetti 2016, Horoshenkov 2013, and our own fit) and fine ones by surface tension, 10 mm at 0.25
   m/s, 6 at 0.3, 4 at 0.35, 3 at 0.4, 2 at 0.5. Height about 7.4 mm × U^2.8, ± 28%.
 - **On film the fine ones flicker,** gone in under 0.1 s; only 1 to 2% of the pattern stands still.
@@ -133,6 +141,9 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 
 ## Stones and logs
 
+- **A riffle needs stones that stand out of it** (41695293, nps-rocky-mountain-riffle). 24 round ones, 20 to 27 cm across and 2 to 6 cm out of the water, one in three of every four squares of
+  a 55 cm grid, slow the gravel stream from 0.415 to 0.370 m/s (flow over cross-section, 32 L/s) and leave 55% of it over a Froude number of 0.41. 14 stones look scattered and slow it almost
+  as much (0.377). Cones with flat cuts looked like thimbles: a stream wears stones round (`RIFFLE_ROCKS`).
 - **Water starts to move stones** at about 0.6 to 0.7 m/s for 2 cm, 1.2 for 9 cm, 1.7 for 30 cm. Novak and Nalluri's flume formula (1984) gives 0.60, 1.02 and 1.62.
 - **How steep a heap of pebbles stands** depends on the pour: 35 to 39 degrees from 3 cm above it, 17 to 31 from 25 cm.
 - **What they take from the water** has to be the same sum on both sides. With two sums the water lost only 34 to 41% of what stones gained.
