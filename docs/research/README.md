@@ -31,7 +31,8 @@ page counts, and `CHANGELOG.md` and the code count above both.
 |---|---|---|
 | [kinds-of-water.md](films/kinds-of-water.md) | 187 films and 102 photos in 20 kinds: links, licences, real speed, what each is good for | current, 26 Dec 2026 |
 | [measured-on-film.md](films/measured-on-film.md) | Speeds, shares of white, texture and edges, measured on them | current, 26 Dec 2026 |
-| [scene-clips.md](films/scene-clips.md) | Which film to hold beside which scene | current, 23 Dec 2026 |
+| [scene-clips.md](films/scene-clips.md) | Which film to hold beside which scene | current, 26 Dec 2026 |
+| [our-own/](films/our-own/README.md) | 13 photos and 6 real-speed videos of our own, full copies: small creeks, a garden fall, ledges, a cascade | current, 26 Dec 2026 |
 | [under-water.md](films/under-water.md) | Films for the Dive view | 23 Dec 2026 |
 
 ## Look
@@ -69,10 +70,12 @@ page counts, and `CHANGELOG.md` and the code count above both.
 They need Python with numpy; those in `film/` and `falling-sheet-picture.py` also opencv-python, and two in `film/` scipy.
 
 - [scripts/film/](scripts/film/) measure a film: currents, speed by height, how long a pattern lives, shares of white, grey and clear. Give them a picture sequence of ours in the same way.
+  `remove-private-data.py` there takes the hidden data out of a photo (needs nothing else) or a video (needs ffmpeg).
 - [scripts/known-answers/](scripts/known-answers/) print the numbers that the pages quote, from the formulas.
 
 ## Adding research
 
 - Put it on the current page for its subject, or make a new page and add it to the table above. Say what it rests on: a source with its link, a film with its number, or our own sum.
-- **Films, photos and papers stay out,** whatever their size: this repository is public, and most licences let us use them but not pass them on. Give the link, the licence and what was measured.
+- **Other people's films, photos and papers stay out,** whatever their size: this repository is public, and most licences let us use them but not pass them on. Give the link, the licence and what was measured.
+- **Our own photos and videos** go in [films/our-own/](films/our-own/README.md), if the owner allowed them and once their hidden data (place, date, camera) is taken out. That page says how.
 - Also out: names, private links, paths from someone's computer, readings that identify a person's device. `npm run check` looks for some of it.
