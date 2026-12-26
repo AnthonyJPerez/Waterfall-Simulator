@@ -1389,6 +1389,7 @@ void main(){
     // ((v113) the small eddies that fray the foam's edge are as wide as its cells: both come from the same churn. Six scenes each had typed in a size and a spacing. In steps of
     // 1.4, and with some slack: the pattern slides when its size changes, so that happens only when the flow does)
     let fray = 0; S.fray = () => { const n = Math.log2(cellW()) * 2; if (!fray || Math.abs(n - fray) > 0.8) fray = Math.round(n); const w = K.fray * 2 ** (fray / 2); return [w, w > 0 ? 1 / w : 1]; };
+    L.fallH = () => FH.h || K.wvH;
     const fallH = dt => { const LF = L.falls, w = Math.sqrt(cfg.unit || 1); FH.t -= dt * w; if (FH.t > 0 || FH.busy) return; FH.t = 0.25; const hit = LF && LF.hit && LF.hitN !== FH.n; if (LF) FH.n = LF.hitN;
       E.pass(FH.p, { uState: L.state.a, uHitW: hit ? LF.hit : rip0, uFhK: [hit && LF.Q ? LF.Q / dt : 0, 0.004 / (cfg.unit || 1), (cfg.unit || 1) ** 1.5, 0], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, FH.T); FH.busy = 1;
       E.read(FH.T, 24, 16, a => { FH.busy = 0; let x = 0, y = 0, z = 0, b = 0; for (let i = 0; i < a.length; i += 4) { x += a[i]; y += a[i + 1]; z += a[i + 2]; b += a[i + 3]; } const e = Math.exp(-0.25 / 2); FH.sv = FH.sv * e + x; FH.s = FH.s * e + y; FH.pl = FH.pl * e + z; FH.zb = FH.zb * e + b; if (FH.s > 1e-9) FH.h = Math.min(3, Math.max(0.02, (FH.sv / FH.s) ** 2 / 19.62 * (cfg.unit || 1))); S.fallH = FH.h; S.fallS = FH.pl / Math.max(FH.s, 1e-9); }, () => { FH.busy = 0; }); };
