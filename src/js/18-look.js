@@ -1105,10 +1105,11 @@ void main(){
     // bubbles, so there the landing itself (st.w) keeps the foam closed: Dribbly stream's small white heap, clip 57400.
     // The churn's boils carry its edge in and out: the bubbles alone end along a smooth, nearly straight line)
     if(uFoA.z<1.){ mediump float k=smoothstep(uFoA.x,uFoA.y,aM+(0.45*(swell-0.5)+0.2*(boil-0.5))*min(1.,4.*(1.-aM))); wd=min(wd,mix(uFoA.z*(0.7+0.6*swell),uFoA.w,max(k*k,max((1.-dP)*smoothstep(0.3,0.9,st.w),gC)))); } }
-    vec2 vf=st.yz; if(uWebS.x>0.){ vec2 d3=uWebS.y*uSimTexel; vec4 a1=texture(uState,uv+vec2(d3.x,0.)), a2=texture(uState,uv-vec2(d3.x,0.)), a3=texture(uState,uv+vec2(0.,d3.y)), a4=texture(uState,uv-vec2(0.,d3.y)); // ((v98p))
+    vec2 vf=st.yz; if(uWebS.x>0. && wd*UNIT>0.00075*min(uWebC.x,uWebC.y)){ vec2 d3=uWebS.y*uSimTexel; vec4 a1=texture(uState,uv+vec2(d3.x,0.)), a2=texture(uState,uv-vec2(d3.x,0.)), a3=texture(uState,uv+vec2(0.,d3.y)), a4=texture(uState,uv-vec2(0.,d3.y)); // ((v98p))
       vec4 w4=step(vec4(WTHR),vec4(a1.x,a2.x,a3.x,a4.x)); vf=(st.yz*2.+a1.yz*w4.x+a2.yz*w4.y+a3.yz*w4.z+a4.yz*w4.w)/(2.+dot(w4,vec4(1.)));
       float pull=length(vec4((a1.yz-a2.yz)*w4.x*w4.y,(a3.yz-a4.yz)*w4.z*w4.w))/(2.*uWebS.y*uSimTexel.x*uDomain.x)*0.5*uWeb.z; vf*=min(1.,uWebS.x/max(pull,1e-3)); }
-    for(int ph=0;ph<2;ph++){ float tt=uTime/uWeb.z+0.5*float(ph), t=fract(tt), id=floor(tt)*2.+float(ph), wt=1.-abs(2.*t-1.), wF=ph==0 ? uWebC.x : uWebC.y, wG=wF*uWeb.y; // (v112: how wide the cells are is set when a copy is born, laceCell)
+    for(int ph=0;ph<2;ph++){ float wF=ph==0 ? uWebC.x : uWebC.y, th=smoothstep(0.5,1.5,wd*UNIT/(wF*0.0015)); if(th<=0.) continue; /* ((v113) less foam than one layer of bubbles: no net, no work) */
+      float tt=uTime/uWeb.z+0.5*float(ph), t=fract(tt), id=floor(tt)*2.+float(ph), wt=1.-abs(2.*t-1.), wG=wF*uWeb.y; // (v112: how wide the cells are is set when a copy is born, laceCell)
       vec2 q=Pf-vf*(uOneSheet>0.5 ? min(1.,0.25/max(sp,1e-3)) : 1.)*((t-0.5)*uWeb.z)+hash22(vec2(id,3.7+id))*9.; vec2 q0=q; q+=uWeb3.x/wF*(nfb2(vec3(q*0.55*wF,uTime*0.35+id))-0.375); /* (bent by so many cells: by a fixed length, small ones were bent into curls) */
       float pv=px/max(abs(rd.y),0.05), pg=px/sqrt(max(abs(rd.y),0.05)); // (a pixel's reach on the water, longer at a glancing angle: cells near its size fade before they turn into dots)
       mediump float near=1.-smoothstep(0.08,0.28,pg*wG), fine=1.-smoothstep(0.08,0.28,pg*wG*3.2);
@@ -1117,8 +1118,8 @@ void main(){
       mediump float far=smoothstep(0.35,1.,pv*wF), gf=max(far,smoothstep(0.015,0.05,pg*wF));
       mediump float e=(far<1. ? mix(lcT(q*wF),0.284,far) : 0.284)*0.62+0.38*(near>0. ? mix(0.25,lcT(q*wG),near) : 0.25), e0=e;
       if(fine>0.) e+=(lcT(q*wG*3.2)-0.25)*0.16*fine; // (single bubbles, where a pixel is fine enough to show them)
-      wd*=smoothstep(0.5,1.5,wd*UNIT/(wF*0.0015)); /* (a thread of foam is never thinner than a bubble, 3 mm: where there is too little foam for that, the net is gone, not a net of dots) */ float aw=min(max(0.015+0.5*px*wF,0.35*pv*wF),0.28); aw=mix(aw,0.28,far); if(uWebB>0. && wd<0.6){ vec4 cb=textureLod(uLc,mix(q0,q,uFoamT.w)*wF*uWebB/32.+0.29,max(log2(wF*uWebB*32.*pg),0.)); wd*=1.-(1.-smoothstep(0.25,0.6,wd))*(uFoamT.w>0. ? smoothstep(0.1,0.4,1.5*cb.r) : smoothstep(0.3,0.5,cb.b)); } // ((v100e) thin foam in pieces; (v105) that thin out from their middles, where they were cut along straight edges)
-      mediump float wc=smoothstep(-aw,aw,wd-e); mediump float ed=mix(e,0.38,max(1.-7.*UNIT/wF,0.)*smoothstep(0.4,0.8,wd)); webH+=wt*smoothstep(0.,0.6,wd-ed); mediump float vl=clamp(wd-0.27+0.28,0.,0.56); webD+=wt*mix(max(wd-ed+uMw.y,0.),vl*vl/1.12+max(wd-0.55,0.),far); /* (vl: the foam's mean thickness over a dot that holds many cells) */ /* (ed: a cell is a dent as deep as it is wide, so where foam is dense, cells narrower than 14 cm hardly show, as in film) */
+      wd*=th; /* (a thread of foam is never thinner than a bubble, 3 mm: where there is too little foam for that, the net is gone, not a net of dots) */ float aw=min(max(0.015+0.5*px*wF,0.35*pv*wF),0.28); aw=mix(aw,0.28,far); if(uWebB>0. && wd<0.6){ vec4 cb=textureLod(uLc,mix(q0,q,uFoamT.w)*wF*uWebB/32.+0.29,max(log2(wF*uWebB*32.*pg),0.)); wd*=1.-(1.-smoothstep(0.25,0.6,wd))*(uFoamT.w>0. ? smoothstep(0.1,0.4,1.5*cb.r) : smoothstep(0.3,0.5,cb.b)); } // ((v100e) thin foam in pieces; (v105) that thin out from their middles, where they were cut along straight edges)
+      mediump float wc=smoothstep(-aw,aw,wd-e); mediump float ed=mix(e,0.38,max(1.-7.*UNIT/wF,0.)*smoothstep(0.4,0.8,wd)); webH+=wt*smoothstep(0.,0.6,wd-ed); mediump float vl=clamp(wd-0.27+0.28,0.,0.56); webD+=wt*mix(max(wd-ed+uMw.y*th,0.),vl*vl/1.12+max(wd-0.55,0.),far); /* (vl: the foam's mean thickness over a dot that holds many cells) */ /* (ed: a cell is a dent as deep as it is wide, so where foam is dense, cells narrower than 14 cm hardly show, as in film) */
       // ((v97) white water is clumps of bubbles, and at its edge single ones: each cell of the table is foam or water by its own
       // number against how much foam there is, so the edge breaks up instead of ending in a smooth line. The cells are about
       // 5 to 10 pixels across from any distance, and never smaller than a bubble)
@@ -1126,7 +1127,7 @@ void main(){
           mediump vec4 ta=textureLod(uLc,qg*f1/32.,max(lo,0.)), tb=textureLod(uLc,qg*f1/16.+0.37,max(lo+1.,0.)); mediump vec2 cu=vec2(cv*1.25), wl=vec2(smoothstep(0.45,0.9,cv));
           mediump vec2 on=smoothstep(vec2(0.),vec2(0.25),cu-vec2(ta.b,tb.b))*mix(1.-smoothstep(vec2(0.7),vec2(0.97),vec2(ta.g,tb.g)),vec2(1.),wl);
           wc=mix(mix(on.x,on.y,ff),cv,gf); gRd+=wt*(1.-gf)*(mix(ta.a,tb.a,ff)-0.5)*2.; } else wc=cv; }
-      webC+=wt*wc;
+      webC+=wt*wc*smoothstep(0.,0.3,th);
       // (its lumps lit from the sun's side: how much lower the foam gets toward the sun over 1.5 cm)
       vec2 qs=q+normalize(SUN_DIR.xz)*0.105/wF;
       mediump float es=lcT(qs*wF)*0.62+0.38*(near>0. ? mix(0.25,lcT(qs*wG),near) : 0.25); webR+=wt*(es-e0); } }
