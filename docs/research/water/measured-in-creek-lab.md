@@ -29,6 +29,9 @@
 - **A lip is where the water itself goes down** (`lipS`, version 118). Up to 117 the glassy strip was wherever the rock drops 5 to 15 cm within 28 cm downstream, also at the edge of a stone deep
   under a pool: at 84 L/s that cut a black hole into the closed foam of Small creek's front pool. Now the surface has to go down 2 to 6 cm there too. **Failed:** to blame the film rules
   (`lipR`) for it. Drawing without the water's surface showed the hole was clear water, not a gap, and the kept water showed the pool's level hardly changes across the stone.
+- **The first centimetres of a fall are as clear as the pool behind them** (`veilC`, version 118). In front of a pool deeper than 10 to 17 cm the lip hid 92 % of the rock behind it under one blue-green
+  tone, whatever the water. It now lets through exp(-1.5 σ D) for a pool D deep: 85 to 93 % for 30 cm of Small creek's water. Most of the blue-green was the mirror, though: open sky, even in a gorge, and
+  small waves that added up to 0.38 of it where still water mirrors 0.05. It now mirrors the rock it faces, and the waves add in step with what the slope mirrors.
 - **A mark kept in the sign of a number leaves a dark outline.** The bubble map's density is negative where water shoots down rock. Between such a cell and a pool full of bubbles the picture reads it
   halfway, near 0: a thin black line without air. Where fast water less than 25 cm deep is white, the four cells are now read one by one (`lipS`).
 - **How to find such a leak:** run the same kept water twice with only the length of the steps changed, add up grid, waiting and flying water, and see whether the totals part.
