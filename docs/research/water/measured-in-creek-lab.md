@@ -117,6 +117,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   from low down is as green as if it were two or three times as deep (`sigP`). With it, and each water's own absorption ([under-water.md](under-water.md)), pools a hand deep are clear and brown.
 - **A splash is lumps and drops with air between.** Drawn in one tone from its middle to its rim it looks like torn paper; white only in the middle and threads a few millimetres wide do not
   (Rock slide's foot, `splT`).
+- **From near a flung lump is clear,** grey and see-through, with a dark outline and small bright points where it mirrors or gathers the light (boulder-weir-sharp). Drawn white all over, at 84 L/s in Small creek,
+  the lumps looked like crumbs of popcorn (`tufG` 0). Only where a drop is wider than a picture dot; farther off the points melt into white.
 
 ## Fast water down rock
 
