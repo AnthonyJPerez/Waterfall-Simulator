@@ -1404,6 +1404,7 @@ void main(){
     // ((v113) the small eddies that fray the foam's edge are as wide as its cells: both come from the same churn. Six scenes each had typed in a size and a spacing. In steps of
     // 1.4, and with some slack: the pattern slides when its size changes, so that happens only when the flow does)
     let fray = 0; S.fray = () => { const n = Math.log2(cellW()) * 2; if (!fray || Math.abs(n - fray) > 0.8) fray = Math.round(n); const w = K.fray * 2 ** (fray / 2); return [w, w > 0 ? 1 / w : 1]; };
+    L.fallH = () => FH.h || K.wvH;
     const fallH = dt => { const LF = L.falls, w = Math.sqrt(cfg.unit || 1); FH.t -= dt * w; if (FH.t > 0 || FH.busy) return; FH.t = 0.25; const hit = LF && LF.hit && LF.hitN !== FH.n; if (LF) FH.n = LF.hitN;
       E.pass(FH.p, { uState: L.state.a, uHitW: hit ? LF.hit : rip0, uFhK: [hit && LF.Q ? LF.Q / dt : 0, 0.004 / (cfg.unit || 1), (cfg.unit || 1) ** 1.5, 0], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, FH.T); FH.busy = 1;
       E.read(FH.T, 24, 16, a => { FH.busy = 0; let x = 0, y = 0, z = 0, b = 0; for (let i = 0; i < a.length; i += 4) { x += a[i]; y += a[i + 1]; z += a[i + 2]; b += a[i + 3]; } const e = Math.exp(-0.25 / 2); FH.sv = FH.sv * e + x; FH.s = FH.s * e + y; FH.pl = FH.pl * e + z; FH.zb = FH.zb * e + b; if (FH.s > 1e-9) FH.h = Math.min(3, Math.max(0.02, (FH.sv / FH.s) ** 2 / 19.62 * (cfg.unit || 1))); S.fallH = FH.h; S.fallS = FH.pl / Math.max(FH.s, 1e-9); }, () => { FH.busy = 0; }); };
@@ -1530,9 +1531,10 @@ void main(){
   vec2 u=-g*dx*uBo.x/(0.3*max(s.x,uBo.y)); float l=length(u); u*=smoothstep(0.,uBo.y,s.x)/sqrt(1.+l*l/(uBo.z*uBo.z));
   // (the pool above the lip is not pushed back by the fall below it: look towards the source, and stop where the water drops away)
   if(l>1e-3){ vec2 d=-u/max(length(u),1e-5); float z=s.x+texture(uSimB,x/uSN).r, r=1.5, lo=z; for(int k=0;k<8;k++){ vec2 q=(x+d*r)/uSN; if(any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.)))) break; lo=min(lo,texture(uSimB,q).r+textureLod(uState,q,0.).x); r*=1.6; } u*=smoothstep(uLip,0.5*uLip,z-lo); }
-  // slow eddies: three tenths of the boil's current and a tenth of the stream's, two sizes. Mostly round and round (they keep things apart), half as much in and
-  // out (water comes up here and goes down there, so what floats gathers in rafts and lines)
-  float q=0.3*length(u)+0.1*length(s.yz); vec2 v=vec2(0.);
+  // eddies: a quarter more than the boil's own current and a tenth of the stream's, two sizes, new ones about every half second at a fall 1 m high. The edge of
+  // the white then moves by a tenth of its reach, as in film of a ledge (11%); at a quarter of that strength it settled into a line. Mostly round and round (they
+  // keep things apart), half as much in and out (water comes up here and goes down there, so what floats gathers in rafts and lines)
+  float q=1.25*length(u)+0.1*length(s.yz); vec2 v=vec2(0.);
   if(q>5e-4) for(int k=0;k<2;k++){ float L=uEd.x*(k==0 ? 1. : 2.3); vec3 P=vec3(x*dx/L+17.*float(k),uTime*uEd.y*(k==0 ? 1. : 0.5)); float n0=noise3(P); vec2 gn=(vec2(noise3(P+vec3(0.3,0.,0.)),noise3(P+vec3(0.,0.3,0.)))-n0)/0.3; v+=(k==0 ? 0.7 : 1.)*q*1.6*vec2(0.87*gn.y+0.5*gn.x,-0.87*gn.x+0.5*gn.y); }
   o=vec4(mix(a.rg,u,uBo.w),v*smoothstep(0.,uBo.y,s.x)); // (rg: the boil's current, kept to be smoothed in time; ba: the eddies)
 }`);
@@ -1554,7 +1556,7 @@ void main(){
         E.pass(pWvD0, { uWv: S.wv.a, uWvP: S.wvP, uM: [SW, SH] }, S.wvL[0]); for (let l = 1; l < WL; l++) E.pass(pWvD, { uWv: S.wvL[l - 1], uM: [S.wvL[l - 1].w, S.wvL[l - 1].h] }, S.wvL[l]);
         E.pass(pWv2, { uWv: S.wv.a, uWvP: S.wvP, uState: L.state.a, uL1: S.wvL[0], uL2: S.wvL[1], uL3: S.wvL[2], uL4: S.wvL[3], uL5: S.wvL[4], uWvT: S.wvT, uM1: wvM.slice(0, 4), uM2: wvM.slice(4, 8), uM5: wvM.slice(8), uWv2: [K.wvN / Math.sqrt(wu), K.wvBr, K.wvBt, 0], uSN: [SW, SH], uDt: h, uWK: WK, uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, S.wv.b); S.wv.swap(); }
       S.wvN = n;
-      E.pass(pSc, { uL1: S.wvL[0], uL2: S.wvL[1], uL3: S.wvL[2], uL4: S.wvL[3], uL5: S.wvL[4], uOld: S.sc.a, uState: L.state.a, uSimB: L.simB, uLip: 0.3 * HF, uEd: [Math.max(0.4 * HF, 5 * cfg.domain[0] / SW), 0.04 * VF / Math.max(0.4 * HF, 5 * cfg.domain[0] / SW), 0], uM1: wvM.slice(0, 4), uM2: wvM.slice(4, 8), uM5: wvM.slice(8), uBo: [K.boilE / VF, 0.02 / wu, 0.1 * VF, 1 - Math.exp(-dt * Math.sqrt(wu) / 0.4)], uSN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, S.sc.b); S.sc.swap(); };
+      E.pass(pSc, { uL1: S.wvL[0], uL2: S.wvL[1], uL3: S.wvL[2], uL4: S.wvL[3], uL5: S.wvL[4], uOld: S.sc.a, uState: L.state.a, uSimB: L.simB, uLip: 0.3 * HF, uEd: [Math.max(0.4 * HF, 5 * cfg.domain[0] / SW), 0.1 * VF / Math.max(0.4 * HF, 5 * cfg.domain[0] / SW), 0], uM1: wvM.slice(0, 4), uM2: wvM.slice(4, 8), uM5: wvM.slice(8), uBo: [K.boilE / VF, 0.02 / wu, 0.1 * VF, 1 - Math.exp(-dt * Math.sqrt(wu) / 0.4)], uSN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, S.sc.b); S.sc.swap(); };
     // ---- (v72) floating bubbles: the bubbles a plunge drives down come back up over its boil (the air field's plume)
     // and float. Clip 57400: past the white churn the pool is clear, and its surface carries a fan of separate bubbles,
     // a few millimetres across, drifting off with the current for several seconds before they burst. Each is a particle
