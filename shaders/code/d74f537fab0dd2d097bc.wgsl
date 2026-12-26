@@ -98,6 +98,7 @@ struct UB {
     uShn: vec4<f32>,
     uFlmU: vec2<f32>,
     uTorn: vec4<f32>,
+    uTorS: vec4<f32>,
     uFlmH: vec3<f32>,
     uChG: f32,
     uWebC: vec2<f32>,
@@ -158,17 +159,10 @@ struct VertexOutput {
 }
 
 const ROT: mat2x2<f32> = mat2x2<f32>(vec2<f32>(0.8f, 0.6f), vec2<f32>(-0.6f, 0.8f));
-const X0_: f32 = 1.7f;
-const X1_: f32 = 5.15f;
-const TOP: f32 = 2f;
-const CZ: f32 = 2.5f;
-const HW: f32 = 0.45f;
-const PLV: f32 = 0.5f;
-const SL: f32 = 0.4348f;
-const SUN0_: vec3<f32> = vec3<f32>(4f, 3.7f, 3.2f);
+const SUN0_: vec3<f32> = vec3<f32>(5f, 4.6f, 3.9f);
 const AMB0_: vec3<f32> = vec3<f32>(0.3f, 0.38f, 0.48f);
-const WSG0_: vec3<f32> = vec3<f32>(0.36f, 0.48f, 0.9f);
-const WSC0_: vec3<f32> = vec3<f32>(0.03f, 0.027f, 0.013f);
+const WSG0_: vec3<f32> = vec3<f32>(0.9f, 0.42f, 0.8f);
+const WSC0_: vec3<f32> = vec3<f32>(0.05f, 0.062f, 0.032f);
 
 @group(0) @binding(0) 
 var<uniform> global: UB;
@@ -377,7 +371,7 @@ fn main_1() {
     let _e141 = textureLoad(uSimB, _e139, 0i);
     b = _e141.x;
     let _e144 = b;
-    h = (_e144 - 0.064f);
+    h = (_e144 - 0.072f);
     vW = 0f;
     let _e149 = s;
     if (_e149.x > 0.004f) {
