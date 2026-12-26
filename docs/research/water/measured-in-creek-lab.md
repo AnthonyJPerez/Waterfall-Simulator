@@ -42,6 +42,10 @@
 - **Motion:** from one frame to the next the likeness is 0.35 to 0.42 on film, with no clear shift. A sheet that falls as one stiff picture scores 0.65.
 - **From a smooth lip a sheet stays clear glass until it lands,** even after 3 m; the first ledge turns it white (lab films, [../films/kinds-of-water.md](../films/kinds-of-water.md), kind 19).
   So height alone must not whiten a small fall.
+- **A lip of natural rock is not smooth steel.** Its last 15 cm stir up the lowest 8 mm by about 0.15 of the speed (1.5 shear speeds: Nezu and Nakagawa 1993), and Horeni's length does the rest:
+  Ledge falls stays clear for a tenth to a sixth of its height at 14 L/s for each metre, for a third at four times that. With a tenth of the speed the strip was too tall and dark beside 358693.
+- **Holes belong to water that comes off a landing.** 0.75 exp(−thickness / 10.6 mm) of it in the lab films. A sheet off a pool has three tenths of that. A hole is never bare: a fifth of the sheet,
+  as spray and film, stays in it. **Failed:** bare holes (flat black spots); holes filled with one dim colour (flat dark blue spots).
 - **Thin sheets cover by their own thickness** down to Horeni's break-up length (`shHold`). Closing every hole made Garden falls and Ledge falls too white; no limit at all gave strands stubby,
   hard ends.
 - **The foot's upper edge** stands up 3 to 8% of the fall's height, and nothing of a tuft is left after 0.1 to 0.2 s (358693). That is what water thrown that high does under gravity.
