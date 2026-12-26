@@ -926,13 +926,16 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     if (falling && (falling.cur !== cur || cur.L.time >= falling.t1)) landRock(); // ((v103))
     const L = cur.L, def = cur.def, simDt = def.simDt * L.dtK;
     // simulate in fixed steps, capped so a slow frame cannot spiral
-    acc += dt * (def.speed || 1); let n = Math.floor(acc / simDt); const cap = O.maxSteps || Math.max(def.maxSteps || 22, nativeOn() ? Math.ceil(0.1 * (def.speed || 1) / simDt) : 0); /* ((v96) Native: all of the frame's time, so that the water keeps its real speed) */ if (n > cap) { n = cap; acc = 0; } else acc -= n * simDt;
+    const was = acc; acc += dt * (def.speed || 1); let n = Math.floor(acc / simDt); const cap = O.maxSteps || Math.max(def.maxSteps || 22, nativeOn() ? Math.ceil(0.1 * (def.speed || 1) / simDt) : 0); /* ((v96) Native: all of the frame's time, so that the water keeps its real speed) */ if (n > cap) { n = cap; acc = 0; } else acc -= n * simDt;
     if (cur.S && cur.S.por && LOOKS.simple) cur.S.por.step(); // ((v103))
     cur.water.stepSolver(n, simDt);
     freshetTick(n * simDt / (def.speed || 1)); GOALS.tick(); // ((v64))
     cur.water.stepParticles(dt, cam.target, clamp);
-    cur.water.stepAir(n * simDt);
-    cur.water.stepLook(n * simDt); // ((v75a) was inside the draw, S.frame)
+    // ((v118) foam, bubbles, waves and the look's patterns move by the picture's own time. The solver takes three steps for one picture and two for the next
+    // (12 or 18 ms for 16.7 in the gravel stream), and they jerked along with it. window.EVEN_CLOCK = 0: whole steps, as before)
+    const even = window.EVEN_CLOCK !== 0, lookDt = n * simDt + (even ? acc - was : 0); L.over = even ? acc : 0;
+    cur.water.stepAir(lookDt);
+    cur.water.stepLook(lookDt); // ((v75a) was inside the draw, S.frame)
     tNow += dt * 1000;
     return n;
   }
