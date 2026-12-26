@@ -64,7 +64,7 @@ float poolR(vec2 p){ vec2 d=p-PC; float a=atan(d.y,d.x); return 1.0+0.07*sin(a*3
 float poolU(vec2 p){ return length(p-PC)/poolR(p); }   // 0 at the middle, 1 at the shore
 // the three vents in the sand
 vec2 ventP(int i){ return i==0 ? vec2(1.45,1.28) : i==1 ? vec2(1.98,1.72) : vec2(1.32,1.82); }
-const float VENT_R=0.05;
+const float VENT_S=0.3;        // how far from a vent its water has joined the pool's flow
 // the runnel that carries the outflow away, 30 cm wide, wandering a little, falling 4 cm a metre
 float runZ(float x){ return 1.5+0.18*sin((x-2.7)*2.1)*smoothstep(2.8,3.3,x); }
 float runEl(float x){ return CREST-0.085-0.04*max(x-2.8,0.); }
@@ -118,11 +118,14 @@ float genTerrain(vec2 p){
 void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam, float dt, float t){
   // fill the pool to its overflow level at the start, so the fill is short
   if(t<0.001 && poolU(p)<1.02 && p.x<LIP.x) d=max(d,CREST+0.017-B);
-  // the vents: each puts a third of the flow in through the sand, spread over a disc 10 cm across. The weight
-  // 1-(r/R)^2 integrates to pi R^2/2 over the disc. 1.5 L/s at the normal setting (uFlow 1)
+  // the vents: each puts a third of the flow in through the sand. The weight 1-(r/R)^2 integrates to pi R^2/2 over
+  // the disc. 1.5 L/s at the normal setting (uFlow 1). (v117) The water joins the pool's flow over a disc 60 cm across,
+  // not over the vent's own 10 cm: it comes up as a jet and turns outward within about the pool's depth. Put in over 10 cm,
+  // a frame's water stood over each vent as a fixed heap with a rim, 7 mm high at 6 L/s. The jet itself lifts the surface
+  // in the small waves (springs in setup)
   float q=0.0015*uFlow/3.;
-  for(int i=0;i<3;i++){ float r=length(p-ventP(i))/VENT_R;
-    if(r<1.){ float w=1.-r*r; d+=dt*q*w/(3.14159*VENT_R*VENT_R*0.5); } }
+  for(int i=0;i<3;i++){ float r=length(p-ventP(i))/VENT_S;
+    if(r<1.){ float w=1.-r*r; d+=dt*q*w/(3.14159*VENT_S*VENT_S*0.5); } }
   if(p.x>uDomain.x-0.15) d*=0.85;
 }
 ${CK.FOREST_SKY}
@@ -179,7 +182,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   function setup() {
     if (L) return;
     const lo = window.LOWRES && !window.SHARP2K && !window.SHARP;
-    L = Landscape({ fluxDamp: 0.999, mann: 0.03, momN: 2, domain: [4, 3], terrRes: lo ? [1024, 768] : [2048, 1536], simRes: [480, 360], dt: 0.0018, glsl });
+    L = Landscape({ fluxDamp: 0.999, mann: 0.03, momN: 2, domain: [4, 3], terrRes: lo ? [1024, 768] : [2048, 1536], simRes: [480, 360], dt: 0.0018, springs: { at: [[1.45, 1.28], [1.98, 1.72], [1.32, 1.82]], r: 0.05, z: 0.46, q: 0.0015 }, glsl }); // (springs: where the vents are, ventP above, their radius, the water over them and their flow in m^3/s at the normal setting)
     L.simulate(window.WARM ?? 10, 0.0018);
     window.LIVE_SCENE = { L, P: null };
   }
