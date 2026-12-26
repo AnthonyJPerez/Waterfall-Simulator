@@ -6,6 +6,7 @@
   "scripts": {
     "build": "vite build",
     "check": "node tools/check.js",
+    "things": "node tools/things.js",
     "shaders": "node tools/shaders.js",
     "scenes": "node tools/shaders.js --check",
     "shot": "node tools/shot.js",
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "@types/three": "^0.187.0",
+    "jolt-physics": "1.1.2",
     "playwright-core": "^1.63.0",
     "three": "0.187.0",
     "tweakpane": "4.0.5",

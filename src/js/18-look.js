@@ -49,6 +49,7 @@
 import * as THREE from '../three.js';
 import { CK, WAVE_TAB } from './07-creek-kit.js';
 import { E } from './03-engine.js';
+import { Things } from './18c-stones-and-logs.js';
 // (v75d) the ground materials' tiles, made once from the page's own scans and shared by the scenes (no scene owns them).
 // LookMats.load(): resolves to { weathered, split (stone), moss, leaf, grav }, or null where the scans are missing or cannot be decoded
 export const LookMats = (function () {
@@ -2409,7 +2410,7 @@ var<workgroup> fl: array<u32, 64>;
       if (!G3) return; const G = G3; G3 = null; E.flush();
       E.inOrder(() => { G.geo.dispose(); G.m.dispose(); G.terr.dispose(); if (G.rt) G.rt.dispose(); if (G.hi && G.hi.rt) G.hi.rt.dispose(); }); }; // ((v105) in its place: a scene left early still has work waiting that reads them)
     // the tracer carried on by dt simulated seconds
-    S.tmNames = () => [[pTrc, 'foam'], [pBubU, 'bubbles move'], ...(RG ? [RG.pAcc, RG.pLv, RG.p].map(p => [p, 'rings']) : []), ...(wavOn ? [pWvP, pWv1, pWvD0, pWvD, pWv2, pSc].map(p => [p, 'small waves']) : []), [pSky, 'sky and ground'], [pGround, 'ground'], [pPlant, 'plants'], [pWater, 'water'], [pBub, 'bubbles'], ...(LFN ? [[pLfU, 'leaves'], [pLf, 'leaves']] : []), ...(S.bod ? [[S.bod.pU, 'dropped things'], [S.bod.pA, 'dropped things'], [S.bod.pF, 'dropped things'], [S.bod.pQ, 'dropped things'], [S.bod.pK, 'dropped things'], [S.bod.pT, 'dropped things'], [S.bod.pS, 'dropped things, drawn'], [S.bod.pB, 'dropped things, drawn']] : []), [pSheet, 'falling sheet'], [pSheet2, 'falling sheet'], [pShape, 'sheet shapes'], ...(E._dl ? [[E._dl.cnt, 'drop lists'], [E._dl.pre, 'drop lists'], [E._dl.put, 'drop lists']] : []), [pComp, 'sheet over'], [pDrop, 'drops'], [pDown, 'glow'], [pBlur, 'glow'], [pOut, 'finish'], [pUp, 'to screen'], [E.pFxaa, 'to screen']]; // ((v87) for Measure)
+    S.tmNames = () => [[pTrc, 'foam'], [pBubU, 'bubbles move'], ...(RG ? [RG.pAcc, RG.pLv, RG.p].map(p => [p, 'rings']) : []), ...(wavOn ? [pWvP, pWv1, pWvD0, pWvD, pWv2, pSc].map(p => [p, 'small waves']) : []), [pSky, 'sky and ground'], [pGround, 'ground'], [pPlant, 'plants'], [pWater, 'water'], [pBub, 'bubbles'], ...(LFN ? [[pLfU, 'leaves'], [pLf, 'leaves']] : []), ...(S.bod ? [[S.bod.pA, 'dropped things'], [S.bod.pF, 'dropped things'], [S.bod.pQ, 'dropped things'], [S.bod.pK, 'dropped things'], [S.bod.pT, 'dropped things'], [S.bod.pS, 'dropped things, drawn'], [S.bod.pB, 'dropped things, drawn']] : []), [pSheet, 'falling sheet'], [pSheet2, 'falling sheet'], [pShape, 'sheet shapes'], ...(E._dl ? [[E._dl.cnt, 'drop lists'], [E._dl.pre, 'drop lists'], [E._dl.put, 'drop lists']] : []), [pComp, 'sheet over'], [pDrop, 'drops'], [pDown, 'glow'], [pBlur, 'glow'], [pOut, 'finish'], [pUp, 'to screen'], [E.pFxaa, 'to screen']]; // ((v87) for Measure)
     // ---- ((v102b) see patch102wb.js) the wet map
     const WM = window.WETM === 0 ? null : { m: E.pingpong(SW, SH, { fmt: 'rgba32f', nearest: true }), sp: E.tex(SW, SH, { fmt: 'rgba16f', nearest: true }), n: 0, t: 0, now: 0 }; S.wm = WM;
     if (WM) { for (const t of [WM.m.a, WM.m.b, WM.sp]) t.lazy = true; WM.zero = () => { for (const t of [WM.m.a, WM.m.b]) E.clear(t, [-1000, 0, 0, -1000]); E.clear(WM.sp, [0, 0, 0, 0]); }; WM.zero();
@@ -2665,121 +2666,28 @@ void main(){
         if (!(K.dbg & 4)) E.draw({ p: POR.pD, U: Object.assign({}, V, { uClr: K.drpH > 0 ? 1 : 0 }), count: n || 6 * PND, target: E.hdr, depth: 'less', blend: 'premul' }); };
       const w0 = SPL.warm; SPL.warm = (U, G) => { w0(U, G); POR.draw(U, G, 6); }; }
 
-    // ---- (v105) loose stones and logs, moved by the water
-    const BDN = 48, BD = window.BODIES === 0 || L.core !== 'new' || !(E.small || E.mrtBytes >= 64) ? null : { n: 0, max: BDN, a: new Float32Array(BDN * 12), gen: 0, q: [], H: 0.1, runs: 0 }; S.bod = BD;
-    if (BD) { const T4 = () => [0, 1, 2, 3].map(() => E.tex(BDN, 1, { fmt: 'rgba32f', nearest: true })), uw = cfg.unit || 1; BD.A = T4(); BD.B = T4(); BD.P = E.tex(BDN, 3, { fmt: 'rgba32f', nearest: true }); BD.F = E.floatBlend ? null : E.tex(SW, SH, { fmt: 'rgba16f', nearest: true }); for (const t of [...BD.A, ...BD.B, BD.P]) E.clear(t);
-      const FN = `#define G9 9.81
-vec3 bd_qrot(vec4 q, vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); }
-float bd_gnd(vec2 p){ return texture(uTerr,clamp(p/uDomain,0.,1.)).r; }
+    // ---- (v105) loose stones and logs: 18c-stones-and-logs.js moves them. Here they are drawn, and the water loses what pushed them. BD.tex: that file says what each row of it holds
+    const BD = window.BODIES === 0 || L.core !== 'new' ? null : Things(L, cfg, SPL); S.bod = BD;
+    if (BD) { BD.F = E.floatBlend ? null : E.tex(SW, SH, { fmt: 'rgba16f', nearest: true });
+      const FN = `vec3 bd_qrot(vec4 q, vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); }
 vec4 bd_wat(vec2 p){ vec2 u=clamp(p/uDomain,0.,1.); vec4 s=texture(uState,u); return vec4(max(s.x,0.),s.yz,texture(uSimB,u).r); } // depth, velocity, the bed the water runs on
-float bd_srf(vec2 p, float e){ vec4 w=bd_wat(p); return w.x>1e-4/UNIT ? w.w+w.x : e; }
-float bd_seg(float d, float r){ float c=clamp(1.-d/r,-1.,1.), a=acos(c); return r*r*(a-c*sqrt(max(1.-c*c,0.))); } // the part of a round section below the water, d deep
-`, IN = `uniform sampler2D uB0, uB1, uB2, uB3, uP;`;
-      // the water's push on one part of a body, used by the body and, turned round, by the water
-      const FP = `
-int bd_prn(float r, float hl){ return hl>1.2*r ? 7 : hl>0.05*r ? 3 : 1; } // how many parts it is worked out in
-vec2 bd_spd(vec4 W, float y, float r){ float bo=max(y-r,W.w), z=clamp((0.5*(bo+min(y+r,W.w+W.x))-W.w)/W.x,0.03,1.); return W.yz*1.143*pow(z,0.143); } // the water's speed at its height (slower near the bed)
-// push by speed, across the part and along it. d: how deep it is in, L: its length, cap: how much of the round ends it has, cr: the speed across it, sp: all the speed
-vec2 bd_drg(float d, float r, float L, float cap, vec3 cr, float sp, bool wood){
-  float ch=2.*sqrt(max(min(d,r)*(2.*r-min(d,r)),0.)), as=bd_seg(d,r), re=max(sp*2.*r*UNIT*sqrt(UNIT)/1e-6,1.), cd=(wood ? 0.9 : 0.8)+24./re+4./sqrt(re), cs=max(length(cr),1e-6);
-  return 0.5*vec2(cd*(L*(d*length(cr.xz)+ch*abs(cr.y))+cap*as*sp),(cd*cap*as+(0.012+1.3/sqrt(re))*L*3.14159*d)*sp); }
+`, IN = `uniform sampler2D uB;
+#define BT(i,row) texelFetch(uB,ivec2(i,row),0)
 `;
-      BD.pU = E.program(HEAD + `uniform sampler2D uB0, uB1, uB2, uB3, uP, uState, uSimB; uniform float uDt; uniform vec4 uBK; // uBK: steps in this pass, the frame's number (0 to 5; -1: all are at rest and it is their turn), height it is let go from, how many bodies
-layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; layout(location=2) out vec4 o2; layout(location=3) out vec4 o3;
-` + FN + FP + `void main(){
-  int id=int(gl_FragCoord.x); vec4 a=texelFetch(uB0,ivec2(id,0),0), b=texelFetch(uB1,ivec2(id,0),0), q=texelFetch(uB2,ivec2(id,0),0), c=texelFetch(uB3,ivec2(id,0),0);
-  vec4 P=texelFetch(uP,ivec2(id,0),0), S=texelFetch(uP,ivec2(id,1),0); o0=vec4(0.); o1=vec4(0.); o2=vec4(0.,0.,0.,1.); o3=vec4(0.);
-  if(S.w<0.5 || P.x<=0.) return; float r=P.x, hl=P.y; bool wood=P.z<1.; vec3 x, v, w; float wet=c.w;
-  if(b.w!=S.w){ // thrown in now
-    q=texelFetch(uP,ivec2(id,2),0); vec3 ax=bd_qrot(q,vec3(1.,0.,0.)); float y=-1e3; if(S.y==0.) for(int i=-2;i<=2;i++){ vec2 p=S.xz+ax.xz*hl*0.5*float(i); y=max(y,max(bd_gnd(p),bd_srf(p,-1e3))-ax.y*hl*0.5*float(i)); }
-    x=vec3(S.x,S.y==0. ? y+r+uBK.z*(1.+0.6*fract(P.w*7.31)) : S.y,S.z); v=vec3(0.); w=S.y==0. ? (fract(P.w*vec3(3.7,5.3,9.1))-0.5)*(wood ? 0.6 : 5.) : v; wet=0.; } // (S.y: put back at that height, still)
-  else { if(a.w<0.5){ o1.w=S.w; return; } x=a.xyz; v=b.xyz; w=c.xyz;
-    // one that lay still when last worked out waits for its turn, every sixth frame, unless one that moves comes near
-    if(uBK.y>=0. && fract(a.w*8.)>0.25 && (id+int(uBK.y))%6!=0){ bool near=false; for(int h=0;h<48;h++){ if(h>=int(uBK.w)) break; if(h==id) continue; vec4 a2=texelFetch(uB0,ivec2(h,0),0); if(a2.w<0.5 || fract(a2.w*8.)>0.25) continue;
-        vec4 P2=texelFetch(uP,ivec2(h,0),0); vec3 dd=x-a2.xyz; float rs=1.2*(r+hl+P2.x+P2.y)+uDt*length(texelFetch(uB1,ivec2(h,0),0).xyz); if(dot(dd,dd)<rs*rs){ near=true; break; } }
-      if(!near){ o0=a; o1=b; o2=q; o3=c; return; } } }
-  float V=3.14159*r*r*(2.*hl+1.33333*r), m=P.z*V, muS=wood ? 0.47 : 0.75, muR=wood ? 0.25 : 0.62, ca=wood ? 0.9 : 0.5;
-  float Ia=(wood ? 0.5 : 0.4)*m*r*r, Ip=hl>r ? m*(0.25*r*r+(hl+0.6*r)*(hl+0.6*r)/3.) : 0.4*m*r*r+0.33*m*hl*hl;
-  int ns=bd_prn(r,hl); float dl=ns>1 ? 2.*hl/float(ns-1) : 0.; int n=int(uBK.x); float dt=uDt/float(n), e=max(0.6*r,1.*uDomain.x/float(textureSize(uTerr,0).x));
-  // under each part: the water, where that was read with how steep the surface is there, and the ground with its slope. Read anew once the body has moved half a cell
-  vec4 st[7]; vec4 sp_[7]; vec4 sg[7]; float dw[7]; vec3 xs=x, as_=vec3(0.); bool rest=false, fo=false; float Vw=0.; uint n0=0u, n1=0u; // (n0, n1: a bit for each of the others that can be met in this pass)
-  for(int k=0;k<24;k++){ if(k>=n || rest) break;
-    vec3 ax=bd_qrot(q,vec3(1.,0.,0.)); { vec3 a_=x-xs, b_=hl*(ax-as_); if(k==0 || dot(a_,a_)+dot(b_,b_)>0.25*e*e){ xs=x; as_=ax;
-      for(int i=0;i<7;i++){ if(i>=ns) break; vec2 p=(x+ax*(ns>1 ? -hl+dl*float(i) : 0.)).xz; float g=bd_gnd(p), y=x.y+ax.y*(ns>1 ? -hl+dl*float(i) : 0.); vec4 W=bd_wat(p); vec2 gr=vec2(0.), gg=vec2(0.); st[i]=W;
-        if(W.x>1e-4/UNIT && W.w+W.x>y-r-2.*e){ float eta=W.w+W.x; gr=vec2(bd_srf(p+vec2(e,0.),eta)-bd_srf(p-vec2(e,0.),eta),bd_srf(p+vec2(0.,e),eta)-bd_srf(p-vec2(0.,e),eta))/(2.*e); }
-        if(y-g<3.*r+2.*e) gg=vec2(bd_gnd(p+vec2(e,0.))-bd_gnd(p-vec2(e,0.)),bd_gnd(p+vec2(0.,e))-bd_gnd(p-vec2(0.,e)))/(2.*e);
-        sp_[i]=vec4(p,gr); sg[i]=vec4(g,gg,0.); } } }
-    // ---- the water: lift by what it displaces, push by how fast it runs past each part
-    vec3 F=vec3(0.,-m*G9,0.), T=vec3(0.); Vw=0.;
-    for(int i=0;i<7;i++){ if(i>=ns) break; float s=ns>1 ? -hl+dl*float(i) : 0.; vec3 p=x+ax*s; vec4 W=st[i], sl=sp_[i]; float eta=W.w+W.x+dot(sl.zw,p.xz-sl.xy), d=W.x>1e-4/UNIT ? clamp(min(eta-(p.y-r),W.x),0.,2.*r) : 0.; dw[i]=d; if(d<=0.) continue;
-      bool en=i==0||i==ns-1; float cap=ns==1 ? 1. : en ? 0.5 : 0., L=ns==1 ? 0. : en ? 0.5*dl : dl, dV=L*bd_seg(d,r)+cap*3.14159*d*d*(3.*r-d)/3.; Vw+=dV;
-      vec2 gr=sl.zw; float gl=length(gr); if(gl>0.7) gr*=0.7/gl;
-      vec3 f=dV*G9*vec3(-gr.x,1.,-gr.y); F+=f; T+=cross(ax*s,f); }
-    float M=m+ca*Vw, sc=M/m, Ja=Ia, Jp=Ip*sc; if(!wood) Ja=Jp; v+=dt*F/M; { vec3 t=T; w+=dt*(t/Jp+ax*dot(ax,t)*(1./Ja-1./Jp)); }
-    for(int i=0;i<7;i++){ if(i>=ns) break; float d=dw[i]; if(d<=0.) continue; float s=ns>1 ? -hl+dl*float(i) : 0.; vec3 ra=ax*s, p=x+ra; vec4 W=st[i]; bool en=i==0||i==ns-1; float cap=ns==1 ? 1. : en ? 0.5 : 0., L=ns==1 ? 0. : en ? 0.5*dl : dl;
-      vec2 u=bd_spd(W,p.y,r);
-      vec4 sl=sp_[i]; float vy=dot(u,sl.zw); vec3 vr=vec3(u.x,clamp(vy,-1.,1.)*length(u),u.y)-(v+cross(w,ra)); vec3 al=ax*dot(vr,ax), cr=vr-al; float sp=length(vr); if(sp<1e-5) continue; if(d<1.8*r && sp*sqrt(UNIT)>0.4) fo=true;
-      vec2 kd=bd_drg(d,r,L,cap,cr,sp,wood); float kn=kd.x, kt=kd.y, ch=2.*sqrt(max(min(d,r)*(2.*r-min(d,r)),0.)); // (across it, along it)
-      float K=(1./M+s*s/Jp)*float(ns); vec3 j=cr*kn*dt/(1.+dt*kn*K)+al*kt*dt/(1.+dt*kt*K); j.y+=vr.y*0.2*sqrt(G9*r)*(L*ch+cap*3.14*r*r)*dt/(1.+dt*0.2*sqrt(G9*r)*(L*ch+cap*3.14*r*r)*K); // (bobbing sends out waves)
-      v+=j/M; { vec3 t=cross(ra,j); w+=t/Jp+ax*dot(ax,t)*(1./Ja-1./Jp); } }
-    // ---- the others: a push shared by weight, once a pass; and apart
-    if(k==0){ int N=int(uBK.w); for(int h=0;h<48;h++){ if(h>=N) break; if(h==id) continue; vec4 a2=texelFetch(uB0,ivec2(h,0),0); if(a2.w<0.5) continue; vec4 P2=texelFetch(uP,ivec2(h,0),0); vec3 g=x-a2.xyz; float l=r+hl+P2.x+P2.y, D2=dot(g,g), v2=length(texelFetch(uB1,ivec2(h,0),0).xyz);
-      float mv=uDt*(length(v)+v2+length(w)*hl+length(texelFetch(uB3,ivec2(h,0),0).xyz)*P2.y+2.*G9*uDt); if(D2>(l+mv)*(l+mv)) continue; // (mv: how much nearer the two can come in this pass)
-      if(hl+P2.y>0.5*(r+P2.x)){ vec3 ax2=bd_qrot(texelFetch(uB2,ivec2(h,0),0),vec3(1.,0.,0.)); float B=dot(ax,ax2), D=dot(ax,g), Q=dot(ax2,g), de=1.-B*B, s1=de>1e-3 ? clamp((B*Q-D)/de,-hl,hl) : 0., s2=clamp(Q+s1*B,-P2.y,P2.y); s1=clamp(s2*B-D,-hl,hl); s2=clamp(Q+s1*B,-P2.y,P2.y); g+=ax*s1-ax2*s2; D2=dot(g,g); l=r+P2.x; if(D2>(l+mv)*(l+mv)) continue; } // (long ones: from bar to bar, not from ball to ball)
-      if(h<32) n0|=1u<<uint(h); else n1|=1u<<uint(h-32); } }
-    uint m0=n0, m1=n1; for(int i=0;i<48;i++){ if((m0|m1)==0u) break; bool lo=m0!=0u; uint mb=lo ? m0 : m1, b1=mb&(~mb+1u); if(lo) m0^=b1; else m1^=b1; int h=int(log2(float(b1))+0.5)+(lo ? 0 : 32); // (from one bit that is set to the next)
-      vec4 a2=texelFetch(uB0,ivec2(h,0),0), P2=texelFetch(uP,ivec2(h,0),0); vec3 dd=x-a2.xyz; float R=r+P2.x, rs=R+hl+P2.y; if(dot(dd,dd)>rs*rs) continue;
-      vec4 b2=texelFetch(uB1,ivec2(h,0),0); vec3 x2=a2.xyz+b2.xyz*dt*float(k), ax2=bd_qrot(texelFetch(uB2,ivec2(h,0),0),vec3(1.,0.,0.)), g=x-x2; float B=dot(ax,ax2), D=dot(ax,g), Q=dot(ax2,g), de=1.-B*B, s1=de>1e-3 ? clamp((B*Q-D)/de,-hl,hl) : 0., s2=clamp(Q+s1*B,-P2.y,P2.y); s1=clamp(s2*B-D,-hl,hl); s2=clamp(Q+s1*B,-P2.y,P2.y);
-      vec3 df=g+ax*s1-ax2*s2; float ds=length(df); if(ds>=R) continue; vec3 nn=ds>1e-5 ? df/ds : vec3(0.,1.,0.), r1=ax*s1-nn*r, w2=texelFetch(uB3,ivec2(h,0),0).xyz; float V2=3.14159*P2.x*P2.x*(2.*P2.y+1.33333*P2.x), m2=P2.z*V2, K1=1./M+s1*s1*max(0.,1.-pow(dot(ax,nn),2.))/Jp, I2=m2*(0.4*P2.x*P2.x+P2.y*P2.y/3.), K2=1./m2+s2*s2/I2;
-      float ra_=dot(v+cross(w,ax*s1)-b2.xyz-cross(w2,ax2*s2),nn), j=0.; if(k==0) j=max(0.,-ra_)/(K1+K2); v+=nn*j/M; { vec3 t=cross(ax*s1,nn*j); w+=t/Jp+ax*dot(ax,t)*(1./Ja-1./Jp); }
-      float push=min((R-ds)*min(58.*dt,0.7),0.2*r)*K1/(K1+K2); x+=nn*push; if(k==0 && j>0.){ vec3 vt=v+cross(w,r1)-b2.xyz-cross(w2,ax2*s2+nn*P2.x); vt-=nn*dot(vt,nn); float l=length(vt); if(l>1e-5) v-=vt/l*min(0.5*j,l/(K1+K2))/M; } }
-    // ---- the ground
-    float Jn=0., Jt=0.; vec3 na=vec3(0.); for(int it=0;it<3;it++){ if(it>0 && Jn<=0.) break; for(int i=0;i<7;i++){ if(i>=ns) break; float s=ns>1 ? -hl+dl*float(i) : 0.; vec3 ra=ax*s, p=x+ra; vec4 G=sg[i], sl=sp_[i]; float g=G.x+dot(G.yz,p.xz-sl.xy); if(p.y-g>3.*r) continue;
-      vec3 nn=normalize(vec3(-G.y,1.,-G.z)); float d=(p.y-g)*nn.y; if(d>=r) continue;
-      vec3 tt=cross(ra,nn); float K=1./M+dot(tt,tt)/Jp, vn=dot(v+cross(w,ra),nn), bias=min(max(r-d-0.02*r,0.)*0.15/dt,2.*sqrt(G9*r)); if(vn<-1.5*sqrt(G9*r) && it==0) bias=max(bias,-0.25*vn); // (a hard knock springs back a little)
-      float jn=max(bias-vn,0.)/K; if(jn<=0.) continue; Jn+=jn; na+=nn*jn; v+=nn*jn/M; w+=tt*jn/Jp;
-      vec3 vc=v+cross(w,ra); vc-=nn*dot(vc,nn);
-      if(!wood){ vec3 wn=nn*dot(w,nn), wt=w-wn, Lc=M*r*cross(nn,vc)+Ja*wt; float ll=length(Lc), li=muR*r*jn; Lc*=ll>1e-12 ? max(0.,1.-li/ll) : 0.; vec3 ws=Lc/(Ja+M*r*r), vs=cross(ws,nn)*r, J=M*(vs-vc); float lj=length(J);
-        if(lj<=muS*jn){ v+=vs-vc; w=ws; } else { J*=muS*jn/lj; v+=J/M; wt+=cross(-nn*r,J)/Ja; float lw=length(wt); wt*=lw>1e-9 ? max(0.,1.-li/(Ja*lw)) : 0.; w=wt; } float ln=length(wn); w+=wn*(ln>1e-9 ? max(0.,1.-0.3*r*jn/(Ja*ln)) : 0.); }
-      else { vec3 pa=ax-nn*dot(ax,nn); float pl=length(pa); pa=pl>0.05 ? pa/pl : normalize(cross(nn,vec3(0.31,0.2,0.9))); vec3 qa=cross(nn,pa);
-        float va=dot(vc,pa), Ka=1./M+s*s*max(0.,1.-pow(dot(ax,pa),2.))/Jp, ja=clamp(-va/Ka,-muS*jn,muS*jn); v+=pa*ja/M; Jt+=abs(ja); { vec3 t=cross(ra,pa*ja); w+=t/Jp; } // along it: it slides
-        float Mq=1./(1./M+s*s*pow(length(cross(ax,qa)),2.)/Jp), vq=dot(v+cross(w,ra),qa), wa=dot(w,ax), sg=dot(cross(ax,nn),qa), L=Mq*r*vq*sg+Ja*wa, li=muR*r*jn; L=sign(L)*max(0.,abs(L)-li); float ws=L/(Ja+Mq*r*r), J=Mq*(ws*r*sg-vq); // across it: it rolls
-        if(abs(J)<=muS*jn){ w+=ax*(ws-wa); } else { J=clamp(J,-muS*jn,muS*jn); wa+=-J*r*sg/Ja; float w2=sign(wa)*max(0.,abs(wa)-li/Ja); w+=ax*(w2-dot(w,ax)); }
-        v+=qa*J/M; { vec3 t=cross(ra,qa*J); t-=ax*dot(ax,t); w+=t/Jp; } } } }
-    if(wood && Jn>0.){ vec3 nn=normalize(na), pa=ax-nn*dot(ax,nn); float pl=length(pa); if(pl>0.05){ pa/=pl; float l=dot(v,pa), rm=max(0.,muS*Jn-Jt)/M; v-=pa*sign(l)*min(abs(l),rm); } } // (what is left of the hold between it and the ground)
-    if(!wood && Jn>0.){ vec3 ay=bd_qrot(q,vec3(0.,1.,0.)), nn=normalize(na); ay*=dot(ay,nn)<0. ? -1. : 1.; vec3 t=cross(ay,nn); float an=length(t), W2=dot(w,w)*r/G9; if(an>1e-3){ t*=min(an,0.9*sqrt(G9/r)*dt*min(1.,3.*an))/an/(1.+4.*W2); q+=0.5*vec4(t*q.w+cross(t,q.xyz),-dot(t,q.xyz)); } } // (a stone at rest lies on its flat side)
-    float vm=length(v), wm=length(w)*max(r,0.3*hl); if(vm>20.) v*=20./vm; if(wm>10.) w*=10./wm;
-    x+=dt*v; q+=0.5*dt*vec4(w*q.w+cross(w,q.xyz),-dot(w,q.xyz)); q/=max(length(q),1e-6);
-    wet=mix(wet,1.,Vw>0.02*V ? 1. : 0.); rest=Jn>0. && max(dot(v,v),dot(w,w)*r*r)<4e-7*G9*r; // (lying still: the rest of the time passes without it)
-  }
-  float mg=2.*(r+hl); bool out_=x.x<-mg||x.z<-mg||x.x>uDomain.x+mg||x.z>uDomain.y+mg||x.y<-50.; if(!(dot(x,x)<1e8)) out_=true;
-  o0=vec4(x,out_ ? 0. : (wood ? 2. : 1.)+(Vw>0. ? 0.25 : 0.)+(fo ? 0.125 : 0.)+(rest ? 0.0625 : 0.)); o1=vec4(v,S.w); o2=q; o3=vec4(w,wet);
-}
-`);
-      // what each part of a body takes from the water in a frame (uFk: the frame's time, a cell), spread over the cells round it
-      const PV = HEAD + IN + `
-uniform sampler2D uState, uSimB; uniform vec4 uFk; flat out vec2 vJ; out vec2 vQ;
-` + FN + FP + `
-void main(){
+      // what each part of a thing takes from the water in a picture, or how white it makes it, spread over the cells round it (uFk: how much of it, a cell, the water's size in cells)
+      const PV = (J, w) => HEAD + IN + `
+uniform vec4 uFk; flat out vec2 vJ; out vec2 vQ; void main(){
   ${QUAD}
-  int k=gl_VertexID/6, id=k/7, i=k-id*7; vQ=Q[gl_VertexID%6]; vJ=vec2(0.); gl_Position=vec4(2.,2.,2.,1.); vec4 a=texelFetch(uB0,ivec2(id,0),0), P=texelFetch(uP,ivec2(id,0),0); if(a.w<0.5) return;
-  float r=P.x, hl=P.y; bool wood=P.z<1.; int ns=bd_prn(r,hl); if(i>=ns) return; float dl=ns>1 ? 2.*hl/float(ns-1) : 0., s=ns>1 ? -hl+dl*float(i) : 0.; vec3 ax=bd_qrot(texelFetch(uB2,ivec2(id,0),0),vec3(1.,0.,0.)), ra=ax*s, p=a.xyz+ra; vec4 W=bd_wat(p.xz); if(W.x<=1e-4/UNIT) return;
-  float eta=W.w+W.x, d=clamp(min(eta-(p.y-r),W.x),0.,2.*r); if(d<=0.) return; bool en=i==0||i==ns-1; float cap=ns==1 ? 1. : en ? 0.5 : 0., L=ns==1 ? 0. : en ? 0.5*dl : dl, e=max(0.6*r,1.*uDomain.x/float(textureSize(uTerr,0).x));
-  vec2 gr=vec2(bd_srf(p.xz+vec2(e,0.),eta)-bd_srf(p.xz-vec2(e,0.),eta),bd_srf(p.xz+vec2(0.,e),eta)-bd_srf(p.xz-vec2(0.,e),eta))/(2.*e), u=bd_spd(W,p.y,r);
-  vec3 vr=vec3(u.x,clamp(dot(u,gr),-1.,1.)*length(u),u.y)-(texelFetch(uB1,ivec2(id,0),0).xyz+cross(texelFetch(uB3,ivec2(id,0),0).xyz,ra)), al=ax*dot(vr,ax), cr=vr-al; float gl=length(gr); if(gl>0.7) gr*=0.7/gl;
-  float sp=length(vr), w=max(1.3*r,1.6*uFk.y), A=3.14159*w*w/3.; vec2 kd=bd_drg(d,r,L,cap,cr,sp,wood), J=(cr.xz*kd.x+al.xz*kd.y)*uFk.x/A; float m=0.4*W.x*sp, l=length(J); if(l>m) J*=m/l;
-  J-=min((L*bd_seg(d,r)+cap*3.14159*d*d*(3.*r-d)/3.)/A,0.9*W.x)*G9*uFk.x*gr; /* (a sloping surface pushes what floats in it instead of the water that would be there) */ vJ=-J;
-  gl_Position=vec4((p.xz+vQ*w)/uDomain*2.-1.,0.,1.);
-}`;
-      BD.pF = E.program(HEAD + `flat in vec2 vJ; in vec2 vQ; out vec4 o; void main(){ float k=max(1.-dot(vQ,vQ),0.); o=vec4(vJ*k*k,0.,0.); }`, PV);
+  int k=gl_VertexID/6, id=k/7, i=k-id*7; vec4 a=BT(id,4+i), b=BT(id,11+i); vQ=Q[gl_VertexID%6]; vJ=${J}*uFk.x; gl_Position=vec4(2.,2.,2.,1.); if(vJ!=vec2(0.)) gl_Position=vec4((a.xy+vQ*(${w}))/uDomain*2.-1.,0.,1.); }`, PUSH = PV('a.zw', 'b.y');
+      BD.pF = E.program(HEAD + `flat in vec2 vJ; in vec2 vQ; out vec4 o; void main(){ float k=max(1.-dot(vQ,vQ),0.); o=vec4(vJ*k*k,0.,0.); }`, PUSH);
       // the same added straight to both copies of the water, where the chip can blend 32-bit numbers: one pass instead of three
-      BD.pA = E.program(HEAD + `flat in vec2 vJ; in vec2 vQ; uniform sampler2D uState; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; void main(){ float k=max(1.-dot(vQ,vQ),0.); vec4 f=texelFetch(uState,ivec2(gl_FragCoord.xy),0).x>2e-4/UNIT ? vec4(0.,vJ*k*k,0.) : vec4(0.); o0=f; o1=f; }`, PV);
-      // white water where one that stands out of the water is run past at more than 0.4 m/s: added to the foam the water carries (uFk.x: the frame's time)
-      BD.pT = E.program(HEAD + `flat in vec2 vJ; in vec2 vQ; out vec4 o; void main(){ float k=max(1.-dot(vQ,vQ),0.), n=noise3(vec3(gl_FragCoord.xy*0.45,uTime*4.)); o=vec4(0.,vJ.x*k*smoothstep(0.3,0.7,n),0.,0.); }`, PV.replace('float sp=length(vr), w=max(1.3*r,1.6*uFk.y)', 'float sp=length(vr), w=1.35*r+1.5*uFk.y').replace('vJ=-J;', 'vJ=vec2(7.*uFk.x*sqrt(UNIT)*smoothstep(0.4,1.3,sp*sqrt(UNIT))*smoothstep(2.,1.7,d/r)/(ns==3 ? 3. : 1.),0.);')); // (a stone's three parts lie on one another)
+      BD.pA = E.program(HEAD + `flat in vec2 vJ; in vec2 vQ; uniform sampler2D uState; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; void main(){ float k=max(1.-dot(vQ,vQ),0.); vec4 f=texelFetch(uState,ivec2(gl_FragCoord.xy),0).x>2e-4/UNIT ? vec4(0.,vJ*k*k,0.) : vec4(0.); o0=f; o1=f; }`, PUSH);
+      // white water, added to the foam the water carries
+      BD.pT = E.program(HEAD + `flat in vec2 vJ; in vec2 vQ; out vec4 o; void main(){ float k=max(1.-dot(vQ,vQ),0.), n=noise3(vec3(gl_FragCoord.xy*0.45,uTime*4.)); o=vec4(0.,vJ.x*k*smoothstep(0.3,0.7,n),0.,0.); }`, PV('vec2(b.x,0.)', '1.35*BT(id,3).x+1.5*uFk.y'));
       const QV = HEAD + IN + `
 uniform vec4 uFk; void main(){
   ${QUAD}
-  int id=gl_VertexID/6; vec4 a=texelFetch(uB0,ivec2(id,0),0), P=texelFetch(uP,ivec2(id,0),0); gl_Position=vec4(2.,2.,2.,1.); if(a.w<0.5) return; vec2 c=floor((a.xz+Q[gl_VertexID%6]*(P.x*1.4+P.y+2.*uFk.y))/uDomain*uFk.zw); gl_Position=vec4(c/uFk.zw*2.-1.,0.,1.); }`;
+  int id=gl_VertexID/6; vec4 a=BT(id,0), P=BT(id,3); gl_Position=vec4(2.,2.,2.,1.); if(a.w<0.5) return; vec2 c=floor((a.xz+Q[gl_VertexID%6]*(P.x*1.4+P.y+2.*uFk.y))/uDomain*uFk.zw); gl_Position=vec4(c/uFk.zw*2.-1.,0.,1.); }`;
       BD.pQ = E.program(HEAD + `uniform sampler2D uQ, uF; out vec4 o; void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 q=texelFetch(uQ,c,0); vec2 f=texelFetch(uF,c,0).xy; o=q.x>2e-4/UNIT ? vec4(q.x,q.yz+f,q.w) : q; }`, QV);
       BD.pK = E.program(HEAD + `uniform sampler2D uQ; out vec4 o; void main(){ o=texelFetch(uQ,ivec2(gl_FragCoord.xy),0); }`, QV);
       // ---- how they look: a ray followed into the body's own space
@@ -2788,11 +2696,11 @@ uniform sampler2D uState, uSimB, uAlb; flat out vec4 vX, vR, vP; flat out vec3 v
 ` + FN + `
 void main(){
   ${QUAD}
-  int id=gl_VertexID/6; vec2 q=Q[gl_VertexID%6]; vec4 a=texelFetch(uB0,ivec2(id,0),0); vX=a; vR=texelFetch(uB2,ivec2(id,0),0); vP=texelFetch(uP,ivec2(id,0),0); if(a.w<1.5){ float ny=bd_qrot(vec4(-vR.xyz,vR.w),vec3(0.,1.,0.)).y; a.y-=vP.x*(1.06-sqrt(1.-0.56*ny*ny)); vX=a; } vM=vec3(0.); // (stones are flatter than the round bar they move as: lowered until they touch)
+  int id=gl_VertexID/6; vec2 q=Q[gl_VertexID%6]; vec4 a=BT(id,0); vX=a; vR=BT(id,2); vP=BT(id,3); vM=vec3(0.);
   vW=vec4(0.); gl_Position=vec4(2.,2.,2.,1.); ${sh ? '' : 'vec3 sf=vec3(3.17,7.31,5.53); vA=normalize(a.w>1.5 ? vec3(0.5,cos(vP.w*37.),sin(vP.w*37.)) : fract(sf*(vP.w*9.+0.3))-0.5); vB=normalize(fract(sf*(vP.w*9.+1.67))-0.5); vC=normalize(fract(sf*(vP.w*9.+3.04))-0.5); '}if(a.w<0.5) return;
   vec3 ax=bd_qrot(vR,vec3(1.,0.,0.)), p0=a.xyz-ax*vP.y, p1=a.xyz+ax*vP.y; float g=sBfW(a.xz); vec2 lo=vec2(1e9), hi=vec2(-1e9);${sh ? ` g=min(g,min(sBfW(p0.xz),sBfW(p1.xz))); { vec2 d=SUN_DIR.xz/max(SUN_DIR.y,0.15); g=min(g,min(sBfW(p0.xz-d*max(p0.y-g,0.)),sBfW(p1.xz-d*max(p1.y-g,0.)))); }` : ''}
   for(int i=0;i<${sh ? 4 : 2};i++){ vec3 p=(i&1)==0 ? p0 : p1; if(i>1){ float h=max(p.y-g,0.); p-=vec3(SUN_DIR.x,SUN_DIR.y,SUN_DIR.z)*h/max(SUN_DIR.y,0.15); } vec3 e=sView(p); if(e.z<0.05+2.*vP.x) return; vec2 s=e.xy/e.z; float m=vP.x*${sh ? '2.6' : '(a.w>1.5 ? 1.75 : 1.2)'}/(e.z-vP.x); lo=min(lo,s-m); hi=max(hi,s+m); }
-  ${sh ? '' : `vec4 w0=bd_wat(p0.xz), w1=bd_wat(p1.xz); vW=vec4(w0.x>1e-3/UNIT ? w0.x+w0.w : -1e3,w1.x>1e-3/UNIT ? w1.x+w1.w : -1e3,texelFetch(uB3,ivec2(id,0),0).w,g);
+  ${sh ? '' : `vec4 w0=bd_wat(p0.xz), w1=bd_wat(p1.xz); vW=vec4(w0.x>1e-3/UNIT ? w0.x+w0.w : -1e3,w1.x>1e-3/UNIT ? w1.x+w1.w : -1e3,BT(id,1).w,g);
   for(int i=0;i<12;i++){ float an=2.39996*float(i); vec3 c=textureLod(uAlb,fract(vec2(0.5)+0.45*sqrt((float(i)+0.5)/12.)*vec2(cos(an),sin(an))),4.).rgb; vM+=c*c/12.; } vM*=clamp(0.13/max(dot(vM,vec3(0.3,0.5,0.2)),1e-3),0.8,2.5);`}
   vec2 s=mix(lo,hi,q*0.5+0.5); gl_Position=vec4(s.x/uFov*2.*uRes.y/uRes.x,s.y/uFov*2.,${sh ? '-1.' : '0.'},1.); // (the shadow is laid over the picture, whatever its depth; its box reaches the lowest ground it can fall on)
 }`;
@@ -2839,35 +2747,24 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
   vec3 col=al*(SUN_COL*max(dot(N,SUN_DIR),0.)*su*sCanopy(P)+AMB_COL*(uLt2.w>0.5 ? 0.75+0.25*N.y : 0.55+0.45*N.y)*ao+(AMB0*1.2+SUN0*0.16)*(0.5-0.5*N.y)*0.5*ao);
   if(P.y>lv && wt>0.01){ vec3 rf=reflect(rd,N); float F=0.03+0.6*pow(1.-clamp(dot(N,-rd),0.,1.),5.); col=mix(col,sSky(normalize(rf+vec3(0.,0.15,0.)),0.35)*vis,F*wt*(wood ? 0.6 : 1.)); col+=SUN_COL*su*sCanopy(P)*wt*0.25*pow(max(dot(rf,SUN_DIR),0.),wood ? 30. : 90.); }
   o=vec4(applyFog(col,rd,T),T); gl_FragDepth=clamp(dot(P-uEye,uCam[2])/S_ZF,0.,1.); }`, VS(0));
-      const ST = () => ({ uB0: BD.A[0], uB1: BD.A[1], uB2: BD.A[2], uB3: BD.A[3], uP: BD.P, uState: L.state.a, uSimB: L.simB, uDomain: cfg.domain, uTime: L.time, uFlow: L.flow });
-      const pass = (dt, n, k) => { E.draw({ p: BD.pU, U: Object.assign(ST(), { uTerr: L.terr, uDt: dt, uBK: [n, BD.still < 2 ? BD.runs % 6 : -1, BD.H, BD.n] }), target: BD.B }); const t = BD.A; BD.A = BD.B; BD.B = t; };
-      const react = dt => { const dx = cfg.domain[0] / SW, U = Object.assign(ST(), { uTerr: L.terr, uF: BD.F, uFk: [dt, dx, SW, SH] }); if (E.floatBlend) { E.draw({ p: BD.pA, U, target: [L.q.a, L.q.b], blend: 'add', count: 42 * BD.n }); return; } E.draw({ p: BD.pF, U, target: BD.F, clear: [0, 0, 0, 0], blend: 'add', count: 42 * BD.n });
+      const ST = dt => ({ uB: BD.tex, uState: L.state.a, uSimB: L.simB, uDomain: cfg.domain, uTime: L.time, uFlow: L.flow, uTerr: L.terr, uFk: [dt, cfg.domain[0] / SW, SW, SH] });
+      const react = k => { const U = ST(k); if (E.floatBlend) { E.draw({ p: BD.pA, U, target: [L.q.a, L.q.b], blend: 'add', count: 42 * BD.n }); return; } U.uF = BD.F; E.draw({ p: BD.pF, U, target: BD.F, clear: [0, 0, 0, 0], blend: 'add', count: 42 * BD.n });
         E.draw({ p: BD.pQ, U: Object.assign({}, U, { uQ: L.q.a }), target: L.q.b, count: 6 * BD.n }); E.draw({ p: BD.pK, U: Object.assign({}, U, { uQ: L.q.b }), target: L.q.a, count: 6 * BD.n }); }; // (both copies the same, as the blocks at rest need)
-      const put = () => { E.flush(); E.put({ texture: BD.P.g }, BD.a, { bytesPerRow: BDN * 16, rowsPerImage: 3 }, [BDN, 3]); BD.n = 0; let r = 9; for (let i = 0; i < BDN; i++) if (BD.a[4 * (BDN + i) + 3] > 0) { BD.n = i + 1; r = Math.min(r, BD.a[4 * i]); } BD.dt = Math.min(0.06, Math.max(0.026, 0.6 * Math.sqrt(2 * r / 9.81))); BD.h = Math.min(0.02, Math.max(0.006, 0.16 * Math.sqrt(r / 9.81))); BD.at = null; BD.still = 0; BD.t = 0; BD.puts = (BD.puts || 0) + 1; };
-      // S.bod.add([{ x, z, r, hl, rho, sd, yaw, tilt, at }], high): let go together (high: from the height a rock is, with a splash; at: [x, y, z, turn], put back there, still); gives their numbers. remove(numbers), clear()
-      BD.add = (list, high) => { const ids = [], a = BD.a; let r0 = 0, b0 = null; for (const b of list) { let i = 0; while (i < BDN && a[4 * (BDN + i) + 3] > 0) i++; if (i === BDN) { let g = 1e12; for (let k = 0; k < BDN; k++) if (a[4 * (BDN + k) + 3] < g && !ids.includes(k)) { g = a[4 * (BDN + k) + 3]; i = k; } } // (all in use: the oldest goes)
-          a.set([b.r, b.hl, b.rho, b.sd], 4 * i); a.set(b.at ? [b.at[0], b.at[1] || 1e-6, b.at[2], ++BD.gen] : [b.x, 0, b.z, ++BD.gen], 4 * (BDN + i)); const y = b.yaw / 2, t = b.tilt / 2; a.set(b.at ? b.at.slice(3) : [Math.sin(t) * Math.sin(y), Math.sin(y) * Math.cos(t), Math.sin(t) * Math.cos(y), Math.cos(y) * Math.cos(t)], 4 * (2 * BDN + i)); ids.push(i); if (b.r > r0) { r0 = b.r; b0 = b; } }
-        const rk = b0 ? b0.hl > 3 * b0.r ? 1.7 * b0.r : b0.r / 0.75 : 0; BD.H = high ? Math.min(0.5, 0.1 + 4 * rk * uw) / uw : 0.3 * r0; if (high && SPL && b0) BD.q.push({ t: L.time + Math.sqrt(2 * BD.H / 9.81), x: b0.x, z: b0.z, r: rk, sd: b0.sd }); put(); return ids; };
-      BD.gens = ids => ids.map(i => BD.a[4 * (BDN + i) + 3]); BD.remove = (ids, gens) => { ids.forEach((i, k) => { if (!gens || BD.a[4 * (BDN + i) + 3] === gens[k]) { BD.a[4 * (BDN + i) + 3] = 0; BD.a[4 * i] = 0; } }); BD.q = []; put(); }; BD.clear = () => { BD.a.fill(0); BD.q = []; put(); };
-      BD.step = dt => { if (!BD.n) return; while (BD.q.length && L.time >= BD.q[0].t) { const s = BD.q.shift(); if (!SPL.fall) SPL.land(s.x, s.z, s.r, 0, s.sd, () => {}); } if (BD.at && !BD.at.some(b => b)) return; // (all of them have left the scene)
-        // what they cost goes by what they do: a frame longer than the smallest of them takes to fall about a third of its radius (BD.dt) is cut into more passes, each pass into steps as long as the smallest one's size allows (BD.h), things at rest are worked out every sixth frame only (each by itself in the shader; all of them left alone once none has moved for half a second), and dry ones leave the water alone
-        if (BD.still < 2 || BD.runs % 6 === 0) { const m = Math.min(3, Math.max(1, Math.ceil(dt / BD.dt))), n = Math.min(24, Math.max(2, Math.ceil(dt / m / BD.h))); for (let k = 0; k < m; k++) pass(dt / m, n, k); }
-        if (K.bodW > 0 && (!BD.at || BD.at.some(b => b && b.wet))) react(dt * K.bodW); if (K.bodF > 0 && BD.at && BD.at.some(b => b && b.foam)) E.draw({ p: BD.pT, U: Object.assign(ST(), { uTerr: L.terr, uFk: [dt * K.bodF, cfg.domain[0] / TN[0], 0, 0] }), target: S.trc.a, blend: 'add', count: 42 * BD.n }); BD.t -= dt; if (BD.t <= 0 && !BD.busy) look(); BD.runs++; };
-      // where they are and how they are turned, read back four times a second; BD.rest() is called when all have come to rest
-      const look = () => { const g = BD.puts; let Q = null; BD.busy = true; BD.t = 0.25; if (BD.still < 2) E.read(BD.A[2], BDN, 1, a => { Q = a; }, () => {}); E.read(BD.A[0], BDN, 1, a => { BD.busy = false; if (g !== BD.puts) return; const at = []; let far = 0;
-        for (let i = 0; i < BD.n; i++) { const w = a[4 * i + 3], o = BD.at && BD.at[i]; if (!(w > 0.5)) { at.push(null); continue; } const b = { x: a[4 * i], y: a[4 * i + 1], z: a[4 * i + 2], R: BD.a[4 * i] + BD.a[4 * i + 1], wet: w % 1 > 0.2, foam: w % 0.25 > 0.1, q: Q ? Array.from(Q.subarray(4 * i, 4 * i + 4)) : o && o.q }; b.go = o ? Math.hypot(b.x - o.x, b.y - o.y, b.z - o.z) : 1 / uw; far = Math.max(far, o ? b.go / BD.a[4 * i] : 1); at.push(b); }
-        BD.still = far < 0.002 ? BD.still + 1 : 0; BD.at = at; if (BD.still === 2 && BD.rest) BD.rest(); }, () => { BD.busy = false; }); };
-      // may any of them, or its shadow, be in the picture? Each in a ball that holds both, a moving one's as much wider as it can go by the next look; w1, h1: how far outside a side of the picture a ball of 1 begins to show
-      BD.seen = U => { if (!BD.n) return false; if (!BD.at) return true; const e = U.uEye, c = U.uCam, h = U.uFov / 2, w = h * U.uRes[0] / U.uRes[1], w1 = Math.hypot(1, w), h1 = Math.hypot(1, h);
-        return BD.at.some((b, k) => { if (!b) return false; const x = b.x - e[0], y = b.y - e[1], z = b.z - e[2], R = 1.8 * b.R + 2.6 * BD.a[4 * k] + (b.go * uw < 1e-3 ? 0 : Math.min(1, 0.1 + 1.5 * b.go * uw) / uw), f = i => x * c[i] + y * c[i + 1] + z * c[i + 2], q = f(6); return q > -R && Math.abs(f(0)) < q * w + R * w1 && Math.abs(f(3)) < q * h + R * h1; }); };
-      BD.draw = (U, G) => { const V = Object.assign({}, U, ST(), { uG: G, uAlb: L.alb }), c = 6 * Math.max(1, BD.n); E.draw({ p: BD.pS, U: V, count: c, target: E.hdr, depth: 'less', blend: 'premul' }); E.draw({ p: BD.pB, U: V, count: c, target: E.hdr, depth: 'less', depthWrite: true }); };
+      const white = k => { const U = ST(k); U.uFk[1] = cfg.domain[0] / TN[0]; E.draw({ p: BD.pT, U, target: S.trc.a, blend: 'add', count: 42 * BD.n }); };
+      BD.run = dt => { if (!BD.n) return; BD.step(dt); if (K.bodW > 0 && BD.wet) react(K.bodW); if (K.bodF > 0 && BD.foam) white(dt * K.bodF); };
+      // may any of them, or its shadow, be in the picture? Each in a ball that holds both; w1, h1: how far outside a side of the picture a ball of 1 begins to show
+      let from = null; const inView = U => { const e = U.uEye, c = U.uCam, h = U.uFov / 2, w = h * U.uRes[0] / U.uRes[1], w1 = Math.hypot(1, w), h1 = Math.hypot(1, h);
+        return b => { if (!b.b) return false; const p = b.s.p, x = p[0] - e[0], y = p[1] - e[1], z = p[2] - e[2], R = 4.4 * b.d.r + 1.8 * b.d.hl, f = i => x * c[i] + y * c[i + 1] + z * c[i + 2], q = f(6); return q > -R && Math.abs(f(0)) < q * w + R * w1 && Math.abs(f(3)) < q * h + R * h1; }; };
+      BD.seen = U => { from = U; if (!BD.n) return false; const f = inView(U); return BD.list.some(b => b && f(b)); };
+      // out of the picture now: such a thing may make room for a new one
+      BD.hidden = b => !!b.b && !!from && !inView(from)(b);
+      BD.draw = (U, G) => { const V = Object.assign({}, U, ST(0), { uG: G, uAlb: L.alb }), c = 6 * Math.max(1, BD.n); E.draw({ p: BD.pS, U: V, count: c, target: E.hdr, depth: 'less', blend: 'premul' }); E.draw({ p: BD.pB, U: V, count: c, target: E.hdr, depth: 'less', depthWrite: true }); };
       // made with the scene's first picture, out of sight
-      BD.warm = (U, G) => { pass(1e-6, 1, 0); const n = BD.n; BD.n = Math.max(1, n); react(1e-6); E.draw({ p: BD.pT, U: Object.assign(ST(), { uTerr: L.terr, uFk: [0, 0.01, 0, 0] }), target: S.trc.a, blend: 'add', count: 42 }); BD.n = n; BD.draw(U, G); };
-      if (SPL) { const w0 = SPL.warm; SPL.warm = (U, G) => { w0(U, G); if (!BD.n) BD.warm(U, G); }; } }
+      if (SPL) { const w0 = SPL.warm; SPL.warm = (U, G) => { w0(U, G); if (BD.n) return; BD.warm(); BD.n = 1; react(0); white(0); BD.n = 0; BD.draw(U, G); }; } }
     S.step = function (dt) {
       if (!(dt > 0)) return;
       if (WM) WM.step(dt);
-      if (BD) BD.step(dt);
+      if (BD) BD.run(dt);
       const m0 = S.mudQ.shift() || [0, 0, 1, 0, 0], m1 = S.mudQ.shift() || [0, 0, 1, 0, 0];
       E.pass(pTrc, { uMud0: m0.slice(0, 4), uMud1: m1.slice(0, 4), uMudK: [K.mudW, m0[4], m1[4], 0], uTrc: S.trc.a, uSc: S.sc ? S.sc.a : rip0, uState: L.state.a, uAir: L.airTex(), uDt: dt, uTN: TN, uRate: [K.rate[0], K.rate[1], K.rate[2], K.rate[3]], uSpk: K.spk, uFoamTau: K.foamTau, uJumpFr: K.jumpFr, uJmpT: K.jmpT, uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, S.trc.b);
       S.trc.swap();
