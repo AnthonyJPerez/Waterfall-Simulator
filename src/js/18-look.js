@@ -793,16 +793,17 @@ vec2 heldW(vec2 p, float px, vec2 vd, float D, out float A, out vec3 J){ vec2 q=
   for(int i=0;i<4;i++){ vec2 e=vec2(float(i&1),float(i>>1)), w0=mix(1.-w1,w1,e); float w=w0.x*w0.y; vec4 t=texelFetch(uSw,ivec2(i0+e),0); w2+=w*w; if(t.w<0.002) continue; float kl=length(t.yz); vec2 d=t.yz/kl; float pl=dot(d,vd), a=w*t.w, g=t.x+dot(t.yz,p-(i0+e)*uSwL.x);
     A+=a; a*=1.-smoothstep(1.2,2.6,kl*px*sqrt(1.+pl*pl)); s+=d*a*cos(g); J-=vec3(d*d,d.x*d.y)*(a*kl*D*sin(g)); }
   float m=uSwL.y/sqrt(sqrt(max(w2,0.25))); J*=m; return s*m; }
-// ((v115) the short waves of running water, ((v118) and the fine ripples all over it. Rough beds keep waves of 3 to 5 cm on a stream; those that run against the current hardly move over the
-// ground. Every eddy that reaches the surface also starts ripples of about a centimetre, held up by surface tension, and running water is covered with them from bank to bank (films 41695293,
-// 41596103). How strong they are goes by the eddies, as fast as
-// sqrt(g) n U / h^(1/6) with n the friction of the bed (Manning): full over gravel from 0.35 m/s, over smooth slabs only from 0.6; none below 0.2 m/s. Each is a hump of the noise table with its exact slope, in two sizes that take turns and ride with the water. The fine ones beat at the rate their size has under
-// gravity and surface tension, w^2 = g k + 7.3e-5 k^3, 25 times a second for 1 cm: two channels of the table, one for each quarter of the beat, so no picture shows the same pattern again.
+// ((v115) the short waves of running water, ((v118) and the fine ripples all over it. Rough beds keep waves of 3 to 5 cm on a stream; those that run against the current hardly move over
+// the ground. Every eddy that reaches the surface also starts ripples of about a centimetre, held up by surface tension, and running water is covered with them from bank to bank (films
+// 41695293, 41596103). How strong they are goes by the eddies, as fast as sqrt(g) n U / h^(1/6) with n the friction of the bed (Manning): full over gravel from 0.35 m/s, over smooth slabs
+// only from 0.6; none below 0.2 m/s. Each is a hump of the noise table with its exact slope, riding with the water. The fine ones beat at the rate their size has under gravity and surface
+// tension, w^2 = g k + 7.3e-5 k^3, 25 times a second for 1 cm: two channels of the table, one for each quarter of the beat, so no picture shows the same pattern again. That also hides
+// that they start anew all at once, seven times a second: one set does for them, where the short waves need two that take turns.
 // p: metres, v: m/s, h: depth in metres, px: a pixel there; uSwF: slope of the short waves, of the fine ripples, metres a hump of each is wide.
 // V: the spread of the slopes too fine to draw, which makes the water rougher instead)
 vec2 fineW(vec2 p, vec2 v, float h, float px, vec2 vd, out float V){ float U=length(v), F=U/sqrt(9.8*max(h,0.004)), f0=smoothstep(0.15,0.5,F)*(1.-(uThn.x>0. ? 1. : 0.7)*smoothstep(1.3,2.2,F)), on=smoothstep(0.23,0.45,U)*f0, of=smoothstep(0.032,0.057,uSwL.z*U/pow(max(h,0.004),0.1667))*f0; V=0.; if(max(on,of)<=0.) return vec2(0.); // (faster than that, thinW's dimples take over)
   vec2 d=v/U, s=vec2(0.); V=0.25*(on*on*uSwF.x*uSwF.x+of*of*uSwF.y*uSwF.y); if(px>0.6*uSwF.z) return s; v*=1.-0.23/max(U,0.23); float lf=0., t0=uTime*sqrt(UNIT)/0.4+0.35*(sin(1.7*p.x+2.1*p.y)+sin(1.3*p.y-2.3*p.x));
-  for(int j=0;j<4;j++){ bool fi=j>1; float C=(fi ? uSwF.w : uSwF.z)*((j&1)==0 ? 1. : 0.66), a=fi ? uSwF.y*of : uSwF.x*on, t=t0+0.5*float(j&1), n=floor(t), w=sin(3.1416*(t-n))*a; if(a<=0. || px>0.7*C) continue; vec2 q=p-v*(t-n-0.5)*0.4; n=mod(n,97.)+float(j)*113.;
+  for(int j=0;j<3;j++){ bool fi=j>1; float C=fi ? 0.85*uSwF.w : j<1 ? uSwF.z : 0.66*uSwF.z, a=fi ? uSwF.y*of : uSwF.x*on, L=fi ? 0.14 : 0.4, t=fi ? uTime*sqrt(UNIT)/L : t0+0.5*float(j), n=floor(t), w=fi ? a : sin(3.1416*(t-n))*a; if(a<=0. || px>0.7*C) continue; vec2 q=p-v*(t-n-0.5)*L; n=mod(n,97.)+float(j)*113.;
     q=vec2(0.825*q.x-0.565*q.y,0.565*q.x+0.825*q.y)/C+vec2(37.3,17.7)*n; vec2 i=floor(q), f=q-i, u=f*f*f*(f*(f*6.-15.)+10.), g=30.*f*f*(f-1.)*(f-1.), c=vec2(1.,0.); ivec2 e=ivec2(mod(i,256.));
     if(fi){ float k=2.5/C, b=mod(uTime*sqrt(UNIT),64.)*sqrt(9.8*k+7.3e-5*k*k*k); c=vec2(cos(b),sin(b)); }
     float A=dot(texelFetch(uNz,e,0).rb,c), B=dot(texelFetch(uNz,(e+ivec2(1,0))&255,0).rb,c)-A, D=dot(texelFetch(uNz,(e+ivec2(0,1))&255,0).rb,c)-A, K=dot(texelFetch(uNz,(e+1)&255,0).rb,c)-A-B-D; g*=vec2(B+K*u.y,D+K*u.x);

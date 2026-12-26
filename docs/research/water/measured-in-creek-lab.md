@@ -171,6 +171,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   on film, 0.19 in the gravel stream up to version 117, 0.21 (at 0.3 m/s) and 0.27 (faster) with ripples that beat (`swF`: slope 0.6, humps of 11 mm);
   0.17 of that pattern is still alike after 0.02 s. The stones on the bed then show only as soft patches of
   colour, as on film. In pictures 2.6 times smaller, about what a phone shows from the usual view, the film's ripples are still there as grain.
+- **One set of fine ripples is enough** (half the reads of two that take turns): it starts anew seven times a second, which the beat hides. Contrast 0.20 and 0.24 on the slow and the fast side, alike after
+  0.02 s 0.16 and 0.56, bright shapes twice as long as wide: the same as with two sets; 41695293 and nps-rocky-mountain-riffle have shapes 2.1 to 2.3 times as long as wide. Bending them by the short waves changed none of that.
 - **How strong the ripples are goes by the bed's friction:** the eddies that raise them are about as fast as sqrt(g) n U / h^(1/6), n by Manning. Over gravel (0.032, 6 cm deep) they are full
   from 0.35 m/s on, over the smooth slabs where Ledge falls' pool runs out (0.021, 9 cm) only from 0.6. By speed alone those slabs, seen through 0.3 to 0.4 m/s, broke up into grains like a mosaic.
 - **Riffles are not white:** the bright patches are sky.
