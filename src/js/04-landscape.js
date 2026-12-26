@@ -856,41 +856,45 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   L.airEnd = window.AIR_END ?? 1; // (0: the bubbles up to v109)
   L.airEddy = window.AIR_EDDY ?? 1; // (0: the eddies only blur the bubbles and the foam, as up to v112)
   const AIR_BODY = L.airEnd ? AIR_BODY1 : AIR_BODY0;
-  // ((v112) a hydraulic jump as long as it is in nature. Water deep and slow against water shallow and fast: depth-averaged water makes that a step one cell long, a
-  // pointed heap at the foot of Rock slide's chute. In a real jump the head that is lost first turns into turbulence, and turbulence presses as water does:
-  // it holds the surface down at first and lets it rise as it dies away. TK holds that turbulence, k (its energy for each kg): the current carries it, it gains
-  // the head that slowing water loses on its way, less what its own press takes up (TK_A k), and it dies away with TK_C k^1.5 / depth, as in any k model, where
-  // turbulence also mixes, with 0.09 / TK_C sqrt(k) depth: the water beside a jet is dragged along, and the turbulence itself spreads. Without that a jet stayed as
-  // narrow as it came, in a trough of its own. The solver does the pressing and the mixing (ncTurb). The two numbers were fitted to measured jumps (Chanson: surface
-  // (x / roller)^0.44, roller 160 tanh(Fr / 20) - 12 depths) at Froude numbers 2.5, 4, 6.2 and 8, off by 19% of the roller on average; there is no length in the
-  // rule, so it is the same at any size. Once a frame: a frame's way is followed back up the stream, so it holds at 15 frames a second.
-  // o: k, whether there is any here or beside, how strongly it mixes)
-  const TK_A = 1.5, TK_C = 0.5, TK_BODY = `
+  // ((v112, v113) a hydraulic jump as long as it is in nature. Water deep and slow against water shallow and fast: depth-averaged water makes that a step one cell long, a
+  // pointed heap at the foot of Rock slide's chute. In nature the fast water dives under the slow as a jet and keeps its push until the two have mixed. TK carries what the
+  // average leaves out, k, the energy of that jet over the mean flow (for each kg): the jet runs at sqrt(u^2 + 2k), gains the head that slowing water loses on its way, and
+  // dies away with TK_C k^1.5 / depth. Its surplus of momentum, u (sqrt(u^2 + 2k) - u), presses along the stream and nowhere else; it also mixes, with 0.09 / TK_C sqrt(k)
+  // depth: the water beside a jet is dragged along. The solver does the pressing and the mixing (ncTurb). TK_C was fitted to measured jumps (Chanson: surface
+  // (x / roller)^0.44, roller 160 tanh(Fr / 20) - 12 depths) at Froude numbers 2.5, 4, 6.2 and 8, off by 12% of the roller on average; there is no length in the
+  // rule, so it is the same at any size. After every 1/75 s of water or the group of steps that passes it (stepTk): the way of that
+  // time is followed back up the jet. Once for a frame of 1/15 s the push came too late, and blobs of 25 cm stood in the pool at the highest flow.
+  // (first, with nothing of it released, k pressed to all sides with 1.5 k and went along at the mean speed u: where a jet met a deep pool it lost its push within a few
+  // centimetres and shoved the pool aside, a wide V at the chute's foot and a gap 7 cm deep in Forest creek. In a channel 35 cm deep the dip is now 7 cm, where Govinda Rao
+  // and Rajaratnam's submerged jump has 6)
+  // o: the press, whether there is any k here or beside, how strongly it mixes, k)
+  const TK_C = 0.6, TK_BODY = `
   uniform sampler2D uTk;
+  vec2 jet(vec2 u, float k){ return u*sqrt(1.+2.*k/max(dot(u,u),1e-6)); }
   void main(){
     ivec2 c=ivec2(gl_FragCoord.xy); vec4 s=S(c); o=vec4(0.); if(s.x<=1e-3) return;
-    float top=s.x+B(c), H=0., K=0., W=0.; vec2 V=vec2(0.), p=vec2(c)+0.5, v=s.yz;
+    float top=s.x+B(c), H=0., K=0., W=0.; vec2 V=vec2(0.), J=V, p=vec2(c)+0.5, v=jet(s.yz,texelFetch(uTk,c,0).a);
     // (most water has none and makes none: where there was none here or beside nor where this water comes from, and it has not lost the hundredth of its depth below
     // which k counts as nothing, that is the answer. A third of the reads)
-    float m=max(max(texelFetch(uTk,max(c-ivec2(1,0),ivec2(0)),0).r,texelFetch(uTk,min(c+ivec2(1,0),uN-1),0).r),max(texelFetch(uTk,max(c-ivec2(0,1),ivec2(0)),0).r,texelFetch(uTk,min(c+ivec2(0,1),uN-1),0).r));
+    float m=max(max(texelFetch(uTk,max(c-ivec2(1,0),ivec2(0)),0).a,texelFetch(uTk,min(c+ivec2(1,0),uN-1),0).a),max(texelFetch(uTk,max(c-ivec2(0,1),ivec2(0)),0).a,texelFetch(uTk,min(c+ivec2(0,1),uN-1),0).a));
     if(m==0.){ ivec2 h=clamp(ivec2(floor(p-0.5*v*uDt/uDx)),ivec2(0),uN-1); vec4 a=S(h); vec2 b=a.x>1e-3 && B(h)<top ? a.yz : v; ivec2 n=clamp(ivec2(floor(p-b*uDt/uDx)),ivec2(0),uN-1); a=S(n);
-      if(dot(a.yz,a.yz)-dot(v,v)<0.02*s.x && texelFetch(uTk,c,0).r==0. && texelFetch(uTk,n,0).g==0.) return; }
+      if(dot(a.yz,a.yz)-dot(v,v)<0.02*s.x && texelFetch(uTk,c,0).a==0. && texelFetch(uTk,n,0).g==0.) return; }
     // (back up the stream for a frame, with the current that runs half the way there: first there, then all the way. One cell's current in place of the mean of four was too
     // rough a guide: spikes of 15 to 25 cm came and went at 15 frames a second)
-    for(int g=0;g<2;g++){ vec2 q=p-v*uDt/uDx*(g==0 ? 0.5 : 1.)-0.5, f=fract(q); ivec2 i=ivec2(floor(q)); H=0.; K=0.; W=0.; V=vec2(0.);
+    for(int g=0;g<2;g++){ vec2 q=p-v*uDt/uDx*(g==0 ? 0.5 : 1.)-0.5, f=fract(q); ivec2 i=ivec2(floor(q)); H=0.; K=0.; W=0.; V=vec2(0.); J=V;
       for(int j=0;j<4;j++){ ivec2 e=ivec2(j%2,j/2), n=clamp(i+e,ivec2(0),uN-1); vec4 a=S(n); float z=B(n); // (only water that this water hangs together with: not what leaps from a ledge above)
-        if(a.x>1e-3 && z<top){ float w=(e.x==1 ? f.x : 1.-f.x)*(e.y==1 ? f.y : 1.-f.y); W+=w; V+=w*a.yz; H+=w*(0.5*dot(a.yz,a.yz)+9.81*(a.x+z)); K+=w*texelFetch(uTk,n,0).r; } }
-      if(g==0 && W>1e-3) v=V/W; }
-    float k=0.; if(W>1e-3){ H/=W; K/=W; V/=W; float d=(H-0.5*dot(s.yz,s.yz)-9.81*top)/(1.+A_);
+        if(a.x>1e-3 && z<top){ float w=(e.x==1 ? f.x : 1.-f.x)*(e.y==1 ? f.y : 1.-f.y); W+=w; V+=w*a.yz; H+=w*(0.5*dot(a.yz,a.yz)+9.81*(a.x+z)); float k=texelFetch(uTk,n,0).a; K+=w*k; J+=w*jet(a.yz,k); } }
+      if(g==0 && W>1e-3) v=J/W; }
+    float k=0.; if(W>1e-3){ H/=W; K/=W; V/=W; float d=H-0.5*dot(s.yz,s.yz)-9.81*top;
       k=max(K+min(d,max(dot(V,V)-dot(s.yz,s.yz),0.)*0.5),0.); } // (no more than it lost by slowing down: what rubs off on the bed stays out)
     float r=1.+0.5*uDt*C_*sqrt(k)/s.x; k/=r*r;
     // (it spreads: four places round where the water came from, as far off as it mixes in a frame)
     float l=2.*sqrt(uDt*M_*sqrt(max(k,K))*s.x)/uDx; if(l>0.5){ float a=0., b=0.;
-      for(int j=0;j<4;j++){ vec2 e=(j<2 ? vec2(0.8,0.6) : vec2(-0.6,0.8))*(j%2==0 ? l : -l); ivec2 n=clamp(ivec2(floor(p-v*uDt/uDx+e)),ivec2(0),uN-1); if(S(n).x>1e-3 && B(n)<top){ a+=texelFetch(uTk,n,0).r; b+=1.; } }
+      for(int j=0;j<4;j++){ vec2 e=(j<2 ? vec2(0.8,0.6) : vec2(-0.6,0.8))*(j%2==0 ? l : -l); ivec2 n=clamp(ivec2(floor(p-v*uDt/uDx+e)),ivec2(0),uN-1); if(S(n).x>1e-3 && B(n)<top){ a+=texelFetch(uTk,n,0).a; b+=1.; } }
       if(b>0.) k=max(k+(a/b-K)*0.25*b,0.); }
     if(k<1e-2*s.x) k=0.;
-    o=vec4(k,max(k,m)>0. ? 1. : 0.,M_*sqrt(k)*s.x,0.); }`.replace(/A_/g, TK_A.toFixed(2)).replace(/C_/g, TK_C.toFixed(2)).replace(/M_/g, (0.09 / TK_C).toFixed(3));
-  L.jumpA = window.JUMP_A ?? TK_A; const pTk = L.jumpA > 0 ? E.program(SIMHDR + TK_BODY) : null; let tkZ = null; L.tk = null; L.tkN = 0; // (window.JUMP_A = 0: jumps as steps, as up to v111)
+    float q=dot(s.yz,s.yz); o=vec4(sqrt(q)*(sqrt(q+2.*k)-sqrt(q)),max(k,m)>0. ? 1. : 0.,M_*sqrt(k)*s.x,k); }`.replace(/C_/g, TK_C.toFixed(2)).replace(/M_/g, (0.09 / TK_C).toFixed(3));
+  L.jumpA = window.JUMP_A ?? 1; const pTk = L.jumpA > 0 ? E.program(SIMHDR + TK_BODY) : null; let tkZ = null; L.tk = null; L.tkN = 0; // (window.JUMP_A = 0: jumps as steps, as up to v111)
   L.tkTex = () => L.tk ? L.tk.a : tkZ || (tkZ = E.tex(1, 1, { fmt: 'rgba16f', nearest: true }));
   const tkStep = dt => { if (!pTk) return; if (!L.tk) { const o = E.own; E.own = L.own || o; L.tk = E.pingpong(SW, SH, { fmt: 'rgba16f', nearest: true }); E.own = o; L.tk.a.lazy = L.tk.b.lazy = true; E.clear(L.tk.a); }
     E.pass(pTk, { uTk: L.tk.a, uState: L.state.a, uB: L.simB, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain }, L.tk.b); L.tk.swap(); L.tkN++; };
@@ -901,7 +905,6 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   L.hitMap = null; // set by the falling-water particles when the scene has them
   const air1 = E.tex(1, 1, { fmt: 'rgba32f', nearest: true }); let still = null; L.surfCur = null; // (the look hands over the current at the surface)
   L.airStep = function (dt) {
-    if (dt > 0) tkStep(dt);
     if (!pAir || !(dt > 0)) return;
     E.pass(pAir, { uEddy: L.surfCur ? L.airEddy : 0, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow,
       uAirBoil: window.AIR_BOIL !== undefined ? window.AIR_BOIL : cfg.airBoil !== undefined ? cfg.airBoil : 1 }, L.air.b); // ((v71) the boil: 0 for v70's air
@@ -940,14 +943,15 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   float ncSteep(vec2 sx, vec2 sy){ vec2 g=vec2(sx.y-sx.x, sy.y-sy.x)/uDx; return uNu>0. ? sqrt(min(1.+dot(g,g),30.)) : 1.; }
   // ((v104) what friction leaves of the discharge m after dt: a smooth film's law and a rough bed's (cf), solved together, exactly. k: ncSteep's)
   float ncDrag(float m, float hf, float cf, float k, float dt){ float v=dt*k/(hf*hf), a=1.+3.*uNu*v, b=v*cf*m/max(m+500.*uNu,1e-12); return 2./(a+sqrt(a*a+4.*b*m)); }
-  // ((v112) turbulence (TK_BODY) presses as water does, A grad(depth k), and mixes neighbours that hang together: what the two take from a cell's flow in a second.
+  // ((v112, v113) a jet under slower water (TK_BODY) presses along its stream, and mixes neighbours that hang together: what the two take from a cell's flow in a second.
   // The mixing goes no faster than the step can follow. p, E, W, N, S: (depth, surface, velocity) of the cell and its four neighbours, which the step has read already: reading
   // them here again took half of the time)
   vec2 ncTurbF(vec4 p, vec4 a, float m, float lim){ float h=min(min(p.x,a.x),min(p.y-a.y+a.x,a.y-p.y+p.x)); return h>1e-3 ? h*min(0.5*m/uDx,lim)*(a.zw-p.zw) : vec2(0.); }
+  vec2 ncTurbP(vec4 a, float r){ return a.x*r/max(dot(a.zw,a.zw),1e-6)*a.zw; }
   vec2 ncTurb(ivec2 c, vec4 p, vec4 E, vec4 W, vec4 N, vec4 S, float dt){ if(uTkA<=0. || p.x<=NC_HDRY) return vec2(0.); vec4 tk=texelFetch(uTk,c,0); if(tk.g<=0.) return vec2(0.);
     vec4 e=texelFetch(uTk,min(c+ivec2(1,0),uN-1),0), w=texelFetch(uTk,max(c-ivec2(1,0),ivec2(0)),0), n=texelFetch(uTk,min(c+ivec2(0,1),uN-1),0), s=texelFetch(uTk,max(c-ivec2(0,1),ivec2(0)),0);
-    float lim=0.2*uDx/dt;
-    return (0.5*uTkA*vec2(E.x*e.r-W.x*w.r, N.x*n.r-S.x*s.r)-ncTurbF(p,E,tk.b+e.b,lim)-ncTurbF(p,W,tk.b+w.b,lim)-ncTurbF(p,N,tk.b+n.b,lim)-ncTurbF(p,S,tk.b+s.b,lim))/uDx; }
+    float lim=0.1*uDx/dt;
+    return (0.5*uTkA*(E.z*ncTurbP(E,e.r)-W.z*ncTurbP(W,w.r)+N.w*ncTurbP(N,n.r)-S.w*ncTurbP(S,s.r))-ncTurbF(p,E,tk.b+e.b,lim)-ncTurbF(p,W,tk.b+w.b,lim)-ncTurbF(p,N,tk.b+n.b,lim)-ncTurbF(p,S,tk.b+s.b,lim))/uDx; }
   // the velocity of a cell's water, kept finite as its depth goes to nothing (exact once the depth passes uEps)
   vec2 ncU(vec4 q){ float h2=q.x*q.x; return q.x>NC_HDRY ? 2.*q.x*q.yz/(h2+max(h2,uEps*uEps)) : vec2(0.); }
   vec4 ncP(vec4 q){ return vec4(q.x,q.x+q.w,ncU(q)); }
@@ -1297,11 +1301,12 @@ fn face(a: vec2<i32>, e: vec2<i32>, l: vec4<f32>, r: vec4<f32>, ha: f32, hb: f32
   if (fl || rim(ha, hb)) { let sg = curS(a, e, ha, hb); if (sg > 0.0) { f = mix(f, vec4<f32>(0.0, wall(l.x, l.z), 0.0, wall(r.x, -r.z)), sg); } }
   let m = 0.5 * select(hb, ha, f.x > 0.0) * P.dx / dt; return f * select(1.0, m / abs(f.x), abs(f.x) > m) * pc; }
 fn Lw(c: vec2<i32>) -> vec4<f32> { if (any(c < vec2<i32>(0)) || any(c >= P.n)) { return vec4<f32>(0.0); } return textureLoad(tLip, c, 0); }
-// ((v112) turbulence (TK_BODY) presses as water does, and mixes: what it takes from a cell's flow, times dx. The mixing goes no faster than the substep can follow)
+// ((v112, v113) a jet under slower water (TK_BODY) presses along its stream, and mixes: what it takes from a cell's flow, times dx. The mixing goes no faster than the substep can follow)
 fn turbF(p: vec4<f32>, a: vec4<f32>, m: f32, lim: f32) -> vec2<f32> { let h = min(min(p.x, a.x), min(p.y - a.y + a.x, a.y - p.y + p.x)); return select(vec2<f32>(0.0), h * min(0.5 * m / P.dx, lim) * (a.zw - p.zw), h > 1e-3); }
 fn Tk(c: vec2<i32>) -> vec4<f32> { if (P.tka <= 0.0) { return vec4<f32>(0.0); } return textureLoad(tTk, clamp(c, vec2<i32>(0), P.n - 1), 0); }
-fn turb5(p: vec4<f32>, E: vec4<f32>, W: vec4<f32>, N: vec4<f32>, S: vec4<f32>, tk: vec4<f32>, e: vec4<f32>, w: vec4<f32>, n: vec4<f32>, s: vec4<f32>, dt: f32) -> vec2<f32> { let lim = 0.2 * P.dx / dt;
-  return 0.5 * P.tka * vec2<f32>(E.x * e.r - W.x * w.r, N.x * n.r - S.x * s.r) - turbF(p, E, tk.b + e.b, lim) - turbF(p, W, tk.b + w.b, lim) - turbF(p, N, tk.b + n.b, lim) - turbF(p, S, tk.b + s.b, lim); }
+fn turbP(a: vec4<f32>, r: f32) -> vec2<f32> { return a.x * r / max(dot(a.zw, a.zw), 1e-6) * a.zw; }
+fn turb5(p: vec4<f32>, E: vec4<f32>, W: vec4<f32>, N: vec4<f32>, S: vec4<f32>, tk: vec4<f32>, e: vec4<f32>, w: vec4<f32>, n: vec4<f32>, s: vec4<f32>, dt: f32) -> vec2<f32> { let lim = 0.1 * P.dx / dt;
+  return 0.5 * P.tka * (E.z * turbP(E, e.r) - W.z * turbP(W, w.r) + N.w * turbP(N, n.r) - S.w * turbP(S, s.r)) - turbF(p, E, tk.b + e.b, lim) - turbF(p, W, tk.b + w.b, lim) - turbF(p, N, tk.b + n.b, lim) - turbF(p, S, tk.b + s.b, lim); }
 fn turb(c: vec2<i32>, p: vec4<f32>, E: vec4<f32>, W: vec4<f32>, N: vec4<f32>, S: vec4<f32>, dt: f32) -> vec2<f32> { if (P.tka <= 0.0 || p.x <= HDRY) { return vec2<f32>(0.0); } let tk = Tk(c); if (tk.g <= 0.0) { return vec2<f32>(0.0); }
   let X = vec2<i32>(1, 0); let Y = vec2<i32>(0, 1); return turb5(p, E, W, N, S, tk, Tk(c + X), Tk(c - X), Tk(c + Y), Tk(c - Y), dt); }
 fn hash13(p: vec3<f32>) -> f32 { var p3 = fract(p * 0.1031); p3 = p3 + dot(p3, p3.zyx + 31.32); return fract((p3.x + p3.y) * p3.z); }
@@ -1667,7 +1672,9 @@ var<workgroup> wn: atomic<u32>;
       else E.read(ncClk.a, 2, 1, b => { ncReading = false; if (own && own.dead) return; { const g = b[2] / ncAmax; ncM = Math.min(1.5, Math.max(1.04 * g * g, 1.04 + 0.7 * (ncM - 1.04))); } ncAmax = Math.max(b[2], 0.05, L.time < (NC1.splT || 0) ? NC1.splA : 0); st.amax = b[2]; st.lost = b[4]; st.slowSteps = b[5]; },
         () => { ncReading = false; }); }
   };
-  L.step = function (dt) { return L.core === 'new' ? stepNew(dt) : stepClassic(dt); };
+  // (the jets under slower water, L.tk, follow the steps: every 1/75 s of water, never in the middle of a group)
+  L.tkT = 0; const stepTk = (dt, n) => { stepNew(dt, n); L.tkT += dt; if (L.tkT * Math.sqrt(cfg.unit || 1) >= 1 / 75) { tkStep(L.tkT); L.tkT = 0; } };
+  L.step = function (dt) { return L.core === 'new' ? stepTk(dt) : stepClassic(dt); };
   // ((v81) n fixed steps of dt. On phones they are taken together, as many at a time as fit in eight substeps (what the
   // blocks near water allow) and at most 1/40 s of real time, choosing the number that wastes least of its last substep:
   // the passes that run once a step (the fastest wave, the clock, the sources, the lips) then run a few times a frame)
@@ -1679,7 +1686,7 @@ var<workgroup> wn: atomic<u32>;
       const kw = KN.listed(), kd = dt * ncAmax * ncRoom() / (NCC.cfl * dx), top = Math.max(1, Math.min(n, Math.floor((kw && NC1.rk > 1 ? 12 : NCC.kmax) / kd + 1e-6), Math.max(1, Math.round(NC1.stepMax * (cfg.unit ? 1 / Math.sqrt(cfg.unit) : 1) / dt))));
       const co = [0], m = [0], all = [0]; for (let i = 1; i <= n; i++) { if (i <= top) { const k = Math.max(1, Math.ceil(i * kd - 1e-6)); co[i] = (kw ? plan(k, NC1.rk).n / 2 : k) + 2; } // (2: the once-a-step passes cost about that many substeps on a phone)
         all[i] = Infinity; for (let j = 1; j <= Math.min(i, top); j++) if (all[i - j] + co[j] <= all[i]) { all[i] = all[i - j] + co[j]; m[i] = j; } }
-      stepNew(m[n] * dt, m[n]); n -= m[n];
+      stepTk(m[n] * dt, m[n]); n -= m[n];
     }
     E.comp = cm;
   };
