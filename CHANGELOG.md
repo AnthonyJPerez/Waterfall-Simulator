@@ -1,5 +1,38 @@
 # Versions
 
+## v113 (26 December 2026)
+
+Foam leaves a fall in tongues along the current, water shows where it slides over an edge, and wet rock shines softly. `dist/creek-lab.html` sha256 `d4ec058a5bc7ec704ee372dedd95a3c67fb77cd10d9935b2c419a581a9f3c0e2`
+
+Foam
+- Foam leaves a fall in tongues and streaks along the current. The pool's eddies already carried the specks and the bubbles, now they carry the foam
+  as well (`window.AIR_EDDY = 0` before the page loads). Not right yet: in Ledge falls the edge draws together into a line again after half a minute.
+- Foam is as white as it is thick: closed and white where a fall lands, a thin layer that the pool shows through farther out (`foL: 0`).
+- Single bubbles on a pool scatter as the water under them carries them (Dribbly stream).
+- Its frayed edge is as fine as its cells. Six scenes had typed in ten widths of their own (`fray: 0`).
+
+Water
+- Fast water that runs into a pool dives under it as a jet, and the surface rises over a stretch. At Rock slide's highest flow it stood up in a pointed heap
+  30 cm high, now it is 8 cm. What the jet carries was missing from the solver (`window.JUMP_A = 0` before the page loads).
+- The steps of a frame are grouped for the least work, up to a fifth less in Dribbly stream, with the same water.
+- Water that slides over an edge shows thin, faint lines along the current, from the bend on. In Dribbly stream's notch it was as good as invisible,
+  and the strands seemed to start in the air (`lpS: [0, ...]`). Not right yet: on the first centimetres below the edge it still shows little.
+- A splash beside a wall stops at the wall, runs up it and ends in rags. It ended in a gap (`held()` in `18-look.js` returning 0 turns it off).
+
+Rock
+- Wet rock has a soft sheen in the sun that follows its shape, with a few small glints in it (`gliA[0]` and `gliA[3]` at 0).
+- Rock slide's bedrock has no pale chips that look glued on, and its grain no zigzags along sharp ridges (`matF: 0`).
+- Pebbles lie where the water covers them, no longer on slabs under a thin film (`pebD: 0`).
+
+Speed
+- The foam net, the dearest part of the water on a phone, is only worked out where it is seen: no longer under the white of a chute (44% of its pixels in Rock
+  slide) nor where there is less foam than one layer of bubbles (60% of them in Ledge falls). The picture stays the same.
+
+Repairs
+- Ferns that a dropped rock had lifted stand on the ground again after Reset, and the view under water shows the ground as it is after it.
+- Measure's box closes when the scene changes. It went on showing the last scene's numbers.
+- `npm run check` refuses numbers that half precision can't hold. A browser throws out the whole shader for one, and only real cards showed it.
+
 ## v112 (25 December 2026)
 
 Rock looks like rock, foam breaks up into fine lace, and Dive looks at the fall. `dist/creek-lab.html` sha256 `51537adba13f3fa1765bfbd997a6e3653ac9c7d18c199c81d20a0c89f6946d2c`
