@@ -1536,6 +1536,12 @@ void main(){
   // keep things apart), half as much in and out (water comes up here and goes down there, so what floats gathers in rafts and lines)
   float q=1.25*length(u)+0.1*length(s.yz); vec2 v=vec2(0.);
   if(q>5e-4) for(int k=0;k<2;k++){ float L=uEd.x*(k==0 ? 1. : 2.3); vec3 P=vec3(x*dx/L+17.*float(k),uTime*uEd.y*(k==0 ? 1. : 0.5)); float n0=noise3(P); vec2 gn=(vec2(noise3(P+vec3(0.3,0.,0.)),noise3(P+vec3(0.,0.3,0.)))-n0)/0.3; v+=(k==0 ? 0.7 : 1.)*q*1.6*vec2(0.87*gn.y+0.5*gn.x,-0.87*gn.x+0.5*gn.y); }
+  // ((v114) and the eddies at the sides of fast water that runs into slow (Rock slide's chute into its pool), or past a stone or a bank: two thirds of the depth across, as fast as four
+  // tenths of the difference in speed over that width, new ones in the time gravity gives that size. Four sizes, each cell takes those next to its own)
+  if(uEd.z>0.){ float ls=max(0.7*s.x,0.25*uEd.x), h=max(0.5*ls/dx,2.); vec2 du=vec2(0.);
+    for(int j=0;j<2;j++){ vec2 e=j==0 ? vec2(h,0.) : vec2(0.,h); vec4 p=textureLod(uState,(x+e)/uSN,0.), n=textureLod(uState,(x-e)/uSN,0.); if(min(p.x,n.x)>0.3*s.x) du=max(du,vec2(length(p.yz-n.yz))); }
+    float qs=uEd.z*du.x, W=0.; vec2 w=vec2(0.); if(qs>0.01){ for(int k=0;k<4;k++){ float L=uEd.x*pow(2.3,float(k)), b=log2(L/ls)/0.87; b=exp(-b*b); W+=b*b; if(b>0.05){ vec3 P=vec3(x*dx/L+17.*float(k)+5.3,uTime*0.5*sqrt(9.81/L)); float n0=noise3(P);
+      vec2 gn=(vec2(noise3(P+vec3(0.3,0.,0.)),noise3(P+vec3(0.,0.3,0.)))-n0)/0.3; w+=b*vec2(0.87*gn.y+0.5*gn.x,-0.87*gn.x+0.5*gn.y); } } v+=1.6*qs*w/sqrt(W+1e-6); } }
   o=vec4(mix(a.rg,u,uBo.w),v*smoothstep(0.,uBo.y,s.x)); // (rg: the boil's current, kept to be smoothed in time; ba: the eddies)
 }`);
     // the longest steady step: 1.8 over the fastest wave the grid holds (the operator's largest value, gravity and surface tension)
@@ -1556,7 +1562,7 @@ void main(){
         E.pass(pWvD0, { uWv: S.wv.a, uWvP: S.wvP, uM: [SW, SH] }, S.wvL[0]); for (let l = 1; l < WL; l++) E.pass(pWvD, { uWv: S.wvL[l - 1], uM: [S.wvL[l - 1].w, S.wvL[l - 1].h] }, S.wvL[l]);
         E.pass(pWv2, { uWv: S.wv.a, uWvP: S.wvP, uState: L.state.a, uL1: S.wvL[0], uL2: S.wvL[1], uL3: S.wvL[2], uL4: S.wvL[3], uL5: S.wvL[4], uWvT: S.wvT, uM1: wvM.slice(0, 4), uM2: wvM.slice(4, 8), uM5: wvM.slice(8), uWv2: [K.wvN / Math.sqrt(wu), K.wvBr, K.wvBt, 0], uSN: [SW, SH], uDt: h, uWK: WK, uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, S.wv.b); S.wv.swap(); }
       S.wvN = n;
-      E.pass(pSc, { uL1: S.wvL[0], uL2: S.wvL[1], uL3: S.wvL[2], uL4: S.wvL[3], uL5: S.wvL[4], uOld: S.sc.a, uState: L.state.a, uSimB: L.simB, uLip: 0.3 * HF, uEd: [Math.max(0.4 * HF, 5 * cfg.domain[0] / SW), 0.1 * VF / Math.max(0.4 * HF, 5 * cfg.domain[0] / SW), 0], uM1: wvM.slice(0, 4), uM2: wvM.slice(4, 8), uM5: wvM.slice(8), uBo: [K.boilE / VF, 0.02 / wu, 0.1 * VF, 1 - Math.exp(-dt * Math.sqrt(wu) / 0.4)], uSN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, S.sc.b); S.sc.swap(); };
+      E.pass(pSc, { uL1: S.wvL[0], uL2: S.wvL[1], uL3: S.wvL[2], uL4: S.wvL[3], uL5: S.wvL[4], uOld: S.sc.a, uState: L.state.a, uSimB: L.simB, uLip: 0.3 * HF, uEd: [Math.max(0.4 * HF, 5 * cfg.domain[0] / SW), 0.1 * VF / Math.max(0.4 * HF, 5 * cfg.domain[0] / SW), window.JET_EDDY ?? 0.4], uM1: wvM.slice(0, 4), uM2: wvM.slice(4, 8), uM5: wvM.slice(8), uBo: [K.boilE / VF, 0.02 / wu, 0.1 * VF, 1 - Math.exp(-dt * Math.sqrt(wu) / 0.4)], uSN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, S.sc.b); S.sc.swap(); };
     // ---- (v72) floating bubbles: the bubbles a plunge drives down come back up over its boil (the air field's plume)
     // and float. Clip 57400: past the white churn the pool is clear, and its surface carries a fan of separate bubbles,
     // a few millimetres across, drifting off with the current for several seconds before they burst. Each is a particle
