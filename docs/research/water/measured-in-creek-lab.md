@@ -1,0 +1,156 @@
+# What we measured, by subject
+
+> Kept up to 26 December 2026 (version 115, with what is under way for 116). For each subject: what film or the lab shows, the rule in the code, and what was tried and failed, so that
+> nobody tries it twice. Film numbers are in [../films/](../films/). The switches are settings in the page's console, or set before the page loads where it says so.
+
+## Size decides everything
+
+- **Real speed** = scene speed × √`cfg.unit`; flow in L/s = scene flow × unit^2.5 × 1000. Desk fountain's unit is 0.1 m, the others are 1 m or so.
+- **Weber number**, ρ u² h / σ, from the water's real speed and thickness: under about 25 water stays clear and smooth, over about 150 it tears and takes in air. It rules foam, bubbles,
+  splashes and the white of falling water. The limits come from [falling-water-maths.md](falling-water-maths.md), they were not fitted to pictures.
+- Try any rule with a size in it in Dribbly stream (about 0.5 L/s) and Desk fountain (0.075 L/s), whose whole pool is 2 cm deep.
+- **Normal flows,** L/s: Ledge falls 78, Forest creek 74, Garden falls 34, gravel stream 34, Small creek 21 (7 up to version 114), Rock slide 20 (40 up to 113), Spring pool 1.5, Dribbly
+  stream 0.5, Desk fountain 0.075. Every scene puts in its flow and nothing else. A level held at the inlet let a rock wall stop the inflow, so the wall was never topped.
+- **Currents** as computed, half / 90% / 99% of the water, m/s, in version 104: gravel stream 0.47 / 0.73 / 1.05, Forest creek 0.4 / 0.93 / 1.4, Small creek 0.06 / 0.33 / 0.95, Dribbly stream
+  0.01 / 0.04 / 0.18, Rock slide 0.25 / 2.25 / 3.48.
+- **Small creek and the gravel stream fit the field rules** (version 115): Small creek moves at 0.163 m/s along its reach, where Comiti 2007 gives 0.15 to 0.21 for stones of 10 to 20 cm. The
+  gravel stream moves at 0.446, where Ferguson 2007 gives 0.43 and Rickenmann and Recking 2011 0.44. Neither speeds nor friction need a change.
+
+## Where water leaves an edge
+
+- **Rule** (`LIP_E` 2): the ground a sheet leaves from, plus 0.75 of the sheet's thickness, lies below the surface of the water behind it. Without it 7% of the falling water in Small creek and
+  Forest creek started from ground that no water could reach: glass thumbs on dry stones.
+- **Failed:** counting surface plus u²/2g. A stream that runs past a stone at 1.5 m/s does not climb it by 11 cm.
+- **A pool that stands nearly as high as the lip** must not switch a fall all at once from leaping to clinging, or the fall beats (every 0.7 s in Forest creek). The share that leaps changes
+  gradually (`LIPF`).
+- **The push of pool and pocket on a landing sheet** counts only above the pocket's floor. Taken at full depth, water piled up at the foot of falls: 1.4 cm over the pool in Forest creek, 0.1
+  after. A flat floor, Rand's drop test, cannot show this mistake.
+- **Never add random depth to make water look alive.** Up to 1 cm at each step's foot, only where water stood, made 4.6 L/s from nothing in Garden falls.
+- **How to find such a leak:** run the same kept water twice with only the length of the steps changed, add up grid, waiting and flying water, and see whether the totals part.
+
+## Water in the air
+
+- **Speed:** gravity alone for the first metres. Thin columns level off at about 18 m/s, thick curtains at 21 to 27 (table in [../films/measured-on-film.md](../films/measured-on-film.md)). So
+  drag goes with the square of the speed: sheets level off at 18 m/s, drops at 4 to 9 by size. Up to version 114 it went with the speed itself, and a 1 m fall landed 8% too slow, its
+  drops 21%.
+- **Shape:** the detail in real falls is 0.7 to 0.85 times as high as it is wide, at every size from 2 to 16 dots (358693, 31201867). Soft strokes twice as tall as wide were wrong. Falling
+  water tears into thin white seams round cells of clearer water: a net (`veilR`, `veilS`).
+- **Tones of a wide sheet,** at 5, 25, 50, 75 and 95% of its dots, 0 to 255: film 358693 60, 116, 153, 193, 234.
+- **Motion:** from one frame to the next the likeness is 0.35 to 0.42 on film, with no clear shift. A sheet that falls as one stiff picture scores 0.65.
+- **From a smooth lip a sheet stays clear glass until it lands,** even after 3 m; the first ledge turns it white (lab films, [../films/kinds-of-water.md](../films/kinds-of-water.md), kind 19).
+  So height alone must not whiten a small fall.
+- **Thin sheets cover by their own thickness** down to Horeni's break-up length (`shHold`). Closing every hole made Garden falls and Ledge falls too white; no limit at all gave strands stubby,
+  hard ends.
+- **The foot's upper edge** stands up 3 to 8% of the fall's height, and nothing of a tuft is left after 0.1 to 0.2 s (358693). That is what water thrown that high does under gravity.
+- **The foot heaves:** swells wider than 0.3 of the fall's height move 2.0 to 2.4% of it (358693).
+
+## Air taken in by a landing
+
+- **In:** falling water takes 0.2 (1 − v₀/V) √(fall / thickness) of its flow (Ervine), from v₀ = 0.8 m/s for broken water (Bin 1993), and carries it about 17 V b deep, V its speed and b its
+  thickness. A jump takes 0.018 (Fr − 1)^1.25. `AIR_LAND` 0.85, because falls land at their real speed since version 115 and take in 11 to 16% more.
+- **Out:** bubbles rise at 0.25 m/s at 3 mm, 0.19 at 2 mm, 0.12 at 1 mm. They are 1 mm wide under a fall of 3 cm and 3 mm from 30 cm on (Redor and others 2024).
+- **Foam on top:** 1.8 mm of air closes the surface once. In fresh water it lasts 2.2 to 2.5 s, in salt water half as long again (Monahan and Zietlow).
+- **Where the white lies:** in 9 cm of water nearly all of it is on top, in deep water most is below the surface.
+- **A flume with a 15 cm step at 6.7 L/s for each metre** (Peruzzo 2023): most bubbles are up within 10 cm, all by 30. Small creek and Forest creek match.
+- **How far white reaches** goes with the flow for each metre of width over the rise speed. 358693: closed for about one fall height, milky for half a height more.
+- **The edge of the white** (358693): it fades out over 0.14 to 0.18 of the fall's height. Alike after 0.25 / 0.5 / 1 s: 0.57 / 0.39 / 0.24.
+- **Failed:** a fixed life for foam without carrying it (a heap that came and went); no eddies (a hard edge); fine bubbles rising at 0.1 m/s; a cloud of fine bubbles that grows with the fall's
+  height (an even fog over half the pool); more light sent back by small bubbles everywhere (a milky pool).
+
+## The current off a landing
+
+- A sheet b thick drags 0.62 √(d / b) times its flow along on its way down a pool d deep, and spreads no faster than 1.14 √(b / d) of the speed it landed with (Albertson and others 1950).
+  With a wall behind the landing all of it goes outward.
+- **Film 159627:** foam drifts at 0.16 of the landing speed, one to two fall heights out. That share needs neither the film's scale nor its real speed. Ledge falls has 0.13 since version 115.
+- Up to version 114 loose foam ended in a line close to the falls. Longer-lived foam hardly helped; the water there moved too slowly.
+
+## Foam on the pool
+
+- **A cell of foam is 0.45 (q H / √g)^0.4 m wide,** q the flow for each metre of width, H the fall's height, between 1.5 and 30 cm. It fits 57400 (2 cm), 40103518 (6), 372408 (10) and
+  31946704 (11). By depth alone it failed: Forest creek's shallow pool got 3 cm.
+- **Past the closed white** foam breaks into rafts of fine specks of every size with clear water between, close in the middle, single specks at the rim, in long bands (358693, 159627, 372408,
+  3787744). Never a net of thin lines, never an even haze, never flat patches. At a trickle (57400) there are no rafts: a closed heap, a grey cloud below the surface, single bubbles.
+- **What tells a torn edge from a lacy one** is how hard the landing tears at the threads of foam: 273 × fall height × cell width, in metres. Ledge falls 5.6 and Rock slide 7.6 break into
+  specks, Garden falls 2.3 and Forest creek 1.9 stay lacy.
+- **Foam is as white as it is thick.** One layer of bubbles sends back 31% of the light and lets the pool show through.
+- **Failed:** rafts cut out of the pattern of cells, or the net gathered in patches (both look like fishing nets); flecks of one tone with a clean outline (scraps of paper); foam that jumps
+  from none to all within a cell.
+- Judge foam over several moments and at the size it is drawn on a phone: at half that size it looks like confetti that isn't there.
+
+## The colour of white water
+
+Measured on 12 frames from each film, only on dots that change from frame to frame: red minus blue, by brightness (0 to 255).
+
+| Film | 120 to 160 | 160 to 200 | 200 to 240 |
+|---|---|---|---|
+| 372408, cobble rapid | +25 | +14 | +2 |
+| 128640, slab | +39 | +29 | +16 |
+| 57400, trickle | +24 | +15 | +9 |
+| 2089448, desk fountain | +46 | +28 | +10 |
+| 31201867, garden ledge | +7 | −4 | −9 |
+| 358693, wide ledge | −30 | −19 | −8 |
+
+- **The brighter white water is, the less tint it has, whatever the light.** Still things in the same films keep their colour up to about 200, so a rule for the whole picture bleaches sand and
+  stones like snow. The water gets the correction by itself (`whtN`).
+- **The right share of white is not enough.** What gives a fake away is the share of grey, see-through white against closed white, the share of edges that cut from white to dark within two
+  dots, and streaks longer than real ones. 57400: 21% white, 52% grey, 19% cut edges. White that is equally thick everywhere looks cut out of paper.
+- **A grey cloud under a trickle is air below the surface,** not grey foam: leaves show through it.
+- Subtract pictures in linear light. In their 0 to 255 values a brown cloud looked neutral.
+
+## Fast water down rock
+
+- **Where it turns white:** water stays glassy until the turbulence off the rock reaches its surface (Wood's length, 1.7 to 2 m at 40 L/s) or until a ledge throws it. Just past a ledge it
+  holds 0.45 of air, which it loses again (Toombes and Chanson 2008). Water takes in air by itself only from 3 to 6 m/s on (Wei 2019), and ours runs at 2 to 3.
+- **A ledge counts by the speed at which the thrown water strikes the rock,** full from 0.8 m/s (`CHUTE_LEAP`). Weighing it by its height in water depths lost the first ledge's burst too.
+- **Shares on film:** 3788550 47% white, streaks 1.8 times as long as wide; 13808002 25%, 1.4 to 1.7; 5580491 60%, 1.4. 128640's smooth slab is clear to its foot. Streaks 7 times as long
+  as wide looked like brushed cloth.
+- **Rock slide as computed:** 2.0 to 3.4 cm deep, 2.0 to 3.3 m/s, Froude 4 to 7.6 at 40 L/s; 1.1 to 2.5 cm and 1.7 to 2.9 m/s at 20.
+- **Thin fast water is dimpled all over,** 2 to 2.5 cm from dimple to dimple, glints gone within a frame (128640, 9722029). The eddies lift the surface by q² / (2 (g + σk²/ρ)), q a tenth of
+  the water's speed (Brocchini and Peregrine 2001). Grain fixed to the stone made glints that stood still: 4.3 times likelier than chance to come again, on film 1.6 to 3.0.
+- **On film 9722029 three quarters of the contrast rides along with the water,** a quarter stands still over the rock.
+- **Rolling waves** need more length than Rock slide has. In one dimension a depth disturbed by 5% grows to 47% after 3 m and 91% after 4 m. In the scene only 2 to 3% came up. It would matter on
+  a slope of 5 m and more, or on the face of a dam.
+- **The foot of a chute:** a real jump is about 35 incoming depths long (Chanson: roller / depth = 160 tanh(Fr / 20) − 12). Water worked out by depth alone makes it one cell long, a pointed heap
+  30 cm high. The cure is turbulence that the flow makes when it loses head, carries along and lets press only along the stream (`JUMP_A`). Pressing to all sides digs a hole.
+
+## Thin water on steep rock
+
+- **It stood still behind walls that are not in the rock:** each cell draws a straight line through its ground, and on a bent, steep bed one cell's line ends lower than its neighbour's begins.
+  4% of the downhill faces in Dribbly stream were such walls. The cell's face is raised by that step, bed and water together (`STEEP_LIFT`, for version 116).
+- **Friction,** one rule everywhere: the drag of a smooth film plus the rough law; on steep stone only the drag is scaled by 1 / cos of the slope. Scaling gravity by cos² looks right on paper but
+  takes speed at every bend, and falls stop leaping.
+- Real rock beside falls (31201865, 3224479, 3561902): wet stones are dark, full of colour and glossy, with a sharp edge to pale dry ones.
+
+## Ripples
+
+- **None below 0.23 m/s.** Above it two sets stand on running water: long ones of 0.55 U² m (Dolcetti 2016, Horoshenkov 2013, and our own fit) and fine ones by surface tension, 10 mm at 0.25
+  m/s, 6 at 0.3, 4 at 0.35, 3 at 0.4, 2 at 0.5. Height about 7.4 mm × U^2.8, ± 28%.
+- **On film the fine ones flicker,** gone in under 0.1 s; only 1 to 2% of the pattern stands still.
+- **Riffles are not white:** the bright patches are sky.
+- **Rings in a desk fountain** (2089448): 9 to 36 mm, most light at 18 mm; each trickle about 4 to 13 mL/s. To find a film's scale from ripples, fit the ridge of its space-time spectrum to the
+  wave law.
+- **Failed:** ripples as plain waves in round patches placed by chance (stamps on the water); a few plain waves (evenly spaced lines); a new random step in each frame for floating things (jitter).
+
+## Stones and logs
+
+- **Water starts to move stones** at about 0.6 to 0.7 m/s for 2 cm, 1.2 for 9 cm, 1.7 for 30 cm. Novak and Nalluri's flume formula (1984) gives 0.60, 1.02 and 1.62.
+- **How steep a heap of pebbles stands** depends on the pour: 35 to 39 degrees from 3 cm above it, 17 to 31 from 25 cm.
+- **What they take from the water** has to be the same sum on both sides. With two sums the water lost only 34 to 41% of what stones gained.
+- **Jolt's limits are in plain metres:** no hull is built at a radius of 1.5 mm or less, about half fail at 1.7 mm, none from 2.5 mm on. In Dribbly stream every length is ten times as large
+  inside Jolt. The other traps, and Rapier's, are in [../engines/libraries.md](../engines/libraries.md) and in the comments of `src/js/18c-stones-and-logs.js`.
+- **A dropped boulder** (4510319): the crown's rim opens to 2.8 to 3.3 rock widths, strands reach about 3.5 widths up, the jet passes 5.5 widths and is about 0.85 wide.
+
+## How to measure
+
+- Judge after at least 10 seconds of flow, beside a film of the same size, from the film's own camera angle.
+- Hold the film still first, and look at what moves. Test the film's speed against gravity before you trust a speed from it.
+- Pick the box on ours and on the film alike: shares of white shift with the exposure and with the box.
+- Hide one layer at a time before you guess where a fault comes from, and paint each part in one flat colour.
+- Try a pattern in numpy first: a few seconds, against minutes for a page.
+- Compare at 15, 30 and 60 pictures a second.
+
+## Still open
+
+- No good source yet for how bright white water in rivers is, for small sheets into shallow pools, or for thin water on rough rock.
+- No film yet of a storm fall on bare rock close up, of Yosemite's Horsetail and Ribbon falls, or of a garden fall that ends in gravel.
+- The flicker of fine ripples and the white after a flat ledge have not been compared with film in Garden falls and Ledge falls.
