@@ -804,7 +804,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // large ones are gone first, and what is left is finer and rises more slowly: a small share stays in the water long after the foam's bubbles have come up, a milky light green
   // round the white and past its end (clip 358693). m: the density averaged over the depth. Result: how fast what is left rises, 1 for the whole mixture. Worked out from that
   // spread and measured rise speeds (Clift, Grace and Weber: 0.25 m/s at 3 mm, 0.09 at 0.8, 0.015 at 0.2) it is within 0.07 of 1.1 x / (x + 0.1), x the part of the cloud that is
-  // left. Close to where it lands, a cloud fills the water with a density of about 1, averaged over its depth, under a fall of 0.1 m as under one of 1 m: so uFine is a tenth of that, in every
+  // left. Close to where it lands, a cloud fills the water with a density of about 1, averaged over its depth, under a fall of 0.1 m as under one of 1 m: so uFine is about a tenth of that, in every
   // scene. Three times as much (up to v113 it grew with the fall's height) lay as an even fog over half of Ledge falls' pool: a cloud that spreads out gets thin without getting finer.
   // In clip 358693 the white is closed for about one fall's height, and the milky water ends about half a height past it. In clip 57400 a soft grey cloud lies under clear water past the small white heap, twice as long as the trickle
   // is wide, and leaves show through it)
@@ -870,12 +870,12 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
     o=vec4(r,C>0.02 ? r : g,cl/D,C>0.02 ? -air : air);
   }`;
   L.airLay = window.AIR_LAY ?? 2.5; // (how long foam lasts on the water, seconds; 0: only the bubbles that are still in the water count as white)
-  L.airMrg = window.AIR_MERGE ?? 4.5; // (bubbles that touch on the water merge: this over their width in mm, per second, for the smaller they are the sooner they touch. 2.3 for Dribbly stream's 2 mm, 1.5 for the 3 mm under a high fall. 0: up to v113)
+  L.airMrg = window.AIR_MERGE ?? 5.5; // (bubbles that touch on the water merge: this over their width in mm, per second, for the smaller they are the sooner they touch. 2.8 for Dribbly stream's 2 mm, 1.8 for the 3 mm under a high fall. 0: up to v113)
   L.airTear = window.AIR_TEAR ?? 2; // (G layers lose the rate above times G^(1 + this) a second. 1: a net of single bubbles goes nearly as fast as closed foam. 2: thick foam collapses, and what is torn loose drifts on)
   L.fineF = () => L.airFine; // (the share of fine bubbles: see slow() above)
   // ((v114) how wide the bubbles of a cloud are on average, mm: 1 below a jet that falls 3 cm, 3 from 30 cm on (Redor and others 2024). The same air in smaller bubbles hides more: 1 / width)
   L.bubW = () => window.AIR_WIDE ?? Math.max(1, Math.min(3, 1 + 2 * Math.log10((L.fallH ? L.fallH() : 1) / 0.03)));
-  L.airFine = window.AIR_FINE ?? 0.09; L.fallH = null; // (0: all bubbles are 3 mm wide, as up to v113. The look hands over how high the falls are, metres, measured from the water that lands)
+  L.airFine = window.AIR_FINE ?? 0.08; L.fallH = null; // (0: all bubbles are 3 mm wide, as up to v113. The look hands over how high the falls are, metres, measured from the water that lands)
   L.airEnd = window.AIR_END ?? 1; // (0: the bubbles up to v109)
   L.airEddy = window.AIR_EDDY ?? 1; // (0: the eddies only blur the bubbles and the foam, as up to v112)
   const AIR_BODY = L.airEnd ? AIR_BODY1 : AIR_BODY0;
