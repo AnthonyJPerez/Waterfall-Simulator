@@ -1,5 +1,36 @@
 # Versions
 
+## v116 (26 December 2026)
+
+Small water, second part: fast water on rock, low steps and riffles. `dist/creek-lab.html` sha256 `b24c176c3429461073e08ccc7d91143ed0d2856ecabff829a9104daa695faa78`
+
+Rock slide
+- Between its white the chute is a grey, see-through sheet full of bubbles too fine to see one by one, as in clip 128640. It was bare rock
+  (`shn: [0.15, 1, 15, 0.9]`).
+- White bursts out below each ledge and thins out before the next (`window.CHUTE_LEAP = 0`, `window.CHUTE_KEEP = 0.3`).
+- With the slider at the top there is no clear brown channel with cut edges in that white, and no hem like cut paper at the first ledge: eddies mix the
+  water's air to the sides (`window.CHUTE_MIX = 0`), and the chute's own streaks take all water that shoots (`chE: 0`).
+
+Small creek
+- With the slider at the top no hard-edged white blocks flash at the edge of the low steps: a fall's froth is as white as the water it lands in (`ftA: [-2, -1, 0, 1]`), and it no longer
+  reaches back up a fall of a few centimetres (`ftT: [2, 3]`).
+- The thin dark gap between a low fall and the white at its foot is closed (`flmU`, last number 0).
+- The big fallen log is still there when you come back from another scene with the slider at the top.
+
+Wet rock
+- Thin water on steep rock runs down. On the mossy log in Dribbly stream it stood in bright lines and small outlined puddles
+  (`window.STEEP_LIFT = 0`).
+
+Gravel stream
+- Round stones stand out of the current where it runs straight and shallow, as in a real riffle, and the water parts round them
+  (`RIFFLE_ROCKS` 0).
+
+All scenes
+- The sun's glints on a pool are fine flecks along the waves. Where the water ran toward the viewer they were upright white grains (`spkF: 0`).
+
+For people who work on it
+- All research is in `docs/research/`, with 13 photos and 6 videos of our own.
+
 ## v115 (26 December 2026)
 
 Small water: riffles, steps and low cascades. `dist/creek-lab.html` sha256 `ec701518d52856e20c97a45293f73123b35fa56f5fe9947cda61287b5229ce26`
