@@ -40,7 +40,8 @@ export const skin = (q, sd, F) => { const [x, y, z] = q, a = sd * 17, b = sd * 4
 const edge = (v, sd) => { const F = flats(sd), f = t => skin(v.map(x => x * t), sd, F); let a = 0.8, b = 1, fa = f(a), fb = f(b); for (let i = 0; i < 3 && Math.abs(fb) > 1e-4; i++) { const t = clamp(b - fb * (b - a) / (fb - fa), 0.5, 1.2); a = b; fa = fb; b = t; fb = f(t); } return b; }; // (nearly a straight line in t: three steps along it)
 const CORNERS = 24, OUT = 1.09; // (16 corners on the egg alone: drawn stones stood 9 mm in each other. More than 24 cost more and pile no better)
 
-// ---- Jolt. Lengths are the scene's own units, masses kg for a unit's cube of 1000 kg water
+// ---- Jolt. Lengths are the scene's own units, masses kg for a unit's cube of 1000 kg water. Jolt is made for things of 10 cm to 10 m: it takes contacts less than 1 mm apart for one and builds no stone under 2 mm of radius, so in a
+// scene under 3 units wide (Dribbly stream, with pebbles of 3 mm) every length is S = 10 times as large in there, gravity, speeds and forces with it. Stones of 2.6 mm across and less never came to rest without it
 let J = null, W = null, loading = null, failed = false, mine = null;
 const load = () => loading || (failed = false, loading = (async () => { const bin = await E.unpack(await E.part('jolt')).arrayBuffer();
   J = await new Promise((ok, no) => Jolt({ instantiateWasm: (im, done) => { WebAssembly.instantiate(bin, im).then(r => done(r.instance), no); return {}; } }).then(ok, no)); const w = world(); await rehearse(w); W = w; })().catch(e => { loading = null; failed = true; throw e; }));
@@ -49,10 +50,10 @@ function world() {
   const st = new J.JoltSettings(), pair = new J.ObjectLayerPairFilterTable(2 * LV); for (let i = 0; i < LV; i++) { pair.EnableCollision(i, LV + i); for (let j = i; j < LV; j++) pair.EnableCollision(LV + i, LV + j); }
   const l0 = new J.BroadPhaseLayer(0), l1 = new J.BroadPhaseLayer(1), bp = new J.BroadPhaseLayerInterfaceTable(2 * LV, 2); for (let i = 0; i < 2 * LV; i++) bp.MapObjectToBroadPhaseLayer(i, i < LV ? l0 : l1); J.destroy(l0); J.destroy(l1);
   st.mObjectLayerPairFilter = pair; st.mBroadPhaseLayerInterface = bp; st.mObjectVsBroadPhaseLayerFilter = new J.ObjectVsBroadPhaseLayerFilterTable(bp, 2, pair, 2 * LV); st.mMaxBodies = 2048; st.mMaxBodyPairs = 4096; st.mMaxContactConstraints = 4096;
-  const jolt = new J.JoltInterface(st); J.destroy(st); const sys = jolt.GetPhysicsSystem(), bi = sys.GetBodyInterfaceNoLock(), g = new J.Vec3(0, -G, 0); sys.SetGravity(g); J.destroy(g);
+  const jolt = new J.JoltInterface(st); J.destroy(st); const sys = jolt.GetPhysicsSystem(), bi = sys.GetBodyInterfaceNoLock(); let S = 1;
   const V = new J.Vec3(), T = new J.Vec3(), P = new J.RVec3(0, 0, 0), Q = new J.Quat(0, 0, 0, 1);
-  const made = s => { const r = s.Create(); if (r.HasError()) throw new Error('Jolt shape: ' + r.GetError().c_str()); const h = r.Get(); h.AddRef(); J.destroy(s); return h; }; // (settings and shapes are let go by hand, or its memory runs out)
-  const add = (shape, p, q, layer, friction) => { P.Set(...p); Q.Set(...q); const c = new J.BodyCreationSettings(shape, P, Q, layer >= LV ? J.EMotionType_Dynamic : J.EMotionType_Static, layer);
+  const made = s => { const r = s.Create(); if (r.HasError()) { const e = r.GetError().c_str(); J.destroy(s); throw new Error('Jolt shape: ' + e); } const h = r.Get(); h.AddRef(); J.destroy(s); return h; }; // (settings and shapes are let go by hand, or its memory runs out)
+  const add = (shape, p, q, layer, friction) => { P.Set(S * p[0], S * p[1], S * p[2]); Q.Set(...q); const c = new J.BodyCreationSettings(shape, P, Q, layer >= LV ? J.EMotionType_Dynamic : J.EMotionType_Static, layer);
     c.mFriction = friction * friction; c.mRestitution = 0; c.mLinearDamping = 0; c.mAngularDamping = 0; c.mMaxAngularVelocity = 1e4; // (it combines friction as sqrt(a b): squared here, the bed 1)
     if (layer >= LV) c.mMotionQuality = J.EMotionQuality_LinearCast; // (what moves far in a step is swept along its way, or fast ones slip through the ground)
     c.mEnhancedInternalEdgeRemoval = layer >= LV; // (without it a rolling log is braked by the bed's own inner edges: 0.8 m in place of 4.9 m on a smooth slope of 0.35)
@@ -61,26 +62,27 @@ function world() {
   // where a log touches, as Jolt finds it in each step: c.n is the way the other pushes this one, c.o the other thing (null: the ground), c.p a point of it. Contacts that push the same way are kept as one
   const who = new Map(), near = { d: 0 }, ptr = b => J.getPointer(b); let ears = null, heard = false;
   const note = (a, o, x, y, z, m) => { const C = a.C; for (let i = 0; i < C.n; i++) { const c = C[i]; if (c.o === o && c.n[0] * x + c.n[1] * y + c.n[2] * z > 0.995) return; } if (C.n > 15) return;
-    const c = C[C.n] || (C[C.n] = { o: null, n: [0, 0, 0], p: [0, 0, 0], N: 0 }); C.n++; c.o = o; c.n[0] = x; c.n[1] = y; c.n[2] = z; if (o) { const q = m.GetWorldSpaceContactPointOn1(0); c.p[0] = q.GetX(); c.p[1] = q.GetY(); c.p[2] = q.GetZ(); } };
+    const c = C[C.n] || (C[C.n] = { o: null, n: [0, 0, 0], p: [0, 0, 0], N: 0 }); C.n++; c.o = o; c.n[0] = x; c.n[1] = y; c.n[2] = z; if (o) { const q = m.GetWorldSpaceContactPointOn1(0); c.p[0] = q.GetX() / S; c.p[1] = q.GetY() / S; c.p[2] = q.GetZ() / S; } };
   const hear = (b1, b2, mp) => { const a = who.get(b1), b = who.get(b2), m = J.wrapPointer(mp, J.ContactManifold); if (m.get_mPenetrationDepth() < near.d) return; const n = m.get_mWorldSpaceNormal(), x = n.GetX(), y = n.GetY(), z = n.GetZ();
     if (a && a.d.wood) note(a, b || null, -x, -y, -z, m); if (b && b.d.wood) note(b, a || null, x, y, z, m); };
-  return { made: o => { who.set(ptr(o.b), o); },
+  return { made: o => { who.set(ptr(o.b), o); }, scale(k) { S = k; V.Set(0, -G * S, 0); sys.SetGravity(V); }, // (only while nothing is in it)
     listen(on) { if (on === heard) return; heard = on; if (!ears) { ears = new J.ContactListenerJS(); ears.OnContactValidate = () => J.ValidateResult_AcceptAllContactsForThisBodyPair; ears.OnContactAdded = ears.OnContactPersisted = hear; ears.OnContactRemoved = () => {}; } sys.SetContactListener(on ? ears : null); },
     // Jolt's tolerances are for things about a metre long: len is how long ours are
-    size(len) { const s = sys.GetPhysicsSettings(); s.mPenetrationSlop = 0.005 * len; s.mSpeculativeContactDistance = 0.02 * len; s.mPointVelocitySleepThreshold = 0.05 * len; s.mManifoldTolerance = 1e-3 * len; s.mMaxPenetrationDistance = 0.2 * len;
+    size(l) { const len = S * l, s = sys.GetPhysicsSettings(); s.mPenetrationSlop = 0.005 * len; s.mSpeculativeContactDistance = 0.02 * len; s.mPointVelocitySleepThreshold = 0.05 * len; s.mManifoldTolerance = 1e-3 * len; s.mMaxPenetrationDistance = 0.2 * len;
       s.mBodyPairCacheMaxDeltaPositionSq = (1e-3 * len) ** 2; s.mContactPointPreserveLambdaMaxDistSq = (0.01 * len) ** 2; sys.SetPhysicsSettings(s); near.d = -0.005 * len; },
-    log(d, p, q) { const n = 3, hl = d.hl / n, h = dense(new J.CapsuleShapeSettings(hl, d.r), d.m / n), s = new J.StaticCompoundShapeSettings(); Q.Set(0, 0, 0, 1); for (let i = 0; i < n; i++) { V.Set(0, (2 * i + 1 - n) * hl, 0); s.AddShapeShape(V, Q, h, i); }
+    log(d, p, q) { const n = 3, hl = S * d.hl / n, h = dense(new J.CapsuleShapeSettings(hl, S * d.r), d.m / n), s = new J.StaticCompoundShapeSettings(); Q.Set(0, 0, 0, 1); for (let i = 0; i < n; i++) { V.Set(0, (2 * i + 1 - n) * hl, 0); s.AddShapeShape(V, Q, h, i); }
       const c = made(s); h.Release(); return add(c, p, q, LV + d.lv, 0.47); }, // (three bars end to end: Jolt finds one touching point where two bars lie along each other, and logs on logs seesawed on it and sank in)
-    stone(d, p, q) { const s = new J.ConvexHullShapeSettings(), n = CORNERS; // (corners all round, on the stone as 18-look.js draws it, and a little outside: the flat faces between them then lie at its surface)
-      for (let i = 0; i < n; i++) { const y = 1 - (2 * i + 1) / n, a = i * 2.399963 + 7 * d.sd, k = Math.sqrt(1 - y * y), v = [k * Math.cos(a), y, k * Math.sin(a)], t = OUT * d.r * edge(v, d.sd); V.Set(t * v[0] * (1 + d.hl / d.r), t * v[1] / 1.5, t * v[2] / 1.03); s.mPoints.push_back(V); }
-      s.mMaxConvexRadius = 0.2 * d.r; s.mHullTolerance = 1e-3 * d.r; return add(dense(s, d.m), p, q, LV + d.lv, 0.75); },
-    tile(h, x, z, cx, cz, lv) { const k = 1 << lv, n = TS / k, s = new J.HeightFieldShapeSettings(); s.mOffset.Set(x, 0, z); s.mScale.Set(k * cx, 1, k * cz); s.mSampleCount = n; s.mBlockSize = 2; s.mHeightSamples.resize(n * n);
+    stone(d, p, q) { const s = new J.ConvexHullShapeSettings(), n = CORNERS, R = S * d.r; let h; // (corners all round, on the stone as 18-look.js draws it, and a little outside: the flat faces between them then lie at its surface)
+      for (let i = 0; i < n; i++) { const y = 1 - (2 * i + 1) / n, a = i * 2.399963 + 7 * d.sd, k = Math.sqrt(1 - y * y), v = [k * Math.cos(a), y, k * Math.sin(a)], t = OUT * R * edge(v, d.sd); V.Set(t * v[0] * (1 + d.hl / d.r), t * v[1] / 1.5, t * v[2] / 1.03); s.mPoints.push_back(V); }
+      s.mMaxConvexRadius = 0.2 * R; s.mHullTolerance = 1e-3 * R; try { h = dense(s, d.m); } catch (e) { console.warn(e.message + ': a ball in its place'); h = dense(new J.SphereShapeSettings(R), d.m); } // (one stone that can't be built must not stop the picture)
+      return add(h, p, q, LV + d.lv, 0.75); },
+    tile(h, x, z, cx, cz, lv) { const k = 1 << lv, n = TS / k, s = new J.HeightFieldShapeSettings(); s.mOffset.Set(S * x, 0, S * z); s.mScale.Set(S * k * cx, S, S * k * cz); s.mSampleCount = n; s.mBlockSize = 2; s.mHeightSamples.resize(n * n);
       const a = new Float32Array(J.HEAPF32.buffer, J.getPointer(s.mHeightSamples.data()), n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) a[j * n + i] = h[k * (j * TS + i)]; return add(made(s), [0, 0, 0], [0, 0, 0, 1], lv, 1); },
     gone(b) { who.delete(ptr(b)); const id = b.GetID(); bi.RemoveBody(id); bi.DestroyBody(id); }, wake(b) { if (b.IsStatic()) bi.SetMotionType(b.GetID(), J.EMotionType_Dynamic, J.EActivation_Activate); else bi.ActivateBody(b.GetID()); }, fix(b) { bi.SetMotionType(b.GetID(), J.EMotionType_Static, J.EActivation_DontActivate); }, sleep(b) { bi.DeactivateBody(b.GetID()); }, drifts(b, on) { b.SetAllowSleeping(!on); },
-    place(b, p) { P.Set(...p); bi.SetPosition(b.GetID(), P, J.EActivation_DontActivate); }, vel(b, v, w) { V.Set(...v); b.SetLinearVelocity(V); V.Set(...w); b.SetAngularVelocity(V); },
-    read(b, s) { let q = b.GetCenterOfMassPosition(); s.p[0] = q.GetX(); s.p[1] = q.GetY(); s.p[2] = q.GetZ(); q = b.GetPosition(); s.m[0] = q.GetX(); s.m[1] = q.GetY(); s.m[2] = q.GetZ(); q = b.GetRotation(); s.q[0] = q.GetX(); s.q[1] = q.GetY(); s.q[2] = q.GetZ(); s.q[3] = q.GetW();
-      q = b.GetLinearVelocity(); s.v[0] = q.GetX(); s.v[1] = q.GetY(); s.v[2] = q.GetZ(); q = b.GetAngularVelocity(); s.w[0] = q.GetX(); s.w[1] = q.GetY(); s.w[2] = q.GetZ(); },
-    push(b, F, K) { V.Set(F[0], F[1], F[2]); b.AddForce(V); T.Set(K[0], K[1], K[2]); b.AddTorque(T); }, step(dt) { jolt.Step(dt, 1); } }; }
+    place(b, p) { P.Set(S * p[0], S * p[1], S * p[2]); bi.SetPosition(b.GetID(), P, J.EActivation_DontActivate); }, vel(b, v, w) { V.Set(S * v[0], S * v[1], S * v[2]); b.SetLinearVelocity(V); V.Set(...w); b.SetAngularVelocity(V); },
+    read(b, s) { let q = b.GetCenterOfMassPosition(); s.p[0] = q.GetX() / S; s.p[1] = q.GetY() / S; s.p[2] = q.GetZ() / S; q = b.GetPosition(); s.m[0] = q.GetX() / S; s.m[1] = q.GetY() / S; s.m[2] = q.GetZ() / S; q = b.GetRotation(); s.q[0] = q.GetX(); s.q[1] = q.GetY(); s.q[2] = q.GetZ(); s.q[3] = q.GetW();
+      q = b.GetLinearVelocity(); s.v[0] = q.GetX() / S; s.v[1] = q.GetY() / S; s.v[2] = q.GetZ() / S; q = b.GetAngularVelocity(); s.w[0] = q.GetX(); s.w[1] = q.GetY(); s.w[2] = q.GetZ(); },
+    push(b, F, K) { const t = S * S; V.Set(S * F[0], S * F[1], S * F[2]); b.AddForce(V); T.Set(t * K[0], t * K[1], t * K[2]); b.AddTorque(T); }, step(dt) { jolt.Step(dt, 1); } }; }
 
 // ---- the water's push on a thing over one step of dt: lift by what each part displaces, push by how fast the water runs past it. o.W: 7 x (depth, speed x, z, bed), then 7 x (slope x, z, where x, z), as GATHER wrote
 // them. A body in Jolt has one fixed mass, so what it carries along of the water (ca Vw) goes into the push: all of it, weight included, times m / (m + ca Vw). o.F and o.T come out in N and N m; o.K and o.L keep, for
@@ -141,7 +143,7 @@ const gap = (a, b, t) => { const A = a.s, B = b.s, x = A.p[0] + t * A.v[0] - B.p
 // ---- a throw nobody sees, before the first real one: the browser gets a program's parts ready when they are first used, and that made the first picture with a new thing in it four times as long as later ones.
 // Four stones and a log fall on a piece of ground with water on it, in a world that is still empty, a few steps at a time so that no picture waits
 async function rehearse(w) { const c = 1 / 64, h = new Float32Array(TS * TS), rest = () => new Promise(ok => setTimeout(ok)), all = []; for (let i = 0; i < h.length; i++) h[i] = 0.01 * Math.sin(i * 0.3) * Math.sin(i / TS * 0.25);
-  w.size(0.5); w.listen(true); const bed = [0, 1].map(lv => w.tile(h, 0, 0, c, c, lv)); await rest();
+  w.scale(1); w.size(0.5); w.listen(true); const bed = [0, 1].map(lv => w.tile(h, 0, 0, c, c, lv)); await rest();
   for (let i = 0; i < 5; i++) { const o = thing({ x: 1 + 0.03 * i, z: 1, r: 0.03, hl: i ? 0.012 : 0.3, rho: i ? 2.65 : 0.55, sd: 0.17 * i + 0.1, yaw: i, tilt: 0.2 }, c, 2 * c), { d, s } = o; s.m[1] = s.p[1] = 0.06 + 0.07 * i; o.W = new Float32Array(56); for (let k = 0; k < 7; k++) { o.W.set([0.05, 0.5, 0.1, 0], 4 * k); o.W.set([0.01, 0.01, s.p[0], s.p[2]], 28 + 4 * k); }
     o.b = d.wood ? w.log(d, s.m, s.q) : w.stone(d, s.m, s.q); w.made(o); w.wake(o.b); w.vel(o.b, s.v, s.w); all.push(o); await rest(); }
   for (let k = 0; k < 60; k++) { for (const o of all) { w.read(o.b, o.s); turned(o); o.sl = false; if (o.d.wood) pushes(o); water(o, 0.01, 1, 1); } rolling(all[0], 0.01); for (const o of all) { w.push(o.b, o.F, o.T); o.C.n = 0; } w.step(0.01); if (k === 30) { w.fix(all[1].b); gap(all[0], all[1], 0.1); w.wake(all[1].b); } if (k % 5 === 4) await rest(); }
@@ -189,7 +191,7 @@ export const Things = function (L, cfg, SPL) {
   T.remove = (ids, gens) => { ids.forEach((i, k) => { if (list[i] && list[i].gen === gens[k]) drop(i); }); changed(); }; T.clear = () => { list.forEach((o, i) => { list[i] = null; if (o && o.b) W.gone(o.b); }); X.fill(0); T.cost.top = 0; if (gr) gr.stale(); /* (Reset makes the ground anew without a word) */ changed(); };
   // the world taken over for another scene: this one's things stay where they are, and go on from there if it comes back
   T.leave = () => { for (const o of list) if (o && o.b) { W.gone(o.b); Object.assign(o, { b: null, W: null, from: 0, fix: false, held: null, F0: null, drifts: false }); o.C.n = 0; } gr.free(); gr = null; answers = []; };
-  const take = () => { if (mine) mine.leave(); mine = T; terrVer = L.terrVer || 0; gr = ground(L, D, (x0, z0, x1, z1) => { for (const o of list) if (o && o.b && !o.held) { const R = 1.5 * o.d.r + o.d.hl, [x, , z] = o.s.p; if (x > x0 - R && x < x1 + R && z > z0 - R && z < z1 + R) wake(o); } }); changed(); };
+  const take = () => { if (mine) mine.leave(); mine = T; W.scale(D[0] < 3 ? 10 : 1); terrVer = L.terrVer || 0; gr = ground(L, D, (x0, z0, x1, z1) => { for (const o of list) if (o && o.b && !o.held) { const R = 1.5 * o.d.r + o.d.hl, [x, , z] = o.s.p; if (x > x0 - R && x < x1 + R && z > z0 - R && z < z1 + R) wake(o); } }); changed(); };
   // let go, once the ground and the water under it are known: from the height above the higher of the two
   const begin = o => { const { d, s } = o; if (!o.W || !gr.need(s.p[0], s.p[2], d.r + d.hl, 0, d.lv)) return; if (o.from) { let y = -1e3; for (let i = 0; i < d.ns; i++) { const a = at(d, i), g = gr.bed(s.p[0] + s.ax[0] * a, s.p[2] + s.ax[2] * a), dp = o.W[4 * i]; y = Math.max(y, Math.max(g, dp > 1e-4 / u ? o.W[4 * i + 3] + dp : g) - s.ax[1] * a); } s.p[1] = s.m[1] = y + o.from; if (o.splash) o.splash.y = y; }
     o.b = d.wood ? W.log(d, s.m, s.q) : W.stone(d, s.m, s.q); W.made(o); if (o.from) { W.wake(o.b); W.vel(o.b, s.v, s.w); o.sl = false; } else { W.fix(o.b); o.fix = o.old = o.sl = true; } }; // (put back: fixed where it lay)
