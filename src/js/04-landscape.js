@@ -408,8 +408,11 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // thrown off each one is falling toward the rock two steps of the walk further down, and keeps the most air that any of them has left it: all of the 0.45 from uChuA.z m/s on, none under
   // 0.6 of that (it still gains some speed until it lands). The air is lost from where the water lands, as its bubbles rise (uChuA.w, m/s). What a long chute holds by itself counts from
   // 3 m/s on. uChuA.z 0: every leap in full, and the rest as in v115)
+  // ((v116) That walk looks at one thread of water at a time. At Rock slide's highest flow a thread that misses the first ledge kept 3 to 5% of foam, a hand's width beside water with 60 to 80%, and
+  // was drawn as a brown channel with cut edges. Real eddies carry air across: they mix by 0.08 V D (0.6 of depth times shear speed, as in rivers with uneven beds (Fischer 1979); shear speed 0.14 V on rock
+  // this rough). So each cell trades foam with the water one depth to either side. The chute's foam as a whole stays the same. uChuM 0: no trade)
   const CHUTE_AIR = `
-  uniform vec4 uChuA;
+  uniform vec4 uChuA; uniform float uChuM;
   float chuBed(vec2 x){ vec2 f=fract(x-0.5); ivec2 i=ivec2(floor(x-0.5)); return mix(mix(B(i),B(i+ivec2(1,0)),f.x),mix(B(i+ivec2(0,1)),B(i+ivec2(1,1)),f.x),f.y); }
   float chuteAir(vec2 cc, float d, vec2 vel, float foam, float dt){
     float V=length(vel)*sqrt(UNIT), D=d*UNIT, o=foam;
@@ -427,7 +430,9 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
         z4=z3; z3=z2; z2=z1; z1=z; v2=v1; v1=v; d1=dd; s+=h; if(i<3){ zs=z; ss=s; } }
       float t=ss>0. ? max((zs-z0)/ss,0.) : 0., sn=t/sqrt(1.+t*t), L=0.136*pow(max(sn,0.02),0.08)*pow(q/(sqrt(9.81*max(sn,0.02))*0.001),0.713), w=leap ? 1. : max(G,smoothstep(0.8,1.3,s*sqrt(1.+t*t)/L));
       float Ce=min(0.9*sn,0.7)*(uChuA.x>0. ? mix(uChuA.y,1.,smoothstep(uChuA.z>0. ? 3. : 1.,6.,V)) : 1.), C=(uChuA.x>0. && leap ? Ce+max(0.45-Ce,0.)*exp(-0.12*s/(V*D)) : max(w*Ce,0.45*A))*sizeRough(sizeWe(V/sqrt(UNIT),d)), F=1.-exp(-5.*C);
-      o=mix(foam,F,(F>foam ? 1. : w)*abs(uChuA.x)*(1.-exp(-dt*sqrt(UNIT)*mix(0.4/D,V/max(uDx*UNIT,3.*D),G)))); /* (below a ledge the walk has reckoned with the way the air took to leave, so the foam follows it within three depths, the way in which the air is stirred through: with the delay of rising bubbles as well the white smeared down to the next ledge, and within a cell it had cut edges at high flow) */ }
+      o=mix(foam,F,(F>foam ? 1. : w)*abs(uChuA.x)*(1.-exp(-dt*sqrt(UNIT)*mix(0.4/D,V/max(uDx*UNIT,3.*D),G)))); /* (below a ledge the walk has reckoned with the way the air took to leave, so the foam follows it within three depths, the way in which the air is stirred through: with the delay of rising bubbles as well the white smeared down to the next ledge, and within a cell it had cut edges at high flow) */
+      if(uChuM>0.){ float l=max(D,uDx*UNIT); vec2 n=vec2(-vel.y,vel.x)*(l/(V*uDx*UNIT)*sqrt(UNIT)); vec4 a=S(ivec2(cc+n)), b=S(ivec2(cc-n)); vec2 g=step(0.002,vec2(a.x,b.x)*UNIT);
+        o=mix(o,(a.w*g.x+b.w*g.y)/max(g.x+g.y,1.),(1.-exp(-uChuM*0.16*V*D/(l*l)*dt*sqrt(UNIT)))*0.5*(g.x+g.y)); } }
     return o; }
   `;
   const FLUX_BODY = `
@@ -683,11 +688,11 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // (Photo's level of the standing water: never drawn since v97, kept blank for maps() and for the numbering of kept water)
   const surfOn = /#define SURF_LEVEL/.test(cfg.glsl);
   L.surf = surfOn ? E.tex(SW, SH, { fmt: 'rgba32f' }) : E.tex(1, 1, { fmt: 'rgba32f' });
-  L.time = 0; L.flow = 1; L.pour = [0, 0, 1, 0]; L.pourV = [0, 1, 0, 0]; L.pourA = [0, 0, 1, 0]; /* ((v103) see patch103wb.js) V: speed outward, the stream's radius; A: the air it takes in: x, z, radius, how much */ L.impact = E.tex(1, 1, { fmt: 'rgba16f' }); L.impactK = 0; L.chuteAir = window.CHUTE_AIR ?? 1; L.chuteKeep = window.CHUTE_KEEP ?? 0.1; L.chuteLeap = window.CHUTE_LEAP ?? 0.8; /* (m/s: how fast water thrown off a ledge has to strike the rock to stir in all of the air that was measured; 0: any leap does) */ L.chuteLoss = window.CHUTE_LOSS ?? 0.12; /* (m/s: how fast that air leaves again) */ /* ((v110) 0: water shooting down rock takes in no air) */
+  L.time = 0; L.flow = 1; L.pour = [0, 0, 1, 0]; L.pourV = [0, 1, 0, 0]; L.pourA = [0, 0, 1, 0]; /* ((v103) see patch103wb.js) V: speed outward, the stream's radius; A: the air it takes in: x, z, radius, how much */ L.impact = E.tex(1, 1, { fmt: 'rgba16f' }); L.impactK = 0; L.chuteAir = window.CHUTE_AIR ?? 1; L.chuteKeep = window.CHUTE_KEEP ?? 0.1; L.chuteLeap = window.CHUTE_LEAP ?? 0.8; /* (m/s: how fast water thrown off a ledge has to strike the rock to stir in all of the air that was measured; 0: any leap does) */ L.chuteMix = window.CHUTE_MIX ?? 1; /* (how strongly eddies mix the air of water on rock to the sides; 0: not at all) */ L.chuteLoss = window.CHUTE_LOSS ?? 0.12; /* (m/s: how fast that air leaves again) */ /* ((v110) 0: water shooting down rock takes in no air) */
   L.clearWater = function () { for (const t of [L.state.a, L.state.b, L.flux.a, L.flux.b].concat(L.face ? [L.face.a, L.face.b] : [], L.air ? [L.air.a, L.air.b] : [])) E.clear(t); L.time = 0; };
   const MOMN = cfg.momN || window.MOMN || 6;
   L.step = function (dt) {
-    const U = { uFlow: L.flow, uChuA: [L.chuteAir, L.chuteKeep, L.chuteLeap, L.chuteLoss], uPour: L.pour, uPourV: L.pourV, uImpact: L.impact, uImpactK: L.impactK, uState: L.state.a, uFlux: L.flux.a, uB: L.simB, uDt: dt, uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uImpB: L.impB, uMomN: ((L.stepN = (L.stepN || 0) + 1) % MOMN === 0) ? MOMN : 0 };
+    const U = { uFlow: L.flow, uChuM: L.chuteMix, uChuA: [L.chuteAir, L.chuteKeep, L.chuteLeap, L.chuteLoss], uPour: L.pour, uPourV: L.pourV, uImpact: L.impact, uImpactK: L.impactK, uState: L.state.a, uFlux: L.flux.a, uB: L.simB, uDt: dt, uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uImpB: L.impB, uMomN: ((L.stepN = (L.stepN || 0) + 1) % MOMN === 0) ? MOMN : 0 };
     if (L.impStamp !== L.impSeen && impOn()) {
       impBlur(); }
     if (cfg.swe) {
@@ -1725,7 +1730,7 @@ var<workgroup> wn: atomic<u32>;
     if (FC && !ncKf) FC.afterStep(m, rl); // ((v81) not in the check below: a lip pass gives water back to the grid and changes the lips for the next step)
     // (v66) the lip pass, every few steps
     const bT = NC1.on ? NC1.bT : null, sT = bT && !(L.pour[3] > 0) && (NC1.sn = (NC1.sn || 0) + 1) % 4 ? bT : null;
-    E.draw({ p: pNcSrc, blkT: sT, blkR: NC1.bR, U: Object.assign({ uQ: L.q.a, uState: L.state.a, uClock: clk, uEps: NCC.eps, uImpact: L.impact, uImpactK: L.impactK, uPour: L.pour, uPourV: L.pourV, uFlow: L.flow, uRep: m, uChuA: [L.chuteAir, L.chuteKeep, L.chuteLeap, L.chuteLoss], uEdL: window.EDL ?? (cfg.testbed ? 0 : 0.11), uEdC: Math.min(0.25, Math.max(0.2, 0.2 * rl)) }, UB, { uTime: L.time }), target: [L.state.b, L.q.b] });
+    E.draw({ p: pNcSrc, blkT: sT, blkR: NC1.bR, U: Object.assign({ uQ: L.q.a, uState: L.state.a, uClock: clk, uEps: NCC.eps, uImpact: L.impact, uImpactK: L.impactK, uPour: L.pour, uPourV: L.pourV, uFlow: L.flow, uRep: m, uChuM: L.chuteMix, uChuA: [L.chuteAir, L.chuteKeep, L.chuteLeap, L.chuteLoss], uEdL: window.EDL ?? (cfg.testbed ? 0 : 0.11), uEdC: Math.min(0.25, Math.max(0.2, 0.2 * rl)) }, UB, { uTime: L.time }), target: [L.state.b, L.q.b] });
     L.state.swap(); L.q.swap();
     L.time += dt; st.steps += m; st.substeps += k; st.passes += 4 + (NC1.on ? 2 : 6) * k + (L.impSeen === L.impStamp ? 0 : 0);
     // the fastest wave and the clock come back now and then (asynchronously): they set k for the steps after
@@ -1841,7 +1846,7 @@ var<workgroup> wn: atomic<u32>;
       flux: await T(() => E.draw({ p: pNcFlux, U, target: [L.fx, L.fy, L.sc] })),
       drn: await T(() => E.pass(pNcDrn, U, L.drn)),
       upd: await T(() => E.pass(pNcUpd, Object.assign({}, U, { uDrn: L.drn }), L.q1)),
-      src: await T(() => E.draw({ p: pNcSrc, U: Object.assign({}, U, { uState: L.state.a, uImpact: L.impact, uImpactK: L.impactK, uPour: [0, 0, 1, 0], uPourV: [0, 1, 0, 0], uChuA: [L.chuteAir, L.chuteKeep, L.chuteLeap, L.chuteLoss], uRep: 1 }), target: [L.state.b, L.q.b] })),
+      src: await T(() => E.draw({ p: pNcSrc, U: Object.assign({}, U, { uState: L.state.a, uImpact: L.impact, uImpactK: L.impactK, uPour: [0, 0, 1, 0], uPourV: [0, 1, 0, 0], uChuM: L.chuteMix, uChuA: [L.chuteAir, L.chuteKeep, L.chuteLeap, L.chuteLoss], uRep: 1 }), target: [L.state.b, L.q.b] })),
       classicStep: await T(() => stepClassic(dt)) };
   };
   // ((v103) see patch103wa.js) L.splash: a rock of radius R that has just been put at (x, z), its ground baked already, and struck the water at U
