@@ -133,6 +133,9 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **Friction,** one rule everywhere: the drag of a smooth film plus the rough law; on steep stone only the drag is scaled by 1 / cos of the slope. Scaling gravity by cos² looks right on paper but
   takes speed at every bend, and falls stop leaping.
 - Real rock beside falls (31201865, 3224479, 3561902): wet stones are dark, full of colour and glossy, with a sharp edge to pale dry ones.
+- **How far a pool reaches up a stone** (`lipR`): as far as its own speed throws it, U²/2g, and 1.2 cm more, in a torn line. The mesh between the pool and the stone's top hung the whole pool on the stone,
+  pale strips with straight edges. Behind a fall it is more: the water there is 7 to 18% air and stands as a heap of froth against the rock, up to half the depth the bubbles reach (5 to 7 cm in Forest creek,
+  3 to 5 in Small creek, 10 to 12 in Ledge falls; the half is set by eye from 372408). Without that heap the white ended in a hard line with black rock above it.
 
 ## Ripples
 
