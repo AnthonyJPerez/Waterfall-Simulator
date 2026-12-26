@@ -1078,7 +1078,9 @@ void main(){
   // runs faster is stretched over more of it. fR: 0 for single bubbles, 1 for a full sheet)
   mediump float fR=sizeRough(sizeWe(max(sp,0.25/sqrt(UNIT)),dw))*min(1.,uFoamW/max(sp*sqrt(UNIT),1e-3));
   mediump float webC=0., webH=0., webR=0., gRd=0., webD=0.; mediump float am=clamp(max(fmL,fc2),0.,1.);
-  if(max(am,air)>0.05 && max(uWeb.w,uWeb5.x)>0.){ /* ((v97) no net, no work) */
+  // (chu: how much of this water shoots down rock, see below. From a quarter on, its white takes the net's place entirely, so there the net isn't made)
+  mediump float chu=uChute.x*smoothstep(2.,4.,Fr)*smoothstep(0.05,0.75,st.w)*sizeRough(sizeWe(sp,dw))*smoothstep(0.001,0.004,dw);
+  if(max(am,air)>0.05 && chu<0.25 && max(uWeb.w,uWeb5.x)>0.){ /* ((v97) no net, no work) */
     // (dP, fL, gC: ((v110) where a fall lands in a deep pool the water is full of air from top to bottom, with no clear gaps (clip 358693). Over a hand's depth or less it
     // stays broken. ((v111) And the foam on top closes shallow water: its own share of the surface, and a boil heaves up no clear water there (aT.r: never more than
     // uphill on steep water, flA))
@@ -1135,7 +1137,6 @@ void main(){
   // ((v78) water shooting down a slope (Froude number over 2 to 4) and white by the solver: past the glassy tongue at its head
   // it is streaks of bubbles drawn out along the current with the rock showing between (clip 232694), crossed by roll waves,
   // pulses that run down it half again as fast as the water. Noise that rides with the water, averaged along the current)
-  mediump float chu=uChute.x*smoothstep(2.,4.,Fr)*smoothstep(0.05,0.75,st.w)*sizeRough(sizeWe(sp,dw))*smoothstep(0.001,0.004,dw);
   mediump float chL=1., chK=0.; if(chu>0.02){ mediump float v=0., rl=0., fk=0.; mediump float ia=0., ib=0., ga=0.; float gb=0., wa=0., T=0.4, pgc=px/sqrt(max(abs(rd.y),0.05)), fn=1.-smoothstep(0.1,0.35,pgc*uChute.y*3.);
     for(int ph=0;ph<2;ph++){ float tt=uTime/T+0.5*float(ph), t=fract(tt), id=floor(tt)*2.+float(ph), wt=1.-abs(2.*t-1.); vec2 of=hash22(vec2(id,5.3+id))*9.;
       vec2 q=(P.xz-st.yz*((t-0.5)*T)+of)*uChute.y, qr=(P.xz-1.5*st.yz*((t-0.5)*T)+of);
