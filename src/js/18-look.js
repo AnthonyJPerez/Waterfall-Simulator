@@ -1783,10 +1783,10 @@ void main(){
     // fly apart by the share uTufD.y of the speed they left with; what shows is how much of the piece's face its drops cover: a lone
     // drop is a faint bead, many are white, and a tuft thins to spray as it opens. vTg: that cover, the face's radius in drops, a pixel in drops)
     float ag=1.-p.w, rw=max(ax.z,1e-5)*uUnit, dd=min(uTufD.x,2.*rw), nd=pow(2.*rw/dd,3.);
-    // (the speed it left with is worked back from its speed now through gravity and the air's drag, uTufK a second. Without the drag, a
+    // (the speed it left with is worked back from its speed now through gravity and the air's drag, uTufK times its speed a second. Without the drag, a
     // splash that fell over the next step grew to a cloud half a metre wide)
-    float ek=exp(uTufK*ag); vec3 v0=v.xyz*ek; v0.y+=9.81*(ek-1.)/uTufK;
-    tR=rw+uTufD.y*(1.-1./nd)*length(v0)*(1.-1./ek)/uTufK*uUnit; vTg=vec3(2.*rw*rw*rw/(dd*tR*tR),tR/dd,0.); { float k=1.+0.25*uTufR; tR*=k; vTg.y*=k; } /* ((v110) room for a torn outline) */ tR/=uUnit; p.y+=uRipN*texture(uRip,ax.xy/uDomain).r; gSun=sCanopy(p.xyz); if(uLt2.w>0.5){ gSun*=mix(0.2,1.,sSun(p.xyz)); /* (in the fall's own shade it has the light off the sunlit froth beside it) */ gAmb=sAmb(vec3(0.,1.,0.))*mix(0.35,1.,sVis2(p.xz).y); } vTc=uMoss.y*vec3(0.97,0.99,1.)*(SUN_COL*0.6+AMB_COL*1.2); }
+    float kD=uTufK*max(length(v.xyz),0.2), ek=exp(kD*ag); vec3 v0=v.xyz*ek; v0.y+=9.81*(ek-1.)/kD;
+    tR=rw+uTufD.y*(1.-1./nd)*length(v0)*(1.-1./ek)/kD*uUnit; vTg=vec3(2.*rw*rw*rw/(dd*tR*tR),tR/dd,0.); { float k=1.+0.25*uTufR; tR*=k; vTg.y*=k; } /* ((v110) room for a torn outline) */ tR/=uUnit; p.y+=uRipN*texture(uRip,ax.xy/uDomain).r; gSun=sCanopy(p.xyz); if(uLt2.w>0.5){ gSun*=mix(0.2,1.,sSun(p.xyz)); /* (in the fall's own shade it has the light off the sunlit froth beside it) */ gAmb=sAmb(vec3(0.,1.,0.))*mix(0.35,1.,sVis2(p.xz).y); } vTc=uMoss.y*vec3(0.97,0.99,1.)*(SUN_COL*0.6+AMB_COL*1.2); }
 #endif
   if(uSprd>0. && uDrops<0.5 && ax.z>0. && v.y<0.){ float vh=length(v.xz), we=13736.*length(v.xyz)*sqrt(uUnit)*abs(ax.z)*pow(uUnit,1.5); // ((v99j) We = rho V q / sigma; the fall so far V^2 / 2g)
     if(vh>1e-3) p.xz+=vec2(-v.z,v.x)/vh*(fract(seed*7.13)+fract(seed*13.7)-1.)*uSprd*v.y*v.y/19.62*smoothstep(60.,150.,we);
