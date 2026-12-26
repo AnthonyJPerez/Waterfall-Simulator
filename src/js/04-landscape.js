@@ -793,7 +793,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   //  In: a sheet that lands faster than 0.8 m/s takes 0.2 (1 - 0.8 / V) sqrt(fall / thickness) of its own flow with it (Ervine; the drops' pass adds it up,
   // impBlur spreads it over the boil), about 17 V b deep (sheets 1 cm thick at 2 to 6 m/s: Cummings and Chanson; a round jet 10 V b: Clanet and Lasheras); a jump 0.018 (Fr - 1)^1.25 of the flow, over its roller; water that shot
   // down rock brings what is in it as bubbles, all but the 23% that only lie between its waves (Wilhelms and Gulliver).
-  // ((v115) times L.airLand, 0.9: the 0.2 was chosen on film while falls still landed 3 to 6% too slowly (08-particles.js). At their real speed they took in 11 to 16% more air, and Dribbly
+  // ((v115) times L.airLand, 0.85: the 0.2 was chosen on film while falls still landed 3 to 6% too slowly (08-particles.js). At their real speed they took in 11 to 16% more air, and Dribbly
   // stream's small heap of foam got a third wider than clip 57400's. Ervine gives 0.1 to 0.4, by how rough the sheet is. window.AIR_LAND = 1: as before)
   //  Out: every bubble rises at about 0.25 m/s. In calm water its lower edge comes up and the cloud is gone after about its depth over that speed (m 0.4: small
   // bubbles are slower, so it thins a little on the way). Only water whose turbulence (ed) outruns the bubbles keeps them stirred
@@ -874,7 +874,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
     float r=1.-(1.-g)*exp(C>0.02 ? -500.*C*D : -uHide*FULL*fs*air*cl); air=max(air,1e-4);
     o=vec4(r,C>0.02 ? r : g,cl/D,C>0.02 ? -air : air);
   }`;
-  L.airLand = window.AIR_LAND ?? 0.9; // (how much air a landing takes in, of the rule above AIR_BODY1)
+  L.airLand = window.AIR_LAND ?? 0.85; // (how much air a landing takes in, of the rule above AIR_BODY1)
   L.airLay = window.AIR_LAY ?? 2.5; // (how long foam lasts on the water, seconds; 0: only the bubbles that are still in the water count as white)
   L.airMrg = window.AIR_MERGE ?? 5.5; // (bubbles that touch on the water merge: this over their width in mm, per second, for the smaller they are the sooner they touch. 2.8 for Dribbly stream's 2 mm, 1.8 for the 3 mm under a high fall. 0: up to v113)
   L.airTear = window.AIR_TEAR ?? 2; // (G layers lose the rate above times G^(1 + this) a second. 1: a net of single bubbles goes nearly as fast as closed foam. 2: thick foam collapses, and what is torn loose drifts on)
