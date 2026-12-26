@@ -42,6 +42,10 @@
 - **Motion:** from one frame to the next the likeness is 0.35 to 0.42 on film, with no clear shift. A sheet that falls as one stiff picture scores 0.65.
 - **From a smooth lip a sheet stays clear glass until it lands,** even after 3 m; the first ledge turns it white (lab films, [../films/kinds-of-water.md](../films/kinds-of-water.md), kind 19).
   So height alone must not whiten a small fall.
+- **A lip of natural rock is not smooth steel.** Its last 15 cm stir up the lowest 8 mm by about 0.15 of the speed (1.5 shear speeds: Nezu and Nakagawa 1993), and Horeni's length does the rest:
+  Ledge falls stays clear for a tenth to a sixth of its height at 14 L/s for each metre, for a third at four times that. With a tenth of the speed the strip was too tall and dark beside 358693.
+- **Holes belong to water that comes off a landing.** 0.75 exp(−thickness / 10.6 mm) of it in the lab films. A sheet off a pool has three tenths of that. A hole is never bare: a fifth of the sheet,
+  as spray and film, stays in it. **Failed:** bare holes (flat black spots); holes filled with one dim colour (flat dark blue spots).
 - **Thin sheets cover by their own thickness** down to Horeni's break-up length (`shHold`). Closing every hole made Garden falls and Ledge falls too white; no limit at all gave strands stubby,
   hard ends.
 - **The foot's upper edge** stands up 3 to 8% of the fall's height, and nothing of a tuft is left after 0.1 to 0.2 s (358693). That is what water thrown that high does under gravity.
@@ -52,12 +56,19 @@
 - **In:** falling water takes 0.2 (1 − v₀/V) √(fall / thickness) of its flow (Ervine), from v₀ = 0.8 m/s for broken water (Bin 1993), and carries it about 17 V b deep, V its speed and b its
   thickness. A jump takes 0.018 (Fr − 1)^1.25. `AIR_LAND` 0.85, because falls land at their real speed since version 115 and take in 11 to 16% more.
 - **Out:** bubbles rise at 0.25 m/s at 3 mm, 0.19 at 2 mm, 0.12 at 1 mm. They are 1 mm wide under a fall of 3 cm and 3 mm from 30 cm on (Redor and others 2024).
+- **The last of a cloud:** no bubble rises more slowly than one half a millimetre wide, 0.05 m/s (`AIR_MIN`). Before, what was left rose ever more slowly and never came up: a grey veil lay over
+  Rock slide's pool to 1.8 m past the landing, where 128640 is clear from 0.6 to 1 m on.
+- **A tenth of a thin fresh cloud is fine bubbles,** and at most 0.06 of a full one (`AIR_FINE`, read off the pictures): 0.06 (1 − exp(−a / 0.6)), a = how dense the fresh cloud is, averaged over
+  the depth (1 = 9% air), which the page measures: 0.17 in Dribbly stream, 0.3 in Rock slide, 1.3 in Garden falls, 1.8 in Ledge falls. One fixed amount leaves either Rock slide's pool milky or
+  Ledge falls without haze. A tenth at any density let Ledge falls' milky water run on: half-white in steps of one bank height 62, 47, 37, 33, 29, 26%, film 358693 47, 25, 16, 12, 13, 17.
+- **A deep pool drowns the jump.** A free jump takes its air in along its roller, about six times as long as the water behind it is deep. Where the pool is deeper than that the fast water dives,
+  and the stretch is shorter by as much (`AIR_DROWN`). Rock slide's pool took air in up to 1 m from the landing.
 - **Foam on top:** 1.8 mm of air closes the surface once. In fresh water it lasts 2.2 to 2.5 s, in salt water half as long again (Monahan and Zietlow).
 - **Where the white lies:** in 9 cm of water nearly all of it is on top, in deep water most is below the surface.
 - **A flume with a 15 cm step at 6.7 L/s for each metre** (Peruzzo 2023): most bubbles are up within 10 cm, all by 30. Small creek and Forest creek match.
 - **How far white reaches** goes with the flow for each metre of width over the rise speed. 358693: closed for about one fall height, milky for half a height more.
 - **The edge of the white** (358693): it fades out over 0.14 to 0.18 of the fall's height. Alike after 0.25 / 0.5 / 1 s: 0.57 / 0.39 / 0.24.
-- **Failed:** a fixed life for foam without carrying it (a heap that came and went); no eddies (a hard edge); fine bubbles rising at 0.1 m/s; a cloud of fine bubbles that grows with the fall's
+- **Failed:** a fixed life for foam without carrying it (a heap that came and went); no eddies (a hard edge); a fixed amount of fine bubbles that rise at 0.09 m/s or faster (Ledge falls' water clear a hand past its white); a cloud of fine bubbles that grows with the fall's
   height (an even fog over half the pool); more light sent back by small bubbles everywhere (a milky pool).
 
 ## The current off a landing
@@ -147,11 +158,18 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   is the same everywhere, 1.55 with patches of 7 to 12 cm that come and go within a second or so (`spkP` 0.1). As many flashes as before, to a tenth.
 - **None below 0.23 m/s.** Above it two sets stand on running water: long ones of 0.55 U² m (Dolcetti 2016, Horoshenkov 2013, and our own fit) and fine ones by surface tension, 10 mm at 0.25
   m/s, 6 at 0.3, 4 at 0.35, 3 at 0.4, 2 at 0.5. Height about 7.4 mm × U^2.8, ± 28%.
-- **On film the fine ones flicker,** gone in under 0.1 s; only 1 to 2% of the pattern stands still.
+- **On film the fine ones flicker,** gone in under 0.1 s; only 1 to 2% of the pattern stands still. That is the waves' own beat: a ripple of 1 cm swings 25 times a second
+  (ω² = g k + σ k³ / ρ). Share of the pattern that is still alike after one picture: 41695293 0.20 (0.02 s), nps-rocky-mountain-riffle 0.24 (0.04 s), 41596103 0.57 (0.017 s) and 0.12 (0.033 s).
+- **They cover a riffle from bank to bank** (41695293, seen from about a metre). Contrast of the pattern between 3 and 20 dots of a picture 720 wide, as the spread of the logarithm of the light: 0.27
+  on film, 0.19 in the gravel stream up to version 117, 0.21 (at 0.3 m/s) and 0.27 (faster) with ripples that beat (`swF`: slope 0.6, humps of 11 mm);
+  0.17 of that pattern is still alike after 0.02 s. The stones on the bed then show only as soft patches of
+  colour, as on film. In pictures 2.6 times smaller, about what a phone shows from the usual view, the film's ripples are still there as grain.
+- **How strong the ripples are goes by the bed's friction:** the eddies that raise them are about as fast as sqrt(g) n U / h^(1/6), n by Manning. Over gravel (0.032, 6 cm deep) they are full
+  from 0.35 m/s on, over the smooth slabs where Ledge falls' pool runs out (0.021, 9 cm) only from 0.6. By speed alone those slabs, seen through 0.3 to 0.4 m/s, broke up into grains like a mosaic.
 - **Riffles are not white:** the bright patches are sky.
 - **Rings in a desk fountain** (2089448): 9 to 36 mm, most light at 18 mm; each trickle about 4 to 13 mL/s. To find a film's scale from ripples, fit the ridge of its space-time spectrum to the
   wave law.
-- **Failed:** ripples as plain waves in round patches placed by chance (stamps on the water); a few plain waves (evenly spaced lines); a new random step in each frame for floating things (jitter).
+- **Failed:** ripples as plain waves in round patches placed by chance (stamps on the water); a few plain waves (evenly spaced lines); fine ripples as height lines of a hump (fans like fingerprints, and most of the water bare); humps of 4 mm (frosted glass); a new random step in each frame for floating things (jitter).
 
 ## Stones and logs
 

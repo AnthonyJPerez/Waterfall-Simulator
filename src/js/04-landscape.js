@@ -817,7 +817,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // bubbles are slower, so it thins a little on the way). Only water whose turbulence (ed) outruns the bubbles keeps them stirred
   // through; there the cloud thins by exp(-t w / depth) and never quite ends.
   const AIR_BODY1 = `
-  uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay, uEddy, uDeep, uFine, uSlo, uHide, uRise; uniform vec2 uMrg; uniform vec4 uPourA;
+  uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay, uEddy, uDeep, uFine, uSlo, uHide, uRise, uDrown; uniform vec2 uMrg; uniform vec4 uPourA;
   const float FULL=0.09;
   #define RISE uRise
   vec3 A3(ivec2 c){ vec4 a=texelFetch(uAir, clamp(c,ivec2(0),uN-1), 0); float m=abs(a.a); return vec3(m, m*a.b, a.a<0. ? 0. : a.g); } // (what lies on water that shoots down rock is not on its way into the pool)
@@ -867,7 +867,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
         for(int j=0;j<5;j++){ float R=(j==0?0.06:(j==1?0.16:(j==2?0.32:(j==3?0.62:1.05))))/UNIT; if(j>2 && R>6.*d) break;
           vec4 n=S(clamp(c+ivec2(u*R/uDx),ivec2(0),uN-1)); float v1=length(n.yz); if(n.x<0.001||v1<0.2) continue;
           float F1=v1/sqrt(9.81*n.x); if(F1<1.7) continue;
-          float d2=0.5*n.x*(sqrt(1.+8.*F1*F1)-1.), e=0.018*pow(F1-1.,1.25)*v1*sqrt(UNIT)*n.x/(3.54*d2)*sizeRough(sizeWe(v1,n.x))*smoothstep(0.85,0.97,dot(n.yz/v1,-u))*exp(-R*R/(16.*d2*d2));
+          float d2=0.5*n.x*(sqrt(1.+8.*F1*F1)-1.), dr=mix(1.,max(d/d2,1.),uDrown), e=0.018*pow(F1-1.,1.25)*v1*sqrt(UNIT)*n.x/(3.54*d2)*sizeRough(sizeWe(v1,n.x))*smoothstep(0.85,0.97,dot(n.yz/v1,-u))*dr*exp(-R*R*dr*dr/(16.*d2*d2));
           if(e>q){ q=e; z=d2*UNIT; } } } }
     q*=dT; z*=q;
     // falling water, and poured water
@@ -901,15 +901,16 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   L.airLay = window.AIR_LAY ?? 2.5; // (how long foam lasts on the water, seconds; 0: only the bubbles that are still in the water count as white)
   L.airMrg = window.AIR_MERGE ?? 5.5; // (bubbles that touch on the water merge: this over their width in mm, per second, for the smaller they are the sooner they touch. 2.8 for Dribbly stream's 2 mm, 1.8 for the 3 mm under a high fall. 0: up to v113)
   L.airTear = window.AIR_TEAR ?? 2; // (G layers lose the rate above times G^(1 + this) a second. 1: a net of single bubbles goes nearly as fast as closed foam. 2: thick foam collapses, and what is torn loose drifts on)
-  L.fineF = () => L.airFine; // (the share of fine bubbles: see slow() above)
+  L.fineF = () => L.airFine * (1 - Math.exp(-L.airM / 0.6)); L.airM = window.AIR_M ?? 0.3; // (the share of fine bubbles: see slow() above. L.airM: how dense a fresh cloud is here, averaged over the depth. A thin cloud keeps a tenth of itself as fine bubbles; in a dense one they meet and join, so that their share levels off at AIR_FINE. AIR_M holds the density at one number, and AIR_FINE = 0.08 with AIR_M = 99 is the rule up to v116. The look measures it four times a second, as a mean over all bubbles in the water: 0.2 to 0.3 in Rock slide and Dribbly stream, 1.3 in Garden falls, 1.75 in Ledge falls)
   // ((v114) how wide the bubbles of a cloud are on average, mm: 1 below a jet that falls 3 cm, 3 from 30 cm on (Redor and others 2024). The same air in smaller bubbles hides more: 1 / width)
   L.bubW = () => window.AIR_WIDE ?? Math.max(1, Math.min(3, 1 + 2 * Math.log10((L.fallH ? L.fallH() : 1) / 0.03)));
   // ((v114) how fast bubbles of that width rise, m/s: 0.25 at 3 mm, 0.19 at 2, 0.12 at 1 (Clift, Grace and Weber 1978, water that is not quite clean). Up to v113 all rose at 0.25, so the
   // cloud under a trickle was too thin and the bed showed brown through it, where in clip 57400 it is a closed grey patch)
-  L.airSmall = window.AIR_SMALL ?? 0; // (1: small falls' bubbles rise as slowly as their width asks for, and none more slowly than one 0.8 mm wide. Not on: it made Dribbly stream's grey cloud bright enough to count as white, 20 to 25% closed white against 15% in clip 57400)
-  L.rise = () => window.AIR_RISE0 ?? (L.airSmall ? 0.25 * Math.pow(L.bubW() / 3, 0.7) : 0.25); L.airSlo = window.AIR_MIN ?? (L.airSmall ? 0.09 : 0); // (the rise of the smallest bubbles, m/s; 0: no smallest)
-  L.airFine = window.AIR_FINE ?? 0.08; L.fallH = null; // (0: all bubbles are 3 mm wide, as up to v113. The look hands over how high the falls are, metres, measured from the water that lands)
+  L.airSmall = window.AIR_SMALL ?? 1; // (small falls' bubbles rise as slowly as their width asks for, and none more slowly than one 0.5 mm wide. 0: as in v115 and v116, where the last of a cloud never came up. ((v117) Off up to v116: with 0.08 for the share of fine bubbles below, both together made Dribbly stream's grey cloud white)
+  L.rise = () => window.AIR_RISE0 ?? (L.airSmall ? 0.25 * Math.pow(L.bubW() / 3, 0.7) : 0.25); L.airSlo = window.AIR_MIN ?? (L.airSmall ? 0.05 : 0); // (the rise of the smallest bubbles, m/s; 0: no smallest. It sets where a cloud ends: with 0.09 Ledge falls' water was clear a hand past its white, with 0.045 a veil stayed on the far half of Rock slide's pool)
+  L.airFine = window.AIR_FINE ?? 0.06; L.fallH = null; // (0: all bubbles are 3 mm wide, as up to v113. ((v117) By L.airM: 0.015 in Dribbly stream, 0.02 in Rock slide, 0.055 in Garden falls and Ledge falls. A tenth of the cloud at any density, tried first, let Ledge falls' milky water run on. Before it was 0.08 in every scene, as if all fresh clouds had a density of 1: a third of Rock slide's thin cloud counted as fine and lay as a grey veil on its pool, up to 2 m from the landing) The look hands over how high the falls are, metres, measured from the water that lands)
   L.airDeep = window.AIR_DEEP ?? 1; // (0: the cloud of bubbles drifts off as fast as the foam on top of it, as up to v114)
+  L.airDrown = window.AIR_DROWN ?? 1; // ((v117) a free jump takes its air in all along its roller, about six times as long as the water behind it is deep. Where the pool is deeper than that (dr times), it drowns the jump: the fast water dives, and takes air in only where it meets the surface. The same air over a stretch dr times shorter. Rock slide's pool took it in up to 1 m from the landing. 0: as before)
   L.airEnd = window.AIR_END ?? 1; // (0: the bubbles up to v109)
   L.airEddy = window.AIR_EDDY ?? 1; // (0: the eddies only blur the bubbles and the foam, as up to v112)
   const AIR_BODY = L.airEnd ? AIR_BODY1 : AIR_BODY0;
@@ -964,7 +965,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   const air1 = E.tex(1, 1, { fmt: 'rgba32f', nearest: true }); let still = null; L.surfCur = null; // (the look hands over the current at the surface)
   L.airStep = function (dt) {
     if (!pAir || !(dt > 0)) return;
-    E.pass(pAir, { uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uMrg: [L.airMrg / L.bubW(), L.airTear], uHide: 1500 / L.bubW(), uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow,
+    E.pass(pAir, { uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uMrg: [L.airMrg / L.bubW(), L.airTear], uHide: 1500 / L.bubW(), uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow,
       uAirBoil: window.AIR_BOIL !== undefined ? window.AIR_BOIL : cfg.airBoil !== undefined ? cfg.airBoil : 1 }, L.air.b); // ((v71) the boil: 0 for v70's air
     L.air.swap(); L.airNew = false;
   };
