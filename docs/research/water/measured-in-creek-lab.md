@@ -26,6 +26,11 @@
 - **The push of pool and pocket on a landing sheet** counts only above the pocket's floor. Taken at full depth, water piled up at the foot of falls: 1.4 cm over the pool in Forest creek, 0.1
   after. A flat floor, Rand's drop test, cannot show this mistake.
 - **Never add random depth to make water look alive.** Up to 1 cm at each step's foot, only where water stood, made 4.6 L/s from nothing in Garden falls.
+- **A lip is where the water itself goes down** (`lipS`, version 118). Up to 117 the glassy strip was wherever the rock drops 5 to 15 cm within 28 cm downstream, also at the edge of a stone deep
+  under a pool: at 84 L/s that cut a black hole into the closed foam of Small creek's front pool. Now the surface has to go down 2 to 6 cm there too. **Failed:** to blame the film rules
+  (`lipR`) for it. Drawing without the water's surface showed the hole was clear water, not a gap, and the kept water showed the pool's level hardly changes across the stone.
+- **A mark kept in the sign of a number leaves a dark outline.** The bubble map's density is negative where water shoots down rock. Between such a cell and a pool full of bubbles the picture reads it
+  halfway, near 0: a thin black line without air. Where fast water less than 25 cm deep is white, the four cells are now read one by one (`lipS`).
 - **How to find such a leak:** run the same kept water twice with only the length of the steps changed, add up grid, waiting and flying water, and see whether the totals part.
 
 ## Water in the air
