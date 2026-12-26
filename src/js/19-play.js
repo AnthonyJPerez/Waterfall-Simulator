@@ -408,7 +408,9 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   function putBack() { const B = cur.S && cur.S.bod, l = []; if (!B) return; let n = 0;
     for (const s of ED.strokes.filter(s => s[0] === 'b').reverse()) { const at = LAID.get(s); n += at ? at.filter(Boolean).length : loosened(s); if (n > B.max) break; l.unshift(s); }
     for (const s of l) letGo(s, false); B.rest = save; }
-  function loose(t, x, z, high) { if (!cur.S || !cur.S.bod || !LOOKS.simple) return; cur.S.bod.load().catch(e => { console.warn(e); say('Stones and logs could not be loaded. Check the connection and try again.', 6000); }); if (falling) landRock(); seed = (seed * 7.13 + 0.37) % 1; const k = cur.def.rock, r = t === 'log' ? k * [0.1, 0.18, 0.32][brushK] : k * [0.075, 0.15, 0.28][brushK];
+  function loose(t, x, z, high) { if (!cur.S || !cur.S.bod || !LOOKS.simple) return; cur.S.bod.load().catch(e => { console.warn(e); say('Stones and logs could not be loaded. Check the connection and try again.', 6000); });
+    if (!cur.S.bod.room(t === 'log' ? 1 : 5)) { say(`This scene is full: it holds ${cur.S.bod.max} stones and logs. Undo takes back the last ones, Reset clears them all.`, 6000); return; }
+    if (falling) landRock(); seed = (seed * 7.13 + 0.37) % 1; const k = cur.def.rock, r = t === 'log' ? k * [0.1, 0.18, 0.32][brushK] : k * [0.075, 0.15, 0.28][brushK];
     const s = ['b', q(r, 1e5), t === 'log' ? q(r * (8 + 4 * seed), 1e5) : 0, q(seed, 1e6), [Math.round(x * Q4), Math.round(z * Q4)]]; letGo(s, high); if (/^Taken back/.test(hint.textContent)) hint.classList.add('quiet'); commit(s); }
   function commit(s) {
     ED.strokes.push(s);

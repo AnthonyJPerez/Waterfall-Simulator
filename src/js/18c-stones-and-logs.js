@@ -3,14 +3,14 @@
 // A stone is a body with corners on the stone that is drawn (skin), so it comes to rest on its own faces and a heap of them stands. A log is a round bar.
 //
 // Each picture (T.step): (1) the newest water that came back from the chip goes to the things it was read for; (2) Jolt runs in short steps, each with the water's push worked out from that water and from the
-// thing's own fresh place and speed; (3) where things are, and the push that each part of them got, go into one texture (T.tex): 18-look.js draws the things from it and takes the push out of the water there;
+// thing's own fresh place and speed, and what has come to rest is fixed until something hits it, its support goes or the water's push changes; (3) where things are, and the push that each part of them got, go into one texture (T.tex): 18-look.js draws the things from it and takes the push out of the water there;
 // (4) a small pass reads the water at up to seven points along each thing, where it should be when the answer is used. The ground is read back in tiles of 128 cells, only where things are.
 //
 // Jolt has one world, lent to the scene whose things move (mine). Its program (2 MB) is a part of the page of its own, read when it is first needed (Things.load).
 import Jolt from 'jolt-physics/wasm';
 import { E } from './03-engine.js';
 
-const N = 48, ROWS = 18, G = 9.81, KG = 1000, TC = 128, TS = TC + 16, LV = 4, SQ = Math.SQRT1_2; // (most things at once; rows of T.tex; the ground's tiles overlap by 16 cells, and Jolt has them in LV sizes of cell)
+const N = 256, ROWS = 18, G = 9.81, KG = 1000, TC = 128, TS = TC + 16, LV = 4, SQ = Math.SQRT1_2; // (most things at once; rows of T.tex; the ground's tiles overlap by 16 cells, and Jolt has them in LV sizes of cell)
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), fract = x => x - Math.floor(x), now = () => performance.now(), sst = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const mulq = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
 
@@ -48,7 +48,7 @@ function world() {
   // layers 0 to 3: the ground in cells of 1, 2, 4 and 8 of the page's; 4 to 7: the things that roll on each. (Fifty small triangles under a stone cost ten times what six do)
   const st = new J.JoltSettings(), pair = new J.ObjectLayerPairFilterTable(2 * LV); for (let i = 0; i < LV; i++) { pair.EnableCollision(i, LV + i); for (let j = i; j < LV; j++) pair.EnableCollision(LV + i, LV + j); }
   const l0 = new J.BroadPhaseLayer(0), l1 = new J.BroadPhaseLayer(1), bp = new J.BroadPhaseLayerInterfaceTable(2 * LV, 2); for (let i = 0; i < 2 * LV; i++) bp.MapObjectToBroadPhaseLayer(i, i < LV ? l0 : l1); J.destroy(l0); J.destroy(l1);
-  st.mObjectLayerPairFilter = pair; st.mBroadPhaseLayerInterface = bp; st.mObjectVsBroadPhaseLayerFilter = new J.ObjectVsBroadPhaseLayerFilterTable(bp, 2, pair, 2 * LV); st.mMaxBodies = 1024; st.mMaxBodyPairs = 4096; st.mMaxContactConstraints = 4096;
+  st.mObjectLayerPairFilter = pair; st.mBroadPhaseLayerInterface = bp; st.mObjectVsBroadPhaseLayerFilter = new J.ObjectVsBroadPhaseLayerFilterTable(bp, 2, pair, 2 * LV); st.mMaxBodies = 2048; st.mMaxBodyPairs = 4096; st.mMaxContactConstraints = 4096;
   const jolt = new J.JoltInterface(st); J.destroy(st); const sys = jolt.GetPhysicsSystem(), bi = sys.GetBodyInterfaceNoLock(), g = new J.Vec3(0, -G, 0); sys.SetGravity(g); J.destroy(g);
   const V = new J.Vec3(), T = new J.Vec3(), P = new J.RVec3(0, 0, 0), Q = new J.Quat(0, 0, 0, 1);
   const made = s => { const r = s.Create(); if (r.HasError()) throw new Error('Jolt shape: ' + r.GetError().c_str()); const h = r.Get(); h.AddRef(); J.destroy(s); return h; }; // (settings and shapes are let go by hand, or its memory runs out)
@@ -76,7 +76,7 @@ function world() {
       s.mMaxConvexRadius = 0.2 * d.r; s.mHullTolerance = 1e-3 * d.r; return add(dense(s, d.m), p, q, LV + d.lv, 0.75); },
     tile(h, x, z, cx, cz, lv) { const k = 1 << lv, n = TS / k, s = new J.HeightFieldShapeSettings(); s.mOffset.Set(x, 0, z); s.mScale.Set(k * cx, 1, k * cz); s.mSampleCount = n; s.mBlockSize = 2; s.mHeightSamples.resize(n * n);
       const a = new Float32Array(J.HEAPF32.buffer, J.getPointer(s.mHeightSamples.data()), n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) a[j * n + i] = h[k * (j * TS + i)]; return add(made(s), [0, 0, 0], [0, 0, 0, 1], lv, 1); },
-    gone(b) { who.delete(ptr(b)); const id = b.GetID(); bi.RemoveBody(id); bi.DestroyBody(id); }, wake(b) { bi.ActivateBody(b.GetID()); }, sleep(b) { bi.DeactivateBody(b.GetID()); }, drifts(b, on) { b.SetAllowSleeping(!on); },
+    gone(b) { who.delete(ptr(b)); const id = b.GetID(); bi.RemoveBody(id); bi.DestroyBody(id); }, wake(b) { if (b.IsStatic()) bi.SetMotionType(b.GetID(), J.EMotionType_Dynamic, J.EActivation_Activate); else bi.ActivateBody(b.GetID()); }, fix(b) { bi.SetMotionType(b.GetID(), J.EMotionType_Static, J.EActivation_DontActivate); }, sleep(b) { bi.DeactivateBody(b.GetID()); }, drifts(b, on) { b.SetAllowSleeping(!on); },
     place(b, p) { P.Set(...p); bi.SetPosition(b.GetID(), P, J.EActivation_DontActivate); }, vel(b, v, w) { V.Set(...v); b.SetLinearVelocity(V); V.Set(...w); b.SetAngularVelocity(V); },
     read(b, s) { let q = b.GetCenterOfMassPosition(); s.p[0] = q.GetX(); s.p[1] = q.GetY(); s.p[2] = q.GetZ(); q = b.GetPosition(); s.m[0] = q.GetX(); s.m[1] = q.GetY(); s.m[2] = q.GetZ(); q = b.GetRotation(); s.q[0] = q.GetX(); s.q[1] = q.GetY(); s.q[2] = q.GetZ(); s.q[3] = q.GetW();
       q = b.GetLinearVelocity(); s.v[0] = q.GetX(); s.v[1] = q.GetY(); s.v[2] = q.GetZ(); q = b.GetAngularVelocity(); s.w[0] = q.GetX(); s.w[1] = q.GetY(); s.w[2] = q.GetZ(); },
@@ -117,7 +117,7 @@ function pushes(o) { const C = o.C, m = o.d.m, v = o.s.v, R = [0, 1, 2].map(i =>
 // alike, the upper one), so each contact counts once and a light thing never gets a heavy one's torque
 const U = [0, 0, 0], O = [0, 0, 0], Y = [0, 0, 0], n3 = [0, 0, 0], rolls = (a, b) => Math.abs(a.d.m - b.d.m) < 0.01 * (a.d.m + b.d.m) ? a.s.p[1] > b.s.p[1] : a.d.m < b.d.m;
 function rolling(o, dt) { const { r, m } = o.d, { v, w, ax } = o.s, F = o.F, C = o.C, n = n3; let jn = 0; for (const x of [U, O, Y, n]) x.fill(0);
-  for (let i = 0; i < C.n; i++) { const c = C[i], N = c.N, b = c.o; if (!(N > 0)) continue; if (b && !rolls(o, b)) { for (let j = 0; j < 3; j++) Y[j] += N * c.n[j]; continue; } /* (what lies on it or leans on it pushes it as the water does) */ jn += N; for (let j = 0; j < 3; j++) n[j] += N * c.n[j];
+  for (let i = 0; i < C.n; i++) { const c = C[i], N = c.N, b = c.o; if (!(N > 0)) continue; if (b && !b.fix && !rolls(o, b)) { for (let j = 0; j < 3; j++) Y[j] += N * c.n[j]; continue; } /* (what lies on it or leans on it pushes it as the water does) */ jn += N; for (let j = 0; j < 3; j++) n[j] += N * c.n[j];
     if (!b) continue; const q = b.s.w, x = c.p[0] - b.s.p[0], y = c.p[1] - b.s.p[1], z = c.p[2] - b.s.p[2]; // (rolling on a thing that moves itself counts from that thing)
     U[0] += N * (b.s.v[0] + q[1] * z - q[2] * y); U[1] += N * (b.s.v[1] + q[2] * x - q[0] * z); U[2] += N * (b.s.v[2] + q[0] * y - q[1] * x); for (let j = 0; j < 3; j++) O[j] += N * q[j]; }
   if (!(jn > 0)) return; for (let j = 0; j < 3; j++) { n[j] /= jn; U[j] /= jn; O[j] /= jn; } // (n: the mean, shorter than 1 where contacts face each other; there the way to the line between them is shorter too)
@@ -128,10 +128,15 @@ function rolling(o, dt) { const { r, m } = o.d, { v, w, ax } = o.s, F = o.F, C =
 // ---- one thing as it is before it is let go. b: as T.add takes it; px, cell: metres of a cell of the ground and of the water
 const turned = o => { const s = o.s, q = o.qp = o.d.wood ? mulq(s.q, [0, 0, SQ, SQ]) : s.q.slice(); s.ax[0] = 1 - 2 * (q[1] * q[1] + q[2] * q[2]); s.ax[1] = 2 * (q[0] * q[1] + q[3] * q[2]); s.ax[2] = 2 * (q[0] * q[2] - q[3] * q[1]); }; // (Jolt's bar lies along y, the page's along x)
 const thing = (b, px, cell) => { const { r, hl, rho, sd } = b, wood = rho < 1, V = Math.PI * r * r * (2 * hl + 4 / 3 * r), y = b.yaw / 2, t = b.tilt / 2, q = b.at ? b.at.slice(3).map(v => v / Math.hypot(...b.at.slice(3))) : [Math.sin(t) * Math.sin(y), Math.sin(y) * Math.cos(t), Math.sin(t) * Math.cos(y), Math.cos(y) * Math.cos(t)], spin = f => b.at ? 0 : (fract(sd * f) - 0.5) * (wood ? 0.6 : 5), p = b.at ? b.at.slice(0, 3) : [b.x, 0, b.z];
-  const o = { i: 0, gen: 0, d: { r, hl, rho, sd, wood, V, m: KG * rho * V, ns: hl > 1.2 * r ? 7 : hl > 0.05 * r ? 3 : 1, lv: clamp(Math.floor(Math.log2(1.1 * r / px)), 0, LV - 1) }, b: null, W: null, in: false, wet: 0, sl: true, low: false, held: null, F0: null, z: [0, -1e9, 0], far: 2 * cell, from: 0, splash: null,
+  const o = { i: 0, gen: 0, d: { r, hl, rho, sd, wood, V, m: KG * rho * V, ns: hl > 1.2 * r ? 7 : hl > 0.05 * r ? 3 : 1, lv: clamp(Math.floor(Math.log2(1.1 * r / px)), 0, LV - 1) }, b: null, W: null, in: false, wet: 0, sl: true, fix: false, old: false, home: [0, -1e9, 0], hot: 0, st: [0, -1e9, 0, 0, 0, 0, 0], sot: 0, pw: false, pf: false, low: false, held: null, F0: null, z: [0, -1e9, 0], far: 2 * cell, from: 0, splash: null,
     s: { p, m: p.slice(), q: wood ? mulq(q, [0, 0, -SQ, SQ]) : q, v: [0, 0, 0], w: [spin(3.7), spin(5.3), spin(9.1)], ax: [1, 0, 0] },
     C: Object.assign([], { n: 0 }), v0: [0, 0, 0], J0: [0, 0, 0], F: [0, 0, 0], T: [0, 0, 0], K: new Float64Array(14), L: new Float64Array(14), sp: new Float64Array(7), white: new Float64Array(7), wide: Math.max(1.3 * r, 1.6 * cell) };
   o.area = Math.PI * o.wide * o.wide / 3; turned(o); return o; };
+
+// how far apart two things are, both taken as round bars, a where it will have fallen to in t seconds
+const gap = (a, b, t) => { const A = a.s, B = b.s, x = A.p[0] + t * A.v[0] - B.p[0], y = A.p[1] + t * (A.v[1] - G * t / 2) - B.p[1], z = A.p[2] + t * A.v[2] - B.p[2], ha = a.d.hl, hb = b.d.hl, R = a.d.r + b.d.r, far = Math.hypot(x, y, z) - R; if (far > ha + hb + R) return far - ha - hb;
+  const [ax, ay, az] = A.ax, [bx, by, bz] = B.ax, c = ax * bx + ay * by + az * bz, da = x * ax + y * ay + z * az, db = x * bx + y * by + z * bz; let i = 0, j = 0; for (let k = 0; k < 4; k++) { j = clamp(db + i * c, -hb, hb); i = clamp(j * c - da, -ha, ha); }
+  return Math.hypot(x + i * ax - j * bx, y + i * ay - j * by, z + i * az - j * bz) - R; };
 
 // ---- a throw nobody sees, before the first real one: the browser gets a program's parts ready when they are first used, and that made the first picture with a new thing in it four times as long as later ones.
 // Four stones and a log fall on a piece of ground with water on it, in a world that is still empty, a few steps at a time so that no picture waits
@@ -139,15 +144,15 @@ async function rehearse(w) { const c = 1 / 64, h = new Float32Array(TS * TS), re
   w.size(0.5); w.listen(true); const bed = [0, 1].map(lv => w.tile(h, 0, 0, c, c, lv)); await rest();
   for (let i = 0; i < 5; i++) { const o = thing({ x: 1 + 0.03 * i, z: 1, r: 0.03, hl: i ? 0.012 : 0.3, rho: i ? 2.65 : 0.55, sd: 0.17 * i + 0.1, yaw: i, tilt: 0.2 }, c, 2 * c), { d, s } = o; s.m[1] = s.p[1] = 0.06 + 0.07 * i; o.W = new Float32Array(56); for (let k = 0; k < 7; k++) { o.W.set([0.05, 0.5, 0.1, 0], 4 * k); o.W.set([0.01, 0.01, s.p[0], s.p[2]], 28 + 4 * k); }
     o.b = d.wood ? w.log(d, s.m, s.q) : w.stone(d, s.m, s.q); w.made(o); w.wake(o.b); w.vel(o.b, s.v, s.w); all.push(o); await rest(); }
-  for (let k = 0; k < 60; k++) { for (const o of all) { w.read(o.b, o.s); turned(o); o.sl = false; if (o.d.wood) pushes(o); water(o, 0.01, 1, 1); } rolling(all[0], 0.01); for (const o of all) { w.push(o.b, o.F, o.T); o.C.n = 0; } w.step(0.01); if (k % 5 === 4) await rest(); }
+  for (let k = 0; k < 60; k++) { for (const o of all) { w.read(o.b, o.s); turned(o); o.sl = false; if (o.d.wood) pushes(o); water(o, 0.01, 1, 1); } rolling(all[0], 0.01); for (const o of all) { w.push(o.b, o.F, o.T); o.C.n = 0; } w.step(0.01); if (k === 30) { w.fix(all[1].b); gap(all[0], all[1], 0.1); w.wake(all[1].b); } if (k % 5 === 4) await rest(); }
   for (const o of all) w.gone(o.b); for (const b of bed) w.gone(b); w.listen(false); }
 
 // ---- the ground, in tiles of 128 cells of the page's own fine ground. Read back when a thing comes near, and again after an edit
 function ground(L, D, wake) { const cx = D[0] / L.terr.w, cz = D[1] / L.terr.h, M = new Map(); let ver = 0, busy = 0, reads = 0, dead = false;
   const bare = t => t.b.forEach((b, i) => { if (b) W.gone(b); t.b[i] = null; }), shape = (t, lv) => { t.b[lv] = W.tile(t.h, (t.i * TC + 0.5) * cx, (t.j * TC + 0.5) * cz, cx, cz, lv); };
   const ask = t => { const P = passes(), v = t.ask = ver; busy++; reads++; E.pass(P.t, { uTerr: L.terr, uAt: [t.i * TC, t.j * TC] }, P.T); E.read(P.T, TS, TS, a => { busy--; t.ask = -1; if (dead) return;
-    const h = new Float32Array(TS * TS); let d = !t.h; for (let i = 0; i < h.length; i++) { h[i] = a[4 * i]; if (!d && Math.abs(h[i] - t.h[i]) > 1e-6) d = true; } t.ver = v; if (!d) return;
-    const old = t.h, had = t.b.map(b => !!b); bare(t); t.h = h; had.forEach((b, i) => { if (b) shape(t, i); }); if (old) wake(t.i * TC * cx, t.j * TC * cz, (t.i + 1) * TC * cx, (t.j + 1) * TC * cz);
+    const h = new Float32Array(TS * TS); let d = !t.h, i0 = TS, i1 = -1, j0 = TS, j1 = -1; for (let i = 0; i < h.length; i++) { h[i] = a[4 * i]; if (t.h && Math.abs(h[i] - t.h[i]) > 1e-6) { const x = i % TS, z = (i - x) / TS; d = true; i0 = Math.min(i0, x); i1 = Math.max(i1, x); j0 = Math.min(j0, z); j1 = Math.max(j1, z); } } t.ver = v; if (!d) return;
+    const old = t.h, had = t.b.map(b => !!b); bare(t); t.h = h; had.forEach((b, i) => { if (b) shape(t, i); }); if (old) wake((t.i * TC + i0) * cx, (t.j * TC + j0) * cz, (t.i * TC + i1 + 1) * cx, (t.j * TC + j1 + 1) * cz); // (what lies where it changed)
     if (M.size > 200) for (const [k, q] of M) if (q.h && q.used < reads - 200) { bare(q); M.delete(k); } }, () => { busy--; t.ask = -1; }); };
   return { cx, stale() { ver++; }, free() { dead = true; for (const t of M.values()) bare(t); M.clear(); },
     // how high it is at x, z; lv: as Jolt has it for things of that size, without what is narrower than its cells
@@ -163,51 +168,71 @@ export const Things = function (L, cfg, SPL) {
   const u = cfg.unit || 1, D = cfg.domain, cell = D[0] / L.state.a.w, X = new Float32Array(4 * N * ROWS), list = new Array(N).fill(null); let gr = null, pic = 0, time = 0, lead = 0, answers = [], splash = [], terrVer = 0, dirty = false, still = true;
   const T = { n: 0, max: N, list, tex: E.tex(N, ROWS, { nearest: true }), gen: 0, wet: false, foam: false, rest: null, load, cost: { ms: 0, top: 0, late: 0, awake: 0, steps: 0, raised: 0 } }; E.clear(T.tex);
   passes(); // (its shaders asked for when the scene opens: `npm run shaders` translates what a scene asks for then)
-  const wake = o => { W.wake(o.b); o.F0 = null; o.z[1] = -1e9; }, drop = i => { const o = list[i]; list[i] = null; if (o && o.b) { W.gone(o.b); const p = o.s.p, R = o.d.r + o.d.hl; for (const q of list) if (q && q.b && !q.held && Math.hypot(...q.s.p.map((x, k) => x - p[k])) < 1.1 * (R + q.d.r + q.d.hl)) wake(q); } } /* (what lay on it falls) */;
+  // At rest a thing is fixed, as a part of the ground (o.fix): a throw onto a heap of 240 pebbles woke them all, and a picture then took ten times as long. It is let loose again when something hits it, when what it may rest on
+  // leaves its place, when the ground under it changes, and when the water's push on it changes
+  const wake = o => { W.wake(o.b); o.fix = o.old = false; o.sl = false; o.F0 = null; o.z[1] = -1e9; o.home = o.s.p.slice(); o.hot = time - 1; o.sot = time; }, clear = i => { for (let k = 0; k < ROWS; k++) X.fill(0, 4 * (N * k + i), 4 * (N * k + i) + 4); };
+  // has it kept its place, to a fiftieth of its radius, four times as long as it takes to topple (a quarter of a second for a stone of 4 cm)? Each thing by itself: Jolt lays to rest only a whole heap of touching things at once, and a heap that is still being poured never slept
+  const rests = o => { const { p, q } = o.s, S = o.st, { r, hl } = o.d, k = q[0] * S[3] + q[1] * S[4] + q[2] * S[5] + q[3] * S[6] < 0 ? -1 : 1; if (o.drifts || Math.hypot(p[0] - S[0], p[1] - S[1], p[2] - S[2]) + 2 * (r + hl) * Math.hypot(q[0] - k * S[3], q[1] - k * S[4], q[2] - k * S[5], q[3] - k * S[6]) > 0.02 * r) { o.st = [...p, ...q]; o.sot = time; return false; } return time - o.sot > 4 * Math.sqrt((r + hl) / G); };
+  const left = (o, p) => { const s = o.s, v = s.v, was = s.p; s.p = p; s.v = [0, 0, 0]; for (const q of list) if (q && q.fix && q !== o && q.s.p[1] > p[1] - 0.3 * q.d.r && gap(o, q, 0) < 0.15 * Math.min(o.d.r, q.d.r)) wake(q); s.p = was; s.v = v; }; // (o was at p and is there no more: what lay on it or leaned on it)
+  const drop = i => { const o = list[i]; list[i] = null; clear(i); if (o && o.b) { W.gone(o.b); left(o, o.fix ? o.s.p : o.home); } };
   const changed = () => { T.n = 0; dirty = true; still = false; let r = 9; list.forEach((o, i) => { if (o) { T.n = i + 1; r = Math.min(r, o.d.r); } }); T.h = clamp(0.32 * Math.sqrt(r / G), 0.006, 0.04); if (W && mine === T && T.n) W.size(Math.min(1, 10 * r)); };
+  // T.room(k, x, z): is there room for k more? When all places are taken, things out of sight (T.hidden, 18-look.js) make room, the furthest from x, z first; one that can be seen is never taken away
+  T.hidden = () => false; const out = (x, z) => list.reduce((a, o, i) => { const d = o && T.hidden(o) ? Math.hypot(o.s.p[0] - x, o.s.p[2] - z) : -1; return d > a[0] ? [d, i] : a; }, [-1, -1])[1];
+  T.room = k => list.reduce((n, o) => n + (!o || T.hidden(o) ? 1 : 0), 0) >= k;
   // T.add([{ x, z, r, hl, rho, sd, yaw, tilt, at }], high): let go together (high: from the height a rock is, with a splash; at: [x, y, z, turn], put back there, still); gives their numbers. T.gens(numbers): a number is
   // used again when its thing is gone, but never with the same gen. T.where(number, gen): [x, y, z, turn], 0 once it is gone, undefined before it is let go
   T.add = (things, high) => { const big = things.reduce((a, b) => a && a.r >= b.r ? a : b, null), rk = big ? big.hl > 3 * big.r ? 1.7 * big.r : big.r / 0.75 : 0, H = high ? Math.min(0.5, 0.1 + 4 * rk * u) / u : big ? 0.3 * big.r : 0, ids = [];
-    for (const b of things) { let i = list.indexOf(null); if (i < 0) { list.forEach((o, k) => { if (!ids.includes(k) && (i < 0 || o.gen < list[i].gen)) i = k; }); drop(i); } // (all in use: the oldest goes)
+    for (const b of things) { let i = list.indexOf(null); if (i < 0) i = out(b.x ?? b.at[0], b.z ?? b.at[2]); if (i < 0) break; if (list[i]) drop(i);
       const o = list[i] = thing(b, D[0] / L.terr.w, cell); Object.assign(o, { i, gen: ++T.gen, from: b.at ? 0 : H * (1 + 0.6 * fract(b.sd * 7.31)) + b.r, splash: high && b === big ? { r: rk, t: Math.sqrt(2 * H / G) } : null }); ids.push(i); }
     changed(); return ids; };
   T.gens = ids => ids.map(i => list[i] ? list[i].gen : 0); T.where = (i, gen) => { const o = list[i]; return !o || o.gen !== gen ? 0 : o.b ? [...o.s.m, ...o.qp] : undefined; };
-  T.remove = (ids, gens) => { ids.forEach((i, k) => { if (list[i] && list[i].gen === gens[k]) drop(i); }); splash = []; changed(); }; T.clear = () => { for (let i = 0; i < N; i++) drop(i); splash = []; T.cost.top = 0; if (gr) gr.stale(); /* (Reset makes the ground anew without a word) */ changed(); };
+  T.remove = (ids, gens) => { ids.forEach((i, k) => { if (list[i] && list[i].gen === gens[k]) drop(i); }); splash = []; changed(); }; T.clear = () => { list.forEach((o, i) => { list[i] = null; if (o && o.b) W.gone(o.b); }); X.fill(0); splash = []; T.cost.top = 0; if (gr) gr.stale(); /* (Reset makes the ground anew without a word) */ changed(); };
   // the world taken over for another scene: this one's things stay where they are, and go on from there if it comes back
-  T.leave = () => { for (const o of list) if (o && o.b) { W.gone(o.b); Object.assign(o, { b: null, W: null, from: 0, held: null, F0: null, drifts: false }); o.C.n = 0; } gr.free(); gr = null; answers = []; };
-  const take = () => { if (mine) mine.leave(); mine = T; terrVer = L.terrVer || 0; gr = ground(L, D, (x0, z0, x1, z1) => { for (const o of list) if (o && o.b && !o.held) { const R = o.d.r + o.d.hl, [x, , z] = o.s.p; if (x > x0 - R && x < x1 + R && z > z0 - R && z < z1 + R) wake(o); } }); changed(); };
+  T.leave = () => { for (const o of list) if (o && o.b) { W.gone(o.b); Object.assign(o, { b: null, W: null, from: 0, fix: false, held: null, F0: null, drifts: false }); o.C.n = 0; } gr.free(); gr = null; answers = []; };
+  const take = () => { if (mine) mine.leave(); mine = T; terrVer = L.terrVer || 0; gr = ground(L, D, (x0, z0, x1, z1) => { for (const o of list) if (o && o.b && !o.held) { const R = 1.5 * o.d.r + o.d.hl, [x, , z] = o.s.p; if (x > x0 - R && x < x1 + R && z > z0 - R && z < z1 + R) wake(o); } }); changed(); };
   // let go, once the ground and the water under it are known: from the height above the higher of the two
   const begin = o => { const { d, s } = o; if (!o.W || !gr.need(s.p[0], s.p[2], d.r + d.hl, 0, d.lv)) return; if (o.from) { let y = -1e3; for (let i = 0; i < d.ns; i++) { const a = at(d, i), g = gr.bed(s.p[0] + s.ax[0] * a, s.p[2] + s.ax[2] * a), dp = o.W[4 * i]; y = Math.max(y, Math.max(g, dp > 1e-4 / u ? o.W[4 * i + 3] + dp : g) - s.ax[1] * a); } s.p[1] = s.m[1] = y + o.from; }
-    if (o.splash && SPL) splash.push({ t: L.time + o.splash.t, x: s.p[0], z: s.p[2], r: o.splash.r, sd: d.sd }); o.b = d.wood ? W.log(d, s.m, s.q) : W.stone(d, s.m, s.q); W.made(o); W.wake(o.b); W.vel(o.b, s.v, s.w); };
+    if (o.splash && SPL) splash.push({ t: L.time + o.splash.t, x: s.p[0], z: s.p[2], r: o.splash.r, sd: d.sd }); o.b = d.wood ? W.log(d, s.m, s.q) : W.stone(d, s.m, s.q); W.made(o); if (o.from) { W.wake(o.b); W.vel(o.b, s.v, s.w); o.sl = false; } else { W.fix(o.b); o.fix = o.old = o.sl = true; } }; // (put back: fixed where it lay)
   // the water at each thing, asked for now
   const gather = () => { const P = passes(), S = { pic, time, who: list.slice() }; E.pass(P.g, { uB: T.tex, uState: L.state.a, uSimB: L.simB, uDomain: D, uGk: [lead, u, gr.cx, T.n] }, P.G); E.read(P.G, 14, T.n, a => { S.a = a; answers.push(S); }, () => {}); };
   T.step = dt => { if (!T.n) return; if (!W) { if (!failed) load().catch(() => {}); return; } if (mine !== T) take(); const t0 = now(); pic++;
     while (splash.length && L.time >= splash[0].t) { const s = splash.shift(); if (!SPL.fall) SPL.land(s.x, s.z, s.r, 0, s.sd, () => {}); } if ((L.terrVer || 0) !== terrVer) { terrVer = L.terrVer || 0; gr.stale(); }
     if (answers.length) { const S = answers.pop(); answers = []; S.who.forEach((o, i) => { if (o && list[i] === o && 56 * (i + 1) <= S.a.length) o.W = S.a.subarray(56 * i, 56 * i + 56); }); lead += 0.1 * (time - S.time + 0.5 * dt - lead); T.cost.late += 0.1 * (pic - S.pic - T.cost.late); }
-    // which can go, and in how many steps: none moves more than two thirds of its radius in one, 24 at most
-    let n = Math.max(2, Math.ceil(dt / T.h)), live = 0, wait = false; for (const o of list) if (o) { if (!o.b) begin(o); if (!o.b) { wait = true; continue; } const s = o.s, R = o.d.r + o.d.hl, sp = Math.hypot(...s.v), ok = gr.need(s.p[0], s.p[2], R + sp * dt, 0.15 * Math.hypot(s.v[0], s.v[2]) + 2 * o.d.r, o.d.lv);
-        if (o.held) { if (ok) { W.wake(o.b); W.vel(o.b, o.held.v, o.held.w); o.held = null; } } else if (!ok && o.b.IsActive()) { o.held = { v: s.v.slice(), w: s.w.slice() }; W.sleep(o.b); } // (held where its ground has not come back yet)
-        if (!o.held && o.b.IsActive()) { live++; const wa = s.w[0] * s.ax[0] + s.w[1] * s.ax[1] + s.w[2] * s.ax[2], wp = Math.sqrt(Math.max(0, s.w[0] ** 2 + s.w[1] ** 2 + s.w[2] ** 2 - wa * wa)); n = Math.max(n, Math.ceil(dt * (sp + wp * o.d.hl + G * dt) / (o.d.r / 1.5))); /* (a bar turning about its own length sweeps nothing) */ } }
-    n = Math.min(24, n); const h = dt / n, goes = list.filter(o => o && o.b && !o.held), logs = goes.filter(o => o.d.wood); W.listen(logs.length > 0); for (const o of goes) { o.K.fill(0); o.L.fill(0); o.sp.fill(0); }
+    // which can go, and in how many steps: none moves more than two thirds of its radius in one, 24 at most. What is fixed is looked at every sixth picture only
+    let n = Math.max(2, Math.ceil(dt / T.h)), wait = 0, news = 0; const turn = o => (pic + o.i) % 6 === 0 || !o.F0, goes = [], fixed = [];
+    for (const o of list) if (o) { if (!o.b && news < 8) { begin(o); if (o.b) news++; } if (!o.b) { wait++; continue; } const { s, d } = o, R = d.r + d.hl; if (o.old) wait++; if (o.fix) { if (turn(o)) gr.need(s.p[0], s.p[2], R, 0, d.lv); fixed.push(o); continue; }
+      const sp = Math.hypot(...s.v), ok = gr.need(s.p[0], s.p[2], R + sp * dt, 0.15 * Math.hypot(s.v[0], s.v[2]) + 2 * d.r, d.lv);
+      if (o.held) { if (!ok) continue; W.wake(o.b); W.vel(o.b, o.held.v, o.held.w); o.held = null; } else if (!ok && o.b.IsActive()) { o.held = { v: s.v.slice(), w: s.w.slice() }; W.sleep(o.b); continue; } // (held where its ground has not come back yet)
+      goes.push(o); }
+    // what is hit by something that would give it more than a quarter of sqrt(g r), or lay on a thing that has left its place, is let loose; and what was put back, a few at a time from the lowest up (the ground may have changed since)
+    for (const o of goes) { const { s, d } = o, v = Math.hypot(...s.v); if (Math.hypot(...s.p.map((x, i) => x - o.home[i])) > 0.15 * d.r) { const p = o.home, t = time - o.hot; o.home = s.p.slice(); o.hot = time; if (t > 0.25) left(o, p); }
+      const hit = fixed.filter(q => q.fix && v * d.m / (d.m + q.d.m) > 0.25 * Math.sqrt(G * q.d.r) && s.v[0] * (q.s.p[0] - s.p[0]) + s.v[1] * (q.s.p[1] - s.p[1]) + s.v[2] * (q.s.p[2] - s.p[2]) > 0), k = Math.min(12, Math.ceil(3 * v * dt / d.r)); // (along its way in this picture, up to the first that it meets)
+      for (let i = 0, on = hit.length > 0; on && i <= k; i++) for (const q of hit) if (gap(o, q, i * dt / k) < 0.15 * Math.min(d.r, q.d.r)) { wake(q); on = false; } }
+    if (wait && goes.length < 12) fixed.filter(o => o.old).sort((a, b) => a.s.p[1] - b.s.p[1]).slice(0, 12 - goes.length).forEach(wake);
+    for (const o of goes) { const s = o.s, wa = s.w[0] * s.ax[0] + s.w[1] * s.ax[1] + s.w[2] * s.ax[2], wp = Math.sqrt(Math.max(0, s.w[0] ** 2 + s.w[1] ** 2 + s.w[2] ** 2 - wa * wa)); n = Math.max(n, Math.ceil(dt * (Math.hypot(...s.v) + wp * o.d.hl + G * dt) / (o.d.r / 1.5))); } // (a bar turning about its own length sweeps nothing)
+    n = Math.min(24, n); const h = dt / n, seen = [];
+    // the water's push on what is fixed. That is let loose when the push has changed by 5% of its weight, or when it floats and is pushed: unless that did not move it the last time, because something holds it
+    for (const o of fixed) { if (o.fix) { if (!turn(o)) continue; const F = o.F, Z = o.F0, mg = o.d.m * G; o.K.fill(0); o.L.fill(0); o.sp.fill(0); water(o, h, u, n); seen.push(o);
+        if ((Z && Math.hypot(F[0] - Z[0], F[1] - Z[1], F[2] - Z[2]) > 0.05 * mg) || (F[1] > 0.95 * mg && Math.hypot(F[0], F[2]) > 0.001 * mg && Math.hypot(...o.s.p.map((x, i) => x - o.z[i])) > 0.02 * o.d.r)) { wake(o); o.z = o.s.p.slice(); } else if (!Z) o.F0 = F.slice(); } if (!o.fix) goes.push(o); }
+    const logs = goes.filter(o => o.d.wood), live = goes.length; W.listen(logs.length > 0); for (const o of goes) { o.K.fill(0); o.L.fill(0); o.sp.fill(0); }
     const give = o => { for (let i = 0; i < 3; i++) { o.v0[i] = o.s.v[i]; o.J0[i] = h * (o.F[i] - (i === 1 ? o.d.m * G : 0)); } W.push(o.b, o.F, o.T); };
-    for (let k = 0; k < n; k++) {
-      for (const o of goes) { o.sl = !o.b.IsActive(); if (o.sl) { o.C.n = 0; o.s.v.fill(0); o.s.w.fill(0); if (k) continue; } else { W.read(o.b, o.s); turned(o); if (o.d.wood) pushes(o); } water(o, h, u, o.sl ? n : 1); }
+    if (live) for (let k = 0; k < n; k++) {
+      for (const o of goes) { o.sl = !o.b.IsActive(); if (o.sl) { o.C.n = 0; o.s.v.fill(0); o.s.w.fill(0); continue; } W.read(o.b, o.s); turned(o); if (o.d.wood) pushes(o); water(o, h, u, 1); }
       for (const o of logs) if (!o.sl) rolling(o, h);
-      for (const o of goes) { const F = o.F; if (!o.sl) { o.F0 = null; give(o); continue; } if (k) continue; const Z = o.F0, mg = o.d.m * G; // (a sleeper is woken when the water's push has changed by 5% of its weight, or when it floats and is pushed: unless that did not move it the last time, because something holds it)
-        if ((Z && Math.hypot(F[0] - Z[0], F[1] - Z[1], F[2] - Z[2]) > 0.05 * mg) || (F[1] > 0.95 * mg && Math.hypot(F[0], F[2]) > 0.001 * mg && Math.hypot(...o.s.p.map((x, i) => x - o.z[i])) > 0.02 * o.d.r)) { o.z = o.s.p.slice(); W.wake(o.b); o.F0 = null; give(o); live++; } else if (!Z) o.F0 = F.slice(); }
-      if (!live) break; for (const o of logs) o.C.n = 0; W.step(h); }
+      for (const o of goes) if (!o.sl) give(o); for (const o of logs) o.C.n = 0; W.step(h); }
     for (const o of logs) { const f = !o.sl && o.in && !o.C.n && (Math.hypot(...o.s.v) > 0.002 / u || Math.max(...o.sp) > 0.002 / u); if (f !== o.drifts) W.drifts(o.b, o.drifts = f); } // (Jolt lays to rest what is slow: not a log that drifts in a slow current and touches nothing)
-    X.fill(0); T.wet = T.foam = false; let gone = false;
-    for (const o of list) if (o) { const { r, hl, rho, sd, wood, ns } = o.d, s = o.s, i = 4 * o.i, put = (row, a, b, c, d) => { const k = 4 * N * row + i; X[k] = a; X[k + 1] = b; X[k + 2] = c; X[k + 3] = d; };
-        if (o.b && !o.held) { W.read(o.b, s); o.sl = !o.b.IsActive(); if (o.sl) { s.v.fill(0); s.w.fill(0); } turned(o);
-          // never under the ground, as Jolt has it for this thing (measured on the finest ground, a stone beside a point narrower than itself was lifted without end): raised by a few of its radii a second at most (a rock dropped on it, a stone that slipped through)
-          if (!o.sl) { const g = gr.bed(s.p[0], s.p[2], o.d.lv); if (g > -999 && s.p[1] < g + 0.05 * r) { if (!o.low) T.cost.raised++; o.low = true; const y = Math.min(g + 0.5 * r, s.p[1] + 2 * Math.sqrt(G * r) * dt); s.m[1] += y - s.p[1]; s.p[1] = y; s.v[1] = Math.max(0, s.v[1]); W.place(o.b, s.m); W.vel(o.b, s.v, s.w); o.C.n = 0; } else o.low = false; } }
-        const mg = 2 * (r + hl); if (!(s.p[0] >= -mg && s.p[2] >= -mg && s.p[0] <= D[0] + mg && s.p[2] <= D[1] + mg && s.p[1] >= -50)) { drop(o.i); gone = true; continue; } // (the water carried it out of the scene)
-        put(0, ...s.m, o.b ? wood ? 2 : 1 : 0.25); put(1, ...s.v, o.wet); put(2, ...o.qp); put(3, r, hl, rho, sd); if (!o.b || o.held || !o.in) continue;
-        for (let j = 0; j < ns; j++) { const a = at(o.d, j), kx = o.K[2 * j], kz = o.K[2 * j + 1], l = Math.hypot(kx, kz), most = 0.4 * o.W[4 * j] * o.sp[j] * o.area, e = l > most ? most / l : 1, f = o.white[j]; // (a thin sheet of water is slowed by less than half in one picture, not turned round)
-          const x = -(e * kx + o.L[2 * j]) / o.area, z = -(e * kz + o.L[2 * j + 1]) / o.area; if (x || z) T.wet = true; if (f) T.foam = true; put(4 + j, s.p[0] + s.ax[0] * a, s.p[2] + s.ax[2] * a, x, z); put(11 + j, f, o.wide, 0, 0); } }
-    if (gone) changed(); time += dt; const quiet = !live && !wait && goes.length === list.filter(o => o).length;
-    if (!quiet || T.wet || dirty) { E.flush(); E.put({ texture: T.tex.g }, X, { bytesPerRow: 16 * N, rowsPerImage: ROWS }, [N, ROWS]); dirty = false; } if (T.n && (!quiet || pic % 6 === 0)) gather();
+    // where each is now, and what the water loses by it: a column of X for each
+    let gone = false; for (const o of goes) { const { r, hl } = o.d, s = o.s; W.read(o.b, s); if ((o.sl = !o.b.IsActive() || rests(o))) { s.v.fill(0); s.w.fill(0); W.fix(o.b); o.fix = true; o.F0 = null; } turned(o);
+      // never under the ground, as Jolt has it for this thing (measured on the finest ground, a stone beside a point narrower than itself was lifted without end): raised by a few of its radii a second at most (a rock dropped on it, a stone that slipped through)
+      if (!o.sl) { const g = gr.bed(s.p[0], s.p[2], o.d.lv); if (g > -999 && s.p[1] < g + 0.05 * r) { if (!o.low) T.cost.raised++; o.low = true; const y = Math.min(g + 0.5 * r, s.p[1] + 2 * Math.sqrt(G * r) * dt); s.m[1] += y - s.p[1]; s.p[1] = y; s.v[1] = Math.max(0, s.v[1]); W.place(o.b, s.m); W.vel(o.b, s.v, s.w); o.C.n = 0; } else o.low = false; }
+      const mg = 2 * (r + hl); if (!(s.p[0] >= -mg && s.p[2] >= -mg && s.p[0] <= D[0] + mg && s.p[2] <= D[1] + mg && s.p[1] >= -50)) { drop(o.i); gone = true; } } // (the water carried it out of the scene)
+    const put = o => { const { r, hl, rho, sd, wood, ns } = o.d, s = o.s, w = (row, a, b, c, d) => { const k = 4 * (N * row + o.i); X[k] = a; X[k + 1] = b; X[k + 2] = c; X[k + 3] = d; }; clear(o.i); o.pw = o.pf = false;
+      w(0, ...s.m, o.b || !o.from ? wood ? 2 : 1 : 0.25); w(1, ...s.v, o.wet); w(2, ...o.qp); w(3, r, hl, rho, sd); if (!o.b || o.held || !o.in) return;
+      for (let j = 0; j < ns; j++) { const a = at(o.d, j), kx = o.K[2 * j], kz = o.K[2 * j + 1], l = Math.hypot(kx, kz), most = 0.4 * o.W[4 * j] * o.sp[j] * o.area, e = l > most ? most / l : 1, f = o.white[j]; // (a thin sheet of water is slowed by less than half in one picture, not turned round)
+        const x = -(e * kx + o.L[2 * j]) / o.area, z = -(e * kz + o.L[2 * j + 1]) / o.area; if (x || z) o.pw = true; if (f) o.pf = true; w(4 + j, s.p[0] + s.ax[0] * a, s.p[2] + s.ax[2] * a, x, z); w(11 + j, f, o.wide, 0, 0); } };
+    const fresh = new Set([...goes, ...seen]); T.wet = T.foam = false; for (const o of list) if (o) { if (dirty || !o.b || o.held || fresh.has(o)) put(o); T.wet ||= o.pw; T.foam ||= o.pf; }
+    if (gone) changed(); time += dt; const quiet = !live && !wait;
+    if (!quiet || dirty || seen.some(o => o.pw)) { E.flush(); E.put({ texture: T.tex.g }, X, { bytesPerRow: 16 * N, rowsPerImage: ROWS }, [Math.max(1, T.n), ROWS]); dirty = false; } if (T.n && (!quiet || pic % 6 === 0)) gather();
     if (quiet && !still && T.rest) T.rest(); still = quiet; const ms = now() - t0; T.cost.ms += 0.05 * (ms - T.cost.ms); T.cost.top = Math.max(T.cost.top, ms); T.cost.awake = live; T.cost.steps = n; };
   // its shaders asked for with the scene's first picture, out of sight, and Jolt a little after it
   T.warm = () => { const P = passes(); E.pass(P.g, { uB: T.tex, uState: L.state.a, uSimB: L.simB, uDomain: D, uGk: [0, u, 1, 0] }, P.G); E.pass(P.t, { uTerr: L.terr, uAt: [0, 0] }, P.T); setTimeout(() => load().catch(() => {}), 3000); };

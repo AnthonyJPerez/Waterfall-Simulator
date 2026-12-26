@@ -2726,8 +2726,11 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
       const white = k => { const U = ST(k); U.uFk[1] = cfg.domain[0] / TN[0]; E.draw({ p: BD.pT, U, target: S.trc.a, blend: 'add', count: 42 * BD.n }); };
       BD.run = dt => { if (!BD.n) return; BD.step(dt); if (K.bodW > 0 && BD.wet) react(K.bodW); if (K.bodF > 0 && BD.foam) white(dt * K.bodF); };
       // may any of them, or its shadow, be in the picture? Each in a ball that holds both; w1, h1: how far outside a side of the picture a ball of 1 begins to show
-      BD.seen = U => { if (!BD.n) return false; const e = U.uEye, c = U.uCam, h = U.uFov / 2, w = h * U.uRes[0] / U.uRes[1], w1 = Math.hypot(1, w), h1 = Math.hypot(1, h);
-        return BD.list.some(b => { if (!b || !b.b) return false; const p = b.s.p, x = p[0] - e[0], y = p[1] - e[1], z = p[2] - e[2], R = 4.4 * b.d.r + 1.8 * b.d.hl, f = i => x * c[i] + y * c[i + 1] + z * c[i + 2], q = f(6); return q > -R && Math.abs(f(0)) < q * w + R * w1 && Math.abs(f(3)) < q * h + R * h1; }); };
+      let from = null; const inView = U => { const e = U.uEye, c = U.uCam, h = U.uFov / 2, w = h * U.uRes[0] / U.uRes[1], w1 = Math.hypot(1, w), h1 = Math.hypot(1, h);
+        return b => { if (!b.b) return false; const p = b.s.p, x = p[0] - e[0], y = p[1] - e[1], z = p[2] - e[2], R = 4.4 * b.d.r + 1.8 * b.d.hl, f = i => x * c[i] + y * c[i + 1] + z * c[i + 2], q = f(6); return q > -R && Math.abs(f(0)) < q * w + R * w1 && Math.abs(f(3)) < q * h + R * h1; }; };
+      BD.seen = U => { from = U; if (!BD.n) return false; const f = inView(U); return BD.list.some(b => b && f(b)); };
+      // out of the picture now: such a thing may make room for a new one
+      BD.hidden = b => !!b.b && !!from && !inView(from)(b);
       BD.draw = (U, G) => { const V = Object.assign({}, U, ST(0), { uG: G, uAlb: L.alb }), c = 6 * Math.max(1, BD.n); E.draw({ p: BD.pS, U: V, count: c, target: E.hdr, depth: 'less', blend: 'premul' }); E.draw({ p: BD.pB, U: V, count: c, target: E.hdr, depth: 'less', depthWrite: true }); };
       // made with the scene's first picture, out of sight
       if (SPL) { const w0 = SPL.warm; SPL.warm = (U, G) => { w0(U, G); if (BD.n) return; BD.warm(); BD.n = 1; react(0); white(0); BD.n = 0; BD.draw(U, G); }; } }
