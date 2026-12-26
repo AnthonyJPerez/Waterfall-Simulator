@@ -52,12 +52,18 @@
 - **In:** falling water takes 0.2 (1 − v₀/V) √(fall / thickness) of its flow (Ervine), from v₀ = 0.8 m/s for broken water (Bin 1993), and carries it about 17 V b deep, V its speed and b its
   thickness. A jump takes 0.018 (Fr − 1)^1.25. `AIR_LAND` 0.85, because falls land at their real speed since version 115 and take in 11 to 16% more.
 - **Out:** bubbles rise at 0.25 m/s at 3 mm, 0.19 at 2 mm, 0.12 at 1 mm. They are 1 mm wide under a fall of 3 cm and 3 mm from 30 cm on (Redor and others 2024).
+- **The last of a cloud:** no bubble rises more slowly than one half a millimetre wide, 0.05 m/s (`AIR_MIN`). Before, what was left rose ever more slowly and never came up: a grey veil lay over
+  Rock slide's pool to 1.8 m past the landing, where 128640 is clear from 0.6 to 1 m on.
+- **A tenth of a fresh cloud is fine bubbles** (`AIR_FINE`, read off the pictures). A tenth of what is there, not a fixed amount: averaged over the depth a fresh cloud holds 0.3 in Rock slide
+  and Dribbly stream, 2 in Garden falls and Ledge falls (1 = 9% air), so the page measures it. With one fixed amount either Rock slide's pool is milky or Ledge falls has no haze.
+- **A deep pool drowns the jump.** A free jump takes its air in along its roller, about six times as long as the water behind it is deep. Where the pool is deeper than that the fast water dives,
+  and the stretch is shorter by as much (`AIR_DROWN`). Rock slide's pool took air in up to 1 m from the landing.
 - **Foam on top:** 1.8 mm of air closes the surface once. In fresh water it lasts 2.2 to 2.5 s, in salt water half as long again (Monahan and Zietlow).
 - **Where the white lies:** in 9 cm of water nearly all of it is on top, in deep water most is below the surface.
 - **A flume with a 15 cm step at 6.7 L/s for each metre** (Peruzzo 2023): most bubbles are up within 10 cm, all by 30. Small creek and Forest creek match.
 - **How far white reaches** goes with the flow for each metre of width over the rise speed. 358693: closed for about one fall height, milky for half a height more.
 - **The edge of the white** (358693): it fades out over 0.14 to 0.18 of the fall's height. Alike after 0.25 / 0.5 / 1 s: 0.57 / 0.39 / 0.24.
-- **Failed:** a fixed life for foam without carrying it (a heap that came and went); no eddies (a hard edge); fine bubbles rising at 0.1 m/s; a cloud of fine bubbles that grows with the fall's
+- **Failed:** a fixed life for foam without carrying it (a heap that came and went); no eddies (a hard edge); a fixed amount of fine bubbles that rise at 0.09 m/s or faster (Ledge falls' water clear a hand past its white); a cloud of fine bubbles that grows with the fall's
   height (an even fog over half the pool); more light sent back by small bubbles everywhere (a milky pool).
 
 ## The current off a landing

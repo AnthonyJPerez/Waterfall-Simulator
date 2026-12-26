@@ -1459,11 +1459,12 @@ void main(){
       S.wvT = E.tex(33, 4, { fmt: 'rgba16f' }); const T = WAVE_TAB, a = new Float32Array(33 * 4 * 4); T.forEach((r, x) => { for (let y = 0; y < 4; y++) for (let k = 0; k < 4; k++) a[4 * (y * 33 + x) + k] = r[4 * y + k]; });
       E.put({ texture: S.wvT.g }, CK.f16(a), { bytesPerRow: 33 * 8, rowsPerImage: 4 }, [33, 4]); }
     // (v105) how fast the water comes down: sums over blocks of cells of power times speed, power, and the power of what falls in from above
-    const FH = { h: 0, sv: 0, s: 0, pl: 0, zb: 0, t: 0, n: -1 }; if (wavOn) { FH.T = E.tex(24, 16, { fmt: 'rgba32f', nearest: true });
+    const FH = { h: 0, sv: 0, s: 0, pl: 0, zb: 0, t: 0, n: -1 }; if (wavOn) { FH.T = E.tex(48, 16, { fmt: 'rgba32f', nearest: true }); // (the right half: how dense the water's bubbles are, weighed by how many there are: see L.airM)
       FH.p = E.program(HEAD + `
-uniform sampler2D uState, uHitW; uniform vec4 uFhK; out vec4 o;
+uniform sampler2D uState, uHitW, uAir; uniform vec4 uFhK; out vec4 o;
 void main(){
-  ivec2 M=textureSize(uState,0), B=(M+ivec2(23,15))/ivec2(24,16), c0=ivec2(gl_FragCoord.xy)*B; float a=0., b=0., pl=0., zb=0., dx=uDomain.x/float(M.x);
+  ivec2 M=textureSize(uState,0), B=(M+ivec2(23,15))/ivec2(24,16), t=ivec2(gl_FragCoord.xy), c0=ivec2(t.x%24,t.y)*B; float a=0., b=0., pl=0., zb=0., dx=uDomain.x/float(M.x);
+  if(t.x>23){ for(int j=0;j<24;j++){ if(j>=B.y) break; for(int i=0;i<24;i++){ if(i>=B.x) break; ivec2 c=c0+ivec2(i,j); if(c.x>=M.x||c.y>=M.y) continue; vec4 q=texelFetch(uAir,c,0); float m=max(q.a,0.)*q.b, A=m*texelFetch(uState,c,0).x; a+=m*A; b+=A; } } o=vec4(a,b,0.,0.); return; }
   for(int j=0;j<24;j++){ if(j>=B.y) break; for(int i=0;i<24;i++){ if(i>=B.x) break; ivec2 c=c0+ivec2(i,j); if(c.x>=M.x||c.y>=M.y) continue;
     vec4 h=texelFetch(uHitW,c,0); if(h.g>0.){ float w=h.r/h.g, e=h.r*w*uFhK.x; a+=e*w; b+=e; pl+=e; if(h.b>0.) zb+=e*h.a/h.b; }
     vec4 q=texelFetch(uState,c,0); float v=length(q.yz); if(q.x<uFhK.y||v<0.2||v*v<2.9*9.81*q.x) continue; // (shooting water, its front: the next cell still shoots or not, the one after is slow and deeper)
@@ -1493,8 +1494,8 @@ void main(){
     S.churn = () => K.churnR > 0 ? K.churnR / cellH() / 18 : 1;
     L.fallH = () => FH.h || K.wvH; S.landB = landB;
     const fallH = dt => { const LF = L.falls, w = Math.sqrt(cfg.unit || 1); FH.t -= dt * w; if (FH.t > 0 || FH.busy) return; FH.t = 0.25; const hit = LF && LF.hit && LF.hitN !== FH.n; if (LF) FH.n = LF.hitN;
-      E.pass(FH.p, { uState: L.state.a, uHitW: hit ? LF.hit : rip0, uFhK: [hit && LF.Q ? LF.Q / dt : 0, 0.004 / (cfg.unit || 1), (cfg.unit || 1) ** 1.5, 0], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, FH.T); FH.busy = 1;
-      E.read(FH.T, 24, 16, a => { FH.busy = 0; let x = 0, y = 0, z = 0, b = 0; for (let i = 0; i < a.length; i += 4) { x += a[i]; y += a[i + 1]; z += a[i + 2]; b += a[i + 3]; } const e = Math.exp(-0.25 / 2); FH.sv = FH.sv * e + x; FH.s = FH.s * e + y; FH.pl = FH.pl * e + z; FH.zb = FH.zb * e + b; if (FH.s > 1e-9) FH.h = Math.min(3, Math.max(0.02, (FH.sv / FH.s) ** 2 / 19.62 * (cfg.unit || 1))); S.fallH = FH.h; S.fallS = FH.pl / Math.max(FH.s, 1e-9); }, () => { FH.busy = 0; }); };
+      E.pass(FH.p, { uState: L.state.a, uAir: L.airTex(), uHitW: hit ? LF.hit : rip0, uFhK: [hit && LF.Q ? LF.Q / dt : 0, 0.004 / (cfg.unit || 1), (cfg.unit || 1) ** 1.5, 0], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, FH.T); FH.busy = 1;
+      E.read(FH.T, 48, 16, a => { FH.busy = 0; let x = 0, y = 0, z = 0, b = 0, m = 0, n = 0; for (let i = 0; i < a.length; i += 4) { if (i / 4 % 48 > 23) { m += a[i]; n += a[i + 1]; continue; } x += a[i]; y += a[i + 1]; z += a[i + 2]; b += a[i + 3]; } const e = Math.exp(-0.25 / 2); FH.sv = FH.sv * e + x; FH.s = FH.s * e + y; FH.pl = FH.pl * e + z; FH.zb = FH.zb * e + b; if (FH.s > 1e-9) FH.h = Math.min(3, Math.max(0.02, (FH.sv / FH.s) ** 2 / 19.62 * (cfg.unit || 1))); if (n > 0 && !window.AIR_M) L.airM = m / n; S.fallH = FH.h; S.fallS = FH.pl / Math.max(FH.s, 1e-9); }, () => { FH.busy = 0; }); };
     const pWvP = wavOn && E.program(HEAD + `
 uniform sampler2D uState, uSimB, uHitW, uAir; uniform vec2 uSN; uniform vec4 uWP, uWP2;
 in vec2 vUV; out vec4 o;
