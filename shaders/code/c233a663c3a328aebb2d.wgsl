@@ -120,6 +120,7 @@ struct UB {
     uRaftA: f32,
     uRaftT: f32,
     uRaftE: f32,
+    uFoL: f32,
     uWeb: vec4<f32>,
     uWeb3_: vec4<f32>,
     uWeb2_: vec4<f32>,
@@ -144,10 +145,10 @@ struct VertexOutput {
 }
 
 const ROT: mat2x2<f32> = mat2x2<f32>(vec2<f32>(0.8f, 0.6f), vec2<f32>(-0.6f, 0.8f));
-const SUN0_: vec3<f32> = vec3<f32>(5f, 4.6f, 3.9f);
-const AMB0_: vec3<f32> = vec3<f32>(0.3f, 0.38f, 0.48f);
-const WSG0_: vec3<f32> = vec3<f32>(0.9f, 0.42f, 0.8f);
-const WSC0_: vec3<f32> = vec3<f32>(0.05f, 0.062f, 0.032f);
+const SUN0_: vec3<f32> = vec3<f32>(4.6f, 4.2f, 3.5f);
+const AMB0_: vec3<f32> = vec3<f32>(0.3f, 0.37f, 0.46f);
+const WSG0_: vec3<f32> = vec3<f32>(0.85f, 0.38f, 0.52f);
+const WSC0_: vec3<f32> = vec3<f32>(0.02f, 0.045f, 0.04f);
 
 @group(0) @binding(0) 
 var<uniform> global: UB;
@@ -346,7 +347,7 @@ fn main_1() {
     let _e138 = textureLoad(uSimB, _e136, 0i);
     b = _e138.x;
     let _e141 = b;
-    h = (_e141 - 0.072f);
+    h = (_e141 - 0.064f);
     vW = 0f;
     let _e146 = s;
     if (_e146.x > 0.004f) {

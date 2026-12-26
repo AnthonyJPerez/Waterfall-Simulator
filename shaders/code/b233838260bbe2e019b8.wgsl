@@ -120,6 +120,7 @@ struct UB {
     uRaftA: f32,
     uRaftT: f32,
     uRaftE: f32,
+    uFoL: f32,
     uWeb: vec4<f32>,
     uWeb3_: vec4<f32>,
     uWeb2_: vec4<f32>,
@@ -144,10 +145,17 @@ struct VertexOutput {
 }
 
 const ROT: mat2x2<f32> = mat2x2<f32>(vec2<f32>(0.8f, 0.6f), vec2<f32>(-0.6f, 0.8f));
-const SUN0_: vec3<f32> = vec3<f32>(4.4f, 3.9f, 3.2f);
-const AMB0_: vec3<f32> = vec3<f32>(0.42f, 0.4f, 0.38f);
-const WSG0_: vec3<f32> = vec3<f32>(0.5f, 0.22f, 0.3f);
-const WSC0_: vec3<f32> = vec3<f32>(0.012f, 0.02f, 0.018f);
+const X0_: f32 = 1.7f;
+const X1_: f32 = 5.15f;
+const TOP: f32 = 2f;
+const CZ: f32 = 2.5f;
+const HW: f32 = 0.45f;
+const PLV: f32 = 0.5f;
+const SL: f32 = 0.4348f;
+const SUN0_: vec3<f32> = vec3<f32>(4f, 3.7f, 3.2f);
+const AMB0_: vec3<f32> = vec3<f32>(0.3f, 0.38f, 0.48f);
+const WSG0_: vec3<f32> = vec3<f32>(0.36f, 0.48f, 0.9f);
+const WSC0_: vec3<f32> = vec3<f32>(0.03f, 0.027f, 0.013f);
 
 @group(0) @binding(0) 
 var<uniform> global: UB;
@@ -202,7 +210,7 @@ fn sProj(P_2: vec3<f32>) -> vec4<f32> {
     let _e27 = e;
     let _e35 = e;
     let _e38 = e;
-    return vec4<f32>(((((_e9.x / _e11) * 2f) * _e15.y) / _e18.x), ((_e21.y / _e23) * 2f), ((((_e27.z / 80f) * 2f) - 1f) * _e35.z), _e38.z);
+    return vec4<f32>(((((_e9.x / _e11) * 2f) * _e15.y) / _e18.x), ((_e21.y / _e23) * 2f), ((((_e27.z / 60f) * 2f) - 1f) * _e35.z), _e38.z);
 }
 
 fn main_1() {
@@ -346,7 +354,7 @@ fn main_1() {
     let _e138 = textureLoad(uSimB, _e136, 0i);
     b = _e138.x;
     let _e141 = b;
-    h = (_e141 - 0.051999997f);
+    h = (_e141 - 0.064f);
     vW = 0f;
     let _e146 = s;
     if (_e146.x > 0.004f) {
@@ -688,7 +696,7 @@ fn main_1() {
             let _e627 = wp;
             let _e628 = global.uWallP;
             let _e632 = fq;
-            wp = (_e627 * (_e628 * (1f - smoothstep(0.004f, 0.01f, (_e632 * 0.03162278f)))));
+            wp = (_e627 * (_e628 * (1f - smoothstep(0.004f, 0.01f, (_e632 * 1f)))));
             let _e639 = h;
             let _e640 = lp;
             let _e641 = wp;

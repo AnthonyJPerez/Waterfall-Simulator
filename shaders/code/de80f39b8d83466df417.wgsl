@@ -120,6 +120,7 @@ struct UB {
     uRaftA: f32,
     uRaftT: f32,
     uRaftE: f32,
+    uFoL: f32,
     uWeb: vec4<f32>,
     uWeb3_: vec4<f32>,
     uWeb2_: vec4<f32>,
@@ -144,17 +145,10 @@ struct VertexOutput {
 }
 
 const ROT: mat2x2<f32> = mat2x2<f32>(vec2<f32>(0.8f, 0.6f), vec2<f32>(-0.6f, 0.8f));
-const PC: vec2<f32> = vec2<f32>(1.7f, 1.5f);
-const CREST: f32 = 1f;
-const BANK: f32 = 1.13f;
-const BOTTOM: f32 = 0.55f;
-const LIP: vec2<f32> = vec2<f32>(2.72f, 1.5f);
-const GAPW: f32 = 0.175f;
-const VENT_R: f32 = 0.05f;
-const SUN0_: vec3<f32> = vec3<f32>(4f, 3.7f, 3f);
+const SUN0_: vec3<f32> = vec3<f32>(4.3f, 3.9f, 3.1f);
 const AMB0_: vec3<f32> = vec3<f32>(0.26f, 0.33f, 0.4f);
-const WSG0_: vec3<f32> = vec3<f32>(0.32f, 0.09f, 0.11f);
-const WSC0_: vec3<f32> = vec3<f32>(0.012f, 0.022f, 0.022f);
+const WSG0_: vec3<f32> = vec3<f32>(0.5f, 0.25f, 0.45f);
+const WSC0_: vec3<f32> = vec3<f32>(0.02f, 0.03f, 0.022f);
 
 @group(0) @binding(0) 
 var<uniform> global: UB;
@@ -209,7 +203,7 @@ fn sProj(P_2: vec3<f32>) -> vec4<f32> {
     let _e27 = e;
     let _e35 = e;
     let _e38 = e;
-    return vec4<f32>(((((_e9.x / _e11) * 2f) * _e15.y) / _e18.x), ((_e21.y / _e23) * 2f), ((((_e27.z / 40f) * 2f) - 1f) * _e35.z), _e38.z);
+    return vec4<f32>(((((_e9.x / _e11) * 2f) * _e15.y) / _e18.x), ((_e21.y / _e23) * 2f), ((((_e27.z / 60f) * 2f) - 1f) * _e35.z), _e38.z);
 }
 
 fn main_1() {
@@ -353,10 +347,10 @@ fn main_1() {
     let _e138 = textureLoad(uSimB, _e136, 0i);
     b = _e138.x;
     let _e141 = b;
-    h = (_e141 - 0.048f);
+    h = (_e141 - 0.0584f);
     vW = 0f;
     let _e146 = s;
-    if (_e146.x > 0.004f) {
+    if (_e146.x > 0.002f) {
         {
             let _e150 = b;
             let _e151 = s;
@@ -386,7 +380,7 @@ fn main_1() {
                         let _e189 = textureLoad(uState, _e187, 0i);
                         sn = _e189;
                         let _e191 = sn;
-                        if (_e191.x > 0.004f) {
+                        if (_e191.x > 0.002f) {
                             {
                                 let _e195 = global.uWallP;
                                 if (_e195 > 0f) {
@@ -443,7 +437,7 @@ fn main_1() {
     }
     let _e233 = global.uSteepV;
     let _e236 = s;
-    if ((_e233 > 20f) && (_e236.x > 0.004f)) {
+    if ((_e233 > 20f) && (_e236.x > 0.002f)) {
         {
             loop {
                 let _e245 = k_1;
@@ -505,7 +499,7 @@ fn main_1() {
     }
     let _e326 = global.uRipN;
     let _e329 = s;
-    if ((_e326 > 0f) && (_e329.x > 0.004f)) {
+    if ((_e326 > 0f) && (_e329.x > 0.002f)) {
         {
             let _e334 = c;
             e_1 = (vec2<f32>(_e334) + vec2(0.5f));
@@ -527,7 +521,7 @@ fn main_1() {
     }
     vS = 0f;
     let _e388 = s;
-    if (_e388.x > 0.004f) {
+    if (_e388.x > 0.002f) {
         local_7 = 1f;
     } else {
         local_7 = 0f;
@@ -602,7 +596,7 @@ fn main_1() {
                 fq = max(_e493, (_e494.x * length(_e496.yz)));
             }
             let _e501 = sn_1;
-            if (_e501.x > 0.004f) {
+            if (_e501.x > 0.002f) {
                 {
                     let _e505 = nq;
                     nq = (_e505 + 1f);
@@ -621,7 +615,7 @@ fn main_1() {
     let _e517 = global.uWallP;
     let _e520 = global.uSteepV;
     let _e524 = s;
-    if (((_e517 > 0f) && (_e520 <= 20f)) && (_e524.x > 0.004f)) {
+    if (((_e517 > 0f) && (_e520 <= 20f)) && (_e524.x > 0.002f)) {
         {
             let _e529 = h;
             lp = _e529;
@@ -754,7 +748,7 @@ fn main_1() {
             gb = (_e668 + (_e669 * vec2<f32>(_e682, _e695)));
             let _e699 = k_4;
             let _e701 = d4_[_e699];
-            if (_e701 > 0.004f) {
+            if (_e701 > 0.002f) {
                 {
                     let _e704 = k_4;
                     let _e706 = en_1;
@@ -770,7 +764,7 @@ fn main_1() {
                     let _e729 = global.uWallB;
                     dS = max(_e707, ((abs((_e708 - _e709)) / _e712) * mix(1f, smoothstep(0.3f, 0.6f, (abs((_e717 - _e718)) / max(abs((_e721 - _e722)), 0.0001f))), _e729)));
                     let _e733 = s;
-                    if (_e733.x > 0.004f) {
+                    if (_e733.x > 0.002f) {
                         let _e737 = vS;
                         let _e738 = en_1;
                         let _e739 = h;
@@ -816,7 +810,7 @@ fn main_1() {
     vN = normalize(vec3<f32>(((_e794 - _e796) / (2f * _e799)), 1f, ((_e804 - _e806) / ((2f * _e809.y) / _e812.y))));
     let _e818 = global.uClg;
     let _e821 = s;
-    if ((_e818 > 0f) && (_e821.x > 0.004f)) {
+    if ((_e818 > 0f) && (_e821.x > 0.002f)) {
         {
             let _e826 = gb;
             gl = length(_e826);
@@ -840,7 +834,7 @@ fn main_1() {
     gl_Position = _e864;
     let _e865 = global.uClg;
     let _e868 = s;
-    if ((_e865 > 0f) && (_e868.x > 0.004f)) {
+    if ((_e865 > 0f) && (_e868.x > 0.002f)) {
         {
             let _e873 = gb;
             let _e876 = dx;
