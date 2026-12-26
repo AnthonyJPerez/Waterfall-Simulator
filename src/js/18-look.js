@@ -1638,8 +1638,9 @@ void main(){
   vec2 p=b.xy; vec4 s=texture(uState,p/uDomain);
   if(s.x<WTHR){ o=vec4(p,0.,0.); return; }
   float e=2.*uDomain.x/uSN.x;
-  vec2 g=vec2(texture(uAir,(p+vec2(e,0.))/uDomain).r-texture(uAir,(p-vec2(e,0.))/uDomain).r,
-              texture(uAir,(p+vec2(0.,e))/uDomain).r-texture(uAir,(p-vec2(0.,e))/uDomain).r)/(2.*e);
+  // ((v113) down the slope of what comes up here, the measure for births above: qA.r also counts foam that has drifted off, and two tongues of it swept the bubbles into one straight string between them)
+  vec4 qa=vec4(texture(uAir,(p+vec2(e,0.))/uDomain).a, texture(uAir,(p-vec2(e,0.))/uDomain).a, texture(uAir,(p+vec2(0.,e))/uDomain).a, texture(uAir,(p-vec2(0.,e))/uDomain).a);
+  qa=1.-exp(-6.*max(qa,vec4(0.))); vec2 g=vec2(qa.x-qa.y,qa.z-qa.w)/(2.*e);
   vec2 v1=curAt(p)-uBK.z*g, v2=curAt(p+0.5*uDt*v1)-uBK.z*g;
   p+=uDt*(v2+5.*sqrt(4.*uBK2.x)*(vec2(noise3(vec3(vec2(c),uTime*2.)),noise3(vec3(vec2(c)+137.,uTime*2.)))-0.5)); // ((v98d) its own slow wander)
   float Fr=length(s.yz)/sqrt(9.81*max(s.x,1e-4));
