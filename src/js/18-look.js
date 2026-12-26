@@ -911,7 +911,7 @@ void main(){
       g+=wt*(g1+0.7*g2); }
     n=normalize(n-vec3(g.x,0.,g.y)*(uWeb3.w*pf*smoothstep(0.,0.6,fc2)*smoothstep(0.01,0.05,dw))); }
   // ((v104) ripples the current holds in place: four points of the lattice, each with its own wave)
-  vec2 hd=vec2(0.); float hdV=0.; mediump float hdA=0.; if(uSwL.y>0. && flm<0.995 && sp*sqrt(UNIT)>0.2 && dw>0.004){ vec2 vd=rd.xz/max(length(rd.xz),1e-4); mediump vec3 J; float hf=smoothstep(0.004,0.02,dw)*(1.-clamp(max(foamy,fc2),0.,1.)), px=tS*uFov/uRes.y; vd*=sqrt(min(1./max(rd.y*rd.y,1e-4),150.)-1.); hd=heldW(P.xz,px,vd,0.,hdA,J); if(uSwF.x>0.) hd+=fineW(P.xz*UNIT,st.yz*sqrt(UNIT),dw*UNIT,px*UNIT,vd,hdV); hd*=hf; hdV*=hf*hf; n=normalize(n-vec3(hd.x,0.,hd.y)); }
+  vec2 hd=vec2(0.); float hdV=0.; mediump float hdA=0.; if(uSwL.y>0. && flm<0.995 && sp*sqrt(UNIT)>0.2 && dw>0.004){ vec2 vd=rd.xz/max(length(rd.xz),1e-4); mediump vec3 J; float hf=smoothstep(0.004,0.02,dw)*(1.-clamp(max(foamy,fc2),0.,1.)), px=tS*uFov/uRes.y; vd*=sqrt(min(1./max(rd.y*rd.y,1e-4),150.)-1.); hd=heldW(P.xz,px,vd,0.,hdA,J); if(uSwF.x>0. && hf>0.) hd+=fineW(P.xz*UNIT,st.yz*sqrt(UNIT),dw*UNIT,px*UNIT,vd,hdV); hd*=hf; hdV*=hf*hf; n=normalize(n-vec3(hd.x,0.,hd.y)); }
   vec3 nW=n; vec2 rp=vec2(0.); float rpL=0., rp2=0.; mediump float stC=0., stB=0.; // (nW: the water without its small waves)
   if(uGlit.x>0. && dw>0.003){ rp2=hdV+uGlit.z*smoothstep(0.015,0.04,vG*sqrt(UNIT))+uGlit.w*min(1.,smoothstep(0.,0.3,fc2)+0.7*smoothstep(0.1,1.,vG*sqrt(UNIT)))*sizeRough(sizeWe(max(vG,0.5*fc2),dw)); float fr=sp/sqrt(9.81*max(dw,1e-4)), sl=length(nW.xz)/max(nW.y,0.05), qF=smoothstep(1.,2.,fr), qS=smoothstep(0.2,0.45,sl);
     // ((v107) water that speeds up over an edge pulls its small waves long and flat: r times the speed makes them r times as long and as low, so
@@ -1189,8 +1189,8 @@ void main(){
           wc=mix(mix(on.x,on.y,ff),cv,gf); gRd+=wt*(1.-gf)*(mix(ta.a,tb.a,ff)-0.5)*2.; } else wc=cv; }
       webC+=mix(wt,1.,kT)*wc*smoothstep(0.,0.3,th); webT+=kT*(sV+(1.-sV)*wc*(0.8+0.35*sT)); /* (a speck is opaque or gone; a little thicker in the middle of a raft) */
       // (its lumps lit from the sun's side: how much lower the foam gets toward the sun over 1.5 cm)
-      vec2 qs=q+normalize(SUN_DIR.xz)*0.105/wF;
-      mediump float es=lcT(qs*wF)*0.62+0.38*(near>0. ? mix(0.25,lcT(qs*wG),near) : 0.25); webR+=wt*(es-e0)*(1.-kT); } }
+      if(kT<1.){ vec2 qs=q+normalize(SUN_DIR.xz)*0.105/wF;
+        mediump float es=lcT(qs*wF)*0.62+0.38*(near>0. ? mix(0.25,lcT(qs*wG),near) : 0.25); webR+=wt*(es-e0)*(1.-kT); } } }
   mediump float mwA=uMw.x*max(uMw.w<0. ? smoothstep(uMwL.x,uMwL.y,max(am,air)) : smoothstep(uMw.w,uMw.w+0.35,max(air,0.9*jmp))*smoothstep(0.08,0.35,sp*sqrt(UNIT)),smoothstep(0.12,0.45,sp*sqrt(UNIT)))*(1.-smoothstep(0.,0.25,uChute.x*smoothstep(2.,4.,Fr)*smoothstep(0.05,0.75,st.w))), mwC=1.-exp(-uMw.z*webD*(1.+uFtF.y*smoothstep(0.08,0.25,dw*UNIT)*smoothstep(0.6,0.9,aM)*smoothstep(0.2,0.55,length(vN.xz)/max(vN.y,0.05)))*smoothstep(0.05,0.35,max(am,air))*max(1.+uMwT.w*gRd,0.15)); // ((v99c) how much of the white is under the surface, and how dense it is)
   // ((v105) and what lies on top of that: it hides the water as far as it is thick (webD), and fast water mixes it under)
   webC=smoothstep(0.22,0.78,webC); mediump float wT=uFoamT.x*fR*webC*(1.-exp(-uFoamT.y*max(webD-uMw.y,0.)))*(1.-smoothstep(1.,2.,sp*sqrt(UNIT)));
