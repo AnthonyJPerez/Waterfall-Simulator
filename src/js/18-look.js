@@ -582,6 +582,9 @@ void main(){
       float mo=smoothstep(0.46,0.68,noise(lw*vec2(7.,16.)+3.)*0.6+0.4*noise(lw*vec2(31.,47.))+0.30*lTop-0.12*wet); // ((v82) moss along its top and in patches down its side)
       mo=max(mo,lCut); // ((v112) where the stream has cut into the trunk its bark is gone: moss lines the notch. The bark ran up the notch's sides like a bent board)
       kM=mix(kM,max(kM*lTop,mo),kW); kL*=1.-kW; kG*=1.-kW; }
+    // ((v118) the colour map's green on a stone under water is a skin of algae, in the stone's own colour, not moss: a current leaves little of that, and what stands in water is dark.
+    // As cushions it was bright yellow flakes on Ledge falls' bed)
+    kM*=1.-uMossE*(1.-gr)*smoothstep(0.006,0.025,texture(uState,uv).x*inP*UNIT);
     if(uMat2.z>0.5) kG*=smoothstep(0.4,0.6,ab.a); // ((v86) the gravel stream's boulders)
     vec3 dn; vec2 g; vec4 c=stone(Pm/uMat2.x,px/uMat2.x,n1,cl>0. && abs(dot(cr,rd))>0.08*cl ? cr/cl : n1,dn); // the stone. (The direction goes by n1, the slope over three water cells. nb, the slope of the whole stone, let the pattern be drawn out into stripes on Rock slide's ridges, and nt goes in facets, each with a direction of its own)
     dn*=-0.024/uMat2.x*uMat3.y; c.rgb=mix(vec3(1.),c.rgb,uMat3.y); // (24 mm of relief from black to white; uMat3.y: how much of the stone's pattern shows; less on a scene's bare sand)
@@ -608,6 +611,7 @@ void main(){
     gDn=dn; n=normalize(n+dn*uMat2.y); mAO=mix(1.,smoothstep(-0.1,0.55,c.a),uMat2.w);
     alb=mix(alb,pow(alb,vec3(1.2))*0.62,wet);
   } else alb*=mix(1.,0.5,wet);
+      m.rgb*=mix(1.,mix(0.55,1.,smoothstep(0.15,0.55,kM)),uMossE); /* (where moss is thin only the tops of the tile's cushions stand out, its brightest parts: a small young cushion is dark) */
   // ((v97) past the gravel stream's upstream edge the ground is stretched on from the last row, which drew it as striped sand: dry and green grass there, bare gravel left along the old channel)
   if(uMat2.z>0.5 && P.x<0.){ float g1=noise(P.xz*0.9+5.), md=smoothstep(0.3,1.6,-P.x+0.9*(g1-0.5))*smoothstep(0.1,0.7,abs(P.z-3.9)-0.25+0.8*(noise(P.xz*1.7+11.)-0.5));
     vec3 mc=mix(vec3(0.19,0.135,0.06),vec3(0.07,0.09,0.028),smoothstep(0.35,0.68,g1))*(0.5+noise3(P*vec3(46.,9.,46.)))*(0.7+0.6*noise3(P*vec3(8.,2.,8.)));
