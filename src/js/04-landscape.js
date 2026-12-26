@@ -427,7 +427,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
         z4=z3; z3=z2; z2=z1; z1=z; v2=v1; v1=v; d1=dd; s+=h; if(i<3){ zs=z; ss=s; } }
       float t=ss>0. ? max((zs-z0)/ss,0.) : 0., sn=t/sqrt(1.+t*t), L=0.136*pow(max(sn,0.02),0.08)*pow(q/(sqrt(9.81*max(sn,0.02))*0.001),0.713), w=leap ? 1. : max(G,smoothstep(0.8,1.3,s*sqrt(1.+t*t)/L));
       float Ce=min(0.9*sn,0.7)*(uChuA.x>0. ? mix(uChuA.y,1.,smoothstep(uChuA.z>0. ? 3. : 1.,6.,V)) : 1.), C=(uChuA.x>0. && leap ? Ce+max(0.45-Ce,0.)*exp(-0.12*s/(V*D)) : max(w*Ce,0.45*A))*sizeRough(sizeWe(V/sqrt(UNIT),d)), F=1.-exp(-5.*C);
-      o=mix(foam,F,(F>foam ? 1. : w)*abs(uChuA.x)*(1.-exp(-dt*sqrt(UNIT)*mix(0.4/D,V/(uDx*UNIT),G)))); /* (below a ledge the walk has reckoned with the way the air took to leave: no second delay, or the white smears down to the next one) */ }
+      o=mix(foam,F,(F>foam ? 1. : w)*abs(uChuA.x)*(1.-exp(-dt*sqrt(UNIT)*mix(0.4/D,V/max(uDx*UNIT,3.*D),G)))); /* (below a ledge the walk has reckoned with the way the air took to leave, so the foam follows it within three depths, the way in which the air is stirred through: with the delay of rising bubbles as well the white smeared down to the next ledge, and within a cell it had cut edges at high flow) */ }
     return o; }
   `;
   const FLUX_BODY = `
@@ -683,7 +683,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // (Photo's level of the standing water: never drawn since v97, kept blank for maps() and for the numbering of kept water)
   const surfOn = /#define SURF_LEVEL/.test(cfg.glsl);
   L.surf = surfOn ? E.tex(SW, SH, { fmt: 'rgba32f' }) : E.tex(1, 1, { fmt: 'rgba32f' });
-  L.time = 0; L.flow = 1; L.pour = [0, 0, 1, 0]; L.pourV = [0, 1, 0, 0]; L.pourA = [0, 0, 1, 0]; /* ((v103) see patch103wb.js) V: speed outward, the stream's radius; A: the air it takes in: x, z, radius, how much */ L.impact = E.tex(1, 1, { fmt: 'rgba16f' }); L.impactK = 0; L.chuteAir = window.CHUTE_AIR ?? 1; L.chuteKeep = window.CHUTE_KEEP ?? 0.1; L.chuteLeap = window.CHUTE_LEAP ?? 0.8; /* (m/s: how fast water thrown off a ledge has to strike the rock to stir in all of the air that was measured; 0: any leap does) */ L.chuteLoss = window.CHUTE_LOSS ?? 0.2; /* (m/s: how fast that air leaves again) */ /* ((v110) 0: water shooting down rock takes in no air) */
+  L.time = 0; L.flow = 1; L.pour = [0, 0, 1, 0]; L.pourV = [0, 1, 0, 0]; L.pourA = [0, 0, 1, 0]; /* ((v103) see patch103wb.js) V: speed outward, the stream's radius; A: the air it takes in: x, z, radius, how much */ L.impact = E.tex(1, 1, { fmt: 'rgba16f' }); L.impactK = 0; L.chuteAir = window.CHUTE_AIR ?? 1; L.chuteKeep = window.CHUTE_KEEP ?? 0.1; L.chuteLeap = window.CHUTE_LEAP ?? 0.8; /* (m/s: how fast water thrown off a ledge has to strike the rock to stir in all of the air that was measured; 0: any leap does) */ L.chuteLoss = window.CHUTE_LOSS ?? 0.12; /* (m/s: how fast that air leaves again) */ /* ((v110) 0: water shooting down rock takes in no air) */
   L.clearWater = function () { for (const t of [L.state.a, L.state.b, L.flux.a, L.flux.b].concat(L.face ? [L.face.a, L.face.b] : [], L.air ? [L.air.a, L.air.b] : [])) E.clear(t); L.time = 0; };
   const MOMN = cfg.momN || window.MOMN || 6;
   L.step = function (dt) {
