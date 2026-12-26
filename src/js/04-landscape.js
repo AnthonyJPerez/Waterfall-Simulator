@@ -790,7 +790,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // times as clear as the others). The map: a = how dense the cloud is (1 = 9% of air; below 0 in water shooting down rock, whose air is drawn as its
   // foam), b = how much of the water's depth it fills, so |a| b 0.09 depth = the air; r = how much of a look straight down meets a bubble (3 mm ones:
   // 1 - exp(-500 times the metres of air), so a film of water over a stone stays clear where a pool with the same share of air is white; and those that lie on it), g = the foam: the share of the surface closed by bubbles that have come up.
-  //  In: a sheet that lands faster than 1.1 m/s takes 0.2 (1 - 1.1 / V) sqrt(fall / thickness) of its own flow with it (Ervine; the drops' pass adds it up,
+  //  In: a sheet that lands faster than 0.8 m/s takes 0.2 (1 - 0.8 / V) sqrt(fall / thickness) of its own flow with it (Ervine; the drops' pass adds it up,
   // impBlur spreads it over the boil), about 17 V b deep (sheets 1 cm thick at 2 to 6 m/s: Cummings and Chanson; a round jet 10 V b: Clanet and Lasheras); a jump 0.018 (Fr - 1)^1.25 of the flow, over its roller; water that shot
   // down rock brings what is in it as bubbles, all but the 23% that only lie between its waves (Wilhelms and Gulliver).
   //  Out: every bubble rises at about 0.25 m/s. In calm water its lower edge comes up and the cloud is gone after about its depth over that speed (m 0.4: small
