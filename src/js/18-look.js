@@ -627,7 +627,7 @@ void main(){
   if(uFlmB>0. && inP>0.5){ vec4 sf=texture(uState,uv); if(sf.x>0.0005 && sf.x<0.02){ float a=min(sf.w,0.95), tf=uFlmB*a/(1.-a)*sf.x, fr=length(sf.yz)/sqrt(9.81*sf.x); tf*=smoothstep(2.,4.,fr)*(1.-smoothstep(0.01,0.02,sf.x));
     vec3 vl=0.6*mix(vec3(dot(AMB_COL,vec3(0.3333))),AMB_COL,0.3)*(0.6+0.4*n.y); const vec3 lw=vec3(0.2126,0.7152,0.0722); col+=vl*tf/(2.+tf)*(1.-smoothstep(0.1,0.45,dot(col,lw)/dot(vl,lw))); } }
   // ((v115) a stream doesn't end at the plot: where water crosses its edge, the hollow beyond, shaped after the edge's own profile, carries the same water on. Only its look: still, seen from afar)
-  if(uOutS>0. && inP<1.){ vec2 c=clamp(P.xz,0.01*uDomain,0.99*uDomain)/uDomain; vec4 so=texture(uState,c); float w=uOutS*(1.-inP)*smoothstep(0.006,0.03,so.x)*(1.-smoothstep(0.12,0.25,P.y-so.x-texture(uSimB,c).r));
+  if(uOutS>0. && inP<1.){ vec2 c=clamp(P.xz,0.01*uDomain,0.99*uDomain)/uDomain; vec4 so=texture(uState,c); float ro=length(P.xz-clamp(P.xz,vec2(0.),uDomain)), w=uOutS*(1.-inP)*smoothstep(0.85,0.95,nb.y)*smoothstep(0.006,0.03,so.x)*(1.-smoothstep(min(0.04*ro-0.01,0.12),min(0.1*ro,0.25),P.y-so.x-texture(uSimB,c).r)); /* only over ground that rises no steeper than a stream does: a bank that stands at the edge stays a bank */
     if(w>0.){ vec2 q=P.xz*vec2(5.,2.2); vec3 nw=normalize(vec3(0.16*(noise(q)+0.5*noise(q*2.3+4.)-0.75),1.,0.10*(noise(q+9.)-0.5))), rr=reflect(rd,nw); rr.y=abs(rr.y); col=mix(col,mix(0.22*col*exp(-6.*so.x*WATER_SIGMA),skyColor(rr),schlick(max(dot(-rd,nw),0.02),0.02)),w); } }
   if(uDbgG>0.5) col= uDbgG<1.5 ? alb : uDbgG<2.5 ? lit*0.3 : uDbgG<3.5 ? n*0.5+0.5 : vec3(nn.z,nn.w,wet); // (SIMPLE_K.dbgG: 1 colour, 2 light, 3 normal, 4 shadow/AO/wet)
 #ifdef SKY_ORIGIN
