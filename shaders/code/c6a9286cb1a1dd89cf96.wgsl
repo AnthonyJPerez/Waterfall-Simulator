@@ -140,7 +140,7 @@ fn swBed(p_2: vec2<f32>, hw_2: ptr<function, f32>) -> f32 {
     let _e64 = W;
     let _e66 = p_3;
     let _e68 = c_2;
-    e = mix(0.01563f, (0.5f * _e58), smoothstep((0.5f * _e61), (0.9f * _e64), abs((_e66.y - _e68))));
+    e = mix(0.02326f, (0.5f * _e58), smoothstep((0.5f * _e61), (0.9f * _e64), abs((_e66.y - _e68))));
     {
         let _e73 = dd;
         let _e76 = e;
@@ -236,7 +236,7 @@ fn swBed(p_2: vec2<f32>, hw_2: ptr<function, f32>) -> f32 {
     let _e325 = W;
     let _e327 = p_3;
     let _e329 = c_2;
-    e = mix(0.01563f, (0.5f * _e319), smoothstep((0.5f * _e322), (0.9f * _e325), abs((_e327.y - _e329))));
+    e = mix(0.02326f, (0.5f * _e319), smoothstep((0.5f * _e322), (0.9f * _e325), abs((_e327.y - _e329))));
     {
         let _e334 = dd;
         let _e337 = e;
@@ -332,7 +332,7 @@ fn swBed(p_2: vec2<f32>, hw_2: ptr<function, f32>) -> f32 {
     let _e586 = W;
     let _e588 = p_3;
     let _e590 = c_2;
-    e = mix(0.01563f, (0.5f * _e580), smoothstep((0.5f * _e583), (0.9f * _e586), abs((_e588.y - _e590))));
+    e = mix(0.02326f, (0.5f * _e580), smoothstep((0.5f * _e583), (0.9f * _e586), abs((_e588.y - _e590))));
     {
         let _e595 = dd;
         let _e598 = e;
@@ -396,7 +396,7 @@ fn swBed(p_2: vec2<f32>, hw_2: ptr<function, f32>) -> f32 {
     let _e760 = W;
     let _e762 = p_3;
     let _e764 = c_2;
-    e = mix(0.01563f, (0.5f * _e754), smoothstep((0.5f * _e757), (0.9f * _e760), abs((_e762.y - _e764))));
+    e = mix(0.02326f, (0.5f * _e754), smoothstep((0.5f * _e757), (0.9f * _e760), abs((_e762.y - _e764))));
     {
         let _e769 = dd;
         let _e772 = e;
@@ -460,7 +460,7 @@ fn swBed(p_2: vec2<f32>, hw_2: ptr<function, f32>) -> f32 {
     let _e934 = W;
     let _e936 = p_3;
     let _e938 = c_2;
-    e = mix(0.01563f, (0.5f * _e928), smoothstep((0.5f * _e931), (0.9f * _e934), abs((_e936.y - _e938))));
+    e = mix(0.02326f, (0.5f * _e928), smoothstep((0.5f * _e931), (0.9f * _e934), abs((_e936.y - _e938))));
     {
         let _e943 = dd;
         let _e946 = e;
@@ -505,77 +505,77 @@ fn swPool(p_4: vec2<f32>) -> f32 {
     let _e20 = hwc_1;
     let _e21 = swD(_e14, vec2<f32>(0.75f, 3.42f), -0.30573f, _e19, _e20);
     if (_e21 < 0f) {
-        return 1.84569f;
+        return 1.87344f;
     }
     let _e25 = p_5;
     let _e30 = c_3;
     let _e31 = hwc_1;
     let _e32 = swD(_e25, vec2<f32>(1.3f, 3.39f), 0.19438f, _e30, _e31);
     if (_e32 < 0f) {
-        return 1.72611f;
+        return 1.76512f;
     }
     let _e36 = p_5;
     let _e41 = c_3;
     let _e42 = hwc_1;
     let _e43 = swD(_e36, vec2<f32>(1.8f, 3.44f), -0.23087f, _e41, _e42);
     if (_e43 < 0f) {
-        return 1.52756f;
+        return 1.55733f;
     }
     let _e47 = p_5;
     let _e52 = c_3;
     let _e53 = hwc_1;
     let _e54 = swD(_e47, vec2<f32>(2.65f, 2.65f), -0.46631f, _e52, _e53);
     if (_e54 < 0f) {
-        return 1.41411f;
+        return 1.44015f;
     }
     let _e58 = p_5;
     let _e63 = c_3;
     let _e64 = hwc_1;
     let _e65 = swD(_e58, vec2<f32>(3.15f, 2.38f), 0.06993f, _e63, _e64);
     if (_e65 < 0f) {
-        return 1.15863f;
+        return 1.18955f;
     }
     let _e69 = p_5;
     let _e74 = c_3;
     let _e75 = hwc_1;
     let _e76 = swD(_e69, vec2<f32>(3.8f, 2.64f), 0.34433f, _e74, _e75);
     if (_e76 < 0f) {
-        return 1.04863f;
+        return 1.07955f;
     }
     let _e80 = p_5;
     let _e85 = c_3;
     let _e86 = hwc_1;
     let _e87 = swD(_e80, vec2<f32>(4.35f, 2.68f), -0.05241f, _e85, _e86);
     if (_e87 < 0f) {
-        return 0.88756f;
+        return 0.91733f;
     }
     let _e91 = p_5;
     let _e96 = c_3;
     let _e97 = hwc_1;
     let _e98 = swD(_e91, vec2<f32>(4.85f, 2.81f), 0.46631f, _e96, _e97);
     if (_e98 < 0f) {
-        return 0.67756f;
+        return 0.70733f;
     }
     let _e102 = p_5;
     let _e107 = c_3;
     let _e108 = hwc_1;
     let _e109 = swD(_e102, vec2<f32>(5.65f, 3.61f), 0.46631f, _e107, _e108);
     if (_e109 < 0f) {
-        return 0.57322f;
+        return 0.6091f;
     }
     let _e113 = p_5;
     let _e118 = c_3;
     let _e119 = hwc_1;
     let _e120 = swD(_e113, vec2<f32>(6.25f, 3.55f), -0.46631f, _e118, _e119);
     if (_e120 < 0f) {
-        return 0.28112f;
+        return 0.31474f;
     }
     let _e124 = p_5;
     let _e129 = c_3;
     let _e130 = hwc_1;
     let _e131 = swD(_e124, vec2<f32>(6.95f, 3.19f), -0.14054f, _e129, _e130);
     if (_e131 < 0f) {
-        return 0.16756f;
+        return 0.19733f;
     }
     return 0f;
 }
@@ -632,11 +632,11 @@ fn simSources(p_8: vec2<f32>, B: f32, d: ptr<function, f32>, vel: ptr<function, 
     if (((_e30.x < 0.09375f) && (abs((_e34.y - _e37)) < 0.4f)) && (_e43 > 0.01f)) {
         {
             let _e48 = global.uFlow;
-            Q = ((7f * _e48) * 0.001f);
+            Q = ((21f * _e48) * 0.001f);
             let _e53 = (*d);
             let _e54 = Q;
             let _e55 = dt_1;
-            (*d) = (_e53 + ((_e54 * _e55) * 13.38562f));
+            (*d) = (_e53 + ((_e54 * _e55) * 13.10476f));
         }
     }
     let _e60 = p_9;
