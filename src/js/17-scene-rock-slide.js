@@ -130,6 +130,9 @@ float genTerrain(vec2 p){
   float in01=clamp(-dz/hw,0.,1.);                                   // 0 at its edge, 1 on its middle line
   float base= x<X0-0.2 ? TOP : slabEl(p);
   float h=base-0.02-0.036*in01*(2.-in01)+0.02*(fbm(p*3.1,3)-0.5);
+  // ((v114) worn by water, but not even: shallow flutes and scallops of about 5 mm, 10 to 40 cm across, drawn out a little along the stream. On a smooth trough the water had nothing to
+  // stand in waves over, and bent over the edge as a flat plate)
+  h+=0.045*(fbm(vec2(x*5.,(z-midZ(x))*7.1)+3.7,3)-0.44)*smoothstep(0.7,1.1,x)*smoothstep(0.,0.25,in01);
   if(x<X0) h-=0.07*smoothstep(X0,X0-0.6,x)*in01;                    // the run above is a shallow pool
   { vec2 q=(p-vec2(3.42,midZ(3.42)+0.06))/vec2(0.34,0.13); h+=0.10*exp(-dot(q,q)*1.6); }
   { vec2 q=(p-vec2(4.24,midZ(4.24)-0.04))/vec2(0.20,0.17); h-=0.085*exp(-dot(q,q)*1.4); }
