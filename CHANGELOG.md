@@ -1,5 +1,43 @@
 # Versions
 
+## v114 (26 December 2026)
+
+White water looks like white water: grey where it is thin, torn at its edges, and neutral in colour. Rock slide runs with half the water, dark and clear at the top. `dist/creek-lab.html` sha256 `81d7e8d6b493b2953266652527520feeb992cd3c9ba47a3ad954453921f6a1ca`
+
+White water
+- Small falls make a soft grey cloud under the water and a small closed heap on it, instead of a white sheet. They take in more air, in smaller
+  bubbles, and closed foam opens as its bubbles merge (`window.AIR_MERGE`, `window.AIR_FINE` before the page loads).
+- Foam past a landing drifts in rafts of fine specks that thin out at their rims, with clear water between. It thinned out to a net of hair-thin
+  lines and an even haze (`torn: [0, ...]`). On a trickle no rafts are left, only single bubbles.
+- White is neutral. The picture's toning came after its light had been corrected and made it cream (`hiN`, last number 0).
+- The boils in the white and the floating bubbles are as large as the fall makes them (`churnR: 0`, `bubV: 0`).
+- The white under a big fall fades out through milky water, and its edge keeps moving in tongues instead of settling into a line.
+
+Rock slide
+- The water at the top is dark, clear and stands in waves over uneven rock. The sun was smeared over it as a pale film (`spkG: 0`).
+- It starts at 20 litres a second. At 40 its white reached the near edge of the picture, where film of a slab of this size shows clear water. The
+  slider goes up to 80.
+- The white of the chute is short torn curls, 1.3 times as long as wide as in clip 128640 (`chF`), no whiter than the bubbles in them, with a grey
+  veil between (`chThk: 0`). Thin water in the shade shows the sky's light; a black slit stood there between two streams (`flmB: 0`).
+- The chute runs into torn white splashes, where the pool's white ended like cut cardboard (`splJ: [0, ...]`). The pool opens to clear water.
+- No black dash on the rock, and no black holes in the white over bumps and dropped stones.
+
+Dribbly stream
+- The cloud of bubbles is grey. It was brown, because its bubbles had lost the sky's blue (`skyB: 0`) and the water took as much blue out of the
+  light as strong tea.
+
+Stones and logs
+- The physics library Jolt moves them in place of our own solver: pebbles pile up, logs jam, and up to 256 things stay.
+  Its limits are in metres, so Dribbly stream's pebbles of 3 mm are ten times as large inside it (`W.scale`).
+- A dropped handful splashes when its stones meet the water, and pouring fast no longer drags a slow phone down.
+
+Speed
+- Rock slide's white is read from one table made at the start, 11 reads a pixel instead of about 24. The streaks over an edge cost about a third less.
+
+Repairs
+- A wave thrown against a stone keeps its foam. It showed a black patch.
+- The page gives the right reason when it cannot keep your changes.
+
 ## v113 (26 December 2026)
 
 Foam leaves a fall in tongues along the current, water shows where it slides over an edge, and wet rock shines softly. `dist/creek-lab.html` sha256 `d4ec058a5bc7ec704ee372dedd95a3c67fb77cd10d9935b2c419a581a9f3c0e2`
