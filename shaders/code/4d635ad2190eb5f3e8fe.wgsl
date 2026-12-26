@@ -44,6 +44,7 @@ struct UB {
     uLogA: vec4<f32>,
     uLogB: vec4<f32>,
     uFlmB: f32,
+    uOutS: f32,
     uWmK: vec4<f32>,
 }
 
