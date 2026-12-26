@@ -77,8 +77,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     },
     // (no-falls scenes) lps: litres a second put into the scene at a flow setting (each puts its water in through the bed)
     braid: {
-      label: 'Braided gravel stream', sl: { watC: [0.8,1.08,1.2], exposure: 0.5, ambK: 1.5, open: 1, sandK: 1, matG: 1, matV: 2, matB: 1.5, matM: 0.7, sat: 1.08, sun: [-0.41,0.53,-0.74], sunT: [1.12,0.92,0.7], ambT: [0.9,0.97,1.1], sunK: 2.4, canK: 0, hz: [0.95,0.92,0.88], hzA: 0.38, hz0: 5, hzL: 14, hzS: 1.2, hzY: 0.6, hzB: 2.5, hzH: 7, glow: 0.38, glowT: 1.2, foc: 0.25, focN: 0.2, focR: 2, back: 0.3, glint: 14, rimK: 0, mirK: 1.6, gSh: [0.91,0.98,1.09], gHi: [1.07,1,0.89], con: 0.7, vig: 0.3 }, plants: 'braid', blurb: 'Shallow threads of water splitting across a gravel bed', setup: () => SCENES.braidWide.setup(), release: () => SCENES.braidWide.release(), simDt: 0.004, warm: 8, fov: 0.62,
-      tall: { eye: [11.7, 1.5, 3.65], target: [7, 0.52, 3.88] }, eye: [11.7, 1.3, 3.6], target: [7, 0.4, 3.9],
+      label: 'Braided gravel stream', sl: { watC: [0.8,1.08,1.2], exposure: 0.36, ambK: 1.5, open: 1, sandK: 1, matG: 1, matV: 2, matB: 1.5, matM: 0.7, sat: 0.95, sun: [-0.41,0.53,-0.74], sunT: [1.05,0.98,0.88], ambT: [0.95,0.98,1.05], sunK: 2.4, canK: 0, hz: [0.95,0.92,0.88], hzA: 0.38, hz0: 5, hzL: 14, hzS: 1.2, hzY: 0.6, hzB: 2.5, hzH: 7, glow: 0.38, glowT: 1.2, foc: 0.25, focN: 0.2, focR: 2, back: 0.3, glint: 14, rimK: 0, mirK: 1.6, gSh: [0.98,0.99,1.03], gHi: [1,1,0.98], con: 0.5, vig: 0.3 }, plants: 'braid', blurb: 'Shallow threads of water splitting across a gravel bed', setup: () => SCENES.braidWide.setup(), release: () => SCENES.braidWide.release(), simDt: 0.004, warm: 8, fov: 0.62,
+      tall: { eye: [11.44, 1.86, 3.71], target: [7.5, 0.42, 3.9] }, eye: [11.44, 1.75, 3.71], target: [7.4, 0.4, 3.9],
       post: { exposure: 0.66 },
       fix(t) { t[0] = clamp(t[0], 1.0, 11.0); t[2] = clamp(t[2], 1.5, 6.5); t[1] = 0.5 - 0.02 * t[0]; },
       box() { }, dist: [1.0, 9], rock: 0.12,
