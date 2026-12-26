@@ -1433,6 +1433,8 @@ void main(){
     // A copy keeps its size as long as it lives, so nothing slides or jumps
     const lace = { id: [-1, -1], f: [0, 0] }; S.laceCell = () => { const u = cfg.unit || 1; for (let i = 0; i < 2; i++) { const id = Math.floor(L.time / K.webT + 0.5 * i); if (id === lace.id[i]) continue; lace.id[i] = id;
       lace.f[i] = u * (K.webF > 0 ? K.webF : 1 / cellW()); } return lace.f; };
+    // (how thick the falling water is where it lands, metres: its flow for each metre of width over its speed)
+    const landB = () => FH.s > 1e-9 ? FH.zb / FH.s / 17 / Math.sqrt(19.62 * FH.h) : 0.005;
     // (how wide a cell of foam is, metres: from the flow q over each metre of the falls and their height)
     const cellW = () => { const q = FH.s > 1e-9 ? FH.zb / FH.s / 17 : 0; return q > 0 ? Math.min(0.3, Math.max(0.015, K.webC * (q * FH.h / 3.132) ** 0.4)) : 1 / 7; };
     // ((v113) the small eddies that fray the foam's edge are as wide as its cells: both come from the same churn. Six scenes each had typed in a size and a spacing. In steps of
@@ -1442,7 +1444,7 @@ void main(){
     // ((v114) the boils of a landing are as large as the eddies there, too: K.churnR of them for each cell of foam. Every scene had Ledge falls' 5.5 cm and swells of 25 cm, and
     // Dribbly stream's whole landing is 14 cm wide: one smooth white dome. Heights go with the size, and the clock with its square root, as gravity has it. How many times smaller than in Ledge falls)
     S.churn = () => K.churnR > 0 ? K.churnR / cellH() / 18 : 1;
-    L.fallH = () => FH.h || K.wvH;
+    L.fallH = () => FH.h || K.wvH; S.landB = landB;
     const fallH = dt => { const LF = L.falls, w = Math.sqrt(cfg.unit || 1); FH.t -= dt * w; if (FH.t > 0 || FH.busy) return; FH.t = 0.25; const hit = LF && LF.hit && LF.hitN !== FH.n; if (LF) FH.n = LF.hitN;
       E.pass(FH.p, { uState: L.state.a, uHitW: hit ? LF.hit : rip0, uFhK: [hit && LF.Q ? LF.Q / dt : 0, 0.004 / (cfg.unit || 1), (cfg.unit || 1) ** 1.5, 0], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, FH.T); FH.busy = 1;
       E.read(FH.T, 24, 16, a => { FH.busy = 0; let x = 0, y = 0, z = 0, b = 0; for (let i = 0; i < a.length; i += 4) { x += a[i]; y += a[i + 1]; z += a[i + 2]; b += a[i + 3]; } const e = Math.exp(-0.25 / 2); FH.sv = FH.sv * e + x; FH.s = FH.s * e + y; FH.pl = FH.pl * e + z; FH.zb = FH.zb * e + b; if (FH.s > 1e-9) FH.h = Math.min(3, Math.max(0.02, (FH.sv / FH.s) ** 2 / 19.62 * (cfg.unit || 1))); S.fallH = FH.h; S.fallS = FH.pl / Math.max(FH.s, 1e-9); }, () => { FH.busy = 0; }); };
@@ -1569,7 +1571,7 @@ void main(){
       for (let i = 0; i < n; i++) { E.pass(pSw, { uSw: S.sw.a, uState: L.state.a, uSimB: L.simB, uAir: L.airTex(), uSwK: [swL, K.swA, K.swM, K.swB * (cur.def.rock || 0.2) * wu], uSwT: [n > 1 ? 1 : 1 - Math.exp(-dt * u / 0.8), n > 1 ? 9 : Math.min(8 * dt * u, 1), swI & 3, wdx * wu], uSwN: swN, uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, S.sw.b); S.sw.swap(); swI++; } };
     S.sc = wavOn ? E.pingpong(S.wvL[0].w, S.wvL[0].h, { fmt: 'rgba16f' }) : null; if (S.sc) { E.clear(S.sc.a); E.clear(S.sc.b); L.surfCur = () => S.sc.a; }
     const pSc = wavOn && E.program(HEAD + `
-uniform sampler2D uL1, uL2, uL3, uL4, uL5, uOld, uState, uSimB; uniform vec2 uSN; uniform float uLip; uniform vec3 uEd; uniform vec4 uM1, uM2, uBo; uniform vec2 uM5;
+uniform sampler2D uL1, uL2, uL3, uL4, uL5, uOld, uState, uSimB; uniform vec2 uSN; uniform float uLip; uniform vec3 uEd; uniform vec4 uM1, uM2, uBo, uEn; uniform vec2 uM5;
 in vec2 vUV; out vec4 o;
 float nr(vec4 a){ return a.g>0.004 ? a.a/a.g : 0.; }
 #define GR(t,m,s) vec2(nr(textureLod(t,(x+vec2(s,0.))*m,0.))-nr(textureLod(t,(x-vec2(s,0.))*m,0.)),nr(textureLod(t,(x+vec2(0.,s))*m,0.))-nr(textureLod(t,(x-vec2(0.,s))*m,0.)))/(2.*s)
@@ -1577,13 +1579,32 @@ void main(){
   vec2 x=2.*gl_FragCoord.xy; vec4 s=texture(uState,x/uSN); vec4 a=texelFetch(uOld,ivec2(gl_FragCoord.xy),0); float dx=uDomain.x/uSN.x;
   if(s.x<WTHR){ o=vec4(0.); return; }
   vec2 g=1.938*GR(uL1,uM1.xy,1.)+4.333*GR(uL2,uM1.zw,2.)+21.94*GR(uL3,uM2.xy,4.)+69.15*GR(uL4,uM2.zw,8.)+430.6*GR(uL5,uM5,16.);
-  vec2 u=-g*dx*uBo.x/(0.3*max(s.x,uBo.y)); float l=length(u); u*=smoothstep(0.,uBo.y,s.x)/sqrt(1.+l*l/(uBo.z*uBo.z));
+  // ((v115) falling water drags pool water along on its way to the floor. A sheet b thick has 0.62 sqrt(d / b) times its own flow with it after a way of d (Albertson and others 1950): all of
+  // that comes up round the landing and spreads at the surface. Up to v114 it was twice the fall's flow in every scene: too little under a thin sheet over a deep pool (3.5 in Ledge
+  // falls), so foam hardly drifted off, too much in a shallow one)
+  // It spreads no faster than what is left of the sheet after its way down and up again, half of it to each side: 1.14 sqrt(b / d) of the speed it lands with, 0.16 in Ledge falls.
+  // Clip 159627: foam drifts at 0.16 of the landing speed one to two fall heights out. Up to v114 a tenth at most
+  float db=max(s.x*uEn.y,1.), en=uEn.x<1. ? clamp(uEn.x*sqrt(db)-1.,0.,6.) : uEn.x, lm=uEn.x<1. ? uBo.z*min(11.4/sqrt(db),3.) : uBo.z;
+  vec2 u=-g*dx*uBo.x*en/(0.3*max(s.x,uBo.y)); float l=length(u), hi=0.;
   // (the pool above the lip is not pushed back by the fall below it: look towards the source, and stop where the water drops away)
-  if(l>1e-3){ vec2 d=-u/max(length(u),1e-5); float z=s.x+texture(uSimB,x/uSN).r, r=1.5, lo=z; for(int k=0;k<8;k++){ vec2 q=(x+d*r)/uSN; if(any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.)))) break; lo=min(lo,texture(uSimB,q).r+textureLod(uState,q,0.).x); r*=1.6; } u*=smoothstep(uLip,0.5*uLip,z-lo); }
+  if(l>1e-3){ vec2 d=-u/max(length(u),1e-5); float z=s.x+texture(uSimB,x/uSN).r, r=1.5, lo=z, lv; hi=z; for(int k=0;k<8;k++){ vec2 q=(x+d*r)/uSN; if(any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.)))) break; lv=texture(uSimB,q).r+textureLod(uState,q,0.).x; lo=min(lo,lv); hi=max(hi,lv); r*=1.6; } u*=smoothstep(uLip,0.5*uLip,z-lo); hi-=z; }
+  // ((v115) with the wall it falls from behind it, all of that water has to go the other way, not half)
+  if(uEn.w>0.) l*=1.+smoothstep(uLip,2.*uLip,hi), u*=1.+smoothstep(uLip,2.*uLip,hi);
+  u*=smoothstep(0.,uBo.y,s.x)/sqrt(1.+l*l/(lm*lm));
+  // ((v115) and once under way it keeps going, as a jet along the surface does: water below it slows it down over a way of 20 times its own thickness (a plane jet along a wall or a
+  // surface: speed as one over the root of the way), the more where it fans out. The push above reaches as far as its five maps do, and no further: Ledge falls' current had gone from
+  // 0.25 to 0.08 m/s within a metre. So: the current that comes from upstream, and what the push adds to it. It doesn't run into a bank. uEn.w = 0: as before)
+  vec2 cu=a.rg;
+  if(uEn.w>0.){ ivec2 c=ivec2(gl_FragCoord.xy), M=textureSize(uOld,0)-1; cu=textureLod(uOld,(gl_FragCoord.xy-(a.rg+s.yz)*uEn.z/(2.*dx))/vec2(M+1),0.).rg; float cl=length(cu), D=max(s.x,uBo.y);
+    vec2 e=texelFetch(uOld,min(c+ivec2(1,0),M),0).rg, w=texelFetch(uOld,max(c-ivec2(1,0),ivec2(0)),0).rg, n=texelFetch(uOld,min(c+ivec2(0,1),M),0).rg, t=texelFetch(uOld,max(c-ivec2(0,1),ivec2(0)),0).rg;
+    float fan=max(e.x-w.x+n.y-t.y-dot(cu,vec2(dot(e-w,cu),dot(n-t,cu)))/max(cl*cl,1e-6),0.)/(4.*dx); // (how fast it widens: what it spreads by, less what it speeds up by along its own way)
+    cu*=exp(-uEn.z*(cl/(6.*D)+fan+uEn.w)); vec4 f=texture(uState,(x+3.*cu/max(cl,1e-5))/uSN); cu*=smoothstep(0.,0.3*D,f.x);
+    float ul=length(u); vec2 ud=u/max(ul,1e-5); cu+=ud*max(ul-max(dot(cu,ud),0.),0.)*uBo.w; }
+  else cu=mix(a.rg,u,uBo.w);
   // eddies: a quarter more than the boil's own current and a tenth of the stream's, two sizes, new ones about every half second at a fall 1 m high. The edge of
   // the white then moves by a tenth of its reach, as in film of a ledge (11%); at a quarter of that strength it settled into a line. Mostly round and round (they
   // keep things apart), half as much in and out (water comes up here and goes down there, so what floats gathers in rafts and lines)
-  float q=1.25*length(u)+0.1*length(s.yz); vec2 v=vec2(0.);
+  float q=1.25*length(uEn.w>0. ? cu : u)+0.1*length(s.yz); vec2 v=vec2(0.);
   if(q>5e-4) for(int k=0;k<2;k++){ float L=uEd.x*(k==0 ? 1. : 2.3); vec3 P=vec3(x*dx/L+17.*float(k),uTime*uEd.y*(k==0 ? 1. : 0.5)); float n0=noise3(P); vec2 gn=(vec2(noise3(P+vec3(0.3,0.,0.)),noise3(P+vec3(0.,0.3,0.)))-n0)/0.3; v+=(k==0 ? 0.7 : 1.)*q*1.6*vec2(0.87*gn.y+0.5*gn.x,-0.87*gn.x+0.5*gn.y); }
   // ((v114) and the eddies at the sides of fast water that runs into slow (Rock slide's chute into its pool), or past a stone or a bank: two thirds of the depth across, as fast as four
   // tenths of the difference in speed over that width, new ones in the time gravity gives that size. Four sizes, each cell takes those next to its own)
@@ -1591,7 +1612,7 @@ void main(){
     for(int j=0;j<2;j++){ vec2 e=j==0 ? vec2(h,0.) : vec2(0.,h); vec4 p=textureLod(uState,(x+e)/uSN,0.), n=textureLod(uState,(x-e)/uSN,0.); if(min(p.x,n.x)>0.3*s.x) du=max(du,vec2(length(p.yz-n.yz))); }
     float qs=uEd.z*du.x, W=0.; vec2 w=vec2(0.); if(qs>0.01){ for(int k=0;k<4;k++){ float L=uEd.x*pow(2.3,float(k)), b=log2(L/ls)/0.87; b=exp(-b*b); W+=b*b; if(b>0.05){ vec3 P=vec3(x*dx/L+17.*float(k)+5.3,uTime*0.5*sqrt(9.81/L)); float n0=noise3(P);
       vec2 gn=(vec2(noise3(P+vec3(0.3,0.,0.)),noise3(P+vec3(0.,0.3,0.)))-n0)/0.3; w+=b*vec2(0.87*gn.y+0.5*gn.x,-0.87*gn.x+0.5*gn.y); } } v+=1.6*qs*w/sqrt(W+1e-6); } }
-  o=vec4(mix(a.rg,u,uBo.w),v*smoothstep(0.,uBo.y,s.x)); // (rg: the boil's current, kept to be smoothed in time; ba: the eddies)
+  o=vec4(cu,v*smoothstep(0.,uBo.y,s.x)); // (rg: the boil's current, kept to be smoothed in time; ba: the eddies)
 }`);
     // the longest steady step: 1.8 over the fastest wave the grid holds (the operator's largest value, gravity and surface tension)
     const wavDt = 1.8 / Math.sqrt(3.4 * 9.81 / wdx + 31 * wsg / (wdx * wdx * wdx));
@@ -1611,7 +1632,7 @@ void main(){
         E.pass(pWvD0, { uWv: S.wv.a, uWvP: S.wvP, uM: [SW, SH] }, S.wvL[0]); for (let l = 1; l < WL; l++) E.pass(pWvD, { uWv: S.wvL[l - 1], uM: [S.wvL[l - 1].w, S.wvL[l - 1].h] }, S.wvL[l]);
         E.pass(pWv2, { uWv: S.wv.a, uWvP: S.wvP, uState: L.state.a, uL1: S.wvL[0], uL2: S.wvL[1], uL3: S.wvL[2], uL4: S.wvL[3], uL5: S.wvL[4], uWvT: S.wvT, uM1: wvM.slice(0, 4), uM2: wvM.slice(4, 8), uM5: wvM.slice(8), uWv2: [K.wvN / Math.sqrt(wu), K.wvBr, K.wvBt, 0], uSN: [SW, SH], uDt: h, uWK: WK, uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, S.wv.b); S.wv.swap(); }
       S.wvN = n;
-      E.pass(pSc, { uL1: S.wvL[0], uL2: S.wvL[1], uL3: S.wvL[2], uL4: S.wvL[3], uL5: S.wvL[4], uOld: S.sc.a, uState: L.state.a, uSimB: L.simB, uLip: 0.3 * HF, uEd: [Math.max(0.4 * HF, 5 * cfg.domain[0] / SW), 0.1 * VF / Math.max(0.4 * HF, 5 * cfg.domain[0] / SW), window.JET_EDDY ?? 0.4], uM1: wvM.slice(0, 4), uM2: wvM.slice(4, 8), uM5: wvM.slice(8), uBo: [K.boilE / VF, 0.02 / wu, 0.1 * VF, 1 - Math.exp(-dt * Math.sqrt(wu) / 0.4)], uSN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, S.sc.b); S.sc.swap(); };
+      E.pass(pSc, { uL1: S.wvL[0], uL2: S.wvL[1], uL3: S.wvL[2], uL4: S.wvL[3], uL5: S.wvL[4], uOld: S.sc.a, uState: L.state.a, uSimB: L.simB, uLip: 0.3 * HF, uEd: [Math.max(0.4 * HF, 5 * cfg.domain[0] / SW), 0.1 * VF / Math.max(0.4 * HF, 5 * cfg.domain[0] / SW), window.JET_EDDY ?? 0.4], uM1: wvM.slice(0, 4), uM2: wvM.slice(4, 8), uM5: wvM.slice(8), uEn: [window.BOIL_E ?? K.boilE, wu / Math.max(1e-4, landB()), dt, window.BOIL_RUN ?? 0.03 * Math.sqrt(wu)], uBo: [1 / VF, 0.02 / wu, 0.1 * VF, 1 - Math.exp(-dt * Math.sqrt(wu) / 0.4)], uSN: [SW, SH], uDomain: cfg.domain, uTime: L.time, uFlow: L.flow }, S.sc.b); S.sc.swap(); };
     // ---- (v72) floating bubbles: the bubbles a plunge drives down come back up over its boil (the air field's plume)
     // and float. Clip 57400: past the white churn the pool is clear, and its surface carries a fan of separate bubbles,
     // a few millimetres across, drifting off with the current for several seconds before they burst. Each is a particle
@@ -1805,10 +1826,10 @@ void main(){
     // fly apart by the share uTufD.y of the speed they left with; what shows is how much of the piece's face its drops cover: a lone
     // drop is a faint bead, many are white, and a tuft thins to spray as it opens. vTg: that cover, the face's radius in drops, a pixel in drops)
     float ag=1.-p.w, rw=max(ax.z,1e-5)*uUnit, dd=min(uTufD.x,2.*rw), nd=pow(2.*rw/dd,3.);
-    // (the speed it left with is worked back from its speed now through gravity and the air's drag, uTufK a second. Without the drag, a
+    // (the speed it left with is worked back from its speed now through gravity and the air's drag, uTufK times its speed a second. Without the drag, a
     // splash that fell over the next step grew to a cloud half a metre wide)
-    float ek=exp(uTufK*ag); vec3 v0=v.xyz*ek; v0.y+=9.81*(ek-1.)/uTufK;
-    tR=rw+uTufD.y*(1.-1./nd)*length(v0)*(1.-1./ek)/uTufK*uUnit; vTg=vec3(2.*rw*rw*rw/(dd*tR*tR),tR/dd,0.); { float k=1.+0.25*uTufR; tR*=k; vTg.y*=k; } /* ((v110) room for a torn outline) */ tR/=uUnit; p.y+=uRipN*texture(uRip,ax.xy/uDomain).r; gSun=sCanopy(p.xyz); if(uLt2.w>0.5){ gSun*=mix(0.2,1.,sSun(p.xyz)); /* (in the fall's own shade it has the light off the sunlit froth beside it) */ gAmb=sAmb(vec3(0.,1.,0.))*mix(0.35,1.,sVis2(p.xz).y); } vTc=uMoss.y*vec3(0.97,0.99,1.)*(SUN_COL*0.6+AMB_COL*1.2); }
+    float kD=uTufK*max(length(v.xyz),0.2), ek=exp(kD*ag); vec3 v0=v.xyz*ek; v0.y+=9.81*(ek-1.)/kD;
+    tR=rw+uTufD.y*(1.-1./nd)*length(v0)*(1.-1./ek)/kD*uUnit; vTg=vec3(2.*rw*rw*rw/(dd*tR*tR),tR/dd,0.); { float k=1.+0.25*uTufR; tR*=k; vTg.y*=k; } /* ((v110) room for a torn outline) */ tR/=uUnit; p.y+=uRipN*texture(uRip,ax.xy/uDomain).r; gSun=sCanopy(p.xyz); if(uLt2.w>0.5){ gSun*=mix(0.2,1.,sSun(p.xyz)); /* (in the fall's own shade it has the light off the sunlit froth beside it) */ gAmb=sAmb(vec3(0.,1.,0.))*mix(0.35,1.,sVis2(p.xz).y); } vTc=uMoss.y*vec3(0.97,0.99,1.)*(SUN_COL*0.6+AMB_COL*1.2); }
 #endif
   if(uSprd>0. && uDrops<0.5 && ax.z>0. && v.y<0.){ float vh=length(v.xz), we=13736.*length(v.xyz)*sqrt(uUnit)*abs(ax.z)*pow(uUnit,1.5); // ((v99j) We = rho V q / sigma; the fall so far V^2 / 2g)
     if(vh>1e-3) p.xz+=vec2(-v.z,v.x)/vh*(fract(seed*7.13)+fract(seed*13.7)-1.)*uSprd*v.y*v.y/19.62*smoothstep(60.,150.,we);
@@ -2299,7 +2320,7 @@ void main(){ o=texture(uSrc,vUV)*0.227+(texture(uSrc,vUV+uTx*1.38)+texture(uSrc,
     // dropShutter, the drops' streak time)
     const K0 = { ageK: 1, wetR: 0.45, hitK: 40, spC: 1, spW: 1, spP: 1, prQ: 1, prA: 0.7, prW: 0.25, bodW: 1, bodF: 1, wmT: 600, wmR: 0.012, wmS: 1, wmG: 0.009, wmH: 0.001, wmE: 1, refr: 0.35, pathMax: 6, trcN: 0, fleck: 0, sigK: 3, bankR: 6, brkK: 0.5, thK: 2.5, steep: 1.5, rate: [0.15, 2.5, 1.5, 3], spk: [4, 0.15, 0.35], shutter: 1 / 30,
       chute: 1, chuteN: 24, chuteW: 0.95, chuteR: 2.2, chLo: 0.38, chEd: 0.18, chDp: 0, // ((v78) fast water on a slope: on or off, streaks per metre, whiteness, roll waves per metre)
-      patch: 96, blurT: 0.12, foamTau: 5, foamV: 0.6, jumpFr: 1.7, film: 0.012, spdF: 1.2, nrmK: 8, refrPx: 20, sheetK: 10, hBrk: 0.0004, rim: 0.4, rMin: 1.5, dropShutter: 1 / 110, rockK: 0.01, sheetScat: 0.6, dropA: 0.3, milk0: 0.05, milkH: 0.015, milkS: 0.04, milkT: 0.15, airS: 90 /* ((v111) how much light a metre of water with 9% of air scatters: bubbles of width d stop 2 x 1.5 / d of it a metre of air (half of that by bending it round them, which g 0.85 counts too: traced rays give 0.845), so 90 for 3 mm. 45 before, as if they were 6 mm wide */, airD: 0.15, airCap: 0.75, airG: 0.85, foamE: 0.5, foamC: 0.6, foamCap: 0.5, raftA: 0.9, raftT: 1.1, raftE: 0.12, swellC: 1.2, mud: 1, mudW: 0.0015, mudC: [0.13, 0.1, 0.068], swA: 1, swM: 0.26, swB: 0.1, swellS: 1, swellH: 0.12, foamAlb: 0.6, rip: 1.2, ripD: 1.5, boilE: 2, leafN: 0, leafS: 0.04, wv: 1, wvB: 1, wvH: 0.5, wvI: 0.8, wvBt: 5, wvA: 0.4, wvAs: 0.5, wvAL: 0.18, wvAR: 0.6, wvPL: 0.25, wvPR: 0.38, wvT: 0.3, wvR: 0.004 /* ((v114) dents of the eddies in fast water, a share of its speed squared; 0: off) */, wvHg: 1 /* ((v114) waves on water that hugs a steep bed; 0: off) */, wvS: 1, wvG: 0.3, wvSh: 0.015, wvSl: 0.35, wvN: 1, wvBr: 0.35, strand: 1.2, tear: 1, shWhite: 1, shGrain: 0, shGrF: 40, shSpk: 0, shHole: 0, shVar: 0, shDk: 0, shMilk: 0.05, tearF: 34, tearT: 24, fray: 1, strandBig: 0.45, strandF: 19, strandG: 65, sheetClr: 0.45, sheetSc: 0.35, sheetLens: 1, lensG: 1 /* ((v111) a cord's sides, which bend the view like a lens, show the sky only where that view goes up to it; 0: the sky's colour for the ground too) */, sheetOp: 1, webC: 0.45, webF: 0, webG: 3.1, webT: 1.6, webW: 0.75, webP: 3.5, webHole: 0.45, webLo: 0.2, webHi: 0.5, webWarp: 1.4, airTint: 2 /* ((v110) 2: bubbles under the surface in the water's own colour; 1: one green for all) */, chopF: 9, chopS: 0.22, webRelief: 3, webShB: 0.08, webAirW: 0.85, webAirLo: 0.25, webAirHi: 0.75, sheetTu: 0, churnR: 2 /* ((v114) a landing's boils for each cell of its foam; 0: 5.5 cm in every scene, as before */, churnS: 18, chG: 1.9, churnN: 0.008, churnH: 1, dropR: 0.0015, bub: 1, bubB: 1500, bubLife: 4, bubSpread: 0.015, bubD: 0.000003, bubR: 0.0025, bubRMin: 0.8, bubA: 0.8 };
+      patch: 96, blurT: 0.12, foamTau: 5, foamV: 0.6, jumpFr: 1.7, film: 0.012, spdF: 1.2, nrmK: 8, refrPx: 20, sheetK: 10, hBrk: 0.0004, rim: 0.4, rMin: 1.5, dropShutter: 1 / 110, rockK: 0.01, sheetScat: 0.6, dropA: 0.3, milk0: 0.05, milkH: 0.015, milkS: 0.04, milkT: 0.15, airS: 90 /* ((v111) how much light a metre of water with 9% of air scatters: bubbles of width d stop 2 x 1.5 / d of it a metre of air (half of that by bending it round them, which g 0.85 counts too: traced rays give 0.845), so 90 for 3 mm. 45 before, as if they were 6 mm wide */, airD: 0.15, airCap: 0.75, airG: 0.85, foamE: 0.5, foamC: 0.6, foamCap: 0.5, raftA: 0.9, raftT: 1.1, raftE: 0.12, swellC: 1.2, mud: 1, mudW: 0.0015, mudC: [0.13, 0.1, 0.068], swA: 1, swM: 0.26, swB: 0.1, swellS: 1, swellH: 0.12, foamAlb: 0.6, rip: 1.2, ripD: 1.5, boilE: 0.62 /* ((v115) how much pool water a landing sheet drags along; 1 or more: that many times its own flow in every scene, 2 up to v114 */, leafN: 0, leafS: 0.04, wv: 1, wvB: 1, wvH: 0.5, wvI: 0.8, wvBt: 5, wvA: 0.4, wvAs: 0.5, wvAL: 0.18, wvAR: 0.6, wvPL: 0.25, wvPR: 0.38, wvT: 0.3, wvR: 0.004 /* ((v114) dents of the eddies in fast water, a share of its speed squared; 0: off) */, wvHg: 1 /* ((v114) waves on water that hugs a steep bed; 0: off) */, wvS: 1, wvG: 0.3, wvSh: 0.015, wvSl: 0.35, wvN: 1, wvBr: 0.35, strand: 1.2, tear: 1, shWhite: 1, shGrain: 0, shGrF: 40, shSpk: 0, shHole: 0, shVar: 0, shDk: 0, shMilk: 0.05, tearF: 34, tearT: 24, fray: 1, strandBig: 0.45, strandF: 19, strandG: 65, sheetClr: 0.45, sheetSc: 0.35, sheetLens: 1, lensG: 1 /* ((v111) a cord's sides, which bend the view like a lens, show the sky only where that view goes up to it; 0: the sky's colour for the ground too) */, sheetOp: 1, webC: 0.45, webF: 0, webG: 3.1, webT: 1.6, webW: 0.75, webP: 3.5, webHole: 0.45, webLo: 0.2, webHi: 0.5, webWarp: 1.4, airTint: 2 /* ((v110) 2: bubbles under the surface in the water's own colour; 1: one green for all) */, chopF: 9, chopS: 0.22, webRelief: 3, webShB: 0.08, webAirW: 0.85, webAirLo: 0.25, webAirHi: 0.75, sheetTu: 0, churnR: 2 /* ((v114) a landing's boils for each cell of its foam; 0: 5.5 cm in every scene, as before */, churnS: 18, chG: 1.9, churnN: 0.008, churnH: 1, dropR: 0.0015, bub: 1, bubB: 1500, bubLife: 4, bubSpread: 0.015, bubD: 0.000003, bubR: 0.0025, bubRMin: 0.8, bubA: 0.8 };
     // ((v75b) K0: the look's own defaults, kept apart; K: a copy (its arrays too) with window.SIMPLE_K over it, then the
     // values set through CreekParams (PLAY.params) in this visit, so a tuned value carries into the next scene's look)
     // ((v75c) light: the look's values, then the scene's own over them (def.sl))
