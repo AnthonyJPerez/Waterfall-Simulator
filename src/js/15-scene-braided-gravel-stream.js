@@ -65,6 +65,8 @@ import { SCENES } from './09-scene-forest-creek.js';
 #define CANOPY_H 30.
 #define CANOPY_RANGE vec4(-60.,-60.,140.,140.)
 #define MAXH 2.
+#define OUT_BEND 0.06
+#define OUT_WANDER 1.6
 #define FOREST_H 0.01
 #define CANOPY_SKY 0.
 ${CK.ROCK_GLSL}
