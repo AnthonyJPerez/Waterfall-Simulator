@@ -880,7 +880,8 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   L.bubW = () => window.AIR_WIDE ?? Math.max(1, Math.min(3, 1 + 2 * Math.log10((L.fallH ? L.fallH() : 1) / 0.03)));
   // ((v114) how fast bubbles of that width rise, m/s: 0.25 at 3 mm, 0.19 at 2, 0.12 at 1 (Clift, Grace and Weber 1978, water that is not quite clean). Up to v113 all rose at 0.25, so the
   // cloud under a trickle was too thin and the bed showed brown through it, where in clip 57400 it is a closed grey patch)
-  L.rise = () => window.AIR_RISE0 ?? 0.25 * Math.pow(L.bubW() / 3, 0.7); L.airSlo = window.AIR_MIN ?? 0.09; // (the rise of the smallest bubbles, m/s; 0: no smallest)
+  L.airSmall = window.AIR_SMALL ?? 0; // (1: small falls' bubbles rise as slowly as their width asks for, and none more slowly than one 0.8 mm wide. Not on: it made Dribbly stream's grey cloud bright enough to count as white, 20 to 25% closed white against 15% in clip 57400)
+  L.rise = () => window.AIR_RISE0 ?? (L.airSmall ? 0.25 * Math.pow(L.bubW() / 3, 0.7) : 0.25); L.airSlo = window.AIR_MIN ?? (L.airSmall ? 0.09 : 0); // (the rise of the smallest bubbles, m/s; 0: no smallest)
   L.airFine = window.AIR_FINE ?? 0.08; L.fallH = null; // (0: all bubbles are 3 mm wide, as up to v113. The look hands over how high the falls are, metres, measured from the water that lands)
   L.airEnd = window.AIR_END ?? 1; // (0: the bubbles up to v109)
   L.airEddy = window.AIR_EDDY ?? 1; // (0: the eddies only blur the bubbles and the foam, as up to v112)
