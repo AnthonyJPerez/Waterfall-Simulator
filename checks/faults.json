@@ -32,6 +32,6 @@
     { "id": "lost-log", "cured": "after v115", "scene": "brook", "what": "Slider to the top, another scene and back: Small creek's big fallen log is gone", "eye": "has no switch; do it by hand" },
     { "id": "brown-channel", "cured": "after v115", "scene": "slide", "what": "With the slider at the top, a clear brown channel with cut edges like torn paper runs through the white below Rock slide's first ledge", "eye": "slider to 80 L/s, then at least 12 seconds: window.CHUTE_MIX = 0 before the page loads brings it back" },
     { "id": "one-net-for-all-falls", "cured": "after v115", "scene": "garden", "what": "Every tier of Garden falls is the same closed white net from just below its edge, the top one off the calm pool too: no clear glass, no gaps", "eye": "window.SIMPLE_K = { tier: [0, 0.75, 0.0106, 0.6] } before the page loads brings it back" },
-    { "id": "black-spots-in-falls", "cured": "after v116", "scene": "falls", "what": "The lower half of Ledge falls is spotted with flat black holes with cut edges, a twelfth of it nearly black; in clip 358693 dim wet rock and thin threads of water show there", "eye": "window.SIMPLE_K = { tieB: [4, 1, 0, 0] } before the page loads brings them back" }
+    { "id": "black-spots-in-falls", "cured": "after v116", "scene": "falls", "what": "The lower half of Ledge falls is spotted with flat black holes with cut edges, a twelfth of it nearly black; in clip 358693 only 2% of it is dark, long furrows with water in them", "eye": "has no switch; look at the lower half after 20 seconds" }
  ]
 }
