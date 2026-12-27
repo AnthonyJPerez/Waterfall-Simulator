@@ -184,8 +184,9 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   - First those limits were 5 to 9 and 11 to 15. On a graphics card that left the upper two thirds of Forest creek's sheet smooth white again (0.08 and less in two of four patches a hand wide; film 5301229 0.15
     to 0.44), and at 296 L/s nearly all of it. With 8 to 12 and 25 to 40 soft bands lie over the whole sheet (0.07 to 0.16), and the striped band in Rock shoals at 480 L/s is half as wide. The price: a few soft
     grey bands down the middle of Rock slide's heap at 80 L/s. They look like foam in motion, and no ground shows through.
-  - At the thin rim of the foam the depth alone did not hold them back: at 480 L/s a comb of dark stripes with red rock between ran along the lower edge in Rock shoals. So the bubbles below also have to hide the bed (`runH`): no bands where
-    more than half of the light gets through them, full bands from a fifth down. The bands darken 0.47% of that picture now, 1.67% before; in Forest creek 1.29 and 1.33%.
+  - At the thin rim of the foam the depth alone did not hold them back: at 480 L/s a comb of dark stripes with red rock between ran along the lower edge in Rock shoals. So the bubbles below also have to hide the bed (`runH`): none up to an optical depth of 5,
+    full bands from 10. Dots along that rim that the bands darken by more than 60 of 255, at 20 s: 7.2% without the rule, 6.2 with 0.7 to 1.6, 4.0 with 2.5 to 5, 2.1 with 5 to 10. At the foot of Forest creek's front drop, where the pool is deep and white,
+    1.6% stay of 2.3.
 - **Froth at a fall's foot has to know which water the fall lands in.** A strand that falls past a ledge has the ledge's own water straight below it, 25 cm above the pool, and was drawn as froth from
   there down: a white bar with a blunt end. The height counts from the lowest water deeper than 2 cm round the piece and one and a half cells on along its way now (`ftB`). Two and a half or four cells on
   miss narrow pools between stones, and the bar is back.
@@ -268,8 +269,9 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **A wide look and a narrow look must show the same thing.** The narrow one read the ground's picture, the wide one the small last picture, which has the water in it. Where a ray skimmed white water, narrow patches showed dark rock and wide
   ones foam, so the pool under Forest creek's front drop had small dashes and loops with stair edges. White water in the small picture is now taken down to the ground's brightness as far as the ray only skims it (`mirWide`).
 - **A wide patch needs a coarser picture, not more looks.** Four looks at the small picture, each 4 dots wide, left most of a patch of 60 dots out, and each was weighed by the ground's brightness at one dot. Neighbours found different
-  leaves: hard yellow-green lines one dot high in Ledge falls' upper pool. Now the small picture has four coarser copies of itself, with the ground's brightness beside it, and two looks go to the copy that fits. Loose dots in Rock shoals'
-  quiet water fell from 19.1 to 13.0% in the box above the second ledge, in the far water from 8.8 to 6.5%. **Failed:** one or two looks at the small picture alone. 1.8 and 1.1% of Rock shoals' dots changed by more than 8 of 255 and stood out again.
+  leaves: hard yellow-green lines one dot high in Ledge falls' upper pool. Now the small picture has four coarser copies of itself, with the ground's brightness beside it, and two looks go to the copy that fits. With those the patch may be as wide as it really is:
+  three times the way between neighbours' rays, up to 200 dots (1.5 times and 60 before). Dots that stand out by more than 20 of 255 (PC, 20 s): Ledge falls' upper pool 7.2, then 5.6 with the coarser copies, 2.2 with the wide patch; Rock shoals' quiet
+  water 11.8, 7.3, 3.6. In 3 s of film a third fewer dots leap for a single picture. **Failed:** one or two looks at the small picture alone. 1.8 and 1.1% of Rock shoals' dots changed by more than 8 of 255 and stood out again.
 - **Sun points need very uneven brightness.** Ours were spread over a factor of six and nearly every one came out white, so a sunny patch looked strewn with salt. With the fourth power of an even random number (`spkE: 1`; 0: as before) most are faint and
   a few flash, and on white water they are nearly gone.
 - **Rings in a desk fountain** (2089448): 9 to 36 mm, most light at 18 mm; each trickle about 4 to 13 mL/s. To find a film's scale from ripples, fit the ridge of its space-time spectrum to the
