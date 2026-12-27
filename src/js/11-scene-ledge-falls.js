@@ -144,11 +144,11 @@ float massH(vec2 q, vec2 a, float t, float y0, float s){
   for(int i=0;i<2;i++){ float r=hash12(vec2(s+float(i),31.3)), c=mix(y0-0.1,t,0.15+0.7*r)+0.35*dot(q,vec2(fract(r*7.1)-0.5,fract(r*13.3)-0.5))+0.03*crank(dot(q,n.yx)*6.,s+float(i)*3.); if(h<c) h=min(h+0.05+0.16*fract(r*5.7),c); }
   return h; }
 // the lip of the fall runs across the stream in broken pieces, its left end a little nearer. Its level changes by 1 to 3 cm: that is enough to share the water out into curtains.
-// ((v124) and by more beside the big boulder, where a gap takes more of the water, as in the owner's photo. Two broken lumps of the sill part the rest)
+// ((v124) and by more beside the big boulder, where a gap takes more of the water, as in the owner's photo; one broken chunk of the sill stands beside the gap and parts the water)
 float lipGap(float z){ return 0.06*smoothstep(0.19,0.07,abs(z-3.40+0.05*(noise(vec2(z*9.,4.))-0.5))); }
 float lipX(float z){ return 4.00+0.10*(z-2.8)+0.13*(crank(z*3.1,3.)-0.5)+0.05*(crank(z*10.3,5.)-0.5); }
 float crestH(float z){ return 0.500+0.034*(crank(z*5.3,7.)-0.5)+0.016*(crank(z*17.,9.)-0.5)-lipGap(z); }
-float lipLump(vec2 p){ vec2 q=p-vec2(lipX(3.08)-0.05,3.08), r=p-vec2(lipX(2.36)-0.03,2.36); return max(massH(mat2(0.88,-0.47,0.47,0.88)*q,vec2(0.13,0.085),0.655-0.15*q.x+0.1*q.y,0.5,41.3),massH(mat2(0.96,0.28,-0.28,0.96)*r,vec2(0.10,0.06),0.625-0.1*r.x-0.15*r.y,0.5,57.9)); }
+float lipLump(vec2 p){ vec2 q=p-vec2(lipX(3.17)-0.05,3.17); return massH(mat2(0.88,-0.47,0.47,0.88)*q,vec2(0.115,0.055),0.632-0.15*q.x+0.1*q.y,0.5,41.3); }
 void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-49.); h=0.1; }
 // the waterline on the right and on the left
 float zR(float x){ return 1.98+0.30*smoothstep(4.0,5.2,x)+0.40*smoothstep(5.2,6.6,x)-0.45*smoothstep(7.2,8.6,x)+0.12*(crank(x*2.7,3.)-0.5); }
