@@ -8,7 +8,7 @@ together in two seconds (`npm ci` once, then `npm run build`):
     src/js/, src/css/                  the scripts are ES modules: each says at its top what it uses from the others
     three.js, Tweakpane, Jolt          from npm, by the versions in package.json; only what the page uses of three.js goes in
     assets/                            ->  one JSON text; the pictures as base64
-    assets/sound/                      ->  one JSON text; the recordings (Opus) as base64, unpacked when the page opens
+    assets/sound/                      ->  one JSON text; the recordings (Opus) as base64, read and unpacked once the first picture is out
     shaders/                           ->  one JSON text, gzipped, as base64; each line of shader text once
     Jolt's program (WebAssembly)       ->  gzipped, as base64; read when stones or logs are first needed, or 3 seconds after the first picture
 

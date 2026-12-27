@@ -714,7 +714,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     kn.way = E.simWay = best; c.L.wayPick = t; }
   // lifts the veil (a fill done, or a switch with nothing to fill) and shows the tool's hint, or the notice held for it
   // ((v105) the first picture may have to wait for its shaders (E.sent): the veil stays until it is out)
-  let lifting = false, shown = false; const unveil = () => { veil.classList.add('gone'); if (!shown) { shown = true; PICQ.shown(); } say(note || HINTS[tool], note ? 15000 : 6000); note = ''; };
+  let lifting = false, shown = false; const unveil = () => { veil.classList.add('gone'); if (!shown) { shown = true; PICQ.shown(); WaterSound.prepare(); } say(note || HINTS[tool], note ? 15000 : 6000); note = ''; };
   function lift() { step('filled', name); lifting = true; veilmsg.textContent = 'Drawing the first picture.'; }
   async function run(boot) {
     if (busy || dead || !started) return; busy = true;
@@ -1059,7 +1059,7 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
       const [w, h] = (() => { const r = canvas.getBoundingClientRect(); return [Math.max(64, r.width | 0), Math.max(64, r.height | 0)]; })();
       await E.init(w, h, { canvas, noFeat: O.noFeat });
       E.onLost = () => fail(new Error('the graphics device stopped (' + E.gpuLost + ')'));
-      E.setupPost(); WaterSound.prepare();
+      E.setupPost();
       // (v57c: only the creek waits, for its rock kit. v57d: if that fails, the page still starts, with the error on the
       // veil and the Scene button over it; refuse)
       // (v63) the scene asked for (PLAY_OPTS.scene, as the tools run it), or the one chosen while the device started
