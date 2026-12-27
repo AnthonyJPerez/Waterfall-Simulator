@@ -171,6 +171,14 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   the four corners of a cell gives the value and its slope at once, a third of the reads.
 - **Foam is torn open where eddies beat surface tension:** density x (a tenth of the speed)² x depth / tension, from 1 to 5 on (`tearW`). That is 6.8 at the foot of the front drop (0.7 m/s, 10 cm) and 0.07 where Dribbly
   stream's trickle lands (0.1 m/s, 5 cm), so one opens (67 to 61% white) and the other stays as it was.
+- **White water that shoots off a small drop is streaked, not smooth.** In a patch a hand wide its light varies by 15 to 29% of the mean (5301229 0.20 to 0.22, eight more cascade films 0.15 to 0.29): long bright bands with
+  darker water between. At the foot of the front drop ours varied by 7 to 9%, one closed sheet. Now noise six times as long as wide, along the smoothed current, takes light and foam away between the bands (`run`): 17 to 20%.
+  - More light on foam shows nothing, the picture's tone curve ends near 205 of 255. Only darker gaps do, and both the foam on top and the bubbles below have to give way: either alone still closes the sheet.
+  - Only water that is fast for its depth. At the foot of Forest creek's drops it is 6 to 18 cm deep at a Froude number of 0.5 to 2. In Rock slide's pool, 24 to 41 cm deep at 0.25 to 0.5, the same streaks looked painted on:
+    there the water wells up in lumps.
+- **Froth at a fall's foot has to know which water the fall lands in.** A strand that falls past a ledge has the ledge's own water straight below it, 25 cm above the pool, and was drawn as froth from
+  there down: a white bar with a blunt end. The height counts from the lowest water deeper than 2 cm round the piece and one and a half cells on along its way now (`ftB`). Two and a half or four cells on
+  miss narrow pools between stones, and the bar is back.
 - **Straight-edged pieces on crooked steps** came from rules that went by the slope of each triangle of the water's mesh: one white, the next clear, the next left out. By the surface's own slope, which changes evenly
   across them (`trS`), the large pieces are gone. Any rule that goes by slope has to use that one.
 

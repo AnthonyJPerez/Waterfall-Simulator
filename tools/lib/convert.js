@@ -32,10 +32,10 @@ const pre = s => {
   return s;
 };
 const takeUniforms = (s, list, soft) => s.replace(/\buniform\s+(?:(mediump|highp)\s+)?(\w+)\s+([^;{]+);/g, (m, prec, type, names) => { for (let n of names.split(',')) { n = n.trim(); if (!n) continue; if (/\[/.test(n)) throw new Error('uniform array ' + n); if (!list.find(u => u.name === n)) list.push({ name: n, type }); if (soft && prec === 'mediump') soft.add(n); } return ''; });
-// CORNERS_R(t, p), CORNERS_G(t, p) in a shader: the red (green) of the four texels round p in one read, in the order of textureGather. naga's GLSL reader doesn't know that call, so it goes through as a read
-// of a level that doesn't exist (-100, -101) and becomes the call in the finished WGSL.
+// CORNERS_R(t, p), CORNERS_G(t, p), CORNERS_B(t, p) in a shader: the red (green, blue) of the four texels round p in one read, in the order of textureGather. naga's GLSL reader doesn't know that call, so it goes through as a read
+// of a level that doesn't exist (-100 to -102) and becomes the call in the finished WGSL.
 const corners = t => { for (let at = 0; ;) { const i = t.indexOf('textureSampleLevel(', at); if (i < 0) return t; let k = i + 19, d = 1; const cut = []; while (d > 0) { const c = t[k++]; if (c === '(') d++; else if (c === ')') d--; else if (c === ',' && d === 1) cut.push(k - 1); }
-  const m = /^\s*-10([01])(\.0*)?f?\s*$/.exec(t.slice(cut[cut.length - 1] + 1, k - 1)); if (m) t = t.slice(0, i) + `textureGather(${m[1]}, ` + t.slice(i + 19, cut[cut.length - 1]) + ')' + t.slice(k); at = i + 14; } };
+  const m = /^\s*-10([0-2])(\.0*)?f?\s*$/.exec(t.slice(cut[cut.length - 1] + 1, k - 1)); if (m) t = t.slice(0, i) + `textureGather(${m[1]}, ` + t.slice(i + 19, cut[cut.length - 1]) + ')' + t.slice(k); at = i + 14; } };
 const header = (uni, soft = new Set()) => { const half = u => soft.has(u.name) ? 'mediump ' : '';
   const plain = uni.filter(u => u.type !== 'sampler2D'), samp = uni.filter(u => u.type === 'sampler2D');
   let h = '#version 450\n';
