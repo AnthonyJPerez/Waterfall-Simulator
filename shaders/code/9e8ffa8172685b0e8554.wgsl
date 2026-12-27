@@ -1506,7 +1506,213 @@ fn maskStone(h_4: f32, m_1: f32) -> f32 {
     return ((max((_e11 - (_e12 * _e13)), 0f) * _e18) / max((1f - _e21), 0.000001f));
 }
 
-fn bedStones(p_22: vec2<f32>, id_4: ptr<function, f32>, core_3: ptr<function, f32>) -> f32 {
+fn crMin(a_4: f32, b_3: f32, k_7: f32) -> f32 {
+    var a_5: f32;
+    var b_4: f32;
+    var k_8: f32;
+    var h_6: f32;
+
+    a_5 = a_4;
+    b_4 = b_3;
+    k_8 = k_7;
+    let _e8 = b_4;
+    let _e9 = a_5;
+    let _e12 = k_8;
+    h_6 = clamp((0.5f + ((0.5f * (_e8 - _e9)) / _e12)), 0f, 1f);
+    let _e19 = b_4;
+    let _e20 = a_5;
+    let _e21 = h_6;
+    let _e23 = k_8;
+    let _e24 = h_6;
+    let _e27 = h_6;
+    return (mix(_e19, _e20, _e21) - ((_e23 * _e24) * (1f - _e27)));
+}
+
+fn crRock(q_12: vec2<f32>, s_7: f32) -> f32 {
+    var q_13: vec2<f32>;
+    var s_8: f32;
+    var a0_: f32;
+    var b_5: f32;
+    var w_6: vec2<f32>;
+    var h_7: f32;
+    var i_15: i32 = 0i;
+    var fi_2: f32;
+    var a_6: f32;
+    var d_6: f32;
+    var k_9: f32;
+    var i_16: i32 = 0i;
+    var fi_3: f32;
+    var a_7: f32;
+    var d_7: f32;
+    var k_10: f32;
+    var c_4: f32;
+    var y: f32;
+    var fl: f32;
+    var fr: f32;
+
+    q_13 = q_12;
+    s_8 = s_7;
+    let _e5 = s_8;
+    let _e8 = hash12_(vec2<f32>(_e5, 1.7f));
+    a0_ = (6.2832f * _e8);
+    let _e12 = s_8;
+    let _e15 = hash12_(vec2<f32>(_e12, 3.1f));
+    b_5 = (6.2832f * _e15);
+    let _e18 = q_13;
+    let _e20 = q_13;
+    let _e23 = s_8;
+    let _e26 = noise(((_e20 * 1.9f) + vec2(_e23)));
+    let _e27 = q_13;
+    let _e30 = s_8;
+    let _e36 = noise((((_e27 * 1.9f) + vec2(_e30)) + vec2(31f)));
+    w_6 = (_e18 + (0.12f * (vec2<f32>(_e26, _e36) - vec2(0.5f))));
+    let _e47 = s_8;
+    let _e50 = hash12_(vec2<f32>(_e47, 4.3f));
+    let _e53 = w_6;
+    let _e54 = b_5;
+    let _e56 = b_5;
+    h_7 = (0.95f + ((0.1f + (0.22f * _e50)) * dot(_e53, vec2<f32>(cos(_e54), sin(_e56)))));
+    loop {
+        let _e65 = i_15;
+        if !((_e65 < 6i)) {
+            break;
+        }
+        {
+            let _e72 = i_15;
+            fi_2 = f32(_e72);
+            let _e75 = a0_;
+            let _e77 = fi_2;
+            let _e79 = s_8;
+            let _e80 = fi_2;
+            let _e84 = hash12_(vec2<f32>((_e79 + _e80), 7.3f));
+            a_6 = (_e75 + (1.0472f * (_e77 + (0.7f * (_e84 - 0.5f)))));
+            let _e94 = s_8;
+            let _e95 = fi_2;
+            let _e99 = hash12_(vec2<f32>((_e94 + _e95), 9.1f));
+            d_6 = (0.8f + (0.24f * _e99));
+            let _e105 = s_8;
+            let _e106 = fi_2;
+            let _e110 = hash12_(vec2<f32>((_e105 + _e106), 11.9f));
+            k_9 = (2.2f + (2.6f * _e110));
+            let _e114 = h_7;
+            let _e116 = k_9;
+            let _e117 = d_6;
+            let _e118 = w_6;
+            let _e119 = a_6;
+            let _e121 = a_6;
+            let _e129 = crMin(_e114, (0.42f + (_e116 * (_e117 - dot(_e118, vec2<f32>(cos(_e119), sin(_e121)))))), 0.03f);
+            h_7 = _e129;
+        }
+        continuing {
+            let _e69 = i_15;
+            i_15 = (_e69 + 1i);
+        }
+    }
+    loop {
+        let _e132 = i_16;
+        if !((_e132 < 2i)) {
+            break;
+        }
+        {
+            let _e139 = i_16;
+            fi_3 = f32(_e139);
+            let _e143 = s_8;
+            let _e144 = fi_3;
+            let _e148 = hash12_(vec2<f32>((_e143 + _e144), 13.7f));
+            a_7 = (6.2832f * _e148);
+            let _e153 = s_8;
+            let _e154 = fi_3;
+            let _e158 = hash12_(vec2<f32>((_e153 + _e154), 15.1f));
+            d_7 = (0.3f + (0.4f * _e158));
+            let _e164 = s_8;
+            let _e165 = fi_3;
+            let _e169 = hash12_(vec2<f32>((_e164 + _e165), 17.3f));
+            k_10 = (0.35f + (0.7f * _e169));
+            let _e173 = h_7;
+            let _e175 = k_10;
+            let _e176 = d_7;
+            let _e177 = w_6;
+            let _e178 = a_7;
+            let _e180 = a_7;
+            let _e188 = crMin(_e173, (0.78f + (_e175 * (_e176 - dot(_e177, vec2<f32>(cos(_e178), sin(_e180)))))), 0.025f);
+            h_7 = _e188;
+        }
+        continuing {
+            let _e136 = i_16;
+            i_16 = (_e136 + 1i);
+        }
+    }
+    let _e190 = w_6;
+    let _e191 = b_5;
+    let _e195 = b_5;
+    let _e203 = w_6;
+    let _e206 = s_8;
+    let _e209 = noise(((_e203 * 1.3f) + vec2(_e206)));
+    c_4 = ((0.22f * dot(_e190, vec2<f32>(cos((_e191 + 1.2f)), sin((_e195 + 1.2f))))) + (0.12f * _e209));
+    let _e213 = h_7;
+    let _e214 = c_4;
+    let _e218 = s_8;
+    y = (((_e213 + _e214) * 2.8f) + _e218);
+    let _e221 = y;
+    fl = floor(_e221);
+    let _e224 = y;
+    let _e225 = fl;
+    fr = (_e224 - _e225);
+    let _e228 = h_7;
+    let _e229 = fl;
+    let _e232 = fr;
+    let _e235 = s_8;
+    let _e239 = c_4;
+    let _e243 = fl;
+    let _e244 = s_8;
+    let _e246 = hash12_(vec2<f32>(_e243, _e244));
+    h_7 = mix(_e228, ((((_e229 + smoothstep(0.55f, 1f, _e232)) - _e235) / 2.8f) - _e239), (0.35f + (0.5f * _e246)));
+    let _e250 = h_7;
+    let _e252 = w_6;
+    let _e255 = s_8;
+    let _e258 = noise(((_e252 * 4f) + vec2(_e255)));
+    let _e264 = w_6;
+    let _e267 = s_8;
+    let _e270 = noise(((_e264 * 13f) + vec2(_e267)));
+    return ((_e250 + (0.05f * (_e258 - 0.5f))) + (0.02f * (_e270 - 0.5f)));
+}
+
+fn broken(h_8: f32, core_3: ptr<function, f32>) -> f32 {
+    var h_9: f32;
+    var si_3: i32;
+    var cid_1: f32;
+    var w_7: f32;
+
+    h_9 = h_8;
+    let _e6 = gKit;
+    let _e10 = h_9;
+    if (((_e6.x < 0f) || (_e10 <= 0f)) || false) {
+        let _e16 = h_9;
+        return _e16;
+    }
+    let _e17 = gKit;
+    si_3 = i32(_e17.z);
+    let _e21 = gKit;
+    cid_1 = (fract(_e21.z) / 0.99f);
+    let _e27 = gKit;
+    let _e33 = si_3;
+    let _e34 = kitHalfW(_e33);
+    let _e38 = cid_1;
+    let _e44 = crRock(((_e27.xy - vec2(0.5f)) / vec2((1.12f * _e34))), (floor((_e38 * 97f)) + 3f));
+    let _e46 = gKitRel;
+    w_7 = min(_e44, (4f * _e46));
+    let _e50 = w_7;
+    w_7 = max(_e50, 0f);
+    let _e53 = w_7;
+    gKitRel = _e53;
+    let _e56 = w_7;
+    (*core_3) = smoothstep(0f, 0.3f, _e56);
+    let _e58 = gKitTop;
+    let _e59 = w_7;
+    return (_e58 * _e59);
+}
+
+fn bedStones(p_22: vec2<f32>, id_4: ptr<function, f32>, core_4: ptr<function, f32>) -> f32 {
     var p_23: vec2<f32>;
     var i1_: f32;
     var c1_: f32;
@@ -1514,18 +1720,18 @@ fn bedStones(p_22: vec2<f32>, id_4: ptr<function, f32>, core_3: ptr<function, f3
     var c2_: f32;
     var i3_: f32;
     var c3_: f32;
-    var a_4: f32;
+    var a_8: f32;
     var ka: vec4<f32>;
     var ta: vec2<f32>;
-    var b_3: f32;
-    var c_4: f32;
-    var h_6: f32;
+    var b_6: f32;
+    var c_5: f32;
+    var h_10: f32;
     var local_5: vec4<f32>;
 
     p_23 = p_22;
     let _e13 = p_23;
     let _e22 = looseStones((_e13 + vec2<f32>(1.3f, 7.1f)), 3.3f, 0.05f, 0.13f, 0.55f, (&i1_), (&c1_));
-    a_4 = _e22;
+    a_8 = _e22;
     let _e24 = gKit;
     ka = _e24;
     let _e26 = gKitTop;
@@ -1533,42 +1739,42 @@ fn bedStones(p_22: vec2<f32>, id_4: ptr<function, f32>, core_3: ptr<function, f3
     ta = vec2<f32>(_e26, _e27);
     let _e30 = p_23;
     let _e39 = looseStones((_e30 + vec2<f32>(5.1f, 2.7f)), 7f, 0.025f, 0.06f, 0.8f, (&i2_), (&c2_));
-    b_3 = _e39;
+    b_6 = _e39;
     let _e41 = p_23;
     let _e50 = looseStones((_e41 + vec2<f32>(8.3f, 4.9f)), 15f, 0.01f, 0.028f, 0.9f, (&i3_), (&c3_));
-    c_4 = _e50;
-    let _e52 = a_4;
-    h_6 = _e52;
+    c_5 = _e50;
+    let _e52 = a_8;
+    h_10 = _e52;
     let _e54 = i1_;
     (*id_4) = _e54;
     let _e55 = c1_;
-    (*core_3) = _e55;
-    let _e56 = b_3;
-    let _e57 = h_6;
+    (*core_4) = _e55;
+    let _e56 = b_6;
+    let _e57 = h_10;
     if (_e56 > _e57) {
         {
-            let _e59 = b_3;
-            h_6 = _e59;
+            let _e59 = b_6;
+            h_10 = _e59;
             let _e60 = i2_;
             (*id_4) = fract((_e60 + 0.31f));
             let _e64 = c2_;
-            (*core_3) = _e64;
+            (*core_4) = _e64;
         }
     }
-    let _e65 = c_4;
-    let _e66 = h_6;
+    let _e65 = c_5;
+    let _e66 = h_10;
     if (_e65 > _e66) {
         {
-            let _e68 = c_4;
-            h_6 = _e68;
+            let _e68 = c_5;
+            h_10 = _e68;
             let _e69 = i3_;
             (*id_4) = fract((_e69 + 0.63f));
             let _e73 = c3_;
-            (*core_3) = _e73;
+            (*core_4) = _e73;
         }
     }
-    let _e74 = h_6;
-    let _e75 = a_4;
+    let _e74 = h_10;
+    let _e75 = a_8;
     if (_e74 > _e75) {
         local_5 = vec4(-1f);
     } else {
@@ -1581,76 +1787,111 @@ fn bedStones(p_22: vec2<f32>, id_4: ptr<function, f32>, core_3: ptr<function, f3
     gKitTop = _e82.x;
     let _e84 = ta;
     gKitRel = _e84.y;
-    let _e86 = h_6;
+    let _e86 = h_10;
     return _e86;
 }
 
-fn midStones(p_24: vec2<f32>, id_5: ptr<function, f32>, core_4: ptr<function, f32>) -> f32 {
+fn wedgeStone(p_24: vec2<f32>, k_11: ptr<function, f32>) -> f32 {
     var p_25: vec2<f32>;
+    var q_14: vec2<f32>;
+    var a_9: vec2<f32>;
 
     p_25 = p_24;
-    let _e4 = p_25;
-    let _e13 = looseStones((_e4 + vec2<f32>(2.2f, 9.4f)), 0.95f, 0.28f, 0.6f, 0.72f, id_5, core_4);
-    return _e13;
+    let _e3 = p_25;
+    q_14 = (_e3 - vec2<f32>(8.66f, 5.43f));
+    let _e10 = q_14;
+    let _e14 = q_14;
+    let _e19 = q_14;
+    let _e23 = q_14;
+    q_14 = vec2<f32>(((0.88f * _e10.x) - (0.475f * _e14.y)), ((0.475f * _e19.x) + (0.88f * _e23.y)));
+    let _e31 = q_14;
+    let _e33 = p_25;
+    let _e36 = noise((_e33 * 13f));
+    let _e37 = p_25;
+    let _e43 = noise(((_e37 * 13f) + vec2(7f)));
+    a_9 = (vec2<f32>(0.27f, 0.15f) - abs((_e31 + (0.05f * (vec2<f32>(_e36, _e43) - vec2(0.5f))))));
+    let _e53 = a_9;
+    let _e55 = a_9;
+    (*k_11) = min(_e53.x, _e55.y);
+    let _e60 = q_14;
+    let _e65 = q_14;
+    let _e71 = q_14;
+    let _e74 = q_14;
+    let _e82 = p_25;
+    let _e86 = fbm((_e82 * 12f), 2i);
+    return ((((1.2f - (0.5f * _e60.x)) + (0.2f * _e65.y)) - (0.05f * step(0.06f, (_e71.x + (0.3f * _e74.y))))) + (0.03f * _e86));
 }
 
-fn chanW(p_26: vec2<f32>) -> f32 {
+fn midStones(p_26: vec2<f32>, id_5: ptr<function, f32>, core_5: ptr<function, f32>) -> f32 {
     var p_27: vec2<f32>;
+    var h_11: f32;
 
     p_27 = p_26;
     let _e4 = p_27;
-    let _e14 = p_27;
+    let _e13 = looseStones((_e4 + vec2<f32>(2.2f, 9.4f)), 0.95f, 0.28f, 0.6f, 0.72f, id_5, core_5);
+    h_11 = _e13;
+    let _e15 = h_11;
+    let _e16 = broken(_e15, core_5);
+    return _e16;
+}
+
+fn chanW(p_28: vec2<f32>) -> f32 {
+    var p_29: vec2<f32>;
+
+    p_29 = p_28;
+    let _e4 = p_29;
+    let _e14 = p_29;
     let _e17 = noise((_e14 * 0.6f));
     return ((1f + (0.3f * sin(((_e4.x * 0.7f) + 0.4f)))) + (0.2f * _e17));
 }
 
-fn midMask(p_28: vec2<f32>) -> f32 {
-    var p_29: vec2<f32>;
-    var w_6: f32;
+fn midMask(p_30: vec2<f32>) -> f32 {
+    var p_31: vec2<f32>;
+    var w_8: f32;
 
-    p_29 = p_28;
-    let _e2 = p_29;
+    p_31 = p_30;
+    let _e2 = p_31;
     let _e3 = chanW(_e2);
-    w_6 = _e3;
-    let _e5 = w_6;
-    let _e8 = w_6;
-    let _e11 = p_29;
-    let _e13 = p_29;
+    w_8 = _e3;
+    let _e5 = w_8;
+    let _e8 = w_8;
+    let _e11 = p_31;
+    let _e13 = p_31;
     let _e15 = zc(_e13.x);
     return smoothstep((_e5 + 0.3f), (_e8 - 0.2f), abs((_e11.y - _e15)));
 }
 
-fn bankBase(p_30: vec2<f32>) -> f32 {
-    var p_31: vec2<f32>;
+fn bankBase(p_32: vec2<f32>) -> f32 {
+    var p_33: vec2<f32>;
     var dz: f32;
-    var w_7: f32;
+    var w_9: f32;
     var es: f32;
 
-    p_31 = p_30;
-    let _e2 = p_31;
-    let _e4 = p_31;
+    p_33 = p_32;
+    let _e2 = p_33;
+    let _e4 = p_33;
     let _e6 = zc(_e4.x);
     dz = abs((_e2.y - _e6));
-    let _e10 = p_31;
+    let _e10 = p_33;
     let _e11 = chanW(_e10);
-    w_7 = _e11;
-    let _e15 = p_31;
-    let _e20 = p_31;
-    let _e24 = p_31;
+    w_9 = _e11;
+    let _e15 = p_33;
+    let _e20 = p_33;
+    let _e24 = p_33;
     es = ((3.064f - (0.2133f * _e15.x)) - (0.0576f * sin(((_e20.y * 0.8f) + (_e24.x * 0.5f)))));
     let _e33 = es;
-    let _e37 = w_7;
-    let _e38 = w_7;
+    let _e37 = w_9;
+    let _e38 = w_9;
     let _e41 = dz;
     let _e46 = dz;
-    let _e47 = w_7;
-    let _e56 = p_31;
+    let _e47 = w_9;
+    let _e56 = p_33;
     let _e60 = fbm((_e56 * 0.5f), 4i);
     return ((((_e33 + 0.22f) + (0.4f * smoothstep(_e37, (_e38 + 1.6f), _e41))) + (0.3f * max(((_e46 - _e47) - 1.4f), 0f))) + (0.25f * _e60));
 }
 
-fn bankStones(p_32: vec2<f32>, id_6: ptr<function, f32>, core_5: ptr<function, f32>) -> f32 {
-    var p_33: vec2<f32>;
+fn bankStones(p_34: vec2<f32>, id_6: ptr<function, f32>, core_6: ptr<function, f32>) -> f32 {
+    var p_35: vec2<f32>;
     var dz_1: f32;
     var near: f32;
     var i1_1: f32;
@@ -1658,96 +1899,105 @@ fn bankStones(p_32: vec2<f32>, id_6: ptr<function, f32>, core_5: ptr<function, f
     var i2_1: f32;
     var c2_1: f32;
     var rim: f32;
-    var a_5: f32;
+    var a_10: f32;
     var ka_1: vec4<f32>;
-    var b_4: f32;
+    var b_7: f32;
 
-    p_33 = p_32;
-    let _e6 = p_33;
-    let _e8 = p_33;
+    p_35 = p_34;
+    let _e6 = p_35;
+    let _e8 = p_35;
     let _e10 = zc(_e8.x);
     dz_1 = abs((_e6.y - _e10));
     let _e16 = dz_1;
     near = smoothstep(4.5f, 1.2f, _e16);
     let _e25 = dz_1;
-    let _e26 = p_33;
+    let _e26 = p_35;
     let _e27 = chanW(_e26);
     rim = smoothstep(0.45f, 0.95f, (_e25 - _e27));
     gKitBank = 1i;
-    let _e32 = p_33;
+    let _e32 = p_35;
     let _e41 = near;
     let _e44 = looseStones((_e32 + vec2(4.5f)), 1.05f, 0.16f, 0.4f, (0.2f + (0.3f * _e41)), (&i1_1), (&c1_1));
-    let _e45 = rim;
-    let _e46 = maskStone(_e44, _e45);
-    a_5 = _e46;
-    let _e48 = gKit;
-    ka_1 = _e48;
-    let _e50 = p_33;
-    let _e59 = near;
-    let _e62 = looseStones((_e50 + vec2(11f)), 2.3f, 0.06f, 0.17f, (0.22f + (0.3f * _e59)), (&i2_1), (&c2_1));
-    let _e65 = dz_1;
-    let _e66 = p_33;
-    let _e67 = chanW(_e66);
-    let _e70 = maskStone(_e62, smoothstep(0.4f, 0.75f, (_e65 - _e67)));
-    b_4 = _e70;
+    a_10 = _e44;
+    let _e46 = a_10;
+    let _e47 = broken(_e46, (&c1_1));
+    let _e48 = rim;
+    let _e49 = maskStone(_e47, _e48);
+    a_10 = _e49;
+    let _e50 = gKit;
+    ka_1 = _e50;
+    let _e52 = p_35;
+    let _e61 = near;
+    let _e64 = looseStones((_e52 + vec2(11f)), 2.3f, 0.06f, 0.17f, (0.22f + (0.3f * _e61)), (&i2_1), (&c2_1));
+    let _e67 = dz_1;
+    let _e68 = p_35;
+    let _e69 = chanW(_e68);
+    let _e72 = maskStone(_e64, smoothstep(0.4f, 0.75f, (_e67 - _e69)));
+    b_7 = _e72;
     gKitBank = 0i;
-    let _e73 = a_5;
-    let _e74 = b_4;
-    if (_e73 >= _e74) {
-        let _e76 = ka_1;
-        gKit = _e76;
+    let _e75 = a_10;
+    let _e76 = b_7;
+    if (_e75 >= _e76) {
+        let _e78 = ka_1;
+        gKit = _e78;
     }
-    let _e77 = a_5;
-    let _e78 = b_4;
-    if (_e77 >= _e78) {
+    let _e79 = a_10;
+    let _e80 = b_7;
+    if (_e79 >= _e80) {
         {
-            let _e80 = i1_1;
-            (*id_6) = _e80;
-            let _e81 = c1_1;
-            (*core_5) = _e81;
-            let _e82 = a_5;
-            return _e82;
+            let _e82 = i1_1;
+            (*id_6) = _e82;
+            let _e83 = c1_1;
+            (*core_6) = _e83;
+            let _e84 = a_10;
+            return _e84;
         }
     }
-    let _e83 = i2_1;
-    (*id_6) = fract((_e83 + 0.41f));
-    let _e87 = c2_1;
-    (*core_5) = _e87;
-    let _e88 = b_4;
-    return _e88;
+    let _e85 = i2_1;
+    (*id_6) = fract((_e85 + 0.41f));
+    let _e89 = c2_1;
+    (*core_6) = _e89;
+    let _e90 = b_7;
+    return _e90;
 }
 
-fn lipStones(p_34: vec2<f32>, id_7: ptr<function, f32>, core_6: ptr<function, f32>) -> f32 {
-    var p_35: vec2<f32>;
-    var w_8: f32;
-
-    p_35 = p_34;
-    let _e4 = p_35;
-    let _e5 = chanW(_e4);
-    w_8 = _e5;
-    let _e7 = p_35;
-    let _e16 = looseStones((_e7 + vec2<f32>(6.7f, 3.9f)), 1.9f, 0.16f, 0.36f, 0.52f, id_7, core_6);
-    let _e17 = w_8;
-    let _e20 = w_8;
-    let _e23 = p_35;
-    let _e25 = p_35;
-    let _e27 = zc(_e25.x);
-    let _e31 = maskStone(_e16, smoothstep((_e17 + 0.3f), (_e20 - 0.1f), abs((_e23.y - _e27))));
-    return _e31;
-}
-
-fn fernsAt(p_36: vec2<f32>, id_8: ptr<function, f32>, m_3: ptr<function, f32>, gb: ptr<function, f32>) -> f32 {
+fn lipStones(p_36: vec2<f32>, id_7: ptr<function, f32>, core_7: ptr<function, f32>) -> f32 {
     var p_37: vec2<f32>;
+    var w_10: f32;
+    var h_12: f32;
+
+    p_37 = p_36;
+    let _e4 = p_37;
+    let _e5 = chanW(_e4);
+    w_10 = _e5;
+    let _e7 = p_37;
+    let _e16 = looseStones((_e7 + vec2<f32>(6.7f, 3.9f)), 1.9f, 0.16f, 0.36f, 0.52f, id_7, core_7);
+    h_12 = _e16;
+    let _e18 = h_12;
+    let _e19 = broken(_e18, core_7);
+    h_12 = _e19;
+    let _e20 = h_12;
+    let _e21 = w_10;
+    let _e24 = w_10;
+    let _e27 = p_37;
+    let _e29 = p_37;
+    let _e31 = zc(_e29.x);
+    let _e35 = maskStone(_e20, smoothstep((_e21 + 0.3f), (_e24 - 0.1f), abs((_e27.y - _e31))));
+    return _e35;
+}
+
+fn fernsAt(p_38: vec2<f32>, id_8: ptr<function, f32>, m_3: ptr<function, f32>, gb: ptr<function, f32>) -> f32 {
+    var p_39: vec2<f32>;
     var dz_2: f32;
-    var w_9: f32;
+    var w_11: f32;
     var i1_2: f32;
     var m1_: f32;
     var i2_2: f32;
     var m2_: f32;
     var c1_2: vec2<f32>;
     var c2_2: vec2<f32>;
-    var a_6: f32;
-    var b_5: f32;
+    var a_11: f32;
+    var b_8: f32;
     var r1_: f32;
     var r2_: f32;
     var ids: f32;
@@ -1755,30 +2005,30 @@ fn fernsAt(p_36: vec2<f32>, id_8: ptr<function, f32>, m_3: ptr<function, f32>, g
     var sh: f32;
     var f_4: f32;
 
-    p_37 = p_36;
+    p_39 = p_38;
     (*id_8) = 0f;
     (*m_3) = 0f;
     (*gb) = 0f;
-    let _e10 = p_37;
-    let _e12 = p_37;
+    let _e10 = p_39;
+    let _e12 = p_39;
     let _e14 = zc(_e12.x);
     dz_2 = abs((_e10.y - _e14));
-    let _e18 = p_37;
+    let _e18 = p_39;
     let _e19 = chanW(_e18);
-    w_9 = _e19;
+    w_11 = _e19;
     let _e21 = dz_2;
-    let _e22 = w_9;
+    let _e22 = w_11;
     if (_e21 < (_e22 + 0.62f)) {
         return 0f;
     }
-    let _e33 = p_37;
+    let _e33 = p_39;
     let _e41 = shrubs((_e33 + vec2(7f)), 1.25f, 0.22f, 0.46f, 0.5f, (&i1_2), (&m1_), (&c1_2));
-    a_6 = _e41;
+    a_11 = _e41;
     let _e43 = c1_2;
     c1_2 = (_e43 - vec2(7f));
-    let _e47 = p_37;
+    let _e47 = p_39;
     let _e56 = shrubs((_e47 + vec2<f32>(3.3f, 9.1f)), 2.5f, 0.1f, 0.22f, 0.5f, (&i2_2), (&m2_), (&c2_2));
-    b_5 = _e56;
+    b_8 = _e56;
     let _e58 = c2_2;
     c2_2 = (_e58 - vec2<f32>(3.3f, 9.1f));
     let _e63 = c1_2;
@@ -1805,33 +2055,33 @@ fn fernsAt(p_36: vec2<f32>, id_8: ptr<function, f32>, m_3: ptr<function, f32>, g
     let _e132 = c2_2;
     let _e139 = fbm(((_e132 * 0.45f) + vec2(3f)), 3i);
     r2_ = (((step((_e104 + 0.8f), abs((_e107.y - _e111))) * step(0.3f, min(_e116.y, (_e118.y - _e120.y)))) * step(2.2f, _e127.x)) * step(0.3f, _e139));
-    let _e143 = a_6;
+    let _e143 = a_11;
     let _e144 = r1_;
-    a_6 = (_e143 * _e144);
+    a_11 = (_e143 * _e144);
     let _e146 = m1_;
     let _e147 = r1_;
     m1_ = (_e146 * _e147);
-    let _e149 = b_5;
+    let _e149 = b_8;
     let _e150 = r2_;
-    b_5 = (_e149 * _e150);
+    b_8 = (_e149 * _e150);
     let _e152 = m2_;
     let _e153 = r2_;
     m2_ = (_e152 * _e153);
-    let _e157 = p_37;
+    let _e157 = p_39;
     let _e158 = bankStones(_e157, (&ids), (&cs));
     sh = _e158;
-    let _e160 = p_37;
+    let _e160 = p_39;
     let _e161 = bankBase(_e160);
     (*gb) = _e161;
-    let _e163 = a_6;
-    let _e164 = b_5;
+    let _e163 = a_11;
+    let _e164 = b_8;
     if (_e163 >= _e164) {
         {
             let _e166 = i1_2;
             (*id_8) = _e166;
             let _e167 = m1_;
             (*m_3) = _e167;
-            let _e168 = a_6;
+            let _e168 = a_11;
             f_4 = _e168;
         }
     } else {
@@ -1840,7 +2090,7 @@ fn fernsAt(p_36: vec2<f32>, id_8: ptr<function, f32>, m_3: ptr<function, f32>, g
             (*id_8) = fract((_e169 + 0.37f));
             let _e173 = m2_;
             (*m_3) = _e173;
-            let _e174 = b_5;
+            let _e174 = b_8;
             f_4 = _e174;
         }
     }
@@ -1869,13 +2119,13 @@ fn kitOnBed(bed: f32, rocks: f32) -> f32 {
     return (_e4 + (_e5 * (1f - smoothstep(0f, 0.1f, _e9))));
 }
 
-fn genTerrain(p_38: vec2<f32>) -> f32 {
-    var p_39: vec2<f32>;
+fn genTerrain(p_40: vec2<f32>) -> f32 {
+    var p_41: vec2<f32>;
     var x_19: f32;
     var z: f32;
-    var c_5: f32;
+    var c_6: f32;
     var dz_3: f32;
-    var w_10: f32;
+    var w_12: f32;
     var e_2: f32;
     var id_9: f32;
     var rcore: f32;
@@ -1888,10 +2138,9 @@ fn genTerrain(p_38: vec2<f32>) -> f32 {
     var lc_1: f32;
     var lip: f32;
     var rocksM: f32;
-    var h_7: f32;
-    var q_12: vec2<f32>;
-    var a_7: vec2<f32>;
-    var k_7: f32;
+    var h_13: f32;
+    var k_12: f32;
+    var w_13: f32;
     var bk: f32;
     var idb: f32;
     var cb: f32;
@@ -1903,35 +2152,35 @@ fn genTerrain(p_38: vec2<f32>) -> f32 {
     var ph: f32;
     var hw: f32;
 
-    p_39 = p_38;
-    let _e2 = p_39;
+    p_41 = p_40;
+    let _e2 = p_41;
     x_19 = _e2.x;
-    let _e5 = p_39;
+    let _e5 = p_41;
     z = _e5.y;
     let _e8 = x_19;
     let _e9 = zc(_e8);
-    c_5 = _e9;
+    c_6 = _e9;
     let _e11 = z;
-    let _e12 = c_5;
+    let _e12 = c_6;
     dz_3 = abs((_e11 - _e12));
-    let _e16 = p_39;
+    let _e16 = p_41;
     let _e17 = chanW(_e16);
-    w_10 = _e17;
-    let _e19 = p_39;
+    w_12 = _e17;
+    let _e19 = p_41;
     let _e20 = elev(_e19);
     e_2 = _e20;
-    let _e24 = p_39;
+    let _e24 = p_41;
     let _e25 = midStones(_e24, (&id_9), (&rcore));
     rk = _e25;
     let _e27 = rk;
-    let _e28 = p_39;
+    let _e28 = p_41;
     let _e29 = midMask(_e28);
     let _e30 = maskStone(_e27, _e29);
     rocks_2 = _e30;
-    let _e34 = p_39;
+    let _e34 = p_41;
     let _e35 = bedStones(_e34, (&id2_), (&bcore));
     bed_2 = (_e35 - 0.02f);
-    let _e41 = p_39;
+    let _e41 = p_41;
     let _e42 = lipStones(_e41, (&li), (&lc_1));
     lip = _e42;
     let _e44 = rocks_2;
@@ -1950,101 +2199,83 @@ fn genTerrain(p_38: vec2<f32>) -> f32 {
     let _e58 = bed_2;
     let _e60 = rocks_2;
     let _e62 = lip;
-    let _e65 = p_39;
+    let _e65 = p_41;
     let _e69 = fbm((_e65 * 2.3f), 3i);
-    let _e73 = p_39;
+    let _e73 = p_41;
     let _e77 = fbm((_e73 * 24f), 2i);
-    h_7 = (((((_e57 + _e58) + _e60) + _e62) + (0.03f * _e69)) + (0.006f * _e77));
+    h_13 = (((((_e57 + _e58) + _e60) + _e62) + (0.03f * _e69)) + (0.006f * _e77));
     {
-        let _e81 = p_39;
-        q_12 = (_e81 - vec2<f32>(8.66f, 5.43f));
-        let _e88 = q_12;
-        let _e92 = q_12;
-        let _e97 = q_12;
-        let _e101 = q_12;
-        q_12 = vec2<f32>(((0.88f * _e88.x) - (0.475f * _e92.y)), ((0.475f * _e97.x) + (0.88f * _e101.y)));
-        let _e109 = q_12;
-        let _e111 = p_39;
-        let _e114 = noise((_e111 * 13f));
-        let _e115 = p_39;
-        let _e121 = noise(((_e115 * 13f) + vec2(7f)));
-        a_7 = (vec2<f32>(0.27f, 0.15f) - abs((_e109 + (0.05f * (vec2<f32>(_e114, _e121) - vec2(0.5f))))));
-        let _e131 = a_7;
-        let _e133 = a_7;
-        k_7 = min(_e131.x, _e133.y);
-        let _e137 = k_7;
-        if (_e137 > 0f) {
-            let _e140 = h_7;
-            let _e144 = q_12;
-            let _e149 = q_12;
-            let _e155 = q_12;
-            let _e158 = q_12;
-            let _e166 = p_39;
-            let _e170 = fbm((_e166 * 12f), 2i);
-            let _e175 = k_7;
-            h_7 = max(_e140, mix(0.86f, ((((1.2f - (0.5f * _e144.x)) + (0.2f * _e149.y)) - (0.05f * step(0.06f, (_e155.x + (0.3f * _e158.y))))) + (0.03f * _e170)), smoothstep(0f, 0.06f, _e175)));
+        let _e82 = p_41;
+        let _e83 = wedgeStone(_e82, (&k_12));
+        w_13 = _e83;
+        let _e85 = k_12;
+        if (_e85 > 0f) {
+            let _e88 = h_13;
+            let _e90 = w_13;
+            let _e93 = k_12;
+            h_13 = max(_e88, mix(0.86f, _e90, smoothstep(0f, 0.06f, _e93)));
         }
     }
-    let _e179 = w_10;
-    let _e182 = w_10;
-    let _e185 = dz_3;
-    let _e187 = p_39;
-    let _e191 = fbm((_e187 * 1.1f), 3i);
-    bk = smoothstep((_e179 - 0.1f), (_e182 + 0.5f), (_e185 + (0.2f * _e191)));
-    let _e198 = p_39;
-    let _e199 = bankStones(_e198, (&idb), (&cb));
-    bb = _e199;
-    let _e201 = p_39;
-    let _e202 = bankBase(_e201);
-    let _e203 = bb;
-    let _e206 = p_39;
-    let _e210 = fbm((_e206 * 9f), 3i);
-    let _e214 = cb;
-    bank = ((_e202 + _e203) + ((0.03f * (_e210 - 0.5f)) * _e214));
-    let _e218 = h_7;
-    let _e219 = h_7;
-    let _e220 = bank;
-    let _e222 = bk;
-    h_7 = mix(_e218, max(_e219, _e220), _e222);
+    let _e97 = w_12;
+    let _e100 = w_12;
+    let _e103 = dz_3;
+    let _e105 = p_41;
+    let _e109 = fbm((_e105 * 1.1f), 3i);
+    bk = smoothstep((_e97 - 0.1f), (_e100 + 0.5f), (_e103 + (0.2f * _e109)));
+    let _e116 = p_41;
+    let _e117 = bankStones(_e116, (&idb), (&cb));
+    bb = _e117;
+    let _e119 = p_41;
+    let _e120 = bankBase(_e119);
+    let _e121 = bb;
+    let _e124 = p_41;
+    let _e128 = fbm((_e124 * 9f), 3i);
+    let _e132 = cb;
+    bank = ((_e120 + _e121) + ((0.03f * (_e128 - 0.5f)) * _e132));
+    let _e136 = h_13;
+    let _e137 = h_13;
+    let _e138 = bank;
+    let _e140 = bk;
+    h_13 = mix(_e136, max(_e137, _e138), _e140);
     {
-        let _e227 = p_39;
-        let _e228 = fernsAt(_e227, (&pid), (&pm), (&gb_1));
-        ph = _e228;
-        let _e230 = h_7;
-        let _e231 = ph;
-        let _e232 = pm;
-        let _e234 = p_39;
-        let _e237 = noise((_e234 * 13f));
-        let _e242 = p_39;
-        let _e246 = fbm((_e242 * 29f), 2i);
-        h_7 = (_e230 + (_e231 + (_e232 * ((0.06f * (_e237 - 0.5f)) + (0.025f * (_e246 - 0.5f))))));
+        let _e145 = p_41;
+        let _e146 = fernsAt(_e145, (&pid), (&pm), (&gb_1));
+        ph = _e146;
+        let _e148 = h_13;
+        let _e149 = ph;
+        let _e150 = pm;
+        let _e152 = p_41;
+        let _e155 = noise((_e152 * 13f));
+        let _e160 = p_41;
+        let _e164 = fbm((_e160 * 29f), 2i);
+        h_13 = (_e148 + (_e149 + (_e150 * ((0.06f * (_e155 - 0.5f)) + (0.025f * (_e164 - 0.5f))))));
     }
-    let _e254 = h_7;
-    let _e256 = p_39;
-    let _e260 = fbm((_e256 * 9f), 3i);
-    let _e266 = rocksM;
-    h_7 = (_e254 + ((0.035f * (_e260 - 0.5f)) * smoothstep(0.03f, 0.12f, _e266)));
-    let _e272 = x_19;
-    hw = smoothstep(1.8f, 0f, _e272);
-    let _e275 = h_7;
-    let _e276 = h_7;
-    let _e281 = dz_3;
-    let _e286 = p_39;
-    let _e288 = fbm(_e286, 3i);
-    let _e292 = hw;
-    let _e295 = dz_3;
-    h_7 = mix(_e275, max(_e276, ((3.3f + (1.6f * smoothstep(0.7f, 2f, _e281))) + (0.3f * _e288))), (_e292 * smoothstep(0.6f, 1.2f, _e295)));
-    let _e299 = h_7;
-    return _e299;
+    let _e172 = h_13;
+    let _e174 = p_41;
+    let _e178 = fbm((_e174 * 9f), 3i);
+    let _e184 = rocksM;
+    h_13 = (_e172 + ((0.035f * (_e178 - 0.5f)) * smoothstep(0.03f, 0.12f, _e184)));
+    let _e190 = x_19;
+    hw = smoothstep(1.8f, 0f, _e190);
+    let _e193 = h_13;
+    let _e194 = h_13;
+    let _e199 = dz_3;
+    let _e204 = p_41;
+    let _e206 = fbm(_e204, 3i);
+    let _e210 = hw;
+    let _e213 = dz_3;
+    h_13 = mix(_e193, max(_e194, ((3.3f + (1.6f * smoothstep(0.7f, 2f, _e199))) + (0.3f * _e206))), (_e210 * smoothstep(0.6f, 1.2f, _e213)));
+    let _e217 = h_13;
+    return _e217;
 }
 
 fn main_1() {
-    var p_40: vec2<f32>;
+    var p_42: vec2<f32>;
 
     let _e4 = vUV_1;
     let _e5 = global.uDomain;
-    p_40 = (_e4 * _e5);
-    let _e8 = p_40;
+    p_42 = (_e4 * _e5);
+    let _e8 = p_42;
     let _e9 = genTerrain(_e8);
     o_3 = vec4<f32>(_e9, 0f, 0f, 1f);
     return;

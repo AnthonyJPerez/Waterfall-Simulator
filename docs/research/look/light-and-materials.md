@@ -150,6 +150,10 @@ Ground, plants and sky are drawn once and kept while the view holds still. That 
 - **Contact shade by horizons** (ground-truth ambient occlusion, Jimenez and others 2016): two directions and five steps a round, turned from round to round, so that eight rounds look in sixteen directions. It reaches 0.35 m
   (`aoR`) and darkens Small creek's first view by 3% on the whole (`aoS: 0.8`; 0: off): between leaves, under logs, where a stone meets the ground.
 - **Plants drawn a second time along the sun's rays** give the leaves' own shapes to the shadows (`leafSh: 1`). Before, each plant threw one round soft spot (0).
+- **Beams of sun in the mist** (`bmS`; 0: off). For each line of sight a small picture (128 dots wide) holds the share of the mist on it that the sun reaches through the leaves: 16 looks along the line at each of four distances, weighted
+  by how much of the mist's light comes from there. The gaps are the same leaf picture that makes the sun spots on the ground, read coarser. It is drawn once and kept while the view stands still. What made them read as beams was the leaves, not
+  the strength: with a third of the crown open the shares run together into an even haze, with a sixth of it open (`bmP`, `bmM`) single shafts stand apart. The mist's mean light stays the same, so where no shaft falls the wood gets
+  darker and clearer. A shaft counts only where it crosses mist at some distance: in front of a fall two metres away there is hardly any, so `bmX` shifts the pattern, scene by scene, until the shafts fall behind.
 
 ## What was checked
 

@@ -172,6 +172,35 @@ float maskStone(float h, float m){
   return h*m;
 #endif
 }
+// ((v120) creek rock is broken, not worn to an egg: a tilted top, five or six steep flat sides, a corner or two knocked off and thin ledges along the
+// bedding, as in films nps-hermit-boulder-cascade and 5301229 and in the owner's forest-cascade. In units of the stone: 1 at its top, 0 about one radius out.
+// The same rock as Small creek's crRock)
+float crMin(float a, float b, float k){ float h=clamp(0.5+0.5*(b-a)/k,0.,1.); return mix(b,a,h)-k*h*(1.-h); }
+float crRock(vec2 q, float s){
+  float a0=6.2832*hash12(vec2(s,1.7)), b=6.2832*hash12(vec2(s,3.1)); vec2 w=q+0.12*(vec2(noise(q*1.9+s),noise(q*1.9+s+31.))-0.5);
+  float h=0.95+(0.1+0.22*hash12(vec2(s,4.3)))*dot(w,vec2(cos(b),sin(b)));
+  for(int i=0;i<6;i++){ float fi=float(i), a=a0+1.0472*(fi+0.7*(hash12(vec2(s+fi,7.3))-0.5)), d=0.8+0.24*hash12(vec2(s+fi,9.1)), k=2.2+2.6*hash12(vec2(s+fi,11.9));
+    h=crMin(h,0.42+k*(d-dot(w,vec2(cos(a),sin(a)))),0.03); }
+  for(int i=0;i<2;i++){ float fi=float(i), a=6.2832*hash12(vec2(s+fi,13.7)), d=0.3+0.4*hash12(vec2(s+fi,15.1)), k=0.35+0.7*hash12(vec2(s+fi,17.3));
+    h=crMin(h,0.78+k*(d-dot(w,vec2(cos(a),sin(a)))),0.025); }
+  float c=0.22*dot(w,vec2(cos(b+1.2),sin(b+1.2)))+0.12*noise(w*1.3+s), y=(h+c)*2.8+s, fl=floor(y), fr=y-fl;
+  h=mix(h,(fl+smoothstep(0.55,1.,fr)-s)/2.8-c,0.35+0.5*hash12(vec2(fl,s)));
+  return h+0.05*(noise(w*4.+s)-0.5)+0.02*(noise(w*13.+s)-0.5); }
+// the stone the last looseStones call found, broken: on the scanned stone's own footprint and as tall as it was, so the water finds its way as before.
+// h its height (m); grow: how much of the footprint the broken sides use. BROKEN 0: the worn stones of before
+#ifndef BROKEN
+#define BROKEN 1.
+#endif
+float broken(float h, inout float core){
+#ifdef ROCK_KIT
+  if(gKit.x<0.||h<=0.||BROKEN<0.5) return h;
+  int si=int(gKit.z); float cid=fract(gKit.z)/0.99;
+  float w=min(crRock((gKit.xy-0.5)/(1.12*kitHalfW(si)),floor(cid*97.)+3.),4.*gKitRel); w=max(w,0.);
+  gKitRel=w; core=smoothstep(0.,0.3,w); return gKitTop*w;
+#else
+  return h;
+#endif
+}
 // the creek bed: river cobbles of three sizes lying in gravel. id picks each stone's colour, core is 1 well inside a stone
 float bedStones(vec2 p, out float id, out float core){
   float i1,c1,i2,c2,i3,c3;
@@ -190,9 +219,14 @@ float bedStones(vec2 p, out float id, out float core){
 #endif
   return h;
 }
+// (v120) a stone wedged between the boulder right of the front drop and the drop's last block. Without it a thin arm of the stream slipped through that gap and hung beside the drop like a loose strand.
+// A broken block that leans on the boulder: its top falls away from it, with one crack across. k: how far inside its outline p lies (m)
+float wedgeStone(vec2 p, out float k){ vec2 q=p-vec2(8.66,5.43); q=vec2(0.88*q.x-0.475*q.y,0.475*q.x+0.88*q.y);
+  vec2 a=vec2(0.27,0.15)-abs(q+0.05*(vec2(noise(p*13.),noise(p*13.+7.))-0.5)); k=min(a.x,a.y);
+  return 1.2-0.5*q.x+0.2*q.y-0.05*step(0.06,q.x+0.3*q.y)+0.03*fbm(p*12.,2); }
 // boulders standing in the stream: rounded by the water, a few to each reach, big enough to split the current
 float midStones(vec2 p, out float id, out float core){
-  return looseStones(p+vec2(2.2,9.4),0.95,0.28,0.60,0.72,id,core);
+  float h=looseStones(p+vec2(2.2,9.4),0.95,0.28,0.60,0.72,id,core); return broken(h,core);
 }
 void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-49.); h=0.1; }
 // how far a point lies beyond the two long sides of the modelled reach (the creek itself runs on past the ends)
@@ -221,7 +255,7 @@ float bankStones(vec2 p, out float id, out float core){
 #ifdef ROCK_KIT
   gKitBank=1; // (the bank set of stamps, KIT_SET)
 #endif
-  float a=maskStone(looseStones(p+4.5,1.05,0.16,0.4,0.2+0.3*near,i1,c1),rim);
+  float a=looseStones(p+4.5,1.05,0.16,0.4,0.2+0.3*near,i1,c1); a=maskStone(broken(a,c1),rim);
 #ifdef ROCK_KIT
   vec4 ka=gKit;
 #endif
@@ -236,7 +270,8 @@ float bankStones(vec2 p, out float id, out float core){
 // smaller boulders wedged among the blocks: they split the water into pours
 float lipStones(vec2 p, out float id, out float core){
   float w=chanW(p);
-  return maskStone(looseStones(p+vec2(6.7,3.9),1.9,0.16,0.36,0.52,id,core),smoothstep(w+0.3,w-0.1,abs(p.y-zc(p.x))));
+  float h=looseStones(p+vec2(6.7,3.9),1.9,0.16,0.36,0.52,id,core); h=broken(h,core);
+  return maskStone(h,smoothstep(w+0.3,w-0.1,abs(p.y-zc(p.x))));
 }
 // ferns and low undergrowth on the forest floor, in clumps, back from the water's edge. gb is the ground they stand on
 float fernsAt(vec2 p, out float id, out float m, out float gb){
@@ -285,9 +320,7 @@ float genTerrain(vec2 p){
   bed=max(bed,kitOnBed(bed,rocks))-rocks;
 #endif
   float h=e+bed+rocks+lip+0.03*fbm(p*2.3,3)+0.006*fbm(p*24.,2);
-  // (v120) a stone wedged between the boulder right of the front drop and the drop's last block. Without it a thin arm of the stream slipped through that gap and hung beside the drop like a loose strand
-  { vec2 q=p-vec2(8.66,5.43); q=vec2(0.88*q.x-0.475*q.y,0.475*q.x+0.88*q.y); vec2 a=vec2(0.27,0.15)-abs(q+0.05*(vec2(noise(p*13.),noise(p*13.+7.))-0.5)); float k=min(a.x,a.y); // (a broken block that leans on the boulder: its top falls away from it, with one crack across)
-    if(k>0.) h=max(h,mix(0.86,1.2-0.5*q.x+0.2*q.y-0.05*step(0.06,q.x+0.3*q.y)+0.03*fbm(p*12.,2),smoothstep(0.,0.06,k))); }
+  { float k, w=wedgeStone(p,k); if(k>0.) h=max(h,mix(0.86,w,smoothstep(0.,0.06,k))); }
   // banks: the forest floor rising away from the creek, with half-buried boulders and clumps of fern
   float bk=smoothstep(w-0.1,w+0.5,dz+0.2*fbm(p*1.1,3));
   float idb, cb; float bb=bankStones(p,idb,cb);
@@ -593,6 +626,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
     tW=0.;
 #endif
   }
+  { float k; wedgeStone(x,k); if(k>-0.03){ float g=0.6+0.6*fbm(x*6.,4); a=mix(a,vec3(0.1,0.099,0.094)*g,smoothstep(-0.03,0.01,k)); pm=0.; } } // (rock, not the bank's moss and litter, which fell on it in square patches)
   alb=a; rough= pm>0.5 ? 1. : mix(0.55,0.9,fl); // roughness 1 marks a plant for the renderer
   vec3 g=fbmd(x*18.,3);
   vec3 g2=fbmd(x*55.,2);
