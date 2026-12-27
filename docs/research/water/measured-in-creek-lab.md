@@ -146,6 +146,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   a slope of 5 m and more, or on the face of a dam.
 - **The foot of a chute:** a real jump is about 35 incoming depths long (Chanson: roller / depth = 160 tanh(Fr / 20) − 12). Water worked out by depth alone makes it one cell long, a pointed heap
   30 cm high. The cure is turbulence that the flow makes when it loses head, carries along and lets press only along the stream (`JUMP_A`). Pressing to all sides digs a hole.
+- **A smooth pale lid on a stone under a fall** (Rock shoals, Small creek at 84 L/s) had two causes. The streaks were drawn in Rock slide only, every other scene showed the same air as an even veil: they
+  are one rule now (`chV`). And water splashed onto the stone kept the 95% of air of the froth it came from. Water that shoots down a slope holds three quarters at most (Straub and Anderson 1960).
 
 ## Thin water on steep rock
 
@@ -189,6 +191,9 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   a 55 cm grid, slow the gravel stream from 0.415 to 0.370 m/s (flow over cross-section, 32 L/s) and leave 55% of it over a Froude number of 0.41. 14 stones look scattered and slow it almost
   as much (0.377). Cones with flat cuts looked like thimbles: a stream wears stones round (`RIFFLE_ROCKS`).
   In the kept water half of them stood out by more than 4 cm, up to 9, and looked too tall; lower ones of 21 to 30 cm (half under 2 cm) keep the same mean speed, 0.37 m/s.
+- **Banks of a riffle are heaps of round cobbles,** not plates of gravel (cobble-riffle-sharp, 41695293, 1215761): 13 to 34 cm long, thickest along the edges of the water, with little bare sand. In the
+  gravel stream they lie only where the ground is dry at the normal flow, so the stream stays as it was: wet area 14.35 and 14.24 m², speed along it 0.359 and 0.356 m/s, 56 and 53% of it riffle
+  before and after (`ROUND_COBBLES`).
 - **A creek's steps are rows of single blocks,** not a ruled edge (films 41600391, 5717357, creek-through-ferns). In Small creek each step's edge is now cut into blocks 10 to 25 cm wide, broken off up to
   7 cm back or forth, their tops up to 2 cm higher or lower than the next one's, with a joint between. A lip's depth is 1 to 3 cm there, so 2 cm is as much as the tops may differ: the eleven steps
   still run over 86% of their width, as with straight edges, and the quarter of a step with the most water carries 27 to 73% of it (31 to 83% before). The mean speed stays, 0.173 m/s
