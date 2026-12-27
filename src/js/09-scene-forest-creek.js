@@ -285,6 +285,8 @@ float genTerrain(vec2 p){
   bed=max(bed,kitOnBed(bed,rocks))-rocks;
 #endif
   float h=e+bed+rocks+lip+0.03*fbm(p*2.3,3)+0.006*fbm(p*24.,2);
+  // (v120) a stone wedged between the boulder right of the front drop and the drop's last block. Without it a thin arm of the stream slipped through that gap and hung beside the drop like a loose strand
+  { vec2 q=(p-vec2(8.6,5.4))/vec2(0.21,0.13)+0.35*(vec2(noise(p*9.),noise(p*9.+7.))-0.5); float k=1.-dot(q,q); if(k>0.) h=max(h,0.86+0.45*sqrt(k)+0.02*fbm(p*12.,2)); }
   // banks: the forest floor rising away from the creek, with half-buried boulders and clumps of fern
   float bk=smoothstep(w-0.1,w+0.5,dz+0.2*fbm(p*1.1,3));
   float idb, cb; float bb=bankStones(p,idb,cb);
