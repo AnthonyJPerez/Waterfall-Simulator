@@ -123,6 +123,10 @@ What is written down lies in layers 1 to 4 of a texture whose layer 0 is the sce
 does. `E.tex(w, h, { layers: 5 })` makes such a texture: it is its own first layer, `t.lay[i]` are the single layers to draw into, and `t.all` is what a `sampler2DArray` reads. Four layers of `rgba16f` are
 the most that every card can draw into at once (32 bytes a dot), and they are full: two shares from 0 to 1 are packed into one number (`two`).
 
+On a desktop graphics card the water's surface takes about half the time that way, in microseconds for one picture at phone size, version 120 then two passes: Forest creek 952 and 432, Rock shoals 1,084 and
+540, Ledge falls 629 and 351, Small creek 724 and 404, Garden falls 754 and 386. That is more than the 1.25 to 1.6 dots worked out for each one seen can explain, so the many small triangles cost something of their own
+there. Not measured on a phone, where the second pass has a price: 32 bytes a dot written and read again, 32 MB at 720 x 1384, and about 0.15 ms for the pass itself.
+
 Old shaders stay in `shaders/`, so it only grows. `npm run scenes` prints how many of them the scenes ask for.
 
 ## Checking the look
