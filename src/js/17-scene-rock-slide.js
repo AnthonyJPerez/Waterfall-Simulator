@@ -199,7 +199,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   bas*=1.-0.8*sh.y;
   // the water's own rock: smooth, with a dark amber skin. (In 128640 dry rock is 166, 154, 143 as shown, the slab under a thin sheet 107, 91, 75, the wet strip beside it 48, 33, 14)
   float trough=1.-smoothstep(-0.05,0.10,dz);
-  vec3 worn=mix(vec3(0.026,0.021,0.015),vec3(0.074,0.060,0.043),fbm(x*4.,4))*(0.9+0.2*noise(x*60.));
+  vec3 worn=mix(vec3(0.019,0.015,0.011),vec3(0.054,0.044,0.031),fbm(x*4.,4))*(0.9+0.2*noise(x*60.));
   worn=mix(worn,worn*vec3(1.08,0.74,0.42),0.6*smoothstep(0.42,0.66,fbm(x*3.+5.,3)));
   bas=mix(bas,worn,0.85*trough);
   bas*=1.-0.68*(1.-smoothstep(0.0,0.20+0.25*fbm(x*3.,3),dz))*(1.-trough);                                        // damp beside it

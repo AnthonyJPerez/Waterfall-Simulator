@@ -257,8 +257,8 @@ Rock slide after clip 128640, the film it was always judged by. The owner's word
 - **Colour:** pale grey and dry above, dark skins in patches as large as a door, rust where the water often reaches, amber where it always runs. Hardly any moss: the clip has it only in cracks and far above the water.
 - **Plants stand where soil gathers.** Ferns set by eye on the open slabs stood there as dark cut-outs. Now each stands in the nearest hollow a hand wide (the ground, blurred over 10 cm, lies at least 1 cm above
   itself blurred over 2 cm), not steeper than 58 degrees, out of the water at the highest flow, 30 cm or more from the next one; 22 of 49 found no such place within 60 cm and went.
-- **Colours as shown** (of 255), film and scene, medians: dry rock 166, 154, 143 and 184, 175, 158; the slab under a thin sheet 107, 91, 75 and 123, 106, 85; the pool 117, 92, 47 and 116, 91, 40; the wet strip beside the sheet 48, 33, 14 and
-  98, 84, 65, still too light. The slab's own skin has to be five times as dark as the dry rock: at half of its brightness the sheet lay on it like varnish on a table. What sparkles on it are the sun's flashes, not a pale colour.
+- **Colours as shown** (of 255), film and scene, medians: dry rock 166, 154, 143 and 184, 175, 158; the slab under a thin sheet 107, 91, 75 and 108, 93, 75; the pool 117, 92, 47 and 116, 91, 40; the wet strip beside the sheet 48, 33, 14 and
+  98, 84, 65, still too light. The slab's own skin has to be six times as dark as the dry rock: at half of its brightness the sheet lay on it like varnish on a table. What sparkles on it are the sun's flashes, not a pale colour.
 
 ## Broad leaves (v121)
 
