@@ -510,8 +510,8 @@
    },
    "weathered_height.webp": {
     "b64": "",
-    "bytes": 58690,
-    "sha256": "e76d1212845635da310fa46789c40235e3277a6f1d70a7dcec7ce30d380542fd"
+    "bytes": 326676,
+    "sha256": "4ff3300e370d013688e8afeaadbfe180263f813d3e94bc7f0af7597fef7378f8"
    },
    "split_color.webp": {
     "b64": "",
@@ -520,8 +520,8 @@
    },
    "split_height.webp": {
     "b64": "",
-    "bytes": 90734,
-    "sha256": "89102a04cdb6cd26178b859d9dcc75e28ad8aeba808c0ac6f8769d6e5cab2064"
+    "bytes": 382760,
+    "sha256": "9641b8c6f9da06672c3fa5a763275b930a9b664e84b2abf4415fd013bd2ab3ee"
    }
   }
  }
