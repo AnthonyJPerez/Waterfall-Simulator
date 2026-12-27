@@ -403,7 +403,7 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
       case 'mat3': for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) p.f[o + c * 4 + r] = v[c * 3 + r]; break; case 'mat4': p.f.set(v, o); break; } } };
   // ((v102e) a program compiled again with the values that stay the same written in)
   const fixMods = new Map(), FN = { float: 1, int: 1, vec2: 2, ivec2: 2, vec3: 3, vec4: 4 };
-  const LIVE = 'uTime uDt uEye uEyeP uCam uFov uCine uPatch uStage uAll uWK uRep uBo uHz3 uFoc uWind uWind2 uSwayS uWP2 uL uReq uK uDir uFinal uLvl uTx uM uShW uDbg uClock'.split(' ');
+  const LIVE = 'uTime uDt uEye uEyeP uCam uFov uCine uPatch uStage uAll uWK uRep uBo uHz3 uFoc uWind uWind2 uSwayS uWP2 uL uReq uK uDir uFinal uLvl uTx uM uShW uDbg uClock uPour'.split(' '); // ((v123) uPour: with the closed Pour tool written in, the births of falling drops took half as long again, 97 us in place of 66)
   E.fix = function (p, live) { const L = new Set(live || LIVE), at = [], of = []; for (const k in p.u) if (!L.has(k) && FN[p.u[k].type]) for (let c = 0; c < FN[p.u[k].type]; c++) { at.push((p.u[k].off >> 2) + c); of.push(k); } p.fx = { L, at, of, ch: p.fx ? p.fx.ch : new Map(), v: null, n: 0, m: null, bad: false }; return p; };
   const F16 = 'enable f16;\n', fixText = (p, sig, half) => { const e = p.e, fs = half ? e.half : e.fs, head = /struct UB \{([^}]*)\}/.exec(fs); if (!head) return null; const nm = [...head[1].matchAll(/(\w+)\s*:/g)].map(m => m[1]); if (nm.length !== e.uniforms.length) return null;
     const num = x => { if (!Number.isFinite(x)) throw 0; return Math.abs(x) < 1e-37 ? '0f' : x + 'f'; }, W = { vec2: 'vec2<f32>', vec3: 'vec3<f32>', vec4: 'vec4<f32>', ivec2: 'vec2<i32>' }, K = new Map(); let add = '';
