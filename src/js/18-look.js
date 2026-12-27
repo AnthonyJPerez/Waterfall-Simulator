@@ -741,7 +741,8 @@ in vec3 vP, vN, vT; in vec2 vU, vH; out vec4 o; uniform sampler2D uPC, uPN; unif
 // ((v120) one round takes few looks a dot, in an order that differs from dot to dot; while the view moves there is only one round, and that order showed as rows of dark dots on leaves. So the four dots of a square
 // share out one order between them (fourth), and each takes the mean of all four (mean4), where they lie on one surface. Four times the looks, at no cost)
 float fourth(ivec2 c, float a){ return fract(52.9829189*fract(dot(vec2(c>>1),vec2(0.06711056,0.00583715)))+0.25*float((c.x&1)+2*((c.x^c.y)&1))+a); }
-float mean4(float v, ivec2 c){ v+=(0.5-float(c.x&1))*dFdxFine(v); return v+(0.5-float(c.y&1))*dFdyFine(v); }
+// ((v121) only in the first round, the one a moving view shows: the rounds after it are averaged anyway, and with the mean of four in each of them a sunlit log was made of small squares)
+float mean4(float v, ivec2 c){ float a=v+(0.5-float(c.x&1))*dFdxFine(v); a+=(0.5-float(c.y&1))*dFdyFine(a); return fract(uWin.x)+fract(uWin.y)>0. ? v : a; }
 float plSun(vec3 P){ if(uLsK.x<0.5) return 1.; ivec2 z=textureSize(uLs,0); vec2 u=(P.xz-SUN_DIR.xz/SUN_DIR.y*P.y-uLsR.xy)/uLsR.zw; if(any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))) return 1.;
   float e=uLsR.z/float(z.x), y=P.y+0.012/UNIT+1.5*e, d=texelFetch(uLs,ivec2(u*vec2(z)),0).r-y, r=clamp(d*uLt3.x*2./e,0.8,7.), t=6.2832*fourth(ivec2(gl_FragCoord.xy),dot(uWin.xy,vec2(0.873,0.169))), s=0.; /* (each round of the kept picture looks elsewhere) */
   for(int i=0;i<6;i++){ float a=t+float(i)*2.3999632; if(texelFetch(uLs,clamp(ivec2(u*vec2(z)+vec2(cos(a),sin(a))*r*sqrt((float(i)+0.5)/6.)),ivec2(0),z-1),0).r>y) s+=1.; } return 1.-s/6.; }
