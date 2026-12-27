@@ -127,6 +127,16 @@
     water's own slope: a wave's front that faces the camera shows its foam finer than flat water at that angle.
   - Waves press foam together at most 1.8 times, 1 / (1 - 0.44): 0.44 is how steep a wave gets before it breaks. It was 2.9 times, which closed the foam on every crest of a fast, wavy stretch.
   - The old way, for comparison: `shr` [0, 0, 0, 0, 0].
+- **How stirred water spreads its foam.** It draws a patch out and folds it, over and over, so how much foam lies at a place is a product of many chance factors: its logarithm is spread like a bell curve, by as
+  much at every size from the patch down to the single grain. Rafts with a rim, up to version 123, came out as smooth lines about three dots thick with hard edges, like melted wax, above all on pools seen
+  from near; films 159627 and 358693 show soft swirls and patches made of fine grains. Now three sizes of noise and grains 1.3 dots wide (never finer than a bubble, 3 mm) are added up as a logarithm with a
+  spread of 2 (`shr`, 6th to 9th number). The two copies of the pattern that take turns are mixed as logarithms too, or the pattern would go soft halfway. The mean light stays that of the bubbles: n of them
+  on top of each other send back x / (1 + x), x = 0.225 n, and a share g of covered water is −log(1 − g) bubbles.
+  - Grains twice as strong look like sand, 6 mm grains like blocks. Without grains it is smoke.
+  - A patch narrower than a dozen bubbles doesn't hold together (`torn`, 3rd number), so at a small landing this foam fades with the size of its patches and single bubbles are left. Without that fade Dribbly stream's soft
+    half-grey white turned into white cloths with torn edges.
+  - In thin water that runs faster than its own waves it holds only from 0.75 of covered water on (9th number). Below that foam lies in streaks there; at 0.4, and here and there still at 0.55, white cloths hung over
+    Rock shoals' clear waves at 480 L/s. Above it the streaks had left rows of fine dark ticks in closed white, which made the hills at a fall's foot look like plaster.
 - **Failed for that rim:** the cloud itself torn into eddies with sharp edges, its bubbles kept (grey rags, like oil on the water); shreds as wide as the map's share says, all of one thickness (cut paper).
 - **Failed:** a fixed life for foam without carrying it (a heap that came and went); no eddies (a hard edge); a fixed amount of fine bubbles that rise at 0.09 m/s or faster (Ledge falls' water clear a hand past its white); a cloud of fine bubbles that grows with the fall's
   height (an even fog over half the pool); more light sent back by small bubbles everywhere (a milky pool).
@@ -272,6 +282,22 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   a slope of 5 m and more, or on the face of a dam.
 - **The foot of a chute:** a real jump is about 35 incoming depths long (Chanson: roller / depth = 160 tanh(Fr / 20) − 12). Water worked out by depth alone makes it one cell long, a pointed heap
   30 cm high. The cure is turbulence that the flow makes when it loses head, carries along and lets press only along the stream (`JUMP_A`). Pressing to all sides digs a hole.
+- **The edge of a jump isn't a line.** It sways up and down the stream by about half the depth of the water behind it (Chanson 2010), and foam off its roller tumbles onto the water that shoots in. With a
+  still edge Rock slide's pool at 80 L/s ended in a clean cut line with small stair steps in front of dark rock, for as long as one looked; in film 128640 the fall fades into the white. Now the shooting water
+  whitens over its last stretch, as torn foam that tumbles in place (`AIR_SWAY` 0.5, how far the edge sways in depths of the water behind; `chJ`, how much of it is drawn). Drawn as one tone up to where
+  the edge comes half the time, it stood there like cut paper. On a steep slide that stretch starts further up than where the solver's
+  depth jumps: the pool's crest hides the lowest part of the slide, so it is counted from where the crest's level meets the slope.
+- **White hills at the foot of a fall** (Rock shoals at 480 L/s, Forest creek at 296) are the wall that water worked out by depth alone makes of every jump, one or two cells wide and 47 to 66 degrees steep,
+  where the steepest smooth wave has 30 degrees at its crest. What stands steeper than its bed explains is now drawn at the mean height of the water around it, 8 cells out (`slm`: from a slope of 0.5 on, in
+  full from 1). Only the drawing changes, the flow keeps its own height. Cells steeper than 45 degrees in one kept moment: Rock shoals at 480 L/s 2,598 before and 396 after, Forest creek at 74 L/s 1,311 and
+  252, Garden falls 140 and 10, Dribbly stream none and none. The most a place moves is 12 cm, the mean level moves by 1.5 mm at most. Beside an edge that
+  water falls from, the surface stays where the flow has it: the falling sheet starts there, and raised by the deeper water behind it, it hid the sheet's first pieces and more bare rock showed.
+  The smoothed copy has to be read between its cells, as the flow's own state is: read cell by cell, the water's edge ended in dark teeth two cells wide. **Two cures in the flow failed:**
+  - Landing water that presses to all sides. Where a sheet lands over several cells, the parts that run forward and back meet in the same cell and cancel in the one speed it has, so the water leaves
+    downhill only. Given back as a pressure, that made the water behind Rock shoals' main ledge (0.44 m high, 0.14 m²/s) 17.5 cm deep in place of 14.9, where Rand's flumes (1955) have 19.3. But the sheet
+    that runs off got too thin, 3.0 cm in place of 8.2 (Rand 4.8), and foam spread with it: closed white over 81% of the pool in place of 29%, where films 5580682 and 372408 keep clear water between the falls.
+  - Water steeper than 1 in 2 that slides down with its own speed. The hills were lower at 18 s and back at 22 s, at 15 pictures a second nothing changed, and Ledge falls' pool at 312 L/s broke into a
+    checkerboard 27 cm high: the solver spreads speed sideways already, and the two together went past what one step can bear.
 - **A smooth pale lid on a stone under a fall** (Rock shoals, Small creek at 84 L/s) had two causes. The streaks were drawn in Rock slide only, every other scene showed the same air as an even veil: they
   are one rule now (`chV`). And water splashed onto the stone kept the 95% of air of the froth it came from. Water that shoots down a slope holds three quarters at most (Straub and Anderson 1960).
 - **Black flecks with cut edges where fast water slows down** (Garden falls, Small creek, Forest creek and the shoal at high flow, Rock slide's landing): the bubble map marks water that shoots down
