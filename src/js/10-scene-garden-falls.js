@@ -4,6 +4,58 @@ import { Landscape } from './04-landscape.js';
 import { Pour } from './08-particles.js';
 import { SCENES } from './09-scene-forest-creek.js';
 (function () {
+  // The fall: blocks of layered rock wedged into a steep gully, in tiers of different height. One row for each block, in metres: its middle (x downstream, z), half its
+  // length and width, its turn in radians, the level of its top, how that tilts downstream and across, how steeply its broken face stands (down for each metre out), how far its
+  // upper edge is worn round. A later block wins only where it stands higher
+  const BLOCKS = [
+    // head: the pool runs out on both sides of a rock that stands in it (film 5080650)
+    [1.93, 3.42, 0.27, 0.27, 0.1, 1.16, 0.05, 0.03, 8, 0.02],
+    [2.1, 2.93, 0.36, 0.23, 0.12, 1.455, 0.05, 0.1, 5, 0.09],
+    [1.9, 2.45, 0.25, 0.2, -0.12, 1.185, 0.05, 0, 7, 0.02],
+    [2.03, 3.23, 0.1, 0.07, 0.4, 1.235, 0, 0, 5, 0.04],
+    // the left stream: 17 cm onto a tread, then 28
+    [2.4, 3.52, 0.32, 0.33, -0.14, 0.985, 0.06, 0.04, 9, 0.02],
+    [2.6, 3.17, 0.15, 0.13, 0.5, 1.075, 0, -0.1, 6, 0.05],
+    [2.66, 3.72, 0.13, 0.1, 0.2, 1.03, 0, 0.05, 6, 0.03],
+    // the right stream: down a slanting block and another
+    [2.25, 2.42, 0.2, 0.22, 0.15, 0.965, -0.22, 0.05, 6, 0.05],
+    [2.52, 2.27, 0.15, 0.17, -0.35, 0.82, -0.1, -0.15, 5, 0.04],
+    // the middle shelf, where they meet
+    [3.04, 3.58, 0.42, 0.43, 0.12, 0.7, 0.03, 0.05, 7, 0.02],
+    [2.86, 2.8, 0.45, 0.36, -0.1, 0.672, 0.03, 0.02, 7, 0.02],
+    [3.05, 2.17, 0.33, 0.28, 0.22, 0.715, 0.03, -0.08, 6, 0.03],
+    [2.83, 3.12, 0.11, 0.09, 0.7, 0.785, 0, 0, 4, 0.05],
+    [3.13, 2.72, 0.08, 0.1, 0.3, 0.745, 0, 0.05, 4, 0.04],
+    // the main ledge: its left part stands farther out, a block in the middle is still whole, the right part broke off in a step
+    [3.56, 3.92, 0.36, 0.24, 0.1, 0.64, 0.03, 0.05, 9, 0.02],
+    [3.64, 3.42, 0.33, 0.27, -0.07, 0.585, 0.03, -0.02, 12, 0.015],
+    [3.47, 3, 0.27, 0.17, 0.16, 0.745, 0.05, 0.08, 7, 0.05],
+    [3.4, 2.6, 0.31, 0.26, -0.09, 0.595, 0.03, 0.02, 11, 0.015],
+    [3.38, 2.16, 0.28, 0.21, 0.2, 0.665, 0.03, -0.05, 8, 0.03],
+    // at its foot
+    [3.93, 2.56, 0.23, 0.27, 0.2, 0.355, -0.1, 0.06, 7, 0.03],
+    [4.17, 3.02, 0.2, 0.15, 0.5, 0.265, -0.08, 0.05, 4, 0.08],
+    [4.28, 3.92, 0.23, 0.18, -0.35, 0.255, -0.05, 0.08, 4, 0.08],
+    [4.42, 2.3, 0.15, 0.12, 0.9, 0.215, 0, 0.05, 4, 0.07],
+    [4.62, 3.35, 0.12, 0.15, 0.3, 0.095, 0, 0.05, 3, 0.06],
+    // left side, going down
+    [1.92, 4.02, 0.42, 0.33, 0.3, 1.52, 0.03, 0.08, 5, 0.05],
+    [2.42, 4.22, 0.3, 0.38, -0.25, 1.33, -0.06, 0.12, 6, 0.03],
+    [3.12, 4.4, 0.52, 0.38, 0.34, 1.06, -0.09, 0.15, 7, 0.04],
+    [2.74, 3.98, 0.13, 0.12, 0.7, 0.88, 0, 0.1, 5, 0.05],
+    [3.93, 4.36, 0.27, 0.23, -0.3, 0.56, -0.16, 0.12, 6, 0.06],
+    [4.4, 4.66, 0.3, 0.21, 0.55, 0.33, -0.1, 0.05, 4, 0.09],
+    // right side
+    [1.96, 2.02, 0.4, 0.28, -0.35, 1.5, 0.04, -0.1, 5, 0.04],
+    [2.62, 1.84, 0.37, 0.27, 0.3, 1.17, -0.05, -0.12, 6, 0.04],
+    [2.98, 1.6, 0.28, 0.36, -0.2, 1.16, -0.03, -0.1, 5, 0.03],
+    [3.5, 1.66, 0.42, 0.31, 0.46, 0.89, -0.12, -0.1, 7, 0.03],
+    [3.84, 2.02, 0.17, 0.19, -0.55, 0.45, -0.1, -0.05, 5, 0.06],
+    [4.36, 1.74, 0.36, 0.22, 0.1, 0.31, -0.08, -0.1, 4, 0.08],
+  ];
+  const num = v => Number.isInteger(v) ? v + '.' : '' + v;
+  // a table as a function of the row's number: some phones can't read a constant array with a changing index
+  const rows = (type, name, from) => `${type} ${name}(int i){ ` + BLOCKS.map((b, i) => (i < BLOCKS.length - 1 ? `if(i==${i}) ` : '') + `return ${type}(${b.slice(from, from + +type[3]).map(num)});`).join(' ') + ' }';
   const glsl = `
 #define MAXSTEP 0.1
 #define PRIMARY_STEPS ${window.LIVE_STEPS || 260}
@@ -69,21 +121,33 @@ import { SCENES } from './09-scene-forest-creek.js';
 #define FACE_BUMP_MASK(p) (smoothstep(4.25,4.4,(p).x)*(1.-plantM)*step(outDist((p).xz),0.))
 #define OUT_HEDGE0 7.5
 ${CK.ROCK_GLSL}
-float tierX(float k, float z){ return 2.0+0.6*k+0.08*sin(z*5.+k*2.1)+0.05*sin(z*11.+k); }
-float tiers(vec2 p, out float tid){
-  // four stacked slab tiers stepping down toward +x
-  float h=1.25; tid=0.;
-  for(int k=0;k<4;k++){ float lx=tierX(float(k),p.y); float s=smoothstep(lx-0.015,lx+0.04,p.x); h-=0.27*s; tid+=s; }
-  return h;
-}
+// blA: middle, half length and half width; blB: turn, level of the top, its tilt along and across; blC: how steep the broken face is, how far the upper edge is worn
+${rows('vec4','blA',0)}
+${rows('vec4','blB',4)}
+${rows('vec2','blC',8)}
+const int NB=${BLOCKS.length};
+// the bed that the blocks of each tier lie on: it closes the joints between them to a few centimetres
+float tierBed(vec2 p){ float x=p.x+0.10*(noise(p*2.3+4.)-0.5)+0.03*(noise(p*9.)-0.5);
+  float h=mix(mix(mix(mix(1.07,0.90,smoothstep(1.98,2.05,x)),0.60,smoothstep(2.56,2.62,x)),0.52,smoothstep(3.22,3.28,x)),-0.22,smoothstep(3.58,3.64,x)); return h+0.02*(noise(p*7.)-0.5); }
+// one block: straight sides that wander a little, two corners knocked off, a worn upper edge, a face that breaks down in one or two thin treads. e: metres outside its top
+float blockH(vec2 p, vec4 A, vec4 B, vec2 C, float sd){
+  vec2 q=p-A.xy; float ca=cos(B.x), sa=sin(B.x); q=vec2(ca*q.x+sa*q.y,-sa*q.x+ca*q.y); if(any(greaterThan(abs(q),A.zw+0.3))) return -9.;
+  q+=0.055*(vec2(noise(p*3.7+sd),noise(p*3.7+sd+17.))-0.5)+0.018*(vec2(noise(p*15.+sd),noise(p*15.+sd+9.))-0.5);
+  vec2 d=abs(q)-A.zw; float e=max(d.x,d.y);
+  for(int k=0;k<2;k++){ float r=hash12(vec2(sd,float(k)+2.7)); vec2 m=normalize(vec2(r<0.5 ? 1. : -1.,0.55+0.9*fract(r*7.3))*vec2(1.,k==0 ? 1. : -1.)); e=max(e,dot(q,m)-dot(A.zw,abs(m))*(0.74+0.14*fract(r*13.7))); }
+  float h=B.y+dot(q,B.zw)+(0.03+0.5*C.y)*(noise(p*2.9+sd*3.1)-0.5)+0.012*(noise(p*11.+sd)-0.5), k=clamp(1.+e/(0.03+1.6*C.y),0.,1.); h-=C.y*k*k*k;
+  if(e>0.){ float s=0.035+0.05*hash12(vec2(sd,5.1)), n=e/s+0.6*noise(p*5.+sd), fl=floor(n), st=s*(fl+smoothstep(0.35,0.75,n-fl)-0.6*noise(p*5.+sd)); h-=C.x*max(mix(e,st,0.6),0.); }
+  return h; }
+float fallRock(vec2 p, out float id){ float h=-9.; id=0.; for(int i=0;i<NB;i++){ vec4 A=blA(i); if(distance(p,A.xy)<length(A.zw)+0.3){ float b=blockH(p,A,blB(i),blC(i),float(i)*3.1+1.7); if(b>h){ h=b; id=hash12(vec2(float(i),3.3)); } } } return h; }
 void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-49.); h=0.1; }
 // how far a point lies outside the modelled plot (0 inside)
 float outDist(vec2 p){ vec2 od=max(max(-p,p-uDomain),0.); return max(od.x,od.y); }
 // signed distance-like coordinate across the pool's bank: negative in the pool, 0 near the waterline, positive outside
 float edgeC(vec2 p){ return max(abs(p.y-3.1)+0.15*noise(p*1.5)-1.75, p.x-8.35); }
-float bankM(vec2 p){ return step(4.2,p.x)*max(step(1.05,abs(p.y-3.0)),step(8.,p.x)); }
+float bankM(vec2 p){ return step(3.7,p.x)*max(step(1.05,abs(p.y-3.0)),step(8.,p.x)); }
 float borderH(vec2 p){ return 0.2+0.55*max(max(smoothstep(4.85,5.8,p.y),smoothstep(1.35,0.4,p.y)),0.85*smoothstep(8.75,9.4,p.x))+0.07*fbm(p*1.7,3); }
-float moundM(vec2 p){ return max(step(p.x,1.3),step(0.62,abs(p.y-3.0))*step(p.x,1.95)); }
+// the ground behind and beside the spring's pool, whose shore wanders. 0 in the pool, 1 on the ground
+float moundM(vec2 p){ float w=0.16*(noise(p*2.6+1.)-0.5)+0.05*(noise(p*8.)-0.5); return smoothstep(-0.05,0.09,max(1.30-p.x,abs(p.y-3.0)-0.62)+w)*step(p.x,1.95); }
 float moundH(vec2 p){ return 1.32+0.6*smoothstep(1.9,0.,p.x)+0.12*fbm(p*1.5,4); }
 // boulders and cobbles round the pool: big ones crowd the waterline, small ones fill between and lie on the gravel
 float rimStones(vec2 p, float e, out float id, out float core){
@@ -126,30 +190,28 @@ float poolPeb(vec2 p, out float id, out float ed){
   vec3 v=voronoi(p*12.); if(fract(v.y*9.1)<0.8){ q=clamp((v.z-0.03)/0.36,0.,1.); float k=0.017*(0.6+0.8*fract(v.y*5.7))*sqrt(q*(2.-q)); if(k>h){ h=k; id=v.y; ed=1.-q; } }
   vec3 w=voronoi(p*4.4+3.7); if(fract(w.y*7.7)<0.5){ q=clamp((w.z-0.12)/0.3,0.,1.); float k=0.045*(0.6+0.8*fract(w.y*3.3))*sqrt(q*(2.-q)); if(k>h){ h=k; id=w.y; ed=1.-q; } }
   return h; }
+// metres outside the gully that holds the water: it opens downstream, from the spring's 1.2 m to 2.1 at the main ledge
+float gullyD(vec2 p){ float w=0.10*(noise(p*1.7+3.)-0.5); return max(mix(2.40,1.92,smoothstep(1.8,3.6,p.x))+w-p.y, p.y-mix(3.68,4.12,smoothstep(1.8,3.6,p.x))-w); }
 float genTerrain(vec2 p){
   float x=p.x, z=p.y; float dz=abs(z-3.0);
-  float tid; float h=tiers(p,tid);
-  float id; float sl=blocky(p*vec2(1.,1.),3.2,-0.03,0.04,0.12,id);
-  h+=sl+0.006*fbm(p*20.,3);
-  // slight dish in each tier so water pools before spilling
-  float ft=fract(tid); h-=0.025*smoothstep(1.4,1.0,dz);
   // pool basin in front of the last tier
-  float pool=smoothstep(3.84,3.98,x)*smoothstep(8.6,8.1,x)*smoothstep(2.0,1.5,abs(z-3.1)+0.15*noise(p*1.5));
+  // (its upper shore runs back from the fall on both sides, so the banks slope into it instead of ending in a wall)
+  float sh=smoothstep(0.95,1.9,abs(z-3.05)), xs=3.80+0.80*sh+0.14*(noise(p*2.3+9.)-0.5); float pool=smoothstep(xs,xs+0.15+0.40*sh,x)*smoothstep(8.6,8.1,x)*smoothstep(2.0,1.5,abs(z-3.1)+0.15*noise(p*1.5));
   float pb=-0.22+0.05*fbm(p*2.,3);
   // pebble bed
   float pi0, pe0; float peb=poolPeb(p,pi0,pe0);
-  h=mix(h,pb+peb,pool);
-  // stacked slabs flanking the tiers
-  float id2; float side=0.18+max(blocky(p,2.0,0.05,0.4,0.2,id2),0.)*0.8;
-  float flank=smoothstep(0.95,1.35,dz+0.12*noise(p*3.))*step(x,4.4);
-  h=mix(h,max(h,h+side),flank);
+  // the gully's rock, and beside it ground that rises away from the water
+  float up=max(gullyD(p),0.), id2, ls1, ls2; float side=mix(1.40,0.30,smoothstep(1.7,4.5,x))+0.30*smoothstep(0.05,1.1,up)+0.22*(fbm(p*1.5+2.,4)-0.45)+0.07*(fbm(p*5.+7.,3)-0.45);
+  side+=looseStones(p+vec2(5.1,2.2),2.3,0.09,0.24,0.55,ls1,ls2)*smoothstep(0.05,0.3,up);
+  float h=mix(tierBed(p),side,smoothstep(-0.02,0.12,up)*smoothstep(5.0,4.2,x));
+  h=mix(h,pb+peb,pool); h=max(h,fallRock(p,id2));
   // the pool's bank: gravel sloping into the water, with river boulders and cobbles sitting along the waterline
   float e=edgeC(p); float rid, rc; float rs=rimStones(p,e,rid,rc);
   float gnd=mix(pb+peb,0.25+0.05*fbm(p*3.,3)+0.012*sqrt(max(0.,1.-pow(voronoi(p*38.).x/0.6,2.))),smoothstep(-0.32,0.15,e));
   h=max(h,mix(-9.,gnd+rs+0.012*(fbm(p*16.,3)-0.5)*rc,bankM(p)));
   // planted banks rising behind the pool, and the mound behind the spring
   h=max(h,borderH(p)*(1.-pool)-pool);
-  h=max(h,mix(-9.,moundH(p),moundM(p)));
+  { float mm=moundM(p); if(mm>0.) h=max(h,mix(0.95,moundH(p),mm)); }
   float pid, pm, gb; float ph=plantsAt(p,pid,pm,gb);
   h+=ph+pm*(0.05*(noise(p*15.)-0.5)+0.022*(fbm(p*31.,2)-0.5));
   return h;
@@ -161,20 +223,13 @@ float wallMask(vec3 q){
 void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam, float dt, float t){
   float x=p.x;
   if(t<0.001){
-    if(x>4.3 && B<0.15) d=max(d,0.16-B);
-    if(x<tierX(0.,p.y)-0.03 && abs(p.y-3.)<1.6) d=max(d,1.29-B); // (the spring's pool, full to its edge)
+    if(x>3.75 && B<0.15) d=max(d,0.16-B);
+    if(x<1.9 && abs(p.y-3.)<0.62) d=max(d,1.18-B); // (the spring's pool)
   }
   // spring rising out of the top tier
   if(x>1.359375 && x<1.734375 && abs(p.y-3.0)<0.515625 && uFlow>0.01) d+=0.0340*uFlow/(0.375*1.03125)*dt; // ((v104) see patch104wh.js)
   // pool overflow back to the pump
   float s=B+d; if(x>4.3 && s>0.17) d-=min(s-0.17,d)*0.05;
-  // aeration at the foot of each tier and where the last spill hits the pool
-  float best=0.;
-  for(int k=0;k<4;k++){ float lx=tierX(float(k),p.y); best=max(best,exp(-pow((x-lx-0.1)/0.08,2.))); }
-  if(best>0.05 && d>0.01){
-    float sp=length(vel); float g=smoothstep(0.2,0.7,sp);
-    foam=max(foam,0.6*best*g);
-  }
 }
 ${CK.FOREST_SKY}
 float canopyQ(vec2 q){ float l=fbm(q*0.5,5); return smoothstep(0.35,0.6,l)*0.75+0.25; }
@@ -260,7 +315,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
     if (L) return;
     L = Landscape({ fluxDamp: 0.996, domain: [9.5, 6], terrRes: window.LOWRES && !window.SHARP2K && !window.SHARP ? [1216, 768] : [2432, 1536], simRes: [608, 384], dt: 0.0033, glsl });
     L.simulate(window.WARM ?? 30, 0.0033);
-    POURCFG = () => ({ impactV: [1.0, 2.8, 1.5], res: window.LOWRES ? [256, 256] : [384, 384], emitBox: [1.8, 2.0, 4.4, 4.0], defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.5 },
+    POURCFG = () => ({ impactV: [1.0, 2.8, 1.5], res: window.LOWRES ? [256, 256] : [384, 384], emitBox: [1.7, 1.8, 4.5, 4.4], defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.5 },
       look: { fluidR: 0.011, dropA: 0.35, dropShutter: 1 / 140 } });
     P = window.NOPART ? null : Pour(L, POURCFG());
     window.LIVE_SCENE = { L, P };
