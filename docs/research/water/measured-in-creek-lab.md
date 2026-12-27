@@ -103,12 +103,14 @@
 - **How far white reaches** goes with the flow for each metre of width over the rise speed. 358693: closed for about one fall height, milky for half a height more.
 - **The edge of the white** (358693): it fades out over 0.14 to 0.18 of the fall's height. Alike after 0.25 / 0.5 / 1 s: 0.57 / 0.39 / 0.24.
 - **Foam past a landing is torn, not thin** (films 159627, 3787744, 3561902, 128640): the closed white runs out in connected threads round cells of clear water 10 to 30 cm wide, with a crisp, grainy
-  rim, then in loose flakes and crescents of 3 to 10 cm. Ours was a grey veil that faded out. Now (`shr`: how opaque, how wide the rim, how much the waves gather, how many bubbles thick, how fine):
+  rim, then in loose flakes and crescents of 3 to 10 cm. Ours was a grey veil that faded out. Now (`shr`: how much light a bubble in it sends back, how wide the rim, how much the waves gather, how many bubbles thick, how fine):
   - The map's foam share g is spread evenly. A raft of it N bubbles thick covers less, 1 − (1 − g)^(1/N), and is thicker in its middle. N is 1.6.
   - Threads where more than about 0.4 of the water is covered, flakes where it is less than 0.1. Threads alone turned thin foam into worms, in Ledge falls above all.
   - Waves gather it: where the surface is pressed together at a crest there is more of it, by the solved waves' height against the ring round it (3 cells away).
-  - **Over a cloud of bubbles there is foam too** (`cld`: at most, from and to which share of air, tone): its bubbles come up there. The map's foam alone left the rim of Rock slide's white at 80 L/s bare, and a cloud
+  - **Over a cloud of bubbles there is foam too** (`cld`: at most, from and to which share of air, thickness at a raft's rim): its bubbles come up there. The map's foam alone left the rim of Rock slide's white at 80 L/s bare, and a cloud
     without foam on it looks like smoke or milk poured into the pool.
+  - A raft sends back as much light as its bubbles do, 0.225 n / (1 + 0.225 n) for n of them (twice that, `shr[0]` 2, looked right), from a quarter of its mean thickness at the rim to three times in its middle.
+    One opacity for all of it looked like paper stamps in Ledge falls, where the sun clips every white. Film has many greys and a fine grain there.
   - The old way, for comparison: `shr` [0, 0, 0, 0, 0].
 - **Failed for that rim:** the cloud itself torn into eddies with sharp edges, its bubbles kept (grey rags, like oil on the water); shreds as wide as the map's share says, all of one thickness (cut paper).
 - **Failed:** a fixed life for foam without carrying it (a heap that came and went); no eddies (a hard edge); a fixed amount of fine bubbles that rise at 0.09 m/s or faster (Ledge falls' water clear a hand past its white); a cloud of fine bubbles that grows with the fall's
