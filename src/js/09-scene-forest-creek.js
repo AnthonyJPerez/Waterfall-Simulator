@@ -219,6 +219,11 @@ float bedStones(vec2 p, out float id, out float core){
 #endif
   return h;
 }
+// (v120) a stone wedged between the boulder right of the front drop and the drop's last block. Without it a thin arm of the stream slipped through that gap and hung beside the drop like a loose strand.
+// A broken block that leans on the boulder: its top falls away from it, with one crack across. k: how far inside its outline p lies (m)
+float wedgeStone(vec2 p, out float k){ vec2 q=p-vec2(8.66,5.43); q=vec2(0.88*q.x-0.475*q.y,0.475*q.x+0.88*q.y);
+  vec2 a=vec2(0.27,0.15)-abs(q+0.05*(vec2(noise(p*13.),noise(p*13.+7.))-0.5)); k=min(a.x,a.y);
+  return 1.2-0.5*q.x+0.2*q.y-0.05*step(0.06,q.x+0.3*q.y)+0.03*fbm(p*12.,2); }
 // boulders standing in the stream: rounded by the water, a few to each reach, big enough to split the current
 float midStones(vec2 p, out float id, out float core){
   float h=looseStones(p+vec2(2.2,9.4),0.95,0.28,0.60,0.72,id,core); return broken(h,core);
@@ -315,9 +320,7 @@ float genTerrain(vec2 p){
   bed=max(bed,kitOnBed(bed,rocks))-rocks;
 #endif
   float h=e+bed+rocks+lip+0.03*fbm(p*2.3,3)+0.006*fbm(p*24.,2);
-  // (v120) a stone wedged between the boulder right of the front drop and the drop's last block. Without it a thin arm of the stream slipped through that gap and hung beside the drop like a loose strand
-  { vec2 q=p-vec2(8.66,5.43); q=vec2(0.88*q.x-0.475*q.y,0.475*q.x+0.88*q.y); vec2 a=vec2(0.27,0.15)-abs(q+0.05*(vec2(noise(p*13.),noise(p*13.+7.))-0.5)); float k=min(a.x,a.y); // (a broken block that leans on the boulder: its top falls away from it, with one crack across)
-    if(k>0.) h=max(h,mix(0.86,1.2-0.5*q.x+0.2*q.y-0.05*step(0.06,q.x+0.3*q.y)+0.03*fbm(p*12.,2),smoothstep(0.,0.06,k))); }
+  { float k, w=wedgeStone(p,k); if(k>0.) h=max(h,mix(0.86,w,smoothstep(0.,0.06,k))); }
   // banks: the forest floor rising away from the creek, with half-buried boulders and clumps of fern
   float bk=smoothstep(w-0.1,w+0.5,dz+0.2*fbm(p*1.1,3));
   float idb, cb; float bb=bankStones(p,idb,cb);
@@ -623,6 +626,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
     tW=0.;
 #endif
   }
+  { float k; wedgeStone(x,k); if(k>-0.03){ float g=0.6+0.6*fbm(x*6.,4); a=mix(a,vec3(0.1,0.099,0.094)*g,smoothstep(-0.03,0.01,k)); pm=0.; } } // (rock, not the bank's moss and litter, which fell on it in square patches)
   alb=a; rough= pm>0.5 ? 1. : mix(0.55,0.9,fl); // roughness 1 marks a plant for the renderer
   vec3 g=fbmd(x*18.,3);
   vec3 g2=fbmd(x*55.,2);
