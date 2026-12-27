@@ -259,6 +259,18 @@ Ledge falls after the owner's photo and video [gorge-ledge](../films/our-own/REA
 - **Rock in the sun is not white.** Light and rock were set for the old bank, which was mostly moss: on bare grey rock they gave 245 to 250, and the slabs looked cast in plaster. Rock reflects half as much now (`gnd`) and the sun is three fifths as strong (`sunK`): as shown, the boulder's top 184, 180, 167, its front, which looks away from the sun, 86, 84, 68, slabs in the sun 205, 199, 191, the pool 90, 108, 64.
   The pool's stones carry a brown-green film like all stones that lie in water for long, and reflect a third less than the same stones on the bank.
 
+## Two roots and a gap (v124)
+
+Dribbly stream after film [57400](https://www.pexels.com/video/57400/): two mossy roots as thick as a forearm dam a still pool full of leaves, and the water runs out through a gap one root wide, 9 cm down into a brown pool.
+
+- **One thing makes the place, not many.** The old scene had a dozen pebbles, tufts of moss and a log with a notch sawn into it, all of the same size. In the film the two roots fill half of the picture and everything else is water and leaves.
+- **Roots are drawn, not raised out of the ground.** The ground is a height for every point, so a round log in it has walls straight down and no underside. The ground keeps a slightly thinner root for the water to run against; round it lies a tube with bark of its own (`root`), whose lower half is dark and wet.
+- **Moss sits where rain falls and water doesn't run:** on the top and the upper side, in clumps of 1 to 2 cm with bark between them, none within a hand of the gap. A closed carpet of it looked like artificial turf. Medians as shown (of 255) in the film: moss in the sun 75, 63, 47 with tips up to 132, in the shade 56, 49, 37, bark 30, 23, 30.
+- **Wood that water runs over is smooth:** no plates or furrows, only grain, half as bright as dry bark. With the bark's relief left on it the sill looked like corrugated board.
+- **The sill is a shallow V.** Flat, half a litre a second ran over it 9 mm deep and came down in five separate strands; the film's water gathers into one sheet with streaks in it.
+- **Leaves:** a quarter red, a quarter orange, a third brown and gone dark, a tenth gold; most of them in the still pool above, where they come to rest against the roots. All orange and lit alike they looked like stickers.
+- **The light is warm, the shade is not.** The film's pool bed is 71, 48, 42; ours was 59, 41, 18, because sun, ground and water each took blue away.
+
 ## Bedrock worn smooth (v122)
 
 Rock slide after clip 128640, the film it was always judged by. The owner's words on the old one: "looks completely fake". What the clip has and ours had not:
