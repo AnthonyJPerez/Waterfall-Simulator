@@ -158,10 +158,11 @@ Ground, plants and sky are drawn once and kept while the view holds still. That 
   - What failed (v120's test page): looked up 1, 3, 8 and 20 seconds after the flow had changed and set at once. On a graphics card the ferns stood upright in the flood for eight seconds and then lay flat from one picture to the next, and
     each look started the whole kept picture anew, in every scene, even where no plant leaned: leaves had rough edges for four to ten pictures.
   - Now the page asks once a second, for half a minute after the flow or the ground has changed, what the water would do (a small read-back), takes the mean of the last few answers, and lets the plants follow with a time constant of
-    0.45 s. The picture is drawn anew only while a plant moves, from a change of 0.07 in lean on, and the leaves' shadows once, when it has come to rest.
-  - **Off again in version 121** (`plL: [0, 1]`). "Only while a plant moves" was the fault: goals come once a second for half a minute, some fern is on its way nearly all that time, and each picture then starts the mean of
-    eight anew. On a graphics card, Forest creek from 74 to 296 L/s and back: the whole picture jumped at eight moments in 20 s and stayed rough for 0.7 to 3 s each time, also where nothing leaned. The leaning itself looked
-    right. A cure has to keep the mean going while plants move, and let only their own dots change.
+    0.45 s.
+  - **A moving plant must not start the kept picture anew.** Version 121 left the leaning off for that (`plL: [0, 1]`), 122 has it again. A plant's place was part of the picture's key, so for as long as any plant moved the mean of eight rounds never built up, and on a graphics card the whole picture stood
+    rough for 0.7 to 3 s at a time, trees at the back included. Now the key leaves the plants out. A plant takes its new place where a round of the picture starts, and the mean goes on over the rounds: where a dot's distance is no
+    longer among those of its neighbours in the new round, a plant has moved into it or out of it, and the new round counts for 0.6; everywhere else for a ninth as always. The dot's distance, for the water in front and behind,
+    comes from the newest round as long as something moves. The leaves' shadows are drawn once, when the plants have come to rest, and fade over in the same way.
 - **Plants drawn a second time along the sun's rays** give the leaves' own shapes to the shadows (`leafSh: 1`). Before, each plant threw one round soft spot (0).
   - A leaf's shadow must fall once. The ground's own sun picture also holds the leaves' shadows, for everything up to 12 cm over the ground, and seen from above it knows no height. Plants and logs took both, so on the upright side
     of a mossy log in Rock shoals the shadow of a fern stood a second time as dark upright bars, like a fence. Plants now read the ground's picture from just above those 12 cm.
