@@ -205,6 +205,12 @@ Measured on film, in the shade, as shown (of 255), and the share of dots that st
 - **Only under leaves.** The 2.5 times holds where light falls between leaves. In Garden falls, with an open sky, the same factor made single grains white, like frost on the dark faces. The scenes' own switch for a canopy (`CANOPY_SKY`) decides
   now, and grains finer than one and a half dots of the picture fade out.
 
+- **The veil** (v122). The film mirrored light in two parts: the one its relief adds, sharp glints, and the one the stone's plain shape would mirror anyway, an even grey over all of it. That part made Rock shoals' dark block four times as
+  bright as without a film (0.031 against 0.007, linear). In films 19181145 and 13808002 wet rock stays nearly black between a few sharp glints. In scenes under an open sky the even part is left out now, and a mirrored ray has to go higher to
+  leave the dark wood: 0.023 (`wglF`; [1, 0.1, 0.55, 0.15] = as before). What is left is mostly the rule for wet stone above, and it brings the block near the ledges in film 5580682.
+- **Damp is not wet** (v122). White crumbs lay along Spring pool's edge. Water that creeps a centimetre or two up a stone from a still pool makes it dark, but it sits in the pores; there is no film that runs over it and shines. Under leaves the even
+  part stays only where water fell or splashed on the stone (`gRun`, out of the wet map's count of drops). A rule by how steep the stone is did not tell the two apart, and leaving the part out everywhere took half the glints off Forest creek's
+  boulder, which has fewer than the films already.
 - **What it cost, and why it need not** (v122). The film was worked out for every dot of ground under water too, and there it is thrown away: in the gravel stream, nearly all bed, the ground took 1,361 microseconds a picture while turning on the test PC
   against 943 in version 120. Asked first whether a film is there at all, it draws the same picture (no dot differs by more than 1 of 255).
 
