@@ -255,6 +255,9 @@ Rock slide after clip 128640, the film it was always judged by. The owner's word
 - **One slab under all of the water**, nearly flat across. At 2.5 m a second the water runs straight on: over a trough that bent by 20 cm the right half of the slab stayed dry. A trough deeper in its middle gathers the sheet into a rope; a middle 1 cm higher
   than the sides spreads it.
 - **Measured in the filled scene** (20 L/s, nine tenths of the flow): 0.51 m wide at most on version 121's bed, 0.60 to 0.71 m now, 1.3 to 2 cm deep, 2.4 m/s at the foot. In the clip the sheet is about as wide as the drop is high.
+- **Nothing at the water's edge is straight (v123).** In version 122 the sheet still looked like a cut plate of brown glass: the lower step's lip was one level line, the sheet's sides were dead straight, and its upper end was a level line against the trees. Now the lip juts out
+  in corners of 5 to 15 cm and steps back between them, as where blocks broke off; two flutes 3.5 and 2 cm deep run out to it and carry more of the water, so that it falls in separate curtains; the slab comes up gently toward its sides, here more and there less;
+  and at its head the run passes between two stones, with a third in the water behind them. The water still spreads over 0.51 to 0.58 m for nine tenths of the 20 L/s. Two stones half as big at the head looked like dark cubes dropped in the water.
 - **The pool's bed is smooth too** (`matU: 0`): loose stones laid on it made it a dark mosaic, where the clip shows one amber floor.
 - **Colour:** pale grey and dry above, dark skins in patches as large as a door, rust where the water often reaches, amber where it always runs. Hardly any moss: the clip has it only in cracks and far above the water.
 - **Plants stand where soil gathers.** Ferns set by eye on the open slabs stood there as dark cut-outs. Now each stands in the nearest hollow a hand wide (the ground, blurred over 10 cm, lies at least 1 cm above
