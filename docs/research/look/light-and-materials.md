@@ -260,7 +260,13 @@ Ledge falls after the owner's photo and video [gorge-ledge](../films/our-own/REA
   The pool's stones carry a brown-green film like all stones that lie in water for long, and reflect a third less than the same stones on the bank.
 - **The pool is milky.** In the photo the bed can be seen for two hands under the edge and then goes under in green; ours was clear down to the floor. Fine silt is what does that: it throws light back all through the water. So less is swallowed and
   much more scattered than before (`watS`, `watC`): as shown, the deep part is 81, 101, 72 (photo 79, 92, 74), the part near the foam 98, 116, 101 (photo 132, 145, 131, blurred with foam). More red in the scattered light went yellow-green, 98, 123, 54.
-- **Still too brown: the left block.** Taking colour out of the rock scan (`matT` 0.12, elsewhere 0.5) hardly changes it: 73, 72, 58 with and without, because the orange patches are the scene's own iron stains. The pale slabs on the right are 208, 198, 185, in the photo 204, 203, 203.
+- **Grey rock that looked rusty (v124).** In version 123 the big block beside the fall was brown with orange patches, 73, 72, 58, whatever colour the scene gave it. We first blamed the scene's own iron stains; most of it came from the scan of split rock, whose own colours are multiplied onto the scene's.
+  `rokC` says how much of them a scene's rock shows (1 all, here 0.3). `matT` only draws the scene's tone toward the scan's mean and leaves the patches. The pale slabs on the right were 208, 198, 185, in the photo 204, 203, 203.
+- **A broken lip (v124).** Steps of 1 to 3 cm along the lip can't be seen from the pool: the water drew one level olive line across the picture. In the photo a chunk stands up at one end and the water parts. Now the sill has a gap 6 cm deep beside the boulder, which takes the strongest strand, and one chunk a hand wide next to it. Two chunks as wide as a forearm is long stood between three thin strands like tombstones. Lumps made as blocks of their
+  own became pillars in front of the fall; they must belong to the sill and end at its face.
+- **Litter that looks like straw (v124).** Leaves in a ground photo are flat. Seen along a bank, from a low angle, each shrinks to a stripe and the bank looks strewn with straw. Real leaves curl, and stand up from the ground at just that angle. So curled leaves of their own lie on the soil now (`curl` in the plant kit): bent along the
+  middle vein, tips up, half of them oval and brown, cut out of the middle of the maple leaf's picture; more in hollows, none on rock or in water. Tried first and taken out: laying the photo from the side instead of from above on slopes over 45 degrees. The stripes stayed, because they come from the view and not from the
+  slope, and rows of loose dots stood where the two ways of laying met.
 
 ## Two roots and a gap (v124)
 
@@ -271,6 +277,7 @@ Dribbly stream after film [57400](https://www.pexels.com/video/57400/): two moss
 - **Moss sits where rain falls and water doesn't run:** on the top and the upper side, in clumps of 1 to 2 cm with bark between them, none within a hand of the gap. A closed carpet of it looked like artificial turf. Medians as shown (of 255) in the film: moss in the sun 75, 63, 47 with tips up to 132, in the shade 56, 49, 37, bark 30, 23, 30.
 - **Wood that water runs over is smooth:** no plates or furrows, only grain, half as bright as dry bark. With the bark's relief left on it the sill looked like corrugated board.
 - **The sill is a shallow V.** Flat, half a litre a second ran over it 9 mm deep and came down in five separate strands; the film's water gathers into one sheet with streaks in it.
+- **Earth slopes into water.** The pool ended at a bare upright wall under the roots, grey and flat, with a thin blue line along its foot: the last cell of water, tipped up against the wall, mirrored the sky. A foot of dark mud with an uneven shore takes both away. Thick wet roots laid in front of the wall instead looked like potatoes.
 - **Leaves:** a quarter red, a quarter orange, a third brown and gone dark, a tenth gold; most of them in the still pool above, where they come to rest against the roots. All orange and lit alike they looked like stickers.
 - **The light is warm, the shade is not.** The film's pool bed is 71, 48, 42; ours was 59, 41, 18, because sun, ground and water each took blue away.
 
