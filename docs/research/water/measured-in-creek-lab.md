@@ -283,7 +283,9 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   the edge comes half the time, it stood there like cut paper. On a steep slide that stretch starts further up than where the solver's
   depth jumps: the pool's crest hides the lowest part of the slide, so it is counted from where the crest's level meets the slope.
 - **White hills at the foot of a fall** (Rock shoals at 480 L/s, Forest creek at 296) are the wall that water worked out by depth alone makes of every jump, one or two cells wide and 47 to 66 degrees steep,
-  where the steepest smooth wave has 30 degrees at its crest. **Two cures in the flow failed:**
+  where the steepest smooth wave has 30 degrees at its crest. What stands steeper than its bed explains is now drawn at the mean height of the water around it, 8 cells out (`slm`: from a slope of 0.5 on, in
+  full from 1). Only the drawing changes, the flow keeps its own height. Cells steeper than 45 degrees in one kept moment: Rock shoals at 480 L/s 2,598 before and 396 after, Forest creek at 74 L/s 1,311 and
+  252, Garden falls 140 and 10, Dribbly stream none and none. The most a place moves is 12 cm, the mean level moves by 1.5 mm at most. **Two cures in the flow failed:**
   - Landing water that presses to all sides. Where a sheet lands over several cells, the parts that run forward and back meet in the same cell and cancel in the one speed it has, so the water leaves
     downhill only. Given back as a pressure, that made the water behind Rock shoals' main ledge (0.44 m high, 0.14 m²/s) 17.5 cm deep in place of 14.9, where Rand's flumes (1955) have 19.3. But the sheet
     that runs off got too thin, 3.0 cm in place of 8.2 (Rand 4.8), and foam spread with it: closed white over 81% of the pool in place of 29%, where films 5580682 and 372408 keep clear water between the falls.
