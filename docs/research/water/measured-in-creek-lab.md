@@ -97,6 +97,11 @@
 - **Rock slide's landing beside 128640,** light at a place that is passed nine tenths of the time, half the time and one tenth of the time, against the brightest white: film, closed to 0.4 m past the
   edge 0.92 / 0.98 / 1, at 0.6 m 0.55 / 0.78 / 0.93, clear from 0.9 m on (0.47 / 0.6 / 0.85). Version 120: foot 0.75 / 0.88 / 1, at 0.6 m 0.72 / 0.83 / 0.95, clear past 1.2 m. Now: foot 0.82 / 0.93 / 1,
   at 0.6 m 0.63 / 0.75 / 0.88, clear at 0.9 m. Glints come and go, so the darkest tenth shows how closed the white is, and a single still doesn't.
+- **How bright a thin cloud looks.** Light that comes up from bubbles spreads as it leaves the water, and the surface throws 0.48 of it back down. Of the share R that a cloud sends up inside the water, 0.54 R / (1 - 0.48 R)
+  is seen from above (Gordon and others 1988): 0.06 for 0.1, 0.36 for 0.5, 0.7 for 0.8, and all of it for 1. We drew R itself, so thin clouds were twice too bright and dense ones right (`airO`; [1, 0] is the old way).
+  The pool below Small creek's front ledge holds 0.2 to 1.4 mm of air, and that haze gave about 60% of the light seen there: it lay in grey smoke over the bed. Brightness now 0.012 where it was
+  0.026 at its left, 0.057 where it was 0.146 at its right. The white at the landing stays as it was.
+  In Dribbly stream the half-grey round the white is a little narrower: 28% of the front pool's picture was lighter than 0.12, now 22%.
 - **Foam on top:** 1.8 mm of air closes the surface once. In fresh water it lasts 2.2 to 2.5 s, in salt water half as long again (Monahan and Zietlow).
 - **Where the white lies:** in 9 cm of water nearly all of it is on top, in deep water most is below the surface.
 - **A flume with a 15 cm step at 6.7 L/s for each metre** (Peruzzo 2023): most bubbles are up within 10 cm, all by 30. Small creek and Forest creek match.
