@@ -243,6 +243,21 @@ Garden falls' stones beside the owner's [garden-fall](../films/our-own/README.md
 - **Surface.** The scan of split rock (`matK` 1) did more than any colour: cracks and dark hollows make the faces read as stone. With the weathered scan they looked like clay.
 - **Moss.** The film has nearly none on its stones. `moss` went from 0.75 to 0.3, and what is left sits on level tops away from the stream.
 
+## Bedrock worn smooth (v122)
+
+Rock slide after clip 128640, the film it was always judged by. The owner's words on the old one: "looks completely fake". What the clip has and ours had not:
+
+- **A few big shapes, not many small ones.** The banks are slabs that lie on each other like the shells of an onion, each a hand or two thick, two to three metres long, with a worn shoulder where it ends. Ours was a wall of lumps of one size.
+- **Long cracks.** They run for a metre or more in slight bends, open to two or three centimetres and close again, and dirt and moss sit in them. A crack of even width looks drawn with a pen, so its width follows a slow noise along it (`gape`).
+- **Broken edges are straight pieces with creases between them.** A sine makes a ledge look poured. `crank` is a noise read without smoothing, and the creases stand askew on the broken face.
+- **One slab under all of the water**, nearly flat across. At 2.5 m a second the water runs straight on: over a trough that bent by 20 cm the right half of the slab stayed dry. A trough deeper in its middle gathers the sheet into a rope; a middle 1 cm higher
+  than the sides spreads it.
+- **Measured in the filled scene** (20 L/s, nine tenths of the flow): 0.51 m wide at most on version 121's bed, 0.60 to 0.71 m now, 1.3 to 2 cm deep, 2.4 m/s at the foot. In the clip the sheet is about as wide as the drop is high.
+- **The pool's bed is smooth too** (`matU: 0`): loose stones laid on it made it a dark mosaic, where the clip shows one amber floor.
+- **Colour:** pale grey and dry above, dark skins in patches as large as a door, rust where the water often reaches, amber where it always runs. Hardly any moss: the clip has it only in cracks and far above the water.
+- **Colours as shown** (of 255), film and scene, medians: dry rock 166, 154, 143 and 184, 175, 158; the slab under a thin sheet 107, 91, 75 and 123, 106, 85; the pool 117, 92, 47 and 116, 91, 40; the wet strip beside the sheet 48, 33, 14 and
+  98, 84, 65, still too light. The slab's own skin has to be five times as dark as the dry rock: at half of its brightness the sheet lay on it like varnish on a table. What sparkles on it are the sun's flashes, not a pale colour.
+
 ## Broad leaves (v121)
 
 Spring pool's skunk cabbage read as signs cut from green card. Three things were wrong, in the order of how much each gave away:
