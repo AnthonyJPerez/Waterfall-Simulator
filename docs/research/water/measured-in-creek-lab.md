@@ -190,8 +190,6 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **They had a second cause: air that was counted but drawn nowhere.** Where water shoots, the map gave out only the air that the chute itself had stirred in. What a fall had just driven into the same water,
   up to 36% of it, was carried along unseen, so on Rock shoals' front stone a pale pane ended where the water runs fast enough to count as shooting. The larger of the two is drawn now (`AIR_KEPT`; 0: as
   before). It changes the white of every scene by 0.2 points or less, all of it at such edges.
-- **A cloud shallower than its clumps are wide is patchy,** since nothing lies under a gap to even it out. A centimetre of bubbly water on a stone was an even pane; it is broken up now by depth over clump size
-  (`lumpA`; 0: as before).
 
 ## Thin water on steep rock
 
