@@ -717,8 +717,12 @@ void main(){ int i=gl_VertexID*2; ivec2 c=ivec2(i%1024,i/1024); vec4 a=texelFetc
   gl_Position=h.w>0.5 && q.w<0.5 && r.z>0. ? vec4(l,clamp(0.5-P.y/uLsK.y,-0.99,0.99),1.) : vec4(2.,2.,2.,1.); }`);
     const PLANT_FS = WIN(HEAD) + `
 in vec3 vP, vN, vT; in vec2 vU, vH; out vec4 o; uniform sampler2D uPC, uPN; uniform float uShp; uniform vec4 uPK; uniform vec2 uPlS; uniform float uPlR; uniform sampler2D uLs; uniform vec4 uLsR; uniform vec2 uLsK;
+// ((v120) one round takes few looks a dot, in an order that differs from dot to dot; while the view moves there is only one round, and that order showed as rows of dark dots on leaves. So the four dots of a square
+// share out one order between them (fourth), and each takes the mean of all four (mean4), where they lie on one surface. Four times the looks, at no cost)
+float fourth(ivec2 c, float a){ return fract(52.9829189*fract(dot(vec2(c>>1),vec2(0.06711056,0.00583715)))+0.25*float((c.x&1)+2*((c.x^c.y)&1))+a); }
+float mean4(float v, ivec2 c){ v+=(0.5-float(c.x&1))*dFdxFine(v); return v+(0.5-float(c.y&1))*dFdyFine(v); }
 float plSun(vec3 P){ if(uLsK.x<0.5) return 1.; ivec2 z=textureSize(uLs,0); vec2 u=(P.xz-SUN_DIR.xz/SUN_DIR.y*P.y-uLsR.xy)/uLsR.zw; if(any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))) return 1.;
-  float e=uLsR.z/float(z.x), y=P.y+0.012/UNIT+1.5*e, d=texelFetch(uLs,ivec2(u*vec2(z)),0).r-y, r=clamp(d*uLt3.x*2./e,0.8,7.), t=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy+uWin.xy*vec2(13.,29.),vec2(0.06711056,0.00583715)))), s=0.; /* (each round of the kept picture looks elsewhere) */
+  float e=uLsR.z/float(z.x), y=P.y+0.012/UNIT+1.5*e, d=texelFetch(uLs,ivec2(u*vec2(z)),0).r-y, r=clamp(d*uLt3.x*2./e,0.8,7.), t=6.2832*fourth(ivec2(gl_FragCoord.xy),dot(uWin.xy,vec2(0.873,0.169))), s=0.; /* (each round of the kept picture looks elsewhere) */
   for(int i=0;i<6;i++){ float a=t+float(i)*2.3999632; if(texelFetch(uLs,clamp(ivec2(u*vec2(z)+vec2(cos(a),sin(a))*r*sqrt((float(i)+0.5)/6.)),ivec2(0),z-1),0).r>y) s+=1.; } return 1.-s/6.; }
 void main(){
   vec2 tz=vec2(textureSize(uPC,0)), ux=dFdx(vU)*uShp, uy=dFdy(vU)*uShp; vec4 c=textureGrad(uPC,vU,ux,uy); vec3 px=dFdx(vP), py=dFdy(vP);
@@ -731,7 +735,7 @@ void main(){
       c.rgb=mix(c.rgb,mc,mk); m=mix(m,textureGrad(uPN,um,ux,uy).rgb,mk); } }
   vec3 a1=cross(py,n), a2=cross(n,px), T=a1*ux.x+a2*uy.x, B=a1*ux.y+a2*uy.y; float iv=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));
   n=normalize(n+(T*(m.r*2.-1.)-B*(m.g*2.-1.))*iv*uPK.y);
-  vec3 alb=pow(c.rgb,vec3(2.2))*vT*uPK.x*mix(0.35,1.,gap); float lf=vH.y<-0.5 || wd ? 0. /* (moss on bark has no such skin; wd: a log's, which carries plants as well) */ : smoothstep(1.,1.1,alb.g/max(alb.r,1e-4)); alb*=mix(vec3(1.),vec3(0.71,0.80,0.92*uPlS.y),lf); /* deep forest green, not lime */ float L=dot(n,SUN_DIR), sh=sSun(vP+vec3(0.,max(vH.y,0.)*0.9,0.))*sCanopy(vP)*plSun(vP), thin=m.b;
+  vec3 alb=pow(c.rgb,vec3(2.2))*vT*uPK.x*mix(0.35,1.,gap); float lf=vH.y<-0.5 || wd ? 0. /* (moss on bark has no such skin; wd: a log's, which carries plants as well) */ : smoothstep(1.,1.1,alb.g/max(alb.r,1e-4)); alb*=mix(vec3(1.),vec3(0.71,0.80,0.92*uPlS.y),lf); /* deep forest green, not lime */ float L=dot(n,SUN_DIR), sh=sSun(vP+vec3(0.,max(vH.y,0.)*0.9,0.))*sCanopy(vP)*mean4(plSun(vP),ivec2(gl_FragCoord.xy)), thin=m.b;
   float vis=mix(sVis2(vP.xz).x,1.,max(smoothstep(0.,1.5,vH.x),smoothstep(0.,0.4/UNIT,vP.y-sBfW(vP.xz)))); /* (what lies clear of the ground sees the sky over the hollow under it: a log across a spring had the hollow's outline on it as a dark square) */ gAmb=sAmb(n)*vis; gSkyR=0.3;
   vec3 col=alb*(SUN_COL*sh*max(L,0.)+AMB_COL*(1.+0.25*thin)); // (the sky's light comes through a leaf from its other side too)
   col+=alb*vec3(1.35,1.2,0.5)*SUN_COL*sh*thin*uPK.z*(0.25+0.75*pow(max(dot(rd,SUN_DIR),0.),2.))*max(-L,0.12); // the sun behind a leaf: it glows yellow-green
@@ -771,12 +775,13 @@ vec3 mistL(vec3 rd, float t, vec2 u){ float s=max(dot(rd,uSunD),0.); vec3 M=uHz.
     const pAcc = E.program(WIN(HEAD) + `out vec4 o; uniform sampler2D uAcH, uAcN; uniform sampler2D uNz; uniform vec4 uAc, uAo, uHz, uHz2, uMist; uniform vec3 uHz3, uEyeP;
 ${MIST}
 vec3 acP(ivec2 c, float d){ return normalize(vec3((vec2(c)+0.5+uWin.xy-0.5*uRes)/uRes.y*uFov,1.))*d; }
+float fourth(ivec2 c, float a){ return fract(52.9829189*fract(dot(vec2(c>>1),vec2(0.06711056,0.00583715)))+0.25*float((c.x&1)+2*((c.x^c.y)&1))+a); } // (as for the leaves' shadows)
 float acD(ivec2 c){ return texelFetch(uAcN,clamp(c,ivec2(0),textureSize(uAcN,0)-1),0).a; }
 void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 n=texelFetch(uAcN,c,0);
-  if(uAo.y>0. && n.a<60./UNIT){ vec3 P=acP(c,n.a), V=-normalize(P); float R=uAo.x;
+  float ao=1.; if(uAo.y>0. && n.a<60./UNIT){ vec3 P=acP(c,n.a), V=-normalize(P); float R=uAo.x;
     vec3 r=acP(c+ivec2(1,0),acD(c+ivec2(1,0)))-P, l=P-acP(c-ivec2(1,0),acD(c-ivec2(1,0))), u=acP(c+ivec2(0,1),acD(c+ivec2(0,1)))-P, d=P-acP(c-ivec2(0,1),acD(c-ivec2(0,1)));
     vec3 N=normalize(cross(abs(r.z)<abs(l.z) ? r : l,abs(u.z)<abs(d.z) ? u : d)); if(dot(N,V)<0.) N=-N;
-    float pr=min(R/max(P.z,1e-3)/uFov*uRes.y,110.), vis=0., tn=fract(52.9829189*fract(dot(vec2(c),vec2(0.06711056,0.00583715)))+0.618034*uAc.y), of=fract(tn*7.31+0.38197*uAc.y);
+    float pr=min(R/max(P.z,1e-3)/uFov*uRes.y,110.), vis=0., tn=fourth(c,0.618034*uAc.y), of=fourth(c.yx+ivec2(0,2),0.38197*uAc.y+0.31);
     if(pr>1.5){ for(int k=0;k<2;k++){ float a=(float(k)+tn)*1.570796; vec2 w=vec2(cos(a),sin(a)); vec3 D=vec3(w,0.), O=D-dot(D,V)*V, A=normalize(cross(D,V)), Q=N-A*dot(N,A); float ql=max(length(Q),1e-4), sg=dot(O,Q)<0. ? -1. : 1., cn=clamp(dot(Q,V)/ql,0.,1.), g=sg*acos(cn);
         float h0=cos(g-1.570796), h1=cos(g+1.570796), b0=h0, b1=h1; h0=b0; h1=b1;
         for(int j=0;j<5;j++){ float q=(float(j)+of)/5.; q=max(q*q*pr,1.+float(j)); ivec2 e=ivec2(round(w*q));
@@ -784,7 +789,8 @@ void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 n=texelFetch(uAcN,c,0);
             if(s==0){ t=mix(b0,t,f); h0=t>h0 ? t : mix(h0,t,uAo.w); } else { t=mix(b1,t,f); h1=t>h1 ? t : mix(h1,t,uAo.w); } } }
         float e0=-acos(clamp(h0,-1.,1.)), e1=acos(clamp(h1,-1.,1.)); e0=g+max(e0-g,-1.570796); e1=g+min(e1-g,1.570796);
         vis+=ql*0.25*(cn+2.*e0*sin(g)-cos(2.*e0-g)+cn+2.*e1*sin(g)-cos(2.*e1-g)); }
-      vis=clamp(vis*0.5,0.03,1.); n.rgb*=mix(1.,vis,uAo.y*smoothstep(1.5,5.,pr)); } }
+      vis=clamp(vis*0.5,0.03,1.); ao=mix(1.,vis,uAo.y*smoothstep(1.5,5.,pr)); } }
+  if(uAo.y>0.){ float e=0.03*n.a; if(abs(dFdxFine(n.a))<e) ao+=(0.5-float(c.x&1))*dFdxFine(ao); if(abs(dFdyFine(n.a))<e) ao+=(0.5-float(c.y&1))*dFdyFine(ao); n.rgb*=clamp(ao,0.,1.); } // (the mean of four dots, where they lie on one surface)
   if(uAc.z<0.5){ o=n; return; }
   // The rounds are averaged as the finish will show them, each with the mist of its own distance: a leaf's edge before far mist is half leaf and half
   // mist. The dot keeps the nearest distance, and the mist the finish lays over that is taken off again
