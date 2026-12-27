@@ -625,8 +625,8 @@ void main(){
       tone=mix(tone,bk,kW); c=mix(c,vec4(vec3(1.),0.25+0.5*h0),kW); dn=mix(dn,-(vec3(uLogA.z,0.,uLogA.w)*(hu-h0)/(e.x*3.)+lT*(hs-h0)/e.x)*0.0022*bl,kW); }
     if(kG>0.01){ vec4 m; if(side) m=tGrav(Pm*0.5,px*0.5,aw,dt); else { gPlane(vec3(1.,0.,0.),vec3(0.,0.,1.)); m=mGrav(Pm.xz*0.5,px*0.5,g); dt=-vec3(g.x,0.,g.y); } float w=smoothstep(0.35,0.65,kG+(m.a-c.a)*0.35); c=mix(c,m,w); dn=mix(dn,dt*0.01,w); }
     if(kL>0.01){ vec4 m; if(side) m=tLeaf(mt+0.19,mx1,aw,dt); else { gPlane(ax==0 ? vec3(0.,0.,1.) : vec3(1.,0.,0.),ax==1 ? vec3(0.,0.,1.) : vec3(0.,1.,0.)); m=mLeaf(ql+0.19,px*0.5,g); dt=-tilt(g,ax); } float w=smoothstep(0.35,0.65,kL+(m.a-c.a)*0.35); c=mix(c,m,w); dn=mix(dn,dt*0.012,w); tone=mix(tone,mix(vec3(0.085,0.062,0.036),alb,uMat.z),w); }
-    // ((v118) moss: a tile of 1 m, cushions 2 to 6 cm across of single shoots, which end in lumps, not in a wash, and shade the stone beside them (film 41600391). uMossE (K.mossE) 0: soft edges)
-    if(kM>0.01){ vec4 m; if(side) m=tMoss(mt*uMat4.x+0.57,mx1*uMat4.x,aw,dt); else { gPlane(ax==0 ? vec3(0.,0.,1.) : vec3(1.,0.,0.),ax==1 ? vec3(0.,0.,1.) : vec3(0.,1.,0.)); m=mMoss(ql*2.+0.57,px,g); dt=-tilt(g,ax); }
+    // ((v118) moss ends in lumps, not in a wash, and shades the stone beside it (film 41600391). ((v120) a tile of 1.6 m out of two scans of real moss; ours, of cushions, looked like small green pads.) uMossE (K.mossE) 0: soft edges)
+    if(kM>0.01){ vec4 m; if(side) m=tMoss(mt*uMat4.x*0.625+0.57,mx1*uMat4.x*0.625,aw,dt); else { gPlane(ax==0 ? vec3(0.,0.,1.) : vec3(1.,0.,0.),ax==1 ? vec3(0.,0.,1.) : vec3(0.,1.,0.)); m=mMoss(ql*1.25+0.57,px*0.625,g); dt=-tilt(g,ax); }
       float me=kM+(m.a-0.5)*0.8+(0.5-c.a)*0.3, w=mix(smoothstep(0.3,0.7,kM+(m.a-c.a)*0.5),smoothstep(0.44,0.54,me),uMossE); tone*=1.-0.45*uMossE*(1.-w)*smoothstep(0.26,0.44,me);
       m.rgb*=mix(1.,mix(0.55,1.,smoothstep(0.15,0.55,kM)),uMossE); /* (where moss is thin only the tops of the tile's cushions stand out, its brightest parts: a small young cushion is dark) */
       c=mix(c,m,w); dn=mix(dn,dt*0.014,w); tone=mix(tone,mix(vec3(0.05,0.066,0.014),alb,uMat.z),w); }

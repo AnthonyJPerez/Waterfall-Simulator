@@ -213,19 +213,19 @@
  "ground": {
   "set": "creek_lab_ground_a",
   "source": "ground_a",
-  "licence": "CC0 1.0: Poly Haven scans (see sources per material and downloads/ground/SOURCES.md) and generated tiles",
+  "licence": "CC0 1.0: Poly Haven scans (see sources per material and downloads/ground/SOURCES.md), ambientCG scans (Ground068 with Moss001: moss_cushion) and generated tiles",
   "tile_px": 1024,
   "half_px": 512,
   "layers": [
    {
     "name": "moss_cushion",
     "layer": 0,
-    "world_size_m": 1,
+    "world_size_m": 1.6,
     "relief_m": 0.025,
     "mean_albedo_linear": [
-     0.0997,
-     0.1221,
-     0.0221
+     0.1059,
+     0.116,
+     0.0213
     ],
     "mean_roughness": 0.865,
     "mean_ao": 0.896,
@@ -290,13 +290,13 @@
   ],
   "files": {
    "moss_cushion_color.webp": {
-    "bytes": 167272,
-    "sha256": "3e01393964bea0e1b00f1c321baa4c54c602a487189193bec24e223f5ee969d5",
+    "bytes": 480928,
+    "sha256": "ab3ad34bcba4b810774537ca0bfc33f620ac11cd3749a1dddaa6802f012f0877",
     "b64": ""
    },
    "moss_cushion_height.webp": {
-    "bytes": 181778,
-    "sha256": "f2a08c7930cd8093c9cfc5c8335e7e3b9ca1224dc8f2c45708bff76351d830d2",
+    "bytes": 752160,
+    "sha256": "5d285c68707b204f68f719b696050f2943ac4eb4ac62eb3ba7e776e9bb902026",
     "b64": ""
    },
    "moss_cushion_ao.webp": {
