@@ -143,9 +143,12 @@ float massH(vec2 q, vec2 a, float t, float y0, float s){
   if(hash12(vec2(s,27.1))<0.6) h-=step(0.,z)*0.16*m*hash12(vec2(s,7.7))+0.05*smoothstep(0.016,0.004,abs(z));
   for(int i=0;i<2;i++){ float r=hash12(vec2(s+float(i),31.3)), c=mix(y0-0.1,t,0.15+0.7*r)+0.35*dot(q,vec2(fract(r*7.1)-0.5,fract(r*13.3)-0.5))+0.03*crank(dot(q,n.yx)*6.,s+float(i)*3.); if(h<c) h=min(h+0.05+0.16*fract(r*5.7),c); }
   return h; }
-// the lip of the fall runs across the stream in broken pieces, its left end a little nearer. Its level changes by 1 to 3 cm: that is enough to share the water out into curtains
+// the lip of the fall runs across the stream in broken pieces, its left end a little nearer. Its level changes by 1 to 3 cm: that is enough to share the water out into curtains.
+// ((v124) and by more beside the big boulder, where a gap takes more of the water, as in the owner's photo. Two broken lumps of the sill part the rest)
+float lipGap(float z){ return 0.06*smoothstep(0.19,0.07,abs(z-3.40+0.05*(noise(vec2(z*9.,4.))-0.5))); }
 float lipX(float z){ return 4.00+0.10*(z-2.8)+0.13*(crank(z*3.1,3.)-0.5)+0.05*(crank(z*10.3,5.)-0.5); }
-float crestH(float z){ return 0.500+0.034*(crank(z*5.3,7.)-0.5)+0.016*(crank(z*17.,9.)-0.5); }
+float crestH(float z){ return 0.500+0.034*(crank(z*5.3,7.)-0.5)+0.016*(crank(z*17.,9.)-0.5)-lipGap(z); }
+float lipLump(vec2 p){ vec2 q=p-vec2(lipX(3.08)-0.05,3.08), r=p-vec2(lipX(2.36)-0.03,2.36); return max(massH(mat2(0.88,-0.47,0.47,0.88)*q,vec2(0.13,0.085),0.655-0.15*q.x+0.1*q.y,0.5,41.3),massH(mat2(0.96,0.28,-0.28,0.96)*r,vec2(0.10,0.06),0.625-0.1*r.x-0.15*r.y,0.5,57.9)); }
 void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-49.); h=0.1; }
 // the waterline on the right and on the left
 float zR(float x){ return 1.98+0.30*smoothstep(4.0,5.2,x)+0.40*smoothstep(5.2,6.6,x)-0.45*smoothstep(7.2,8.6,x)+0.12*(crank(x*2.7,3.)-0.5); }
@@ -170,6 +173,7 @@ float genTerrain(vec2 p){
   low=mix(low,-0.075,smoothstep(7.5,8.35,x)*step(up,0.)); low+=poolBed(p,id,ed)*smoothstep(8.3,7.9,x)+0.03*(fbm(p*2.,3)-0.45);
   // the pool above, the sill before the fall and the step at its head
   float high=mix(0.40,0.20,smoothstep(-0.05,-0.55,up)); high=mix(high,crestH(z)-0.028+0.02*(crank(x*4.1+z*2.3,2.)-0.5)+0.026*smoothstep(-0.5,-0.12,pd)-0.012*smoothstep(-0.10,0.,pd),smoothstep(-0.95,-0.70,pd+0.10*(crank(z*4.3,4.)-0.5)));
+  if(abs(pd)<0.6) high=max(high,lipLump(p));
   float px=x-1.16-0.10*(crank(z*4.7,6.)-0.5); high=mix(mix(0.60,0.775+0.03*(crank(z*6.,8.)-0.5),smoothstep(-0.35,-0.12,px)),high,smoothstep(-0.01,0.05,px));
   // the face: upright, in pieces that stand out more or less, with a broken step partway down on parts of it
   float st=smoothstep(0.52,0.60,crank(z*2.9,11.)), hs=0.16+0.16*crank(z*3.7,12.);
@@ -202,11 +206,11 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   vec2 x=p.xz; float id, sid, pid, pe, up=outW(x), hb=fallRock(x,id), hs=scree(x,up,sid), onB=step(p.y,hb+0.02), onS=(1.-onB)*step(0.012,hs)*step(-0.05,up); if(onB<0.5) id=sid;
   // grey rock without layers, on the left bluish and on the right with a breath of pink, as in the film; every block has its own shade
   float r=fract(id*7.3), left=smoothstep(3.0,3.6,x.y);
-  vec3 a=mix(vec3(0.355,0.328,0.332),vec3(0.330,0.334,0.336),left)*(0.72+0.55*r); a=mix(a,vec3(0.36,0.315,0.27),0.55*step(0.78,fract(id*11.7)));
+  vec3 a=mix(vec3(0.355,0.328,0.332),vec3(0.330,0.334,0.336),left)*(0.72+0.55*r); a=mix(a,vec3(0.36,0.328,0.295),0.45*step(0.78,fract(id*11.7)));
   a*=0.74+0.5*fbm(x*8.+id*40.,4); a*=0.9+0.2*noise(x*120.);
   // pale veins, and thin iron stains along cracks
   float vn=abs(fbm(vec2(x.x+0.6*x.y,p.y+0.5*x.y)*4.7+id*17.,3)-0.5), fe=0.65*fbm(vec2(x.x+x.y,p.y*2.2)*2.6+id*31.,4)+0.35*fbm(vec2(x.x-x.y,p.y*3.)*9.+id*13.,3);
-  a=mix(a,vec3(0.50,0.49,0.475),0.5*smoothstep(0.014,0.004,vn)*step(0.5,fract(id*3.7))); a=mix(a,vec3(0.26,0.185,0.125),0.6*smoothstep(0.62,0.72,fe)*step(0.45,fract(id*5.1)));
+  a=mix(a,vec3(0.50,0.49,0.475),0.5*smoothstep(0.014,0.004,vn)*step(0.5,fract(id*3.7))); a=mix(a,vec3(0.26,0.185,0.125),0.4*smoothstep(0.66,0.76,fe)*step(0.62,fract(id*5.1)));
   // the sill and all rock the water has run over for long is brown with algae; under the pool it is olive to yellow
   float under=smoothstep(0.02,-0.05,p.y)*step(up,0.35)*step(x.x,9.), sill=(1.-onB)*step(up,0.05)*step(x.x,lipX(x.y)+0.3);
   a=mix(a,vec3(0.20,0.165,0.105)*(0.6+0.8*fbm(x*9.,4)),0.75*sill*step(0.02,p.y)); a=mix(a,vec3(0.200,0.190,0.100)*(0.65+0.7*fbm(x*7.+id*9.,4)),0.72*under*onB);
