@@ -718,8 +718,8 @@ void main(){
   vec2 tz=vec2(textureSize(uPC,0)), ux=dFdx(vU)*uShp, uy=dFdy(vU)*uShp; vec4 c=textureGrad(uPC,vU,ux,uy); vec3 px=dFdx(vP), py=dFdy(vP);
   float lod=max(0.,0.5*log2(max(dot(ux*tz,ux*tz),dot(uy*tz,uy*tz)))); c.a=textureLod(uPC,vU,max(0.,lod-0.9)).a; if(c.a*(1.+0.1*lod)<0.45) discard; // (a small far leaf keeps its share of the picture, and its gaps)
   float gap=mix(1.,smoothstep(0.35,1.,textureLod(uPC,vU,lod+0.8).a),clamp(0.35*lod,0.,0.8)); // (gaps too fine to draw darken the leaf)
-  vec3 rd=vP-uEye; float t=length(rd); rd/=t; vec3 n=normalize(vN); if(dot(n,rd)>0.) n=-n; vec3 m=textureGrad(uPN,vU,ux,uy).rgb;
-  bool wd=false; { vec2 bk=vU*vec2(4096.,2048.); wd=bk.y>1014. && bk.y<1530. && bk.x>3070. && bk.x<3858.; if(wd && bk.x<3594.){ // (Douglas fir's or redcedar's bark: the mossy bark's cell lies 528 or 264 to the right)
+  vec3 rd=vP-uEye; float t=length(rd); rd/=t; vec3 n=normalize(vN), m=textureGrad(uPN,vU,ux,uy).rgb;
+  bool wd=false; { vec2 bk=vU*vec2(4096.,2048.); wd=bk.y>1014. && bk.y<1530. && bk.x>3070. && bk.x<3858.; { float nr=dot(n,rd); if(nr>0.) n=wd || vH.y<-0.5 ? normalize(n-rd*(1.01*nr)) : -n; } /* ((v120) a leaf is seen from both sides, a log is not: turned round at its lower edge, its underside faced the sun and drew a bright line) */ if(wd && bk.x<3594.){ // (Douglas fir's or redcedar's bark: the mossy bark's cell lies 528 or 264 to the right)
       vec2 um=vU+vec2((bk.x<3332. ? 528. : 264.)/4096.,0.); vec3 mc=textureGrad(uPC,um,ux,uy).rgb; { float fz=0.6*noise3(vP*vec3(70.))+0.4*noise3(vP*vec3(170.)); mc*=mix(0.76,0.36+0.78*fz,clamp(1.6-t*0.28,0.,1.)); } /* ((v120) moss is a carpet of shoots with dark between them; the picture has 5 mm a dot) */
       float nz=0.55*noise3(vP*vec3(2.6,1.1,2.6)+3.7)+0.3*noise3(vP*vec3(9.,5.,9.))+0.15*noise3(vP*31.), sc=0.5+(nz-0.5)*1.9+(mc.g-0.35)*0.5+(vH.y<-2.5 ? -9. : vH.y<-1.5 ? 0.35*normalize(vN).y-0.42 /* dead wood: moss in patches on its upper side */ : vH.y<-0.5 ? (1.25-vH.x)*0.5 : (normalize(vN).y-0.02)*1.3), mk=smoothstep(0.42,0.6,sc);
       c.rgb=mix(c.rgb,mc,mk); m=mix(m,textureGrad(uPN,um,ux,uy).rgb,mk); } }
@@ -732,11 +732,11 @@ void main(){
   // ((v120) a leaf's skin sends back a twentieth of the sky's light as it comes, white, over the green from inside (the sun's share is its glare, below). On film (creek-through-ferns) a fern's blue is 0.55 of its green in the shade and 0.8 in the
   // light; ours fell from 0.5 to 0.4, the brighter the greener, like painted card. uPlS (K.plS): how much the skin sends back, and how much blue the leaf's inside keeps (0, 1: as before))
   col+=uPlS.x*lf*min(1.,16.*alb.g)*AMB_COL; /* (what is dark in the picture lies deep between other leaves and sees little sky: without this a dark bough's own light drowned in it, one flat pale tone) */
-  float F=schlick(max(dot(-rd,n),0.),0.04); vec3 hv=normalize(SUN_DIR-rd);
+  vec3 rl=reflect(rd,n); float F=min(schlick(max(dot(-rd,n),0.),0.04),lf>0. ? 1.-uPlR : 0.2)*smoothstep(-0.25,0.1,rl.y); /* ((v120) bark is rough, and below the horizon there is no sky to mirror: a log had a bright line along its lower edge, as if lit from below) */ vec3 hv=normalize(SUN_DIR-rd);
   // ((v106) a card holds many leaves that face many ways: its glare in the sun is wide and weak, and most of it has the leaves' own colour. As one
   // smooth leaf, a whole branch glared white between the ferns)
   vec3 gC=uPlR>0.4 ? mix(alb/max(max(alb.r,max(alb.g,alb.b)),1e-3),vec3(1.),0.35) : vec3(1.);
-  col+=uPK.w*(F*skyColor(reflect(rd,n))*vis*0.6+gC*min(SUN_COL*sh*ggx(n,-rd,SUN_DIR,uPlR)*PI*schlick(max(dot(-rd,hv),0.),0.04),vec3(uPlR>0.4 ? 0.6 : 1.)));
+  col+=uPK.w*(F*skyColor(rl)*vis*0.6+gC*min(SUN_COL*sh*ggx(n,-rd,SUN_DIR,uPlR)*PI*schlick(max(dot(-rd,hv),0.),0.04),vec3(uPlR>0.4 ? 0.6 : 1.)));
   o=vec4(applyFog(col,rd,t),t); }`;
     const pPlant = E.program(PLANT_FS, WIN(HEAD) + `uniform float uTop; vec4 sDisc(vec3 P){ vec3 d=P-uEye; float l=max(length(d),1e-5); vec3 u=d/l; float r=length(u.xz); vec2 q=u.xz; if(u.y<0.) q*=(2.-r)/max(r,1e-4); return vec4(q,l/S_ZF*2.-1.+max(-0.1-u.y,0.)*40.,1.); }
 uniform sampler2D uPV, uPH, uPA; out vec3 vP, vN, vT; out vec2 vU, vH;
