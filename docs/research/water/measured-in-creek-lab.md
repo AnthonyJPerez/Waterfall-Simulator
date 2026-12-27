@@ -220,6 +220,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   - Two things made them wrong at the foot of a chute (`runB`, 0 = as in version 120). They stood where the current climbs the front of a jump, for the rule asked how steep the surface is and not whether it falls: a smooth
     brown hump in Rock slide's landing, closed white in 128640. And they measured how well bubbles hide the water by how much light meets a bubble. Most of that goes on forward; what hides is the share sent back, 3t / (4 + 3t)
     with t = 0.15 of the optical depth, which is a third where the other says nearly all.
+  - A third fault showed at Rock slide's highest flow (80 L/s): two grey spots of upright streaks in the middle of the landing's white. The rule darkened the dense cloud itself between two streaks, though such a cloud sends
+    its light back whatever foam lies on it. `runB` over 1 leaves it that light: 1.5 half of the way, 2 all of it.
 - **Lumps in the cloud under water** of 1 to 3 cm were drawn up to version 120 (`chG`, 0 = none). Light wanders about 7 cm inside a cloud with 9% air and 2 cm in the densest froth, so lumps that small are blurred away before they
   can be seen; worked out by the light's path they keep 20% at most. Gone, two patterns less are read for each dot.
 - **Froth at a fall's foot has to know which water the fall lands in.** A strand that falls past a ledge has the ledge's own water straight below it, 25 cm above the pool, and was drawn as froth from
