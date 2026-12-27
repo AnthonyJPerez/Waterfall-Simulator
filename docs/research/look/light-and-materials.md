@@ -216,3 +216,16 @@ Garden falls' stones beside the owner's [garden-fall](../films/our-own/README.md
   its bare rock (roughness 0.2 in the colour map, with `matL` 2).
 - **Surface.** The scan of split rock (`matK` 1) did more than any colour: cracks and dark hollows make the faces read as stone. With the weathered scan they looked like clay.
 - **Moss.** The film has nearly none on its stones. `moss` went from 0.75 to 0.3, and what is left sits on level tops away from the stream.
+
+## Broad leaves (v121)
+
+Spring pool's skunk cabbage read as signs cut from green card. Three things were wrong, in the order of how much each gave away:
+
+- **The leaf was flat.** A broad leaf is folded along its rib and its rim goes up and down, so its two halves never take the light alike. Each half is
+  now a piece of its own with its own normal, folded by 14 to 34 degrees near the stalk and half of that at the tip (`fold` and `wave` in `strip`).
+- **Its picture had no surface**: an even green with thin straight-ended lines. The side veins now leave the rib at a wide angle, arch towards the tip and
+  run along the rim, and the leaf is blistered between them, which is what makes it shine unevenly.
+- **Nothing had happened to it.** Slug holes, a browned tip, yellower patches and small brown spots; a notch with square corners in the old outline is gone.
+
+The mean colour and the share of light that comes through are those of the old leaf; its tint is a little yellower, since leaves that faced the sky
+looked like mint.
