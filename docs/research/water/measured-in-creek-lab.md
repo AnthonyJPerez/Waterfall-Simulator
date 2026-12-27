@@ -240,6 +240,9 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   miss narrow pools between stones, and the bar is back.
 - **Straight-edged pieces on crooked steps** came from rules that went by the slope of each triangle of the water's mesh: one white, the next clear, the next left out. By the surface's own slope, which changes evenly
   across them (`trS`), the large pieces are gone. Any rule that goes by slope has to use that one.
+- **What falls is gone once the water has closed over it (v123).** The falling sheet's pieces live on for a moment below the pool's surface. The water reads how far away the ground behind it is from the picture drawn so far,
+  and at Ledge falls' lip, at 312 L/s, that picture held the foot of the upper fall, 0.4 to 0.5 m under the pool: a white shape with hard edges stood in the clear water behind a drowned stone. A piece now fades
+  between 5 and 12 cm under the surface (`sunk`), where the bubbles take over. Found by projecting the kept pieces onto the picture.
 
 ## Fast water down rock
 
