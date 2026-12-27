@@ -1,4 +1,4 @@
-// Winding forest creek stepping down through many small ledges, angular rocks and foam (wide, close, overhead).
+// A mountain creek that cascades between mossy boulders: many small broken drops beside one another, pockets and side strands.
 import { CK } from './07-creek-kit.js';
 import { E } from './03-engine.js';
 import { Landscape } from './04-landscape.js';
@@ -77,7 +77,7 @@ export const SCENES = window.SCENES || {}; window.SCENES = SCENES;
 #define MAXH 6.5
 #define FOREST_H 0.02
 #define CANOPY_SKY 1.
-#define NDROPS 12
+#define NDROPS 1
 #define SRC0 ${window.SRC0 ?? 0.06}
 #define SRC1 ${window.SRC1 ?? 0.12}
 #define NO_FACE_WATER
@@ -136,18 +136,25 @@ int gKitBank=0;
 ${CK.ROCK_GLSL}
 ${CK.kitGlsl(CK.KIT)}
 ${CK.groundGlsl(CK.GROUND)}
-#define STEPL 1.5
-#define STEPH 0.32
+#define GRADE 0.2133
 float zc(float x){ return 6.+1.5*sin(x*0.42)+0.55*sin(x*1.07+1.); }
-float stepS(vec2 p){ return p.x/STEPL + 0.18*sin(p.y*0.8+p.x*0.5); }
-// how much of each step's fall is a sheer drop at the lip (the rest is a riffle sloping down to the next lip):
-// no two steps of a real creek are alike
-float riserK(float k){ return mix(0.42,0.8,hash12(vec2(k*3.7+1.3,5.1))); }
+// the creek's fall without its blocks: 21 cm a metre, by turns a steep reach (37) and a nearly level one (5), as cascades run,
+// and never in a straight line across the stream
+float fallAt(vec2 p){ float x=p.x+0.35*sin(p.y*0.9+p.x*0.5); return 3.0-GRADE*x+0.13*sin(x*1.25-0.3); }
+// the bed of a cascade (films nps-hermit-small-cascade, 5301229): blocks of every height wedged beside one another, so
+// the water drops 10 to 40 cm here and there across the stream, and nowhere all along one line. Each block's top lies
+// nearly level while the creek falls; its edges are worn round (sm: how sharp). size: blocks to a metre
+float blocksAt(vec2 p, float size, float rise, float sm, float seed){
+  vec2 x=p*size+seed, n=floor(x), f=fract(x); float hs=0., ws=0.;
+  for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){
+    vec2 g=vec2(i,j), o=hash22(n+g), c=(n+g+o-seed)/size, r=hash22(n+g+17.3), q=p-c;
+    float d=length(g+o-f), t=fallAt(c)+rise*(2.*r.x-1.)-0.05*q.x+0.16*(r.y-0.5)*q.y, w=exp(-sm*d);
+    hs+=t*w; ws+=w; }
+  return hs/ws;
+}
 float elev(vec2 p){
-  float s=stepS(p); float k=floor(s), f=fract(s); float r=riserK(k);
-  float e=3.0-STEPH*(k+r*smoothstep(0.6,0.665,f)+(1.-r)*f);
-  e-=(0.07+0.09*r)*exp(-pow((f-0.77)/0.13,2.)); // scour pool below each step, deeper under a taller drop
-  return e;
+  vec2 q=p+0.2*(vec2(fbm(p*2.1+3.7,3),fbm(p*2.1+11.2,3))-0.5); // no straight edges
+  return blocksAt(q,1.3,0.11,24.,0.)+0.5*(blocksAt(q,2.9,0.05,26.,31.)-fallAt(q))-0.03;
 }
 // a stone where a mask (m, 0 to 1) keeps stones out; h is what the last looseStones call returned. The formula's stone
 // is squashed by it. A stone of the kit (v57b) is partly sunk into the ground by its own top (gKitTop), so where it is
@@ -185,22 +192,13 @@ float bedStones(vec2 p, out float id, out float core){
 }
 // boulders standing in the stream: rounded by the water, a few to each reach, big enough to split the current
 float midStones(vec2 p, out float id, out float core){
-  return looseStones(p+vec2(2.2,9.4),1.25,0.16,0.42,0.3,id,core);
+  return looseStones(p+vec2(2.2,9.4),0.95,0.28,0.60,0.72,id,core);
 }
-// one falling sheet per step lip, spanning the channel
-float lipXAt(float k, float z){ float x=STEPL*(k+0.6); for(int j=0;j<4;j++) x=STEPL*(k+0.6-0.18*sin(z*0.8+x*0.5)); return x; }
-void dropDef(int i, out vec2 a, out vec2 b, out float h){
-  float k=float(i)+1.; float xm=STEPL*(k+0.6); float c=zc(xm);
-  float z0=c-1.45, z1=c+1.45;
-  a=vec2(lipXAt(k,z0)-0.02,z0); b=vec2(lipXAt(k,z1)-0.02,z1); h=0.45;
-}
+void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-49.); h=0.1; }
 // how far a point lies beyond the two long sides of the modelled reach (the creek itself runs on past the ends)
 float chanW(vec2 p){ return 1.0+0.3*sin(p.x*0.7+0.4)+0.2*noise(p*0.6); }
-// where a boulder may stand in the stream: off the banks, and clear of the foot of each drop, where the falling water lands
-float midMask(vec2 p){
-  float dz=abs(p.y-zc(p.x)), w=chanW(p), fS=fract(stepS(p));
-  return smoothstep(w+0.2,w-0.3,dz)*(1.-smoothstep(0.6,0.66,fS)*smoothstep(0.92,0.84,fS));
-}
+// where a boulder may stand in the stream: off the banks
+float midMask(vec2 p){ float w=chanW(p); return smoothstep(w+0.3,w-0.2,abs(p.y-zc(p.x))); }
 // how far a point lies outside the modelled reach. Past the two ends the channel itself runs on as it is; only the
 // banks beside it count as outside there
 float outDist(vec2 p){
@@ -212,7 +210,7 @@ float outDist(vec2 p){
 // the ground of the banks without stones or plants
 float bankBase(vec2 p){
   float dz=abs(p.y-zc(p.x)); float w=chanW(p);
-  float es=3.0-STEPH*(stepS(p)-0.2);
+  float es=3.064-GRADE*p.x-0.0576*sin(p.y*0.8+p.x*0.5);
   return es+0.22+0.4*smoothstep(w,w+1.6,dz)+0.3*max(dz-w-1.4,0.)+0.25*fbm(p*0.5,4);
 }
 // half-buried boulders on the banks: wider than tall, more of them near the water
@@ -235,10 +233,10 @@ float bankStones(vec2 p, out float id, out float core){
   if(a>=b){ id=i1; core=c1; return a; }
   id=fract(i2+0.41); core=c2; return b;
 }
-// water-rounded boulders lodged along each step's lip, as a creek builds its own steps: they split the spill into pours
+// smaller boulders wedged among the blocks: they split the water into pours
 float lipStones(vec2 p, out float id, out float core){
-  float s=stepS(p); float k=floor(s), f=fract(s);
-  return maskStone(looseStones(p+vec2(6.7,3.9)+k*1.9,2.3,0.15,0.36,0.6,id,core),smoothstep(0.3,0.46,f)*smoothstep(0.69,0.61,f));
+  float w=chanW(p);
+  return maskStone(looseStones(p+vec2(6.7,3.9),1.9,0.16,0.36,0.52,id,core),smoothstep(w+0.3,w-0.1,abs(p.y-zc(p.x))));
 }
 // ferns and low undergrowth on the forest floor, in clumps, back from the water's edge. gb is the ground they stand on
 float fernsAt(vec2 p, out float id, out float m, out float gb){
@@ -287,6 +285,9 @@ float genTerrain(vec2 p){
   bed=max(bed,kitOnBed(bed,rocks))-rocks;
 #endif
   float h=e+bed+rocks+lip+0.03*fbm(p*2.3,3)+0.006*fbm(p*24.,2);
+  // (v120) a stone wedged between the boulder right of the front drop and the drop's last block. Without it a thin arm of the stream slipped through that gap and hung beside the drop like a loose strand
+  { vec2 q=p-vec2(8.66,5.43); q=vec2(0.88*q.x-0.475*q.y,0.475*q.x+0.88*q.y); vec2 a=vec2(0.27,0.15)-abs(q+0.05*(vec2(noise(p*13.),noise(p*13.+7.))-0.5)); float k=min(a.x,a.y); // (a broken block that leans on the boulder: its top falls away from it, with one crack across)
+    if(k>0.) h=max(h,mix(0.86,1.2-0.5*q.x+0.2*q.y-0.05*step(0.06,q.x+0.3*q.y)+0.03*fbm(p*12.,2),smoothstep(0.,0.06,k))); }
   // banks: the forest floor rising away from the creek, with half-buried boulders and clumps of fern
   float bk=smoothstep(w-0.1,w+0.5,dz+0.2*fbm(p*1.1,3));
   float idb, cb; float bb=bankStones(p,idb,cb);
@@ -301,10 +302,9 @@ float genTerrain(vec2 p){
 float wallMask(vec3 q){
   if(outDist(q.xz)>0.) return 0.;
   vec2 p=q.xz; float dz=abs(p.y-zc(p.x));
-  // layered bedrock shows only in the face of each drop; the rest of the bed is loose stone
-  float fS=fract(stepS(p));
-  float m=smoothstep(0.52,0.6,fS)*smoothstep(0.74,0.67,fS)*smoothstep(chanW(p)+0.5,chanW(p)+0.1,dz);
-  m*=1.-smoothstep(0.04,0.09,q.y-elev(p)); // a boulder lodged on the lip is a boulder, not a ledge
+  // bare rock shows in the faces between the blocks; what lies on them is loose stone
+  float m=smoothstep(0.08,0.02,elev(p+vec2(0.12,0.))-elev(p-vec2(0.04,0.))+0.12)*smoothstep(chanW(p)+0.5,chanW(p)+0.1,dz);
+  m*=1.-smoothstep(0.04,0.09,q.y-elev(p)); // a boulder lodged on a block is a boulder, not a ledge
   float hw=smoothstep(1.8,0.,p.x)*smoothstep(0.6,1.2,dz);
   return max(m,smoothstep(0.2,0.6,hw));
 }
@@ -315,19 +315,10 @@ float outGround(vec2 p, float edgeH, float a){
 }
 void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam, float dt, float t){
   float c=zc(p.x);
-  if(t<0.001 && abs(p.y-c)<1.3 && p.x>0.3){
-    float s=stepS(p); float k=floor(s); float lvl=3.0-STEPH*(k+step(0.63,fract(s)))+0.07;
-    d=max(d,lvl-B); vel=vec2(1.,0.);
-  }
+  // it starts as full as it runs: 3.2 m3, pools and all. From a film of 5 cm everywhere it took a minute to fill, and its falls were thin till then
+  if(t<0.001 && abs(p.y-c)<1.3 && p.x>0.3){ d=max(d,fallAt(p)+0.13-B); if(d>0.) vel=vec2(0.4,0.); }
   if(p.x<0.375 && p.y>5.90625 && p.y<7.21875 && uFlow>0.01) d+=0.074*uFlow/(0.375*1.3125)*dt; // ((v104) see patch104wh.js)
   if(p.x>uDomain.x-0.3) d*=0.85;
-  // boils at the foot of each step
-  float f=fract(stepS(p));
-  float ip=exp(-pow((f-0.73)/0.07,2.));
-  if(ip>0.05 && d>0.04){
-    float sp=length(vel); float g=smoothstep(0.25,0.9,sp);
-    foam=max(foam,1.1*ip*g);
-  }
 }
 ${CK.FOREST_SKY}
 ${CK.SKY_GLSL}
@@ -505,7 +496,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
 #endif
   }
 #endif
-  float wlv=elev(x)+0.25;
+  float wlv=fallAt(x)+0.17;
   bas*=1.-0.3*smoothstep(wlv+0.25,wlv,p.y);
 #ifdef GROUND_TILES
   // the moss here (Mo): cushion or deep, by damp, shade and broad patches (see GROUND_DAMP0 above)
@@ -521,7 +512,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   if(kS.x>=0. && kCov>0.){
     float cid=fract(kS.z)/0.99, sz=smoothstep(KIT_MOSS_SIZE0,KIT_MOSS_SIZE1,kitTileW(kS));
     float cap=smoothstep(KIT_MOSS_NY0,0.9,n.y)*smoothstep(0.42,0.62,KIT_MOSS_REL*(kRel-KIT_MOSS_REL0)+fbm(x*3.3+cid*3.,3)+KIT_MOSS_BIG*(2.*sz-1.))
-             *step(mix(KIT_MOSS_SKIP,KIT_MOSS_SKIP_BIG,sz),fract(cid*3.1))*smoothstep(KIT_MOSS_WL0,KIT_MOSS_WL1,p.y-elev(x));
+             *step(mix(KIT_MOSS_SKIP,KIT_MOSS_SKIP_BIG,sz),fract(cid*3.1))*smoothstep(KIT_MOSS_WL0,KIT_MOSS_WL1,p.y-fallAt(x));
     kMoss=0.9*cap*kCov;
 #ifdef GROUND_TILES
     // (a stone's cap stands clear of the water: only GROUND_DAMP_STONE of the bank's damp counts there. The tiles' moss
@@ -620,16 +611,9 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
 }
 `;
   const EMIT = `
-#define STEPL 1.5
-float zcE(float x){ return 6.+1.5*sin(x*0.42)+0.55*sin(x*1.07+1.); }
 vec2 emitPos(vec3 h, vec3 h2){
-  float x=mix(uBox.x,uBox.z,h.x); float off=(h.y-0.5)*3.4;
-  if(fract(h2.x*13.7)<0.75){
-    // concentrate on the lip and plunge band of the nearest step
-    float s=floor(x/STEPL)+0.46+0.36*fract(h2.y*29.3);
-    for(int j=0;j<4;j++) x=STEPL*(s-0.18*sin((zcE(x)+off)*0.8+x*0.5));
-  }
-  return vec2(x,zcE(x)+off);
+  float x=mix(uBox.x,uBox.z,h.x);
+  return vec2(x,6.+1.5*sin(x*0.42)+0.55*sin(x*1.07+1.)+(h.y-0.5)*3.4);
 }`;
   let L = null, P = null, POURCFG = null;
   // (v63) tok.cancelled: another scene was chosen while the sets loaded (the playable's build)
@@ -668,7 +652,7 @@ vec2 emitPos(vec3 h, vec3 h2){
       eachStep: true }); // (its water was made and judged with a pass for each step: several in one pass would change it)
     P = window.NOPART ? null : Pour(L, POURCFG());
     window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.__P = P; window.LIVE_SCENE.P = P; P.simulate(1.2, 1 / 120); return P; };
-    window.__P = P; window.LIVE_SCENE = { L, P, zc, lvl, el };
+    window.__P = P; window.LIVE_SCENE = { L, P, zc, el };
     if (P) P.simulate(1.0, 1 / 120);
     } catch (err) {
       const made = E.track || []; E.track = null;
@@ -688,7 +672,6 @@ vec2 emitPos(vec3 h, vec3 h2){
   // of the three sets, so that a later visit builds it all again
   function release() { L = null; P = null; POURCFG = null; CK.unload(); }
   const zc = x => 6 + 1.5 * Math.sin(x * 0.42) + 0.55 * Math.sin(x * 1.07 + 1);
-  const el = x => 3.0 - 0.32 * (x / 1.5);
-  const lvl = x => { const s = x / 1.5; return 3.0 - 0.32 * (Math.floor(s) + (s % 1 > 0.63 ? 1 : 0)); };
+  const el = x => 3.0 - 0.2133 * x;
   SCENES.cascadeWide = { setup, release };
 })();

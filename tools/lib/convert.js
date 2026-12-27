@@ -32,6 +32,10 @@ const pre = s => {
   return s;
 };
 const takeUniforms = (s, list, soft) => s.replace(/\buniform\s+(?:(mediump|highp)\s+)?(\w+)\s+([^;{]+);/g, (m, prec, type, names) => { for (let n of names.split(',')) { n = n.trim(); if (!n) continue; if (/\[/.test(n)) throw new Error('uniform array ' + n); if (!list.find(u => u.name === n)) list.push({ name: n, type }); if (soft && prec === 'mediump') soft.add(n); } return ''; });
+// CORNERS_R(t, p), CORNERS_G(t, p) in a shader: the red (green) of the four texels round p in one read, in the order of textureGather. naga's GLSL reader doesn't know that call, so it goes through as a read
+// of a level that doesn't exist (-100, -101) and becomes the call in the finished WGSL.
+const corners = t => { for (let at = 0; ;) { const i = t.indexOf('textureSampleLevel(', at); if (i < 0) return t; let k = i + 19, d = 1; const cut = []; while (d > 0) { const c = t[k++]; if (c === '(') d++; else if (c === ')') d--; else if (c === ',' && d === 1) cut.push(k - 1); }
+  const m = /^\s*-10([01])(\.0*)?f?\s*$/.exec(t.slice(cut[cut.length - 1] + 1, k - 1)); if (m) t = t.slice(0, i) + `textureGather(${m[1]}, ` + t.slice(i + 19, cut[cut.length - 1]) + ')' + t.slice(k); at = i + 14; } };
 const header = (uni, soft = new Set()) => { const half = u => soft.has(u.name) ? 'mediump ' : '';
   const plain = uni.filter(u => u.type !== 'sampler2D'), samp = uni.filter(u => u.type === 'sampler2D');
   let h = '#version 450\n';
@@ -51,7 +55,7 @@ const ioAll = (s, dir, locOf) => { let all = [], f; for (let k = 0; k < 8; k++) 
 const naga = (code, stage, name) => { const f = path.join(tmp(), name + '.' + stage), o = f + '.wgsl'; fs.writeFileSync(f, code);
   const r = cp.spawnSync(NAGA, ['--input-kind', 'glsl', '--shader-stage', stage, '--compact', '--entry-point', 'main', f, o], { encoding: 'utf8' });
   if (r.status !== 0) throw new Error((r.stderr || r.stdout).replace(/\x1b\[[0-9;]*m/g, '').slice(0, 1500));
-  return fs.readFileSync(o, 'utf8'); };
+  return corners(fs.readFileSync(o, 'utf8')); };
 // The same shader in half precision, for a chip that has it (shader-f16) and is quicker with it: what the GLSL marks "mediump" is held and worked out in
 // 16 bits, by GLSL's own rule (an operation is done in half when everything in it is). naga's GLSL reader drops those marks, so this copy goes another way:
 // glslang keeps them, spirv-opt turns what they cover into 16-bit numbers, and naga writes the WGSL. It has the names and bindings of the first copy.
@@ -62,7 +66,7 @@ const tooBig = t => { for (const m of t.matchAll(/\bf16\(\s*-?([\d.]+(?:e[+-]?\d
 const HALF_STEPS = ['--eliminate-local-single-block', '--eliminate-local-single-store', '--ssa-rewrite', '--convert-relaxed-to-half', '--simplify-instructions', '--redundancy-elimination', '--eliminate-dead-code-aggressive'];
 const half = (code, name) => { const f = path.join(tmp(), name + '.half'), o = f + '.wgsl'; fs.writeFileSync(f + '.frag', code);
   run(process.env.GLSLANG || 'glslang', ['-V', '-S', 'frag', '-o', f + '.spv', f + '.frag']); run(process.env.SPIRV_OPT || 'spirv-opt', [...HALF_STEPS, f + '.spv', '-o', f + '2.spv']);
-  run(NAGA, ['--input-kind', 'spv', f + '2.spv', o]); const t = fs.readFileSync(o, 'utf8').replace(/\bunnamed\b/g, 'global'); if (!t.startsWith('enable f16;')) throw new Error('no half precision came out of ' + name);
+  run(NAGA, ['--input-kind', 'spv', f + '2.spv', o]); const t = corners(fs.readFileSync(o, 'utf8')).replace(/\bunnamed\b/g, 'global'); if (!t.startsWith('enable f16;')) throw new Error('no half precision came out of ' + name);
   const big = tooBig(t); if (big) throw new Error(name + ': ' + big + ' is more than half precision holds (65504). A number marked mediump is multiplied by it: bring it down, or take the mark away'); return t; };
 const MARKS = /\b(mediump|highp)\s+/g;
 const convert = (FS, VS, K) => {
