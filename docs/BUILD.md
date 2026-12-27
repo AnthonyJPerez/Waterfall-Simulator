@@ -161,7 +161,8 @@ The layers belong to one texture whose layer 0 is the scene without the water. T
 its first 5 and first 9 layers alone, since a pass may not read a layer it draws into. Four layers of `rgba16f` are the most that every card can draw into at once (32 bytes a dot), and all three sets are full: two
 shares from 0 to 1 are packed into one number (`both` packs, `two` unpacks). A value made in one part and used in a later one has to go through them. What takes one line to work out (`dir`, `dw`, `Fr`, `px`, the light) is worked out again instead.
 
-The last part writes every dot, also where there is no water (there it takes layer 0). So the picture need not be loaded before it. Where all four dots of a 2 x 2 block are dry, each part returns at once.
+The last part writes every dot, also where there is no water (there it takes layer 0). So the picture need not be loaded before it. Where all four dots of a 2 x 2 block are dry, each part returns at once. Layer 0 is copied from the
+kept ground only when that changed: `GK.v` in `18-look.js` counts its changes, so whatever draws into `GK.t` has to count too. Falling water and splashes, which bend the scene with its water in it, read layer 5, which the water is done with by then.
 
 Old shaders stay in `shaders/`, so it only grows. `npm run scenes` prints how many of them the scenes ask for.
 
