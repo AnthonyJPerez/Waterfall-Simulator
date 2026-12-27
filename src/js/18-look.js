@@ -155,13 +155,13 @@ export const PlantKit = (function () {
       // ((v118) a dead branch lying across a small creek: s its length (m), y its heading from the thick end; o: h that end's height over the ground there, rise how much higher the thin end lies, r half its thickness.
       // Crooked, forked past the middle. As in our own film creek-through-ferns and photo leafy-creek-sharp, docs/research/films/our-own)
       // ((v119) dead wood: dark furrowed bark with moss in patches on its upper side, bent at every fork, swollen at its knots, many twigs, thin broken ends. From near it was a cane: one smooth green tube with a square end)
-      branch(s, y, o = {}) { const r = o.r || 0.02, N = low ? 20 : 32, ph = rr(0, 6.28), bark = vary([0.52, 0.54, 0.68], 0.08), arm = (n, a, L, from, r0, k0, thin) => { const pts = []; let q = from.slice(), kink = 0; for (let i = 0; i <= n; i++) { const t = i / n; if (i % 5 === 2) kink = rr(0.12, 0.34) * (kink > 0 ? -1 : 1) * k0; const b = a + kink + k0 * (0.30 * Math.sin(t * 5 + ph) + 0.12 * Math.sin(t * 17 + 3 * ph) + rr(-0.1, 0.1));
+      branch(s, y, o = {}) { const r = o.r || 0.02, N = low ? 20 : 32, ph = rr(0, 6.28), bark = vary([0.44, 0.45, 0.52], 0.08), arm = (n, a, L, from, r0, k0, thin) => { const pts = []; let q = from.slice(), kink = 0; for (let i = 0; i <= n; i++) { const t = i / n; if (i % 5 === 2) kink = rr(0.12, 0.34) * (kink > 0 ? -1 : 1) * k0; const b = a + kink + k0 * (0.30 * Math.sin(t * 5 + ph) + 0.12 * Math.sin(t * 17 + 3 * ph) + rr(-0.1, 0.1));
           pts.push([...q, Math.max(0.0012, r0 * (1 - thin * Math.pow(t, 0.8)) * (1 + 0.14 * Math.sin(t * 23 + 5 * ph)) * rr(0.86, 1.14) * (i % 5 === 2 ? 1.34 : 1)), rr(0.62, 1)]); q = [q[0] + Math.cos(b) * L / n, q[1] + ((o.rise || 0) / s + 0.1 * k0 * Math.sin(t * 7 + 1.7 * ph) + rr(-0.08, 0.08)) * L / n, q[2] + Math.sin(b) * L / n]; } return pts; };
         const M0 = arm(N, y, s, [0, (o.h || 0) + r, 0], r, 1, 0.86), arms = [[M0, 1]], T = low ? 5 : 8;
         for (let k = 0; k < T; k++) { const at = 0.2 + 0.74 * (k + rr(0.1, 0.9)) / T, f = Math.floor(N * at), sd = (k % 2 ? -1 : 1) * (o.side || 1), len = k === 1 ? 0.36 : rr(0.09, 0.24); arms.push([arm(len > 0.2 ? 12 : 8, y + sd * rr(0.5, 0.95), s * len, M0[f], M0[f][3] * rr(0.4, 0.62), 1.5, 0.93), len]); }
         const mo = j => (o.moss ?? 1) * Math.min(1, Math.max(0, 0.12 + 1.25 * Math.sin(j * 0.55 + 2.3 * ph)));
         for (const [pts, w] of arms) { const n = pts.length - 1; if (w > 0.3) pts.forEach((p, j) => { p[3] *= 1 + mo(j) * rr(0, 0.35); });
-          tube(pts, w < 0.3 ? 4 : low ? 6 : 8, (ny, j) => ny > 0.15 && w > 0.2 && mo(j) + mo(j + 1) > 0.9 ? 'mossy_bark' : 'dougfir_bark', 1, bark);
+          tube(pts, w < 0.3 ? 4 : low ? 6 : 8, 'dougfir_bark', 1, bark); // (its moss: PLANT_FS, in patches with ragged edges)
           const m = w > 0.3 ? Math.round((low ? 6 : 10) * w) : 0; for (let i = 0; i < m; i++) { const at = (i + rnd()) / m * n, k = mo(Math.round(at)); if (k <= 0.45) continue;
             const j = Math.min(n - 1, Math.floor(at)), u = at - j, q = [0, 1, 2].map(d => pts[j][d] * (1 - u) + pts[j + 1][d] * u), a = Math.atan2(pts[j + 1][2] - pts[j][2], pts[j + 1][0] - pts[j][0]) + (i % 2 ? 1.57 : -1.57), len = r * rr(0.8, 2) * k;
             strip('moss_drape', [q[0], q[1] - 0.5 * pts[j][3], q[2]], a, -1.5, 0, len, 1, { top: 1, w: r * rr(1, 1.8) / (0.68 * len), tint: vary([0.55, 0.62, 0.42]), ao: 0.8 }); } } return [0, 60 /* the plant shader's mark for dead wood */, 0]; },
@@ -690,7 +690,7 @@ void main(){
   vec3 rd=vP-uEye; float t=length(rd); rd/=t; vec3 n=normalize(vN); if(dot(n,rd)>0.) n=-n; vec3 m=texture(uPN,vU).rgb;
   { vec2 bk=vU*vec2(4096.,2048.); if(bk.y>1014. && bk.y<1530. && bk.x>3070. && bk.x<3594.){ // (Douglas fir's or redcedar's bark: the mossy bark's cell lies 528 or 264 to the right)
       vec2 um=vU+vec2((bk.x<3332. ? 528. : 264.)/4096.,0.); vec3 mc=textureGrad(uPC,um,ux,uy).rgb;
-      float nz=0.55*noise3(vP*vec3(2.6,1.1,2.6)+3.7)+0.3*noise3(vP*vec3(9.,5.,9.))+0.15*noise3(vP*31.), sc=0.5+(nz-0.5)*1.9+(mc.g-0.35)*0.5+(vH.y<-1.5 ? 0.35*normalize(vN).y-0.5 /* dead wood: moss in patches on its upper side */ : vH.y<-0.5 ? (1.25-vH.x)*0.5 : (normalize(vN).y-0.02)*1.3), mk=smoothstep(0.42,0.6,sc);
+      float nz=0.55*noise3(vP*vec3(2.6,1.1,2.6)+3.7)+0.3*noise3(vP*vec3(9.,5.,9.))+0.15*noise3(vP*31.), sc=0.5+(nz-0.5)*1.9+(mc.g-0.35)*0.5+(vH.y<-1.5 ? 0.35*normalize(vN).y-0.42 /* dead wood: moss in patches on its upper side */ : vH.y<-0.5 ? (1.25-vH.x)*0.5 : (normalize(vN).y-0.02)*1.3), mk=smoothstep(0.42,0.6,sc);
       c.rgb=mix(c.rgb,mc,mk); m=mix(m,textureGrad(uPN,um,ux,uy).rgb,mk); } }
   vec3 a1=cross(py,n), a2=cross(n,px), T=a1*ux.x+a2*uy.x, B=a1*ux.y+a2*uy.y; float iv=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));
   n=normalize(n+(T*(m.r*2.-1.)-B*(m.g*2.-1.))*iv*uPK.y);
