@@ -1,5 +1,36 @@
 # Versions
 
+## v122 (27 December 2026)
+
+Small water, eighth part: a new Rock slide, light from white water, ferns that bend. `dist/creek-lab.html` sha256 `87de92960851282213a443a4e0c893e40b009f2499985ddd38f9291d18af39e5`
+
+Rock slide
+- It is a new slide, after a film of a real one: slabs that lie on each other like shells, long cracks, broken edges, an understorey behind it. Its rock was a wall of lumps of one size. Its ferns grow in the cracks. The bed's shape has no switch.
+- The water covers the whole slab, 60 to 70 cm wide. It ran down in a rope with dry rock beside it.
+- Its pool has one smooth amber floor, without loose stones laid on it (`matU: 0` in the scene's settings; 1 = stones).
+
+White water
+- Where water lands, the white is dense at its edge and the pool behind it clears sooner. In Rock slide it reached twice as far as in film (`window.AIR_TOE = 4` before the page loads), with a smooth brown hump at the foot (`runB: 0`).
+- Foam past a landing is torn into threads and flakes, with clear water between. It was a grey veil that faded out (`shr: [0, 0, 0, 0, 0]`). Thin, fast water keeps its streaks.
+- Foam far away stays torn. On Rock shoals' far steps it closed to smooth cushions like snow. No switch.
+- No small lumps in the bubbles under water (`chG: 1.9`).
+
+Light
+- White water lights the rock beside it. Next to falls the rock was nearly black (`whL: 0`).
+- The sun's flashes on water run along with the waves and have the sun's warm colour. They twinkled in patches that stood still (`spkR: [0, 0]`, `spkY: [1, 1, 1]`).
+- The net of light on the bed fades where the pool is deep and choppy (`cauB: 0`).
+- Wet rock stays dark between its glints, without a grey veil, and damp stone at the edge of a still pool no longer shines in white crumbs (`wglF: [1, 0.1, 0.55, 0.15]`).
+
+Plants
+- Ferns lean with fast water. They were off in v120 and v121, because each move started the whole picture over (`plL: [0, 1]`).
+
+On a phone
+- The quality button changes between 720p and 1080p at once, and the water runs on. It opened the page anew (`window.DRAW_PX`).
+
+Cost
+- The gravel stream costs 22 % less than in v121 while the view turns, also less than in v120: the film on wet stones is no longer worked out for the bed under water. Same picture.
+- The other scenes cost a little more than in v121 on a desktop card: with the view still Rock shoals 7 %, Small creek 4 %, the rest 3 % or less; while turning 2 to 7 %. Most of it is the new white. Not measured on a phone.
+
 ## v121 (27 December 2026)
 
 Small water, seventh part: a new Garden falls, wet rock, and less work for each picture. `dist/creek-lab.html` sha256 `afb1bdd9013ce50371aa499a187f13ba163f149338bc0f2ee2956c30bfc9f5ca`
