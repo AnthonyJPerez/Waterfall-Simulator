@@ -767,7 +767,7 @@ float mistB(vec3 rd, float t){ vec3 mp=(uEyeP+rd*min(t,uHz2.x+uHz2.y))*uMist.y; 
 uniform sampler2D uBmT; uniform vec2 uBm;
 vec3 mistL(vec3 rd, float t, vec2 u){ float s=max(dot(rd,uSunD),0.); vec3 M=uHz.rgb*(1.+uHz2.z*pow(s,6.)); if(uBm.x<=0.) return M;
   vec4 b=texture(uBmT,u); float x=(t-uHz2.x)/uHz2.y, k=mix(mix(mix(b.x,b.y,smoothstep(0.15,0.5,x)),b.z,smoothstep(0.5,1.2,x)),b.w,smoothstep(1.2,3.,x));
-  float a=uBm.x*(0.6+0.4*s*s), g=(k-uBm.y)/uBm.y; return M*max(1.+a*g*(g>0. ? vec3(1.06,1.,0.86) : vec3(0.92,1.,1.04)),0.1); }`;
+  float a=uBm.x*(0.6+0.4*s*s), g=(k-uBm.y)/uBm.y; return M*max(1.+a*g*(g>0. ? vec3(1.24,1.,0.7) : vec3(0.92,1.,1.04)),0.1); } // (M is lit by the sky: sunlight is that much warmer)`;
     const pAcc = E.program(WIN(HEAD) + `out vec4 o; uniform sampler2D uAcH, uAcN; uniform sampler2D uNz; uniform vec4 uAc, uAo, uHz, uHz2, uMist; uniform vec3 uHz3, uEyeP;
 ${MIST}
 vec3 acP(ivec2 c, float d){ return normalize(vec3((vec2(c)+0.5+uWin.xy-0.5*uRes)/uRes.y*uFov,1.))*d; }
