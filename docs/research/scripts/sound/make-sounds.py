@@ -1,0 +1,64 @@
+# python3 make-sounds.py <folder with the clips> [out folder, assets/sound if not given]
+# Cuts, levels and packs the recordings that the page plays (assets/sound/) from the clips that fetch-clips.py brings:
+#   python3 fetch-clips.py clips 405137 271145 352903 348818 369981 406270 406271 406272 406273 406274 406275 406276 406277 406278 164593 164594 164595 164596 325331 381155 404829 364700
+# It prints where each hit stands in hits.ogg: HITS in src/js/14-sound.js has to say the same. Needs numpy, scipy, and ffmpeg with libopus.
+import importlib, os, subprocess, sys
+import numpy as np
+from scipy.signal import butter, resample_poly, sosfiltfilt
+
+M = importlib.import_module('measure-sound')
+RATE = 48000
+clips = sys.argv[1]
+out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../../assets/sound')
+
+
+def cut(clip, start, end, low):
+    """seconds start to end of a clip, without what is lower than `low` Hz (wind and handling)"""
+    rate, x = M.load(os.path.join(clips, f'{clip}.wav'))
+    x = resample_poly(x, 160, 147) if rate == 44100 else x
+    return sosfiltfilt(butter(2, low, 'hp', fs=RATE, output='sos'), x[int(start * RATE):int(end * RATE)])
+
+
+def pack(x, name, kbit):
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact',
+                    '-c:a', 'libopus', '-b:a', f'{kbit}k', os.path.join(out, name)], input=x.astype(np.float32).tobytes(), check=True)
+
+
+def loop(name, x, to):
+    """a loop at `to` dB(A), without its slow swells: the ear knows a swell again when it comes round"""
+    n = int(0.05 * RATE)
+    e = np.array([np.sqrt(np.mean(x[i:i + n] ** 2)) for i in range(0, len(x) - n, n)])
+    slow = np.convolve(np.pad(e, 40, mode='reflect'), np.ones(81) / 81, 'valid')
+    x = x * np.median(slow) / np.interp(np.arange(len(x)), np.arange(len(slow)) * n + n / 2, slow)
+    x *= 10 ** ((to - M.level(x, RATE)) / 20)
+    if abs(x).max() > 0.95:
+        x = np.where(abs(x) > 0.7, np.sign(x) * (0.7 + 0.25 * np.tanh((abs(x) - 0.7) / 0.25)), x)
+    pack(x, name + '.ogg', 64)
+    print(f'{name}: {len(x) / RATE:.1f} s, {M.level(x, RATE):.1f} dB(A), top {abs(x).max():.2f}')
+
+
+# the levels are those of the sounds that the page worked out itself up to v122, so that each scene stays as loud as it was
+loop('drip', cut(405137, 0.5, 17.5, 150), -22)
+loop('trickle', cut(271145, 0.3, 20.6, 80), -22)
+loop('plunge', cut(352903, 0.1, 11.8, 60), -21.5)
+loop('hiss', cut(348818, 4, 18, 100), -22.5)
+
+# kind, clip, where it starts, how long, lowest pitch kept, how long it fades out
+hits = [('stone', 369981, t, 0.3, 150, 0.08) for t in (0.475, 4.585, 7.045, 9.525, 13.155, 16.005, 18.795, 21.745, 24.505)]
+hits += [('wood', 406270 + i, 0, 0.3, 80, 0.08) for i in range(9)]
+hits += [('plop', c, t, n, 80, 0.15) for c, t, n in ((164593, 0.12, 0.75), (164594, 0.09, 0.7), (164595, 0.89, 0.95), (164596, 0.5, 0.42), (325331, 1.62, 0.95))]
+hits += [('splash', c, t, n, 60, 0.3) for c, t, n in ((381155, 4.9, 1.3), (404829, 0.03, 0.85), (364700, 0.04, 0.75))]
+gap = np.zeros(int(0.05 * RATE))
+row, at, where = [gap], len(gap), {}
+for kind, clip, start, long, low, fade in hits:
+    x = cut(clip, start, start + long, low)
+    n, m = int(fade * RATE), int(0.002 * RATE)
+    x[-n:] *= np.cos(np.linspace(0, np.pi / 2, n)) ** 2
+    x[:m] *= np.linspace(0, 1, m)
+    x *= 0.8 / abs(x).max()
+    where.setdefault(kind, []).append((round(at / RATE, 3), round(len(x) / RATE, 3)))
+    row += [x, gap]
+    at += len(x) + len(gap)
+pack(np.concatenate(row), 'hits.ogg', 80)
+for kind in where:
+    print(kind, 'at', [a for a, _ in where[kind]], 'long', [n for _, n in where[kind]])

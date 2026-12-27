@@ -714,7 +714,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     kn.way = E.simWay = best; c.L.wayPick = t; }
   // lifts the veil (a fill done, or a switch with nothing to fill) and shows the tool's hint, or the notice held for it
   // ((v105) the first picture may have to wait for its shaders (E.sent): the veil stays until it is out)
-  let lifting = false, shown = false; const unveil = () => { veil.classList.add('gone'); if (!shown) { shown = true; PICQ.shown(); } say(note || HINTS[tool], note ? 15000 : 6000); note = ''; };
+  let lifting = false, shown = false; const unveil = () => { veil.classList.add('gone'); if (!shown) { shown = true; PICQ.shown(); WaterSound.prepare(); } say(note || HINTS[tool], note ? 15000 : 6000); note = ''; };
   function lift() { step('filled', name); lifting = true; veilmsg.textContent = 'Drawing the first picture.'; }
   async function run(boot) {
     if (busy || dead || !started) return; busy = true;
@@ -1020,10 +1020,12 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
       const m = cur.water.metrics(), fl = L.flow, sd = def.sound, pr = L.pour[3] > 0 ? (L.pourNew && cur.S.por ? Math.min(1, 0.3 + 0.7 * Math.sqrt(cur.S.por.Q / 5e-3)) : 1) : 0;
       if (!cur.ref) cur.ref = (sd.ref && Math.abs(fl - 1) >= 0.03 ? sd.ref[window.LOWRES ? 1 : 0] : m).slice(); else if (Math.abs(fl - 1) < 0.03 && !pr && !cur.edited) for (let i = 0; i < 3; i++) cur.ref[i] += 0.02 * (m[i] - cur.ref[i]);
       const r = i => clamp(m[i] / Math.max(cur.ref[i], 1e-5), 0, 2.4);
-      WaterSound.set({ trickle: sd.trickle * Math.pow(r(0), 0.8), plunge: sd.plunge * Math.pow(r(1), 0.9) + 0.3 * pr, hiss: sd.hiss * r(2) + 0.05 * pr }, sd.pitch * (1 - 0.05 * (r(1) - 1)), !heard);
+      WaterSound.set({ trickle: sd.trickle * Math.pow(r(0), 0.8), plunge: sd.plunge * Math.pow(r(1), 0.9) + 0.3 * pr, hiss: sd.hiss * r(2) + 0.05 * pr }, sd.pitch * (1 - 0.05 * (r(1) - 1)), !heard, def.lps ? def.lps(fl) : null);
       if (!heard) { heard = true; WaterSound.wake(); }
       mLast = m;
     } else if (mTick % 10 === 0) mLast = cur.water.metrics(); // (the first read-out asked for)
+    // what knocked or went into the water just now (18c-stones-and-logs.js), as far off and as much to the side as it is from the eye
+    { const B = cur.S && cur.S.bod, u = L.cfg.unit || 1; if (B) for (const [what, d, v, p, sunk] of B.heard.splice(0)) { const e = view.eye, t = view.target, x = p[0] - e[0], y = p[1] - e[1], z = p[2] - e[2], far = Math.hypot(x, y, z) || 1, a = t[0] - e[0], b = t[2] - e[2]; WaterSound.hit(what, d, v, u * far, 0.8 * (z * a - x * b) / (Math.hypot(a, b) * far || 1), sunk); } }
     const drew = drawFrame(view, n, now); // ((v75a))
     if (lifting && drew) { lifting = false; E.sent().then(() => { if (!lifting && !busy && !dead) unveil(); }); }
     { const U = cur.S && cur.S.uw, s = U && U.on && U.st; WaterSound.under(s ? s.share : 0, s ? s.m.air : 0); } // ((v105))
@@ -1057,7 +1059,7 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
       const [w, h] = (() => { const r = canvas.getBoundingClientRect(); return [Math.max(64, r.width | 0), Math.max(64, r.height | 0)]; })();
       await E.init(w, h, { canvas, noFeat: O.noFeat });
       E.onLost = () => fail(new Error('the graphics device stopped (' + E.gpuLost + ')'));
-      E.setupPost(); WaterSound.prepare();
+      E.setupPost();
       // (v57c: only the creek waits, for its rock kit. v57d: if that fails, the page still starts, with the error on the
       // veil and the Scene button over it; refuse)
       // (v63) the scene asked for (PLAY_OPTS.scene, as the tools run it), or the one chosen while the device started

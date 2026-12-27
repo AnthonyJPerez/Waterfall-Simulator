@@ -46,6 +46,12 @@ page counts, and `CHANGELOG.md` and the code count above both.
 | [scoring-sheet.md](look/scoring-sheet.md) | How to score two versions of a shot | record, 21 Dec 2026 |
 | [blender-assets.md](look/blender-assets.md) | Rocks, ground and backdrop from Blender | record, 30 Nov 2026 |
 
+## Sound
+
+| Page | What it is | Date |
+|---|---|---|
+| [sound/](sound/README.md) | What real water and stones sound like, the recordings in the page, what is still to do | current, 27 Dec 2026 |
+
 ## Engines and libraries
 
 | Page | What it is | Date |
@@ -73,6 +79,7 @@ They need Python with numpy; those in `film/` and `falling-sheet-picture.py` als
 
 - [scripts/film/](scripts/film/) measure a film: currents, speed by height, how long a pattern lives, shares of white, grey and clear. Give them a picture sequence of ours in the same way.
   `remove-private-data.py` there takes the hidden data out of a photo (needs nothing else) or a video (needs ffmpeg).
+- [scripts/sound/](scripts/sound/) fetch free recordings, make the page's sounds from them, and measure a recording or a film's sound (numpy, scipy, ffmpeg).
 - [scripts/known-answers/](scripts/known-answers/) print the numbers that the pages quote, from the formulas.
 
 ## Adding research
