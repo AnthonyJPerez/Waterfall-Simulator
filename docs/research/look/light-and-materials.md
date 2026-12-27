@@ -160,6 +160,8 @@ Ground, plants and sky are drawn once and kept while the view holds still. That 
   - Now the page asks once a second, for half a minute after the flow or the ground has changed, what the water would do (a small read-back), takes the mean of the last few answers, and lets the plants follow with a time constant of
     0.45 s. The picture is drawn anew only while a plant moves, from a change of 0.07 in lean on, and the leaves' shadows once, when it has come to rest.
 - **Plants drawn a second time along the sun's rays** give the leaves' own shapes to the shadows (`leafSh: 1`). Before, each plant threw one round soft spot (0).
+  - A leaf's shadow must fall once. The ground's own sun picture also holds the leaves' shadows, for everything up to 12 cm over the ground, and seen from above it knows no height. Plants and logs took both, so on the upright side
+    of a mossy log in Rock shoals the shadow of a fern stood a second time as dark upright bars, like a fence. Plants now read the ground's picture from just above those 12 cm.
 - **Beams of sun in the mist** (`bmS`; 0: off). For each line of sight a small picture (128 dots wide) holds the share of the mist on it that the sun reaches through the leaves: 16 looks along the line at each of four distances, weighted
   by how much of the mist's light comes from there. The gaps are the same leaf picture that makes the sun spots on the ground, read coarser. It is drawn once and kept while the view stands still. What made them read as beams was the leaves, not
   the strength: with a third of the crown open the shares run together into an even haze, with a sixth of it open (`bmP`, `bmM`) single shafts stand apart. The mist's mean light stays the same, so where no shaft falls the wood gets
