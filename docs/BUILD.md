@@ -122,8 +122,9 @@ Numbers that say how much, how strong or what colour can be marked `mediump` in 
 and work them out in half the room, by GLSL's own rule: an operation is done in half when everything in it is `mediump` or a constant. The water's
 shader (`WATER_FS` in `18-look.js`) is marked. Such a shader gets a second text beside its first (`half` in `shaders/index.jsonl`): glslang keeps the
 marks, `spirv-opt --convert-relaxed-to-half` carries them out, naga writes the WGSL (`half` in `tools/lib/convert.js`). The page uses it only for the
-trimmed copy of the shader, only where the chip has `shader-f16`, and only if the chip's own clock finds it quicker (`E.halfPick` in `03-engine.js`;
-`window.GPU_HALF = 0` never, `1` always).
+trimmed copy of the shader, only where the chip has `shader-f16`, and only if the chip's own clock finds it quicker (`halfTurn` in `03-engine.js`;
+`window.GPU_HALF = 0` never, `1` always). Each such shader is timed and chooses by itself, one after the other, about 72 pictures each (`E.halves`; Measure lists the times). In versions 121 and 122
+there was one choice for all, and the water's passes, once there were two, kept starting each other's timing again, so every chip stayed in full.
 
 Half holds about three digits, from 0.00006 to 65,504. So don't mark positions, distances along the view, normals, growing time, wave phases, or what
 something small is divided by: 0.001 times 0.001 is 0 in half, and 0 divided by 0 draws black dots. An operation stays in full as soon as one number in
@@ -163,7 +164,11 @@ its first 5 and first 9 layers alone, since a pass may not read a layer it draws
 shares from 0 to 1 are packed into one number (`both` packs, `two` unpacks). A value made in one part and used in a later one has to go through them. What takes one line to work out (`dir`, `dw`, `Fr`, `px`, the light) is worked out again instead.
 
 The last part writes every dot, also where there is no water (there it takes layer 0). So the picture need not be loaded before it. Where all four dots of a 2 x 2 block are dry, each part returns at once. Layer 0 is copied from the
-kept ground only when that changed: `GK.v` in `18-look.js` counts its changes, so whatever draws into `GK.t` has to count too. Falling water and splashes, which bend the scene with its water in it, read layer 5, which the water is done with by then.
+kept ground only when that changed: `GK.v` in `18-look.js` counts its changes, so whatever draws into `GK.t` has to count too.
+
+What lies over the water (the falling sheet, drops, a rock's splash, poured water, the view under water) bends the scene with its water in it, so it can't draw into that same picture. The picture used to be copied for it, then
+loaded and stored once for the sheet and once more for the drops. Now it stays where it is (`GS` in `18-look.js`), and `over` starts one pass into layer 5, which the water is done with by then: first the picture as it is (`pPut`), then all
+of these, one after the other. So from there on the picture is `E.hd`, and the finish and the glow read that. Where nothing falls, splashes or pours, `E.hd` is `E.hdr` and nothing is moved. That is one pass and one copy less in each picture, and 40 bytes a dot less to load and store, for the same picture to the last bit.
 
 Old shaders stay in `shaders/`, so it only grows. `npm run scenes` prints how many of them the scenes ask for.
 

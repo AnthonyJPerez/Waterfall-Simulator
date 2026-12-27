@@ -422,22 +422,25 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
     m.pipes.set(pk, null); fixBusy = true; if (first) fixTurn = -1e9; E.fixing = () => fixBusy; E._nfp = (E._nfp || 0) + 1; mk().then(x => { m.pipes.set(pk, x); fixBusy = false; }, x => { fixBusy = false; E.fixErr = String(x && x.message || x).slice(0, 300); console.warn('second shader: ' + E.fixErr); }); return null; };
   // ((v108) Half precision. A shader whose GLSL marks numbers mediump has a second text that holds and works them out in 16 bits (tools/lib/convert.js).
   // A phone's chip draws the water up to 15% faster with it, a desktop card can be slower, so each chip decides: once both trimmed copies are there
-  // they take turns for 72 pictures (full, half, half, full), the chip's clock times the pass, and the quicker one stays for the visit. The slowest
+  // they take turns for 72 pictures (full, half, half, full), the chip's clock times the pass, and the quicker one stays for the visit. ((v123) Each shader by itself, one after
+  // the other. It was one choice for all, timed on whichever came first: since the water is drawn in several passes they interrupted each other's timing, and all stayed in full.) The slowest
   // quarter of each side's times doesn't count, nor do the first eight. Without shader-f16 or a chip clock everything stays in full.
-  // window.GPU_HALF: 0 never, 1 always, 2 always and in the untrimmed shader too (to compare pictures: npm run looks). E.halfPick: '' until it is known, then 'half' or 'full'; E.halfMs: the two times
-  const HALF_N = 72; let race = null; E.halfPick = window.GPU_HALF > 0 ? 'half' : window.GPU_HALF === 0 || !dev.features.has('timestamp-query') ? 'full' : ''; if (!dev.features.has('shader-f16')) E.halfPick = 'full';
-  const halfOf = (p, m, sig) => { if (!p.e.half || E.halfPick === 'full') return null; if (m.half === undefined) { const code = fixText(p, sig, true); m.half = code ? { code, fs: null, pipes: new Map() } : null; } return m.half; };
-  const halfTurn = (p, full, half) => { if (E.halfPick) return E.halfPick === 'half' ? half : full; if (E.tm) return full;
-    if (!race || race.p !== p) { if (race) { const q = race.qs; E.sent().then(() => q.destroy()); } race = { p, qs: dev.createQuerySet({ type: 'timestamp', count: 2 * HALF_N }), n: 0, tries: race ? race.tries : 0, now: false }; }
-    if (race.n >= HALF_N) { if (!race.read) { race.read = true; halfRead(race); } return full; } if (race.tries++ > 6 * HALF_N) { E.halfPick = 'full'; return full; } // (never a pass of its own to time, or two such shaders in every picture)
+  // window.GPU_HALF: 0 never, 1 always, 2 always and in the untrimmed shader too (to compare pictures: npm run looks). E.halfPick: 'half' or 'full' for all, '' if each decides; E.halves: what each chose (pick: '' until it is known), with its two times
+  const HALF_N = 72, halves = E.halves = new Map(), hv = p => { let h = halves.get(p.key); if (!h) halves.set(p.key, h = { pick: '' }); h.p = p; return h; }, picked = p => E.halfPick || hv(p).pick; let race = null; E.halfPick = window.GPU_HALF > 0 ? 'half' : window.GPU_HALF === 0 || !dev.features.has('timestamp-query') ? 'full' : ''; if (!dev.features.has('shader-f16')) E.halfPick = 'full';
+  const halfOf = (p, m, sig) => { if (!p.e.half || picked(p) === 'full') return null; if (m.half === undefined) { const code = fixText(p, sig, true); m.half = code ? { code, fs: null, pipes: new Map() } : null; } return m.half; };
+  const halfTurn = (p, full, half) => { const k = picked(p), now = performance.now(); if (k) return k === 'half' ? half : full; if (E.tm) return full;
+    if (race && race.p !== p) { if (race.read || now - race.at < 2000) return full; const q = race.qs; E.sent().then(() => q.destroy()); race = null; } // (another one's turn; one that is drawn no more, as after a change of scene, gives its turn up)
+    if (!race) race = { p, qs: dev.createQuerySet({ type: 'timestamp', count: 2 * HALF_N }), n: 0, tries: 0, now: false }; race.at = now;
+    if (race.n >= HALF_N) { if (!race.read) { race.read = true; halfRead(race); } return full; }
+    if (++race.tries > (race.n ? 6 * HALF_N : 40)) { const q = race.qs; E.sent().then(() => q.destroy()); race = null; hv(p).pick = 'full'; return full; } // (never a pass of its own to time)
     race.now = true; return [full, half, half, full][race.n & 3]; };
   const halfMarks = () => { const R = race, i = R.n++; R.now = false; return { querySet: R.qs, beginningOfPassWriteIndex: 2 * i, endOfPassWriteIndex: 2 * i + 1 }; };
   const halfRead = async R => { const own = []; try { await E.sent(); const size = 16 * HALF_N, a = dev.createBuffer({ size, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }), b = dev.createBuffer({ size, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }); own.push(a, b);
       const en = dev.createCommandEncoder(); en.resolveQuerySet(R.qs, 0, 2 * HALF_N, a, 0); en.copyBufferToBuffer(a, 0, b, 0, size); dev.queue.submit([en.finish()]); await b.mapAsync(GPUMapMode.READ);
       const t = new BigUint64Array(b.getMappedRange()), ms = [[], []]; for (let i = 8; i < HALF_N; i++) ms[(i + 1 >> 1) & 1].push(Number(t[2 * i + 1] - t[2 * i]) / 1e6);
       const mean = l => { const k = l.sort((x, y) => x - y).slice(0, Math.ceil(0.75 * l.length)); return k.reduce((x, y) => x + y, 0) / k.length; }, [full, half] = ms.map(mean);
-      E.halfMs = { full, half }; E.halfPick = half > 0 && half < 0.98 * full ? 'half' : 'full';
-    } catch (e) { E.halfPick = 'full'; console.warn('half precision: ' + String(e && e.message || e).slice(0, 200)); } finally { for (const x of own) x.destroy(); R.qs.destroy(); if (race === R) race = null; } };
+      Object.assign(hv(R.p), { full, half, pick: half > 0 && half < 0.98 * full ? 'half' : 'full' });
+    } catch (e) { hv(R.p).pick = 'full'; console.warn('half precision: ' + String(e && e.message || e).slice(0, 200)); } finally { for (const x of own) x.destroy(); R.qs.destroy(); if (race === R) race = null; } };
   const scratch = new Map(); const scratchDepth = (w, h) => { const k = w + 'x' + h; let d = scratch.get(k); if (!d) { if (scratch.size > 12) { for (const x of scratch.values()) gGone(x.t); scratch.clear(); } const t = gTex({ size: [w, h], format: 'depth24plus', usage: TU.RENDER_ATTACHMENT }, 'scratch depth'); d = { t, v: t.createView() }; scratch.set(k, d); } return d.v; };
   // (v63) the scratch depth buffers let go (a scene unloaded: E.resetShared); they are made again as draws ask for them
   E.dropScratch = function () { E.flush(); for (const x of scratch.values()) gGone(x.t); scratch.clear(); };
@@ -524,7 +527,7 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
     }
     if (pipe.soon) { if (pipe.pipe) p.pipes.set(pk, pipe = pipe.pipe); else onTape(); }
     if (p.fx && !o.odd && !pipe.soon) { const m = fixed(p, sig); if (m) { const get = m => fixPipe(m, pk, () => dev.createRenderPipelineAsync(pipeDesc(m.fs || (m.fs = dev.createShaderModule({ code: PRE + m.code })))), !!p.e.half); // ((v102e))
-      const h = halfOf(p, m, sig), q = h && E.halfPick === 'half' ? null : get(m), hq = h && get(h); pipe = q && hq ? halfTurn(p, q, hq) : hq || q || pipe; } }
+      const h = halfOf(p, m, sig), q = h && picked(p) === 'half' ? null : get(m), hq = h && get(h); pipe = q && hq ? halfTurn(p, q, hq) : hq || q || pipe; } }
     if (ringAt + p.slot > RING) E.flush();
     const at = ringAt; if (p.ubSize) { stage.set(p.b, at); ringAt += p.slot; }
     const cv = o.clear ? { r: o.clear[0], g: o.clear[1], b: o.clear[2], a: o.clear[3] } : undefined;
