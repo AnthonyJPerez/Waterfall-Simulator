@@ -152,12 +152,13 @@ Ground, plants and sky are drawn once and kept while the view holds still. That 
 - **While the view turns there is one round, not eight.** Each dot then takes six looks for a leaf's shadow and two directions for contact shade, in an order that differs from dot to dot, and that order showed as rows of dark dots on
   leaves. The four dots of a square share out one order between them now, and each takes the mean of the four through the screen derivatives (`dFdxFine`), where they lie on one surface: four times the looks for the same reads.
   So contact shade needs only one direction a dot there (`aoN: 1`; 2: as before), half the reads. In Forest creek the first picture of a view differs by 1.5 of 255 on average between the two, and 0.4% of the dots by more than 16.
-- **Plants that lie over with fast water: made, and switched off** (`plL: [0, 1]`; on: `[0.25, 1]`). In a flood of 296 L/s Forest creek's ferns stood upright in the current. Each plant now looks up the water round its foot: the push is the speed squared times the share of its height that is
-  covered, and the lean is push / (push + 0.25), in m²/s², so a covered fern lies over by four fifths at 1 m/s. The 0.25 is judged by eye, not measured.
+- **Plants lie over with fast water** (`plL: [0.25, 1]`; first 0: upright). In a flood of 296 L/s Forest creek's ferns stood upright in the current. Each plant looks up the water round its foot: the push is the speed squared times the
+  share of its height that is covered, and the lean is push / (push + 0.25), in m²/s², so a covered fern lies over by four fifths at 1 m/s. The 0.25 is judged by eye, not measured.
   - Tilting the plant as one stiff piece is wrong for a rosette: the fronds that point upstream rise like a fan. Each frond turns into the current by itself, more the further from the root, and keeps its length.
-  - It is looked up 1, 3, 8 and 20 seconds after the flow or the ground has changed, not in every frame, because leaves and their shadows are kept pictures.
-  - Why it is off: on a graphics card they end up right, but they stood upright in the flood for eight seconds and then lay flat from one picture to the next. Each look also started the whole kept picture anew, in every scene, even
-    where no plant leaned: leaves had rough edges for four to ten pictures. The lean has to ease in over a second or so, and the picture may start anew only when a plant has moved.
+  - What failed (v120's test page): looked up 1, 3, 8 and 20 seconds after the flow had changed and set at once. On a graphics card the ferns stood upright in the flood for eight seconds and then lay flat from one picture to the next, and
+    each look started the whole kept picture anew, in every scene, even where no plant leaned: leaves had rough edges for four to ten pictures.
+  - Now the page asks once a second, for half a minute after the flow or the ground has changed, what the water would do (a small read-back), takes the mean of the last few answers, and lets the plants follow with a time constant of
+    0.45 s. The picture is drawn anew only while a plant moves, from a change of 0.07 in lean on, and the leaves' shadows once, when it has come to rest.
 - **Plants drawn a second time along the sun's rays** give the leaves' own shapes to the shadows (`leafSh: 1`). Before, each plant threw one round soft spot (0).
 - **Beams of sun in the mist** (`bmS`; 0: off). For each line of sight a small picture (128 dots wide) holds the share of the mist on it that the sun reaches through the leaves: 16 looks along the line at each of four distances, weighted
   by how much of the mist's light comes from there. The gaps are the same leaf picture that makes the sun spots on the ground, read coarser. It is drawn once and kept while the view stands still. What made them read as beams was the leaves, not
@@ -176,3 +177,42 @@ This plan rests on reading the source and notes, two measured frame pairs, and c
 - **Versions on npm today:** three 0.188.0, tweakpane 4.0.5, playwright 1.66.1.
 
 Not checked: whether the water's state can be saved and reloaded exactly (only `setWater` and `readCore` exist today), the cost of any item on a real GPU or a phone, and the three clip pairings marked "matched by name".
+
+## Wet rock (v121)
+
+Measured on film, in the shade, as shown (of 255), and the share of dots that stand out from the median of their 9 x 9 neighbours by more than 50:
+
+| Where | Rock's median | Glints |
+|---|---|---|
+| film 41600391, steep wet face | 80 | 20 % |
+| film 41600391, stones farther off | | 31 % |
+| film 5301229, four stones | 44 to 47 | 10 to 17 % |
+| Forest creek, v120 | 17 to 33 | 0 to 0.4 % |
+| Forest creek, v121 | 31 to 79 | 0.2 to 6 % |
+
+- **How dark a water film makes a stone.** The film throws part of the stone's own light back at its upper side, and that part has to pass the stone again. Of a stone with brightness a, 0.565 a / (1 - 0.435 a) gets out (Angstrom 1925, water's
+  index 1.33). A dark stone keeps 0.57 to 0.6 of its brightness. Ours kept 0.35 to 0.45, and wet rock in the shade was nearly black. Under water nothing has changed.
+- **What makes it look wet is the pattern of the mirroring, not its amount.** An even sheen (`gliA`, the last number) only turned the rock grey. The film follows the stone's relief, and each slope mirrors another part of the wood: dark
+  leaves, or the light between them, about 2.5 times as bright as the mean sky. Read along the scan's own relief, nine times as steep as the stone is lit with, the bright places gather along layers and cracks, as on the slab in 41600391 (`wgl`; first 0: as before).
+- **What failed.** Grains of noise 6 mm wide in place of the relief gave the right share of glints and read as frost or spray. With 10 mm they were blobs. A steeper relief for the sun's glint alone changed nothing in the shade.
+- Moss and litter take no part: glints on moss looked like frost. The light between leaves is haze and cloud, nearly white (162, 163, 171 beside rock of 85, 79, 77), so the sky's blue is taken down to a third.
+- **Only under leaves.** The 2.5 times holds where light falls between leaves. In Garden falls, with an open sky, the same factor made single grains white, like frost on the dark faces. The scenes' own switch for a canopy (`CANOPY_SKY`) decides
+  now, and grains finer than one and a half dots of the picture fade out.
+
+## Rock carried to a garden (v121)
+
+Garden falls' stones beside the owner's [garden-fall](../films/our-own/README.md). In the film no stone is round except the worn ones in the pool. Medians as shown (of 255), and red over blue:
+
+| Stone in the film | Colour | Red over blue |
+|---|---|---|
+| cream, in the sun | 173 to 186, 161 to 174, 161 to 177 | 1.05 to 1.07 |
+| rust brown, wet | 120, 83, 75 | 1.6 |
+| rust brown, dry | 76 to 138, 61 to 112, 57 to 106 | 1.2 to 1.3 |
+| slate | 55, 57, 71 | 0.8 |
+
+- **Shape.** Three tries, drawn as bare grey ground first. Edges that wander by noise and curved ledges looked like the contour lines of a map. Faces in upright chunks of 6 to 13 cm looked like basalt columns. What reads as broken rock is flat facets only
+  (`brokenH`): four sides, each a little askew and with a piece of its upper edge gone, two or three corners knocked off, two facets across the top, ledges along the bedding, and a crack in every other stone.
+- **Colour.** Cream, tan, grey and slate stones side by side, each with its own share of rust that has seeped in along cracks. The first rust was too orange (red over blue 2.2, as shown). The ground shader took rust for leaf litter, so a scene can now mark
+  its bare rock (roughness 0.2 in the colour map, with `matL` 2).
+- **Surface.** The scan of split rock (`matK` 1) did more than any colour: cracks and dark hollows make the faces read as stone. With the weathered scan they looked like clay.
+- **Moss.** The film has nearly none on its stones. `moss` went from 0.75 to 0.3, and what is left sits on level tops away from the stream.
