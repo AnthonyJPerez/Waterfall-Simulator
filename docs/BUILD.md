@@ -160,7 +160,8 @@ pass, and the next pass finds what it meets. Before version 123 one shader did b
 
 Births fall on whole blocks of 4 x 4 places, because one birth makes its whole block wait: one block out of each run of blocks, at a place that changes, so that the number stays steady. With dice for each block it swung by a sixth in Dribbly stream.
 
-In microseconds on a desktop graphics card, before and after: Small creek 149 and 69 at 30 pictures a second, 248 and 82 at 15; Forest creek, which had a pass for each step of its own, 123 and 68, then 245 and 73. The water in the air stayed the same within 1%
+In microseconds on a desktop graphics card at 30 pictures a second, before and after: Small creek 144 and 98, Forest creek 132 and 92. Without the ifs in `born` it was 68 and 65 there, but a phone's chip works on through a dot that is let go, so they stay.
+Where those two reads stand, inside the ifs or ahead of them, makes no difference. The water in the air stayed the same within 1%
 in Small creek, Garden falls and Dribbly stream. In Desk fountain it is 3% more at 30 pictures a second than it was, and closer to the count at 60: 70,500 beside 71,500, before 68,500.
 
 ## Checking the look
