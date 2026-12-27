@@ -1,6 +1,6 @@
 # Creek Lab
 
-Real-time WebGPU water in one web page: nine scenes from a desk fountain to a creek. `README.md` says what is where,
+Real-time WebGPU water in one web page: ten scenes from a desk fountain to a creek. `README.md` says what is where,
 `docs/BUILD.md` how the build works; read that one before touching a shader or the tools. `docs/research/README.md` lists what we know about real
 water and what was tried and failed; look there before work on the water or its look, and add what you find out in the same pull request.
 
@@ -10,7 +10,7 @@ with their hidden data taken out, in `docs/research/films/our-own/` (its `README
 
 ## Commands
 - `npm run build` makes `dist/creek-lab.html` and `dist/site/`. `npm start` serves `src/` on localhost.
-- `npm run check` before every commit. `npm run scenes` before every pull request (all nine scenes, a few minutes).
+- `npm run check` before every commit. `npm run scenes` before every pull request (all ten scenes, a few minutes).
 - `npm run things` (three seconds) after a change to how stones and logs move, or to Jolt's version: it compares them with known answers.
 - `npm run shaders` after any change to GLSL, committed with that change. It needs naga 30.0.2, and glslang and spirv-opt for shaders with `mediump` in them.
 - `npm run looks` before a pull request that changes what is seen: it says what moved in each scene's picture since the last release, and which

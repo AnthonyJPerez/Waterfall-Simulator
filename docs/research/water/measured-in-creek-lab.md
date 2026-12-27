@@ -150,6 +150,12 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   a slope of 5 m and more, or on the face of a dam.
 - **The foot of a chute:** a real jump is about 35 incoming depths long (Chanson: roller / depth = 160 tanh(Fr / 20) − 12). Water worked out by depth alone makes it one cell long, a pointed heap
   30 cm high. The cure is turbulence that the flow makes when it loses head, carries along and lets press only along the stream (`JUMP_A`). Pressing to all sides digs a hole.
+- **A smooth pale lid on a stone under a fall** (Rock shoals, Small creek at 84 L/s) had two causes. The streaks were drawn in Rock slide only, every other scene showed the same air as an even veil: they
+  are one rule now (`chV`). And water splashed onto the stone kept the 95% of air of the froth it came from. Water that shoots down a slope holds three quarters at most (Straub and Anderson 1960).
+- **Black flecks with cut edges where fast water slows down** (Garden falls, Small creek, Forest creek and the shoal at high flow, Rock slide's landing): the bubble map marks water that shoots down
+  rock, so that its air is drawn as a chute's white and not a second time as a cloud. Map and drawing each decided by their own limit, and water between the two limits was drawn by neither: no foam, no
+  cloud, bare rock in the middle of the white. What the chute's rule doesn't draw is now drawn as a cloud (`chM`). It changes 0.4 % of Garden falls' picture at 136 L/s and 0.06 % of Rock slide's at
+  80 L/s, all or nearly all of it lighter. Found by painting the foam's share, the air and the mark in flat colours; steepness, small waves, holes in the surface and thrown-up drops had all looked likely and were not it.
 
 ## Thin water on steep rock
 
@@ -173,7 +179,7 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **None below 0.23 m/s.** Above it two sets stand on running water: long ones of 0.55 U² m (Dolcetti 2016, Horoshenkov 2013, and our own fit) and fine ones by surface tension, 10 mm at 0.25
   m/s, 6 at 0.3, 4 at 0.35, 3 at 0.4, 2 at 0.5. Height about 7.4 mm × U^2.8, ± 28%.
 - **On film the fine ones flicker,** gone in under 0.1 s; only 1 to 2% of the pattern stands still. That is the waves' own beat: a ripple of 1 cm swings 25 times a second
-  (ω² = g k + σ k³ / ρ). Share of the pattern that is still alike after one picture: 41695293 0.20 (0.02 s), nps-rocky-mountain-riffle 0.24 (0.04 s), 41596103 0.57 (0.017 s) and 0.12 (0.033 s).
+  (ω² = g k + σ k³ / ρ). Share of the pattern that is still alike after one picture: 41695293 0.20 (0.02 s), nps-rocky-mountain-riffle 0.24 (0.04 s), 41596103 0.57 (0.017 s) and 0.12 (0.033 s) of film; that film is slowed about 4 times, so 0.004 and 0.008 s of real time.
 - **They cover a riffle from bank to bank** (41695293, seen from about a metre). Contrast of the pattern between 3 and 20 dots of a picture 720 wide, as the spread of the logarithm of the light: 0.27
   on film, 0.19 in the gravel stream up to version 117, 0.21 (at 0.3 m/s) and 0.27 (faster) with ripples that beat (`swF`: slope 0.6, humps of 11 mm);
   0.17 of that pattern is still alike after 0.02 s. The stones on the bed then show only as soft patches of
@@ -196,11 +202,18 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   a 55 cm grid, slow the gravel stream from 0.415 to 0.370 m/s (flow over cross-section, 32 L/s) and leave 55% of it over a Froude number of 0.41. 14 stones look scattered and slow it almost
   as much (0.377). Cones with flat cuts looked like thimbles: a stream wears stones round (`RIFFLE_ROCKS`).
   In the kept water half of them stood out by more than 4 cm, up to 9, and looked too tall; lower ones of 21 to 30 cm (half under 2 cm) keep the same mean speed, 0.37 m/s.
+- **Banks of a riffle are heaps of round cobbles,** not plates of gravel (cobble-riffle-sharp, 41695293, 1215761): 13 to 34 cm long, thickest along the edges of the water, with little bare sand. In the
+  gravel stream they lie only where the ground is dry at the normal flow, so the stream stays as it was: wet area 14.35 and 14.24 m², speed along it 0.359 and 0.356 m/s, 56 and 53% of it riffle
+  before and after (`ROUND_COBBLES`).
 - **A creek's steps are rows of single blocks,** not a ruled edge (films 41600391, 5717357, creek-through-ferns). In Small creek each step's edge is now cut into blocks 10 to 25 cm wide, broken off up to
   7 cm back or forth, their tops up to 2 cm higher or lower than the next one's, with a joint between. A lip's depth is 1 to 3 cm there, so 2 cm is as much as the tops may differ: the eleven steps
   still run over 86% of their width, as with straight edges, and the quarter of a step with the most water carries 27 to 73% of it (31 to 83% before). The mean speed stays, 0.173 m/s
   (0.165 before; Comiti 2007 gives 0.15 to 0.21), and so do the shares of pool, run, riffle and shooting water (52 / 20 / 14 / 14%). Stones are blocks with a tilted top, six uneven sides, two broken
   corners and a few ledges along the bedding (`crRock`); smooth domes gave wet rock no faces to glint on.
+- **A ledge is lit from the viewer's side** (5580682): with the sun behind Rock shoals' ledges their upright faces, which fill the view, had a median of 11, 10, 10 of 255 at the lowest flow, against
+  62, 35, 26 in the film, and the ledge's shade lay on the pool in front as a dark patch. With the sun in front, the middle of the pool goes from 36, 31, 20 to 91, 67, 43.
+- **A relief must be stored without loss.** Stones looked like woven cloth from near, in low sun: WebP packs blocks of 4 × 4 dots, and the steps at the blocks' edges were 1.82 times as large as the
+  others (weathered stone; 1.32 split stone). A colour hides that; a slope taken from the relief shows it. Moss, litter and gravel reliefs have 1.15 to 1.30 and hide it in their own roughness.
 - **Water starts to move stones** at about 0.6 to 0.7 m/s for 2 cm, 1.2 for 9 cm, 1.7 for 30 cm. Novak and Nalluri's flume formula (1984) gives 0.60, 1.02 and 1.62.
 - **How steep a heap of pebbles stands** depends on the pour: 35 to 39 degrees from 3 cm above it, 17 to 31 from 25 cm.
 - **What they take from the water** has to be the same sum on both sides. With two sums the water lost only 34 to 41% of what stones gained.

@@ -21,7 +21,7 @@ The traps in `CLAUDE.md` ("Shader traps") hold for every line here. More on them
 - A thin line is drawn at least two dots wide and fainter, never thinner: it breaks into dashes otherwise.
 
 Then:
-- `npm run shaders` for all nine scenes, committed with the change: each scene has its own copy of nearly every shader.
+- `npm run shaders` for all ten scenes, committed with the change: each scene has its own copy of nearly every shader.
 - `npm run looks` says what moved in the pictures and whether a known fault is back; `npm run same -- --against <commit>` says at which step the
   numbers part. A change meant only for speed parts nowhere, or in the last digits.
 - A new look value goes in with the number that turns it off, so that it can be compared on and off, and so that a fault it cures can be put in

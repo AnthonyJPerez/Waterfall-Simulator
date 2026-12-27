@@ -77,7 +77,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     },
     // (no-falls scenes) lps: litres a second put into the scene at a flow setting (each puts its water in through the bed)
     braid: {
-      label: 'Braided gravel stream', sl: { sigK: 1 /* ((v117) a clear stream's own absorption: 0.30, 0.08, 0.12 for each metre. It was 1.35, 0.48, 0.36: green pools */, watS: [0.667,0.5,1], watC: [0.7,0.75,0.75], exposure: 0.36, ambK: 1.5, open: 1, sandK: 1, matG: 1, matV: 2, matB: 1.5, matM: 0.7, sat: 0.95, sun: [-0.41,0.53,-0.74], sunT: [1.05,0.98,0.88], ambT: [0.95,0.98,1.05], sunK: 2.4, canK: 0, hz: [0.95,0.92,0.88], hzA: 0.38, hz0: 5, hzL: 14, hzS: 1.2, hzY: 0.6, hzB: 2.5, hzH: 7, glow: 0.38, glowT: 1.2, foc: 0.25, focN: 0.2, focR: 2, back: 0.3, glint: 14, rimK: 0, mirK: 1.6, gSh: [0.98,0.99,1.03], gHi: [1,1,0.98], con: 0.5, vig: 0.3 }, plants: 'braid', blurb: 'Shallow threads of water splitting across a gravel bed', setup: () => SCENES.braidWide.setup(), release: () => SCENES.braidWide.release(), simDt: 0.004, warm: 8, fov: 0.62,
+      label: 'Braided gravel stream', sl: { sigK: 1 /* ((v117) a clear stream's own absorption: 0.30, 0.08, 0.12 for each metre. It was 1.35, 0.48, 0.36: green pools */, watS: [0.667,0.5,1], watC: [0.7,0.75,0.75], exposure: 0.42, ambK: 1.5, open: 1, sandK: 1, matG: 1, matV: 2, matB: 1.5, matM: 0.7, sat: 0.95, sun: [-0.41,0.53,-0.74], sunT: [1.05,0.98,0.88], ambT: [0.95,0.98,1.05], sunK: 2.4, canK: 0, hz: [0.62,0.70,0.72], hzA: 0.24, hz0: 5, hzL: 14, hzS: 1.2, hzY: 0.6, hzB: 2.5, hzH: 7, glow: 0.38, glowT: 1.2, foc: 0.25, focN: 0.2, focR: 2, back: 0.3, glint: 14, rimK: 0, mirK: 1.6, gSh: [0.98,0.99,1.03], gHi: [1,1,0.98], con: 0.5, vig: 0.3 }, plants: 'braid', blurb: 'Shallow threads of water splitting across a gravel bed', setup: () => SCENES.braidWide.setup(), release: () => SCENES.braidWide.release(), simDt: 0.004, warm: 8, fov: 0.62,
       tall: { eye: [11.44, 1.86, 3.71], target: [7.5, 0.42, 3.9] }, eye: [11.44, 1.75, 3.71], target: [7.4, 0.4, 3.9],
       post: { exposure: 0.66 },
       fix(t) { t[0] = clamp(t[0], 1.0, 11.0); t[2] = clamp(t[2], 1.5, 6.5); t[1] = 0.5 - 0.02 * t[0]; },
@@ -95,20 +95,29 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       sound: { trickle: 0.35, plunge: 0.02, hiss: 0.02, pitch: 1.3, ref: [[0.000847, 0.0000831, 0.00232], [0.000867, 0.0000467, 0.00234]] }
     },
     slide: {
-      label: 'Rock slide', sl: { mud: 0.4, foamTau: 1.2, mirF: 0, chV: [0.55, 0.35, 1.8, 1], chN: [0.6, 0.35, 0.45], chDp: 0.15, chEd: 0.3, chLo: 0.27, chuteW: 1, exposure: 0.5, con: 0.7, ambK: 2.2, canK: 0.1, canS: 1.2, canC: 0.35, canW: 0.12, matC: 0.8, matV: 1, matB: 2, matK: 1, steep: 99, moss: 0.08, sun: [-0.431,0.902,-0.021], sunT: [1,0.985,0.95], ambT: [0.98,0.98,1], sunK: 1.4, hz: [0.75,0.78,0.8], hzA: 0.08, hz0: 4, hzL: 12, hzS: 0.3, glow: 0.22, glowT: 1.1, foc: 0.3, focN: 0.4, focR: 1.2, back: 0.9, glint: 1, rimK: 0.1, mirK: 1.2, gSh: [0.95,0.98,1.05], gHi: [1,1,1], sat: 0.95, vig: 0.4 , chuteN: 42, chopS: 0.4, chopF: 12,  }, plants: 'slide', blurb: 'Water sliding down a steep rock slab into a pool', setup: () => SCENES.slideWide.setup(), release: () => SCENES.slideWide.release(), simDt: 0.002, warm: 8, fov: 0.62, maxSteps: 24,
+      label: 'Rock slide', sl: { mud: 0.4, foamTau: 1.2, mirF: 0, exposure: 0.5, con: 0.7, ambK: 2.2, canK: 0.1, canS: 1.2, canC: 0.35, canW: 0.12, matC: 0.8, matV: 1, matB: 2, matK: 1, steep: 99, moss: 0.08, sun: [-0.431,0.902,-0.021], sunT: [1,0.985,0.95], ambT: [0.98,0.98,1], sunK: 1.4, hz: [0.75,0.78,0.8], hzA: 0.08, hz0: 4, hzL: 12, hzS: 0.3, glow: 0.22, glowT: 1.1, foc: 0.3, focN: 0.4, focR: 1.2, back: 0.9, glint: 1, rimK: 0.1, mirK: 1.2, gSh: [0.95,0.98,1.05], gHi: [1,1,1], sat: 0.95, vig: 0.4 , chopS: 0.4, chopF: 12,  }, plants: 'slide', blurb: 'Water sliding down a steep rock slab into a pool', setup: () => SCENES.slideWide.setup(), release: () => SCENES.slideWide.release(), simDt: 0.002, warm: 8, fov: 0.62, maxSteps: 24,
       tall: { eye: [7.8, 1.6, 2.45], target: [4.4, 0.95, 2.5] }, eye: [7.7, 1.25, 1.7], target: [4.3, 1, 2.5],
       post: { exposure: 0.65 },
       fix(t) { t[0] = clamp(t[0], 0.8, 7.4); t[2] = clamp(t[2], 1.2, 3.8); t[1] = t[0] < 1.7 ? 1.95 : t[0] > 5.1 ? 0.55 : 2.0 - 0.4348 * (t[0] - 1.7); },
       box() { }, dist: [0.8, 7], rock: 0.15,
       lps: f => 20 * f,
       sound: { trickle: 0.3, plunge: 0.4, hiss: 0.35, pitch: 1.0 }
+    },
+    shoal: {
+      label: 'Rock shoals', sl: { mud: 0.5, sigK: 1, exposure: 0.74, con: 0.65, ambK: 2.2, canK: 0.3, canS: 1.2, canC: 0.35, canW: 0.12, matC: 0.8, matV: 1, matB: 2, matK: 1, matL: 0, moss: 0.05, sun: [0.42,0.80,-0.42], sunT: [1,0.97,0.9], ambT: [0.96,0.98,1.02], sunK: 1.5, hz: [0.75,0.78,0.8], hzA: 0.1, hz0: 5, hzL: 14, hzS: 0.3, glow: 0.22, glowT: 1.1, foc: 0.3, focN: 0.4, focR: 1.5, back: 0.8, glint: 4, rimK: 0.1, mirK: 1.2, sat: 0.85, vig: 0.35 }, plants: 'shoal', blurb: 'A wide stream running shallow over broken rock ledges', setup: () => SCENES.shoalWide.setup(), release: () => SCENES.shoalWide.release(), simDt: 0.0025, warm: 10, fov: 0.62, maxSteps: 24,
+      tall: { eye: [7.3, 1.5, 3.7], target: [3.9, 0.55, 2.0] }, eye: [7.7, 1.5, 3.1], target: [3.6, 0.6, 2.7],
+      post: { exposure: 0.8 },
+      fix(t) { t[0] = clamp(t[0], 0.9, 7.2); t[2] = clamp(t[2], 1.0, 5.0); t[1] = t[0] < 3.7 ? 0.95 - 0.1 * (t[0] - 1.1) : 0.56 - 0.05 * (t[0] - 3.7); },
+      box() { }, dist: [0.8, 7], rock: 0.18,
+      lps: f => 120 * f,
+      sound: { trickle: 0.35, plunge: 0.45, hiss: 0.25, pitch: 1.0 }
     }
   };
   // (v63) cur: the scene entered and drawn (null while a switch is under way); name: its key; live: the one scene built
   // now (its key, what its setup made: L, P and so on, and its owner), or the one being built
   let cur = null, name = null, live = null;
   // the picker's order, and that of PLAY.switchScene() with no scene named
-  const ORDER = ['desk', 'falls', 'creek', 'garden', 'brook', 'dribble', 'braid', 'spring', 'slide'];
+  const ORDER = ['desk', 'falls', 'creek', 'garden', 'brook', 'dribble', 'braid', 'spring', 'slide', 'shoal'];
   // (v57d) a scene that cannot be built on this page (the creek, when its sets are missing, damaged or undecodable) is
   // refused for the rest of the visit: (v63) listed in the picker but disabled, with its reason
   const refused = {};
