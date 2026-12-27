@@ -216,3 +216,22 @@ Garden falls' stones beside the owner's [garden-fall](../films/our-own/README.md
   its bare rock (roughness 0.2 in the colour map, with `matL` 2).
 - **Surface.** The scan of split rock (`matK` 1) did more than any colour: cracks and dark hollows make the faces read as stone. With the weathered scan they looked like clay.
 - **Moss.** The film has nearly none on its stones. `moss` went from 0.75 to 0.3, and what is left sits on level tops away from the stream.
+
+## Broad leaves (v121)
+
+Spring pool's skunk cabbage read as signs cut from green card. Three things were wrong, in the order of how much each gave away:
+
+- **The leaf was flat.** A broad leaf is folded along its rib and its rim goes up and down, so its two halves never take the light alike. Each half is
+  now a piece of its own with its own normal, folded by 14 to 34 degrees near the stalk and half of that at the tip (`fold` and `wave` in `strip`).
+- **Its picture had no surface**: an even green with thin straight-ended lines. The side veins now leave the rib at a wide angle, arch towards the tip and
+  run along the rim, and the leaf is blistered between them, which is what makes it shine unevenly.
+- **Nothing had happened to it.** Slug holes, a browned tip, yellower patches and small brown spots; a notch with square corners in the old outline is gone.
+
+The mean colour and the share of light that comes through are those of the old leaf; its tint is a little yellower, since leaves that faced the sky
+looked like mint.
+
+### Tried and left out: small shadows out of the scans' relief
+
+Six looks along the sunlight in the scan's height picture, so that pebbles, dry leaves and cracks shade themselves. Tried on the scans alone first: with the relief at its true size (20 mm
+for the gravel, 24 mm for split rock) and a sun 45 to 53 degrees up, 0.3 to 0.6 % of the dots at 2 mm a dot fall into such a shadow, and 2 % with the gravel two and a half times as high. At the distance of
+our first views a dot is 3 to 5 mm wide, so even less is left. The scans' colour pictures and `mAO` already hold the dark rims. Seven more reads a dot are not worth that. It would pay under a sun lower than 25 degrees.
