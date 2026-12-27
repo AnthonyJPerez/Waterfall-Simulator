@@ -104,6 +104,15 @@ Half holds about three digits, from 0.00006 to 65,504. So don't mark positions, 
 something small is divided by: 0.001 times 0.001 is 0 in half, and 0 divided by 0 draws black dots. An operation stays in full as soon as one number in
 it is not marked, so one unmarked value is enough to protect a line.
 
+### The order of a long shader
+
+A graphics card keeps the numbers a dot still needs in a small, fixed store. The more numbers one dot holds at once, the fewer dots the card works on side by side. The water's shader is so
+long that this counts beside the work itself: with the patterns of the foam first, and not last, it holds 151 numbers at its fullest place in place of 188 (Forest creek, counted with Mesa's
+compiler for an NVIDIA chip). The picture is the same in every dot.
+
+So work something out just before it is used, finish it, and carry on only its result: one number for how bright the foam is, not the five it came from. In `WATER_FS` that means: patterns,
+the surface's shape, the light on the foam, the sun, the bed, the bubbles' light, the mirrors, and then all of it together. A new pattern belongs with the patterns, not before the last line.
+
 Old shaders stay in `shaders/`, so it only grows. `npm run scenes` prints how many of them the scenes ask for.
 
 ## Checking the look
