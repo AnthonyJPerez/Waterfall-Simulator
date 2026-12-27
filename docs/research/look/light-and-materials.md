@@ -229,3 +229,9 @@ Spring pool's skunk cabbage read as signs cut from green card. Three things were
 
 The mean colour and the share of light that comes through are those of the old leaf; its tint is a little yellower, since leaves that faced the sky
 looked like mint.
+
+### Tried and left out: small shadows out of the scans' relief
+
+Six looks along the sunlight in the scan's height picture, so that pebbles, dry leaves and cracks shade themselves. Tried on the scans alone first: with the relief at its true size (20 mm
+for the gravel, 24 mm for split rock) and a sun 45 to 53 degrees up, 0.3 to 0.6 % of the dots at 2 mm a dot fall into such a shadow, and 2 % with the gravel two and a half times as high. At the distance of
+our first views a dot is 3 to 5 mm wide, so even less is left. The scans' colour pictures and `mAO` already hold the dark rims. Seven more reads a dot are not worth that. It would pay under a sun lower than 25 degrees.
