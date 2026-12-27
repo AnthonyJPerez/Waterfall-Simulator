@@ -176,6 +176,9 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   - More light on foam shows nothing, the picture's tone curve ends near 205 of 255. Only darker gaps do, and both the foam on top and the bubbles below have to give way: either alone still closes the sheet.
   - Only water that is fast for its depth. At the foot of Forest creek's drops it is 6 to 18 cm deep at a Froude number of 0.5 to 2. In Rock slide's pool, 24 to 41 cm deep at 0.25 to 0.5, the same streaks looked painted on:
     there the water wells up in lumps.
+- **Froth at a fall's foot has to know which water the fall lands in.** A strand that falls past a ledge has the ledge's own water straight below it, 25 cm above the pool, and was drawn as froth from
+  there down: a white bar with a blunt end. The height counts from the lowest water deeper than 2 cm round the piece and one and a half cells on along its way now (`ftB`). Two and a half or four cells on
+  miss narrow pools between stones, and the bar is back.
 - **Straight-edged pieces on crooked steps** came from rules that went by the slope of each triangle of the water's mesh: one white, the next clear, the next left out. By the surface's own slope, which changes evenly
   across them (`trS`), the large pieces are gone. Any rule that goes by slope has to use that one.
 
