@@ -176,9 +176,12 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   - More light on foam shows nothing, the picture's tone curve ends near 205 of 255. Only darker gaps do, and both the foam on top and the bubbles below have to give way: either alone still closes the sheet.
   - Only water that is fast for its depth. At the foot of Forest creek's drops it is 6 to 18 cm deep at a Froude number of 0.5 to 2. In Rock slide's pool, 24 to 41 cm deep at 0.25 to 0.5, the same streaks looked painted on:
     there the water wells up in lumps.
-  - Only water of a middling depth, counted in widths of a streak (1.1 cm in both scenes, 2.2 in Rock slide at 80 L/s): from 5 to 9 on, up to 11 to 15 (`runT`). At the left foot of Rock shoals' ledge it is 3.8 cm deep, 3 to 4
+  - Only water of a middling depth, counted in widths of a streak (1.1 cm in both scenes, 2.2 in Rock slide at 80 L/s): from 8 to 12 on, up to 25 to 40 (`runT`). At the left foot of Rock shoals' ledge it is 3.8 cm deep, 3 to 4
     widths: there the dark bands were bare red rock, upright stripes like piano keys. In Rock slide's landing heap at 80 L/s it is 32 cm, 15 widths: one striped column stood in the white. Limits by how thick the
     bubbles are, or by depth in metres, did not part these from Forest creek's foot (6 to 16 cm). What the bands take away also never uncovers the bed: foam opens only as far as the bubbles below hide it.
+  - First those limits were 5 to 9 and 11 to 15. On a graphics card that left the upper two thirds of Forest creek's sheet smooth white again (0.08 and less in two of four patches a hand wide; film 5301229 0.15
+    to 0.44), and at 296 L/s nearly all of it. With 8 to 12 and 25 to 40 soft bands lie over the whole sheet (0.07 to 0.16), and the striped band in Rock shoals at 480 L/s is half as wide. The price: a few soft
+    grey bands down the middle of Rock slide's heap at 80 L/s. They look like foam in motion, and no ground shows through.
 - **Froth at a fall's foot has to know which water the fall lands in.** A strand that falls past a ledge has the ledge's own water straight below it, 25 cm above the pool, and was drawn as froth from
   there down: a white bar with a blunt end. The height counts from the lowest water deeper than 2 cm round the piece and one and a half cells on along its way now (`ftB`). Two and a half or four cells on
   miss narrow pools between stones, and the bar is back.
