@@ -18,6 +18,9 @@ The traps in `CLAUDE.md` ("Shader traps") hold for every line here. More on them
 - `vec4 a[7], b[7];` makes naga forget the type of both. One declaration for each array, and copy an element to a local `vec4` before you take `.zw`.
 - A plain `if` round costly work is quicker on a phone than a blend of both sides, as long as no derivative and no texture read with automatic
   level sits in it.
+- The word `discard` anywhere in a program's text, also inside an `#ifdef` it doesn't use, makes the engine load all its targets before it draws. On a
+  phone that cost the falling drops 4 MB a pass. Keep it out of a text that several programs share. And it doesn't end a dot, it only marks it: put
+  the work it should save behind an `if`.
 - A thin line is drawn at least two dots wide and fainter, never thinner: it breaks into dashes otherwise.
 
 Then:
