@@ -101,7 +101,9 @@
   is seen from above (Gordon and others 1988): 0.06 for 0.1, 0.36 for 0.5, 0.7 for 0.8, and all of it for 1. We drew R itself, so thin clouds were twice too bright and dense ones right (`airO`; [1, 0] is the old way).
   The pool below Small creek's front ledge holds 0.2 to 1.4 mm of air, and that haze gave about 60% of the light seen there: it lay in grey smoke over the bed. Brightness now 0.012 where it was
   0.026 at its left, 0.057 where it was 0.146 at its right. The white at the landing stays as it was.
-  In Dribbly stream the half-grey round the white is a little narrower: 28% of the front pool's picture was lighter than 0.12, now 22%.
+  The numbers above are for the full rule. In Dribbly stream it takes away a third of the soft cloud between the threads (0.63 fall heights squared to 0.41 at 0.5 L/s, 2.93 to 2.21 at 2 L/s), and film 57400
+  has a broad one that hides the floor. So `airO` is halfway, 0.75 R / (1 - 0.26 R): cloud 0.52, and half-grey for each part of white 2.1, as in the film (2.0). Small creek's haze keeps about half of the
+  gain (0.22 of full light before, 0.18 now, 0.15 with the full rule). More air at the landing (`AIR_LAND`) doesn't bring the cloud back, it adds white.
 - **Foam on top:** 1.8 mm of air closes the surface once. In fresh water it lasts 2.2 to 2.5 s, in salt water half as long again (Monahan and Zietlow).
 - **Where the white lies:** in 9 cm of water nearly all of it is on top, in deep water most is below the surface.
 - **A flume with a 15 cm step at 6.7 L/s for each metre** (Peruzzo 2023): most bubbles are up within 10 cm, all by 30. Small creek and Forest creek match.
