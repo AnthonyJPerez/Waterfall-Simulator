@@ -53,6 +53,7 @@ page counts, and `CHANGELOG.md` and the code count above both.
 | [libraries.md](engines/libraries.md) | For each part of Creek Lab: the best library, its trial, the decision | current, 25 Dec 2026 |
 | [stress-test-spec.md](engines/stress-test-spec.md), [stress-test-results.md](engines/stress-test-results.md) | The same water in five engines, scored by known answers | record, 19 and 20 Dec 2026 |
 | [cost-of-our-own-engine.md](engines/cost-of-our-own-engine.md) | What owning the engine costs | record, 19 Dec 2026 |
+| [three-js-releases.md](engines/three-js-releases.md) | What each new three.js release has for us, and the verdicts | current, 26 Dec 2026 |
 | [three-js-practices.md](engines/three-js-practices.md), [three-js-move.md](engines/three-js-move.md) | What three.js does that we did not, and how the two share a device | record, 1 and 20 Dec 2026 |
 | [mobile-water-document.md](engines/mobile-water-document.md) | An outside design for water on phones, against ours | record, 27 Nov 2026 |
 | [skills-reviewed.md](engines/skills-reviewed.md) | Six collections of instructions for coding assistants: what was worth borrowing | record, 24 Dec 2026 |
