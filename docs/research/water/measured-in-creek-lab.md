@@ -266,6 +266,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   than it, and a row lives about a second (`spkR: [0.4, 0.9]`; [0, 0] = as before). Measured once more on both, flashes smoothed over 5 dots, one and two pictures apart, at the shift that fits best: film 0.63 and 0.48,
   0.4 m/s faster with 1.5 changes a second 0.55 and 0.30, 0.3 m/s with 2.5 changes 0.41 and 0.20. In the film a third of the likeness (0.37) stays in place however long one waits: waves that stand still.
   Colour: a flash is the sun's own light. The film's flashes are (227, 209, 176) in the median and (240, 217, 178) where bright, beside a bed of (161, 142, 104); ours were (219, 218, 218) (`spkY`; [1, 1, 1] = as before).
+- **The net of light on the bed fades over deep, choppy water (v122).** The waves that flash are too fine to draw, but they spread the sun's rays too: by a quarter of their slope times the depth. A line of the net is about
+  1.5 cm wide. Over 40 cm of choppy pool the spread is 3 cm, so the net is all but gone, as on 128640's smooth amber bed; over a riffle 5 cm deep, or a still pool, it stays sharp (`cauB`; 0 = always sharp, as before).
 - **None below 0.23 m/s.** Above it two sets stand on running water: long ones of 0.55 U² m (Dolcetti 2016, Horoshenkov 2013, and our own fit) and fine ones by surface tension, 10 mm at 0.25
   m/s, 6 at 0.3, 4 at 0.35, 3 at 0.4, 2 at 0.5. Height about 7.4 mm × U^2.8, ± 28%.
 - **On film the fine ones flicker,** gone in under 0.1 s; only 1 to 2% of the pattern stands still. That is the waves' own beat: a ripple of 1 cm swings 25 times a second
