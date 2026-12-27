@@ -159,6 +159,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   rock, so that its air is drawn as a chute's white and not a second time as a cloud. Map and drawing each decided by their own limit, and water between the two limits was drawn by neither: no foam, no
   cloud, bare rock in the middle of the white. What the chute's rule doesn't draw is now drawn as a cloud (`chM`). It changes 0.4 % of Garden falls' picture at 136 L/s and 0.06 % of Rock slide's at
   80 L/s, all or nearly all of it lighter. Found by painting the foam's share, the air and the mark in flat colours; steepness, small waves, holes in the surface and thrown-up drops had all looked likely and were not it.
+- **Flat grey scraps with cut edges on a stone under a fall** were the hard passage between those two ways of drawing white: from one cell to the next the same air was a chute's streaks, then an even
+  cloud. They pass softly into one another now (`chM: 2`; 1: the hard passage, 0: no cloud at all).
 
 ## Thin water on steep rock
 
