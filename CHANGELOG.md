@@ -1,5 +1,36 @@
 # Versions
 
+## v118 (26 December 2026)
+
+Small water, fourth part: broken rock, crisp moss, rippled water. `dist/creek-lab.html` sha256 `a71b4f68f8074df07f6ce42d0cefe45e2d36f454a0dc3cbb74416a43d38ffbd4`
+
+Small creek
+- Its steps are rows of single blocks 10 to 25 cm wide, with uneven tops and joints between them, and its stones have tilted tops and broken sides. They were smooth domes and boxes with
+  ruled edges.
+- A mossy branch dips into the front pool.
+- At its highest flow the white water stays closed over a stone deep under the front pool. There was a black hole (`lipS: 0`).
+
+Running water
+- Fine ripples cover it, as close together as surface tension sets them at the current's speed: 10 mm at 0.25 m/s, 2 at 0.5, none on slower water
+  (`swF: [0.35, 0, 0.045, 0.011]`).
+- Small tiered falls differ, one from the next: a sheet off a calm pool starts as clear glass, one off a ledge is torn from its edge on (`tier: [0, 0.75, 0.0106, 0.6]`).
+- The glassy lip of a pool shows the rock behind it as clearly as the pool's own water does, and mirrors what stands there. It was a flat blue-green pane that hid 92 % of it and mirrored
+  open sky (`veilC: 0`).
+- Rock slide's edge has no dark saw teeth at the highest flow.
+- Foam and ripples move evenly from picture to picture, whatever the frame rate does (`window.EVEN_CLOCK = 0`).
+- Pools clear up past the foam in Rock slide, Dribbly stream and Ledge falls, where a grey or milky veil lay on them (`window.AIR_SMALL = 0`, `AIR_DROWN = 0`, `AIR_FINE = 0.08`, `AIR_M = 99`).
+- Spring pool's springs lift the water above them, more the more they give (`window.SPRING_LIFT = 0`).
+
+All scenes
+- Moss is made of shoots on lumpy cushions and ends in lumps on the stone. It was a wash of green. It stays off stones under water (`mossE: 0`).
+- Sun flashes on a pool gather in patches that come and go (`spkP: 0`).
+- Flung water is clear lumps with bright points from near, not white crumbs (`tufG: 0`).
+
+Cost
+- The gravel stream draws about 9 % slower than in v117, Ledge falls 3 %, Small creek 2 % (the whole picture, on a desktop graphics card). The gravel stream is still the
+  cheapest of the three; part of its extra is the fine ripples. Small creek opens faster the first time, 12.6 s instead of 15.4.
+
+
 ## v117 (26 December 2026)
 
 Small water, third part: clear creeks and thin sheets. `dist/creek-lab.html` sha256 `021b7aeea75732ec04f5aa011ca32e065dd5160bc620343c59c3584d55ec202d`
