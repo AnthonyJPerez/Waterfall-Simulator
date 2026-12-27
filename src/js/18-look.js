@@ -2644,7 +2644,7 @@ var<workgroup> fl: array<u32, 64>;
         const ext = t => { const x = new THREE.ExternalTexture(t.g); x.type = THREE.FloatType; x.minFilter = x.magFilter = THREE.NearestFilter; x.generateMipmaps = false; return x; };
         // (three.js reads a copy of the height map that keeps its texture: L.terr is a different texture after every edit)
         const terrC = E.tex(TW, TH, { fmt: 'r32f' }), terr = ext(terrC);
-        const geo = new THREE.PlaneGeometry(D[0], D[1], NX, NZ); geo.rotateX(-Math.PI / 2); geo.translate(D[0] / 2, 0, D[1] / 2);
+        const geo = new THREE.PlaneGeometry(D[0], D[1], NX, NZ); geo.deleteAttribute('normal'); geo.deleteAttribute('uv'); geo.rotateX(-Math.PI / 2); geo.translate(D[0] / 2, 0, D[1] / 2);
         const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide });
         // the height at a vertex: the mean of the height map over the mesh cell around it (as the coarse mesh's hCoarse)
         const cell = THREE.TSL.vec2(D[0] / NX * 0.25, D[1] / NZ * 0.25);
