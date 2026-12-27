@@ -103,7 +103,7 @@ float terraceK(vec2 p){ float dz=abs(p.y-4.)+0.5*(fbm(p*0.6,3)-0.5); return smoo
 // how coarse the ground is: 1 a cobble lag, 0 sand and silt
 float coarseK(vec2 p, float inc, float core){
   float f=fbm(p*vec2(0.55,1.1)+7.,3); float edge=smoothstep(0.004,0.03,inc)*(1.-smoothstep(0.45,0.9,core));
-  return clamp(smoothstep(0.34,0.56,f+0.10*(fbm(p*3.1+1.,3)-0.5))+0.7*edge+0.25*smoothstep(0.03,0.07,inc),0.,1.);
+  return clamp(0.3+smoothstep(0.24,0.44,f+0.14*(fbm(p*3.1+1.,3)-0.5))+0.7*edge+0.25*smoothstep(0.03,0.07,inc),0.,1.);
 }
 float cobbles(vec2 p, float ck, out float id, out float core){
   // cobbles 7 to 14 cm across on the coarse ground, pebbles 2 to 5 cm between them
@@ -146,6 +146,27 @@ float boulders(vec2 p, out float id, out float core){
   if(s>h){ h=s; id=i2; core=c2; }
   return h;
 }
+// ((v119) cobbles the floods have rolled round, 13 to 34 cm long, heaped along the edges of the threads and at the heads of the bars, as beside a real
+// riffle (our-own/cobble-riffle-sharp). None in the running water at the normal flow. One to a square of 24 cm; what stands higher covers its neighbour
+#define ROUND_COBBLES 1.
+float roundCobbles(vec2 p, float inc, out float id, out float core){
+  id=0.; core=0.; if(ROUND_COBBLES<=0.) return 0.;
+  vec2 q=p/0.24+vec2(3.7,9.2), n0=floor(q); float best=0.;
+  for(int k=0;k<9;k++){
+    vec2 n=n0+vec2(float(k-(k/3)*3)-1.,float(k/3)-1.); float e=hash12(n+vec2(5.3,2.7));
+    vec2 c=(n+0.5+0.55*(hash22(n+vec2(8.1,4.4))-0.5)-vec2(3.7,9.2))*0.24, d=p-c;
+    float core2, ic=incision(c,core2), nr=1.-smoothstep(0.35,1.1,min(abs(c.y-threadZ(0,c.x)),min(abs(c.y-threadZ(1,c.x)),abs(c.y-threadZ(2,c.x))))-0.35);
+    float w=smoothstep(0.42,0.62,noise(c*vec2(0.7,1.3)+2.6)*0.7+0.3*noise(c*2.9+7.)+0.2*nr-0.05);
+    if(e>w || ic>0.016) continue;
+    float a=e*41., ca=cos(a), sa=sin(a), f=hash12(n+vec2(1.9,7.7)), R=mix(0.065,0.17,f*f);
+    d=vec2(ca*d.x+sa*d.y,-sa*d.x+ca*d.y); d.y/=mix(0.62,0.95,hash12(vec2(e*31.,3.7)));
+    float an=atan(d.y,d.x), r=length(d)/(R*(1.+0.05*sin(an*2.+e*50.)+0.03*sin(an*3.+e*90.)));
+    if(r>=1.) continue;
+    float h=R*mix(0.5,0.8,fract(e*17.3))*pow(1.-pow(r,2.3),0.5);
+    if(h>best){ best=h; id=fract(e*7.9+f); core=smoothstep(0.,0.3,1.-r); }
+  }
+  return best;
+}
 void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-49.); h=0.1; }
 float genTerrain(vec2 p){
   float x=p.x; float e=bedEl(x);
@@ -160,6 +181,7 @@ float genTerrain(vec2 p){
   float id, cc; float cb=cobbles(p,ck,id,cc);
   h+=cb*mix(0.9,0.55,core);
   float idb, cb2; h+=boulders(p,idb,cb2)*(1.-terraceK(p));
+  float idr, cr; h+=roundCobbles(p,inc,idr,cr)*(1.-0.6*terraceK(p));
   // a grassy terrace 30 cm up on each side, its edge cut by old floods
   float tk=terraceK(p);
   h=mix(h,e+0.30+0.06*fbm(p*0.7,3)+0.22*smoothstep(1.1,0.1,min(p.y,uDomain.y-p.y)+0.6*(fbm(p*0.9,3)-0.5))+0.16*(fbm(p*1.9+2.,3)-0.5),tk);
@@ -207,19 +229,20 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   // cobbles, pebbles and boulders each take their own stone colour
   float id, core; float cb=cobbles(x,ck,id,core);
   float idb, cb2; float bb=boulders(x,idb,cb2); if(bb>cb){ id=fract(idb+0.31); core=cb2; cb=bb; }
+  float idr, cr, rb=roundCobbles(x,inc,idr,cr); if(rb>cb){ id=idr; core=cr; cb=rb; }
   if(cb>0.002){ float t=fract(id*7.3);
     vec3 st= t<0.3?vec3(0.22,0.205,0.185): t<0.55?vec3(0.13,0.13,0.135): t<0.72?vec3(0.2,0.155,0.115): t<0.9?vec3(0.32,0.31,0.29): vec3(0.08,0.08,0.085);
     st*=0.75+0.4*fbm(x*9.+id*9.,4); st*=0.9+0.2*noise(x*140.);
     float k=smoothstep(0.,0.2,core); bas=mix(bas,st,k); rough=mix(rough,0.6,k); }
-  { float kb=smoothstep(0.004,0.02,bb)*(1.-terraceK(x)), t=fract(idb*7.3); vec3 sb=mix(vec3(0.20,0.198,0.19),vec3(0.31,0.30,0.28),t)*(0.7+0.6*fbm(x*7.+idb*9.,4)); bas=mix(bas,sb,kb); rough=mix(rough,0.3,kb); } // ((v86))
+  { float kb=smoothstep(0.004,0.02,max(bb,rb))*(1.-terraceK(x)), t=fract((rb>bb ? idr : idb)*7.3); vec3 sb=mix(vec3(0.20,0.198,0.19),vec3(0.31,0.30,0.28),t)*(0.7+0.6*fbm(x*7.+id*9.,4)); if(rb>bb) sb*=mix(vec3(0.42,0.43,0.45),vec3(1.05,0.98,0.88),fract(idr*13.1)); bas=mix(bas,sb,kb); rough=mix(rough,0.3,kb); } // ((v86))
   // under water: a thin olive film on the stones, and silt settled in the slack edges
   bas=mix(bas,bas*vec3(0.74,0.78,0.58),0.45*smoothstep(0.02,0.06,inc));
   // the damp margin beside a thread, darker the lower it lies
   bas*=1.-0.35*smoothstep(0.004,0.028,inc)*(1.-smoothstep(0.03,0.05,inc));
   // the terrace: grass with bare patches
   float tk=terraceK(x); float a=smoothstep(0.35,0.75,tk+0.3*(fbm(x*6.,3)-0.5));
-  vec3 grass=mix(vec3(0.09,0.12,0.04),vec3(0.2,0.22,0.09),fbm(x*5.,4))*(0.8+0.4*noise(x*60.));
-  grass=mix(grass,vec3(0.30,0.26,0.18),0.6*smoothstep(0.5,0.68,fbm(x*1.3+5.,3)));
+  vec3 grass=mix(vec3(0.045,0.06,0.02),vec3(0.10,0.12,0.045),fbm(x*5.,4))*(0.8+0.4*noise(x*60.));
+  grass=mix(grass,vec3(0.105,0.075,0.045),0.75*smoothstep(0.42,0.6,fbm(x*1.3+5.,3)));
   bas=mix(bas,grass,a); rough=mix(rough,0.85,a);
   alb=bas;
   vec3 g=fbmd(x*22.,3); vec3 gg=fbmd(x*70.,2); float s=mix(0.25,1.,ckn);
