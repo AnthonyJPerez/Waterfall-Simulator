@@ -74,6 +74,11 @@ export const SMALLW = (function () {
         { air: 1, p: [[0.86, 0.365, 1.43, 0.029], [0.97, 0.345, 1.34, 0.024], [1.07, 0.285, 1.27, 0.019], [1.14, 0.205, 1.21, 0.014], [1.18, 0.115, 1.17, 0.009]] },
         { air: 1, p: [[0.89, 0.36, 1.54, 0.025], [1.02, 0.33, 1.47, 0.020], [1.14, 0.26, 1.42, 0.015], [1.22, 0.17, 1.38, 0.011], [1.26, 0.10, 1.36, 0.008]] },
         { air: 1, p: [[0.90, 0.315, 1.08, 0.013], [0.97, 0.300, 1.15, 0.012], [1.04, 0.245, 1.23, 0.010], [1.09, 0.170, 1.31, 0.008], [1.12, 0.10, 1.36, 0.006]] },
+        // (and four thin ones that come out from under the thick roots and go down into the pool)
+        { air: 1, p: [[0.972, 0.226, 0.935, 0.014], [1.015, 0.192, 0.950, 0.011], [1.038, 0.155, 0.972, 0.009], [1.052, 0.115, 1.0, 0.006]] },
+        { air: 1, p: [[0.960, 0.228, 1.015, 0.017], [1.012, 0.200, 1.030, 0.014], [1.045, 0.160, 1.032, 0.011], [1.075, 0.110, 1.028, 0.007]] },
+        { air: 1, p: [[0.992, 0.226, 0.565, 0.016], [1.042, 0.196, 0.588, 0.012], [1.064, 0.157, 0.602, 0.010], [1.080, 0.112, 0.606, 0.006]] },
+        { air: 1, p: [[1.085, 0.224, 0.455, 0.015], [1.128, 0.190, 0.500, 0.012], [1.152, 0.150, 0.527, 0.009], [1.168, 0.110, 0.550, 0.006]] },
       ],
       sill: 0.080,
       boulders: [[1.53, -0.36, 0.10, 0.27], [1.09, 0.25, 0.06, 0.08], [1.60, 0.35, 0.095, 0.26], [0.62, -0.42, 0.07, 0.12], [1.93, -0.17, 0.05, 0.05]],
@@ -256,8 +261,8 @@ float trunk(vec2 p){
     const RT = Y.roots ? Y.roots.filter(r => !r.air).flatMap(r => [...r.p, [0, 0, 0, 0]]) : []; // (r = 0 ends a root)
     const rootGlsl = !RT.length ? '' : `${table('rtP', RT)}
 // the ground's share of the roots: 3 mm inside the wood that is drawn round it
-float gRoot=0.; // (1 at a root's foot, 0 from 2 cm off it)
-float roots(vec2 p){ float h=-1e3; gRoot=0.; for(int i=0;i<${RT.length - 1};i++){ vec4 A=rtP(i), B=rtP(i+1); if(min(A.w,B.w)<=0.) continue; vec2 d=B.xz-A.xz; float t=clamp(dot(p-A.xz,d)/dot(d,d),0.,1.), r=mix(A.w,B.w,t)-0.003; vec2 q=p-mix(A.xz,B.xz,t); float w=r*r-dot(q,q); gRoot=max(gRoot,smoothstep(0.02,0.004,length(q)-r)); if(w>0.) h=max(h,mix(A.y,B.y,t)+sqrt(w)); } return h; }
+float gRoot=0., gRd=9.; // (1 at a root's foot, 0 from 2 cm off it; how far off the nearest root, metres)
+float roots(vec2 p){ float h=-1e3; gRoot=0.; gRd=9.; for(int i=0;i<${RT.length - 1};i++){ vec4 A=rtP(i), B=rtP(i+1); if(min(A.w,B.w)<=0.) continue; vec2 d=B.xz-A.xz; float t=clamp(dot(p-A.xz,d)/dot(d,d),0.,1.), r=mix(A.w,B.w,t)-0.003; vec2 q=p-mix(A.xz,B.xz,t); float w=r*r-dot(q,q); gRoot=max(gRoot,smoothstep(0.02,0.004,length(q)-r)); gRd=min(gRd,length(q)-r); if(w>0.) h=max(h,mix(A.y,B.y,t)+sqrt(w)); } return h; }
 // the still water behind the right root: 1 there. Its shore runs along the root, which bends downstream
 float behind(vec2 p){ return smoothstep(-0.01,0.035,0.95+3.41*pow(max(0.60-p.y,0.),1.81)-p.x)*smoothstep(1.36,1.24,p.x)*smoothstep(0.09,0.17,p.y+0.03*(noise(p*9.)-0.5))*smoothstep(0.70,0.66,p.y)*smoothstep(0.15,0.35,p.x); }
 // the hollow under the left root and its fine ones, where the lower pool reaches in
@@ -353,7 +358,7 @@ ${rock ? '  float smC; float hC=swCrest(p,-1e3,smC); float onCrest=step(-1e2,hC)
     if(eb>0.01){ float a=swBed(p,hw)+eb; if(a>h){ h=mix(h,a,smoothstep(0.01,0.04,eb)); bm=1.; } } }
 ${bould}  // the lips' crest stones and raised sides go on last, on the crest itself
 ${rock ? '  gStone=max(bm*step(hC,h),smC*step(h,hC)); h=max(h,hC);' : '  float sm; h=max(h,swCrest(p,h,sm)); gStone=max(bm,sm);'}
-${G ? '  { float lg=trunk(p); gLog=0.; if(lg>h){ h=lg; gLog=1.; gStone=0.; } }\n' : ''}${RT.length ? '  { float lg=roots(p); if(lg>h){ h=lg; gLog=2.; gStone=0.; } }\n' : ''}  return h;
+${G ? '  { float lg=trunk(p); gLog=0.; if(lg>h){ h=lg; gLog=1.; gStone=0.; } }\n' : ''}${RT.length ? '  { float lg=roots(p); /* a foot of mud slopes into the pool from under the roots, not where the fall lands. An upright wall stood there bare, with a blue line along it: the last cell of water, tipped up */ h=max(h,0.182+0.040*(fbm(p*15.,3)-0.5)-0.75*max(gRd,0.)-0.13*smoothstep(0.125,0.055,abs(p.y-0.775)+0.03*(fbm(p*21.+3.,3)-0.5))-behind(p)); if(lg>h){ h=lg; gLog=2.; gStone=0.; } }\n' : ''}  return h;
 }
 void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam, float dt, float t){
   if(t<0.001){ float lv=swPool(p); if(swIn(p)>0.5 && B<lv) d=max(d,lv-B);${RT.length ? ` if(behind(p)>0.5) d=max(d,${f(Y.lips[0][4] + lipsOf(Y)[0].head)}-B); if(hollow(p)>0.5) d=max(d,${f(Y.lips[1][4] + lipsOf(Y)[1].head)}-B);` : ''} }
@@ -397,7 +402,7 @@ ${G ? `  if(gLog>0.5){ float fu=noise(vec2(gLogUV.x*9.,gLogUV.y*13.+4.)); vec3 b
   a*=1.-0.55*wet; a=mix(a,a*vec3(0.8,0.95,0.65),0.4*wet);
 ${G ? `  if(gLog>0.5){ float tn=abs(gLogUV.x-${f(gl.u0)}); // (moss along the trunk's top, none where the water runs over it)
     ${G.bare ? 'mossy=0.' : `mossy=smoothstep(0.42,0.6,fbm(vec2(gLogUV.x*7.,gLogUV.y*2.5)+2.,4)+0.22*(1.-abs(gLogUV.y))-0.06)*smoothstep(${f(G.w * 1.3)},${f(G.w * 2.6)},tn)`}; wet=max(wet,smoothstep(${f(G.w * 2.2)},${f(G.w)},tn)); a*=1.-0.4*smoothstep(${f(G.w * 2.2)},${f(G.w)},tn); }
-` : ''}${RT.length ? '  { float tmp=roots(x); a=mix(a,vec3(0.035,0.027,0.021),gRoot); mossy*=(1.-gRoot)*(1.-behind(x)); }\n' : ''}  alb=mix(a,moss,mossy*0.85); rough=mix(0.65,0.9,mossy)-0.3*wet;
+` : ''}${RT.length ? '  { float tmp=roots(x); a=mix(a,vec3(0.050,0.037,0.027)*(0.6+0.8*fbm(x*34.,3)),smoothstep(0.075,0.045,gRd)); a=mix(a,vec3(0.035,0.027,0.021),gRoot); mossy*=(1.-gRoot)*(1.-behind(x)); }\n' : ''}  alb=mix(a,moss,mossy*0.85); rough=mix(0.65,0.9,mossy)-0.3*wet;
   vec3 g=fbmd(x*${f(18 / TX)},3), g2=fbmd(x*${f(55 / TX)},2);
   nd=normalize(n+vec3(-g.y,0.,-g.z)*0.08+vec3(-g2.y,0.,-g2.z)*0.04);
 }
