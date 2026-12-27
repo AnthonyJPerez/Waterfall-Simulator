@@ -446,7 +446,7 @@ in vec3 vP; in vec2 vQ; out vec4 o;
 // ---- (v75d) materials: each a repeating tile, rgb the square root of its colour over 4 times its mean, a its relief 0..1
 // uMat: on, how strong the pattern, how much of the scene's own colour is kept, metres a scene unit; uMat2: the stone tile's
 // size (m), the relief's tilt, gravel wherever grey and flat, hollows darkened
-uniform sampler2D uMRock, uMMoss, uMLeaf, uMGrav; uniform vec4 uMat, uMat2, uMat3, uMat4; uniform float uSand, uRimK, uPebD; uniform vec4 uGlt; uniform vec2 uAni; uniform vec4 uLogA, uLogB; uniform float uFlmB, uOutS, uMossE, uLay; // ((v82) a trunk: where it starts and its direction; the height of its middle, its radius, its length, 1)
+uniform sampler2D uMRock, uMMoss, uMLeaf, uMGrav; uniform float uShp; /* ((v120) how much finer than one dot the pictures are read: rounds that are averaged can take it */ uniform vec4 uMat, uMat2, uMat3, uMat4; uniform float uSand, uRimK, uPebD; uniform vec4 uGlt; uniform vec2 uAni; uniform vec4 uLogA, uLogB; uniform float uFlmB, uOutS, uMossE, uLay; // ((v82) a trunk: where it starts and its direction; the height of its middle, its radius, its length, 1)
 // uMat3.x: litter where the ground is brown
 float barkH(vec2 p){
   p.y+=0.007*(noise(vec2(p.x*13.,p.y*20.))-0.5)+0.003*(noise(p*vec2(55.,80.)+7.)-0.5);
@@ -603,9 +603,9 @@ void main(){
     float no=0.55*noise(P.xz*uMat.w*1.9+3.)+0.3*noise(P.xz*uMat.w*6.1)+0.15*noise(P.xz*uMat.w*17.), m=uMoss.x*smoothstep(0.62,0.9,nb.y)*smoothstep(0.62-0.5*uMoss.x,0.82-0.5*uMoss.x,no)*(1.-gn)*mix(0.8,1.,br)*smoothstep(WTHR*3.,0.,texture(uState,uv).x*inP);
     alb=mix(alb,vec3(0.050,0.088,0.018)*(0.6+0.8*noise(P.xz*uMat.w*3.3+9.)),m); }
   if(matOn>0.5){
-    float px=pxw*uMat.w/(side ? max(pow(max(-dot(nb,rd),0.),0.6),0.25) : max(-dot(nb,rd),0.3)); vec3 Pm=P*uMat.w; // (metres; a pixel's reach on the ground, wider where it is seen edge on)
+    float px=pxw*uShp*uMat.w/(side ? max(pow(max(-dot(nb,rd),0.),0.6),0.25) : max(-dot(nb,rd),0.3)); vec3 Pm=P*uMat.w; // (metres; a pixel's reach on the ground, wider where it is seen edge on)
     { float mi=px, ma=px; vec3 nf=nb; // (nf, cf: the slope here that is seen flattest, and how much of it faces the eye. By the whole stone's alone, nb, the grain on Rock slide's ridge was looked up too sparsely, and single dots flashed as the view turned)
-      if(uAni.x>0.){ float cf=abs(dot(nb,rd)), c1=abs(dot(n1,rd)), ct=abs(dot(nt,rd)), pm=pxw*uMat.w*uAni.y; if(c1<cf){ nf=n1; cf=c1; } if(ct<cf){ nf=nt; cf=ct; }
+      if(uAni.x>0.){ float cf=abs(dot(nb,rd)), c1=abs(dot(n1,rd)), ct=abs(dot(nt,rd)), pm=pxw*uShp*uMat.w*uAni.y; if(c1<cf){ nf=n1; cf=c1; } if(ct<cf){ nf=nt; cf=ct; }
         ma=pm/max(cf,0.02); mi=max(pm,ma/uAni.x); } // (as long as it really is, and never narrower than the sampler's looks can fill)
       vec3 fa=cross(rd,nf); float fl=length(fa); fa=fl>1e-3 ? fa/fl : normalize(cross(nf,vec3(0.,0.37,1.))); gFx=fa*mi/px; gFy=cross(nf,fa)*ma/px; gFm=mi/px; } // (uAni.x (K.ani) 0: as wide as long, as before; .y (K.aniW): the picture's dots it is averaged over)
     float mx=max(alb.r,max(alb.g,alb.b))+1e-4;
@@ -715,10 +715,10 @@ float plSun(vec3 P){ if(uLsK.x<0.5) return 1.; ivec2 z=textureSize(uLs,0); vec2 
   float e=uLsR.z/float(z.x), y=P.y+0.012/UNIT+1.5*e, d=texelFetch(uLs,ivec2(u*vec2(z)),0).r-y, r=clamp(d*uLt3.x*2./e,0.8,7.), t=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy+uWin.xy*vec2(13.,29.),vec2(0.06711056,0.00583715)))), s=0.; /* (each round of the kept picture looks elsewhere) */
   for(int i=0;i<6;i++){ float a=t+float(i)*2.3999632; if(texelFetch(uLs,clamp(ivec2(u*vec2(z)+vec2(cos(a),sin(a))*r*sqrt((float(i)+0.5)/6.)),ivec2(0),z-1),0).r>y) s+=1.; } return 1.-s/6.; }
 void main(){
-  vec4 c=texture(uPC,vU); vec2 tz=vec2(textureSize(uPC,0)), ux=dFdx(vU), uy=dFdy(vU); vec3 px=dFdx(vP), py=dFdy(vP);
+  vec2 tz=vec2(textureSize(uPC,0)), ux=dFdx(vU)*uShp, uy=dFdy(vU)*uShp; vec4 c=textureGrad(uPC,vU,ux,uy); vec3 px=dFdx(vP), py=dFdy(vP);
   float lod=max(0.,0.5*log2(max(dot(ux*tz,ux*tz),dot(uy*tz,uy*tz)))); c.a=textureLod(uPC,vU,max(0.,lod-0.9)).a; if(c.a*(1.+0.1*lod)<0.45) discard; // (a small far leaf keeps its share of the picture, and its gaps)
   float gap=mix(1.,smoothstep(0.35,1.,textureLod(uPC,vU,lod+0.8).a),clamp(0.35*lod,0.,0.8)); // (gaps too fine to draw darken the leaf)
-  vec3 rd=vP-uEye; float t=length(rd); rd/=t; vec3 n=normalize(vN); if(dot(n,rd)>0.) n=-n; vec3 m=texture(uPN,vU).rgb;
+  vec3 rd=vP-uEye; float t=length(rd); rd/=t; vec3 n=normalize(vN); if(dot(n,rd)>0.) n=-n; vec3 m=textureGrad(uPN,vU,ux,uy).rgb;
   bool wd=false; { vec2 bk=vU*vec2(4096.,2048.); wd=bk.y>1014. && bk.y<1530. && bk.x>3070. && bk.x<3858.; if(wd && bk.x<3594.){ // (Douglas fir's or redcedar's bark: the mossy bark's cell lies 528 or 264 to the right)
       vec2 um=vU+vec2((bk.x<3332. ? 528. : 264.)/4096.,0.); vec3 mc=textureGrad(uPC,um,ux,uy).rgb; { float fz=0.6*noise3(vP*vec3(70.))+0.4*noise3(vP*vec3(170.)); mc*=mix(0.76,0.36+0.78*fz,clamp(1.6-t*0.28,0.,1.)); } /* ((v120) moss is a carpet of shoots with dark between them; the picture has 5 mm a dot) */
       float nz=0.55*noise3(vP*vec3(2.6,1.1,2.6)+3.7)+0.3*noise3(vP*vec3(9.,5.,9.))+0.15*noise3(vP*31.), sc=0.5+(nz-0.5)*1.9+(mc.g-0.35)*0.5+(vH.y<-2.5 ? -9. : vH.y<-1.5 ? 0.35*normalize(vN).y-0.42 /* dead wood: moss in patches on its upper side */ : vH.y<-0.5 ? (1.25-vH.x)*0.5 : (normalize(vN).y-0.02)*1.3), mk=smoothstep(0.42,0.6,sc);
@@ -745,6 +745,43 @@ void main(){ int i=gl_VertexID*2; ivec2 c=ivec2(i%1024,i/1024); vec4 a=texelFetc
   vec2 q=vec2(mod(b.z,4096.),floor(b.z/4096.))/4095.*2.-1.; vec3 n=vec3(q.x,1.-abs(q.x)-abs(q.y),q.y); if(n.y<0.) n.xz=(1.-abs(n.zx))*vec2(n.x<0. ? -1. : 1.,n.z<0. ? -1. : 1.); vN=normalize(n);
   vT=vec3(mod(b.w,256.),mod(floor(b.w/256.),256.),floor(b.w/65536.))/255.*2.;
   gl_Position=h.w>0.5 ? (uTop>1.5 ? sDisc(vP) : sProj(vP)) : vec4(2.,2.,2.,1.); gl_Position.z=min(gl_Position.z,0.9999*gl_Position.w); }`);
+    // ((v120) the kept picture of ground and plants builds up while the view holds: each round is drawn a part of a dot aside (uWin), and this lays it over the rounds before
+    // it, so an edge ends up as the mean of many looks. A leaf's edge was a staircase. How far off each dot is stays that of the round in place. Where a round
+    // differs from all that the picture's neighbourhood shows (a stone gets wet), it counts for more.
+    // The shade in corners (GTAO, Jimenez 2016): how much of the sky a point sees past what stands within uAo.x round it, from the picture's own depths; each round looks in other
+    // directions. Between fronds, under a log and at a stone's foot it was as light as in the open. uAc: this round's share, its turn, 1: there are rounds before it; uAo: reach, strength, looks
+    // each way, how thick a thing is taken to be at most
+    // ((v84) how much mist lies over a dot t away along rd: thicker with distance and low down, in drifting banks. For the finish and, since v120, for the rounds)
+    const MIST = `float mistH(vec3 p){ p=fract(p*0.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+float mistN(vec3 x){ vec3 i=floor(x), f=x-i; f=f*f*(3.-2.*f); vec2 g=texture(uNz,(i.xy+vec2(37.,17.)*i.z+f.xy+0.5)/256.).rg; return mix(g.x,g.y,f.z); } // (two layers of one small texture, side by side in its red and green)
+float mist0(vec3 rd, float t){ float y=uHz3.x+rd.y*min(t,60.); return uHz.a*(1.-exp(-max(t-uHz2.x,0.)/uHz2.y))*mix(1.,clamp(exp(-(y-uHz3.y)/uHz3.z),0.,1.),uHz2.w); }
+float mistB(vec3 rd, float t){ vec3 mp=(uEyeP+rd*min(t,uHz2.x+uHz2.y))*uMist.y; mp.y*=1.7; float k=mistN(mp+vec3(uMist.z,0.,uMist.w)+40.)*0.65+mistN(mp*2.3+vec3(1.6*uMist.z,-0.4*uMist.z,1.6*uMist.w)+90.)*0.35; return 1.+uMist.x*(k*2.-1.); }`;
+    const pAcc = E.program(WIN(HEAD) + `out vec4 o; uniform sampler2D uAcH, uAcN; uniform sampler2D uNz; uniform vec4 uAc, uAo, uHz, uHz2, uMist; uniform vec3 uHz3, uEyeP;
+${MIST}
+vec3 acP(ivec2 c, float d){ return normalize(vec3((vec2(c)+0.5+uWin.xy-0.5*uRes)/uRes.y*uFov,1.))*d; }
+float acD(ivec2 c){ return texelFetch(uAcN,clamp(c,ivec2(0),textureSize(uAcN,0)-1),0).a; }
+void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 n=texelFetch(uAcN,c,0);
+  if(uAo.y>0. && n.a<60./UNIT){ vec3 P=acP(c,n.a), V=-normalize(P); float R=uAo.x;
+    vec3 r=acP(c+ivec2(1,0),acD(c+ivec2(1,0)))-P, l=P-acP(c-ivec2(1,0),acD(c-ivec2(1,0))), u=acP(c+ivec2(0,1),acD(c+ivec2(0,1)))-P, d=P-acP(c-ivec2(0,1),acD(c-ivec2(0,1)));
+    vec3 N=normalize(cross(abs(r.z)<abs(l.z) ? r : l,abs(u.z)<abs(d.z) ? u : d)); if(dot(N,V)<0.) N=-N;
+    float pr=min(R/max(P.z,1e-3)/uFov*uRes.y,110.), vis=0., tn=fract(52.9829189*fract(dot(vec2(c),vec2(0.06711056,0.00583715)))+0.618034*uAc.y), of=fract(tn*7.31+0.38197*uAc.y);
+    if(pr>1.5){ for(int k=0;k<2;k++){ float a=(float(k)+tn)*1.570796; vec2 w=vec2(cos(a),sin(a)); vec3 D=vec3(w,0.), O=D-dot(D,V)*V, A=normalize(cross(D,V)), Q=N-A*dot(N,A); float ql=max(length(Q),1e-4), sg=dot(O,Q)<0. ? -1. : 1., cn=clamp(dot(Q,V)/ql,0.,1.), g=sg*acos(cn);
+        float h0=cos(g-1.570796), h1=cos(g+1.570796), b0=h0, b1=h1; h0=b0; h1=b1;
+        for(int j=0;j<5;j++){ float q=(float(j)+of)/5.; q=max(q*q*pr,1.+float(j)); ivec2 e=ivec2(round(w*q));
+          for(int s=0;s<2;s++){ ivec2 cc=s==0 ? c-e : c+e; vec3 X=acP(cc,acD(cc))-P; float L=max(length(X),1e-5), t=dot(X,V)/L, f=clamp(2.-2.*L/R,0.,1.);
+            if(s==0){ t=mix(b0,t,f); h0=t>h0 ? t : mix(h0,t,uAo.w); } else { t=mix(b1,t,f); h1=t>h1 ? t : mix(h1,t,uAo.w); } } }
+        float e0=-acos(clamp(h0,-1.,1.)), e1=acos(clamp(h1,-1.,1.)); e0=g+max(e0-g,-1.570796); e1=g+min(e1-g,1.570796);
+        vis+=ql*0.25*(cn+2.*e0*sin(g)-cos(2.*e0-g)+cn+2.*e1*sin(g)-cos(2.*e1-g)); }
+      vis=clamp(vis*0.5,0.03,1.); n.rgb*=mix(1.,vis,uAo.y*smoothstep(1.5,5.,pr)); } }
+  if(uAc.z<0.5){ o=n; return; }
+  // The rounds are averaged as the finish will show them, each with the mist of its own distance: a leaf's edge before far mist is half leaf and half
+  // mist. The dot keeps the nearest distance, and the mist the finish lays over that is taken off again
+  vec4 h=texelFetch(uAcH,c,0); vec3 rd=normalize(uCam*vec3((vec2(c)+0.5+uWin.xy-0.5*uRes)/uRes.y*uFov,1.)), M=uHz.rgb*(1.+uHz2.z*pow(max(dot(rd,uSunD),0.),6.));
+  float bk=uMist.x>0. ? mistB(rd,n.a) : 1., fh=clamp(mist0(rd,h.a)*(uMist.x>0. ? mistB(rd,h.a) : 1.),0.,0.95), fn=clamp(mist0(rd,n.a)*bk,0.,0.95); bool nr=fn<fh-0.01; float d=nr ? n.a : h.a, fd=nr ? fn : fh;
+  h.rgb=mix(h.rgb,M,fh); n.rgb=mix(n.rgb,M,fn); vec3 lo=n.rgb, hi=n.rgb;
+  for(int i=0;i<8;i++){ int k=i<4 ? i : i+1; vec4 q=texelFetch(uAcN,clamp(c+ivec2(k%3-1,k/3-1),ivec2(0),textureSize(uAcN,0)-1),0); q.rgb=mix(q.rgb,M,clamp(mist0(rd,q.a)*bk,0.,0.95)); lo=min(lo,q.rgb); hi=max(hi,q.rgb); }
+  vec3 y=vec3(0.3,0.6,0.1); float hy=dot(h.rgb,y), a=mix(uAc.x,max(uAc.x,0.5),smoothstep(0.25,0.8,max(hy*0.8-dot(hi,y),0.6*dot(lo,y)-hy)/max(hy,1e-4)));
+  vec3 p=h.rgb/(1.+max(h.r,max(h.g,h.b))), q=n.rgb/(1.+max(n.r,max(n.g,n.b))); p=mix(p,q,a); p/=max(1.-max(p.r,max(p.g,p.b)),1e-3); o=vec4(max((p-M*fd)/(1.-fd),vec3(0.)),d); }`);
     const pSwM = E.program(HEAD + `
 in vec2 vU; in vec4 vS; out vec4 o; uniform sampler2D uPC;
 void main(){ vec2 tz=vec2(textureSize(uPC,0)), ux=dFdx(vU), uy=dFdy(vU); float lod=max(0.,0.5*log2(max(dot(ux*tz,ux*tz),dot(uy*tz,uy*tz)))), a=textureLod(uPC,vU,max(0.,lod-0.9)).a; if(a*(1.+0.1*lod)<0.45) discard;
@@ -769,7 +806,7 @@ void main(){ vec4 b=texture(uSrc,vUV); float al=b.a;
     S.plants = () => PL; S.windNote = () => SY;
     // the plants drawn, as the ground is (colour, distance in alpha, depth), right after it and into the same picture
     S.drawPlants = function (U, target, sc = null, xo) { if (!PL || !PlantKit.tex || !(K.plants > 0)) return;
-      E.draw({ p: pPlant, U: Object.assign({ uTop: 0, uPV: PL.v, uPH: PL.h, uPA: PL.a, uPC: PlantKit.tex.col, uPN: PlantKit.tex.nrm, uPK: [K.plB, K.plN, K.plT, K.plG], uPlS: K.plS, uPlR: K.plR }, U), target, sc, depth: 'less', depthWrite: true, index: PL.index, ...xo }); };
+      E.draw({ p: pPlant, U: Object.assign({ uTop: 0, uPV: PL.v, uPH: PL.h, uPA: PL.a, uPC: PlantKit.tex.col, uPN: PlantKit.tex.nrm, uShp: K.aaN > 0 ? K.shp : 1, uPK: [K.plB, K.plN, K.plT, K.plG], uPlS: K.plS, uPlR: K.plR }, U), target, sc, depth: 'less', depthWrite: true, index: PL.index, ...xo }); };
     // ---- the water surface ----
     const WATER_VS = HEAD + `
 uniform sampler2D uState, uSimB, uRip; uniform float uRipN; uniform vec2 uSN; out vec3 vP; out float vW; out float vS; out float vK; out float vG; out float vJ; out vec2 vGr; out vec3 vRd; uniform float uRide; uniform vec4 uSpJ; out vec3 vN; uniform float uSteepV, uWallB, uClg, uWallP;
@@ -2419,8 +2456,7 @@ void main(){
     const pOut = E.program(`#version 300 es
 precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc, uSoft, uNz, uAx, uG0, uGd; uniform float uExposure, uShare; uniform vec3 uGrade, uTone;
 uniform mat3 uCam; uniform float uFov; uniform vec2 uRes; uniform vec3 uSunD, uGSh, uGHi, uShC, uHz3; uniform vec4 uHz, uHz2, uFoc, uGlow; uniform float uEdge, uEdW; uniform vec2 uRim; uniform vec4 uMist; uniform vec3 uEyeP; uniform vec4 uHiN;
-float mh(vec3 p){ p=fract(p*0.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
-float mn(vec3 x){ vec3 i=floor(x), f=x-i; f=f*f*(3.-2.*f); vec2 g=texture(uNz,(i.xy+vec2(37.,17.)*i.z+f.xy+0.5)/256.).rg; return mix(g.x,g.y,f.z); } // (two layers of one small texture, side by side in its red and green)
+${MIST}
 ${E.GLSL_COMMON}
 void main(){ vec4 s4=texture(uSrc,vUV); vec3 c=s4.rgb; if(any(isnan(c))||any(isinf(c))) c=vec3(0);
   // ((v84) stair-stepped edges, leaves most of all, smoothed along the edge: brightness as the curve below shows it)
@@ -2450,8 +2486,7 @@ void main(){ vec4 s4=texture(uSrc,vUV); vec3 c=s4.rgb; if(any(isnan(c))||any(isi
   if(uGlow.w>0.5){ float t=min(s4.a,1e4); vec4 b=texture(uSoft,vUV); vec3 rd=normalize(uCam*vec3((gl_FragCoord.xy-0.5*uRes)/uRes.y*uFov,1.));
     float fo=clamp(((t-uFoc.x)/uFoc.x-0.15)/uFoc.y,0.,1.)*uFoc.z, ne=clamp(((uFoc.x-t)/uFoc.x-0.15)/uFoc.y,0.,1.)*uFoc.w;
     c=mix(c,b.rgb,max(fo,ne)); gs*=1.-max(fo,ne);
-    float y=uHz3.x+rd.y*min(t,60.), f=uHz.a*(1.-exp(-max(t-uHz2.x,0.)/uHz2.y))*mix(1.,clamp(exp(-(y-uHz3.y)/uHz3.z),0.,1.),uHz2.w);
-    if(uMist.x>0.){ vec3 mp=(uEyeP+rd*min(t,uHz2.x+uHz2.y))*uMist.y; mp.y*=1.7; float k=mn(mp+vec3(uMist.z,0.,uMist.w)+40.)*0.65+mn(mp*2.3+vec3(1.6*uMist.z,-0.4*uMist.z,1.6*uMist.w)+90.)*0.35; f=clamp(f*(1.+uMist.x*(k*2.-1.)),0.,0.95); } // (drifting banks of mist)
+    float f=mist0(rd,t); if(uMist.x>0.) f=clamp(f*mistB(rd,t),0.,0.95); // (drifting banks of mist)
     c=mix(c,uHz.rgb*(1.+uHz2.z*pow(max(dot(rd,uSunD),0.),6.)),f); gs*=1.-f; hzF=max(f,smoothstep(60.,200.,t));
     c+=uGlow.x*b.rgb*smoothstep(uGlow.y,3.*uGlow.y,max(b.r,max(b.g,b.b)))+uShC*b.a; }
   gs=uShare>0.5 ? clamp(gs/max(dot(c,LW),1e-5),0.,1.) : 1.;
@@ -2690,6 +2725,10 @@ var<workgroup> fl: array<u32, 64>;
       U.uPlN = 0; if (PL && K.plants > 0) { const v = L.terrVer || 0; if (PL.src !== L.terr.g || PL.ver !== v) { E.pass(pPlH, Object.assign({ uPA: PL.a, uState: L.state.a }, U), PL.h); PL.src = L.terr.g; PL.ver = v; } U.uPlN = PL.n; }
       if (!SM) { const D = cfg.domain, pad = 0.12 * Math.max(D[0], D[1]), R = [-pad, -pad, D[0] + 2 * pad, D[1] + 2 * pad], k = Math.min((window.LOWRES ? 1024 : 1536) / Math.max(R[2], R[3]), TW / D[0]);
         SM = { t: E.tex(Math.round(R[2] * k), Math.round(R[3] * k), { fmt: 'rgba16f' }), R, e: 1 / k, src: null, ver: -1, at: 0 }; if (window.SHADE_EDGE !== 0) SM.t0 = E.tex(Math.round(R[2] * k), Math.round(R[3] * k), { fmt: 'rgba16f' }); }
+      { const on = PL && K.plants > 0 && K.leafSh > 0 && PlantKit.tex, D = U.uSunD, kx = D[0] / D[1], kz = D[2] / D[1], Y = (L.maxH || 2) + 1 / (cfg.unit || 1), x = -kx * Y, z = -kz * Y, w = [SM.R[0] + Math.min(0, x), SM.R[1] + Math.min(0, z), SM.R[2] + Math.abs(x), SM.R[3] + Math.abs(z)];
+        U.uLsR = w; U.uLsK = [on ? 1 : 0, 2 * Y]; const kk = on ? [PL.at, PL.ver, PL.src && PL.src.label, D.join()].join() : '';
+        if (on && !SM.ls) { const n = window.LOWRES ? 1536 : 2048, a = Math.max(w[2], w[3]); SM.ls = E.tex(Math.round(n * w[2] / a), Math.round(n * w[3] / a), { fmt: 'r16f', depth: true, nearest: true, pic: true }); }
+        if (SM.ls) U.uLs = SM.ls; if (SM.lsK !== kk) { SM.lsK = kk; SM.src = null; if (on) E.draw({ p: pPlS, U: Object.assign({ uPV: PL.v, uPH: PL.h, uPA: PL.a, uPC: PlantKit.tex.col }, U), target: SM.ls, clear: [-1000, 0, 0, 1], clearDepth: true, depth: 'less', depthWrite: true, index: PL.index }); } }
       U.uSunR = SM.R; U.uLt3 = [K.sunSoft, SM.e, K.canX, K.canZ];
       const v = L.terrVer || 0, now = performance.now();
       if ((SM.src !== L.terr.g || SM.ver !== v || SM.sun !== U.uSunD.join()) && (!SM.src || now - SM.at > (window.LOWRES ? 1200 : 500))) { E.pass(pSunH, Object.assign({ uSunQ: window.LOWRES ? 8 : 16 }, U, PL ? { uPA: PL.a, uPH: PL.h } : {}), SM.t0 || SM.t); if (SM.t0) E.pass(pSunW, Object.assign({ uT: SM.t0 }, U), SM.t); SM.src = L.terr.g; SM.ver = v; SM.at = now; SM.sun = U.uSunD.join(); }
@@ -2697,7 +2736,7 @@ var<workgroup> fl: array<u32, 64>;
       if (!SM.leaf) { SM.leaf = E.tex(1024, 1024, { fmt: 'rgba8', repeat: true, mips: true }); E.pass(pLeaf, {}, SM.leaf); E.genMips(SM.leaf); }
       U.uLeaf = SM.leaf; U.uCan = [K.light > 0.5 ? K.canK : 0, K.canC, K.canW, K.canS];
     };
-    const ground3 = function (view, W, H, hi) { // ((v85) hi: into a second target, the full-size ground's)
+    const ground3 = function (view, W, H, hi, jit) { // ((v85) hi: into a second target, the full-size ground's; (v120) jit: into a third, that many dots aside)
       const R3 = E.three; if (!R3) return null; 
       if (!G3) {
         const D = cfg.domain, gk = window.GROUND_K || (window.LOWRES ? 1.5 : 2), NX = Math.min(Math.round(SW * gk), 768), NZ = Math.min(Math.round(SH * gk), 768); // ((v81) a phone: 1.5 quads a water cell each way)
@@ -2716,19 +2755,15 @@ var<workgroup> fl: array<u32, 64>;
         const scene = new THREE.Scene(); scene.add(mesh);
         G3 = { scene, mesh, terr, terrC, src: null, ver: -1, rt: null, e: null, cam: new THREE.PerspectiveCamera(), geo, m };
       }
-      const g3 = hi ? G3.hi || (G3.hi = { rt: null, e: null }) : G3;
+      const g3 = jit ? G3.jt || (G3.jt = { rt: null, e: null }) : hi ? G3.hi || (G3.hi = { rt: null, e: null }) : G3;
       if (!g3.rt || g3.rt.width !== W || g3.rt.height !== H) { if (g3.rt) { const r = g3.rt; E.flush(); E.inOrder(() => r.dispose()); } if (g3.e) E.free(g3.e); g3.e = null; // (work that still waits for its shaders reads it)
         g3.rt = new THREE.RenderTarget(W, H, { type: THREE.FloatType, depthBuffer: true, generateMipmaps: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); }
       if (G3.src !== L.terr.g || G3.ver !== (L.terrVer || 0)) { E.copy(L.terr, G3.terrC); G3.src = L.terr.g; G3.ver = L.terrVer || 0; }
       E.flush(); // (E's recorded passes first: the height map three.js reads is current)
       const v3 = Object.assign({}, view, { eye: [...view.eye], target: [...view.target] }), G = G3, rt = g3.rt, go = () => { const was = R3.getRenderTarget(), cc = R3.getClearColor(new THREE.Color()), ca = R3.getClearAlpha();
-        R3.setRenderTarget(rt); R3.setClearColor(0x000000, 0); R3.render(G.scene, E.cam3(v3, W, H, G.cam));
+        R3.setRenderTarget(rt); R3.setClearColor(0x000000, 0); const c3 = E.cam3(v3, W, H, G.cam); if (jit) c3.setViewOffset(W, H, jit[0], -jit[1], W, H); R3.render(G.scene, c3); if (jit) c3.clearViewOffset();
         R3.setRenderTarget(was); R3.setClearColor(cc, ca); };
       go(); if (E.held()) E.inOrder(go); // ((v105) while work waits for its shaders: once now, which makes the texture handed out below, and once in its place, when the height map is there)
-      { const on = PL && K.plants > 0 && K.leafSh > 0 && PlantKit.tex, D = U.uSunD, kx = D[0] / D[1], kz = D[2] / D[1], Y = (L.maxH || 2) + 1 / (cfg.unit || 1), x = -kx * Y, z = -kz * Y, w = [SM.R[0] + Math.min(0, x), SM.R[1] + Math.min(0, z), SM.R[2] + Math.abs(x), SM.R[3] + Math.abs(z)];
-        U.uLsR = w; U.uLsK = [on ? 1 : 0, 2 * Y]; const kk = on ? [PL.at, PL.ver, PL.src && PL.src.label, D.join()].join() : '';
-        if (on && !SM.ls) { const n = window.LOWRES ? 1536 : 2048, a = Math.max(w[2], w[3]); SM.ls = E.tex(Math.round(n * w[2] / a), Math.round(n * w[3] / a), { fmt: 'r16f', depth: true, nearest: true, pic: true }); }
-        if (SM.ls) U.uLs = SM.ls; if (SM.lsK !== kk) { SM.lsK = kk; SM.src = null; if (on) E.draw({ p: pPlS, U: Object.assign({ uPV: PL.v, uPH: PL.h, uPA: PL.a, uPC: PlantKit.tex.col }, U), target: SM.ls, clear: [-1000, 0, 0, 1], clearDepth: true, depth: 'less', depthWrite: true, index: PL.index }); } }
       const g = R3.backend.get(g3.rt.texture).texture;
       if (!g3.e || g3.e.g !== g) { if (g3.e) E.free(g3.e); g3.e = E.wrap(g, { fmt: 'rgba32f', w: W, h: H }); }
       return g3.e;
@@ -2741,7 +2776,7 @@ var<workgroup> fl: array<u32, 64>;
     // (v67) three.js's objects for this scene let go (E's textures go with the scene's owner)
     S.dispose3 = function () { if (PL) { E.freeBuf(PL.index.buf); PL = null; } if (LT) { const b = [LT.zero, LT.ring.buf, LT.wat.buf, LT.wat.ind].concat(LT.sh ? [LT.sh.buf, LT.sh.ind, LT.dr.buf, LT.dr.ind] : []); LT = null; E.dropComputeGroups(); for (const x of b) E.freeBuf(x); }
       if (!G3) return; const G = G3; G3 = null; E.flush();
-      E.inOrder(() => { G.geo.dispose(); G.m.dispose(); G.terr.dispose(); if (G.rt) G.rt.dispose(); if (G.hi && G.hi.rt) G.hi.rt.dispose(); }); }; // ((v105) in its place: a scene left early still has work waiting that reads them)
+      E.inOrder(() => { G.geo.dispose(); G.m.dispose(); G.terr.dispose(); if (G.rt) G.rt.dispose(); if (G.hi && G.hi.rt) G.hi.rt.dispose(); if (G.jt && G.jt.rt) G.jt.rt.dispose(); }); }; // ((v105) in its place: a scene left early still has work waiting that reads them)
     // the tracer carried on by dt simulated seconds
     S.tmNames = () => [[pTrc, 'foam'], [pBubU, 'bubbles move'], ...(RG ? [RG.pAcc, RG.pLv, RG.p].map(p => [p, 'rings']) : []), ...(wavOn ? [pWvP, pWv1, pWvD0, pWvD, pWv2, pSc].map(p => [p, 'small waves']) : []), [pSky, 'sky and ground'], [pGround, 'ground'], [pPlant, 'plants'], [pWater, 'water'], [pBub, 'bubbles'], ...(LFN ? [[pLfU, 'leaves'], [pLf, 'leaves']] : []), ...(S.bod ? [[S.bod.pA, 'dropped things'], [S.bod.pF, 'dropped things'], [S.bod.pQ, 'dropped things'], [S.bod.pK, 'dropped things'], [S.bod.pT, 'dropped things'], [S.bod.pS, 'dropped things, drawn'], [S.bod.pB, 'dropped things, drawn']] : []), [pSheet, 'falling sheet'], [pSheet2, 'falling sheet'], [pShape, 'sheet shapes'], ...(E._dl ? [[E._dl.cnt, 'drop lists'], [E._dl.pre, 'drop lists'], [E._dl.put, 'drop lists']] : []), [pComp, 'sheet over'], [pDrop, 'drops'], [pDown, 'glow'], [pBlur, 'glow'], [pOut, 'finish'], [pUp, 'to screen'], [E.pFxaa, 'to screen']]; // ((v87) for Measure)
     // ---- ((v102b) see patch102wb.js) the wet map
@@ -3144,21 +3179,22 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
       // ((v83) the kept ground: GK.t its picture with its depth, GK.key the view it was drawn for)
       let keep = (E.compCan || !window.LOWRES && window.KEEP_DESK !== 0) && window.GROUND_KEEP !== 0 && !!window.LOOKS && LOOKS.ground3 && !!E.three, sc = null, GT = E.hdr, calm = 0; // ((v89) calm: 1 the small ground's turn, 2 nobody's, 3 the full-size one's, 0 not taking turns)
       const OW = E.OW || W, OH = E.OH || H, bdOn = !!(BD && BD.n && BD.seen(U)), hiOn = keep && !bdOn && window.LOWRES && window.HI_GROUND !== 0 && OW > 1.15 * W && !(K.dbg | 0) && !K.dbgG && !uwOn(); // ((v85))
+      const aaN = keep && !hiOn && window.GK2 !== 0 ? K.aaN | 0 : 0, aoS = keep && window.GK2 !== 0 ? K.aoS : 0; // ((v120))
       if (keep) { const vk = [...view.eye, ...view.target, view.fov || 0.9, L.terrVer || 0, SM.at, pano ? 1 : 0, LookMats.tiles ? 1 : 0, PL && PlantKit.tex && K.plants > 0 ? PL.at : 0].join(), key = vk + ',' + W + ',' + H;
         if (!hiOn) { if (HI) HI.key = ''; } else {
           if (HI && HI.f && (HI.f.w !== OW || HI.f.h !== OH)) hiFree(); if (!HI) HI = { key: '', n: 0, N: 0, full: false, mix: 0, still: 0, tick: 0, g3: null };
           if (HI.key !== vk) { HI.key = vk; HI.n = 0; HI.full = false; HI.mix = 0; HI.still = 0; HI.g3 = null; } else HI.still++; }
-        if (!GK || GK.t.w !== W || GK.t.h !== H) { if (GK) { E.free(GK.t); E.free(GK.b); E.free(GK.w); E.free(GK.wt); } GK = { t: E.tex(W, H, { fmt: 'rgba16f', depth: true, nearest: true, pic: true }), key: '', n: 0, g3: null, b: null, y: 0, w: null, wt: null, wOn: false, hot: -99, tv: L.terrVer }; }
+        if (!GK || GK.t.w !== W || GK.t.h !== H) { if (GK) { E.free(GK.t); E.free(GK.b); E.free(GK.c); E.free(GK.w); E.free(GK.wt); } GK = { t: E.tex(W, H, { fmt: 'rgba16f', depth: true, nearest: true, pic: true }), key: '', n: 0, g3: null, b: null, y: 0, w: null, wt: null, wOn: false, hot: -99, tv: L.terrVer }; }
         if (L.pour[3] > 0 || GK.tv !== L.terrVer) { GK.hot = L.time; GK.tv = L.terrVer; } const hot = window.GK2 !== 0 && Math.abs(L.time - GK.hot) * Math.sqrt(unit) < 4; // ((v103m) stones are getting wet)
-        if (GK.key === key && GK.g3 && GK.g3.g) { GK.still = (GK.still || 0) + 1; /* ((v96) without the full-size strips: from the ninth still frame on, one turn in three) */ calm = window.CALM === 0 || S.hiForce || hot ? 0 : hiOn ? (HI.still > 2 && HI.full ? 1 + HI.tick % 3 : 0) : window.LOWRES && GK.still > 8 ? 1 + GK.still % 3 : 0; const N = calm && hiOn ? 4 : hiOn && HI.still > 2 && !hot ? 12 : 6; g3 = GK.g3;
+        if (GK.key === key && GK.g3 && GK.g3.g) { GK.still = (GK.still || 0) + 1; /* ((v96) without the full-size strips: from the ninth still frame on, one turn in three) */ calm = window.CALM === 0 || S.hiForce || hot || aaN && GK.acc < aaN ? 0 : hiOn ? (HI.still > 2 && HI.full ? 1 + HI.tick % 3 : 0) : window.LOWRES && GK.still > 8 ? 1 + GK.still % 3 : 0; const N = window.GK_N || (calm && hiOn ? 4 : hiOn && HI.still > 2 && !hot ? 12 : 6); g3 = GK.g3;
           if (window.GK2 === 0) { const a = Math.floor(H * (GK.n %= N) / N), b = Math.floor(H * (GK.n + 1) / N); if (calm < 2) GK.n = (GK.n + 1) % N; sc = [0, a, W, b - a]; }
           else { // ((v103m) the next rows of the hidden picture, a round of them from one copy of the wet map)
             if (!GK.b) GK.b = E.tex(W, H, { fmt: 'rgba16f', depth: true, nearest: true, pic: true });
             if (S.wm && !GK.w) { GK.w = E.tex(SW, SH, { fmt: 'rgba32f', nearest: true, pic: true }); GK.wt = E.tex(SW, SH, { fmt: 'rgba32f', nearest: true, pic: true }); }
-            if (calm < 2) { if (GK.y === 0 && GK.w) E.copy(S.wm.m.a, GK.w); sc = [0, GK.y, W, Math.min(Math.ceil(H / N), H - GK.y)]; GK.y += sc[3]; } else sc = [0, 0, W, 1]; } }
-        else { GK.key = key; GK.n = 0; GK.still = 0; GK.y = 0; GK.wOn = false; } }
+            if (calm < 2) { if (GK.y === 0) { if (GK.w) E.copy(S.wm.m.a, GK.w); if (hot) GK.acc = 0; /* (this round's place within a dot: Halton's points, bases 2 and 3) */ const hl = (i, b) => { let f = 1, r = 0; for (; i > 0; i = Math.floor(i / b)) { f /= b; r += f * (i % b); } return r - 0.5; }, i = (GK.rn = (GK.rn || 0) + 1) % 16 + 1; GK.j = aaN && !hot ? [hl(i, 2), hl(i, 3)] : null; if (GK.j) GK.gj = ground3(view, W, H, false, GK.j); } sc = [0, GK.y, W, Math.min(Math.ceil(H / N), H - GK.y)]; GK.y += sc[3]; } else sc = [0, 0, W, 1]; } }
+        else { GK.key = key; GK.n = 0; GK.still = 0; GK.y = 0; GK.wOn = false; GK.acc = 0; GK.j = null; } }
       if (!g3 && window.LOOKS && LOOKS.ground3 && E.three) try { g3 = ground3(view, W, H); } catch (e) { console.warn('three.js ground off:', e); LOOKS.ground3 = false; g3 = null; }
-      if (keep) { if (g3) { GK.g3 = g3; GT = sc && window.GK2 !== 0 ? GK.b : GK.t; } else keep = false; }
+      if (keep) { if (g3) { GK.g3 = g3; if (aoS > 0 && !GK.b) GK.b = E.tex(W, H, { fmt: 'rgba16f', depth: true, nearest: true, pic: true }); GT = (sc || aoS > 0) && window.GK2 !== 0 ? GK.b : GK.t; } else keep = false; }
       const R = 28, GG = 1.25;
       // (v66) the fine patch: K.patch water cells across, at the height map's resolution, around the ground nearest the
       // middle of the view (the target, moved 40% of the way toward the eye), inside the plot
@@ -3169,7 +3205,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
       S.patch = patch;
       const GU = Object.assign({ uTop: 0, uGrid: [SW, SH, R, GG], uPatch: patch, uFine: 0, uAlb: L.alb, uNrm: L.nrm, uState: L.state.a, uSimB: L.simB, uHit: S.wm ? S.wm.m.a : L.hitMap || L.impact, uHitOn: L.hitMap ? 1 : 0, uHitK: K.hitK, uWmK: [K.wmR / unit, 0.012 / unit, (view.fov || 0.9) / H, K.wmE], uGridN: [SW, SH], uTerrN: [TW, TH], uRockS: (def.rock || 0.2) / 0.2, uWetR: K.wetR * (def.rock || 0.2), uDbgG: K.dbgG || 0, uRingsOnly: 0 }, U);
       { const m = LookMats.tiles, on = m && K.mat > 0.5 ? 1 : 0; // ((v75d))
-        Object.assign(GU, { uMat: [on, K.matC, K.matT, unit], uMat2: [LookMats.stones[stoneOf()] * K.matR, K.matN, K.matG, K.matH], uFace: K.faceN, uMat3: [K.matL, K.matS, K.matU, K.matB], uSand: K.sandK || 0, uRimK: cine ? K.rimK : 0, uPebD: K.pebD / unit, uGlt: K.gliA, uFlmB: K.flmB * K.shn[2] * K.chute * unit, uOutS: cine ? K.outS : 0, uMossE: cine ? K.mossE : 0, uLay: K.matK > 1.5 ? 1 : 0, uAni: [K.ani, K.aniW], uLogA: L.trunk ? L.trunk.a : [0, 0, 1, 0], uLogB: L.trunk ? L.trunk.b : [0, 1, 0, 0], uMat4: [K.matM, K.matV, K.matD, K.matF] }, on ? { uMRock: m[stoneOf()], uMMoss: m.moss, uMLeaf: m.leaf, uMGrav: m.grav } : {}); }
+        Object.assign(GU, { uShp: K.aaN > 0 ? K.shp : 1, uMat: [on, K.matC, K.matT, unit], uMat2: [LookMats.stones[stoneOf()] * K.matR, K.matN, K.matG, K.matH], uFace: K.faceN, uMat3: [K.matL, K.matS, K.matU, K.matB], uSand: K.sandK || 0, uRimK: cine ? K.rimK : 0, uPebD: K.pebD / unit, uGlt: K.gliA, uFlmB: K.flmB * K.shn[2] * K.chute * unit, uOutS: cine ? K.outS : 0, uMossE: cine ? K.mossE : 0, uLay: K.matK > 1.5 ? 1 : 0, uAni: [K.ani, K.aniW], uLogA: L.trunk ? L.trunk.a : [0, 0, 1, 0], uLogB: L.trunk ? L.trunk.b : [0, 1, 0, 0], uMat4: [K.matM, K.matV, K.matD, K.matF] }, on ? { uMRock: m[stoneOf()], uMMoss: m.moss, uMLeaf: m.leaf, uMGrav: m.grav } : {}); }
       // ((v85) the still part, into target t: the rows sc of it, or the window w (its size and corner in w.uRes) of a larger picture)
       const still = (t, sc, g3, w, hit) => { const u = w ? Object.assign({}, U, w) : U, gu = w || hit ? Object.assign({}, GU, w, hit ? { uHit: hit } : null) : GU; // ((v103m) hit: the copy of the wet map to use)
         E.draw({ p: pSky, U: u, target: t, sc, clearDepth: !sc, depth: 'always', depthWrite: true });
@@ -3177,8 +3213,12 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
         if (g3) E.draw({ p: pGround3, U: Object.assign({ uT3: g3 }, gu), target: t, sc, depth: 'less', depthWrite: true });
         else if (patch[2] > 0) E.draw({ p: pGround, U: Object.assign({}, gu, { uFine: FN }), target: t, depth: 'less', depthWrite: true, count: 6 * (NP * FN) * (NP * FN) });
         S.drawPlants(u, t, sc); }; // ((v84) into the kept ground's picture, strip by strip as it is)
-      if (calm < 2) still(GT, sc, g3, null, keep && sc && window.GK2 !== 0 ? GK.w : null);
-      if (keep && sc && calm < 2 && window.GK2 !== 0 && GK.y >= H) { let x = GK.t; GK.t = GK.b; GK.b = x; x = GK.wt; GK.wt = GK.w; GK.w = x; GK.y = 0; GK.wOn = true; } // ((v103m) the round is complete: show it)
+      if (calm < 2) { const j = keep && sc && window.GK2 !== 0 && GK.j; still(GT, sc, j ? GK.gj : g3, j ? { uRes: [W, H], uWin: [j[0], j[1], W, H] } : null, keep && sc && window.GK2 !== 0 ? GK.w : null); }
+      const hzU = () => { const ex = K.exposure ?? (def.post || {}).exposure ?? 1; return { uHz: K.hz.map(x => Math.pow(x, 2.2) * 0.6 / ex).concat(K.hzA), uHz2: [K.hz0, K.hzL, K.hzS, K.hzY], uHz3: [view.eye[1], K.hzB, K.hzH], uEyeP: view.eye, uMist: [K.hzM, 1 / K.hzQ, L.clock() * K.hzV / K.hzQ, L.clock() * K.hzV * 0.4 / K.hzQ] }; }; // (the mist, for the finish and for the rounds)
+      // ((v120) a finished round over the ones before it)
+      const lay = (into, a, had) => E.pass(pAcc, Object.assign({}, U, { uAcH: had ? GK.t : GK.b, uAcN: GK.b, uAc: [a, GK.rn || 0, had ? 1 : 0, 0], uAo: [K.aoR / unit, aoS, 5, 0.12], uNz: E.nzTex, uWin: GK.j ? [GK.j[0], GK.j[1], W, H] : [0, 0, W, H] }, hzU()), into);
+      if (keep && !sc && aoS > 0) { lay(GK.t, 1, false); E.copyDepth(GK.b, GK.t); }
+      if (keep && sc && calm < 2 && window.GK2 !== 0 && GK.y >= H) { let x = GK.t; if (GK.j || aoS > 0) { if (!GK.c) GK.c = E.tex(W, H, { fmt: 'rgba16f', depth: true, nearest: true, pic: true }); GK.acc = GK.j ? Math.min(aaN, (GK.acc || 0) + 1) : 0; lay(GK.c, 1 / (GK.acc + 1), !!GK.j); E.copyDepth(GK.j ? GK.t : GK.b, GK.c); GK.t = GK.c; GK.c = x; } else { GK.t = GK.b; GK.b = x; } x = GK.wt; GK.wt = GK.w; GK.w = x; GK.y = 0; GK.wOn = true; } // ((v103m) the round is complete: show it)
       const hiW = hiOn && keep && HI.mix > 0 || hiOn && keep && HI.full; // ((v85) this frame shows it: the water writes its bend and share)
       if (hiW && (!HI.ax || HI.ax.w !== W || HI.ax.h !== H)) { E.free(HI.ax); HI.ax = E.tex(W, H, { fmt: 'rgba16f', pic: true }); }
       if (hiW && K.dbg & 1) E.clear(HI.ax, [0, 0, 1, 1]);
@@ -3193,7 +3233,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
         U: Object.assign({ uSpJ: K.splJ, uLpS: K.lpS, uLpA: K.lpA, uLpB: K.lpB, uLpF: K.lpF, uWhS: whB[0], uWhA: whB[1], uWhB: whB[1].map(x => 1 + (x - 1) * (1 - K.skyB)), uFmW: K.fmW, uMudC: [...K.mudC, K.mud > 0 ? 1 : 0], uSw: S.sw ? S.sw.a : rip0, uSwL: [swL, S.sw && K.swA > 0 ? 1 : 0, 3.132 * cfg.mann * Math.pow(unit, 1 / 6)], uSwF: K.swF, uRipM: K.ripM, uState: L.state.a, uSimB: L.simB, uSN: [SW, SH], uNear: UW ? UW.near() : 0, uG: keep && !bdOn ? GK.t : G, uTrc: S.trc.a, uRip: S.rip ? S.rip.a : wavOn ? S.wv.a : rip0, uRipT: RG ? [0.5 / SW, 0.5 / SH] : [1 / SW, 1 / SH], uRipN: S.rip && K.rip > 0 ? (RG ? K.rgS ?? 1 : 1) : wavOn ? K.wv : 0, uAir: L.airTex(), uNrm: L.nrm, uSimTexel: [1 / SW, 1 / SH], uTrcTexel: [1 / TN[0], 1 / TN[1]],
         uAirS: K.airS * unit * 3 / (L.bubW ? L.bubW() : 3), uAirD: K.airD / unit, uAirCap: K.airCap, uFtF: [K.ftF, K.ftD, K.foN], uFlmG: [K.flmG[0], K.flmG[1], K.hugs], uFlmF: K.flmF, uFlmS: K.flmS, uFoA: K.foA, ...(c => ({ uChurnS: K.churnS * unit * c, uChurnN: K.churnN / unit / c, uChurnC: K.churnR > 0 ? Math.sqrt(c * unit) : 1, uSwellH: K.swellH / unit / c }))(S.churn ? S.churn() : 1), uTorS: K.torS, uTorE: [K.torE[0], K.torE[1], tearE(), K.torF], uThn: K.thn, uTorn: K.torn, uChG: K.chG, uChurnH: K.churnH, uAirG: K.airG, uFoamE: K.foamE, uOneSheet: K.steep > 20 ? 1 : 0, uSsr: cine && (PL && K.plants > 0 || Q2 && K.mirF > 0) ? K.ssr : 0, uGlit: cine ? [K.glit, glL.n, K.glitS, K.glitT] : [0, 1, 1, 1], uAirF: K.airF, uFoamT: K.foamT, uFoamW: K.foamW, uWebS: [K.webS, K.webD], uMw: [K.mw, K.mwE, K.mwD, K.mwA], uMwL: K.mwL, uWebB: K.webB, uFwY: K.fwY > 0 && def.eye && def.target ? (() => { const x = def.eye[0] - def.target[0], z = def.eye[2] - def.target[2], l = Math.hypot(x, z) || 1; return [K.fwY * x / l, K.fwY * z / l]; })() : [0, 0], uChD: K.chD, uCau: cine ? K.cau : 0, uCauS: K.cauS, uPv: Q2 || G, uStk: E.chTex || (E.chTex = chMake()), uChE: K.chE, uChV: K.chV, uChTk: K.chT, uChN: K.chN, uChF: K.chF, uLipAir: K.lipAir, uLipS: K.lipS, uFlmW: K.flmW, uLipN: K.lipN, uLipR: K.lipR, uSigP: K.sigP, uSpT: K.splT, uSpkN: K.spkN, uSpkP: K.spkP, uChS: K.chS, uPvK: Q2 && cine ? K.mirF : 0, uMirS: K.mirS, uMirN: K.mirN, uMirB: K.mirB, uLipD: K.lipD, uTrS: K.trS, uChM: K.chM, uGltB: K.gltB, uGltP: K.gltP, uStrT: K.strT / Math.sqrt(unit), uBankU: K.bankU, uLcN: [K.lcN, 0], uGlitP: K.glitP, uMwT: [K.mwT[0], K.mwT[1], K.mwT[2], K.mwG], uGlA: glL.w.slice(0, 3), uGlB: glL.w.slice(3), uGkA: glL.k.slice(0, 3), uGkB: glL.k.slice(3), uGoA: glL.o.slice(0, 3), uGoB: glL.o.slice(3), uSpk: cine ? [K.spk, K.spkS, K.spkV, K.spkT] : [0, 1, 1, 1], uSpk2: [K.spkB, K.spkH, K.spkG, K.spkF], uGlitF: K.glitF, uGlitD: K.glitD, uMirC: K.mirC, uShFm: K.foamSh, uFoamWp: S.fray(), uChute: [K.chute, K.chuteN * unit, K.chuteW, K.chuteR * unit], uChB: [K.chLo, K.chEd, K.chDp], uFoamC: K.foamC, uFoamCap: K.foamCap, uRaftA: K.raftA, uRaftT: K.raftT, uRaftE: K.raftE, uSwellC: K.swellC, uSwellS: K.swellS, uFoamAlb: K.foamAlb, uWeb: [0, K.webG, S.webT ? S.webT() : K.webT, K.webW], uRide: K.ride, uTearW: K.tearW, uCov: K.cov ?? 1, uFoD: K.foD, uShn: K.shn, uShJ: [K.spkX, K.chThk, K.airB, K.chDk],uFoL: (K.foL ?? 1) && L.airEnd ? 0.25 * 0.09 / 0.0018 * L.airLay : -1, uWebC: S.laceCell ? S.laceCell() : [7 * unit, 7 * unit], uWeb2: [K.webP, K.webHole, K.webLo, K.webHi], uWeb3: [K.webWarp, K.airTint, K.chopF * unit, K.chopS], uWeb4: [K.webRelief, K.webShB / unit], uWeb5: [K.webAirW, K.webAirLo, K.webAirHi], uGrn: [K.grn, K.grnF * unit, K.grnW, K.grnS], uRefr: K.refr, uPathMax: K.pathMax * (def.rock || 0.2) / 0.2, uTrcN: K.trcN, uFleck: K.fleck, uSigK: K.sigK * Math.pow(unit, 0.6), uBankR: K.bankR * (def.rock || 0.2), uSteep: K.steep, uSteepV: K.steep, uWallB: K.wallB, uWallP: K.wallP,
         uBlurT: K.blurT, uAirP: L.airEnd ? 2 * K.airP : K.airP, uFlmH: [K.flmH[0], K.flmH[1], K.flmA], uFlmU: K.flmU, uFilm: K.film / unit, uJumpFr: K.jumpFr, uJmpT: K.jmpT, uFoamV: K.foamV, uSpdF: K.spdF, uDbgW: K.dbg & 32 ? 1 : 0, uClg: window.CLING === 0 ? 0 : 1, uCine: cine ? [K.back, K.glint, K.sway * 0.03 / unit * Math.sin(0.5 * L.clock()), K.sway * 0.03 / unit * Math.cos(0.37 * L.clock())] : [0, 6, 0, 0] }, U), target: hiW ? [E.hdr, HI.ax] : E.hdr, ft: hiW ? [null, [0, 0, 1, 1]] : undefined, depth: 'less', depthWrite: true, index: Li ? Li.wat : null, count: 6 * (SW - 1) * (SH - 1) });
-      if (S.lf && PlantKit.tex && lfc.length === 3 && !(K.dbg & 1) && !uwFull()) E.draw({ p: pLf, U: Object.assign({ uLf: S.lf.a, uState: L.state.a, uSimB: L.simB, uRip: wavOn ? S.wv.a : rip0, uRipN: wavOn ? K.wv : 0, uLC0: lfc[0].slice(0, 4), uLC1: lfc[1].slice(0, 4), uLC2: lfc[2].slice(0, 4), uPC: PlantKit.tex.col, uPN: PlantKit.tex.nrm, uPK: [K.plB, K.plN, K.plT, K.plG], uPlS: K.plS, uPlR: K.plR }, U), target: hiW ? [E.hdr, HI.ax] : E.hdr, depth: 'less', depthWrite: true, count: 6 * LFN }); // ((v98b))
+      if (S.lf && PlantKit.tex && lfc.length === 3 && !(K.dbg & 1) && !uwFull()) E.draw({ p: pLf, U: Object.assign({ uLf: S.lf.a, uState: L.state.a, uSimB: L.simB, uRip: wavOn ? S.wv.a : rip0, uRipN: wavOn ? K.wv : 0, uLC0: lfc[0].slice(0, 4), uLC1: lfc[1].slice(0, 4), uLC2: lfc[2].slice(0, 4), uPC: PlantKit.tex.col, uPN: PlantKit.tex.nrm, uShp: K.aaN > 0 ? K.shp : 1, uPK: [K.plB, K.plN, K.plT, K.plG], uPlS: K.plS, uPlR: K.plR }, U), target: hiW ? [E.hdr, HI.ax] : E.hdr, depth: 'less', depthWrite: true, count: 6 * LFN }); // ((v98b))
       if (K.bub > 0 && !(K.dbg & 64) && !uwFull()) E.draw({ p: pBub, U: Object.assign({ uAir: L.airTex(), uBubC: K.bubC, uBubF: K.bubF, uBubS: K.bubS, uBubQ: K.bubQ, uBubM: K.bubM, uBub: S.bub.a, uState: L.state.a, uSimB: L.simB, uBW: BW, uRMin: K.bubRMin, uBubA: K.bubA, uRip: S.rip ? S.rip.a : wavOn ? S.wv.a : rip0, uRipN: S.rip && K.rip > 0 ? 1 : wavOn ? K.wv : 0 }, U, WHT), target: hiW ? [E.hdr, HI.ax] : E.hdr, depth: 'less', blend: 'premul', count: 6 * BW * BH }); // ((v72) the floating bubbles; SIMPLE_K.dbg 64 hides them)
       if (SPL && SPL.fall) SPL.rock(U); const spOn = SPL && SPL.live(), prOn = POR && POR.live(); // ((v103))
       const P = cur.P, src = !uwFull() && P && P.simpleSrc && P.simpleSrc();
@@ -3224,8 +3264,8 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
         E.pass(pDown, Object.assign({ uSrc: E.hdr, uTx: [1 / W, 1 / H], uSh: [K.shaft * (UW ? 1 - UW.close : 1), K.shaftL, 0, 0], uSwayS: [K.sway * 0.03 / unit * Math.sin(0.5 * L.clock()), K.sway * 0.03 / unit * Math.cos(0.37 * L.clock()), 0, 0] }, U), Q2);
         E.pass(pBlur, { uSrc: Q2, uTx: [1 / qw, 0] }, Q1); E.pass(pBlur, { uSrc: Q1, uTx: [0, 1 / qh] }, Q0); }
       const nat = W >= (E.OW || W) /* ((v98n) any screen) */, OU = { uSrc: E.hdr, uShare: hiW ? 1 : nat ? 2 : 0, uAx: hiW ? HI.ax : E.hdr, uG0: src && !(K.dbg & 2) ? G : E.hdr, uGd: keep ? GK.t : E.hdr, uExposure: K.light ? K.exposure ?? post.exposure ?? 1 : (post.exposure ?? 1) * (K.exposure ?? 1) / ((cur.def.sl || {}).exposure ?? K.exposure ?? 1) /* (light 0: v74's own exposure, times what the slider adds) */, uGrade: K.grade || post.grade || [1, 1, 1], uTone: K.light ? [K.con, K.sat, cine ? K.vig : 0.45] : [0.25, 1, 0.45], uCam: U.uCam, uFov: U.uFov, uRes: [W, H], uSunD: sunD,
-        uSoft: cine ? Q0 : E.hdr, uNz: E.nzTex, uGSh: cine ? K.gSh : [1, 1, 1], uGHi: cine ? K.gHi : [1, 1, 1], uHiN: K.hiN, uHz: K.hz.map(x => Math.pow(x, 2.2) * 0.6 / expo).concat(K.hzA), uHz2: [K.hz0, K.hzL, K.hzS, K.hzY], uHz3: [view.eye[1], K.hzB, K.hzH],
-        uShC: (cfg.sunCol || [4.3, 3.9, 3.1]).map((x, i) => x * K.sunK * K.sunT[i] * 0.08), uFoc: [Math.hypot(view.eye[0] - view.target[0], view.eye[1] - view.target[1], view.eye[2] - view.target[2]) * K.focK, K.focR, busy ? 0 : K.foc, busy ? 0 : K.focN * (K.focS > 0 ? Math.min(1, K.focS / (Math.hypot(view.eye[0] - view.target[0], view.eye[1] - view.target[1], view.eye[2] - view.target[2]) * K.focK * unit)) : 1) /* ((v106) a lens blurs what is near the less the farther off it is focused: at 6 m hardly at all. A blurred front made big water look like a model) */], uGlow: [K.glow, K.glowT / expo, cine ? K.toe : 0, cine ? 1 : 0], uEdge: cine ? K.edge : 0, uRim: [K.edgO, 0.4], uEdW: window.LOWRES && !window.EDW_ALL ? 0 : K.edW, uEyeP: view.eye, uMist: [K.hzM, 1 / K.hzQ, L.clock() * K.hzV / K.hzQ, L.clock() * K.hzV * 0.4 / K.hzQ] }; // ((v75b) K.exposure, K.grade)
+        uSoft: cine ? Q0 : E.hdr, uNz: E.nzTex, uGSh: cine ? K.gSh : [1, 1, 1], uGHi: cine ? K.gHi : [1, 1, 1], uHiN: K.hiN, ...hzU(),
+        uShC: (cfg.sunCol || [4.3, 3.9, 3.1]).map((x, i) => x * K.sunK * K.sunT[i] * 0.08), uFoc: [Math.hypot(view.eye[0] - view.target[0], view.eye[1] - view.target[1], view.eye[2] - view.target[2]) * K.focK, K.focR, busy ? 0 : K.foc, busy ? 0 : K.focN * (K.focS > 0 ? Math.min(1, K.focS / (Math.hypot(view.eye[0] - view.target[0], view.eye[1] - view.target[1], view.eye[2] - view.target[2]) * K.focK * unit)) : 1) /* ((v106) a lens blurs what is near the less the farther off it is focused: at 6 m hardly at all. A blurred front made big water look like a model) */], uGlow: [K.glow, K.glowT / expo, cine ? K.toe : 0, cine ? 1 : 0], uEdge: cine ? K.edge : 0, uRim: [K.edgO, 0.4], uEdW: window.LOWRES && !window.EDW_ALL ? 0 : K.edW }; // ((v75b) K.exposure, K.grade)
       E.pass(pOut, UW ? UW.post(OU) : OU, E.ldr); if (uwOn() && cine) UW.meter(Q0); const LDR = UW ? UW.glass(E.ldr) : E.ldr; // ((v105))
       if (hiOn && keep) { // ((v85) the next strip of the full-size ground: from the third still frame on, one a frame until all are in, then one every third frame
         const hs = Math.max(8, Math.min(OH, window.HI_ROWS || Math.ceil(OH / 48))), N = Math.ceil(OH / hs), busyH = window.CREEK_BUSY && window.CREEK_BUSY();
