@@ -158,10 +158,11 @@ Ground, plants and sky are drawn once and kept while the view holds still. That 
   - What failed (v120's test page): looked up 1, 3, 8 and 20 seconds after the flow had changed and set at once. On a graphics card the ferns stood upright in the flood for eight seconds and then lay flat from one picture to the next, and
     each look started the whole kept picture anew, in every scene, even where no plant leaned: leaves had rough edges for four to ten pictures.
   - Now the page asks once a second, for half a minute after the flow or the ground has changed, what the water would do (a small read-back), takes the mean of the last few answers, and lets the plants follow with a time constant of
-    0.45 s. The picture is drawn anew only while a plant moves, from a change of 0.07 in lean on, and the leaves' shadows once, when it has come to rest.
-  - **Off again in version 121** (`plL: [0, 1]`). "Only while a plant moves" was the fault: goals come once a second for half a minute, some fern is on its way nearly all that time, and each picture then starts the mean of
-    eight anew. On a graphics card, Forest creek from 74 to 296 L/s and back: the whole picture jumped at eight moments in 20 s and stayed rough for 0.7 to 3 s each time, also where nothing leaned. The leaning itself looked
-    right. A cure has to keep the mean going while plants move, and let only their own dots change.
+    0.45 s.
+  - **A moving plant must not start the kept picture anew.** Version 121 left the leaning off for that (`plL: [0, 1]`), 122 has it again. A plant's place was part of the picture's key, so for as long as any plant moved the mean of eight rounds never built up, and on a graphics card the whole picture stood
+    rough for 0.7 to 3 s at a time, trees at the back included. Now the key leaves the plants out. A plant takes its new place where a round of the picture starts, and the mean goes on over the rounds: where a dot's distance is no
+    longer among those of its neighbours in the new round, a plant has moved into it or out of it, and the new round counts for 0.6; everywhere else for a ninth as always. The dot's distance, for the water in front and behind,
+    comes from the newest round as long as something moves. The leaves' shadows are drawn once, when the plants have come to rest, and fade over in the same way.
 - **Plants drawn a second time along the sun's rays** give the leaves' own shapes to the shadows (`leafSh: 1`). Before, each plant threw one round soft spot (0).
   - A leaf's shadow must fall once. The ground's own sun picture also holds the leaves' shadows, for everything up to 12 cm over the ground, and seen from above it knows no height. Plants and logs took both, so on the upright side
     of a mossy log in Rock shoals the shadow of a fern stood a second time as dark upright bars, like a fence. Plants now read the ground's picture from just above those 12 cm.
@@ -204,6 +205,28 @@ Measured on film, in the shade, as shown (of 255), and the share of dots that st
 - **Only under leaves.** The 2.5 times holds where light falls between leaves. In Garden falls, with an open sky, the same factor made single grains white, like frost on the dark faces. The scenes' own switch for a canopy (`CANOPY_SKY`) decides
   now, and grains finer than one and a half dots of the picture fade out.
 
+- **The veil** (v122). The film mirrored light in two parts: the one its relief adds, sharp glints, and the one the stone's plain shape would mirror anyway, an even grey over all of it. That part made Rock shoals' dark block four times as
+  bright as without a film (0.031 against 0.007, linear). In films 19181145 and 13808002 wet rock stays nearly black between a few sharp glints. In scenes under an open sky the even part is left out now, and a mirrored ray has to go higher to
+  leave the dark wood: 0.023 (`wglF`; [1, 0.1, 0.55, 0.15] = as before). What is left is mostly the rule for wet stone above, and it brings the block near the ledges in film 5580682.
+- **Damp is not wet** (v122). White crumbs lay along Spring pool's edge. Water that creeps a centimetre or two up a stone from a still pool makes it dark, but it sits in the pores; there is no film that runs over it and shines. Under leaves the even
+  part stays only where water fell or splashed on the stone (`gRun`, out of the wet map's count of drops). A rule by how steep the stone is did not tell the two apart, and leaving the part out everywhere took half the glints off Forest creek's
+  boulder, which has fewer than the films already.
+- **What it cost, and why it need not** (v122). The film was worked out for every dot of ground under water too, and there it is thrown away: in the gravel stream, nearly all bed, the ground took 1,361 microseconds a picture while turning on the test PC
+  against 943 in version 120. Asked first whether a film is there at all, it draws the same picture (no dot differs by more than 1 of 255).
+
+## White water lights the rock beside it (v122)
+
+Rock between and beside white falls was nearly black in ours. In the films it is brown or grey, because the foam next to it is a lamp: it sends back about two thirds of the sun and sky that reach it.
+
+- **Foam before a wall.** A level strip of foam from w0 to w1 metres before a wall lights a spot h metres up the wall with 0.5 h (1 / sqrt(h2 + w0^2) - 1 / sqrt(h2 + w1^2)) of the foam's own light. Four strips do (to 8, 22, 58 and 157 cm); higher ground in between ends the
+  look. The solver's map says where the foam is, so it follows the flow.
+- **A falling sheet as a second lamp: tried, taken out.** What stands behind a sheet should get the share of its light that comes through. The first try read the wrong map: the ground shader's `uHit` holds the wet map, whose fourth number
+  is the water's level, not how much falls there. So every stone with water before it counted as standing behind a fall. Garden falls and Rock shoals looked right by luck; Forest creek's wet stones came out at 0.029 (median, linear), where
+  the boulders in film 5301229 have 0.009 to 0.018. Without that part they have 0.008. A real lamp needs a map of how closely falling water covers a spot, and the ground shader has no texture slot left for one.
+- **Only what the sky does not reach.** Added in full, it bleached Garden falls: slate went as pale as the cream stones, 10 of 255 brighter on average. The light from foam comes in the place of what the surroundings take away, so it is
+  multiplied by the part of the half sphere that is not open sky, which the contact shade knows already.
+- Switch: `whL` (how strongly, 0 = off).
+
 ## Rock carried to a garden (v121)
 
 Garden falls' stones beside the owner's [garden-fall](../films/our-own/README.md). In the film no stone is round except the worn ones in the pool. Medians as shown (of 255), and red over blue:
@@ -221,6 +244,23 @@ Garden falls' stones beside the owner's [garden-fall](../films/our-own/README.md
   its bare rock (roughness 0.2 in the colour map, with `matL` 2).
 - **Surface.** The scan of split rock (`matK` 1) did more than any colour: cracks and dark hollows make the faces read as stone. With the weathered scan they looked like clay.
 - **Moss.** The film has nearly none on its stones. `moss` went from 0.75 to 0.3, and what is left sits on level tops away from the stream.
+
+## Bedrock worn smooth (v122)
+
+Rock slide after clip 128640, the film it was always judged by. The owner's words on the old one: "looks completely fake". What the clip has and ours had not:
+
+- **A few big shapes, not many small ones.** The banks are slabs that lie on each other like the shells of an onion, each a hand or two thick, two to three metres long, with a worn shoulder where it ends. Ours was a wall of lumps of one size.
+- **Long cracks.** They run for a metre or more in slight bends, open to two or three centimetres and close again, and dirt and moss sit in them. A crack of even width looks drawn with a pen, so its width follows a slow noise along it (`gape`).
+- **Broken edges are straight pieces with creases between them.** A sine makes a ledge look poured. `crank` is a noise read without smoothing, and the creases stand askew on the broken face.
+- **One slab under all of the water**, nearly flat across. At 2.5 m a second the water runs straight on: over a trough that bent by 20 cm the right half of the slab stayed dry. A trough deeper in its middle gathers the sheet into a rope; a middle 1 cm higher
+  than the sides spreads it.
+- **Measured in the filled scene** (20 L/s, nine tenths of the flow): 0.51 m wide at most on version 121's bed, 0.60 to 0.71 m now, 1.3 to 2 cm deep, 2.4 m/s at the foot. In the clip the sheet is about as wide as the drop is high.
+- **The pool's bed is smooth too** (`matU: 0`): loose stones laid on it made it a dark mosaic, where the clip shows one amber floor.
+- **Colour:** pale grey and dry above, dark skins in patches as large as a door, rust where the water often reaches, amber where it always runs. Hardly any moss: the clip has it only in cracks and far above the water.
+- **Plants stand where soil gathers.** Ferns set by eye on the open slabs stood there as dark cut-outs. Now each stands in the nearest hollow a hand wide (the ground, blurred over 10 cm, lies at least 1 cm above
+  itself blurred over 2 cm), not steeper than 58 degrees, out of the water at the highest flow, 30 cm or more from the next one; 22 of 49 found no such place within 60 cm and went.
+- **Colours as shown** (of 255), film and scene, medians: dry rock 166, 154, 143 and 184, 175, 158; the slab under a thin sheet 107, 91, 75 and 108, 93, 75; the pool 117, 92, 47 and 116, 91, 40; the wet strip beside the sheet 48, 33, 14 and
+  98, 84, 65, still too light. The slab's own skin has to be six times as dark as the dry rock: at half of its brightness the sheet lay on it like varnish on a table. What sparkles on it are the sun's flashes, not a pale colour.
 
 ## Broad leaves (v121)
 
