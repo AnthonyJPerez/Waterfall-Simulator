@@ -223,9 +223,9 @@
     "world_size_m": 1.6,
     "relief_m": 0.025,
     "mean_albedo_linear": [
-     0.1059,
-     0.116,
-     0.0213
+     0.1031,
+     0.1149,
+     0.0206
     ],
     "mean_roughness": 0.865,
     "mean_ao": 0.896,
@@ -290,13 +290,13 @@
   ],
   "files": {
    "moss_cushion_color.webp": {
-    "bytes": 480928,
-    "sha256": "ab3ad34bcba4b810774537ca0bfc33f620ac11cd3749a1dddaa6802f012f0877",
+    "bytes": 479066,
+    "sha256": "c9c2aafb2e755cf50b6e28fd738ee5916050419570156093d82a9d3d2c8a9055",
     "b64": ""
    },
    "moss_cushion_height.webp": {
-    "bytes": 752160,
-    "sha256": "5d285c68707b204f68f719b696050f2943ac4eb4ac62eb3ba7e776e9bb902026",
+    "bytes": 733340,
+    "sha256": "a99c8cf89ac5b89e23f86df3e8faa19447a264cb9ab51b50e5b0c3d163dee68f",
     "b64": ""
    },
    "moss_cushion_ao.webp": {
@@ -490,13 +490,13 @@
   "files": {
    "pnw_color.webp": {
     "b64": "",
-    "bytes": 1546504,
-    "sha256": "cae13f1c400f0477a7da3b78fecbb2ff7526992ccf32494e2b18dc8cb1d223ea"
+    "bytes": 2156774,
+    "sha256": "d2610329f61b67ff94959c0d9d8ad65ae90574fdbd6f13f21f137deafaf2188f"
    },
    "pnw_normal.webp": {
     "b64": "",
-    "bytes": 1062990,
-    "sha256": "9fa804a6751b15db3de6a509b1581e027316fb7fb86299589c62dacd69be03db"
+    "bytes": 1265760,
+    "sha256": "007dd77d620eda8b80b36b7923e4e1a5da2cab51d011763a520e0abb05c58ab1"
    }
   }
  },
