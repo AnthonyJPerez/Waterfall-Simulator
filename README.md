@@ -10,7 +10,7 @@ answers. **Dive** takes the camera under water: drag to look round, pinch, wheel
   water, which loses what they gain.
 - **Ten scenes**, laid out at their real sizes and flows, from 0.3 litres a second to a creek.
 - **The picture** is drawn with WebGPU on three.js: refraction, reflections, foam, bubbles, wet stone, sunlight through leaves.
-- **The sound** is made live from what the water is doing.
+- **The sound** is recordings of real water, stone and wood, mixed live from what the water, the stones and the logs are doing.
 
 It needs a browser with WebGPU. Tested in Chrome, on desktop and Android.
 
