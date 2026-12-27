@@ -189,9 +189,9 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   - First those limits were 5 to 9 and 11 to 15. On a graphics card that left the upper two thirds of Forest creek's sheet smooth white again (0.08 and less in two of four patches a hand wide; film 5301229 0.15
     to 0.44), and at 296 L/s nearly all of it. With 8 to 12 and 25 to 40 soft bands lie over the whole sheet (0.07 to 0.16), and the striped band in Rock shoals at 480 L/s is half as wide. The price: a few soft
     grey bands down the middle of Rock slide's heap at 80 L/s. They look like foam in motion, and no ground shows through.
-  - At the thin rim of the foam the depth alone did not hold them back: at 480 L/s a comb of dark stripes with red rock between ran along the lower edge in Rock shoals. So the bubbles below also have to hide the bed (`runH`): none up to an optical depth of 5,
-    full bands from 10. Dots along that rim that the bands darken by more than 60 of 255, at 20 s: 7.2% without the rule, 6.2 with 0.7 to 1.6, 4.0 with 2.5 to 5, 2.1 with 5 to 10. At the foot of Forest creek's front drop, where the pool is deep and white,
-    1.6% stay of 2.3.
+  - At the thin rim of the foam the depth alone did not hold them back: at 480 L/s a comb of dark stripes with red rock between ran along the lower edge in Rock shoals. So the bubbles below also have to hide the bed (`runH`): none up to an optical depth of 1.5,
+    full bands from 8. Dots along that rim that the bands darken by more than 60 of 255, at 20 s: 7.2% without the rule, 6.2 with 0.7 to 1.6, 4.0 with 2.5 to 5, 2.1 with 5 to 10. At the foot of Forest creek's front drop, where the pool is deep and white,
+    1.6% stay of 2.3 with 5 to 10, and that closed two olive gaps in the white above it. At another moment 1.07% of the dots there are dark with 2.5 to 5, 0.81 with 1.5 to 8 and 0.24 with 5 to 10: the wide range keeps the gaps.
 - **Froth at a fall's foot has to know which water the fall lands in.** A strand that falls past a ledge has the ledge's own water straight below it, 25 cm above the pool, and was drawn as froth from
   there down: a white bar with a blunt end. The height counts from the lowest water deeper than 2 cm round the piece and one and a half cells on along its way now (`ftB`). Two and a half or four cells on
   miss narrow pools between stones, and the bar is back.
