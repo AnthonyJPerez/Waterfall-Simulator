@@ -205,6 +205,9 @@ Measured on film, in the shade, as shown (of 255), and the share of dots that st
 - **Only under leaves.** The 2.5 times holds where light falls between leaves. In Garden falls, with an open sky, the same factor made single grains white, like frost on the dark faces. The scenes' own switch for a canopy (`CANOPY_SKY`) decides
   now, and grains finer than one and a half dots of the picture fade out.
 
+- **What it cost, and why it need not** (v122). The film was worked out for every dot of ground under water too, and there it is thrown away: in the gravel stream, nearly all bed, the ground took 1,361 microseconds a picture while turning on the test PC
+  against 943 in version 120. Asked first whether a film is there at all, it draws the same picture (no dot differs by more than 1 of 255).
+
 ## White water lights the rock beside it (v122)
 
 Rock between and beside white falls was nearly black in ours. In the films it is brown or grey, because the foam next to it is a lamp: it sends back about two thirds of the sun and sky that reach it.
