@@ -248,6 +248,9 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   miss narrow pools between stones, and the bar is back.
 - **Straight-edged pieces on crooked steps** came from rules that went by the slope of each triangle of the water's mesh: one white, the next clear, the next left out. By the surface's own slope, which changes evenly
   across them (`trS`), the large pieces are gone. Any rule that goes by slope has to use that one.
+- **What falls is gone once the water has closed over it (v123).** The falling sheet's pieces live on for a moment below the pool's surface. The water reads how far away the ground behind it is from the picture drawn so far,
+  and at Ledge falls' lip, at 312 L/s, that picture held the foot of the upper fall, 0.4 to 0.5 m under the pool: a white shape with hard edges stood in the clear water behind a drowned stone. A piece now fades
+  between 5 and 12 cm under the surface (`sunk`), where the bubbles take over. Found by projecting the kept pieces onto the picture.
 
 ## Fast water down rock
 
@@ -339,6 +342,12 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   than it, and a row lives about a second (`spkR: [0.4, 0.9]`; [0, 0] = as before). Measured once more on both, flashes smoothed over 5 dots, one and two pictures apart, at the shift that fits best: film 0.63 and 0.48,
   0.4 m/s faster with 1.5 changes a second 0.55 and 0.30, 0.3 m/s with 2.5 changes 0.41 and 0.20. In the film a third of the likeness (0.37) stays in place however long one waits: waves that stand still.
   Colour: a flash is the sun's own light. The film's flashes are (227, 209, 176) in the median and (240, 217, 178) where bright, beside a bed of (161, 142, 104); ours were (219, 218, 218) (`spkY`; [1, 1, 1] = as before).
+- **A flash is where a wave's slope mirrors the sun (v123).** Until v122 each flash had a cell of a grid to itself, a place in it, a size and a chance to be there. That gives round dots that never touch, all about equally bright, "strewn with salt" from near whatever the
+  numbers were. In 128640 they are short broken lines along the crests that touch, and strong and faint ones lie side by side. Now the slope of the small waves is read from a noise picture, in two layers: rows 4.5 cm from crest to crest and four times as long,
+  across the current, and waves of 5.5 mm (never finer than 1.7 picture dots). Added to the slope of the drawn waves, it shines where the sum mirrors the sun, the brighter the nearer (`spkA`, `spkD`). How steep the small waves are still follows the current and the roughness.
+  Patches, rows, travel and uneven light all come out of the slopes and need no rule of their own; ten settings went (`spkN`, `spkP`, `spkC`, `spkL`, `spkF`, `spkE` and others that the lines above name).
+  Rock slide's pool in the first view, film and scene, dots 0.15 brighter than what is round them: 10.8 and 8.7% (8.6 before), 3.8 x 2.5 and 3.9 x 2.2 dots, brightness at a tenth, half and nine tenths of them 0.34, 0.50, 0.76 and 0.28, 0.52, 0.72.
+  To try a pattern, draw it alone on a flat pool seen as in the scene: a second, against five minutes for the page.
 - **The net of light on the bed fades over deep, choppy water (v122).** The waves that flash are too fine to draw, but they spread the sun's rays too: by a quarter of their slope times the depth. A line of the net is about
   1.5 cm wide. Over 40 cm of choppy pool the spread is 3 cm, so the net is all but gone, as on 128640's smooth amber bed; over a riffle 5 cm deep, or a still pool, it stays sharp (`cauB`; 0 = always sharp, as before).
 - **None below 0.23 m/s.** Above it two sets stand on running water: long ones of 0.55 U² m (Dolcetti 2016, Horoshenkov 2013, and our own fit) and fine ones by surface tension, 10 mm at 0.25

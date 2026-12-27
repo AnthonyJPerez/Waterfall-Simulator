@@ -1,5 +1,37 @@
 # Versions
 
+## v123 (27 December 2026)
+
+Small water, ninth part: a new Ledge falls, sun that runs along the waves, a broken lip on Rock slide. `dist/creek-lab.html` sha256 `5fca7b5bfa6daecd272a2728fd26e010c7bc6f644212a1897f562760d3ddc937`
+
+Ledge falls
+- It is a new place, after a photo and a video the owner took: a boulder as big as the fall is wide on the left, broken slabs down the right bank, a milky green pool, a step farther up, driftwood. The old one ran from bank to bank between level layers. The bed's shape has no switch.
+- The lip is broken, so the water falls in curtains of uneven strength.
+- Bare rock in the sun is grey, not white.
+- At high flow no white shape stands in the clear water before the lip: falling water fades once it has gone under (`sunk`, `[0, 0]` = as before). This holds in every scene.
+
+Light
+- The sun flashes in short broken lines along the crests of the waves, strong and faint side by side, as in film. They were round dots that never touched, like strewn salt from near (`spkA`, `spkD`; ten older settings are gone).
+- Moss on logs and bark is less yellow (`plS: [0.04, 1.3, 1]` = as before).
+
+Rock slide
+- The lower step's lip juts out in corners, and the water falls from it in separate curtains. It was one straight level line. At its head the run comes in between boulders.
+
+White water
+- Foam past a landing breaks into finer pieces.
+- Pools below small falls stay clear (`airO`, `[1, 0]` = as before).
+- Slow, deep landings turn even white; shooting water keeps its streaks.
+- Clear, thin, fast water glitters on the rock.
+
+Picture size
+- Desktops can draw in 4K: the quality button has a level after 2K. If it falls under 20 pictures a second for six seconds it goes back to 2K by itself. On a fast desktop card all ten scenes ran at 91 to 106; it takes about 900 MB more of the card's memory than 2K, and weaker cards have not been tried.
+
+Speed
+- Beside version 122 a picture costs a desktop card 14 to 21 % less in Small creek and Ledge falls and 10 to 17 % less in Rock shoals. The water's steps cost a little more in Ledge falls, 137 instead of 122 microseconds.
+- Falling drops move in two short steps in place of one long one (docs/BUILD.md); on a desktop card that part takes a third less time.
+- The water's surface is drawn in three passes with the same picture: 16.7 ms in place of 31.2 for Small creek at 720 x 1384 on a phone with an Arm Mali chip, 0.24 in place of 0.38 on a desktop card. It takes 64 MB more of the card's memory.
+- A still view no longer copies its ground twice in every picture.
+
 ## v122 (27 December 2026)
 
 Small water, eighth part: a new Rock slide, light from white water, ferns that bend. `dist/creek-lab.html` sha256 `87de92960851282213a443a4e0c893e40b009f2499985ddd38f9291d18af39e5`

@@ -18,6 +18,9 @@ function readAssets() {
   return spaced(m);
 }
 
+// sounds.json from assets/sound/: each recording by its name, as base64
+const readSounds = () => JSON.stringify(Object.fromEntries(fs.readdirSync(at('assets/sound')).filter(f => f.endsWith('.ogg')).sort().map(f => [f.slice(0, -4), fs.readFileSync(at('assets/sound', f)).toString('base64')])));
+
 // the shader bundle <-> shaders/: { key: { uniforms, samplers, outs, depth, ins?, fs, vs?, half? } }, keyed by the hash of the GLSL
 // (half: the fragment shader again in half precision, where the GLSL marks numbers mediump: convert.js)
 const TEXTS = ['fs', 'vs', 'half'];
@@ -57,4 +60,4 @@ const build = () => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'creek-p
 
 // an object as text that git can compare: one line for each thing three levels down
 const spacedRows = (o, deep = 3, pad = '') => deep && o && typeof o === 'object' && !Array.isArray(o) ? '{\n' + Object.keys(o).map(k => pad + ' ' + JSON.stringify(k) + ': ' + spacedRows(o[k], deep - 1, pad + ' ')).join(',\n') + '\n' + pad + '}' + (pad ? '' : '\n') : JSON.stringify(o);
-module.exports = { spacedRows, ROOT, at, read, write, sha256, readAssets, readShaders, writeShaders, pack, packed, readBytes, build };
+module.exports = { spacedRows, ROOT, at, read, write, sha256, readAssets, readSounds, readShaders, writeShaders, pack, packed, readBytes, build };
