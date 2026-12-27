@@ -501,13 +501,12 @@ precision highp float; precision highp sampler2D;
 #ifdef FC_BORN
     // What begins in this pass: splashes of what landed last picture, water that leaves a lip, drops off a rock, the Pour tool's. Each begins at a moment of its own and falls
     // freely for the rest of the pass; the next pass finds what it meets. What is in the air is the other draw's. (FC_NONE stands twice: some chips let a dot go at once when they
-    // meet it, so it comes first, and others work on through the dot and only write nothing, so the ifs leave the work out as well.
-    // Speed and extras are read before the ifs: read inside them, this draw cost half as much again on a desktop card)
+    // meet it, so it comes first, and others work on through the dot and only write nothing, so the ifs leave the work out as well)
     if(p.w>0.) FC_NONE;
-    vec4 v=texelFetch(uVel,c,0), ax=texelFetch(uAux,c,0), vol=vec4(0.); float id=float(c.y*${PW}+c.x); bool got=false;
+    vec4 v=vec4(0.), ax=vec4(0.), vol=vec4(0.); float id=float(c.y*${PW}+c.x); bool got=false;
     if(p.w<=0.){ vol=texelFetch(uVol,c,0); float fcL= uFlush>0.5 ? vol.y : 0.; if(uFlush>0.5){ vol.y=0.; vol.z=0.; } // ((v98c) fcL: what it landed with last frame)
       tNow=tReal(); float te=0., T=float(uMK)*uDt; vec3 hp, hv; vec4 ha;
-      if(fcL>0.){ got=fcSplash(id,fcL,p,v,ax); te=T-uDt; }
+      if(fcL>0.){ v=texelFetch(uVel,c,0); ax=texelFetch(uAux,c,0); got=fcSplash(id,fcL,p,v,ax); te=T-uDt; }
       if(!got && vol.y<=0.){ te=floor(hash12(vec2(id*0.533+9.1,uTime*19.3))*float(uMK))*uDt;
         if(mod(id,SPRAY_MOD)>=1.){ got=fcEmit(id,p,v,ax,vol);
           if(got){ te=0.; if(ax.w<0. && ax.z>0.){ float q=ax.z*pow(PUNIT,1.5), a1=2.-p.w; p.xyz+=cordD(v,ax,0.,a1,uTime+T-a1,chG(ax.z,PUNIT),q,cordA(q)); } }
