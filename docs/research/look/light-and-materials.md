@@ -245,6 +245,20 @@ Garden falls' stones beside the owner's [garden-fall](../films/our-own/README.md
 - **Surface.** The scan of split rock (`matK` 1) did more than any colour: cracks and dark hollows make the faces read as stone. With the weathered scan they looked like clay.
 - **Moss.** The film has nearly none on its stones. `moss` went from 0.75 to 0.3, and what is left sits on level tops away from the stream.
 
+## A ledge among broken blocks (v123)
+
+Ledge falls after the owner's photo and video [gorge-ledge](../films/our-own/README.md): a low fall across a river, a boulder as wide as three falls are high at its left, broken slabs down the right bank, a deep green pool.
+
+- **The old bank was layers.** It was built from level steps like a stack of cards, and the fall ran from bank to bank. In the photo hardly an edge is level: massive rock without layers, split along a few planes, every block lying as it fell.
+  Now each of 54 blocks has a place, a turn, a tilt and a height of its own, and its faces are planes that meet in sharp edges: some steep, some sloping, corners knocked off, here and there a joint where the lower part stands out a few centimetres (`massH`).
+  **Failed:** the broken stones of Garden falls (`brokenH`) at this size: their fine ledges ran round the big blocks like the stripes of a zebra.
+- **What makes the place** is one very big stone. The boulder is three times as wide as the fall is high, and the water goes round it on both sides.
+- **The lip is broken, not level:** steps of 1 to 3 cm along 1.2 m. That is enough to share the water out into curtains, and at four times the flow it still runs over all of it.
+- **The sill is brown, the pool green, the rock grey.** Medians as shown (of 255) in the photo: boulder's lit front 173, 173, 172; blocks in half light 106, 105, 104; slabs in the sun 172, 165, 167; dark wet rock 41, 41, 44; the sill under a hand of water 131, 122, 104;
+  rock under the pool's edge 117, 118, 92; the pool 81, 97, 71 in its middle and 153, 160, 142 beside the foam; gravel 163, 161, 159; forest behind it 22, 28, 26.
+- **Rock in the sun is not white.** Light and rock were set for the old bank, which was mostly moss: on bare grey rock they gave 245 to 250, and the slabs looked cast in plaster. Rock reflects half as much now (`gnd`) and the sun is three fifths as strong (`sunK`): as shown, the boulder's top 184, 180, 167, its front, which looks away from the sun, 86, 84, 68, slabs in the sun 205, 199, 191, the pool 90, 108, 64.
+  The pool's stones carry a brown-green film like all stones that lie in water for long, and reflect a third less than the same stones on the bank.
+
 ## Bedrock worn smooth (v122)
 
 Rock slide after clip 128640, the film it was always judged by. The owner's words on the old one: "looks completely fake". What the clip has and ours had not:
