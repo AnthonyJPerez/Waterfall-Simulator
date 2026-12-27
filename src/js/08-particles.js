@@ -209,7 +209,7 @@ precision highp float; precision highp sampler2D;
 #else
   layout(location=3) out vec4 oVol;
 #endif
-  uniform sampler2D uVol, uAcc, uFP, uQs, uLipI; uniform float uLipD, uLipH, uLipS, uLipT, uLipG, uLipB, uLipE, uEmN, uEmitK, uFlush, uSdx; uniform ivec2 uSN; uniform int uNL;
+  uniform sampler2D uVol, uAcc, uFP, uQs, uLipI; uniform float uLipD, uLipV, uLipP, uLipH, uLipS, uLipT, uLipG, uLipB, uLipE, uEmN, uEmitK, uFlush, uSdx; uniform ivec2 uSN; uniform int uNL;
 #endif
 #ifdef TONGUE
 #define SHEDQ abs(ax.z)
@@ -338,11 +338,17 @@ precision highp float; precision highp sampler2D;
         if(cl>0. && wt){ float w= j==0 ? 0. : clamp(-pv/max(cl-pv,1e-4),0.,1.)-1.; lp=b0+ef*(sj+w*st); bb=Bt(lp); break; }
         if(sl>bs && wt){ bs=sl; lp=b0+ef*sj; bb=t0; }
         pv= wt ? cl : -1e9; t0=t1; t1=t2; t2=t3; t3=t4; t4=t5; } }
-    vec2 dm=ef, cen=lp; float sr=1., gc= uChn.x>0. && gs>0.5 ? 1. : 1.-gs; if(uLipD>0. && rk && gc>0.){ vec2 M=ef*qn, Qm=vec2(qn,1.); vec3 Cm=vec3(lp,1.)*qn; float e3=1.5*uSdx; // ((v101i) the way its neighbours go)
+    vec2 dm=ef, cen=lp, alg=pr*dot(uu,pr)*(1.-0.7*uLipD); float sr=1., gc= uChn.x>0. && gs>0.5 ? 1. : 1.-gs; if(uLipD>0. && rk && gc>0.){ vec2 M=ef*qn, Qm=vec2(qn,1.); vec3 Cm=vec3(lp,1.)*qn, Um=q.yzx; float e3=1.5*uSdx; // ((v101i) the way its neighbours go)
       for(int m=-7;m<=7;m++) for(int n=-2;n<=2;n++){ ivec2 c2=ivec2(floor(vec2(cc)+0.5+pr*float(m)*(gs>0.5 ? 2. : 1.)+ef*float(n)*(gs>0.5 ? 3. : 1.))); if((m==0 && n==0) || c2.x<1 || c2.y<1 || c2.x>=uSN.x-1 || c2.y>=uSN.y-1) continue;
         vec4 I2=texelFetch(uLipI,c2,0); if(I2.x<-0.4 || I2.w<=0.) continue; vec2 cm=(vec2(c2)+0.5)*uSdx;
-        vec2 g2=vec2(Bt(cm-vec2(e3,0.))-Bt(cm+vec2(e3,0.)), Bt(cm-vec2(0.,e3))-Bt(cm+vec2(0.,e3))); float l2=length(g2); if(l2<1e-4*uSdx || dot(g2,ef)<=-0.1*l2) continue; float wm=exp(-0.05*float(m*m)-0.2*float(n*n)); M+=g2/l2*I2.w*wm; Qm+=vec2(I2.w,1.)*wm; Cm+=vec3(cm,1.)*I2.w*wm; } cen=Cm.xy/Cm.z;
-      dm=normalize(mix(ef,M/max(length(M),1e-9),uLipD*gc)); if(dot(dm,ef)<0.3) dm=normalize(mix(ef,dm,0.7)); sr=mix(1.,clamp(pow(Qm.x/Qm.y/qn,0.33333333),0.6,1.6),uLipD*gc); }
+        vec2 g2=vec2(Bt(cm-vec2(e3,0.))-Bt(cm+vec2(e3,0.)), Bt(cm-vec2(0.,e3))-Bt(cm+vec2(0.,e3))); float l2=length(g2); if(l2<1e-4*uSdx || dot(g2,ef)<=-0.1*l2) continue; float wm=exp(-0.05*float(m*m)-0.2*float(n*n)); M+=g2/l2*I2.w*wm; Qm+=vec2(I2.w,1.)*wm; Cm+=vec3(cm,1.)*I2.w*wm; if(uLipV>0.) Um+=texelFetch(uQs,c2,0).yzx*wm; } cen=Cm.xy/Cm.z;
+      dm=normalize(mix(ef,M/max(length(M),1e-9),uLipD*gc)); if(dot(dm,ef)<0.3) dm=normalize(mix(ef,dm,0.7)); sr=mix(1.,clamp(pow(Qm.x/Qm.y/qn,0.33333333),0.6,1.6),uLipD*gc);
+      // what the water does along the edge, no rock stops: it keeps that speed whole. With a third of it left, water that came over a corner aslant fell square to
+      // each of the two sides, in two bundles with bare rock between them. Its neighbours' mean, as for the way across
+      vec2 pd=vec2(-dm.y,dm.x); if(uLipV>0. && Um.z>1e-6) alg=mix(alg,pd*dot(Um.xy/Um.z,pd),uLipV*gc);
+      // the free edge of a sheet draws back into it at sqrt(2 sigma / (rho h)) (Taylor, Culick), so a sheet narrows as it falls. An edge is where the neighbours all
+      // stand on one side: their middle is then 2.5 cells away. h: half of what it is at the lip, as in the middle of the fall
+      if(uLipP>0. && gs<0.5){ float sE=dot(cen-lp,pd)/(2.5*uSdx); alg+=uLipP*pd*sign(sE)*smoothstep(0.35,1.,abs(sE))*min(sqrt(1.456e-4/max(0.5*hb*PUNIT,2e-4)),0.4)/sqrt(PUNIT); } }
     vec2 thS=vec2(0.); if(uLipH>0. && gs<1.){ float w0=13736.*1.4*pow(9.81*qn,0.33333333)*qn*PUNIT*PUNIT, L1=THR_M/PUNIT; thS.x=uLipH*smoothstep(30.,90.,w0)*(1.-smoothstep(500.,1000.,w0)); // ((v101i) threads)
       if(thS.x>0.){ vec2 g=lp/L1, gi=floor(g), bc=g, pd=vec2(-dm.y,dm.x); float bd=9.; for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 cl=gi+vec2(float(i),float(j)); vec2 cp=cl+0.5+0.7*(hash33(vec3(cl*1.37+0.31,5.1)).xy-0.5); float dl=length(cp-g); if(dl<bd){ bd=dl; bc=cp; } }
         if(uChn.x>0.) bc+=pd*2.4*(noise3(vec3(bc*0.55,7.3+0.2*uTime*sqrt(PUNIT)))-0.5);
@@ -352,7 +358,7 @@ precision highp float; precision highp sampler2D;
       sd= hc.y<0.75 ? sign(sd)*(0.88+0.12*abs(sd)) : sd; vec2 pc=vec2(-dm.y,dm.x); cho=pc*sd*uChn.x*0.004*clamp(pow(Qc/7e-6,0.4),0.65,1.5)/PUNIT;
       // (its film hangs about the cord's middle: what the ground at the lip leaves of the way there is made up on the way down, as the rims close)
       vec2 rm=pc*dot(ctr-lp,pc), al=dm*clamp(dot(cen-lp,dm),-0.012/PUNIT,0.012/PUNIT); float kc=1.; if(Bt(lp+rm+cho)>bb+hb) kc=Bt(lp+0.5*(rm+cho))>bb+hb ? 0. : 0.5; pos.xz+=kc*(rm+cho); cho=kc*cho-(1.-kc)*rm-al; }
-    vec3 vel=(vec3(dm.x,0.,dm.y)*ub*sr+vec3(pr.x,0.,pr.y)*dot(uu,pr)*(1.-gs)*(1.-0.7*uLipD))*ou;
+    vec3 vel=(vec3(dm.x,0.,dm.y)*ub*sr+vec3(alg.x,0.,alg.y)*(1.-gs))*ou;
     // born at a random moment of this step: moved on along its path for the rest of it
     float tau=h2.z*uDt; pos+=vel*tau; pos.y-=4.905*tau*tau; vel.y-=9.81*tau;
     // ((v76) small water: a sheet this thin does not stay whole. Holes and edges open at v = sqrt(2 sigma / (rho h)) and the
@@ -815,7 +821,7 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
         const em = Math.max(0, Math.min(mk, FCS.emitLeft)); FCS.emitLeft -= mk; FCS.steps += mk; // ((v87) mk steps; births in the first em of them)
         const UU = Object.assign({ uMK: mk, uPos: A.pos, uVel: A.vel, uAux: A.aux, uTime: P.time, uDt: dt, uTuft: window.TUFT || [0.6, 0.11, 0.09, 0.5], uTufs: window.TUFS || [0.3, 0.5, 0.8, 0], uDomain: L.cfg.domain, uBox: P.box, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uHit: hitT, uPyr: pyrCur, uPour: [L.pour[0], L.pour[1], L.pour[2], L.pourNew ? 0 : L.pour[3]] },
           TG ? Object.assign({ uLip: lip.b }, tgU()) : {},
-          { uVol: A.vol, uAcc: LF.acc, uFP: FCS.pyr.a, uQs: L.q.a, uLipI: LF.lipI, uLipS: window.LIP_S == null ? 1 : +window.LIP_S, uLipD: window.LIP_D == null ? 1 : +window.LIP_D, uLipH: window.LIP_H == null ? 1 : +window.LIP_H, uLipT: window.LIP_T == null ? 0.33 : +window.LIP_T, uLipG: window.LIP_G == null ? 1 : +window.LIP_G, uChn: [window.CHN == null ? 1 : +window.CHN, window.CHN_B == null ? 0.92 : +window.CHN_B], uLipB: window.LIP_B == null ? 1 : +window.LIP_B, uLipE: window.LIP_E == null ? 2 : +window.LIP_E, uEmN: em, uEmitK: 1 / FCS.kLast, uFlush: FCS.flush ? 1 : 0, uSdx: LF.dx, uSN: SN, uNL: NL });
+          { uVol: A.vol, uAcc: LF.acc, uFP: FCS.pyr.a, uQs: L.q.a, uLipI: LF.lipI, uLipS: window.LIP_S == null ? 1 : +window.LIP_S, uLipD: window.LIP_D == null ? 1 : +window.LIP_D, uLipV: window.LIP_V == null ? 1 : +window.LIP_V, uLipP: window.LIP_P == null ? 1 : +window.LIP_P, uLipH: window.LIP_H == null ? 1 : +window.LIP_H, uLipT: window.LIP_T == null ? 0.33 : +window.LIP_T, uLipG: window.LIP_G == null ? 1 : +window.LIP_G, uChn: [window.CHN == null ? 1 : +window.CHN, window.CHN_B == null ? 0.92 : +window.CHN_B], uLipB: window.LIP_B == null ? 1 : +window.LIP_B, uLipE: window.LIP_E == null ? 2 : +window.LIP_E, uEmN: em, uEmitK: 1 / FCS.kLast, uFlush: FCS.flush ? 1 : 0, uSdx: LF.dx, uSN: SN, uNL: NL });
         if (split) { E.draw({ p: FCS.updA, U: UU, target: [B.pos, B.vel, B.aux] }); E.draw({ p: FCS.updB, U: UU, target: [B.vol] }); }
         else E.draw({ p: FCS.upd, U: UU, target: [B.pos, B.vel, B.aux, B.vol] });
         FCS.flush = false; FCS.dirty = true; },

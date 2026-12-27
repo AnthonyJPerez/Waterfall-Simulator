@@ -36,6 +36,11 @@
 - **The first centimetres of a fall are as clear as the pool behind them** (`veilC`, version 118). In front of a pool deeper than 10 to 17 cm the lip hid 92 % of the rock behind it under one blue-green
   tone, whatever the water. It now lets through exp(-1.5 σ D) for a pool D deep: 85 to 93 % for 30 cm of Small creek's water. Most of the blue-green was the mirror, though: open sky, even in a gorge, and
   small waves that added up to 0.38 of it where still water mirrors 0.05. It now mirrors the rock it faces, and the waves add in step with what the slope mirrors.
+- **Water keeps its speed along an edge when it falls over it** (`LIP_V`, version 121; 0: as before). No rock stops that part of its motion, only the part across the edge changes with the depth at the
+  brink. The launch kept 30% of it, so water that came over a corner aslant fell square to each of the two sides. At the end of Garden falls' front ledge that was two bundles with bare rock between
+  them, thrown sideways at 0.4 to 0.8 m/s: the sheet was 55 cm wide just under its edge and 70 cm just above the pool, 40 cm lower. Now it is 44 cm wide at both heights, one curtain, as such sheets are in films 5080650 and 31201866.
+- **The free edge of a sheet draws in** at sqrt(2 sigma / (rho h)), the speed at which a hole in a sheet opens (Taylor, Culick): 0.2 m/s for a sheet 4 mm thick, 0.4 m/s for 1 mm (`LIP_P`, version 121; 0: as
+  before). So a sheet that nothing holds at its sides gets narrower on the way down, by 5 to 10 cm on each side in a fall of 40 cm.
 - **Behind a lip the line of sight goes on through air.** All of the way from the water's surface to the ground behind it counted as water, so 6 to 10 cm of water bent over Ledge falls' edge were as turquoise as a deep pool, a strip along
   the whole lip. Light bent into level water crosses it in at most 1.5 depths, so no more than 3 depths count now (`pthW`; 3 leaves room for sloping beds).
 - **A mark kept in the sign of a number leaves a dark outline.** The bubble map's density is negative where water shoots down rock. Between such a cell and a pool full of bubbles the picture reads it
@@ -184,9 +189,9 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   - First those limits were 5 to 9 and 11 to 15. On a graphics card that left the upper two thirds of Forest creek's sheet smooth white again (0.08 and less in two of four patches a hand wide; film 5301229 0.15
     to 0.44), and at 296 L/s nearly all of it. With 8 to 12 and 25 to 40 soft bands lie over the whole sheet (0.07 to 0.16), and the striped band in Rock shoals at 480 L/s is half as wide. The price: a few soft
     grey bands down the middle of Rock slide's heap at 80 L/s. They look like foam in motion, and no ground shows through.
-  - At the thin rim of the foam the depth alone did not hold them back: at 480 L/s a comb of dark stripes with red rock between ran along the lower edge in Rock shoals. So the bubbles below also have to hide the bed (`runH`): none up to an optical depth of 5,
-    full bands from 10. Dots along that rim that the bands darken by more than 60 of 255, at 20 s: 7.2% without the rule, 6.2 with 0.7 to 1.6, 4.0 with 2.5 to 5, 2.1 with 5 to 10. At the foot of Forest creek's front drop, where the pool is deep and white,
-    1.6% stay of 2.3.
+  - At the thin rim of the foam the depth alone did not hold them back: at 480 L/s a comb of dark stripes with red rock between ran along the lower edge in Rock shoals. So the bubbles below also have to hide the bed (`runH`): none up to an optical depth of 1.5,
+    full bands from 8. Dots along that rim that the bands darken by more than 60 of 255, at 20 s: 7.2% without the rule, 6.2 with 0.7 to 1.6, 4.0 with 2.5 to 5, 2.1 with 5 to 10. At the foot of Forest creek's front drop, where the pool is deep and white,
+    1.6% stay of 2.3 with 5 to 10, and that closed two olive gaps in the white above it. At another moment 1.07% of the dots there are dark with 2.5 to 5, 0.81 with 1.5 to 8 and 0.24 with 5 to 10: the wide range keeps the gaps.
 - **Froth at a fall's foot has to know which water the fall lands in.** A strand that falls past a ledge has the ledge's own water straight below it, 25 cm above the pool, and was drawn as froth from
   there down: a white bar with a blunt end. The height counts from the lowest water deeper than 2 cm round the piece and one and a half cells on along its way now (`ftB`). Two and a half or four cells on
   miss narrow pools between stones, and the bar is back.
@@ -206,6 +211,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **Rock slide as computed:** 2.0 to 3.4 cm deep, 2.0 to 3.3 m/s, Froude 4 to 7.6 at 40 L/s; 1.1 to 2.5 cm and 1.7 to 2.9 m/s at 20.
 - **Thin fast water is dimpled all over,** 2 to 2.5 cm from dimple to dimple, glints gone within a frame (128640, 9722029). The eddies lift the surface by q² / (2 (g + σk²/ρ)), q a tenth of
   the water's speed (Brocchini and Peregrine 2001). Grain fixed to the stone made glints that stood still: 4.3 times likelier than chance to come again, on film 1.6 to 3.0.
+- **A glint needs an end** (`thG`, version 121). The sun is so many times brighter than white that even the thin tail of a bell curve comes out white: on the wet rock beside Rock slide's chute the glints on those dimples ran together into
+  pale crumbs, up to 46 dots each, like crushed shells. With a curve that is nothing past 1.4 times its width (squared: 2) white dots there went from 2.1% to 1.05%, the largest crumb from 46 dots to 14, and it reads as wet stone.
 - **On film 9722029 three quarters of the contrast rides along with the water,** a quarter stands still over the rock.
 - **Rolling waves** need more length than Rock slide has. In one dimension a depth disturbed by 5% grows to 47% after 3 m and 91% after 4 m. In the scene only 2 to 3% came up. It would matter on
   a slope of 5 m and more, or on the face of a dam.
@@ -252,6 +259,7 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   along the crests (`spkC`). Rock slide's pool, dots that stand out: 9.9% before, 6.7% now, 128640 5.6%. How uneven the flashes lie (as above, box over the whole pool): 1.59 and 1.55, film 1.62.
   **Failed:** drawing the patches out alone (fewer flashes, no bands to be seen); letting the current's speed decide (a pool beside a fall is slow but rough: the blots went and nothing took their place, so the fine waves' own
   slope decides now); strokes 2.6 times as long as high (they looked like rain).
+  From near a flash stays small: the sun's picture in a wave a hand wide is a quarter of a millimetre. They were let grow to 5.5 dots and looked like strewn rice; now 3 (second of `spkL`), and more of them.
 - **None below 0.23 m/s.** Above it two sets stand on running water: long ones of 0.55 U² m (Dolcetti 2016, Horoshenkov 2013, and our own fit) and fine ones by surface tension, 10 mm at 0.25
   m/s, 6 at 0.3, 4 at 0.35, 3 at 0.4, 2 at 0.5. Height about 7.4 mm × U^2.8, ± 28%.
 - **On film the fine ones flicker,** gone in under 0.1 s; only 1 to 2% of the pattern stands still. That is the waves' own beat: a ripple of 1 cm swings 25 times a second
