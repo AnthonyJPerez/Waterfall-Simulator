@@ -461,10 +461,10 @@ Public domain, credit the National Park Service. They play at the camera's own r
 |---|---|---|---|---|
 | 41695293-ripple-lines-over-stones.mp4 | Shallow brook over stones in sun, 50 frames a second. Fine close ripple lines cover the whole surface and cut the picture of the bed into shreds; no white at all. BEST FOR RIFFLES, right size for Dribbly stream and the gravel stream. | 3840x2160, 50.00 fps, 8 s | 0 s | https://www.pexels.com/video/41695293/ |
 | 1215761-dark-riffle-low-angle.mp4 | Shallow riffle seen low across the water, one stone sticking out. | 1280x720, 29.97 fps, 15 s | 2 s | https://www.pexels.com/video/1215761/ |
-| 41596103-clear-riffle-net-of-light.mp4 | Clear shallow water over gravel, 60 frames a second: net of light on the bed, fans of fine ripples riding over it. Grey sky, no white. | 1080x1920, 59.94 fps, 16 s | 3 s | https://www.pexels.com/video/41596103/ |
+| 41596103-clear-riffle-net-of-light.mp4 | Clear shallow water over gravel, 60 frames a second: net of light on the bed, fans of fine ripples riding over it. Grey sky, no white. Slowed about 4 times (2.5 to 5, a best guess). | 1080x1920, 59.94 fps, 16 s | 3 s | https://www.pexels.com/video/41596103/ |
 | 30591309-fast-green-riffle.mp4 | Deeper, faster riffle from above: wavelets that break here and there for a moment. | 3840x2160, 25.00 fps, 60 s | 20 s | https://www.pexels.com/video/30591309/ |
 | 5120401-low-sill-and-run.mp4 | Low sill in a small river with a smooth run after it. | 1920x1080, 25.00 fps, 120 s | 40 s | https://www.pexels.com/video/5120401/ |
-| 5485160-riffle-against-the-sun.mp4 | Riffle against low sun: glitter only. | 1920x1080, 25.00 fps, 44 s | 10 s | https://www.pexels.com/video/5485160/ |
+| 5485160-riffle-against-the-sun.mp4 | Riffle against low sun: glitter only. Slowed about 8 times (6 to 11). | 1920x1080, 25.00 fps, 44 s | 10 s | https://www.pexels.com/video/5485160/ |
 | 5873369-leaf-and-ripples.mp4 | Ripples ahead of a leaf in a small brook. | 2160x3840, 23.98 fps, 14 s | 2 s | https://www.pexels.com/video/5873369/ |
 | 12601701-steep-stony-riffle.mp4 | Steep stony riffle in a mountain stream, breaking everywhere. | 2560x1440, 30.00 fps, 39 s | 10 s | https://www.pexels.com/video/12601701/ |
 | 1535668-waves-on-a-sandy-stream.mp4 | Trains of standing waves on a shallow stream over sand. | 1920x1080, 23.98 fps, 22 s | 5 s | https://www.pexels.com/video/1535668/ |
@@ -491,8 +491,8 @@ Public domain, credit the National Park Service. They play at the camera's own r
 
 | Film | What it shows | Original | Cut starts at | Page |
 |---|---|---|---|---|
-| 5580682-wide-rock-ledges.mp4 | Wide brown creek over low rock ledges, 113 s in the original: thin curtains, bare rock between them, torn foam rafts drifting over clear shallow water. BEST FOR SHOALS, good for Ledge falls too. | 1920x1080, 30.00 fps, 113 s | 20 s | https://www.pexels.com/video/5580682/ |
-| 5940078-thin-sheet-over-flat-rock.mp4 | River spreading thin over flat rock: points of sun everywhere, a slab standing out of the water. | 1080x1920, 30.00 fps, 26 s | 8 s | https://www.pexels.com/video/5940078/ |
+| 5580682-wide-rock-ledges.mp4 | Wide brown creek over low rock ledges, 113 s in the original: thin curtains, bare rock between them, torn foam rafts drifting over clear shallow water. BEST FOR SHOALS, good for Ledge falls too. Slowed about 8 times (8 to 10): falling marks gain speed as they would on a ledge 39 cm high at 8 times, 25 m high in real time. | 1920x1080, 30.00 fps, 113 s | 20 s | https://www.pexels.com/video/5580682/ |
+| 5940078-thin-sheet-over-flat-rock.mp4 | River spreading thin over flat rock: points of sun everywhere, a slab standing out of the water. Slowed about 6 times (4 to 8). | 1080x1920, 30.00 fps, 26 s | 8 s | https://www.pexels.com/video/5940078/ |
 | 5963476-boulder-shoal.mp4 | Shallow water between low boulders in evening light. | 3840x2160, 25.00 fps, 21 s | 6 s | https://www.pexels.com/video/5963476/ |
 
 ## 19. Lab falls with a known flow

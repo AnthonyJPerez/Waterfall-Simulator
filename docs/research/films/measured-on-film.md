@@ -9,7 +9,7 @@
 - **Sheets and tiers with known flow and real speed:** 19-lab-falls-known-flow (0.5 to 3 m, 10 to 50 L/s for each metre of width, 240 frames a second). Shares of white after a ledge are in [kinds-of-water.md](kinds-of-water.md), kind 19.
 - **Foot of a chute:** 20-hydraulic-jumps (the white front comes and goes).
 - **Floods and storm falls:** 11-ephemeral-falls/nps-zion-storm-fall-on-bare-rock, nps-head-of-the-flood, nps-zion-flood-over-stones.
-- **Small water:** step-pools 16-step-pools/41600391 and 5717357 (edge of the white below a low step), riffles 17-riffles/41695293 and 41596103 (fine ripple lines, no white), shoals 18-shoals/5580682, small cascade 02-cascades/5301229, tiers 14-fan-tiered-segmented-falls/5767258. Real speed not settled: shape and texture only.
+- **Small water:** step-pools 16-step-pools/41600391 and 5717357 (edge of the white below a low step), riffles 17-riffles/41695293 and 41596103 (fine ripple lines, no white), shoals 18-shoals/5580682, small cascade 02-cascades/5301229, tiers 14-fan-tiered-segmented-falls/5767258. Slowed, so for shape, texture and share of white only, or with their times divided: 5580682 about 8 times, 5485160 about 8, 5940078 about 6, 41596103 about 4. The others are real time or close to it, 41695293 at most 2 times slowed; for 5963476 and 1535668 it can't be told.
 - Rock slide: 04-rock-slides/5580676 (rows of white at each ledge), 07-pondless-and-garden-falls/28037651 (narrow garden chute), 03-chutes/9722029 (glass, then white), 13-plunge-and-punchbowl-falls/3787744 (foot of a fall). Also 13808002, 3788550 and 2920545 in [scene-clips.md](scene-clips.md).
 - Dribbly stream and other small flows: 01-creeks-and-streams/12001150 (a 30 cm fall in real time), 07-pondless-and-garden-falls/8261039 (0.7 m, real time), 34251494 (strings and beads, slow), 15-trickles-and-seeps/12328070 (1.4 m, real time). Also 57400 in [scene-clips.md](scene-clips.md).
 
@@ -91,4 +91,4 @@ Measured inside a box on the water, six frames a clip, at 720 wide. White: over 
 
 In riffles (41695293, 41596103, 1215761, 30591309, 5120401, 5940078) this measure counts the sky's reflection as white, so it says nothing about bubbles there.
 
-How long the fine pattern lives (pattern-life.py): riffles 41695293 and 41596103 under 0.05 s and 0.08 s of film; torn white in 5717357 about 0.1 s, in 5580682 about 0.3 s. Over 2 s the average shows no ripples.
+How long the fine pattern lives (pattern-life.py): riffles 41695293 under 0.05 s and 41596103 under 0.08 s of film, which is about 0.02 s of real time there (slowed about 4 times); torn white in 5717357 about 0.1 s, in 5580682 about 0.3 s of film or 0.03 to 0.04 s of real time (slowed about 8 times). Over 2 s the average shows no ripples.
