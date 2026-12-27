@@ -113,6 +113,16 @@ compiler for an NVIDIA chip). The picture is the same in every dot.
 So work something out just before it is used, finish it, and carry on only its result: one number for how bright the foam is, not the five it came from. In `WATER_FS` that means: patterns,
 the surface's shape, the light on the foam, the sun, the bed, the bubbles' light, the mirrors, and then all of it together. A new pattern belongs with the patterns, not before the last line.
 
+### The water in two passes
+
+A card works dots out in blocks of 2 x 2, one triangle at a time. Where triangles are only a few dots wide, as the water's mesh is on a phone, many blocks hang over an edge, and what is worked out
+beyond it is thrown away: the water's shader ran 1.25 (Forest creek) to 1.58 times (Ledge falls) for each dot that is seen. So `WATER_FS` holds two shaders. With `THIN` it draws the mesh, decides
+where there is water, and writes down what only the mesh knows: the distance, the slope, the current. Without it, it goes once over the picture and does the rest.
+
+What is written down lies in layers 1 to 4 of a texture whose layer 0 is the scene without the water. That way both need one binding, because a shader may read no more than 16 textures and the water's
+does. `E.tex(w, h, { layers: 5 })` makes such a texture: it is its own first layer, `t.lay[i]` are the single layers to draw into, and `t.all` is what a `sampler2DArray` reads. Four layers of `rgba16f` are
+the most that every card can draw into at once (32 bytes a dot), and they are full: two shares from 0 to 1 are packed into one number (`two`).
+
 Old shaders stay in `shaders/`, so it only grows. `npm run scenes` prints how many of them the scenes ask for.
 
 ## Checking the look

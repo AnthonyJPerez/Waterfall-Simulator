@@ -36,14 +36,15 @@ const takeUniforms = (s, list, soft) => s.replace(/\buniform\s+(?:(mediump|highp
 // of a level that doesn't exist (-100 to -102) and becomes the call in the finished WGSL.
 const corners = t => { for (let at = 0; ;) { const i = t.indexOf('textureSampleLevel(', at); if (i < 0) return t; let k = i + 19, d = 1; const cut = []; while (d > 0) { const c = t[k++]; if (c === '(') d++; else if (c === ')') d--; else if (c === ',' && d === 1) cut.push(k - 1); }
   const m = /^\s*-10([0-2])(\.0*)?f?\s*$/.exec(t.slice(cut[cut.length - 1] + 1, k - 1)); if (m) t = t.slice(0, i) + `textureGather(${m[1]}, ` + t.slice(i + 19, cut[cut.length - 1]) + ')' + t.slice(k); at = i + 14; } };
+const isTex = u => u.type.startsWith('sampler2D'); // (sampler2D, or sampler2DArray: layers of one size and kind behind one binding)
 const header = (uni, soft = new Set()) => { const half = u => soft.has(u.name) ? 'mediump ' : '';
-  const plain = uni.filter(u => u.type !== 'sampler2D'), samp = uni.filter(u => u.type === 'sampler2D');
+  const plain = uni.filter(u => !isTex(u)), samp = uni.filter(isTex);
   let h = '#version 450\n';
   if (plain.length) h += 'layout(set=0,binding=0) uniform UB { ' + plain.map(u => half(u) + u.type + ' ' + u.name + ';').join(' ') + ' };\n';
-  samp.forEach((u, i) => { h += `layout(set=1,binding=${2 * i}) uniform ${half(u)}texture2D ${u.name}; layout(set=1,binding=${2 * i + 1}) uniform sampler ${u.name}_s;\n`; });
+  samp.forEach((u, i) => { h += `layout(set=1,binding=${2 * i}) uniform ${half(u)}${u.type.replace('sampler', 'texture')} ${u.name}; layout(set=1,binding=${2 * i + 1}) uniform sampler ${u.name}_s;\n`; });
   return h;
 };
-const useSamplers = (s, uni) => { for (const u of uni) if (u.type === 'sampler2D') s = s.replace(new RegExp('\\b(texture|textureLod|textureGrad|texelFetch|textureSize)\\(\\s*' + u.name + '\\s*,', 'g'), `$1(sampler2D(${u.name},${u.name}_s),`); return s; };
+const useSamplers = (s, uni) => { for (const u of uni) if (isTex(u)) s = s.replace(new RegExp('\\b(texture|textureLod|textureGrad|texelFetch|textureSize)\\(\\s*' + u.name + '\\s*,', 'g'), `$1(${u.type}(${u.name},${u.name}_s),`); return s; };
 // global in/out declarations -> explicit locations
 const io = (s, dir, locOf) => { const found = [];
   s = s.replace(/(?<=(^|[;}\n]))(\s*)(layout\s*\(\s*location\s*=\s*(\d+)\s*\)\s*)?(flat\s+)?(in|out)\s+(\w+)\s+([\w\s,]+);/g, (m, a, sp, lay, loc, flat, d, type, names) => {
@@ -85,7 +86,7 @@ const convert = (FS, VS, K) => {
   let fIns, fOuts; const inOut = t => { [t, fIns] = ioAll(t, 'in', (n, i) => { if (!vOuts) return i; const o = vOuts.find(o => o.name === n); if (!o) throw new Error('varying ' + n + ' not written by VS'); return o.loc; });
     [t, fOuts] = ioAll(t, 'out', (n, i) => i); return t; };
   f = header(uni) + useSamplers(inOut(f), uni);
-  const e = { uniforms: uni.filter(u => u.type !== 'sampler2D'), samplers: uni.filter(u => u.type === 'sampler2D').map(u => u.name), outs: fOuts.length, depth: /\bgl_FragDepth\b/.test(f), ins: fIns.map(i => i.name) };
+  const e = { uniforms: uni.filter(u => !isTex(u)), samplers: uni.filter(isTex).map(u => u.name), outs: fOuts.length, depth: /\bgl_FragDepth\b/.test(f), ins: fIns.map(i => i.name) };
   e.fs = naga(f, 'frag', K); if (v != null) e.vs = naga(v, 'vert', K);
   if (marked) { const t = inOut(takeUniforms(f0, uni, soft)); e.half = half(header(uni, soft) + useSamplers(t, uni), K); }
   return e;
