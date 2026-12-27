@@ -1491,9 +1491,11 @@ void main(){
       ks=max(ks,0.45);
       mediump float pch=uSpkP>0. ? 0.1+3.5*smoothstep(0.5,0.75,nz2(vec3(P.xz*UNIT/uSpkP,uTime*sqrt(UNIT)*0.7)).x) : -1.; // ((v118) waves come in groups, so flashes gather in patches uSpkP metres wide that come and go (uneven by 1.5 in film 128640, by 1.27 before))
       for(int ph=0;ph<2;ph++){ float tt=mod(uTime,600.)/uSpk.w+0.5*float(ph), t=fract(tt), id=floor(tt)*2.+float(ph); vec2 q=P.xz-st.yz*((t-0.5)*uSpk.w)+hash22(vec2(id,2.9+id))*7.;
-        float ra=2.4*mod(id,64.), rc=cos(ra), rs=sin(ra); vec2 c=vec2(rc*q.x-rs*q.y,rs*q.x+rc*q.y)/cs, ci=floor(c); mediump vec2 rm=vec2(rc,rs), cf=c-ci-0.5, h=hash22(ci+vec2(id*1.7,id*0.61)), h2=hash22(ci.yx+vec2(id*0.83+11.3,id*1.31+5.7)); cf-=(h2-0.5)*0.5; cf=vec2(rm.x*cf.x+rm.y*cf.y,rm.x*cf.y-rm.y*cf.x)*cd; cf-=dir*dot(cf,dir)*(1.-1./sS);
+        float ra=2.4*mod(id,64.), rc=cos(ra), rs=sin(ra); vec2 c=vec2(rc*q.x-rs*q.y,rs*q.x+rc*q.y)/cs, ci=floor(c); mediump vec2 h=hash22(ci+vec2(id*1.7,id*0.61));
+        mediump float pc=min(pr*dn*(pch>0. ? pch : 0.25+2.1*smoothstep(0.42,0.68,nz2(vec3((ci+0.5)*0.17,id*7.)).x)),0.9); if(pc<=h.x) continue; // (no flash in this cell now)
+        mediump vec2 rm=vec2(rc,rs), cf=c-ci-0.5, h2=hash22(ci.yx+vec2(id*0.83+11.3,id*1.31+5.7)); cf-=(h2-0.5)*0.5; cf=vec2(rm.x*cf.x+rm.y*cf.y,rm.x*cf.y-rm.y*cf.x)*cd; cf-=dir*dot(cf,dir)*(1.-1./sS);
         mediump float hb=h.y*h.y; { vec2 cr=vec2(-dir.y,dir.x); cf-=cr*dot(cf,cr)*(1.-1./(1.+uSpk2.w*(1.-fF)*h2.y*(1.-0.6*hb))); } /* ((v116) a flash runs along the crest of its wave, across the current: up to twice as long as wide, the small ones most) */
-        mediump float wt=1.-abs(2.*t-1.), rr=0.12+0.16*hb, r=length(vec2(dot(cf,vc)*wd,dot(cf,vd)*ks)), pc=min(pr*dn*(pch>0. ? pch : 0.25+2.1*smoothstep(0.42,0.68,nz2(vec3((ci+0.5)*0.17,id*7.)).x)),0.9); spk+=clamp((pc-h.x)*8.,0.,1.)*mix(0.35+1.65*hb,0.05+2.2*hb*hb,uSpkE)*wt*smoothstep(rr,0.3*rr,r); } // (many faint, a few bright and larger. ((v120) uSpkE: far more uneven. Even the faint ones were as bright as the picture goes, and a sunny patch looked strewn with salt)
+        mediump float wt=1.-abs(2.*t-1.), rr=0.12+0.16*hb, r=length(vec2(dot(cf,vc)*wd,dot(cf,vd)*ks)); spk+=clamp((pc-h.x)*8.,0.,1.)*mix(0.35+1.65*hb,0.05+2.2*hb*hb,uSpkE)*wt*smoothstep(rr,0.3*rr,r); } // (many faint, a few bright and larger. ((v120) uSpkE: far more uneven. Even the faint ones were as bright as the picture goes, and a sunny patch looked strewn with salt)
       spk*=sunW*sh*uSpk2.x/sS; } }
   glt*=1.-tnG; spk*=1.-tnG;
   mediump vec3 sunA=(spec+glt)*fo.a+glt*uGlitF*fa+spk*(1.-mix(0.6,0.92,uSpkE)*fa); // (glints lie on the foam too, weaker)
@@ -1510,6 +1512,7 @@ void main(){
   if(uRipN>0. && dw>0.02 && uCau<=0.){ vec2 e=uRipT*1.5, ul=uv+SUN_DIR.xz/SUN_DIR.y*0.7*dw/uDomain; float hh=texture(uRip,ul).r;
     float lp=(texture(uRip,ul+vec2(e.x,0.)).r+texture(uRip,ul-vec2(e.x,0.)).r+texture(uRip,ul+vec2(0.,e.y)).r+texture(uRip,ul-vec2(0.,e.y)).r-4.*hh)/pow(e.x*uDomain.x,2.);
     g.rgb*=mix(1.,clamp(1./max(1.+0.25*dw*lp*1.5,0.2),0.55,2.2),0.8); }
+  float bdV=(1.-wB)*fo.a; // ((v121) how much of the bed is seen under the bubbles and the foam: where that is next to nothing, what the water does to its light is left out)
   float path=clamp(g.a-tS,0.,uPathMax)*body, path0=max(SCN(ivec2(fc)).a-tS,0.);
   // ((v117) the way to the bed was measured straight on, but light bends down where it enters the water: seen at 17 degrees it goes 1.4 depths, not 3.4. The pools were as green as if they
   // were two or three times as deep)
@@ -1517,7 +1520,7 @@ void main(){
   if(stB!=0.) g.rgb*=clamp(1.+uLpB*stB*mix(0.35,1.,sh),0.5,2.); // ((v113) each ridge is a lens: bright and dark lines along the current on the bed, sharpest in the sun)
   if(tnV.y>0.) g.rgb*=mix(1.,clamp(1./max(1.-tnS.z*min(dw*UNIT,0.2),0.4),0.6,2.),uThn.y*sh*sunW.g*SUN_DIR.y/(sunW.g*SUN_DIR.y+ambW.g)); // ((v115) so is each dimple of thin fast water)
   // ((v100) the drawn waves throw light on the bed)
-  if((uCau>0. && uGlit.x>0. && sh>0.02 && dw*UNIT>0.006 && max(foamy,fc2)<0.8)){
+  if((uCau>0. && uGlit.x>0. && sh>0.02 && dw*UNIT>0.006 && max(foamy,fc2)<0.8 && bdV>0.008)){
     vec3 rb=normalize(rd+(uCam[0]*off.x+uCam[1]*off.y)*uFov/uRes.y), Pb=uEye+rb*g.a; float D=clamp(P.y-Pb.y,0.,3.), sx=length(SUN_DIR.xz), sw=sx/1.33;
     vec2 xs=Pb.xz+SUN_DIR.xz/max(sx,1e-3)*D*sw/sqrt(1.-sw*sw); float cD=0.25*D*UNIT, tm=mod(uTime,600.); mediump float a=0.5*uCauS*sqrt(rp2/3.), cG=cD*uGlit.y;
     vec2 q=xs*UNIT*uGlit.y; mediump vec4 wn=vec4(nz2(vec3(q*4.,tm*0.6)),nz2(vec3(q*13.,tm))); q+=0.09*wn.xy+0.018*wn.zw; mediump vec4 wg=0.3+1.4*smoothstep(0.2,0.8,wn);
@@ -1536,7 +1539,7 @@ void main(){
   mediump vec3 trans=exp(-WATER_SIGMA*uSigK*path);
   // ((v104) see patch104wb.js) a cloud of fine grains: it hides the bed and is lit itself
   float mdZ=uMudC.a>0. ? 20.*texture(uTrc,uv).b*UNIT : 0., mdA=0.; if(mdZ>0.02){ mdA=1.-exp(-mdZ*path); trans*=exp(-mdZ*(0.8*path+0.5*dw)*vec3(0.85,1.,1.3)); }
-  mediump float shW=sh; if(path*UNIT>0.06){ vec3 rw=refract(rd,vec3(0.,1.,0.),0.752)*min(path,1.5/(length(WATER_SIGMA)*uSigK)); shW*=0.34; for(int k=1;k<4;k++){ vec3 q=P+rw*(0.3*float(k)), qs=q+vec3(uCine.z,0.,uCine.w); shW+=(0.4-0.06*float(k)-0.06)*(uLt2.w>0.5 ? sSun1(q) : 1.)*sCanopy(qs); } shW=mix(sh,shW,smoothstep(0.06,0.2,path*UNIT)); }
+  mediump float shW=sh; if(path*UNIT>0.06 && bdV>0.012){ vec3 rw=refract(rd,vec3(0.,1.,0.),0.752)*min(path,1.5/(length(WATER_SIGMA)*uSigK)); shW*=0.34; for(int k=1;k<4;k++){ vec3 q=P+rw*(0.3*float(k)), qs=q+vec3(uCine.z,0.,uCine.w); shW+=(0.4-0.06*float(k)-0.06)*(uLt2.w>0.5 ? sSun1(q) : 1.)*sCanopy(qs); } shW=mix(sh,shW,smoothstep(0.06,0.2,path*UNIT)); }
   mediump vec3 scat=WATER_SCATTER*(ambW*0.6+sunW*shW*0.35)*(1.-exp(-length(WATER_SIGMA)*uSigK*0.6*path));
   scat=scat*(1.-mdA)+mdA*uMudC.rgb*(ambW*0.6+sunW*shW*0.35);
   mediump vec3 bed=g.rgb*trans*exp(-WATER_SIGMA*uSigK*dw*body), refr=bed+scat; // (the bed's light came down through the water too)
@@ -1568,8 +1571,8 @@ void main(){
 #endif
   // ((v105) the search for what the water mirrors comes before the sky and the bank: where it finds the scene in full, those two would be
   // painted over, so they are not worked out. sW: how much of the mirror it found; hR: its colour)
-  float Fq=min(schlick(max(dot(v,n),0.),0.02),mix(1.,uAirF,smoothstep(0.25,0.7,air))), sW=0.; mediump vec3 hR=vec3(0.);
-  if(uSsr>0. && flm<0.5 && Fq>0.035){ float d=uMirN1*uBankR, dp=0., hit=0., sK=uRes.y/uFov; vec3 hc=vec3(0.), e0=sView(P), e1=vec3(dot(rm,uCam[0]),dot(rm,uCam[1]),dot(rm,uCam[2])); vec2 sH=0.5*uRes; /* (the ray in the eye's own axes: a straight line, so a step is one sum) */ // ((v86) 12 looks, each 1.45 times farther; the last one refined twice)
+  float Fq=min(schlick(max(dot(v,n),0.),0.02),mix(1.,uAirF,smoothstep(0.25,0.7,air))), sW=0., mV=Fq*fo.a; mediump vec3 hR=vec3(0.); // ((v121) mV: how much of the mirror is seen past the foam)
+  if(uSsr>0. && flm<0.5 && Fq>0.035 && mV>0.006){ float d=uMirN1*uBankR, dp=0., hit=0., sK=uRes.y/uFov; vec3 hc=vec3(0.), e0=sView(P), e1=vec3(dot(rm,uCam[0]),dot(rm,uCam[1]),dot(rm,uCam[2])); vec2 sH=0.5*uRes; /* (the ray in the eye's own axes: a straight line, so a step is one sum) */ // ((v86) 12 looks, each 1.45 times farther; the last one refined twice)
     for(int k=0;k<12;k++){ vec3 q=e0+e1*d; if(q.z<=0.) break; vec2 sc=sH+q.xy*(sK/q.z); if(any(lessThan(sc,vec2(0.)))||any(greaterThanEqual(sc,uRes))) break;
       vec4 gb=SCN(ivec2(sc)); float gp=length(q)-gb.a;
       if(gb.a>0. && gp>0. && gp<1.6*(d-dp)){ float a=dp, b=d; for(int r=0;r<3;r++){ float m=0.5*(a+b); vec3 qm=e0+e1*m; vec2 sm=sH+qm.xy*(sK/qm.z); vec4 gm=SCN(ivec2(clamp(sm,vec2(0.),uRes-1.))); if(length(qm)>gm.a){ b=m; gb=gm; sc=clamp(sm,vec2(0.),uRes-1.); } else a=m; }
@@ -1581,8 +1584,8 @@ void main(){
         hc/=ws; if(pA>0.) hc=mix(hc,texture(uPv,sc/uRes).rgb,pA);
         if(uPvK>0. && fp>3.){ vec3 hw=vec3(0.); float sw=0.; for(int r=0;r<4;r++){ vec3 pq=mirWide(sc+mirLook(r,w1,w2),pA); float wq=1./(1.+pq.g); hw+=pq*wq; sw+=wq; } hc=mix(hc,hw/sw,smoothstep(3.,8.,fp)); } /* (the last picture at a quarter of the size: each look is the mean of 4 x 4 dots) */ break; }
       dp=d; d=max(0.45*uBankR,d*1.45); }
-    sW=hit*(1.-0.5*rgh)*(1.-smoothstep(0.2,0.5,flm))*smoothstep(0.035,0.05,Fq); hR=hc; }
-  mediump vec3 refl=hR; if(sW<0.95){ refl=skyColor(rr); if(rgh>0.004) refl=mix(refl,0.5*(skyColor(vec3(0.,1.,0.))+skyColor(normalize(vec3(rr.x,0.15,rr.z)))),rgh*0.8);
+    sW=hit*(1.-0.5*rgh)*(1.-smoothstep(0.2,0.5,flm))*smoothstep(0.035,0.05,Fq)*smoothstep(0.006,0.012,mV); hR=hc; }
+  mediump vec3 refl=hR; if(mV<=0.002) refl=refr; else if(sW<0.95){ refl=skyColor(rr); if(rgh>0.004) refl=mix(refl,0.5*(skyColor(vec3(0.,1.,0.))+skyColor(normalize(vec3(rr.x,0.15,rr.z)))),rgh*0.8);
   if(uMirC>0.) refl/=1.+(1.-flm)*dot(refl,vec3(0.3,0.6,0.1))/uMirC;
   { mediump float oc=0.; vec3 qh=P; for(int k=1;k<=4;k++){ float d=float(k*k)*0.1*uBankR; vec3 q=P+rm*d; float o1=smoothstep(0.,0.1*d,sBfW(q.xz)-q.y); if(o1>oc){ oc=o1; qh=q; } }
     if(oc>0.){ vec3 bank=ambW*0.3+sunW*sh*0.04; if(uLt2.w>0.5) bank=0.8*skyColor(normalize(vec3(rr.x,0.12,rr.z))); // ((v75c) a bank outside the picture: the forest's foot, not a flat grey)
