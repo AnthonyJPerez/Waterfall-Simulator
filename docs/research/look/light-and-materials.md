@@ -137,6 +137,20 @@ A failed score goes back to a new brief. The reviewer is a fresh one because a r
 - **A desktop computer with a graphics card.** The same command on a real GPU: real screenshots, real time, clips and long runs.
 - **A phone.** The only place that shows the faults of phone graphics chips.
 
+## Edges, contact shade and leaf shadows (27 December 2026, for version 120)
+
+Ground, plants and sky are drawn once and kept while the view holds still. That leaves time to draw them several times over and take the mean, which a game with a moving camera has to guess at.
+
+- **Smooth edges come from the mean of eight pictures**, each shifted by a part of a dot (Halton's points 2 and 3), laid over one another in strips as before, so a frame costs what it did (`aaN: 8`; 0: one picture,
+  with stairs at every leaf). A dot whose colour has left the range of its neighbours is let go sooner, so wet rock and moving sun spots don't leave trails.
+- **The mean has to be taken as the eye will see it.** The mist was laid on afterwards, by the one distance a dot had kept. At a leaf in front of a misty wood that distance is either the leaf's or the wood's, so the stairs came
+  back with the mist, though the colours under it were smooth. Each round is averaged with its own mist now, and the dot keeps the nearest distance.
+- **What is averaged can be read finer.** One picture has to blur leaves and stone to the size of a dot, or they shimmer. The mean of eight shifted ones doesn't shimmer, so each reads its pictures at 0.65 of a dot
+  (`shp: 0.65`): shoots of moss and the edges of dry leaves show.
+- **Contact shade by horizons** (ground-truth ambient occlusion, Jimenez and others 2016): two directions and five steps a round, turned from round to round, so that eight rounds look in sixteen directions. It reaches 0.35 m
+  (`aoR`) and darkens Small creek's first view by 3% on the whole (`aoS: 0.8`; 0: off): between leaves, under logs, where a stone meets the ground.
+- **Plants drawn a second time along the sun's rays** give the leaves' own shapes to the shadows (`leafSh: 1`). Before, each plant threw one round soft spot (0).
+
 ## What was checked
 
 This plan rests on reading the source and notes, two measured frame pairs, and current library documentation. No page was built, run or rendered.

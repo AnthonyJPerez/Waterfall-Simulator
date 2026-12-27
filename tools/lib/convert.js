@@ -43,7 +43,7 @@ const header = (uni, soft = new Set()) => { const half = u => soft.has(u.name) ?
   samp.forEach((u, i) => { h += `layout(set=1,binding=${2 * i}) uniform ${half(u)}texture2D ${u.name}; layout(set=1,binding=${2 * i + 1}) uniform sampler ${u.name}_s;\n`; });
   return h;
 };
-const useSamplers = (s, uni) => { for (const u of uni) if (u.type === 'sampler2D') s = s.replace(new RegExp('\\b(texture|textureLod|texelFetch|textureSize)\\(\\s*' + u.name + '\\s*,', 'g'), `$1(sampler2D(${u.name},${u.name}_s),`); return s; };
+const useSamplers = (s, uni) => { for (const u of uni) if (u.type === 'sampler2D') s = s.replace(new RegExp('\\b(texture|textureLod|textureGrad|texelFetch|textureSize)\\(\\s*' + u.name + '\\s*,', 'g'), `$1(sampler2D(${u.name},${u.name}_s),`); return s; };
 // global in/out declarations -> explicit locations
 const io = (s, dir, locOf) => { const found = [];
   s = s.replace(/(?<=(^|[;}\n]))(\s*)(layout\s*\(\s*location\s*=\s*(\d+)\s*\)\s*)?(flat\s+)?(in|out)\s+(\w+)\s+([\w\s,]+);/g, (m, a, sp, lay, loc, flat, d, type, names) => {
