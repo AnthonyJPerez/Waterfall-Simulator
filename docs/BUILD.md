@@ -153,6 +153,17 @@ there. Not measured on a phone, where the second pass has a price: 32 bytes a do
 
 Old shaders stay in `shaders/`, so it only grows. `npm run scenes` prints how many of them the scenes ask for.
 
+### The falling drops in two steps
+A picture's steps for the falling drops share one pass (`FCP.step` in `08-particles.js`; `window.PMERGE = 0` before the page loads: a pass for each step). In it two programs draw one after the other. `fly` moves
+what is in the air and copies the free places. `born` starts what begins in this pass: water that leaves a lip, splashes, drops off a rock, the Pour tool's. A new piece is born at a moment of its own, falls freely for the rest of the
+pass, and the next pass finds what it meets. Before version 123 one shader did both, 5,683 instructions on a phone's chip (Mali, Arm's offline compiler) with 175 loads and stores of numbers that didn't fit; `fly` has 2,119 for two steps and none of those.
+
+Births fall on whole blocks of 4 x 4 places, because one birth makes its whole block wait: one block out of each run of blocks, at a place that changes, so that the number stays steady. With dice for each block it swung by a sixth in Dribbly stream.
+
+In microseconds on a desktop graphics card at 30 pictures a second, before and after: Small creek 144 and 98, Forest creek 132 and 92. Without the ifs in `born` it was 68 and 65 there, but a phone's chip works on through a dot that is let go, so they stay.
+Where those two reads stand, inside the ifs or ahead of them, makes no difference. The water in the air stayed the same within 1%
+in Small creek, Garden falls and Dribbly stream. In Desk fountain it is 3% more at 30 pictures a second than it was, and closer to the count at 60: 70,500 beside 71,500, before 68,500.
+
 ## Checking the look
 
 A picture that got worse is easy to miss when ten scenes move. Two checks put numbers on it. Both start from running water, kept in
