@@ -2845,7 +2845,12 @@ var<workgroup> n1: atomic<u32>; var<workgroup> n2: atomic<u32>;
 @compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) g: vec3<u32>, @builtin(workgroup_id) w: vec3<u32>, @builtin(local_invocation_index) li: u32) {
   let k = kind(g.xy); if (k == 1u) { atomicAdd(&n1, 1u); } if (k == 2u) { atomicAdd(&n2, 1u); } workgroupBarrier();
   if (li == 0u) { cnt[w.y * U.n.w + w.x] = vec2<u32>(atomicLoad(&n1), atomicLoad(&n2)); } }`, DL_PRE = DL_HEAD + `@group(1) @binding(0) var<storage, read_write> cnt: array<vec2<u32>>; @group(1) @binding(1) var<storage, read_write> a0: array<u32>; @group(1) @binding(2) var<storage, read_write> a1: array<u32>;
-@compute @workgroup_size(1) fn main() { var t = vec2<u32>(0u); for (var i = 0u; i < U.a.x; i++) { let c = cnt[i]; cnt[i] = t; t += c; }
+// (64 threads side by side: each adds up its own stretch of the counts, then the stretches before it. One thread that added them all up in a row took 146 of
+// a picture's 1112 microseconds on the PC, waiting on memory for each count)
+var<workgroup> sm: array<vec2<u32>, 64>;
+@compute @workgroup_size(64) fn main(@builtin(local_invocation_index) li: u32) { let m = (U.a.x + 63u) / 64u; let b = li * m; let e = min(b + m, U.a.x);
+  var t = vec2<u32>(0u); for (var i = b; i < e; i++) { t += cnt[i]; } sm[li] = t; workgroupBarrier();
+  t = vec2<u32>(0u); for (var j = 0u; j < li; j++) { t += sm[j]; } for (var i = b; i < e; i++) { let c = cnt[i]; cnt[i] = t; t += c; } if (li < 63u) { return; }
   a0[0] = 6u * t.x; a0[1] = 1u; a0[2] = 0u; a0[3] = 0u; a0[4] = 0u; a1[0] = 6u * t.y; a1[1] = 1u; a1[2] = 0u; a1[3] = 0u; a1[4] = 0u; }`, DL_PUT = DL_HEAD + DL_KIND + `@group(1) @binding(3) var<storage, read> cnt: array<vec2<u32>>; @group(1) @binding(4) var<storage, read_write> i0: array<u32>; @group(1) @binding(5) var<storage, read_write> i1: array<u32>;
 var<workgroup> fl: array<u32, 64>;
 @compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) g: vec3<u32>, @builtin(workgroup_id) w: vec3<u32>, @builtin(local_invocation_index) li: u32) {
