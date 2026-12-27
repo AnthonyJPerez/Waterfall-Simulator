@@ -500,8 +500,9 @@ precision highp float; precision highp sampler2D;
     vec4 p=texelFetch(uPos,c,0);
 #ifdef FC_BORN
     // What begins in this pass: splashes of what landed last picture, water that leaves a lip, drops off a rock, the Pour tool's. Each begins at a moment of its own and falls
-    // freely for the rest of the pass; the next pass finds what it meets. What is in the air is the other draw's. (A chip may work on through a dot after its FC_NONE, which only
-    // says that nothing is written. So the ifs leave the work out, and that word comes last)
+    // freely for the rest of the pass; the next pass finds what it meets. What is in the air is the other draw's. (FC_NONE stands twice: some chips let a dot go at once when they
+    // meet it, so it comes first, and others work on through the dot and only write nothing, so the ifs leave the work out as well)
+    if(p.w>0.) FC_NONE;
     vec4 v=vec4(0.), ax=vec4(0.), vol=vec4(0.); float id=float(c.y*${PW}+c.x); bool got=false;
     if(p.w<=0.){ vol=texelFetch(uVol,c,0); float fcL= uFlush>0.5 ? vol.y : 0.; if(uFlush>0.5){ vol.y=0.; vol.z=0.; } // ((v98c) fcL: what it landed with last frame)
       tNow=tReal(); float te=0., T=float(uMK)*uDt; vec3 hp, hv; vec4 ha;
