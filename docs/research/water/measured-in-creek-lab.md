@@ -260,6 +260,12 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   **Failed:** drawing the patches out alone (fewer flashes, no bands to be seen); letting the current's speed decide (a pool beside a fall is slow but rough: the blots went and nothing took their place, so the fine waves' own
   slope decides now); strokes 2.6 times as long as high (they looked like rain).
   From near a flash stays small: the sun's picture in a wave a hand wide is a quarter of a millimetre. They were let grow to 5.5 dots and looked like strewn rice; now 3 (second of `spkL`), and more of them.
+- **Flashes travel, and they are not white (v122).** 128640's pool, three neighbouring pictures (30 a second): the flashes' likeness from one picture to the next is 0.59, after 0.4 s 0.28, after 0.8 s 0.18, best when
+  shifted about 11 dots a picture along the current. Ours were 0.86, 0.60, 0.45 and best at no shift: the dots twinkled inside patches that stood still. Two causes. The patches lay on a grid along x and z, so from
+  near they had straight edges; now they are rows across the current, blended between the two nearest of sixteen directions. And they rode with the water alone; waves run over the water, so the rows go 0.4 m/s faster
+  than it, and a row lives about a second (`spkR: [0.4, 0.9]`; [0, 0] = as before). Measured once more on both, flashes smoothed over 5 dots, one and two pictures apart, at the shift that fits best: film 0.63 and 0.48,
+  0.4 m/s faster with 1.5 changes a second 0.55 and 0.30, 0.3 m/s with 2.5 changes 0.41 and 0.20. In the film a third of the likeness (0.37) stays in place however long one waits: waves that stand still.
+  Colour: a flash is the sun's own light. The film's flashes are (227, 209, 176) in the median and (240, 217, 178) where bright, beside a bed of (161, 142, 104); ours were (219, 218, 218) (`spkY`; [1, 1, 1] = as before).
 - **None below 0.23 m/s.** Above it two sets stand on running water: long ones of 0.55 U² m (Dolcetti 2016, Horoshenkov 2013, and our own fit) and fine ones by surface tension, 10 mm at 0.25
   m/s, 6 at 0.3, 4 at 0.35, 3 at 0.4, 2 at 0.5. Height about 7.4 mm × U^2.8, ± 28%.
 - **On film the fine ones flicker,** gone in under 0.1 s; only 1 to 2% of the pattern stands still. That is the waves' own beat: a ripple of 1 cm swings 25 times a second
