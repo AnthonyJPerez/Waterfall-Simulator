@@ -1229,10 +1229,11 @@ void main(){
   mediump float aR=clamp(aT.a/max(aT.r,0.02),0.,4.); aT.r=mix(aT.r,min(aT.r,fU.x),flA); mediump float air=aT.r*smoothstep(0.003,0.012,dw)*(1.-flT), aDp=uAirP>1.5 ? aT.b*dw*aR : max(uAirD,uAirP*aT.g*min(dw,0.6/UNIT)*clamp(1.+log(max(aT.r,1e-3)),0.,1.)); /* ((v110) uAirP 2: as deep as the solver's cloud is) */
   // ((v120) white water that runs off fast is bright streaks with darker water between, drawn out along the current: its eddies pull foam and bubbles into bands. On films of small falls its light varies
   // by 15 to 25 % within a hand's breadth (5301229, 8 more in 02-cascades); ours was one smooth sheet with 7 to 9. uRun: how strongly, streaks across one cell of the boil, how many times as long as wide,
-  // how fast they change. Only where the eddies beat surface tension, as in uTearW, and the water shoots (Froude number about 1 and up): in the deep pool of Rock slide
-  // (25 cm, 0.4) white water wells up in lumps, and streaks looked painted on)
+  // how fast they change. Only where the eddies beat surface tension, as in uTearW, and the water is fast for its depth (Froude number 0.5 and up; 0.5 to 2 at the foot of
+  // Forest creek's drops): in the deep pool of Rock slide, 0.25 to 0.5, white water wells up in lumps, and streaks looked painted on;
+  // or, weaker, it runs down a steep heap: at full strength bare rock stood in the white of Rock slide's landing)
   mediump float ruW=0., ruN=0.5;
-  if(uRun.x>0. && max(aT.r,max(st.w,fc2))>0.05){ ruW=smoothstep(1.,5.,139.*sp*sp*dw*UNIT*UNIT)*smoothstep(0.7,1.4,Fr)*(1.-smoothstep(0.,0.25,chR))*smoothstep(0.05,0.3,max(aT.r,max(st.w,fc2)));
+  if(uRun.x>0. && max(aT.r,max(st.w,fc2))>0.05){ ruW=smoothstep(1.,5.,139.*sp*sp*dw*UNIT*UNIT)*max(smoothstep(0.45,0.85,Fr),0.6*smoothstep(0.5,1.,fsl))*(1.-smoothstep(0.,0.25,chR))*smoothstep(0.05,0.3,max(aT.r,max(st.w,fc2)));
     if(ruW>0.01){ vec2 vd=uRide>0. ? vRd.xy : st.yz, dd=vd/max(length(vd),1e-4); float s0=uChurnS*uRun.y, r0=uChurnC*uRun.w, pr=tS*uFov/uRes.y/max(sqrt(abs(rd.y)),0.2); mediump vec3 f=1.-smoothstep(vec3(0.35),vec3(0.9),pr*s0*vec3(1.,2.1,4.4)); mediump float m=0.;
       if(f.x>0.) m+=0.5*f.x*runS(Pf,dd,s0,r0); if(f.y>0.) m+=0.36*f.y*runS(Pf+3.7,dd,s0*2.1,r0*1.5); if(f.z>0.) m+=0.25*f.z*runS(Pf+9.1,dd,s0*4.4,r0*2.2);
       ruN=smoothstep(-0.24,0.24,m); ruW*=f.x; } }
