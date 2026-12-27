@@ -1,15 +1,15 @@
 // GLSL ES 3.00 (the shader sources the page builds) -> WGSL: a C preprocessor (cpp.js, written to match GNU cpp), then naga.
 //   require('./convert').convert(fs, vs, name) -> one entry of the shader bundle
-// naga 30.0.2 is needed, and that exact version: another one words its WGSL differently, and every shader would change.
-//   cargo install naga-cli --version 30.0.2 --locked      ($NAGA names it when it is not on the PATH)
+// naga 31.0.1 is needed, or 30.0.2, which gives the same texts: another version may word its WGSL differently, and every shader would change (docs/BUILD.md, "A new naga").
+//   cargo install naga-cli --version 31.0.1 --locked      ($NAGA names it when it is not on the PATH)
 'use strict';
 const fs = require('fs'), cp = require('child_process'), path = require('path'), os = require('os');
-const NAGA = process.env.NAGA || 'naga', NAGA_VERSION = '30.0.2';
+const NAGA = process.env.NAGA || 'naga', NAGA_VERSION = '31.0.1', NAGA_SAME = ['30.0.2'];
 let dir = null; const tmp = () => dir ??= fs.mkdtempSync(path.join(os.tmpdir(), 'creek-naga-'));
 process.on('exit', () => { if (dir) fs.rmSync(dir, { recursive: true, force: true }); });
 const runCpp = s => require('./cpp').preprocess(s);
-function checkNaga() { const r = cp.spawnSync(NAGA, ['--version'], { encoding: 'utf8' }), v = (r.stdout || '').trim().replace(/^naga(-cli)?\s+/, '');
-  if (r.error || v !== NAGA_VERSION) throw new Error((r.error ? 'naga did not start (' + NAGA + ')' : 'naga is version ' + v) + '; needed: cargo install naga-cli --version ' + NAGA_VERSION + ' --locked'); }
+function checkNaga(any) { const r = cp.spawnSync(NAGA, ['--version'], { encoding: 'utf8' }), v = (r.stdout || '').trim().replace(/^naga(-cli)?\s+/, '');
+  if (r.error || !any && v !== NAGA_VERSION && !NAGA_SAME.includes(v)) throw new Error((r.error ? 'naga did not start (' + NAGA + ')' : 'naga is version ' + v) + '; needed: cargo install naga-cli --version ' + NAGA_VERSION + ' --locked'); }
 const pre = s => {
   s = s.replace(/^\s*#version[^\n]*\n/, '\n');
   s = runCpp(s);
@@ -53,10 +53,13 @@ const io = (s, dir, locOf) => { const found = [];
     return out; });
   return [s, found]; };
 const ioAll = (s, dir, locOf) => { let all = [], f; for (let k = 0; k < 8; k++) { [s, f] = io(s, dir, (n, i) => locOf(n, all.length + i)); if (!f.length) break; all = all.concat(f); s = s.replace(/layout\(location=(\d+)\) (flat )?(in|out) /g, 'layout(location=$1) $2$3__ '); } return [s.replace(/\b(in|out)__ /g, '$1 '), all]; };
+// naga 31 leaves out the space at the end of a line of marks (@fragment), and writes u32(8u) where 30 wrote bitcast<u32>(8u), which is the same number. Both are put back, so that every
+// stored shader and every open branch keeps its text. When a later version changes more than such words, translate all anew (npm run shaders -- --again) and take this out.
+const worded = t => t.replace(/^(@.*\S)$/gm, '$1 ').replace(/\bu32\((\d+[iu])\)/g, 'bitcast<u32>($1)');
 const naga = (code, stage, name) => { const f = path.join(tmp(), name + '.' + stage), o = f + '.wgsl'; fs.writeFileSync(f, code);
   const r = cp.spawnSync(NAGA, ['--input-kind', 'glsl', '--shader-stage', stage, '--compact', '--entry-point', 'main', f, o], { encoding: 'utf8' });
   if (r.status !== 0) throw new Error((r.stderr || r.stdout).replace(/\x1b\[[0-9;]*m/g, '').slice(0, 1500));
-  return corners(fs.readFileSync(o, 'utf8')); };
+  return corners(worded(fs.readFileSync(o, 'utf8'))); };
 // The same shader in half precision, for a chip that has it (shader-f16) and is quicker with it: what the GLSL marks "mediump" is held and worked out in
 // 16 bits, by GLSL's own rule (an operation is done in half when everything in it is). naga's GLSL reader drops those marks, so this copy goes another way:
 // glslang keeps them, spirv-opt turns what they cover into 16-bit numbers, and naga writes the WGSL. It has the names and bindings of the first copy.
@@ -67,7 +70,7 @@ const tooBig = t => { for (const m of t.matchAll(/\bf16\(\s*-?([\d.]+(?:e[+-]?\d
 const HALF_STEPS = ['--eliminate-local-single-block', '--eliminate-local-single-store', '--ssa-rewrite', '--convert-relaxed-to-half', '--simplify-instructions', '--redundancy-elimination', '--eliminate-dead-code-aggressive'];
 const half = (code, name) => { const f = path.join(tmp(), name + '.half'), o = f + '.wgsl'; fs.writeFileSync(f + '.frag', code);
   run(process.env.GLSLANG || 'glslang', ['-V', '-S', 'frag', '-o', f + '.spv', f + '.frag']); run(process.env.SPIRV_OPT || 'spirv-opt', [...HALF_STEPS, f + '.spv', '-o', f + '2.spv']);
-  run(NAGA, ['--input-kind', 'spv', f + '2.spv', o]); const t = corners(fs.readFileSync(o, 'utf8')).replace(/\bunnamed\b/g, 'global'); if (!t.startsWith('enable f16;')) throw new Error('no half precision came out of ' + name);
+  run(NAGA, ['--input-kind', 'spv', f + '2.spv', o]); const t = corners(worded(fs.readFileSync(o, 'utf8'))).replace(/\bunnamed\b/g, 'global'); if (!t.startsWith('enable f16;')) throw new Error('no half precision came out of ' + name);
   const big = tooBig(t); if (big) throw new Error(name + ': ' + big + ' is more than half precision holds (65504). A number marked mediump is multiplied by it: bring it down, or take the mark away'); return t; };
 const MARKS = /\b(mediump|highp)\s+/g;
 const convert = (FS, VS, K) => {
@@ -91,4 +94,4 @@ const convert = (FS, VS, K) => {
   if (marked) { const t = inOut(takeUniforms(f0, uni, soft)); e.half = half(header(uni, soft) + useSamplers(t, uni), K); }
   return e;
 };
-module.exports = { convert, pre, checkNaga, half, tooBig };
+module.exports = { convert, pre, checkNaga, half, tooBig, NAGA_VERSION };

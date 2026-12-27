@@ -13,6 +13,7 @@
     "water": "node tools/water.js",
     "looks": "node tools/looks.js",
     "same": "node tools/same.js",
+    "newest": "node tools/newest.js",
     "start": "vite"
   },
   "engines": {

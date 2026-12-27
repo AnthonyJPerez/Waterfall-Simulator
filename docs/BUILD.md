@@ -37,15 +37,28 @@ To add a script, write the file and name it in `src/main.js`. What other files u
 | `npm run looks` | measures each scene's picture and says what moved since the last release, and which known fault is back (see "Checking the look") | Chrome, Playwright, kept water; naga for changed shaders |
 | `npm run same` | runs each scene twice and says at which step, and in what, the two part | as above |
 | `npm run water` | fills scenes and keeps their running water for the two above | as above |
+| `npm run newest` | every library and outside tool, our version and the newest one; fails when there is a new one that nobody has looked at | network, git, curl |
 
 `npm ci` fetches the packages, Playwright among them. `CREEK_CHROME` names another Chrome, `CREEK_GPU=hw` uses the real graphics card (the default on
-Windows). naga is the shader translator, and it has to be this version, because another one words its output differently:
+Windows). naga is the shader translator, and it has to be this version (or 30.0.2, which gives the same texts), because another one can word its output differently:
 
-    cargo install naga-cli --version 30.0.2 --locked
+    cargo install naga-cli --version 31.0.1 --locked
 
 A changed water shader also needs glslang and spirv-opt, for its copy in half precision (see "Half precision"):
 
     apt-get install glslang-tools spirv-tools
+
+## A new version of a library
+
+`npm run newest` lists what we use and what is new. It covers the npm packages, naga, the two GitHub actions of CI, and glslang and SPIRV-Tools. For each new version:
+
+1. Read every release between ours and the new one: its notes, its migration guide, and the difference between the two sources where we call it. Ask what
+   breaks, what gets better by itself, what is new that we could use, and what we do by hand that the library now does.
+2. Try what looks useful, and measure it.
+3. Update and test: the list under "A new three.js" for all that goes into the page, `npm run things` above all for Jolt; "A new naga" for the shader tools; `npm run build` and
+   `npm run check` for Vite and TypeScript; `npm run scenes` for Playwright; a run of CI for its actions.
+4. Write the verdicts down in the same pull request: three.js in `docs/research/engines/three-js-releases.md`, all others in `docs/research/engines/library-releases.md`.
+   A new version that is left alone goes into `PASSED` in `tools/newest.js`, so that it is not reported again.
 
 ## A new three.js
 
@@ -67,6 +80,17 @@ into `docs/research/engines/three-js-releases.md`, a part for each release, in t
 
 Give `--against` the kept page, not a commit: a commit is built with the packages of this checkout, so it would hold the new three.js as well.
 Headless Chrome can't show the canvas, so the picture on screen and a change of the window's size are looked at on a real graphics card. Then change the version in `THIRD-PARTY.md`.
+
+## A new naga
+
+Install it beside the old one and name it with `NAGA`. This translates every shader of all ten scenes once more and says how many come out in other words, without storing anything:
+
+    NAGA=/path/to/new/naga npm run scenes -- --again
+
+If none does, change `NAGA_VERSION` in `tools/lib/convert.js`; the old version stays in `NAGA_SAME`, so nobody has to install the new one at once. If only some words differ and the
+meaning is the same, put the old words back in `worded` there, as for version 31: then no stored shader changes, and no open branch has to be translated again. If more differs, store the
+new texts with `npm run shaders -- --again`, compare the pictures (`npm run same`), and bring every open branch over. The same command tries a new glslang or spirv-opt, which make the copies in half precision.
+The stored ones come from Ubuntu 24.04's packages (glslang 15.1.0, SPIRV-Tools 2025.1).
 
 ## Shaders
 
