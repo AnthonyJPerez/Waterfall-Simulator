@@ -812,6 +812,13 @@ mediump float nz3(vec3 x){ return nz2(x).x; }
 // a flame, while the water ran on under them)
 mediump vec2 nzV(vec3 x, vec2 v){ if(v==vec2(0.)) return nz2(x); float l=floor(x.z), t=x.z-l; vec2 h=vec2(37.,17.)*mod(l,256.)+0.5, a=x.xy-v*t, b=x.xy-v*(t-1.), i=floor(a), j=floor(b), f=a-i, g=b-j; f=f*f*(3.-2.*f); g=g*g*(3.-2.*g); mediump float k=t*t*(3.-2.*t);
   return mix(textureLod(uNz,(i+h+f)/256.,0.).xz,textureLod(uNz,(j+h+g)/256.,0.).yw,k); }
+// ((v120) nzV's first number with its slope (y: along x, z: along the second coordinate), from the four corners of the cell, which one read brings for each layer. The slope of the lumps and of the swell
+// was the difference to two more looks a little further on: three times as many reads
+mediump vec3 nzQ(mediump vec4 c, vec2 f){ mediump vec2 g=f*f*(3.-2.*f), d=6.*f*(1.-f); mediump float a=mix(c.w,c.z,g.x), b=mix(c.x,c.y,g.x); return vec3(mix(a,b,g.y),d.x*mix(c.z-c.w,c.y-c.x,g.y),d.y*(b-a)); }
+#define CORNERS_R(t,p) textureLod(t,p,-100.)
+#define CORNERS_G(t,p) textureLod(t,p,-101.) // (tools/lib/convert.js makes these the call that reads four corners)
+mediump vec3 nzS(vec3 x, vec2 v){ float l=floor(x.z), t=x.z-l; vec2 h=vec2(37.,17.)*mod(l,256.)+1., a=x.xy-v*t, b=x.xy-v*(t-1.), i=floor(a), j=floor(b); mediump float k=t*t*(3.-2.*t);
+  return mix(nzQ(CORNERS_R(uNz,(i+h)/256.),a-i),nzQ(CORNERS_G(uNz,(j+h)/256.),b-j),k); }
 uniform vec2 uLcN;
 // ((v99t) a place in the foam's table for the cells p of rate 2^j: turned 21 degrees, one way or the other by the rate)
 vec2 lcR(vec2 p, float j){ if(uLcN.x<=0.) return p/32.; float sg=0.3567*(2.*mod(j,2.)-1.); return vec2(0.9342*p.x-sg*p.y,sg*p.x+0.9342*p.y)/32.+vec2(0.37,0.61)*mod(j,16.); }
@@ -890,6 +897,7 @@ mediump float nfb3(vec3 p, int oct){ mediump float s=0., a=0.5; for(int i=0;i<3;
 in vec3 vRd; uniform float uLumpA, uRide, uTearW;
 vec2 rideV(float s, float r){ return uRide>0. ? vRd.xy*(s/r)*min(1.,uRide*r/max(vRd.z,1e-3)) : vec2(0.); }
 mediump float nfbR(vec3 p, int oct, float s, float r){ mediump float q=0., a=0.5; for(int i=0;i<3;i++){ if(i>=oct) break; q+=a*nzV(p,rideV(s,r)).x; p=p*2.02+vec3(1.7,9.2,3.1); s*=2.02; r*=2.02; a*=0.5; } return q; }
+mediump vec3 nfbS(vec3 p, int oct, float s, float r){ mediump vec3 q=vec3(0.); mediump float a=0.5, m=1.; for(int i=0;i<3;i++){ if(i>=oct) break; q+=a*vec3(1.,m,m)*nzS(p,rideV(s,r)); p=p*2.02+vec3(1.7,9.2,3.1); s*=2.02; r*=2.02; a*=0.5; m*=2.02; } return q; } // (and its slope)
 mediump float lcT(vec2 p){ return 1.5*stkWeb(p/32.,0.).r; } // (foam's web from a table: 32 x 32 cells that repeat. From its finest level at every distance: on a phone, picking the level that fits the pixel cost 4 ms more a frame, v105)
 #define fbm3 nfb3
 uniform vec3 uFtF; uniform mediump vec4 uFoA; uniform vec3 uFlmG; uniform float uFlmF, uFlmS; uniform float uSigP, uSpT, uSpkN, uSpkP; uniform vec4 uMudC; uniform sampler2D uState, uSimB, uG, uTrc, uAir, uRip; uniform float uRipN; uniform vec2 uRipT; uniform vec2 uSimTexel, uTrcTexel; uniform float uRefr, uPathMax, uTrcN, uSigK, uBankR, uSteep, uAirD, uAirCap; uniform mediump float uFleck, uAirS;
@@ -983,18 +991,17 @@ void main(){
   mediump float churn=smoothstep(0.45,0.9,texture(uAir,uvF).r*smoothstep(0.003,0.012,dw)), boil=0.5;
   mediump float foamy=max(st.w*FOAM_VIS,texture(uAir,uvF).r); // ((v72) the noise is wanted wherever foam may be solid: its edges are broken by it)
   if(((churn>0.01 || foamy>0.15) && uChurnS>0.)){
-    vec3 bq=vec3(Pf*uChurnS, uTime*uChurnC*1.7); float e=0.07; // (e: 4 mm for cells of 5.5 cm, in the noise's units)
-    boil=nfbR(bq,3,uChurnS,uChurnC*1.7);
-    if(churn>0. && flm<0.995){ float bx=nfbR(bq+vec3(e,0.,0.),3,uChurnS,uChurnC*1.7), bz=nfbR(bq+vec3(0.,e,0.),3,uChurnS,uChurnC*1.7); // ((v105) only where the water heaves, not in all foam)
-      n=normalize(n-vec3(bx-boil,0.,bz-boil)*(uChurnN*uChurnS/e)*churn); } }
+    mediump vec3 bS=nfbS(vec3(Pf*uChurnS, uTime*uChurnC*1.7),3,uChurnS,uChurnC*1.7); boil=bS.x;
+    if(churn>0. && flm<0.995) // ((v105) only where the water heaves, not in all foam)
+      n=normalize(n-vec3(bS.y,0.,bS.z)*uChurnN*uChurnS*churn); }
   // ((v114) sizes and times here and below are Ledge falls': they follow the width of the foam's cells, K.churnR; uChurnC is the clock)
   // ((v73) and the churn's larger shape: boils and troughs about 25 cm across (uChurnS x 0.22 a metre) rising and
   // sinking over about 1.5 s, and streaks drawn out along the current (4 times longer than wide, about 7 cm across).
   // From across a pool the 5 cm cells and the grain are smaller than a pixel, and without these the churn read as a flat
   // white (clip 358693: a bright band with shaded hollows, thinner in its troughs, streaks trailing downstream)
-  mediump float swell=0.5, streak=0.5;
+  mediump float swell=0.5, streak=0.5; mediump vec2 swG=vec2(0.);
   if(foamy>0.1 || fc2>0.1){
-    swell=clamp(nfbR(vec3(Pf*uChurnS*0.22,uTime*uChurnC*0.7),2,uChurnS*0.22,uChurnC*0.7)/0.75,0.,1.);
+    { mediump vec3 q=nfbS(vec3(Pf*uChurnS*0.22,uTime*uChurnC*0.7),2,uChurnS*0.22,uChurnC*0.7)/0.75; swell=clamp(q.x,0.,1.); swG=q.yz; }
     vec2 dq=vec2(dot(P.xz,dir),dot(P.xz,vec2(-dir.y,dir.x)));
     streak=noise3(vec3(dq.x*uChurnS*0.2,dq.y*uChurnS*0.8,uTime*uChurnC*0.5)); }
   // (the bubble cloud under it follows the swell too: denser under the crests where the boils bring the air up, thinner
@@ -1382,7 +1389,7 @@ void main(){
   mediump float sw=max(cvg,fa)*uSwellS;
   if(sw>0.02){
     float e=0.25/(uChurnS*0.22); // (a quarter of a swell cell)
-    float sx=clamp(nfbR(vec3((Pf+vec2(e,0.))*uChurnS*0.22,uTime*uChurnC*0.7),2,uChurnS*0.22,uChurnC*0.7)/0.75,0.,1.), sz=clamp(nfbR(vec3((Pf+vec2(0.,e))*uChurnS*0.22,uTime*uChurnC*0.7),2,uChurnS*0.22,uChurnC*0.7)/0.75,0.,1.);
+    float sx=clamp(swell+0.25*swG.x,0.,1.), sz=clamp(swell+0.25*swG.y,0.,1.);
     nf=normalize(nf-vec3(sx-swell,0.,sz-swell)*(uSwellH*sw/e)); }
   mediump float vis=mix(1.,smoothstep(0.1,0.55,swell),sw), aoF=mix(1.,0.55+0.45*swell,sw);
   mediump float nfL=max(dot(nf,Ls),0.), nfY=nf.y, nL=max(dot(n,Ls),0.);

@@ -150,6 +150,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   pattern still stood where it was after a sixth of a second. Now each layer of that noise rides along while it lasts (`ride`), and 7 to 26% stands still, beside the falling strands 43%.
 - **A pattern must ride on a smooth speed.** The speed at one point changes from cell to cell where water tumbles. Carried by that, a fifth of the white water was squeezed to less than two fifths of its width, thin
   lines like a fingerprint; so its ride was cut short, to 0.58 of the water's speed. By the mean over 12 cells it is 0.2% of the white water, and 0.78 of the speed.
+- **What the ride costs:** each layer has to be read by itself, which made the whole picture 7 to 8% dearer on a desktop card. The slope of a lump was the difference to two more looks beside it; one read that brings
+  the four corners of a cell gives the value and its slope at once, a third of the reads.
 - **Foam is torn open where eddies beat surface tension:** density x (a tenth of the speed)² x depth / tension, from 1 to 5 on (`tearW`). That is 6.8 at the foot of the front drop (0.7 m/s, 10 cm) and 0.07 where Dribbly
   stream's trickle lands (0.1 m/s, 5 cm), so one opens (67 to 61% white) and the other stays as it was.
 - **Straight-edged pieces on crooked steps** came from rules that went by the slope of each triangle of the water's mesh: one white, the next clear, the next left out. By the surface's own slope, which changes evenly
