@@ -206,6 +206,10 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   still run over 86% of their width, as with straight edges, and the quarter of a step with the most water carries 27 to 73% of it (31 to 83% before). The mean speed stays, 0.173 m/s
   (0.165 before; Comiti 2007 gives 0.15 to 0.21), and so do the shares of pool, run, riffle and shooting water (52 / 20 / 14 / 14%). Stones are blocks with a tilted top, six uneven sides, two broken
   corners and a few ledges along the bedding (`crRock`); smooth domes gave wet rock no faces to glint on.
+- **A ledge is lit from the viewer's side** (5580682): with the sun behind Rock shoals' ledges their upright faces, which fill the view, had a median of 11, 10, 10 of 255 at the lowest flow, against
+  62, 35, 26 in the film, and the ledge's shade lay on the pool in front as a dark patch. With the sun in front, the middle of the pool goes from 36, 31, 20 to 91, 67, 43.
+- **A relief must be stored without loss.** Stones looked like woven cloth from near, in low sun: WebP packs blocks of 4 × 4 dots, and the steps at the blocks' edges were 1.82 times as large as the
+  others (weathered stone; 1.32 split stone). A colour hides that; a slope taken from the relief shows it. Moss, litter and gravel reliefs have 1.15 to 1.30 and hide it in their own roughness.
 - **Water starts to move stones** at about 0.6 to 0.7 m/s for 2 cm, 1.2 for 9 cm, 1.7 for 30 cm. Novak and Nalluri's flume formula (1984) gives 0.60, 1.02 and 1.62.
 - **How steep a heap of pebbles stands** depends on the pour: 35 to 39 degrees from 3 cm above it, 17 to 31 from 25 cm.
 - **What they take from the water** has to be the same sum on both sides. With two sums the water lost only 34 to 41% of what stones gained.
