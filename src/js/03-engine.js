@@ -277,7 +277,7 @@ E.init = async function (W, H, opts) {
   E.adopt = (obj, o) => { for (const k of Object.keys(obj)) if (typeof obj[k] === 'function') obj[k] = E.within(o, obj[k]); return obj; };
   E.tex = function (w, h, o = {}) {
     const fmt = o.fmt || 'rgba32f', f32 = fmt === 'rgba32f' || fmt === 'r32f', own = o.who ? null : E.own, who = o.who || (own ? own.name : 'shared');
-    const mips = o.mips ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1;
+    const mips = o.mips ? Math.min(Math.floor(Math.log2(Math.max(w, h))) + 1, +o.mips > 1 ? +o.mips : 99) : 1; // (a number above 1: that many levels at most)
     // ((v83) sto: compute may write it. Phones only, and never a picture (o.pic): a chip may keep those compressed otherwise)
     const sto = E.compCan && !o.pic && !o.depth && mips === 1 && (f32 || (fmt === 'rgba16f' && !!own && !o.repeat));
     const nl = o.layers || 1, g = gTex({ size: [w, h, nl], format: FMT[fmt], mipLevelCount: mips, usage: TU.RENDER_ATTACHMENT | TU.TEXTURE_BINDING | TU.COPY_SRC | TU.COPY_DST | (sto ? TU.STORAGE_BINDING : 0) }, who);
@@ -633,8 +633,8 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
   E.genMips = function (t) { if (t.mips <= 1) return false;
     const pipe = mipPipes[t.format] || (mipPipes[t.format] = dev.createRenderPipeline({ layout: 'auto', vertex: { module: fsqData, entryPoint: 'main' }, fragment: { module: mipFS, entryPoint: 'main', targets: [{ format: t.format }] } }));
     const en = need();
-    for (let l = 1; l < t.mips; l++) { const bg = dev.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: t.g.createView({ baseMipLevel: l - 1, mipLevelCount: 1 }) }, { binding: 1, resource: mipSamp }] });
-      const pass = en.beginRenderPass({ colorAttachments: [{ view: t.g.createView({ baseMipLevel: l, mipLevelCount: 1 }), loadOp: 'clear', storeOp: 'store' }] }); pass.setPipeline(pipe); pass.setBindGroup(0, bg); pass.draw(3); pass.end(); }
+    if (!t.lvl) { t.lvl = []; for (let l = 1; l < t.mips; l++) t.lvl.push([dev.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: t.g.createView({ baseMipLevel: l - 1, mipLevelCount: 1 }) }, { binding: 1, resource: mipSamp }] }), t.g.createView({ baseMipLevel: l, mipLevelCount: 1 })]); } // (kept: some are made anew for every picture)
+    for (const [bg, view] of t.lvl) { const pass = en.beginRenderPass({ colorAttachments: [{ view, loadOp: 'clear', storeOp: 'store' }] }); pass.setPipeline(pipe); pass.setBindGroup(0, bg); pass.draw(3); pass.end(); }
     return true; };
   return true;
 };
