@@ -53,6 +53,10 @@ A changed water shader also needs glslang and spirv-opt, for its copy in half pr
 picture (`E.presentQuad` in `03-engine.js`), and draws the ground's mesh into a texture that our shaders read (`ground3` in `18-look.js`). That one reads
 `renderer.backend.get(texture).texture`, which three.js doesn't promise to keep: look there first when the ground is missing.
 
+First read what changed in every release between ours and the new one: the release notes, the migration guide, and the sources of the parts we call. It is
+not only about what breaks. Ask what is new that we could use, and what we do by hand that three.js now does; try what looks useful, and measure it. The verdicts go
+into `docs/research/engines/three-js-releases.md`, a part for each release, in the same pull request. Then:
+
     npm run build                                  # before the change; keep dist/creek-lab.html as old.html, outside dist/
     npm install -D --save-exact three@<version>
     npm install -D @types/three@^<version>         # the type list that npm run check reads; it can come out some days later
