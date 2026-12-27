@@ -137,6 +137,12 @@
   With a wall behind the landing all of it goes outward.
 - **Film 159627:** foam drifts at 0.16 of the landing speed, one to two fall heights out. That share needs neither the film's scale nor its real speed. Ledge falls has 0.13 since version 115.
 - Up to version 114 loose foam ended in a line close to the falls. Longer-lived foam hardly helped; the water there moved too slowly.
+- **White hills at the foot of a fall** (Rock shoals at 480 L/s, Forest creek at 296; up to version 122) were water that could not get away. Where a sheet lands over several cells, the parts that run forward
+  and back meet in the same cell and cancel in the one speed it has, so the water left downhill only. Now the energy that lands and isn't the current's presses to all sides (`LAND_P`). Beside flumes with
+  such a step (Rand 1955), Rock shoals' main ledge, 0.44 m high with 0.14 m²/s: water behind the fall 14.9 cm deep before, 17.5 now, Rand 19.3; the sheet that runs off 8.2 cm before, 3.0 now, Rand 4.8.
+- **What was left of the hills** was the wall that water worked out by depth alone makes of every jump, one or two cells wide and 47 to 66 degrees steep. The steepest smooth wave has 30 degrees at its crest.
+  What stands steeper than 1 in 2 now slides down with its own speed (`TOPPLE`). Places over 45 degrees that the bed doesn't explain, before, with the push alone, with both: 1,089, 1,255, 767 in Rock shoals
+  at 480 L/s, 81, 88, 28 in Forest creek at 74. Most of what stays stands behind the falling sheet, between the water there and the landing.
 
 ## Foam on the pool
 
