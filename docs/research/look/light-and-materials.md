@@ -204,6 +204,17 @@ Measured on film, in the shade, as shown (of 255), and the share of dots that st
 - **Only under leaves.** The 2.5 times holds where light falls between leaves. In Garden falls, with an open sky, the same factor made single grains white, like frost on the dark faces. The scenes' own switch for a canopy (`CANOPY_SKY`) decides
   now, and grains finer than one and a half dots of the picture fade out.
 
+## White water lights the rock beside it (v122)
+
+Rock between and beside white falls was nearly black in ours. In the films it is brown or grey, because the foam next to it is a lamp: it sends back about two thirds of the sun and sky that reach it.
+
+- **Foam before a wall.** A level strip of foam from w0 to w1 metres before a wall lights a spot h metres up the wall with 0.5 h (1 / sqrt(h2 + w0^2) - 1 / sqrt(h2 + w1^2)) of the foam's own light. Four strips do (to 8, 22, 58 and 157 cm); higher ground in between ends the
+  look. The solver's map says where the foam is, so it follows the flow.
+- **A falling sheet is a second lamp.** What stands behind it gets the share of its light that comes through, 0.35 here, by eye. The map of falling water says how closely the sheet covers; a thin curtain covers less than it wets.
+- **Only what the sky does not reach.** Added in full, it bleached Garden falls: slate went as pale as the cream stones, 10 of 255 brighter on average. The light from foam comes in the place of what the surroundings take away, so it is
+  multiplied by the part of the half sphere that is not open sky, which the contact shade knows already.
+- Switch: `whL` (first number: how strongly, 0 = off; second: the share that comes through a sheet).
+
 ## Rock carried to a garden (v121)
 
 Garden falls' stones beside the owner's [garden-fall](../films/our-own/README.md). In the film no stone is round except the worn ones in the pool. Medians as shown (of 255), and red over blue:
