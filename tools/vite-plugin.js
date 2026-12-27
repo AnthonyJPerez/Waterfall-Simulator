@@ -1,9 +1,9 @@
 // What the page needs from its build that Vite has no part for:
-//   the pictures (assets/), the translated shaders (shaders/) and Jolt's program as one file each beside the page: assets.json, wgsl.txt and jolt.txt
+//   the pictures (assets/), the translated shaders (shaders/), Jolt's program and the recordings (assets/sound/) as one file each beside the page: assets.json, wgsl.txt, jolt.txt and sounds.json
 //   dist/creek-lab.html, which holds them, and dist/site/, the same page with them beside it
 //   while working: a new or changed shader is translated when the page asks for it (naga needed). `npm run shaders` puts it in shaders/
 'use strict';
-const P = require('./lib/page'), JOLT = 'jolt-physics.wasm.wasm', PARTS = { assets: ['assets.json', P.readAssets], wgsl: ['wgsl.txt', () => P.pack(P.readShaders())], jolt: ['jolt.txt', () => P.packed(P.readBytes(require.resolve('jolt-physics/' + JOLT)))] };
+const P = require('./lib/page'), JOLT = 'jolt-physics.wasm.wasm', PARTS = { assets: ['assets.json', P.readAssets], wgsl: ['wgsl.txt', () => P.pack(P.readShaders())], jolt: ['jolt.txt', () => P.packed(P.readBytes(require.resolve('jolt-physics/' + JOLT)))], sounds: ['sounds.json', P.readSounds] };
 const MISS = "window.__WGSL_MISS = (fs, vs, key) => { const x = new XMLHttpRequest(); x.open('POST', '/wgsl', false); x.send(JSON.stringify({ fs, vs, key })); if (x.status === 200) return JSON.parse(x.responseText); console.error(x.responseText); return null; };";
 module.exports = () => [{
   // Vite would write Jolt's program into the page a second time, where Jolt's own loader names it. The page hands it over itself (load in 18c-stones-and-logs.js)
