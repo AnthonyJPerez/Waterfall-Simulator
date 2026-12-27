@@ -137,19 +137,31 @@ compiler for an NVIDIA chip). The picture is the same in every dot.
 So work something out just before it is used, finish it, and carry on only its result: one number for how bright the foam is, not the five it came from. In `WATER_FS` that means: patterns,
 the surface's shape, the light on the foam, the sun, the bed, the bubbles' light, the mirrors, and then all of it together. A new pattern belongs with the patterns, not before the last line.
 
-### The water in two passes
+### The water in four passes
 
 A card works dots out in blocks of 2 x 2, one triangle at a time. Where triangles are only a few dots wide, as the water's mesh is on a phone, many blocks hang over an edge, and what is worked out
-beyond it is thrown away: the water's shader ran 1.25 (Forest creek) to 1.58 times (Ledge falls) for each dot that is seen. So `WATER_FS` holds two shaders. With `THIN` it draws the mesh, decides
-where there is water, and writes down what only the mesh knows: the distance, the slope, the current. Without it, it goes once over the picture and does the rest.
+beyond it is thrown away: in one piece the water's shader ran 1.25 (Forest creek) to 1.58 times (Ledge falls) for each dot that is seen. So the mesh is drawn with a short shader, which decides where there
+is water and writes down what only the mesh knows (the distance, the slope, the current). The rest goes over the picture, three times:
 
-What is written down lies in layers 1 to 4 of a texture whose layer 0 is the scene without the water. That way both need one binding, because a shader may read no more than 16 textures and the water's
-does. `E.tex(w, h, { layers: 5 })` makes such a texture: it is its own first layer, `t.lay[i]` are the single layers to draw into, and `t.all` is what a `sampler2DArray` reads. Four layers of `rgba16f` are
-the most that every card can draw into at once (32 bytes a dot), and they are full: two shares from 0 to 1 are packed into one number (`two`).
+| Define | Works out | Leaves in layers |
+|---|---|---|
+| `THIN` | the mesh: where water is, its slope and current | 1 to 4 |
+| `PAT` | foam, white water and bubbles as patterns | 5 to 8 |
+| `PART` and `SURF` | the surface's shape, the light on the foam, the sun | 9 to 12 |
+| `PART` and `REST` | the bed, the bubbles' light, the mirrors, all of it together | the picture |
 
-On a desktop graphics card the water's surface takes about half the time that way, in microseconds for one picture at phone size, version 120 then two passes: Forest creek 952 and 432, Rock shoals 1,084 and
-540, Ledge falls 629 and 351, Small creek 724 and 404, Garden falls 754 and 386. That is more than the 1.25 to 1.6 dots worked out for each one seen can explain, so the many small triangles cost something of their own
-there. Not measured on a phone, where the second pass has a price: 32 bytes a dot written and read again, 32 MB at 720 x 1384, and about 0.15 ms for the pass itself.
+All four are one text, `WATER_FS`, cut by `#ifdef`. Without any define it is still everything after the mesh in one shader, to compare with.
+
+Why three: a phone's chip has room for 64 numbers beside each dot, and works on half as many dots at a time when a shader needs more than 32. The water needed far more than 64, and what had no room was
+moved to memory and back for every dot. Half precision doesn't cure that. Each part by itself needs fewer. In milliseconds for Small creek's water at 720 x 1384 on a phone with an Arm Mali chip:
+31.2 in one piece, 19.0 in two (patterns first), 16.7 in three as here. On a desktop graphics card 0.38, 0.25 and 0.22. A cut between the bed and the mirrors was as fast, but the mirrors then read a rounded bed and slope, and 3% of the dots changed.
+
+The layers belong to one texture whose layer 0 is the scene without the water. That way all need one binding, because a shader may read no more than 16 textures and the water's does.
+`E.tex(w, h, { layers: 13, first: [5, 9] })` makes such a texture: it is its own first layer, `t.lay[i]` are the single layers to draw into, `t.all` is what a `sampler2DArray` reads, and `t.first` holds views of
+its first 5 and first 9 layers alone, since a pass may not read a layer it draws into. Four layers of `rgba16f` are the most that every card can draw into at once (32 bytes a dot), and all three sets are full: two
+shares from 0 to 1 are packed into one number (`both` packs, `two` unpacks). A value made in one part and used in a later one has to go through them. What takes one line to work out (`dir`, `dw`, `Fr`, `px`, the light) is worked out again instead.
+
+The last part writes every dot, also where there is no water (there it takes layer 0). So the picture need not be loaded before it. Where all four dots of a 2 x 2 block are dry, each part returns at once.
 
 Old shaders stay in `shaders/`, so it only grows. `npm run scenes` prints how many of them the scenes ask for.
 
