@@ -181,6 +181,9 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   80 L/s, all or nearly all of it lighter. Found by painting the foam's share, the air and the mark in flat colours; steepness, small waves, holes in the surface and thrown-up drops had all looked likely and were not it.
 - **Flat grey scraps with cut edges on a stone under a fall** were the hard passage between those two ways of drawing white: from one cell to the next the same air was a chute's streaks, then an even
   cloud. They pass softly into one another now (`chM: 2`; 1: the hard passage, 0: no cloud at all).
+- **They had a second cause: air that was counted but drawn nowhere.** Where water shoots, the map gave out only the air that the chute itself had stirred in. What a fall had just driven into the same water,
+  up to 36% of it, was carried along unseen, so on Rock shoals' front stone a pale pane ended where the water runs fast enough to count as shooting. The larger of the two is drawn now (`AIR_KEPT`; 0: as
+  before). It changes the white of every scene by 0.2 points or less, all of it at such edges.
 
 ## Thin water on steep rock
 

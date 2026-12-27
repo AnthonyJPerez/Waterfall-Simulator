@@ -819,7 +819,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // bubbles are slower, so it thins a little on the way). Only water whose turbulence (ed) outruns the bubbles keeps them stirred
   // through; there the cloud thins by exp(-t w / depth) and never quite ends.
   const AIR_BODY1 = `
-  uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay, uEddy, uDeep, uFine, uSlo, uHide, uRise, uDrown; uniform vec2 uMrg; uniform vec4 uPourA;
+  uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay, uEddy, uDeep, uFine, uSlo, uHide, uRise, uDrown; uniform vec2 uMrg; uniform float uKept; uniform vec4 uPourA;
   const float FULL=0.09;
   #define RISE uRise
   vec3 A3(ivec2 c){ vec4 a=texelFetch(uAir, clamp(c,ivec2(0),uN-1), 0); float m=abs(a.a); return vec3(m, m*a.b, a.a<0. ? 0. : a.g); } // (what lies on water that shoots down rock is not on its way into the pool)
@@ -896,7 +896,9 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
     float up=0.5*RISE*fs*FULL/0.0018*air*dT, G=max(up-log(1.-clamp(a.z,0.,0.995)),1e-6); G*=pow(1.+uMrg.y*uMrg.x*pow(G,uMrg.y)*dT,-1./uMrg.y)*exp(-dT/max(uLay,1e-3));
     float g= uLay>0. ? 1.-exp(-G-up) : 0.; if(C>0.02) g=0.;
     // (water shooting down rock: g = what r says. With 0 there, the strip between it and the pool, where the map is read halfway, had too little foam: a thin dark line)
-    float r=1.-(1.-g)*exp(C>0.02 ? -500.*C*D : -uHide*FULL*fs*air*cl); air=max(air,1e-4);
+    // ((v120) That r counted only the air that the chute itself had stirred in. What a fall had just driven into the same water was carried along in the map and drawn nowhere: on a stone under a
+    // fall lay a smooth pale pane, cut off where the water runs fast enough to count as shooting. The larger of the two is what is seen. uKept 0: as before)
+    float hA=uHide*FULL*fs*air*cl, r=1.-(1.-g)*exp(C>0.02 ? -max(500.*C*D,uKept*hA) : -hA); air=max(air,1e-4);
     o=vec4(r,C>0.02 ? r : g,cl/D,C>0.02 ? -air : air);
   }`;
   L.airLand = window.AIR_LAND ?? 0.85; // (how much air a landing takes in, of the rule above AIR_BODY1)
@@ -967,7 +969,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   const air1 = E.tex(1, 1, { fmt: 'rgba32f', nearest: true }); let still = null; L.surfCur = null; // (the look hands over the current at the surface)
   L.airStep = function (dt) {
     if (!pAir || !(dt > 0)) return;
-    E.pass(pAir, { uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uMrg: [L.airMrg / L.bubW(), L.airTear], uHide: 1500 / L.bubW(), uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
+    E.pass(pAir, { uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uMrg: [L.airMrg / L.bubW(), L.airTear], uHide: 1500 / L.bubW(), uKept: window.AIR_KEPT ?? 1, uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
       uAirBoil: window.AIR_BOIL !== undefined ? window.AIR_BOIL : cfg.airBoil !== undefined ? cfg.airBoil : 1 }, L.air.b); // ((v71) the boil: 0 for v70's air
     L.air.swap(); L.airNew = false;
   };
