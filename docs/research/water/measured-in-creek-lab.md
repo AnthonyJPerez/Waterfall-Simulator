@@ -52,10 +52,12 @@
   water tears into thin white seams round cells of clearer water: a net (`veilR`, `veilS`).
 - **Tones of a wide sheet,** at 5, 25, 50, 75 and 95% of its dots, 0 to 255: film 358693 60, 116, 153, 193, 234.
 - **Motion:** from one frame to the next the likeness is 0.35 to 0.42 on film, with no clear shift. A sheet that falls as one stiff picture scores 0.65.
-- **A camera's shutter draws falling water out** (`shut`, version 120). A film in the shade is open for about 1/50 s, and water that falls at 2 m/s moves 4 cm in that time. Ours was
-  frozen, so a small fall in the forest looked like crumbs. Contrast across the fall and down it, of 255, in films: shade 6 to 8 and 6 (5873378, 41600391, 5301229), sun 20 and 18
-  (6308964, 5080650). Ours in Forest creek: frozen 19 and 11, six moments of 1/50 s averaged 14 and 6, the rule 16 and 7. In the sun a camera opens for less time, so the time goes with the
-  scene's exposure: 1/50 s from exposure 1 on, 1/100 s in Rock slide. Only water is drawn out, each dot by its own speed; stones stay sharp.
+- **A camera's shutter draws falling water out** (`shut`, version 120), and by how much shows on film: how much the picture changes along the water's way for each change across it is
+  0.43 to 0.73 on seven films (5301229 0.63, 358693 0.73, 128640 0.65, 159627 0.63, 31201867 0.54, 57400 0.51, 3787744 0.43). Ours, frozen: 0.6 to 0.7, and crumbs in the shade.
+  Open for 1/100 s Forest creek is at 0.41 with fine detail as strong as in 5301229; 1/50 s was softer than any film (0.24 to 0.39). Films in the sun (358693, 128640) are as crisp as ours
+  frozen, so in a scene with more sun than its exposure needs the shutter is closed. Only white water is drawn out. **Failed:** to draw out every dot of water. The bed seen through clear
+  water stands still, and it went out of focus.
+- **A fall's free side sways by centimetres only after half a metre.** Shifted by 2 cm, falls of 40 cm between two stones were bars with black slits.
 - **From a smooth lip a sheet stays clear glass until it lands,** even after 3 m; the first ledge turns it white (lab films, [../films/kinds-of-water.md](../films/kinds-of-water.md), kind 19).
   So height alone must not whiten a small fall.
 - **A lip of natural rock is not smooth steel.** Its last 15 cm stir up the lowest 8 mm by about 0.15 of the speed (1.5 shear speeds: Nezu and Nakagawa 1993), and Horeni's length does the rest:
