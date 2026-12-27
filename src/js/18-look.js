@@ -61,7 +61,7 @@ vec3 lin(vec3 s){ return mix(s/12.92,pow((s+0.055)/1.055,vec3(2.4)),step(vec3(0.
   const TILE = HD + `void main(){ o=vec4(sqrt(clamp(lin(texture(uA,vUV).rgb)/uMean*0.25,0.,1.)),texture(uB,vUV).r); }`;
   // ((v112) the stone: close-up scans of real rock at their real size, metres a tile. Up to v111 it was put together from pieces of whole boulders seen from
   // above, enlarged 2.7 times, and had no grain, pits or fine cracks)
-  M.stones = { weathered: 1.5, split: 2 };
+  M.stones = { weathered: 1.5, split: 2, layered: 1.8 };
   async function make() {
     const el = document.getElementById('assets'), a = el && el.textContent.trim() ? JSON.parse(el.textContent) : null; if (!a || !a.ground || !a.stone) return null;
     const up = async (k, F, name, n) => { const b = await CK.decodeFile(k, F, name, n, n), was = E.own; E.own = null; try { const t = E.tex(n, n, { fmt: 'rgba8', repeat: true }); E.gpu.queue.copyExternalImageToTexture({ source: b }, { texture: t.g, premultipliedAlpha: false }, [n, n]); return t; } finally { E.own = was; b.close(); } };
@@ -434,7 +434,7 @@ in vec3 vP; in vec2 vQ; out vec4 o;
 // ---- (v75d) materials: each a repeating tile, rgb the square root of its colour over 4 times its mean, a its relief 0..1
 // uMat: on, how strong the pattern, how much of the scene's own colour is kept, metres a scene unit; uMat2: the stone tile's
 // size (m), the relief's tilt, gravel wherever grey and flat, hollows darkened
-uniform sampler2D uMRock, uMMoss, uMLeaf, uMGrav; uniform vec4 uMat, uMat2, uMat3, uMat4; uniform float uSand, uRimK, uPebD; uniform vec4 uGlt; uniform vec2 uAni; uniform vec4 uLogA, uLogB; uniform float uFlmB, uOutS, uMossE; // ((v82) a trunk: where it starts and its direction; the height of its middle, its radius, its length, 1)
+uniform sampler2D uMRock, uMMoss, uMLeaf, uMGrav; uniform vec4 uMat, uMat2, uMat3, uMat4; uniform float uSand, uRimK, uPebD; uniform vec4 uGlt; uniform vec2 uAni; uniform vec4 uLogA, uLogB; uniform float uFlmB, uOutS, uMossE, uLay; // ((v82) a trunk: where it starts and its direction; the height of its middle, its radius, its length, 1)
 // uMat3.x: litter where the ground is brown
 float barkH(vec2 p){
   p.y+=0.007*(noise(vec2(p.x*13.,p.y*20.))-0.5)+0.003*(noise(p*vec2(55.,80.)+7.)-0.5);
@@ -462,7 +462,9 @@ ${STONE_AX}
 float stoneW(vec3 n, vec3 m, vec3 a){ return abs(dot(n,a))-uMat4.w*max(0.6-abs(dot(m,a)),0.); }
 vec4 stone(vec3 p, float px, vec3 n, vec3 m, out vec3 d){ float b=-9., s=0.; vec4 c=vec4(0.); d=vec3(0.); vec2 g; for(int i=0;i<9;i++) b=max(b,stoneW(n,m,stoneAx(i)));
   for(int i=0;i<9;i++){ vec3 a=stoneAx(i); float w=stoneW(n,m,a)-b+0.08; if(w<=0.) continue; w*=w; vec3 u=a.y>0.9 ? vec3(1.,0.,0.) : normalize(vec3(-a.z,0.,a.x)), v=cross(a,u);
-    gPlane(u,v); c+=w*mRock(vec2(dot(p,u),dot(p,v))+0.31*float(i),px,g); d+=w*(g.x*u+g.y*v); s+=w; }
+    vec2 q=vec2(dot(p,u),dot(p,v))+(uLay>0. ? 0. : 0.31*float(i)); gPlane(u,v); vec4 t=mRock(q,px,g);
+    if(uLay>0. && a.y>0.9){ vec3 m=textureLod(uMRock,q,max(5.,log2(px*1024.))).rgb; t.rgb/=max(4.*m*m,0.12); } // ((v120) layered rock seen from above is the face of one bed: the scan's grain without its beds, which run round the steep sides, level)
+    c+=w*t; d+=w*(g.x*u+g.y*v); s+=w; }
   d/=s; return c/s; }
 vec3 tilt(vec2 g, int ax){ return ax==1 ? vec3(g.x,0.,g.y) : ax==0 ? vec3(0.,g.y,g.x) : vec3(g.x,g.y,0.); }
 // how wet the ground here is: water within a short reach of it, at about its height or above; and where the
@@ -2518,7 +2520,7 @@ void main(){ o=texture(uSrc,vUV)*0.227+(texture(uSrc,vUV+uTx*1.38)+texture(uSrc,
       milkL: 0.8, webLo: 0.16, webHi: 0.42, bubRMin: 1.1, milkC: 1, sheetF: 0.25, sheetScat: 0.1, rim: 0.1, milkS: 0.04 /* (the falling water glowed in the shade: these were set for v74's brighter light) */ , bub: 180, bubR: 0.0013, bubLife: 0.8, bubA: 0.6, bubSpread: 0.05, bubD: 0.0001, bubX: 2 /* ((v104) one set of bubbles for all water) */,
       bubM: 1.2 /* ((v115) a floating bubble is drawn as a dome from this radius on, in the picture's dots; below it as a faint dot. 2.5: as before, flat pale discs four dots wide */, bubC: 2, bubF: 2.5, bubG: 0.03, torE: [0.75, 1, 2.5, 4.5] /* ((v115) from which share of the water covered with foam on it becomes a closed sheet of cells, and where it is one for certain; below that it is loose foam, in specks. The heaving of the water alone (uSwell) used to close half covered water too, in single solid scraps and a net of lines past the white's edge, which film 358693 doesn't have. Only where the landing stirs hard enough to tear the threads between the cells, from the third number to the fourth: a Weber number (tearE), about 5.6 in Ledge falls, 1.9 in Forest creek. Behind smaller falls films 159627, 372408 and 57400 show a lacy edge and a closed white heap. [-2, -1, 0, 1]: as in v114 */, torS: [1.4, 0.4, 0.9, 0.9] /* ((v115) how those rafts look (clip 358693): how much longer they are across the current than along it (squared), how closely a thin veil of bubbles covers the middle of one, how soft its rim is, the share of the specks that stand out in it; second 0: opaque patches, as before */, torn: [0.4, 0.75, 0.05, 0.75] /* ((v114) foam that covers less of the water than the second number breaks up into rafts of specks; first: how fine the rafts are against the net's cells, 0: a net to the end, as before; third: where the cells are narrower than this, metres, no rafts are left, only single bubbles; fourth: how closely the specks stand in the middle of a raft */, bubL: 0.6, bubV: 1 /* ((v114) floating bubbles as wide as the fall makes them, born where bubbles come up, not over all of the fine cloud; 0: 2.6 mm everywhere */, bubS: 2 /* ((v112) domes on the water, how white their film is, how wide a cluster of them is (m), and the radius from which one is drawn (dots of the picture); before: bub 130, bubR 0.0014, bubLife 2, bubC 1, bubG 0, bubS 0) */ }, cur.def.sl || {});
     const K = Object.assign(JSON.parse(JSON.stringify(K0)), window.SIMPLE_K || {});
-    const stoneOf = () => K.matK > 0.5 ? 'split' : 'weathered'; // ((v112) which of LookMats.stones the scene's rock is)
+    const stoneOf = () => K.matK > 1.5 ? 'layered' : K.matK > 0.5 ? 'split' : 'weathered'; // ((v112) which of LookMats.stones the scene's rock is)
     S.K = K; S.n = 0; S.K0 = K0; S.__def = cur.def; if (window.CreekParams) window.CreekParams.applyTo(S);
     let G = null, T = null, Tt = null, AG = null, Q0 = null, Q1 = null, Q2 = null; // ((v84) Q0, Q1: the soft quarter-size picture)
     const nrm3 = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
@@ -3104,7 +3106,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
       S.patch = patch;
       const GU = Object.assign({ uTop: 0, uGrid: [SW, SH, R, GG], uPatch: patch, uFine: 0, uAlb: L.alb, uNrm: L.nrm, uState: L.state.a, uSimB: L.simB, uHit: S.wm ? S.wm.m.a : L.hitMap || L.impact, uHitOn: L.hitMap ? 1 : 0, uHitK: K.hitK, uWmK: [K.wmR / unit, 0.012 / unit, (view.fov || 0.9) / H, K.wmE], uGridN: [SW, SH], uTerrN: [TW, TH], uRockS: (def.rock || 0.2) / 0.2, uWetR: K.wetR * (def.rock || 0.2), uDbgG: K.dbgG || 0, uRingsOnly: 0 }, U);
       { const m = LookMats.tiles, on = m && K.mat > 0.5 ? 1 : 0; // ((v75d))
-        Object.assign(GU, { uMat: [on, K.matC, K.matT, unit], uMat2: [LookMats.stones[stoneOf()] * K.matR, K.matN, K.matG, K.matH], uFace: K.faceN, uMat3: [K.matL, K.matS, K.matU, K.matB], uSand: K.sandK || 0, uRimK: cine ? K.rimK : 0, uPebD: K.pebD / unit, uGlt: K.gliA, uFlmB: K.flmB * K.shn[2] * K.chute * unit, uOutS: cine ? K.outS : 0, uMossE: cine ? K.mossE : 0, uAni: [K.ani, K.aniW], uLogA: L.trunk ? L.trunk.a : [0, 0, 1, 0], uLogB: L.trunk ? L.trunk.b : [0, 1, 0, 0], uMat4: [K.matM, K.matV, K.matD, K.matF] }, on ? { uMRock: m[stoneOf()], uMMoss: m.moss, uMLeaf: m.leaf, uMGrav: m.grav } : {}); }
+        Object.assign(GU, { uMat: [on, K.matC, K.matT, unit], uMat2: [LookMats.stones[stoneOf()] * K.matR, K.matN, K.matG, K.matH], uFace: K.faceN, uMat3: [K.matL, K.matS, K.matU, K.matB], uSand: K.sandK || 0, uRimK: cine ? K.rimK : 0, uPebD: K.pebD / unit, uGlt: K.gliA, uFlmB: K.flmB * K.shn[2] * K.chute * unit, uOutS: cine ? K.outS : 0, uMossE: cine ? K.mossE : 0, uLay: K.matK > 1.5 ? 1 : 0, uAni: [K.ani, K.aniW], uLogA: L.trunk ? L.trunk.a : [0, 0, 1, 0], uLogB: L.trunk ? L.trunk.b : [0, 1, 0, 0], uMat4: [K.matM, K.matV, K.matD, K.matF] }, on ? { uMRock: m[stoneOf()], uMMoss: m.moss, uMLeaf: m.leaf, uMGrav: m.grav } : {}); }
       // ((v85) the still part, into target t: the rows sc of it, or the window w (its size and corner in w.uRes) of a larger picture)
       const still = (t, sc, g3, w, hit) => { const u = w ? Object.assign({}, U, w) : U, gu = w || hit ? Object.assign({}, GU, w, hit ? { uHit: hit } : null) : GU; // ((v103m) hit: the copy of the wet map to use)
         E.draw({ p: pSky, U: u, target: t, sc, clearDepth: !sc, depth: 'always', depthWrite: true });

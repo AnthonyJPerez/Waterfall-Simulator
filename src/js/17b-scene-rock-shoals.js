@@ -123,8 +123,8 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   // layered sandstone: rust brown to plum where it breaks, bed by bed; the level tops keep one bed's tone and weather in blotches (the bands ran over them as
   // wood grain). Film 5580682: red-brown wet and dry, near black in the hollows, a paler buff on what stands dry
   float bed=(p.y+0.10*x.x+0.012*x.y)*24.+2.*fbm(x*1.3,3), band=fbm(vec2(bed,dot(x,vec2(0.3,0.9))),4), blot=fbm(x*2.1+vec2(4.,9.),4);
-  vec3 face=mix(vec3(0.060,0.031,0.023),vec3(0.180,0.098,0.065),smoothstep(0.28,0.72,band));
-  vec3 lev=mix(vec3(0.066,0.036,0.026),vec3(0.130,0.075,0.052),smoothstep(0.3,0.68,blot)); lev=mix(lev,vec3(0.040,0.032,0.028),0.7*smoothstep(0.52,0.68,fbm(x*3.7+1.,3)));
+  vec3 face=mix(vec3(0.072,0.029,0.020),vec3(0.212,0.089,0.056),smoothstep(0.28,0.72,band));
+  vec3 lev=mix(vec3(0.076,0.034,0.024),vec3(0.150,0.070,0.047),smoothstep(0.3,0.68,blot)); lev=mix(lev,vec3(0.040,0.032,0.028),0.7*smoothstep(0.52,0.68,fbm(x*3.7+1.,3)));
   vec3 bas=mix(face,lev,top)*(0.72+0.56*fbm(x*5.,4))*(0.86+0.28*noise(x*90.));
   // what the stream seldom reaches: bleached, with grey crusts of lichen
   float dry=smoothstep(0.02,0.35,dz); bas=mix(bas,mix(vec3(0.125,0.103,0.085),vec3(0.215,0.190,0.165),smoothstep(0.35,0.65,blot))*(0.75+0.5*fbm(x*6.,4)),0.75*dry);

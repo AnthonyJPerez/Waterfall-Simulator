@@ -5,12 +5,14 @@
 | three.js r187 (`three/webgpu` and `three/tsl`) | from npm, in the built page | MIT, below |
 | Tweakpane 4.0.5 | from npm, in the built page | MIT, below |
 | Jolt Physics, as [JoltPhysics.js](https://github.com/jrouwe/JoltPhysics.js) 1.1.2 | from npm, in the built page | MIT, below |
-| Rock, moss, forest floor and gravel scans, and the sky, from [Poly Haven](https://polyhaven.com), cut down and repacked | `assets/rocks_*.webp`, `assets/stone/` (Rock 08, and Rock Face 04 with the loose chips on it taken out), `assets/ground/`, `assets/sky/` | CC0 1.0 |
+| Rock, moss, forest floor and gravel scans, and the sky, from [Poly Haven](https://polyhaven.com), cut down and repacked | `assets/rocks_*.webp`, `assets/stone/` (Rock 08, Rock Face 04 with the loose chips on it taken out, and Cliff Side), `assets/ground/`, `assets/sky/` | CC0 1.0 |
+| Photographed leaves and bark from Poly Haven: [Fern 02](https://polyhaven.com/a/fern_02), [Shrub Sorrel 01](https://polyhaven.com/a/shrub_sorrel_01), [Fir Sapling Medium](https://polyhaven.com/a/fir_sapling_medium), [Metasequoia Bark](https://polyhaven.com/a/metasequoia_bark), [Bark Brown 02](https://polyhaven.com/a/bark_brown_02), [Tree Bark 03](https://polyhaven.com/a/tree_bark_03), cut out, recoloured and set into our own picture of plants | `assets/pnw/` | CC0 1.0 |
+| Photographed leaves from [ambientCG](https://ambientcg.com): [LeafSet005](https://ambientcg.com/a/LeafSet005), [018](https://ambientcg.com/a/LeafSet018), [019](https://ambientcg.com/a/LeafSet019), [024](https://ambientcg.com/a/LeafSet024) and [027](https://ambientcg.com/a/LeafSet027), treated the same way, and its moss, [Ground068](https://ambientcg.com/a/Ground068) with the shoots of [Moss001](https://ambientcg.com/a/Moss001) | `assets/pnw/`, `assets/ground/moss_cushion_*.webp` | CC0 1.0 |
 | The skill `diagnosing-bugs`, adapted from [mattpocock/skills](https://github.com/mattpocock/skills/tree/688f28b) (commit 688f28b) | `.claude/skills/diagnosing-bugs/` | MIT, below |
 | The skills `visual-validation`, `temporal-stability`, `water-optics` and `plants-and-rock`, adapted from [Threejs-Awesome-Graphics-Agent-Skills](https://github.com/scottstts/Threejs-Awesome-Graphics-Agent-Skills/tree/9384ecd) (commit 9384ecd) | `.claude/skills/` | MIT, below |
 | Inter and Space Grotesk, loaded from Google Fonts when the page opens (not in this repository) | `src/index.html` | SIL Open Font License 1.1 |
 
-The plants (`assets/pnw/`) and the cushion of moss (`assets/ground/moss_cushion_*.webp`) were made for this project.
+The other plants in `assets/pnw/` were made for this project.
 
 three.js, Tweakpane and Jolt come from npm, in the versions `package-lock.json` pins, and go into the built page. Their licence notes stay in it. The tools
 that only build and check the page (Vite, vite-plugin-singlefile, TypeScript, Playwright) are listed in `package.json`; nothing of them is in the page.

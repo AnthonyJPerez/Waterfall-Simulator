@@ -123,7 +123,7 @@ window.CreekParams = (function () {
     ['mat', 'Scanned materials (0: plain colours)', 0, 1, 1, '', 'gr'],
     ['matC', 'Material pattern strength', 0, 2, 0.01, 'power', 'gr'],
     ['matT', 'Scene colour kept', 0, 1, 0.01, 'share', 'gr'],
-    ['matK', 'Kind of rock (1: split bedrock)', 0, 1, 1, '', 'gr'],
+    ['matK', 'Kind of rock (1: split bedrock, 2: layered)', 0, 2, 1, '', 'gr'],
     ['matR', 'Stone pattern size (1: real)', 0.1, 6, 0.05, 'times', 'gr'],
     ['matN', 'Relief in the light', 0, 4, 0.05, 'x', 'gr'],
     ['matG', 'Gravel on flat grey ground', 0, 1, 0.01, 'share', 'gr'],
