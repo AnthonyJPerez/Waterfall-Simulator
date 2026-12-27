@@ -127,6 +127,14 @@
     water's own slope: a wave's front that faces the camera shows its foam finer than flat water at that angle.
   - Waves press foam together at most 1.8 times, 1 / (1 - 0.44): 0.44 is how steep a wave gets before it breaks. It was 2.9 times, which closed the foam on every crest of a fast, wavy stretch.
   - The old way, for comparison: `shr` [0, 0, 0, 0, 0].
+- **How stirred water spreads its foam.** It draws a patch out and folds it, over and over, so how much foam lies at a place is a product of many chance factors: its logarithm is spread like a bell curve, by as
+  much at every size from the patch down to the single grain. Rafts with a rim, up to version 123, came out as smooth lines about three dots thick with hard edges, like melted wax, above all on pools seen
+  from near; films 159627 and 358693 show soft swirls and patches made of fine grains. Now three sizes of noise and grains 1.3 dots wide (never finer than a bubble, 3 mm) are added up as a logarithm with a
+  spread of 2 (`shr`, 6th to 9th number). The two copies of the pattern that take turns are mixed as logarithms too, or the pattern would go soft halfway. The mean light stays that of the bubbles: n of them
+  on top of each other send back x / (1 + x), x = 0.225 n, and a share g of covered water is −log(1 − g) bubbles.
+  - Grains twice as strong look like sand, 6 mm grains like blocks. Without grains it is smoke.
+  - In thin water that runs faster than its own waves it holds only from 0.55 of covered water on (9th number). Below that foam lies in streaks there; at 0.4 white cloths hung over Rock shoals' clear waves at
+    480 L/s. Above it the streaks had left rows of fine dark ticks in closed white, which made the hills at a fall's foot look like plaster.
 - **Failed for that rim:** the cloud itself torn into eddies with sharp edges, its bubbles kept (grey rags, like oil on the water); shreds as wide as the map's share says, all of one thickness (cut paper).
 - **Failed:** a fixed life for foam without carrying it (a heap that came and went); no eddies (a hard edge); a fixed amount of fine bubbles that rise at 0.09 m/s or faster (Ledge falls' water clear a hand past its white); a cloud of fine bubbles that grows with the fall's
   height (an even fog over half the pool); more light sent back by small bubbles everywhere (a milky pool).
