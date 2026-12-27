@@ -931,37 +931,48 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // centimetres and shoved the pool aside, a wide V at the chute's foot and a gap 7 cm deep in Forest creek. In a channel 35 cm deep the dip is now 7 cm, where Govinda Rao
   // and Rajaratnam's submerged jump has 6)
   // o: the press, whether there is any k here or beside, how strongly it mixes, k)
+  // ((v123) What falls into water strikes the floor and runs off along it to all sides at nearly its full speed (what is left of it at the floor: 2.47 (b / h)^0.5, b the
+  // sheet's thickness, as in depP). Where a sheet lands over several cells the parts that run forward and back meet in the same cell and cancel in its one speed. Without their
+  // push the water could only leave a landing downhill: it stood in a white cone 12 cm above the pool in Forest creek, with sides of 45 degrees. So the energy
+  // that lands and isn't the current's goes into k as a part of its own, I, that has no direction. It presses to all sides (ncTurbL), rides along and dies away
+  // like the rest. uLdK: how deep a quantum stands on a cell for each second of the drops' time in uHitL, and what makes the flow for each metre of the sheet from that air's depth)
+  const TK_LAND = `if(ld.g>0. && ld.b>0.){ float V=ld.r/ld.g, b=ld.a/ld.b*uLdK.y/V, E=0.5*V*V*min(1.,6.1*b/s.x), m=min(ld.g*uLdK.x*uDt/s.x,1.);
+      E=max(E-0.5*dot(s.yz,s.yz),0.); k=mix(k,max(E,k),m); I=mix(I,max(E,I),m); }`;
   const TK_C = 0.6, TK_BODY = `
-  uniform sampler2D uTk;
+  uniform sampler2D uTk, uHitL; uniform vec2 uLdK;
   vec2 jet(vec2 u, float k){ return u*sqrt(1.+2.*k/max(dot(u,u),1e-6)); }
   void main(){
     ivec2 c=ivec2(gl_FragCoord.xy); vec4 s=S(c); o=vec4(0.); if(s.x<=1e-3) return;
-    float top=s.x+B(c), H=0., K=0., W=0.; vec2 V=vec2(0.), J=V, p=vec2(c)+0.5, v=jet(s.yz,texelFetch(uTk,c,0).a);
+    vec4 ld= uLdK.x>0. ? texelFetch(uHitL,c,0) : vec4(0.); float top=s.x+B(c), H=0., K=0., W=0., I=0.; vec2 V=vec2(0.), J=V, p=vec2(c)+0.5, v=jet(s.yz,texelFetch(uTk,c,0).a);
     // (most water has none and makes none: where there was none here or beside nor where this water comes from, and it has not lost the hundredth of its depth below
     // which k counts as nothing, that is the answer. A third of the reads)
     float m=max(max(texelFetch(uTk,max(c-ivec2(1,0),ivec2(0)),0).a,texelFetch(uTk,min(c+ivec2(1,0),uN-1),0).a),max(texelFetch(uTk,max(c-ivec2(0,1),ivec2(0)),0).a,texelFetch(uTk,min(c+ivec2(0,1),uN-1),0).a));
-    if(m==0.){ ivec2 h=clamp(ivec2(floor(p-0.5*v*uDt/uDx)),ivec2(0),uN-1); vec4 a=S(h); vec2 b=a.x>1e-3 && B(h)<top ? a.yz : v; ivec2 n=clamp(ivec2(floor(p-b*uDt/uDx)),ivec2(0),uN-1); a=S(n);
+    if(m==0. && ld.g<=0.){ ivec2 h=clamp(ivec2(floor(p-0.5*v*uDt/uDx)),ivec2(0),uN-1); vec4 a=S(h); vec2 b=a.x>1e-3 && B(h)<top ? a.yz : v; ivec2 n=clamp(ivec2(floor(p-b*uDt/uDx)),ivec2(0),uN-1); a=S(n);
       if(dot(a.yz,a.yz)-dot(v,v)<0.02*s.x && texelFetch(uTk,c,0).a==0. && texelFetch(uTk,n,0).g==0.) return; }
     // (back up the stream for a frame, with the current that runs half the way there: first there, then all the way. One cell's current in place of the mean of four was too
     // rough a guide: spikes of 15 to 25 cm came and went at 15 frames a second)
-    for(int g=0;g<2;g++){ vec2 q=p-v*uDt/uDx*(g==0 ? 0.5 : 1.)-0.5, f=fract(q); ivec2 i=ivec2(floor(q)); H=0.; K=0.; W=0.; V=vec2(0.); J=V;
+    for(int g=0;g<2;g++){ vec2 q=p-v*uDt/uDx*(g==0 ? 0.5 : 1.)-0.5, f=fract(q); ivec2 i=ivec2(floor(q)); H=0.; K=0.; W=0.; I=0.; V=vec2(0.); J=V;
       for(int j=0;j<4;j++){ ivec2 e=ivec2(j%2,j/2), n=clamp(i+e,ivec2(0),uN-1); vec4 a=S(n); float z=B(n); // (only water that this water hangs together with: not what leaps from a ledge above)
-        if(a.x>1e-3 && z<top){ float w=(e.x==1 ? f.x : 1.-f.x)*(e.y==1 ? f.y : 1.-f.y); W+=w; V+=w*a.yz; H+=w*(0.5*dot(a.yz,a.yz)+9.81*(a.x+z)); float k=texelFetch(uTk,n,0).a; K+=w*k; J+=w*jet(a.yz,k); } }
+        if(a.x>1e-3 && z<top){ float w=(e.x==1 ? f.x : 1.-f.x)*(e.y==1 ? f.y : 1.-f.y); W+=w; V+=w*a.yz; H+=w*(0.5*dot(a.yz,a.yz)+9.81*(a.x+z)); vec4 t=texelFetch(uTk,n,0); K+=w*t.a; I+=w*max(t.g-1.,0.); J+=w*jet(a.yz,t.a); } }
       if(g==0 && W>1e-3) v=J/W; }
-    float k=0.; if(W>1e-3){ H/=W; K/=W; V/=W; float d=H-0.5*dot(s.yz,s.yz)-9.81*top;
+    float k=0.; if(W>1e-3){ H/=W; K/=W; V/=W; I/=W; float d=H-0.5*dot(s.yz,s.yz)-9.81*top;
       k=max(K+min(d,max(dot(V,V)-dot(s.yz,s.yz),0.)*0.5),0.); } // (no more than it lost by slowing down: what rubs off on the bed stays out)
-    float r=1.+0.5*uDt*C_*sqrt(k)/s.x; k/=r*r;
+    I*= K>0. ? min(k/K,1.) : 0.; // (what the press gives to the current is gone from both)
+    float r=1.+0.5*uDt*C_*sqrt(k)/s.x; k/=r*r; I/=r*r;
     // (it spreads: four places round where the water came from, as far off as it mixes in a frame)
-    float l=2.*sqrt(uDt*M_*sqrt(max(k,K))*s.x)/uDx; if(l>0.5){ float a=0., b=0.;
-      for(int j=0;j<4;j++){ vec2 e=(j<2 ? vec2(0.8,0.6) : vec2(-0.6,0.8))*(j%2==0 ? l : -l); ivec2 n=clamp(ivec2(floor(p-v*uDt/uDx+e)),ivec2(0),uN-1); if(S(n).x>1e-3 && B(n)<top){ a+=texelFetch(uTk,n,0).a; b+=1.; } }
-      if(b>0.) k=max(k+(a/b-K)*0.25*b,0.); }
-    if(k<1e-2*s.x) k=0.;
-    float q=dot(s.yz,s.yz); o=vec4(sqrt(q)*(sqrt(q+2.*k)-sqrt(q)),max(k,m)>0. ? 1. : 0.,M_*sqrt(k)*s.x,k); }`.replace(/C_/g, TK_C.toFixed(2)).replace(/M_/g, (0.09 / TK_C).toFixed(3));
+    float l=2.*sqrt(uDt*M_*sqrt(max(k,K))*s.x)/uDx; if(l>0.5){ float a=0., b=0., ai=0.;
+      for(int j=0;j<4;j++){ vec2 e=(j<2 ? vec2(0.8,0.6) : vec2(-0.6,0.8))*(j%2==0 ? l : -l); ivec2 n=clamp(ivec2(floor(p-v*uDt/uDx+e)),ivec2(0),uN-1); if(S(n).x>1e-3 && B(n)<top){ vec4 t=texelFetch(uTk,n,0); a+=t.a; ai+=max(t.g-1.,0.); b+=1.; } }
+      if(b>0.){ k=max(k+(a/b-K)*0.25*b,0.); I=max(I+(ai/b-I)*0.25*b,0.); } }
+    LAND_
+    if(k<1e-2*s.x){ k=0.; I=0.; }
+    float q=dot(s.yz,s.yz); o=vec4(sqrt(q)*(sqrt(q+2.*k)-sqrt(q)),max(k,m)>0. ? 1.+min(I,k) : 0.,M_*sqrt(k)*s.x,k); }`.replace('LAND_', TK_LAND).replace(/C_/g, TK_C.toFixed(2)).replace(/M_/g, (0.09 / TK_C).toFixed(3));
   L.steepLift = window.STEEP_LIFT ?? 1; // (window.STEEP_LIFT = 0: thin water stands still behind walls that aren't in the rock, as up to v115: ncFace)
+  L.landP = window.LAND_P ?? 1; // (window.LAND_P = 0: falling water lands without the push along the floor, as up to v122)
   L.jumpA = window.JUMP_A ?? 1; const pTk = L.jumpA > 0 ? E.program(SIMHDR + TK_BODY) : null; let tkZ = null; L.tk = null; L.tkN = 0; // (window.JUMP_A = 0: jumps as steps, as up to v111)
   L.tkTex = () => L.tk ? L.tk.a : tkZ || (tkZ = E.tex(1, 1, { fmt: 'rgba16f', nearest: true }));
   const tkStep = dt => { if (!pTk) return; if (!L.tk) { const o = E.own; E.own = L.own || o; L.tk = E.pingpong(SW, SH, { fmt: 'rgba16f', nearest: true }); E.own = o; L.tk.a.lazy = L.tk.b.lazy = true; E.clear(L.tk.a); }
-    E.pass(pTk, { uTk: L.tk.a, uState: L.state.a, uB: L.simB, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain }, L.tk.b); L.tk.swap(); L.tkN++; };
+    const LF = L.falls, hit = L.landP > 0 && LF && LF.on() && LF.hit && LF.hitDt > 0;
+    E.pass(pTk, { uTk: L.tk.a, uHitL: hit ? LF.hit : L.tkTex(), uLdK: hit ? [L.landP * LF.Q / (dx * dx * LF.hitDt), 1 / (17 * Math.pow(cfg.unit || 1, 1.5))] : [0, 0], uState: L.state.a, uB: L.simB, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain }, L.tk.b); L.tk.swap(); L.tkN++; };
   const airOn = !/#define NO_AIR/.test(cfg.glsl);
   let pAir = airOn ? E.program(SIMHDR + AIR_BODY) : null;
   L.air = airOn ? E.pingpong(SW, SH, { fmt: 'rgba16f' }) : null;
@@ -1012,10 +1023,15 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // them here again took half of the time)
   vec2 ncTurbF(vec4 p, vec4 a, float m, float lim){ float h=min(min(p.x,a.x),min(p.y-a.y+a.x,a.y-p.y+p.x)); return h>1e-3 ? h*min(0.5*m/uDx,lim)*(a.zw-p.zw) : vec2(0.); }
   vec2 ncTurbP(vec4 a, float r){ return a.x*r/max(dot(a.zw,a.zw),1e-6)*a.zw; }
+  // ((v123) and what has just landed presses to all sides (I, the part of k without a direction: tk.g-1). a: the press of a cell's water; ncTurbL: of the face between p and its neighbour
+  // a on p, over the depth that both have there. What p has below a step up, the step holds)
+  float ncTurbI(vec4 a, float g){ float i=g-1.; if(i<=0.) return 0.; float q=dot(a.zw,a.zw), U=sqrt(q+2.*i); return 0.5*U*(U-sqrt(q)); }
+  float ncTurbL(vec4 p, vec4 a, float P, float A){ float b=max(p.y-p.x,a.y-a.x), h=clamp(p.y-b,0.,p.x); return 0.5*(A*clamp(a.y-b,0.,a.x)-P*h)+P*p.x; }
   vec2 ncTurb(ivec2 c, vec4 p, vec4 E, vec4 W, vec4 N, vec4 S, float dt){ if(uTkA<=0. || p.x<=NC_HDRY) return vec2(0.); vec4 tk=texelFetch(uTk,c,0); if(tk.g<=0.) return vec2(0.);
     vec4 e=texelFetch(uTk,min(c+ivec2(1,0),uN-1),0), w=texelFetch(uTk,max(c-ivec2(1,0),ivec2(0)),0), n=texelFetch(uTk,min(c+ivec2(0,1),uN-1),0), s=texelFetch(uTk,max(c-ivec2(0,1),ivec2(0)),0);
-    float lim=0.1*uDx/dt;
-    return (0.5*uTkA*(E.z*ncTurbP(E,e.r)-W.z*ncTurbP(W,w.r)+N.w*ncTurbP(N,n.r)-S.w*ncTurbP(S,s.r))-ncTurbF(p,E,tk.b+e.b,lim)-ncTurbF(p,W,tk.b+w.b,lim)-ncTurbF(p,N,tk.b+n.b,lim)-ncTurbF(p,S,tk.b+s.b,lim))/uDx; }
+    float lim=0.1*uDx/dt; vec2 l=vec2(0.);
+    if(max(max(tk.g,max(e.g,w.g)),max(n.g,s.g))>1.){ float P=ncTurbI(p,tk.g); l=vec2(ncTurbL(p,E,P,ncTurbI(E,e.g))-ncTurbL(p,W,P,ncTurbI(W,w.g)),ncTurbL(p,N,P,ncTurbI(N,n.g))-ncTurbL(p,S,P,ncTurbI(S,s.g))); }
+    return (l+0.5*uTkA*(E.z*ncTurbP(E,e.r)-W.z*ncTurbP(W,w.r)+N.w*ncTurbP(N,n.r)-S.w*ncTurbP(S,s.r))-ncTurbF(p,E,tk.b+e.b,lim)-ncTurbF(p,W,tk.b+w.b,lim)-ncTurbF(p,N,tk.b+n.b,lim)-ncTurbF(p,S,tk.b+s.b,lim))/uDx; }
   // the velocity of a cell's water, kept finite as its depth goes to nothing (exact once the depth passes uEps)
   vec2 ncU(vec4 q){ float h2=q.x*q.x; return q.x>NC_HDRY ? 2.*q.x*q.yz/(h2+max(h2,uEps*uEps)) : vec2(0.); }
   vec4 ncP(vec4 q){ return vec4(q.x,q.x+q.w,ncU(q)); }
@@ -1384,8 +1400,12 @@ fn Lw(c: vec2<i32>) -> vec4<f32> { if (any(c < vec2<i32>(0)) || any(c >= P.n)) {
 fn turbF(p: vec4<f32>, a: vec4<f32>, m: f32, lim: f32) -> vec2<f32> { let h = min(min(p.x, a.x), min(p.y - a.y + a.x, a.y - p.y + p.x)); return select(vec2<f32>(0.0), h * min(0.5 * m / P.dx, lim) * (a.zw - p.zw), h > 1e-3); }
 fn Tk(c: vec2<i32>) -> vec4<f32> { if (P.tka <= 0.0) { return vec4<f32>(0.0); } return textureLoad(tTk, clamp(c, vec2<i32>(0), P.n - 1), 0); }
 fn turbP(a: vec4<f32>, r: f32) -> vec2<f32> { return a.x * r / max(dot(a.zw, a.zw), 1e-6) * a.zw; }
-fn turb5(p: vec4<f32>, E: vec4<f32>, W: vec4<f32>, N: vec4<f32>, S: vec4<f32>, tk: vec4<f32>, e: vec4<f32>, w: vec4<f32>, n: vec4<f32>, s: vec4<f32>, dt: f32) -> vec2<f32> { let lim = 0.1 * P.dx / dt;
-  return 0.5 * P.tka * (E.z * turbP(E, e.r) - W.z * turbP(W, w.r) + N.w * turbP(N, n.r) - S.w * turbP(S, s.r)) - turbF(p, E, tk.b + e.b, lim) - turbF(p, W, tk.b + w.b, lim) - turbF(p, N, tk.b + n.b, lim) - turbF(p, S, tk.b + s.b, lim); }
+// ((v123) what has just landed presses to all sides: ncTurbI and ncTurbL)
+fn turbI(a: vec4<f32>, g: f32) -> f32 { let i = g - 1.0; if (i <= 0.0) { return 0.0; } let q = dot(a.zw, a.zw); let U = sqrt(q + 2.0 * i); return 0.5 * U * (U - sqrt(q)); }
+fn turbL(p: vec4<f32>, a: vec4<f32>, P1: f32, A: f32) -> f32 { let b = max(p.y - p.x, a.y - a.x); let h = clamp(p.y - b, 0.0, p.x); return 0.5 * (A * clamp(a.y - b, 0.0, a.x) - P1 * h) + P1 * p.x; }
+fn turb5(p: vec4<f32>, E: vec4<f32>, W: vec4<f32>, N: vec4<f32>, S: vec4<f32>, tk: vec4<f32>, e: vec4<f32>, w: vec4<f32>, n: vec4<f32>, s: vec4<f32>, dt: f32) -> vec2<f32> { let lim = 0.1 * P.dx / dt; var l = vec2<f32>(0.0);
+  if (max(max(tk.g, max(e.g, w.g)), max(n.g, s.g)) > 1.0) { let p1 = turbI(p, tk.g); l = vec2<f32>(turbL(p, E, p1, turbI(E, e.g)) - turbL(p, W, p1, turbI(W, w.g)), turbL(p, N, p1, turbI(N, n.g)) - turbL(p, S, p1, turbI(S, s.g))); }
+  return l + 0.5 * P.tka * (E.z * turbP(E, e.r) - W.z * turbP(W, w.r) + N.w * turbP(N, n.r) - S.w * turbP(S, s.r)) - turbF(p, E, tk.b + e.b, lim) - turbF(p, W, tk.b + w.b, lim) - turbF(p, N, tk.b + n.b, lim) - turbF(p, S, tk.b + s.b, lim); }
 fn turb(c: vec2<i32>, p: vec4<f32>, E: vec4<f32>, W: vec4<f32>, N: vec4<f32>, S: vec4<f32>, dt: f32) -> vec2<f32> { if (P.tka <= 0.0 || p.x <= HDRY) { return vec2<f32>(0.0); } let tk = Tk(c); if (tk.g <= 0.0) { return vec2<f32>(0.0); }
   let X = vec2<i32>(1, 0); let Y = vec2<i32>(0, 1); return turb5(p, E, W, N, S, tk, Tk(c + X), Tk(c - X), Tk(c + Y), Tk(c - Y), dt); }
 fn hash13(p: vec3<f32>) -> f32 { var p3 = fract(p * 0.1031); p3 = p3 + dot(p3, p3.zyx + 31.32); return fract((p3.x + p3.y) * p3.z); }
