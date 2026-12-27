@@ -233,6 +233,10 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **How strong the ripples are goes by the bed's friction:** the eddies that raise them are about as fast as sqrt(g) n U / h^(1/6), n by Manning. Over gravel (0.032, 6 cm deep) they are full
   from 0.35 m/s on, over the smooth slabs where Ledge falls' pool runs out (0.021, 9 cm) only from 0.6. By speed alone those slabs, seen through 0.3 to 0.4 m/s, broke up into grains like a mosaic.
 - **Riffles are not white:** the bright patches are sky.
+- **What water mirrors has to be averaged over the dot too.** Waves turn neighbouring dots' mirrored rays apart by many dots of the scene. One look a dot, and the sky whenever the ray misses, strews quiet water
+  under trees with green and black dots: in Rock shoals 3.6% of the dots stood out from all four neighbours by more than 20 of 255. Read as a patch as wide as the neighbours' rays lie apart (four looks into the last
+  picture at a quarter of the size where it is wide), and with the smooth ray's find where the ripple's own ray misses, 1.2% (`mirW`). Leaving out the search on rippled water (`uMirB`) thinned the dots too, but
+  the place where it stops shows as a straight line in the far water.
 - **Rings in a desk fountain** (2089448): 9 to 36 mm, most light at 18 mm; each trickle about 4 to 13 mL/s. To find a film's scale from ripples, fit the ridge of its space-time spectrum to the
   wave law.
 - **Failed:** ripples as plain waves in round patches placed by chance (stamps on the water); a few plain waves (evenly spaced lines); fine ripples as height lines of a hump (fans like fingerprints, and most of the water bare); humps of 4 mm (frosted glass); a new random step in each frame for floating things (jitter).
