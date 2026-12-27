@@ -220,6 +220,12 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   - Two things made them wrong at the foot of a chute (`runB`, 0 = as in version 120). They stood where the current climbs the front of a jump, for the rule asked how steep the surface is and not whether it falls: a smooth
     brown hump in Rock slide's landing, closed white in 128640. And they measured how well bubbles hide the water by how much light meets a bubble. Most of that goes on forward; what hides is the share sent back, 3t / (4 + 3t)
     with t = 0.15 of the optical depth, which is a third where the other says nearly all.
+  - A third fault showed at Rock slide's highest flow (80 L/s): two grey spots of upright streaks in the middle of the landing's white. The rule darkened the dense cloud itself between two streaks, though such a cloud sends
+    its light back whatever foam lies on it. `runB` over 1 leaves it that light: 1.5 half of the way, 2 all of it. The darkest twentieth of the landing against its mean: 0.67 with 1, 0.84 with 1.5, 0.91 with 2.
+    The same number made the foot of Forest creek's front drop foggy: light within a hand's breadth varies there by 32% with 1, 25 with 1.5, 23 with 2 at 74 L/s, and by 29, 18 and 15 at 296 (film 5301229: 15 to 44).
+    How thick the cloud is does not tell the two apart (light meets 2.5 turning bubbles on its way down in the one, 1.4 in the other, with a wide overlap), nor does the depth in widths of a streak. How fast the water runs for
+    its depth does: Froude number 0.55 to 0.79 in Rock slide's heap, 0.41 m deep, and 0.6 to 1.6, half of it over 0.87, at Forest creek's foot, 0.11 m deep. Slow deep water boils up and turns over; shooting water is drawn out.
+    So 2 holds under 0.6 and fades to 1 at 0.9.
 - **Lumps in the cloud under water** of 1 to 3 cm were drawn up to version 120 (`chG`, 0 = none). Light wanders about 7 cm inside a cloud with 9% air and 2 cm in the densest froth, so lumps that small are blurred away before they
   can be seen; worked out by the light's path they keep 20% at most. Gone, two patterns less are read for each dot.
 - **Froth at a fall's foot has to know which water the fall lands in.** A strand that falls past a ledge has the ledge's own water straight below it, 25 cm above the pool, and was drawn as froth from
@@ -243,6 +249,14 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   the water's speed (Brocchini and Peregrine 2001). Grain fixed to the stone made glints that stood still: 4.3 times likelier than chance to come again, on film 1.6 to 3.0.
 - **A glint needs an end** (`thG`, version 121). The sun is so many times brighter than white that even the thin tail of a bell curve comes out white: on the wet rock beside Rock slide's chute the glints on those dimples ran together into
   pale crumbs, up to 46 dots each, like crushed shells. With a curve that is nothing past 1.4 times its width (squared: 2) white dots there went from 2.1% to 1.05%, the largest crumb from 46 dots to 14, and it reads as wet stone.
+- **Clear water that runs fast over rock in the sun glitters all over** (`thE`, `thF`, version 123). On Rock slide's lower slab, 1 cm deep at 1.9 m/s, a dimple has to tilt by 0.03 to 0.13 to mirror the sun into the eye, and they
+  tilt by 0.11 on average: every dimple should flash once or twice. One in nine did, and the slab read as bare rock. Each flash was drawn as wide as a sixth of what the slope changes within a dot, so most fell between two
+  dots. Drawn at the right width they came out as crumbs of up to 10 dots, because this noise lies flat at the corners of its lattice. Ripples half as long and half as steep on top break those up. Dots 0.15 brighter
+  than the median around them: 73 in a thousand now, 117 on 128640's pool, about 290 on its slab. Checked against looks at 64 points in each dot (numpy, seconds): the same share of dots lit within a quarter.
+  On the graphics card, share of the wet slab in flashes over 3 s: 2.5% before, 6.7 now, 8.1 with `thF` 0.8; in the film 7.7 at the lip and 10.9 beside the fall. The film has more faint glints between the strong ones (17 to 26% of the dots
+  a little lighter than what is around them, ours 13).
+- **Only Rock slide glitters like that, because of where its sun stands.** For a flash in the first view of a phone the water has to tilt by 4 to 11 degrees on a slope of 0.3 to 0.6 there, by 20 to 34 in Rock shoals, 29 to 36 in Small creek and
+  42 to 51 in Garden falls; on level water by 27, 51, 48 and 63. Dimples of thin fast water tilt by 6 degrees on average and break at 17. So no flashes are missing in those scenes.
 - **On film 9722029 three quarters of the contrast rides along with the water,** a quarter stands still over the rock.
 - **Rolling waves** need more length than Rock slide has. In one dimension a depth disturbed by 5% grows to 47% after 3 m and 91% after 4 m. In the scene only 2 to 3% came up. It would matter on
   a slope of 5 m and more, or on the face of a dam.
