@@ -1593,7 +1593,7 @@ void main(){
       float a=atan(dir.y,dir.x)/0.392699, i0=floor(a); mediump float tq=smoothstep(0.15,0.85,a-i0); // (rows stand across the current, whichever way that goes: read in the two nearest of sixteen fixed directions and blended)
       mediump vec2 A=vec2(0.); if(tq<1.) A+=(1.-tq)*spkA(pm/la,i0,vm,ct*uSpkR.y); if(tq>0.) A+=tq*spkA(pm/la,i0+1.,vm,ct*uSpkR.y); A/=sqrt(tq*tq+(1.-tq)*(1.-tq));
       const mat2 R=mat2(0.8,-0.6,0.6,0.8); vec2 r1=vec2(0.8,1.)/lb; mediump vec3 b=nzS(vec3(R*pm*r1+7.3,ct*6.),R*(um+dir*0.15)*r1/6.);
-      vec2 g=g0+sqrt(va)*(uSpkD.x*A+uSpkD.y*(vec2(0.8*b.y,b.z)*R)); float w=uSpkD.z*min(1.,pow(1.47*uSpkA.w*px/lb,2.)); // (w: how much the slope differs within a dot)
+      vec2 g=g0+sqrt(va)*(uSpkD.x*A+uSpkD.y*(vec2(0.8*b.y,b.z)*R)); float w=uSpkD.z*va*min(1.,pow(1.47*uSpkA.w*px/lb,2.)); // (w: how much the slope differs within a dot, which goes with the waves' own steepness. Without va still water, whose waves are flat, mirrored the sun as a white disc with a sharp edge a quarter of the picture wide)
       spk=sunW*uSpkY*(sh*uSpk.x*uSpkD.w*mix(1.,0.4,fF)*exp(-dot(g,g)/w)); } }
   if(uSpk.x>0.){ mediump float bk=max(smoothstep(0.03,0.3,sp*sqrt(UNIT)),uSpkW.y>0. ? smoothstep(0.1*uSpkW.y,uSpkW.y,rp2) : 0.)*smoothstep(0.008,0.02,dw*UNIT)*(1.-uSpkW.x); spec*=1.-bk; glt*=1.-bk; }
   glt*=1.-tnG; spk*=1.-tnG;
