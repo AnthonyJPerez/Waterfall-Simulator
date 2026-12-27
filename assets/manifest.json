@@ -213,19 +213,19 @@
  "ground": {
   "set": "creek_lab_ground_a",
   "source": "ground_a",
-  "licence": "CC0 1.0: Poly Haven scans (see sources per material and downloads/ground/SOURCES.md) and generated tiles",
+  "licence": "CC0 1.0: Poly Haven scans (see sources per material and downloads/ground/SOURCES.md), ambientCG scans (Ground068 with Moss001: moss_cushion) and generated tiles",
   "tile_px": 1024,
   "half_px": 512,
   "layers": [
    {
     "name": "moss_cushion",
     "layer": 0,
-    "world_size_m": 1,
+    "world_size_m": 1.6,
     "relief_m": 0.025,
     "mean_albedo_linear": [
-     0.0997,
-     0.1221,
-     0.0221
+     0.1031,
+     0.1149,
+     0.0206
     ],
     "mean_roughness": 0.865,
     "mean_ao": 0.896,
@@ -290,13 +290,13 @@
   ],
   "files": {
    "moss_cushion_color.webp": {
-    "bytes": 167272,
-    "sha256": "3e01393964bea0e1b00f1c321baa4c54c602a487189193bec24e223f5ee969d5",
+    "bytes": 479066,
+    "sha256": "c9c2aafb2e755cf50b6e28fd738ee5916050419570156093d82a9d3d2c8a9055",
     "b64": ""
    },
    "moss_cushion_height.webp": {
-    "bytes": 181778,
-    "sha256": "f2a08c7930cd8093c9cfc5c8335e7e3b9ca1224dc8f2c45708bff76351d830d2",
+    "bytes": 733340,
+    "sha256": "a99c8cf89ac5b89e23f86df3e8faa19447a264cb9ab51b50e5b0c3d163dee68f",
     "b64": ""
    },
    "moss_cushion_ao.webp": {
@@ -490,18 +490,18 @@
   "files": {
    "pnw_color.webp": {
     "b64": "",
-    "bytes": 1324192,
-    "sha256": "4bd0869700a2240f56eb23dbbdf7a705eb6e78c70d301d50a9618d2f5c6da4ff"
+    "bytes": 2156774,
+    "sha256": "d2610329f61b67ff94959c0d9d8ad65ae90574fdbd6f13f21f137deafaf2188f"
    },
    "pnw_normal.webp": {
     "b64": "",
-    "bytes": 1035706,
-    "sha256": "b031abf47ffb02ecfa9bb58bb26b7c4dc1678c02508d5dd9e8190e075713e8f5"
+    "bytes": 1265760,
+    "sha256": "007dd77d620eda8b80b36b7923e4e1a5da2cab51d011763a520e0abb05c58ab1"
    }
   }
  },
  "stone": {
-  "licence": "CC0 1.0: Poly Haven scans rock_08 (weathered, 1.5 m a tile) and rock_face_04 (split, 2 m), their colour over its own mean, times 0.24, and their relief out of the normal map: 24 mm from black to white, without the waves longer than about 25 cm",
+  "licence": "CC0 1.0: Poly Haven scans rock_08 (weathered, 1.5 m a tile), rock_face_04 (split, 2 m) and cliff_side (layered, 1.8 m), their colour over its own mean, times 0.24, and their relief out of the normal map: 24 mm from black to white, without the waves longer than about 25 cm",
   "files": {
    "weathered_color.webp": {
     "b64": "",
@@ -522,6 +522,16 @@
     "b64": "",
     "bytes": 382760,
     "sha256": "9641b8c6f9da06672c3fa5a763275b930a9b664e84b2abf4415fd013bd2ab3ee"
+   },
+   "layered_height.webp": {
+    "b64": "",
+    "bytes": 320022,
+    "sha256": "72471015baa5a42b79a9e2f95b2e3d57fd57ecaae4545dfc979f1a53c7fd61c9"
+   },
+   "layered_color.webp": {
+    "b64": "",
+    "bytes": 347052,
+    "sha256": "a5646ee74208b43371c42f50f64170f6a125e92071f66bfba9dacb9ae82fcc54"
    }
   }
  }

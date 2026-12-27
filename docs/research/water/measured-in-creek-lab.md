@@ -99,6 +99,9 @@
 - **What tells a torn edge from a lacy one** is how hard the landing tears at the threads of foam: 273 × fall height × cell width, in metres. Ledge falls 5.6 and Rock slide 7.6 break into
   specks, Garden falls 2.3 and Forest creek 1.9 stay lacy.
 - **Foam is as white as it is thick.** One layer of bubbles sends back 31% of the light and lets the pool show through.
+- **Foam on thin water that runs faster than its own waves is rags, not a net** (5580682, below its ledge). In such water (Froude number over 1, shallower than 8 to 25 cm) our white strands closed to
+  rings round clear holes, all of one size, like a giraffe's coat, over the whole of Rock shoals' shallow run. A net needs foam that lies still long enough to drain into threads. `torF: 1` tears it up there
+  (0: as before), in every scene; judged by eye beside the film.
 - **Failed:** rafts cut out of the pattern of cells, or the net gathered in patches (both look like fishing nets); flecks of one tone with a clean outline (scraps of paper); foam that jumps
   from none to all within a cell.
 - Judge foam over several moments and at the size it is drawn on a phone: at half that size it looks like confetti that isn't there.
@@ -160,6 +163,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   rock, so that its air is drawn as a chute's white and not a second time as a cloud. Map and drawing each decided by their own limit, and water between the two limits was drawn by neither: no foam, no
   cloud, bare rock in the middle of the white. What the chute's rule doesn't draw is now drawn as a cloud (`chM`). It changes 0.4 % of Garden falls' picture at 136 L/s and 0.06 % of Rock slide's at
   80 L/s, all or nearly all of it lighter. Found by painting the foam's share, the air and the mark in flat colours; steepness, small waves, holes in the surface and thrown-up drops had all looked likely and were not it.
+- **Flat grey scraps with cut edges on a stone under a fall** were the hard passage between those two ways of drawing white: from one cell to the next the same air was a chute's streaks, then an even
+  cloud. They pass softly into one another now (`chM: 2`; 1: the hard passage, 0: no cloud at all).
 
 ## Thin water on steep rock
 
@@ -224,6 +229,25 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **Jolt's limits are in plain metres:** no hull is built at a radius of 1.5 mm or less, about half fail at 1.7 mm, none from 2.5 mm on. In Dribbly stream every length is ten times as large
   inside Jolt. The other traps, and Rapier's, are in [../engines/libraries.md](../engines/libraries.md) and in the comments of `src/js/18c-stones-and-logs.js`.
 - **A dropped boulder** (4510319): the crown's rim opens to 2.8 to 3.3 rock widths, strands reach about 3.5 widths up, the jet passes 5.5 widths and is about 0.85 wide.
+
+## Plants beside the water
+
+- **Greens on film are far less green than drawn ones.** Red against green (as the picture stores them) in the owner's films: ferns and creek plants 0.82 to 0.84 at every brightness (creek-through-ferns), a
+  garden's leaves 0.88 to 0.96, conifers and moss 0.94 to 0.97 (forest-cascade). Our plants had 0.59 to 0.76, so they glowed. The pictures now stand at 0.75 to 0.84, with a third of the plants' own
+  differences kept.
+- **A leaf's skin adds the sky's light, white, to the green from inside.** Blue against green on film: 0.55 to 0.6 in the shade, 0.75 to 0.8 where a leaf is brightest. Ours fell from 0.5 to 0.4 instead,
+  the brighter the greener, like painted card. `plS: [0.04, 1.3]` sends back a twenty-fifth of the sky's light (`[0, 1]`: as before). The sun's own share must stay in the glare: counted twice, sunlit fronds went white.
+  What is dark in the picture lies deep between other leaves and gets less of it: with the same share everywhere, a dark cedar bough was one flat pale shape.
+- **Leaves, bark, moss and layered rock come from scans** (Poly Haven and ambientCG, public domain; `THIRD-PARTY.md` lists them). A scan keeps its own light and veins; its mean colour is brought to the one our plants had, so
+  the tints in `src/js/18-look.js` still hold. Each piece is laid at its real size: hemlock needles 8 to 18 mm, Douglas fir's 20 to 30, salal leaves 7 to 10 cm, bigleaf maple's 15 cm.
+- **Moss is a carpet, not cushions.** Our own tile, cushions 2 to 6 cm wide side by side, read as small green pads. Real moss on film (forest-cascade) is fine fuzz with patches of yellow-green, olive and brown a hand wide. The tile
+  is 1.6 m wide now, so its patches don't repeat within one bank. The brown heaps of needles in the scan had to go: one red patch every 1.6 m is what the eye finds first.
+- **Bark smeared on tall trunks** because one picture of bark was stretched over what was left of the trunk, up to 5 m. It covers twice its own width now, as in life.
+- **A whole scanned cedar frond closes to one flat lobed leaf** from a few metres off. It is laid out of its side sprays, 3 to 4 cm apart, each a little lighter or darker than the next.
+- **Moss on a log was teal** because it was lit like a leaf, with the sky's light in its skin. Moss has no such skin.
+- **A card made for a tree 45 m tall can't stand 4 m tall behind the water:** its needles become blots. Conifers under 7 m are built from a stem and 17 to 26 boughs.
+- Tried without gain: wet stones that mirror the photographed sky in place of the painted one. It changed 0.65% of Small creek's picture by more than 8 of 255 steps, because the ground stays rough and most
+  of the wet rock faces the dark wood.
 
 ## How to measure
 
