@@ -245,6 +245,23 @@ Garden falls' stones beside the owner's [garden-fall](../films/our-own/README.md
 - **Surface.** The scan of split rock (`matK` 1) did more than any colour: cracks and dark hollows make the faces read as stone. With the weathered scan they looked like clay.
 - **Moss.** The film has nearly none on its stones. `moss` went from 0.75 to 0.3, and what is left sits on level tops away from the stream.
 
+## A ledge among broken blocks (v123)
+
+Ledge falls after the owner's photo and video [gorge-ledge](../films/our-own/README.md): a low fall across a river, a boulder as wide as three falls are high at its left, broken slabs down the right bank, a deep green pool.
+
+- **The old bank was layers.** It was built from level steps like a stack of cards, and the fall ran from bank to bank. In the photo hardly an edge is level: massive rock without layers, split along a few planes, every block lying as it fell.
+  Now each of 54 blocks has a place, a turn, a tilt and a height of its own, and its faces are planes that meet in sharp edges: some steep, some sloping, corners knocked off, here and there a joint where the lower part stands out a few centimetres (`massH`).
+  **Failed:** the broken stones of Garden falls (`brokenH`) at this size: their fine ledges ran round the big blocks like the stripes of a zebra.
+- **What makes the place** is one very big stone. The boulder is three times as wide as the fall is high, and the water goes round it on both sides.
+- **The lip is broken, not level:** steps of 1 to 3 cm along 1.2 m. That is enough to share the water out into curtains, and at four times the flow it still runs over all of it.
+- **The sill is brown, the pool green, the rock grey.** Medians as shown (of 255) in the photo: boulder's lit front 173, 173, 172; blocks in half light 106, 105, 104; slabs in the sun 172, 165, 167; dark wet rock 41, 41, 44; the sill under a hand of water 131, 122, 104;
+  rock under the pool's edge 117, 118, 92; the pool 81, 97, 71 in its middle and 153, 160, 142 beside the foam; gravel 163, 161, 159; forest behind it 22, 28, 26.
+- **Rock in the sun is not white.** Light and rock were set for the old bank, which was mostly moss: on bare grey rock they gave 245 to 250, and the slabs looked cast in plaster. Rock reflects half as much now (`gnd`) and the sun is three fifths as strong (`sunK`): as shown, the boulder's top 184, 180, 167, its front, which looks away from the sun, 86, 84, 68, slabs in the sun 205, 199, 191, the pool 90, 108, 64.
+  The pool's stones carry a brown-green film like all stones that lie in water for long, and reflect a third less than the same stones on the bank.
+- **The pool is milky.** In the photo the bed can be seen for two hands under the edge and then goes under in green; ours was clear down to the floor. Fine silt is what does that: it throws light back all through the water. So less is swallowed and
+  much more scattered than before (`watS`, `watC`): as shown, the deep part is 81, 101, 72 (photo 79, 92, 74), the part near the foam 98, 116, 101 (photo 132, 145, 131, blurred with foam). More red in the scattered light went yellow-green, 98, 123, 54.
+- **Still too brown: the left block.** Taking colour out of the rock scan (`matT` 0.12, elsewhere 0.5) hardly changes it: 73, 72, 58 with and without, because the orange patches are the scene's own iron stains. The pale slabs on the right are 208, 198, 185, in the photo 204, 203, 203.
+
 ## Bedrock worn smooth (v122)
 
 Rock slide after clip 128640, the film it was always judged by. The owner's words on the old one: "looks completely fake". What the clip has and ours had not:
@@ -255,6 +272,9 @@ Rock slide after clip 128640, the film it was always judged by. The owner's word
 - **One slab under all of the water**, nearly flat across. At 2.5 m a second the water runs straight on: over a trough that bent by 20 cm the right half of the slab stayed dry. A trough deeper in its middle gathers the sheet into a rope; a middle 1 cm higher
   than the sides spreads it.
 - **Measured in the filled scene** (20 L/s, nine tenths of the flow): 0.51 m wide at most on version 121's bed, 0.60 to 0.71 m now, 1.3 to 2 cm deep, 2.4 m/s at the foot. In the clip the sheet is about as wide as the drop is high.
+- **Nothing at the water's edge is straight (v123).** In version 122 the sheet still looked like a cut plate of brown glass: the lower step's lip was one level line, the sheet's sides were dead straight, and its upper end was a level line against the trees. Now the lip juts out
+  in corners of 5 to 15 cm and steps back between them, as where blocks broke off; two flutes 3.5 and 2 cm deep run out to it and carry more of the water, so that it falls in separate curtains; the slab comes up gently toward its sides, here more and there less;
+  and at its head the run passes between two stones, with a third in the water behind them. The water still spreads over 0.51 to 0.58 m for nine tenths of the 20 L/s. Two stones half as big at the head looked like dark cubes dropped in the water.
 - **The pool's bed is smooth too** (`matU: 0`): loose stones laid on it made it a dark mosaic, where the clip shows one amber floor.
 - **Colour:** pale grey and dry above, dark skins in patches as large as a door, rust where the water often reaches, amber where it always runs. Hardly any moss: the clip has it only in cracks and far above the water.
 - **Plants stand where soil gathers.** Ferns set by eye on the open slabs stood there as dark cut-outs. Now each stands in the nearest hollow a hand wide (the ground, blurred over 10 cm, lies at least 1 cm above
