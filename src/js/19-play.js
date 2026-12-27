@@ -261,9 +261,9 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     let w = cssW * dpr, h = cssH * dpr; const cap = 1600 / Math.max(w, h); if (cap < 1) { w *= cap; h *= cap; }
     const q = v => Math.max(64, Math.round(v / 4) * 4);
     if (O.scale) { const k = O.out || 1; return [q(w * O.scale), q(h * O.scale), q(w * O.scale) * k, q(h * O.scale) * k]; }
-    let ow = cssW * dprN, oh = cssH * dprN; const up = (O.minOut || (window.SHARP2K && window.QUALITY !== '1080' ? 1440 : 1080)) / Math.min(ow, oh); if (up > 1) { ow *= up; oh *= up; }
+    let ow = cssW * dprN, oh = cssH * dprN; const up = (O.minOut || (window.SHARP2K && window.QUALITY !== '1080' ? Math.max(window.DRAW_PX, 1440) : 1080)) / Math.min(ow, oh); if (up > 1) { ow *= up; oh *= up; }
     if (LITE_OUT) { const k = (O.minOut || window.DRAW_PX) / Math.min(ow, oh); ow *= k; oh *= k; } // ((v81) the browser scales it up to the screen)
-    const oc = (window.QUALITY === '1080' || window.SHARP ? 1920 : 2560) / Math.max(ow, oh); if (oc < 1) { ow *= oc; oh *= oc; }
+    const oc = (window.QUALITY === '1080' || window.SHARP ? 1920 : window.DRAW_PX > 1080 ? 3840 : 2560) / Math.max(ow, oh); if (oc < 1) { ow *= oc; oh *= oc; }
     if (level < 0 && window.SHARP) level = 5; // (Sharp: start part-way and let the frame rate settle it)
     if (level < 0) { // start near the amount of drawing the device type has handled so far; the frame rate then moves it
       const want = w * (window.LOWRES ? 0.5 : 0.8) / ow; level = LEVELS.length - 1; for (let i = 0; i < LEVELS.length; i++) if (LEVELS[i] <= want * 1.08) { level = i; break; } }
@@ -899,14 +899,22 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   }
   $('measure').addEventListener('click', measure);
   // picture quality. On a phone the button changes between 720p and 1080p, at once (DRAW_PX in 01-options.js); Auto, Sharp and 2K open there by the
-  // address (#auto, #sharp, #2k). Elsewhere: Auto -> Sharp -> 1080p -> 2K. The size of the ground is chosen when the page starts, so those reload it
-  const QN = { native: '720p', auto: 'Auto', sharp: 'Sharp', '1080': '1080p', '2k': '2K' }, QNEXT = window.LOWRES ? {} : { auto: 'sharp', sharp: '1080', '1080': '2k', '2k': 'auto' };
-  let pxAt = -1e9; const sharpBtn = $('sharp'), sharpShow = () => { const q = PICQ.level(); sharpBtn.textContent = QN[q]; sharpBtn.setAttribute('aria-label', 'Picture quality: ' + QN[q]); sharpBtn.classList.toggle('ghost', q === 'auto' || q === 'native'); };
+  // address (#auto, #sharp, #2k). Elsewhere: Auto -> Sharp -> 1080p -> 2K -> 4K. The size of the ground is chosen when the page starts, so those reload it; only
+  // 2K and 4K have the same, and change at once like a phone's two
+  const QN = { native: '720p', auto: 'Auto', sharp: 'Sharp', '1080': '1080p', '2k': '2K', '4k': '4K' }, QNEXT = window.LOWRES ? {} : { auto: 'sharp', sharp: '1080', '1080': '2k', '2k': '4k', '4k': 'auto' };
+  let pxAt = -1e9, slow4K = 0, from4K = 0; const sharpBtn = $('sharp'), sharpShow = () => { const q = PICQ.level(); sharpBtn.textContent = QN[q]; sharpBtn.setAttribute('aria-label', 'Picture quality: ' + QN[q]); sharpBtn.classList.toggle('ghost', q === 'auto' || q === 'native'); };
   sharpShow(); if (window.LOWRES) sharpBtn.title = 'Picture quality: 720p, or 1080p with 2.25 times as many dots and fewer pictures a second';
+  const keepQ = q => { try { localStorage.setItem('creeklab-quality', q); localStorage.setItem('creeklab-q96', '1'); localStorage.removeItem('creeklab-2k'); } catch (e) {} };
+  // the levels that change at once; the next picture is drawn at that size (applySize). The address keeps no level that is not the one showing
+  function drawAt(q, why) {
+    keepQ(q); window.DRAW_PX = { '1080': 1080, '4k': 2160 }[q] || 720; pxAt = from4K = performance.now(); slow4K = 0; const h = location.hash.replace(/[&,;+]/g, '#');
+    if (/#(native|1080p|2k|4k)(?![\w-])/.test(h)) history.replaceState(null, '', location.pathname + location.search + (/#tune(?![\w-])/.test(h) ? '#tune' : ''));
+    sharpShow(); say(why || { native: '720p: every pixel drawn at 720 across.', '1080': '1080p: 2.25 times as many dots, so fewer pictures a second.', '2k': '2K: every pixel drawn, up to 2560 across.', '4k': '4K: every pixel drawn, up to 3840 across. Below 20 pictures a second it goes back to 2K.' }[q]);
+  }
   sharpBtn.addEventListener('click', () => {
-    const now = window.QUALITY === 'native', q = now && window.DRAW_PX === 720 ? '1080' : QNEXT[window.QUALITY] || 'native'; try { localStorage.setItem('creeklab-quality', q); localStorage.setItem('creeklab-q96', '1'); localStorage.removeItem('creeklab-2k'); } catch (e) {}
-    if (now) { window.DRAW_PX = q === '1080' ? 1080 : 720; pxAt = performance.now(); if (/#(native|1080p)(?![\w-])/.test(location.hash.replace(/[&,;+]/g, '#'))) history.replaceState(null, '', location.pathname + location.search + (/#tune(?![\w-])/.test(location.hash.replace(/[&,;+]/g, '#')) ? '#tune' : ''));
-      sharpShow(); say(q === '1080' ? '1080p: 2.25 times as many dots, so fewer pictures a second.' : '720p: every pixel drawn at 720 across.'); return; } // (the next picture is drawn at that size: applySize)
+    const was = PICQ.level(), now = window.QUALITY === 'native', q = now ? window.DRAW_PX === 720 ? '1080' : 'native' : QNEXT[was] || 'native';
+    if (now || was === '2k' && q === '4k') return drawAt(q);
+    keepQ(q);
     // ((v63b) the reload opens the scene showing, or the one being built: handed over in this tab's session storage, out of
     // the address, and read once by boot)
     const back = (busy && target) || name; try { if (back && !refused[back]) sessionStorage.setItem('creeklab-scene', back); } catch (e) {}
@@ -1022,7 +1030,10 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
     // adapt resolution to hold a playable frame rate
     fAcc += raw > 0 ? raw : dt; fN++;
     if (fN >= 24 || fAcc > 2) {
-      const avg = fAcc / fN; fps = 1 / avg; fAcc = 0; fN = 0;
+      const avg = fAcc / fN, span = fAcc; fps = 1 / avg; fAcc = 0; fN = 0;
+      // ((v123) 4K that stays under 20 pictures a second for six seconds goes back to 2K. For the first 20 seconds of a scene, or of 4K, only when it is under 8: the shaders' quicker copies are still being made then)
+      if (sizeOf !== cur) { from4K = now; slow4K = 0; }
+      if (window.DRAW_PX > 1080) { slow4K = avg > (now - from4K > 20000 ? 0.05 : 0.125) ? slow4K + span : 0; if (slow4K > 6) drawAt('2k', '4K ran at ' + fps.toFixed(0) + ' pictures a second here, so the picture is back to 2K.'); }
       if (sizeOf !== cur) { sizeOf = cur; sizeTop = sizeUp = 0; sizeWait = 45; } // (another scene, another cost)
       const hi = LITE_OUT && cur.S && cur.S.hi && window.LOOKS && LOOKS.simple ? cur.S.hi() : null, filling = !!hi && !!hi.key && !hi.full; // ((v85) the full-size ground is being drawn in: for a second or two each frame costs more than it will)
       const keepOff = () => { sizeTop = Math.min(LEVELS.length - 1, level + 1); level = sizeTop; sizeUp = 0; good = 0; settle = 2; sizeAt = now + 1000 * sizeWait; sizeWait = Math.min(720, sizeWait * 2); };
