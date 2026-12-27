@@ -149,6 +149,8 @@ Ground, plants and sky are drawn once and kept while the view holds still. That 
   (`shp: 0.65`): shoots of moss and the edges of dry leaves show.
 - **Contact shade by horizons** (ground-truth ambient occlusion, Jimenez and others 2016): two directions and five steps a round, turned from round to round, so that eight rounds look in sixteen directions. It reaches 0.35 m
   (`aoR`) and darkens Small creek's first view by 3% on the whole (`aoS: 0.8`; 0: off): between leaves, under logs, where a stone meets the ground.
+- **While the view turns there is one round, not eight.** Each dot then takes six looks for a leaf's shadow and two directions for contact shade, in an order that differs from dot to dot, and that order showed as rows of dark dots on
+  leaves. The four dots of a square share out one order between them now, and each takes the mean of the four through the screen derivatives (`dFdxFine`), where they lie on one surface: four times the looks for the same reads.
 - **Plants drawn a second time along the sun's rays** give the leaves' own shapes to the shadows (`leafSh: 1`). Before, each plant threw one round soft spot (0).
 - **Beams of sun in the mist** (`bmS`; 0: off). For each line of sight a small picture (128 dots wide) holds the share of the mist on it that the sun reaches through the leaves: 16 looks along the line at each of four distances, weighted
   by how much of the mist's light comes from there. The gaps are the same leaf picture that makes the sun spots on the ground, read coarser. It is drawn once and kept while the view stands still. What made them read as beams was the leaves, not
