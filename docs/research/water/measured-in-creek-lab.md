@@ -255,6 +255,10 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   under trees with green and black dots: in Rock shoals 3.6% of the dots stood out from all four neighbours by more than 20 of 255. Read as a patch as wide as the neighbours' rays lie apart (four looks into the last
   picture at a quarter of the size where it is wide), and with the smooth ray's find where the ripple's own ray misses, 1.2% (`mirW`). Leaving out the search on rippled water (`uMirB`) thinned the dots too, but
   the place where it stops shows as a straight line in the far water.
+- **A wide look and a narrow look must show the same thing.** The narrow one read the ground's picture, the wide one the small last picture, which has the water in it. Where a ray skimmed white water, narrow patches showed dark rock and wide
+  ones foam, so the pool under Forest creek's front drop had small dashes and loops with stair edges. White water in the small picture is now taken down to the ground's brightness as far as the ray only skims it (`mirWide`).
+- **Sun points need very uneven brightness.** Ours were spread over a factor of six and nearly every one came out white, so a sunny patch looked strewn with salt. With the fourth power of an even random number (`spkE: 1`; 0: as before) most are faint and
+  a few flash, and on white water they are nearly gone.
 - **Rings in a desk fountain** (2089448): 9 to 36 mm, most light at 18 mm; each trickle about 4 to 13 mL/s. To find a film's scale from ripples, fit the ridge of its space-time spectrum to the
   wave law.
 - **Failed:** ripples as plain waves in round patches placed by chance (stamps on the water); a few plain waves (evenly spaced lines); fine ripples as height lines of a hump (fans like fingerprints, and most of the water bare); humps of 4 mm (frosted glass); a new random step in each frame for floating things (jitter).
