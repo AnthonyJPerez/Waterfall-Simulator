@@ -21,6 +21,8 @@ The traps in `CLAUDE.md` ("Shader traps") hold for every line here. More on them
 - The word `discard` anywhere in a program's text, also inside an `#ifdef` it doesn't use, makes the engine load all its targets before it draws. On a
   phone that cost the falling drops 4 MB a pass. Keep it out of a text that several programs share. And it doesn't end a dot, it only marks it: put
   the work it should save behind an `if`.
+- Two texture reads moved into such an `if` made the new drops' draw half as dear again on a desktop card (68 to 98 microseconds). Read first, then branch,
+  and time it both ways.
 - A thin line is drawn at least two dots wide and fainter, never thinner: it breaks into dashes otherwise.
 
 Then:
