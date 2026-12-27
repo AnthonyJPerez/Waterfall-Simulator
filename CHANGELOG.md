@@ -1,5 +1,60 @@
 # Versions
 
+## v120 (27 December 2026)
+
+Small water, sixth part: real leaves, moss and rock, a cascade. `dist/creek-lab.html` sha256 `e2308ba5144c71feb6000fa032750266b407ca865640f6e2c550735e72ddbc2f`
+
+Plants, moss and wood
+- Leaves, boughs and moss drapes are photographed ones, from scans in the public domain (`THIRD-PARTY.md`). They were painted shapes. Greens stand as on film, and a leaf sends back a little of the
+  sky's light (`plS: [0, 1]`).
+- Ferns arch and their old fronds hang brown. Sedge grows in tufts of blades, young conifers are built from boughs, seedlings on logs are bushy.
+- Moss is a carpet of real shoots. It was small green pads.
+- Bark on big trunks is no longer smeared, thin logs are crooked and keep stubs of their branches, their cut ends show rings, cracks and moss (a scan), and no bright line runs along their underside. The gravel stream's big log ended in black paper.
+
+Light and edges, every scene
+- While the view holds still, ground and plants are the mean of eight pictures, each shifted by a part of a dot: leaves and stones have smooth edges, not stairs (`aaN: 0`), and are read finer (`shp: 1`).
+- Corners are darker: between leaves, under logs, where a stone meets the ground (`aoS: 0`).
+- Leaves cast shadows with their own shapes. Every plant threw a round soft spot (`leafSh: 0`).
+- Beams of sun stand in the mist, clearest in Forest creek and Garden falls. The mist was one even veil (`bmS: 0`).
+
+Forest creek
+- It is a cascade: 74 litres a second drop 21 cm a metre between wedged boulders. It was one closed white heap. This is the bed's shape, so there is no switch.
+- Its boulders are broken, dark rock with flat sides, ledges and moss on top. They were smooth as eggs (`BROKEN 0`).
+- Mossy logs lie across the stream, cedar hangs in, ferns stand in the rocks' cracks.
+
+Rock shoals
+- Its ledges are red layered rock from a scan of a cliff.
+- Below the main ledge the water runs 4 to 5 cm deep over worn rock, and its foam runs out in long tongues. The bed's shape, no switch.
+
+Garden falls
+- A mossy log lies over the spring's wall, in thinner mist.
+
+Ledge falls
+- Ferns and a mossy log stand before the bare blue wall behind the upper pool, and the pools have a river's green instead of turquoise (`sigK: 3`, `watC: [0.5, 1.6, 2.4]`).
+
+Running water
+- The sun's points on small waves are mostly faint, a few flash, and hardly any lie on white water. A sunny patch looked strewn with salt (`spkE: 0`).
+- White and falling water is drawn out along its way, as a camera's open shutter shows it, 1/333 s in the shade and nothing in the sun: it falls in strands, not crumbs (`shut: [0, 18]`).
+- White water at the foot of small, fast drops runs off in streaks, only where the water is deep enough for them. It was one smooth sheet (`run: [0, 2, 6, 1]`).
+- White water travels with the current instead of flickering in place (`ride: 0`), and opens into gaps where the eddies are stronger than surface tension (`tearW: 0`).
+- No glassy pieces with straight edges lie on crooked steps (`trS: 0`), and thin strands beside low falls no longer end in white bars (`ftB: 0`).
+- Quiet water under trees mirrors them softly. It was strewn with loose green and black dots (`mirW: [0, 60]`).
+- Foam on water that runs shallow and faster than its own waves is torn into rags. It was a net of rings (`torF: 0`).
+- A stone under a fall wears no flat grey scraps: a chute's streaks and the cloud of a pool pass softly into one another (`chM: 1`).
+- No white panes with straight edges where a glassy fall bends away from the eye.
+- Known fault: with Rock shoals' slider at its high end, a band of upright dark stripes stands along the foot of the foam.
+
+Under the bonnet
+- three.js r188, and one full-size pass less while the view moves.
+- Contact shade looks one way instead of two while the view turns (`aoN: 2`).
+
+Cost
+- Every scene that was timed draws slower than in v119 (the whole picture, phone size, on a desktop graphics card; what a phone makes of it is not measured). With the view still: Forest creek 57 % (more of it is water, and each dot of that water is dearer), Rock shoals 19 %, Small creek and the gravel stream 10 %, Ledge falls 9 %. The next version works on that.
+- While the view turns: Forest creek 50 %, Rock shoals 22 %, Small creek 15 %, Ledge falls 11 %, the gravel stream 8 %.
+- The new light costs next to nothing while the view holds still. Most of the rise is the water's surface.
+- The page is 3.6 MB larger (22.8 MB). The first picture comes as fast as before.
+
+
 ## v119 (26 December 2026)
 
 Small water, fifth part: shoals, a riffle in its wood, white streaks over stones. `dist/creek-lab.html` sha256 `0ce6bb848beac93bd5f10453d25b696d3167b513c5e01c8912bb8bd40cfe54f5`
