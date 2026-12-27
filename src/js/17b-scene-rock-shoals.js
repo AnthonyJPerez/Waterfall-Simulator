@@ -62,8 +62,9 @@ float beds(vec2 p){
     vec3 b=blockAt(along,A.z,s+0.5); vec2 r=hash22(vec2(b.x,s+4.5)), t=hash22(vec2(b.x+31.,float(i)+9.5))-0.5;
     // its top: level and tilt of this block. Most beds rise a little toward their broken edge, so water stands behind it. Away from the edge the bed is still whole: no joints, no steps from block to block
     float y=B.x+DIP*z+0.07*w.y+(B.y*2.*(r.y-0.5)+B.w*2.*t.y*(along-b.z))*at+B.w*(2.*t.x*at+0.5)*clamp(dx,-1.1,0.);
+    if(i==3) y+=(0.03-0.075*cos(5.03*(b.z+1.25)))*at;  // every other block of the main ledge has lost its top: the water leaves in separate bundles, as in the film, with bare rock between
     if(i==0) y-=0.10*smoothstep(0.85,0.5,p.x);                                                       // the run above the first ledge is a shallow pool
-    if(i==5) y=mix(0.20-0.09*smoothstep(0.6,-1.4,z)*smoothstep(5.4,4.4,p.x)+0.10*w.y,y,smoothstep(4.2,6.1,p.x)); // the pool under the main ledge shoals toward its outlet
+    if(i==5) y=mix(0.235-0.03*smoothstep(0.6,-1.4,z)*smoothstep(5.4,4.4,p.x)+0.10*w.y,y,smoothstep(4.2,6.1,p.x)); // the pool under the main ledge shoals toward its outlet
     y-=(0.01+0.035*r.x)*smoothstep(0.02,0.004,b.y)*at*step(i==5 ? 5.4 : 0.,p.x);                      // the open joint beside it
     h= i==0 ? y : mix(h,min(y,h+0.01),f);                                                            // (where the bed above has thinned out, the next one simply carries on)
     // the edge: blocks stand out or back, corners at the joints are knocked off. The main ledge breaks in two: where the lower bed stands out there is a tread half way down
@@ -73,7 +74,7 @@ float beds(vec2 p){
     float m=f*(i<3||i>4 ? 2. : 4.)+1.2*(noise(vec2(p.y*3.,s*3.+p.x))-0.5)*4.*f*(1.-f), q=floor(m); f=mix(f,clamp((q+smoothstep(0.45,1.,m-q))/(i<3||i>4 ? 2. : 4.),0.,1.),0.75*smoothstep(0.02,0.15,f)*smoothstep(1.,0.85,f));
   }
   // troughs that the stream has worn along weak joints: two over the main ledge, most of the water finds the wider one, and its run on through the shoal below
-  vec3 g=vec3(p.y-1.75-0.22*sin(p.x*1.4+0.6),p.y-4.62-0.12*sin(p.x*2.1),p.y-1.55-0.25*sin(p.x*1.1+2.)); h-=(0.075*exp(-g.x*g.x*7.)+0.052*exp(-g.y*g.y*14.))*smoothstep(1.,1.9,p.x)*smoothstep(4.1,3.8,p.x)
+  vec3 g=vec3(p.y-1.75-0.22*sin(p.x*1.4+0.6),p.y-4.62-0.12*sin(p.x*2.1),p.y-1.55-0.25*sin(p.x*1.1+2.)); h-=(0.075*exp(-g.x*g.x*7.)+0.052*exp(-g.y*g.y*14.))*smoothstep(1.,1.9,p.x)*smoothstep(3.6,2.7,p.x)
     +0.085*exp(-g.z*g.z*5.)*smoothstep(4.6,5.6,p.x);
   return h; }
 void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-49.); h=0.1; }
