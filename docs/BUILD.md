@@ -8,10 +8,11 @@ together in two seconds (`npm ci` once, then `npm run build`):
     src/js/, src/css/                  the scripts are ES modules: each says at its top what it uses from the others
     three.js, Tweakpane, Jolt          from npm, by the versions in package.json; only what the page uses of three.js goes in
     assets/                            ->  one JSON text; the pictures as base64
+    assets/sound/                      ->  one JSON text; the recordings (Opus) as base64, read and unpacked once the first picture is out
     shaders/                           ->  one JSON text, gzipped, as base64; each line of shader text once
     Jolt's program (WebAssembly)       ->  gzipped, as base64; read when stones or logs are first needed, or 3 seconds after the first picture
 
-It writes `dist/creek-lab.html`, and `dist/site/`: the same page with the last three as files beside it, for hosts that limit the
+It writes `dist/creek-lab.html`, and `dist/site/`: the same page with the last four as files beside it, for hosts that limit the
 size of one file. `tools/vite-plugin.js` does that part; `vite.config.mjs` holds the settings. The same commit always gives the same bytes, because
 `package-lock.json` pins every package, so the sha256 that the build prints says which version a page is. `CHANGELOG.md` lists it for each release.
 

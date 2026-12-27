@@ -88,12 +88,14 @@ float halfW(float x){ return 0.39+0.05*sin(x*1.9+0.7)+0.07*smoothstep(4.0,5.1,x)
 float runZ(float x){ return midZ(x); }
 // a line of straight pieces with creases between them, 0..1: a broken edge has no round bends
 float crank(float v, float s){ float i=floor(v), f=v-i; return mix(hash12(vec2(i,s)),hash12(vec2(i+1.,s)),f); }
-float ledgeX(int i, float z){ return i==0 ? 2.66+0.42*(z-CZ)+0.14*(crank(z*3.7,3.)-0.5) : 3.92-0.36*(z-CZ)+0.16*(crank(z*3.1,8.)-0.5); }
+float ledgeX(int i, float z){ return i==0 ? 2.66+0.42*(z-CZ)+0.14*(crank(z*3.7,3.)-0.5) : 3.92-0.22*(z-CZ)+0.34*(crank(z*4.3+0.35,8.)-0.5)+0.05*(crank(z*13.,9.)-0.5); } // ((v123) the lower lip juts out in corners and steps back between them, as where blocks broke off; it was one straight line)
 float slabEl(vec2 p){
   float x=p.x, f=TOP-SL*(x-X0);
   // each ledge drops at once what the rock below it gives back slowly
   // (the upper one is low on the right bank's side, the lower one on the left bank's, where the water runs on over it)
   for(int i=0;i<2;i++){ float lx=ledgeX(i,p.y); lx=ledgeX(i,p.y+(i==0 ? -0.8 : 0.9)*(x-lx)); /* (the creases of its broken face stand askew) */ float H= i==0 ? 0.10*mix(0.3,1.,smoothstep(-0.32,0.12,p.y-CZ)) : 0.19*mix(1.,0.4,smoothstep(0.02,0.3,p.y-CZ)); f+=-H*smoothstep(-0.02,0.11,x-lx)+H*smoothstep(-0.9,0.,x-lx)*0.5+H*0.5*smoothstep(0.11,0.9,x-lx); }
+  // ((v123) the lower lip isn't level either: two flutes worn by the stream run out to it, 3.5 and 2 cm deep, and carry more of the water; between them it is thin)
+  { float u=x-ledgeX(1,p.y), k=smoothstep(-0.55,-0.02,u)*smoothstep(0.10,-0.01,u), a=(p.y-CZ+0.16+0.10*u)/0.085, b=(p.y-CZ-0.19-0.14*u)/0.06; f-=k*(0.035*exp(-a*a)+0.020*exp(-b*b)); }
   float brow=TOP-SL*0.2*pow(clamp((x-X0+0.2)/0.4,0.,1.),2.);
   float h=x<X0-0.2 ? TOP : mix(brow,f,smoothstep(X0-0.05,X0+0.25,x));
   return max(h,0.06);
@@ -146,12 +148,16 @@ vec2 shells(vec2 p, float up){
     e=dot(vec2(x-3.55,up-0.5),vec2(0.87,-0.5))+0.05*(crank(up*3.,13.)-0.5); c=max(c,gape(e,up,0.013,13.7)*smoothstep(0.12,0.25,up));
   }
   return vec2(h,c); }
+// ((v123) the stones the run passes between where it tips over the brow, and one that stands in it farther up: metres over the rock there, 0 beside them. The slide's upper end was one level line
+// from bank to bank against the trees)
+float browStones(vec2 p){ return max(max(rockAt(p,vec2(1.50,2.10),vec2(0.40,0.27),0.35,0.50,3.2),rockAt(p,vec2(1.30,2.99),vec2(0.33,0.21),-0.45,0.38,1.1)),rockAt(p,vec2(0.86,2.62),vec2(0.17,0.21),1.1,0.34,4.4)); }
 float genTerrain(vec2 p){
   float x=p.x, z=p.y, dz=bankD(p), hw=halfW(x);
   // the water's rock: nearly flat across, polished
   float in01=clamp(-dz/hw,0.,1.);                                   // 0 at its edge, 1 on its middle line
   float base= x<X0-0.2 ? TOP : slabEl(p);
-  float h=base-0.02-0.024*smoothstep(0.,0.3,in01)+0.012*smoothstep(0.3,0.85,in01)+0.02*(fbm(p*2.3,2)-0.5); // (a little higher in the middle: the water spreads over the whole slab, as in the clip, in place of gathering in its middle)
+  float sd=z>midZ(x) ? 31. : 47., ed=(0.010+0.030*noise(vec2(x*2.6,sd)))*pow(1.-smoothstep(0.,0.25+0.45*noise(vec2(x*1.7,sd+9.)),in01),1.5)*smoothstep(X0-0.3,X0+0.2,x)*smoothstep(X1+0.1,X1-0.2,x); // ((v123) toward its edges the slab comes up gently, here more and there less, so that the sheet runs out thin along a line that wanders; it ended like a plate of glass)
+  float h=base-0.02-0.024*smoothstep(0.,0.3,in01)+0.012*smoothstep(0.3,0.85,in01)+ed+0.02*(fbm(p*2.3,2)-0.5); // (a little higher in the middle: the water spreads over the whole slab, as in the clip, in place of gathering in its middle)
   // ((v114) worn by water, but not even: shallow flutes and scallops of about 5 mm, 10 to 40 cm across, drawn out a little along the stream. On a smooth trough the water had nothing to
   // stand in waves over, and bent over the edge as a flat plate)
   h+=0.036*(fbm(vec2(x*4.5,(z-midZ(x))*7.1)+3.7,3)-0.44)*smoothstep(0.7,1.1,x)*smoothstep(0.,0.25,in01);
@@ -167,6 +173,7 @@ float genTerrain(vec2 p){
   float fo=dot(p,vec2(0.42,0.91)); b+=(0.010*(fbm(vec2(fo*21.,dot(p,vec2(0.91,-0.42))*1.9),3)-0.45)-0.04*sh.y)*smoothstep(0.,0.12,up);
   h=mix(h,max(b,h),smoothstep(-0.02,0.10,dz));
   h+=rocks(p)*(x<X1-0.2 ? smoothstep(0.05,0.2,dz) : 1.);
+  float bs=browStones(p); if(bs>0.) h=max(h,TOP-0.12+bs);
   return h;
 }
 float wallMask(vec3 q){ return smoothstep(0.02,0.15,bankD(q.xz)); }
@@ -195,14 +202,15 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   bas=mix(bas,vec3(0.105,0.100,0.095)*(0.7+0.6*band),0.75*smoothstep(0.50,0.68,big+0.25*(band-0.5)));             // dark skins
   bas=mix(bas,vec3(0.36,0.37,0.31),0.5*smoothstep(0.68,0.74,fbm(x*7.+31.,3))*smoothstep(0.15,0.5,dz));                // lichen
   bas=mix(bas,vec3(0.06,0.058,0.052),0.6*smoothstep(0.54,0.74,fbm(vec2(al*1.1,fo*7.)+9.,3))*smoothstep(0.1,0.5,dz));  // dark seeps down the slope
-  float warm=smoothstep(0.34,0.,dz-0.35*(fbm(x*2.2+3.,3)-0.4)); bas=mix(bas,bas*vec3(1.12,0.84,0.56),0.8*warm);        // iron where it is often wet
+  float dry=smoothstep(0.02,0.06,p.y-TOP)*step(0.001,browStones(x)); // ((v123) the stones on the brow, over the water)
+  float warm=smoothstep(0.34,0.,dz-0.35*(fbm(x*2.2+3.,3)-0.4)); bas=mix(bas,bas*vec3(1.12,0.84,0.56),0.8*warm*(1.-0.7*dry));        // iron where it is often wet
   bas*=1.-0.8*sh.y;
   // the water's own rock: smooth, with a dark amber skin. (In 128640 dry rock is 166, 154, 143 as shown, the slab under a thin sheet 107, 91, 75, the wet strip beside it 48, 33, 14)
-  float trough=1.-smoothstep(-0.05,0.10,dz);
+  float trough=(1.-smoothstep(-0.05,0.10,dz))*(1.-dry);
   vec3 worn=mix(vec3(0.019,0.015,0.011),vec3(0.054,0.044,0.031),fbm(x*4.,4))*(0.9+0.2*noise(x*60.));
   worn=mix(worn,worn*vec3(1.08,0.74,0.42),0.6*smoothstep(0.42,0.66,fbm(x*3.+5.,3)));
   bas=mix(bas,worn,0.85*trough);
-  bas*=1.-0.68*(1.-smoothstep(0.0,0.20+0.25*fbm(x*3.,3),dz))*(1.-trough);                                        // damp beside it
+  bas*=1.-0.68*(1.-smoothstep(0.0,0.20+0.25*fbm(x*3.,3),dz))*(1.-trough)*(1.-dry);                                        // damp beside it
   // moss where it is flat, damp and away from the current; leaves in the hollows of the banks
   float flat1=smoothstep(0.8,0.96,n.y);
   float mossy=max(flat1*smoothstep(0.60,0.70,fbm(x*1.9+2.,4))*smoothstep(0.7,1.2,dz),0.7*sh.y*smoothstep(0.5,0.65,noise(x*2.3+4.))*smoothstep(0.3,0.6,dz))*smoothstep(PLV+0.04,PLV+0.12,p.y);

@@ -30,8 +30,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       sound: { trickle: 0.55, plunge: 0.16, hiss: 0.05, pitch: 1.3, ref: [[0.0153, 0.00372, 0.0428], [0.0149, 0.00300, 0.0426]] }
     },
     falls: {
-      label: 'Ledge falls', sl: { mud: 0.5, lipN: 0, mwE: 0.1, mirC: 0.35, exposure: 1, con: 0.8, sat: 1.15, ambK: 2.6, canK: 0.5, canS: 0.8, canC: 0.33, canW: 0.12, milkS: 0.08, matU: 0, mirK: 1.6, milkL: 0.5, milkT: 0.8, sheetScat: 0.6, strand: 0.6, strandBig: 0.35, swellS: 1.4, chopS: 0.5, moss: 0.6, bank: 0.85, gnd: [0.95,0.97,0.93], watS: [0.3,0.14,0.12], sigK: 2, watC: [0.9,1.3,2.7], sun: [-0.35,0.72,-0.6], sunT: [1,0.98,0.94], ambT: [1,1.02,0.95], sunK: 2.2, hz: [0.72,0.82,0.86], hzA: 0.38, hz0: 3, hzL: 10, hzS: 0.5, hzY: 0.6, hzB: 1, hzH: 2.5, glow: 0.3, glowT: 1, foc: 0.35, focN: 0.4, focR: 1.2, back: 0.8, glint: 4, rimK: 0.2, gSh: [1,1,0.97], gHi: [1,1.01,1.01], vig: 0.3 }, plants: 'falls', blurb: 'A wide sheet of water spilling off a stone ledge into a pool', setup: () => SCENES.fallsWide.setup(), release: () => SCENES.fallsWide.release(), simDt: 0.003, warm: 9, fov: 0.62,
-      tall: { eye: [8, 1.3, 3.1], target: [4.2, 0.35, 3.1] }, eye: [8, 1.55, 2.7], target: [4.1, 0.62, 3.1],
+      label: 'Ledge falls', sl: { mud: 0.5, lipN: 0, mwE: 0.1, mirC: 0.35, exposure: 0.87, con: 0.8, sat: 1.15, ambK: 2.4, matK: 1, matL: 2, matT: 0.12, canK: 0.5, canS: 0.8, canC: 0.33, canW: 0.12, milkS: 0.08, matU: 0, mirK: 1.6, milkL: 0.5, milkT: 0.8, sheetScat: 0.6, strand: 0.6, strandBig: 0.35, swellS: 1.4, chopS: 0.5, moss: 0.3, bank: 0.85, gnd: [0.46,0.46,0.455], watS: [0.6,0.75,0.55], sigK: 2, watC: [1.5,1.6,3.6], sun: [-0.35,0.72,-0.6], sunT: [1,0.98,0.94], ambT: [1,1.02,0.95], sunK: 1.35, hz: [0.72,0.82,0.86], hzA: 0.2, bmS: 0.6, hz0: 3, hzL: 10, hzS: 0.5, hzY: 0.6, hzB: 1, hzH: 2.5, glow: 0.3, glowT: 1, foc: 0.35, focN: 0.4, focR: 1.2, back: 0.8, glint: 4, rimK: 0.2, gSh: [1,1,0.97], gHi: [1,1.01,1.01], vig: 0.3 }, plants: 'falls', blurb: 'A river ledge between a big boulder and broken slabs, over a deep green pool', setup: () => SCENES.fallsWide.setup(), release: () => SCENES.fallsWide.release(), simDt: 0.003, warm: 9, fov: 0.8,
+      tall: { eye: [8.57, 1.41, 2.61], target: [4.2, 0.35, 3.05] }, eye: [8.5, 1.4, 2.9], target: [4.2, 0.35, 3.2],
       post: { exposure: 0.9 },
       fix(t) { t[0] = clamp(t[0], 2.0, 7.6); t[2] = clamp(t[2], 1.5, 4.5); t[1] = t[0] < 4.0 ? 0.55 : 0.05; },
       box() { }, dist: [1.4, 7], lps: f => 78 * f, rock: 0.22,
@@ -714,7 +714,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     kn.way = E.simWay = best; c.L.wayPick = t; }
   // lifts the veil (a fill done, or a switch with nothing to fill) and shows the tool's hint, or the notice held for it
   // ((v105) the first picture may have to wait for its shaders (E.sent): the veil stays until it is out)
-  let lifting = false, shown = false; const unveil = () => { veil.classList.add('gone'); if (!shown) { shown = true; PICQ.shown(); } say(note || HINTS[tool], note ? 15000 : 6000); note = ''; };
+  let lifting = false, shown = false; const unveil = () => { veil.classList.add('gone'); if (!shown) { shown = true; PICQ.shown(); WaterSound.prepare(); } say(note || HINTS[tool], note ? 15000 : 6000); note = ''; };
   function lift() { step('filled', name); lifting = true; veilmsg.textContent = 'Drawing the first picture.'; }
   async function run(boot) {
     if (busy || dead || !started) return; busy = true;
@@ -1020,10 +1020,12 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
       const m = cur.water.metrics(), fl = L.flow, sd = def.sound, pr = L.pour[3] > 0 ? (L.pourNew && cur.S.por ? Math.min(1, 0.3 + 0.7 * Math.sqrt(cur.S.por.Q / 5e-3)) : 1) : 0;
       if (!cur.ref) cur.ref = (sd.ref && Math.abs(fl - 1) >= 0.03 ? sd.ref[window.LOWRES ? 1 : 0] : m).slice(); else if (Math.abs(fl - 1) < 0.03 && !pr && !cur.edited) for (let i = 0; i < 3; i++) cur.ref[i] += 0.02 * (m[i] - cur.ref[i]);
       const r = i => clamp(m[i] / Math.max(cur.ref[i], 1e-5), 0, 2.4);
-      WaterSound.set({ trickle: sd.trickle * Math.pow(r(0), 0.8), plunge: sd.plunge * Math.pow(r(1), 0.9) + 0.3 * pr, hiss: sd.hiss * r(2) + 0.05 * pr }, sd.pitch * (1 - 0.05 * (r(1) - 1)), !heard);
+      WaterSound.set({ trickle: sd.trickle * Math.pow(r(0), 0.8), plunge: sd.plunge * Math.pow(r(1), 0.9) + 0.3 * pr, hiss: sd.hiss * r(2) + 0.05 * pr }, sd.pitch * (1 - 0.05 * (r(1) - 1)), !heard, def.lps ? def.lps(fl) : null);
       if (!heard) { heard = true; WaterSound.wake(); }
       mLast = m;
     } else if (mTick % 10 === 0) mLast = cur.water.metrics(); // (the first read-out asked for)
+    // what knocked or went into the water just now (18c-stones-and-logs.js), as far off and as much to the side as it is from the eye
+    { const B = cur.S && cur.S.bod, u = L.cfg.unit || 1; if (B) for (const [what, d, v, p, sunk] of B.heard.splice(0)) { const e = view.eye, t = view.target, x = p[0] - e[0], y = p[1] - e[1], z = p[2] - e[2], far = Math.hypot(x, y, z) || 1, a = t[0] - e[0], b = t[2] - e[2]; WaterSound.hit(what, d, v, u * far, 0.8 * (z * a - x * b) / (Math.hypot(a, b) * far || 1), sunk); } }
     const drew = drawFrame(view, n, now); // ((v75a))
     if (lifting && drew) { lifting = false; E.sent().then(() => { if (!lifting && !busy && !dead) unveil(); }); }
     { const U = cur.S && cur.S.uw, s = U && U.on && U.st; WaterSound.under(s ? s.share : 0, s ? s.m.air : 0); } // ((v105))
@@ -1057,7 +1059,7 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
       const [w, h] = (() => { const r = canvas.getBoundingClientRect(); return [Math.max(64, r.width | 0), Math.max(64, r.height | 0)]; })();
       await E.init(w, h, { canvas, noFeat: O.noFeat });
       E.onLost = () => fail(new Error('the graphics device stopped (' + E.gpuLost + ')'));
-      E.setupPost(); WaterSound.prepare();
+      E.setupPost();
       // (v57c: only the creek waits, for its rock kit. v57d: if that fails, the page still starts, with the error on the
       // veil and the Scene button over it; refuse)
       // (v63) the scene asked for (PLAY_OPTS.scene, as the tools run it), or the one chosen while the device started
