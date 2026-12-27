@@ -770,12 +770,11 @@ fn hi(t: texture_2d<f32>, uv: vec2<f32>) -> f32 { let n = vec2<i32>(textureDimen
     // step in two draws, the same program twice: position, velocity and aux, then the water account (FC_SPLIT, FC_VOLONLY))
     const mrt = (() => { try { return E.gpu.limits.maxColorAttachmentBytesPerSample || 0; } catch (e) { return 0; } })(), ok = mrt >= 48, split = mrt < 64;
     if (split) console.info('falls: the particle step is split in two (this GPU writes at most ' + mrt + ' bytes a pixel)');
-    const FCS = { vols: null, pyr: E.pingpong(AW, AH, { fmt: 'rgba32f', nearest: true }), r: [], emitLeft: 0, kLast: 1, steps: 0, flush: false, upd: null, red0: null, red: null, pyrP: null, ctlP: null, depP: null };
+    const FCS = { vols: null, pyr: E.pingpong(AW, AH, { fmt: 'rgba32f', nearest: true }), r: [], emitLeft: 0, kLast: 1, steps: 0, flush: false, fly: null, born: null, red0: null, red: null, pyrP: null, ctlP: null, depP: null };
     A.vol = E.tex(PW, PH, { fmt: 'rgba32f', nearest: true }); B.vol = E.tex(PW, PH, { fmt: 'rgba32f', nearest: true }); E.clear(A.vol); E.clear(B.vol);
     { let w = PW, h = PH; do { w = Math.ceil(w / 8); h = Math.ceil(h / 8); FCS.r.push(E.tex(w, h, { fmt: 'r32f', nearest: true })); } while (w > 1 || h > 1); }
     const progs = () => {
-      if (FCS.upd) return;
-      FCS.upd = E.program(UPD_SRC.replace('precision highp float;', '#define FALLS_C 1\nprecision highp float;'));
+      if (FCS.fly) return;
       FCS.fly = E.program(UPD_SRC.replace('precision highp float;', '#define FALLS_C 1\n#define FC_FLY 1\nprecision highp float;'));
       FCS.born = E.program(UPD_SRC.replace('precision highp float;', '#define FALLS_C 1\n#define FC_BORN 1\n#define FC_NONE discard\nprecision highp float;'));
       // ((v73) the split step's two programs, built on every GPU so the page carries their translations)
@@ -879,7 +878,6 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
           TG ? Object.assign({ uLip: lip.b }, tgU()) : {},
           { uVol: A.vol, uAcc: LF.acc, uFP: FCS.pyr.a, uQs: L.q.a, uLipI: LF.lipI, uLipS: window.LIP_S == null ? 1 : +window.LIP_S, uLipD: window.LIP_D == null ? 1 : +window.LIP_D, uLipV: window.LIP_V == null ? 1 : +window.LIP_V, uLipP: window.LIP_P == null ? 1 : +window.LIP_P, uLipH: window.LIP_H == null ? 1 : +window.LIP_H, uLipT: window.LIP_T == null ? 0.33 : +window.LIP_T, uLipG: window.LIP_G == null ? 1 : +window.LIP_G, uChn: [window.CHN == null ? 1 : +window.CHN, window.CHN_B == null ? 0.92 : +window.CHN_B], uLipB: window.LIP_B == null ? 1 : +window.LIP_B, uLipE: window.LIP_E == null ? 2 : +window.LIP_E, uEmN: em, uEmitK: 1 / FCS.kLast, uFlush: FCS.flush ? 1 : 0, uSdx: LF.dx, uSN: SN, uNL: NL });
         if (split) { E.draw({ p: FCS.updA, U: UU, target: [B.pos, B.vel, B.aux] }); E.draw({ p: FCS.updB, U: UU, target: [B.vol] }); }
-        else if (window.DROPS_ONE) E.draw({ p: FCS.upd, U: UU, target: [B.pos, B.vel, B.aux, B.vol] });
         else for (const p of [FCS.fly, FCS.born]) E.draw({ p, U: UU, target: [B.pos, B.vel, B.aux, B.vol] });
         FCS.flush = false; FCS.dirty = true; },
       // once a frame, after the steps: landings and births summed per cell, then into the grid and off the accounts
@@ -893,7 +891,7 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
     P.fallsReset = () => { if (FCP) FCP.reset(); };
     // (tests, data) the quanta in flight now: carried by live particles (vol.x), how many carry any, the most one carries
     P.fallsFlight = () => new Promise((res, rej) => E.read(A.vol, PW, PH, a => { let s = 0, n = 0, m = 0; for (let i = 0; i < PW * PH; i++) { const x = a[4 * i]; if (x > 0) { s += x; n++; if (x > m) m = x; } } res({ quanta: s, n, m }); }, rej));
-    P.tmNames = () => [[pUpd, 'drops move'], [FCS.upd, 'drops move'], [FCS.fly, 'drops move'], [FCS.born, 'drops move'], [FCS.updA, 'drops move'], [FCS.updB, 'drops move'], [pImp, 'landing count'], [FCS.depP, 'landings'], [FCS.red0, 'births'], [FCS.red, 'births'], [FCS.pyrP, 'births'], [FCS.ctlP, 'births'], [pHit, 'rock hits'], [pPyr, 'rock hits']]; // ((v87) for Measure)
+    P.tmNames = () => [[pUpd, 'drops move'], [FCS.fly, 'drops move'], [FCS.born, 'drops move'], [FCS.updA, 'drops move'], [FCS.updB, 'drops move'], [pImp, 'landing count'], [FCS.depP, 'landings'], [FCS.red0, 'births'], [FCS.red, 'births'], [FCS.pyrP, 'births'], [FCS.ctlP, 'births'], [pHit, 'rock hits'], [pPyr, 'rock hits']]; // ((v87) for Measure)
     P.__fcs = { get: () => ({ emitLeft: FCS.emitLeft, kLast: FCS.kLast, steps: FCS.steps, flush: FCS.flush, dirty: !!FCS.dirty }), set: o => { for (const k of ['emitLeft', 'kLast', 'steps', 'flush', 'dirty']) if (o[k] !== undefined) FCS[k] = o[k]; } }; // ((v75b))
     P.fallsCtl = () => new Promise((res, rej) => E.read(FCS.pyr.a, AW, AH, a => res({ T: a[4 * (OX[NL] + 1)], m: a[4 * (OX[NL] + 1) + 1], p: a[4 * (OX[NL] + 1) + 2], D: a[4 * (OX[NL] + 1) + 3], NL, AW, AH }), rej));
   }
