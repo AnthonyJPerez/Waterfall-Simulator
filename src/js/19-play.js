@@ -262,7 +262,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     const q = v => Math.max(64, Math.round(v / 4) * 4);
     if (O.scale) { const k = O.out || 1; return [q(w * O.scale), q(h * O.scale), q(w * O.scale) * k, q(h * O.scale) * k]; }
     let ow = cssW * dprN, oh = cssH * dprN; const up = (O.minOut || (window.SHARP2K && window.QUALITY !== '1080' ? 1440 : 1080)) / Math.min(ow, oh); if (up > 1) { ow *= up; oh *= up; }
-    if (LITE_OUT) { const k = (O.minOut || 720) / Math.min(ow, oh); ow *= k; oh *= k; } // ((v81) the browser scales it up to the screen)
+    if (LITE_OUT) { const k = (O.minOut || window.DRAW_PX) / Math.min(ow, oh); ow *= k; oh *= k; } // ((v81) the browser scales it up to the screen)
     const oc = (window.QUALITY === '1080' || window.SHARP ? 1920 : 2560) / Math.max(ow, oh); if (oc < 1) { ow *= oc; oh *= oc; }
     if (level < 0 && window.SHARP) level = 5; // (Sharp: start part-way and let the frame rate settle it)
     if (level < 0) { // start near the amount of drawing the device type has handled so far; the frame rate then moves it
@@ -838,10 +838,10 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // (v109) a picture quality that does not open on this device: back to the usual one, by a reload as the button makes it (PICQ in 01-options.js).
   // Not when a picture was out already and the device stopped later: that level does open here
   function stepDown(err) {
-    if (!PICQ.asked() || shown && !busy || err && (err.noGPU || err.assets)) return false;
-    try { const k = target || name; sessionStorage.setItem('creeklab-fell', JSON.stringify([window.QUALITY, String(err && err.message || err).slice(0, 140)]));
+    if (!PICQ.asked() || shown && !busy && !(performance.now() - pxAt < 20000) || err && (err.noGPU || err.assets)) return false; // ((v122) pxAt: 1080p was only just switched on)
+    try { const k = target || name; sessionStorage.setItem('creeklab-fell', JSON.stringify([PICQ.level(), String(err && err.message || err).slice(0, 140)]));
       if (k && !refused[k]) sessionStorage.setItem('creeklab-scene', k); PICQ.drop(); } catch (e) { return false; }
-    veilUp(QN[window.QUALITY] + ' does not open on this device. Going back to ' + QN[PICQ.usual] + '.'); setTimeout(() => location.reload(), 60); return true;
+    veilUp(QN[PICQ.level()] + ' does not open on this device. Going back to ' + QN[PICQ.usual] + '.'); setTimeout(() => location.reload(), 60); return true;
   }
   function fail(err) {
     dead = true; console.error(err); closePicker(); if (stepDown(err)) return;
@@ -898,17 +898,19 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     E.fixHold = false; profiling = false;
   }
   $('measure').addEventListener('click', measure);
-  // picture quality: Auto -> Sharp -> 2K. The terrain size is chosen when the page starts, so switching reloads it
-  const QN = { native: 'Native', auto: 'Auto', sharp: 'Sharp', '1080': '1080p', '2k': '2K' }, QNEXT = { native: 'auto', auto: 'sharp', sharp: '1080', '1080': '2k', '2k': window.LOWRES ? 'native' : 'auto' };
-  const sharpBtn = $('sharp'); sharpBtn.textContent = QN[window.QUALITY]; sharpBtn.setAttribute('aria-label', 'Picture quality: ' + QN[window.QUALITY]);
-  if (window.QUALITY !== 'auto' && window.QUALITY !== 'native') sharpBtn.classList.remove('ghost');
-  if (window.LOWRES) sharpBtn.title = 'Picture quality: Native (every pixel at 720 across), Auto (smoothest, water drawn smaller), Sharp (as sharp as 30 fps allows), 1080p and 2K (lower frame rate)';
+  // picture quality. On a phone the button changes between 720p and 1080p, at once (DRAW_PX in 01-options.js); Auto, Sharp and 2K open there by the
+  // address (#auto, #sharp, #2k). Elsewhere: Auto -> Sharp -> 1080p -> 2K. The size of the ground is chosen when the page starts, so those reload it
+  const QN = { native: '720p', auto: 'Auto', sharp: 'Sharp', '1080': '1080p', '2k': '2K' }, QNEXT = window.LOWRES ? {} : { auto: 'sharp', sharp: '1080', '1080': '2k', '2k': 'auto' };
+  let pxAt = -1e9; const sharpBtn = $('sharp'), sharpShow = () => { const q = PICQ.level(); sharpBtn.textContent = QN[q]; sharpBtn.setAttribute('aria-label', 'Picture quality: ' + QN[q]); sharpBtn.classList.toggle('ghost', q === 'auto' || q === 'native'); };
+  sharpShow(); if (window.LOWRES) sharpBtn.title = 'Picture quality: 720p, or 1080p with 2.25 times as many dots and fewer pictures a second';
   sharpBtn.addEventListener('click', () => {
-    const q = QNEXT[window.QUALITY]; try { localStorage.setItem('creeklab-quality', q); localStorage.setItem('creeklab-q96', '1'); localStorage.removeItem('creeklab-2k'); } catch (e) {}
+    const now = window.QUALITY === 'native', q = now && window.DRAW_PX === 720 ? '1080' : QNEXT[window.QUALITY] || 'native'; try { localStorage.setItem('creeklab-quality', q); localStorage.setItem('creeklab-q96', '1'); localStorage.removeItem('creeklab-2k'); } catch (e) {}
+    if (now) { window.DRAW_PX = q === '1080' ? 1080 : 720; pxAt = performance.now(); if (/#(native|1080p)(?![\w-])/.test(location.hash.replace(/[&,;+]/g, '#'))) history.replaceState(null, '', location.pathname + location.search + (/#tune(?![\w-])/.test(location.hash.replace(/[&,;+]/g, '#')) ? '#tune' : ''));
+      sharpShow(); say(q === '1080' ? '1080p: 2.25 times as many dots, so fewer pictures a second.' : '720p: every pixel drawn at 720 across.'); return; } // (the next picture is drawn at that size: applySize)
     // ((v63b) the reload opens the scene showing, or the one being built: handed over in this tab's session storage, out of
     // the address, and read once by boot)
     const back = (busy && target) || name; try { if (back && !refused[back]) sessionStorage.setItem('creeklab-scene', back); } catch (e) {}
-    say({ native: 'Switching to Native: every pixel drawn, 720 across.', auto: 'Switching to Auto: smoothest, drawn smaller.', sharp: 'Switching to Sharp: as sharp as 30 frames a second allows.', '1080': 'Switching to 1080p: every pixel drawn, up to 1920 across.', '2k': 'Switching to 2K: every pixel drawn, lower frame rate.' }[q]);
+    say({ native: 'Switching to 720p: every pixel drawn at 720 across.', auto: 'Switching to Auto: smoothest, drawn smaller.', sharp: 'Switching to Sharp: as sharp as 30 frames a second allows.', '1080': 'Switching to 1080p: every pixel drawn, up to 1920 across.', '2k': 'Switching to 2K: every pixel drawn, lower frame rate.' }[q]);
     const tn = /#tune(?![\w-])/.test(location.hash.replace(/[&,;+]/g, '#')); // ((v75b) the tuning panel stays across the reload)
     if (q === (window.LOWRES ? 'native' : 'auto')) history.replaceState(null, '', location.pathname + location.search + (tn ? '#tune' : '')); else location.hash = (q === '1080' ? '1080p' : q) + (tn ? '&tune' : '');
     setTimeout(() => location.reload(), 60);
