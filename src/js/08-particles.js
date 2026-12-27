@@ -285,6 +285,9 @@ precision highp float; precision highp sampler2D;
     return vec3(w.x-vh.x*dl/su, -4.905*(a2*a2-a*a)/U, w.y-vh.y*dl/su); }
   // the surface of a cell's water, where it carries a fair part of a flow qn (uLipE 1: with what its speed is worth on top)
   float fcHead(ivec2 c, float qn){ vec4 a=texelFetch(uQs,clamp(c,ivec2(0),uSN-1),0); float q2=dot(a.yz,a.yz); return a.x>1e-4 && q2>=0.09*qn*qn ? a.w+a.x+(uLipE>1.5 ? 0. : q2/(a.x*a.x*19.62)) : -1e9; }
+  // (which blocks of places are born in this pass: one in each run of 1 / bp blocks, at a place that changes, so their number is the same in every pass. With dice for each block it swung by an eighth in Dribbly stream)
+  float bornL(float s){ return s+hash12(vec2(s*0.7131+1.9,uTime*7.13+0.3)); }
+  bool bornIn(float u, float bp){ float s=floor(u), a=bornL(s), b=bornL(s+1.); return (a>=u && a<u+bp) || b<u+bp; }
   bool fcEmit(float id, inout vec4 p, inout vec4 v, inout vec4 ax, inout vec4 vol){
     vec4 ctl=texelFetch(uFP,ivec2(fcOx(uNL)+1,0),0);
     vec3 h=hash33(vec3(id*0.4371+3.17, uTime*23.9+1.3, id*0.0137+uTime*0.77));
@@ -293,7 +296,7 @@ precision highp float; precision highp sampler2D;
     // five held one or two births. So the lot falls on whole blocks of 4 x 4 places first, at least one block in 64, and then on places in them: as many
     // births as before, each at a lip cell of its own
     float pb=min(ctl.z*uEmitK*uEmN,1.), bp=max(pb,0.015625); int ii=int(id+0.5), bi=(ii/${4 * PW})*${PW / 4 | 0}+(ii%${PW})/4;
-    if(ctl.x<=0. || h.x*bp>=pb || hash12(vec2(float(bi)*0.7131+1.9,uTime*7.13+0.3))>=bp) return false;
+    if(ctl.x<=0. || h.x*bp>=pb || !bornIn(float(bi)*bp,bp)) return false;
 #else
     if(ctl.x<=0. || h.x>=ctl.z*uEmitK) return false;
 #endif
@@ -657,8 +660,8 @@ precision highp float; precision highp sampler2D;
   }`;
   const pUpd = E.program(UPD_SRC); // (v66)
   P.time = 0; P.box = box;
-  P.steps = function (n, dt) { // ((v87) n steps, in one pass; one at a time where the scene asks for it: cfg.eachStep)
-    if (cfg.eachStep || window.PMERGE === 0) {
+  P.steps = function (n, dt) { // ((v87) n steps, in one pass; window.PMERGE = 0: one at a time)
+    if (window.PMERGE === 0) {
       for (let i = 0; i < n; i++) P.step(dt); return; }
     for (; n > 0; n -= 16) P.step(dt, Math.min(n, 16)); };
   P.step = function (dt, mk = 1) {
