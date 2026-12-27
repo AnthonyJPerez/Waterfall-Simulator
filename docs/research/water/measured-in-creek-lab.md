@@ -254,6 +254,7 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   along the crests (`spkC`). Rock slide's pool, dots that stand out: 9.9% before, 6.7% now, 128640 5.6%. How uneven the flashes lie (as above, box over the whole pool): 1.59 and 1.55, film 1.62.
   **Failed:** drawing the patches out alone (fewer flashes, no bands to be seen); letting the current's speed decide (a pool beside a fall is slow but rough: the blots went and nothing took their place, so the fine waves' own
   slope decides now); strokes 2.6 times as long as high (they looked like rain).
+  From near a flash stays small: the sun's picture in a wave a hand wide is a quarter of a millimetre. They were let grow to 5.5 dots and looked like strewn rice; now 3 (second of `spkL`), and more of them.
 - **None below 0.23 m/s.** Above it two sets stand on running water: long ones of 0.55 U² m (Dolcetti 2016, Horoshenkov 2013, and our own fit) and fine ones by surface tension, 10 mm at 0.25
   m/s, 6 at 0.3, 4 at 0.35, 3 at 0.4, 2 at 0.5. Height about 7.4 mm × U^2.8, ± 28%.
 - **On film the fine ones flicker,** gone in under 0.1 s; only 1 to 2% of the pattern stands still. That is the waves' own beat: a ripple of 1 cm swings 25 times a second
