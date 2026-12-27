@@ -40,14 +40,14 @@ import { SCENES } from './09-scene-forest-creek.js';
 ${CK.ROCK_GLSL}
 const float CZ=3.;       // the plot's middle line
 const float DIP=0.013;   // the beds lie a degree out of level across the stream, lower on its right side as the camera sees it: more water runs there
-const float PLV=0.33;    // the pool's level at the normal flow: its outlet ledge and 5 cm of water
+const float PLV=0.30;    // where the water below the main ledge begins, about its level at the normal flow
 // the beds of rock from the top down, one row each. A: x where the bed breaks off on the middle line, how that edge slants (m along the stream
 // for each metre across), how wide its blocks are, how far they stand out or back. B: the bed's level at its edge, how much its blocks differ in height, how
 // far its broken face leans, how steeply its blocks may tilt
 vec4 bedA(int i){ if(i==0) return vec4(1.15,0.16,0.80,0.10); if(i==1) return vec4(1.95,-0.10,0.62,0.12); if(i==2) return vec4(2.68,0.12,0.75,0.12);
   if(i==3) return vec4(3.62,-0.06,0.66,0.15); if(i==4) return vec4(3.62,-0.06,0.66,0.15); if(i==5) return vec4(6.35,0.18,0.70,0.16); if(i==6) return vec4(7.25,-0.12,0.60,0.12); return vec4(8.4,0.,0.80,0.); }
 vec4 bedB(int i){ if(i==0) return vec4(0.98,0.018,0.05,0.03); if(i==1) return vec4(0.895,0.020,0.05,0.04); if(i==2) return vec4(0.83,0.022,0.06,0.045);
-  if(i==3) return vec4(0.70,0.055,0.07,0.035); if(i==4) return vec4(0.50,0.050,0.09,0.05); if(i==5) return vec4(0.29,0.022,0.06,0.03); if(i==6) return vec4(0.215,0.020,0.05,0.04); return vec4(0.14,0.015,0.05,0.03); }
+  if(i==3) return vec4(0.70,0.055,0.07,0.035); if(i==4) return vec4(0.50,0.050,0.09,0.05); if(i==5) return vec4(0.235,0.022,0.06,0.03); if(i==6) return vec4(0.180,0.020,0.05,0.04); return vec4(0.125,0.015,0.05,0.03); }
 // the block of a bed at y (m along its edge): its number, how far the nearest joint is and where its middle lies. w: usual width; s: which bed
 vec3 blockAt(float y, float w, float s){
   float u=y/w+s*3.7, i=floor(u), a=0.6*hash12(vec2(i,s)); if(u-i<a) i-=1.;
@@ -64,7 +64,7 @@ float beds(vec2 p){
     float y=B.x+DIP*z+0.07*w.y+(B.y*2.*(r.y-0.5)+B.w*2.*t.y*(along-b.z))*at+B.w*(2.*t.x*at+0.5)*clamp(dx,-1.1,0.);
     if(i==3) y+=(0.03-0.075*cos(5.03*(b.z+1.25)))*at;  // every other block of the main ledge has lost its top: the water leaves in separate bundles, as in the film, with bare rock between
     if(i==0) y-=0.10*smoothstep(0.85,0.5,p.x);                                                       // the run above the first ledge is a shallow pool
-    if(i==5) y=mix(0.235-0.03*smoothstep(0.6,-1.4,z)*smoothstep(5.4,4.4,p.x)+0.10*w.y,y,smoothstep(4.2,6.1,p.x)); // the pool under the main ledge shoals toward its outlet
+    if(i==5) y=mix(0.285-0.022*(p.x-4.)+DIP*z+0.13*w.y-0.055*smoothstep(4.45,3.95,p.x),y,smoothstep(4.9,6.2,p.x)); // no pool under the main ledge: worn rock that falls 2 cm a metre, a hand of water on it, scoured a little where the water strikes
     y-=(0.01+0.035*r.x)*smoothstep(0.02,0.004,b.y)*at*step(i==5 ? 5.4 : 0.,p.x);                      // the open joint beside it
     h= i==0 ? y : mix(h,min(y,h+0.01),f);                                                            // (where the bed above has thinned out, the next one simply carries on)
     // the edge: blocks stand out or back, corners at the joints are knocked off. The main ledge breaks in two: where the lower bed stands out there is a tread half way down
@@ -73,8 +73,8 @@ float beds(vec2 p){
     float k=clamp((dx-e)/(B.z*(0.7+3.2*r.y*r.y)+0.05*noise(p*5.+s)),0.,1.); f=k*k*(3.-2.*k);
     float m=f*(i<3||i>4 ? 2. : 4.)+1.2*(noise(vec2(p.y*3.,s*3.+p.x))-0.5)*4.*f*(1.-f), q=floor(m); f=mix(f,clamp((q+smoothstep(0.45,1.,m-q))/(i<3||i>4 ? 2. : 4.),0.,1.),0.75*smoothstep(0.02,0.15,f)*smoothstep(1.,0.85,f));
   }
-  // troughs that the stream has worn along weak joints: two over the main ledge, most of the water finds the wider one, and its run on through the shoal below
-  vec3 g=vec3(p.y-1.75-0.22*sin(p.x*1.4+0.6),p.y-4.62-0.12*sin(p.x*2.1),p.y-1.55-0.25*sin(p.x*1.1+2.)); h-=(0.075*exp(-g.x*g.x*7.)+0.052*exp(-g.y*g.y*14.))*smoothstep(1.,1.9,p.x)*smoothstep(3.6,2.7,p.x)
+  // troughs that the stream has worn along weak joints: three over the main ledge, most of the water finds the widest one, and its run on through the shoal below
+  vec3 g=vec3(p.y-1.75-0.22*sin(p.x*1.4+0.6),p.y-4.62-0.12*sin(p.x*2.1),p.y-1.55-0.25*sin(p.x*1.1+2.)); float gm=p.y-3.0+0.55*smoothstep(3.1,1.7,p.x); h-=(0.075*exp(-g.x*g.x*7.)+0.052*exp(-g.y*g.y*14.)+0.050*exp(-gm*gm*16.))*smoothstep(1.,1.9,p.x)*smoothstep(3.6,2.7,p.x)
     +0.085*exp(-g.z*g.z*5.)*smoothstep(4.6,5.6,p.x);
   return h; }
 void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-49.); h=0.1; }
@@ -88,8 +88,8 @@ float rockAt(vec2 p, vec2 c, vec2 r, float a, float H, float sd){
 // stones by hand: middle and radii; turn, height, number, and the level of the rock they lie on. Two blocks fallen from the main ledge, cobbles on the shoal in front, a slab left by a flood
 vec4 stA(int i){ if(i==0) return vec4(4.36,1.88,0.24,0.18); if(i==1) return vec4(4.55,1.30,0.20,0.15); if(i==2) return vec4(5.75,4.15,0.13,0.10); if(i==3) return vec4(5.98,4.02,0.10,0.08);
   if(i==4) return vec4(5.70,4.42,0.16,0.12); if(i==5) return vec4(6.05,4.38,0.08,0.07); if(i==6) return vec4(5.30,3.55,0.10,0.09); if(i==7) return vec4(1.55,4.95,0.62,0.26); if(i==8) return vec4(6.55,1.55,0.26,0.20); return vec4(4.75,4.55,0.12,0.09); }
-vec4 stB(int i){ if(i==0) return vec4(0.5,0.38,1.3,0.117); if(i==1) return vec4(2.0,0.30,4.1,0.118); if(i==2) return vec4(1.2,0.17,2.2,0.262); if(i==3) return vec4(0.3,0.13,5.7,0.277);
-  if(i==4) return vec4(-0.6,0.15,3.4,0.255); if(i==5) return vec4(0.9,0.08,0.6,0.281); if(i==6) return vec4(1.7,0.09,2.9,0.217); if(i==7) return vec4(1.45,0.22,1.9,0.916); if(i==8) return vec4(0.4,0.16,3.1,0.157); return vec4(0.2,0.10,5.1,0.165); }
+vec4 stB(int i){ if(i==0) return vec4(0.5,0.38,1.3,0.150); if(i==1) return vec4(2.0,0.30,4.1,0.147); if(i==2) return vec4(1.2,0.17,2.2,0.217); if(i==3) return vec4(0.3,0.13,5.7,0.225);
+  if(i==4) return vec4(-0.6,0.15,3.4,0.212); if(i==5) return vec4(0.9,0.08,0.6,0.227); if(i==6) return vec4(1.7,0.09,2.9,0.202); if(i==7) return vec4(1.45,0.22,1.9,0.916); if(i==8) return vec4(0.4,0.16,3.1,0.122); return vec4(0.2,0.10,5.1,0.191); }
 float stones(vec2 p){ float h=-9.; for(int i=0;i<10;i++){ vec4 a=stA(i), b=stB(i); if(distance(p,a.xy)<1.2*max(a.z,a.w)) { float r=rockAt(p,a.xy,a.zw,b.x,b.y,b.z); if(r>0.) h=max(h,b.w-0.02+r); } } return h; }
 // metres outside the stream's own rock
 float bankD(vec2 p){ float w=0.5*(fbm(p*0.7+3.,3)-0.45)+0.06*(noise(p*5.)-0.5); return max(0.62+w-p.y,p.y-5.38+w); }
@@ -105,6 +105,7 @@ float genTerrain(vec2 p){
   float sd=p.y<CZ ? 21.5 : 24.5; vec3 jb=blockAt(p.x+0.45*up*(p.y<CZ ? 1. : -1.)+0.22*(noise(p*2.3)-0.5),0.85,sd); vec2 jr=hash22(vec2(jb.x,sd)); // (blocks of their own, so no sheet runs on level along the stream)
   float b=base+0.045+(0.12+0.18*jr.x)*smoothstep(0.,0.10+0.25*jr.y,up)+0.42*smoothstep(0.1+0.35*jr.x,1.2,up)+0.34*(fbm(p*0.9+3.,3)-0.45)*smoothstep(0.05,0.8,up), th=0.075+0.09*jr.y, n=(b+0.05*(fbm(p*3.1+5.,3)-0.5))/th+jr.x, fl=floor(n);
   b=mix(b,(fl+smoothstep(0.25,0.75,n-fl)-jr.x)*th,0.75)-0.05*smoothstep(0.05,0.,jb.y)*smoothstep(0.05,0.3,up)+0.014*(fbm(p*7.,3)-0.5);
+  b+=0.17*exp(-pow((p.x-3.32)/0.36,2.))*step(p.y,CZ); // the hard bed that makes the main ledge stands up beside it: no water slips past its end and down along the bank
   h=mix(h,max(b,h),smoothstep(-0.03,0.08,dz));
   h=max(h,stones(p));
   return h; }
