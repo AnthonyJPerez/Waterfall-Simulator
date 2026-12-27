@@ -56,10 +56,11 @@
   0.43 to 0.73 on seven films (5301229 0.63, 358693 0.73, 128640 0.65, 159627 0.63, 31201867 0.54, 57400 0.51, 3787744 0.43). Ours, frozen: 0.6 to 0.7, and crumbs in the shade.
   Open for 1/100 s Forest creek is at 0.41 with fine detail as strong as in 5301229; 1/50 s was softer than any film (0.24 to 0.39). Films in the sun (358693, 128640) are as crisp as ours
   frozen, so in a scene with more sun than its exposure needs the shutter is closed. Only white water is drawn out. **Failed:** to draw out every dot of water. The bed seen through clear
-  water stands still, and it went out of focus. Set to 1/125 s, between the two measures. **Where a fall lands** the picture may run on into the pool, though that is nearer, and the pool's heap
+  water stands still, and it went out of focus. Set to 1/333 s: three scenes on a real card, falls in Forest creek, Garden falls and Small creek, give
+  0.63 to 0.69 frozen, 0.57 to 0.59 at 1/500 s, 0.52 at 1/333, 0.49 to 0.50 at 1/250, 0.41 to 0.43 at 1/125, where Garden falls looked like rain, all dashes of one length. **Where a fall lands** the picture may run on into the pool, though that is nearer, and the pool's heap
   keeps its own current unless a strand covers it; without that a clean arched line crossed the foot of Dribbly stream's fall.
-- **Water ends where it is wet.** The mesh reaches one cell past the wet edge, over dry stone. White water on a steep face was drawn that far (`edS`, 0 = as before): pale pieces with straight
-  edges on a stone's shoulder. In a pool the shore cuts it.
+- **Where water on a steep stone ends in a straight line,** it is the water's mesh going into the stone: a dry corner beside water stands at the water's level, up to 13 cm below the top of
+  the stone there. **Failed:** to fade the white over the last wet cell (it dives before the fade begins), and to put that corner on the stone itself: pools then climb the stones as tents.
 - **A fall's free side sways by centimetres only after half a metre.** Shifted by 2 cm, falls of 40 cm between two stones were bars with black slits.
 - **From a smooth lip a sheet stays clear glass until it lands,** even after 3 m; the first ledge turns it white (lab films, [../films/kinds-of-water.md](../films/kinds-of-water.md), kind 19).
   So height alone must not whiten a small fall.
