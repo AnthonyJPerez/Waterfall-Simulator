@@ -1,5 +1,40 @@
 # Versions
 
+## v121 (27 December 2026)
+
+Small water, seventh part: a new Garden falls, wet rock, and less work for each picture. `dist/creek-lab.html` sha256 `afb1bdd9013ce50371aa499a187f13ba163f149338bc0f2ee2956c30bfc9f5ca`
+
+Speed, every scene
+- The water costs about half: each dot of it is worked out once, in an order that suits graphics cards, and what foam and bubbles hide is left out. The picture is meant to be the same, so there is no switch.
+- The lists of drops are added up by 64 threads at once.
+
+Garden falls
+- It is a new fall: 34 litres a second come down over blocks wedged into a gully, in steps of 7 to 28 cm and in two streams that meet on a shelf. It was four equal, straight steps in a walled box. This is the bed's shape, so there is no switch.
+- Its rock is broken into flat faces in rust, cream, grey and slate, and ferns grow in the joints.
+
+Rock, moss and plants
+- Wet rock shines along its layers and cracks: a film of water mirrors the wood behind you. In the shade it was nearly black, with hardly a glint (`wgl: [0, 0.25, 0.004, 9]`).
+- Moss is a little greyer, as in the owner's fern film.
+- Spring pool's skunk cabbage has folded leaves with veins. They were flat card.
+- Shade on a sunlit log has no small squares any more, and a log has one leaf shadow, not a second one like a fence.
+
+Running water
+- Quiet water mirrors soft ripples, without hard lines one dot high or loose dots (`mirW: [0, 60]`).
+- The sun flashes in short strokes in bands along the waves. It lay on them as smooth white blots, with loose points beside (`spkW: [0.04, 0, 0, 0]`, `spkL: [1, 5.5]`, `spkC: [1, 0.5, 0.75, 3.5]`, `spkP: 0.1`).
+- On thin fast water it glints in fine points. The glints ran together into pale crumbs (`thG: 0`).
+- The lip of Ledge falls is clear. A turquoise strip ran along it (`pthW: 0`).
+- Rock shoals at its highest flow has no comb of dark stripes along the foam (`runH: [0, 1.6]`).
+
+Falling water
+- A fall that goes round the end of a ledge stays one sheet, and the free edges of a sheet draw in on the way down. At a corner it split in two like a tent (`window.LIP_V = 0`, `window.LIP_P = 0` before the page loads).
+- Splash that flies off a stone is torn, clear water. At high flow it was white balls (`tufG: 0`).
+
+Cost
+- The whole picture, phone size, on a desktop graphics card, with the view still, against v120: Forest creek 36 % less, Rock shoals 31 %, Small creek 27 %, Ledge falls 24 %, Garden falls 23 %, the gravel stream 18 %. All but
+  Forest creek are now cheaper than in v119 too. What a phone makes of it is not measured.
+- While the view turns: 12 to 26 % less than in v120 in five scenes. The gravel stream is dearer there, by a fifth: the film on wet stones is worked out for its whole bed, also where water covers it. The next version leaves that out.
+
+
 ## v120 (27 December 2026)
 
 Small water, sixth part: real leaves, moss and rock, a cascade. `dist/creek-lab.html` sha256 `e2308ba5144c71feb6000fa032750266b407ca865640f6e2c550735e72ddbc2f`
