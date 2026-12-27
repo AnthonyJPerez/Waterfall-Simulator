@@ -10,7 +10,7 @@
 | The skills `visual-validation`, `temporal-stability`, `water-optics` and `plants-and-rock`, adapted from [Threejs-Awesome-Graphics-Agent-Skills](https://github.com/scottstts/Threejs-Awesome-Graphics-Agent-Skills/tree/9384ecd) (commit 9384ecd) | `.claude/skills/` | MIT, below |
 | Inter and Space Grotesk, loaded from Google Fonts when the page opens (not in this repository) | `src/index.html` | SIL Open Font License 1.1 |
 
-The plants (`assets/pnw/`) were made for this project.
+The plants (`assets/pnw/`) and the cushion of moss (`assets/ground/moss_cushion_*.webp`) were made for this project.
 
 three.js, Tweakpane and Jolt come from npm, in the versions `package-lock.json` pins, and go into the built page. Their licence notes stay in it. The tools
 that only build and check the page (Vite, vite-plugin-singlefile, TypeScript, Playwright) are listed in `package.json`; nothing of them is in the page.

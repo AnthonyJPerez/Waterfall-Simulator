@@ -26,6 +26,14 @@
 - **The push of pool and pocket on a landing sheet** counts only above the pocket's floor. Taken at full depth, water piled up at the foot of falls: 1.4 cm over the pool in Forest creek, 0.1
   after. A flat floor, Rand's drop test, cannot show this mistake.
 - **Never add random depth to make water look alive.** Up to 1 cm at each step's foot, only where water stood, made 4.6 L/s from nothing in Garden falls.
+- **A lip is where the water itself goes down** (`lipS`, version 118). Up to 117 the glassy strip was wherever the rock drops 5 to 15 cm within 28 cm downstream, also at the edge of a stone deep
+  under a pool: at 84 L/s that cut a black hole into the closed foam of Small creek's front pool. Now the surface has to go down 2 to 6 cm there too. **Failed:** to blame the film rules
+  (`lipR`) for it. Drawing without the water's surface showed the hole was clear water, not a gap, and the kept water showed the pool's level hardly changes across the stone.
+- **The first centimetres of a fall are as clear as the pool behind them** (`veilC`, version 118). In front of a pool deeper than 10 to 17 cm the lip hid 92 % of the rock behind it under one blue-green
+  tone, whatever the water. It now lets through exp(-1.5 σ D) for a pool D deep: 85 to 93 % for 30 cm of Small creek's water. Most of the blue-green was the mirror, though: open sky, even in a gorge, and
+  small waves that added up to 0.38 of it where still water mirrors 0.05. It now mirrors the rock it faces, and the waves add in step with what the slope mirrors.
+- **A mark kept in the sign of a number leaves a dark outline.** The bubble map's density is negative where water shoots down rock. Between such a cell and a pool full of bubbles the picture reads it
+  halfway, near 0: a thin black line without air. Where fast water less than 25 cm deep is white, the four cells are now read one by one (`lipS`).
 - **How to find such a leak:** run the same kept water twice with only the length of the steps changed, add up grid, waiting and flying water, and see whether the totals part.
 
 ## Water in the air
@@ -117,6 +125,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   from low down is as green as if it were two or three times as deep (`sigP`). With it, and each water's own absorption ([under-water.md](under-water.md)), pools a hand deep are clear and brown.
 - **A splash is lumps and drops with air between.** Drawn in one tone from its middle to its rim it looks like torn paper; white only in the middle and threads a few millimetres wide do not
   (Rock slide's foot, `splT`).
+- **From near a flung lump is clear,** grey and see-through, with a dark outline and small bright points where it mirrors or gathers the light (boulder-weir-sharp). Drawn white all over, at 84 L/s in Small creek,
+  the lumps looked like crumbs of popcorn (`tufG` 0). Only where a drop is wider than a picture dot; farther off the points melt into white.
 
 ## Fast water down rock
 
@@ -154,6 +164,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   shooting water draws them out, from a Froude number of 1 to 2.2 (`spkF`).
 - **Sun flashes:** dots 0.15 brighter, in linear light, than the median of 15 × 15 dots around them. 128640 has 22 to 36 in a thousand dots on the foam past the landing and 8 to 27 on the clear
   pool, by where the box is put. Ours had 7 and 5. Doubling the chance of a glint hardly helped; halving its size from 12 to 5 mm brought 12 and 9 (`spkS`, `spkN`).
+- **Flashes come in patches,** because waves come in groups. How much their number differs from block to block of 16 dots, against pure chance (1): 1.50 on 128640's clear pool, 1.27 with a chance that
+  is the same everywhere, 1.55 with patches of 7 to 12 cm that come and go within a second or so (`spkP` 0.1). As many flashes as before, to a tenth.
 - **None below 0.23 m/s.** Above it two sets stand on running water: long ones of 0.55 U² m (Dolcetti 2016, Horoshenkov 2013, and our own fit) and fine ones by surface tension, 10 mm at 0.25
   m/s, 6 at 0.3, 4 at 0.35, 3 at 0.4, 2 at 0.5. Height about 7.4 mm × U^2.8, ± 28%.
 - **On film the fine ones flicker,** gone in under 0.1 s; only 1 to 2% of the pattern stands still. That is the waves' own beat: a ripple of 1 cm swings 25 times a second
@@ -177,6 +189,11 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   a 55 cm grid, slow the gravel stream from 0.415 to 0.370 m/s (flow over cross-section, 32 L/s) and leave 55% of it over a Froude number of 0.41. 14 stones look scattered and slow it almost
   as much (0.377). Cones with flat cuts looked like thimbles: a stream wears stones round (`RIFFLE_ROCKS`).
   In the kept water half of them stood out by more than 4 cm, up to 9, and looked too tall; lower ones of 21 to 30 cm (half under 2 cm) keep the same mean speed, 0.37 m/s.
+- **A creek's steps are rows of single blocks,** not a ruled edge (films 41600391, 5717357, creek-through-ferns). In Small creek each step's edge is now cut into blocks 10 to 25 cm wide, broken off up to
+  7 cm back or forth, their tops up to 2 cm higher or lower than the next one's, with a joint between. A lip's depth is 1 to 3 cm there, so 2 cm is as much as the tops may differ: the eleven steps
+  still run over 86% of their width, as with straight edges, and the quarter of a step with the most water carries 27 to 73% of it (31 to 83% before). The mean speed stays, 0.173 m/s
+  (0.165 before; Comiti 2007 gives 0.15 to 0.21), and so do the shares of pool, run, riffle and shooting water (52 / 20 / 14 / 14%). Stones are blocks with a tilted top, six uneven sides, two broken
+  corners and a few ledges along the bedding (`crRock`); smooth domes gave wet rock no faces to glint on.
 - **Water starts to move stones** at about 0.6 to 0.7 m/s for 2 cm, 1.2 for 9 cm, 1.7 for 30 cm. Novak and Nalluri's flume formula (1984) gives 0.60, 1.02 and 1.62.
 - **How steep a heap of pebbles stands** depends on the pour: 35 to 39 degrees from 3 cm above it, 17 to 31 from 25 cm.
 - **What they take from the water** has to be the same sum on both sides. With two sums the water lost only 34 to 41% of what stones gained.
