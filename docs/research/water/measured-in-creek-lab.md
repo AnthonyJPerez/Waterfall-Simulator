@@ -269,6 +269,18 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   a slope of 5 m and more, or on the face of a dam.
 - **The foot of a chute:** a real jump is about 35 incoming depths long (Chanson: roller / depth = 160 tanh(Fr / 20) − 12). Water worked out by depth alone makes it one cell long, a pointed heap
   30 cm high. The cure is turbulence that the flow makes when it loses head, carries along and lets press only along the stream (`JUMP_A`). Pressing to all sides digs a hole.
+- **The edge of a jump isn't a line.** It sways up and down the stream by about half the depth of the water behind it (Chanson 2010), and foam off its roller tumbles onto the water that shoots in. With a
+  still edge Rock slide's pool at 80 L/s ended in a clean cut line with small stair steps in front of dark rock, for as long as one looked; in film 128640 the fall fades into the white. Now the shooting water
+  whitens over its last stretch, as torn foam that tumbles in place (`AIR_SWAY` 0.5, how far the edge sways in depths of the water behind; `chJ`, how much of it is drawn). Drawn as one tone up to where
+  the edge comes half the time, it stood there like cut paper. On a steep slide that stretch starts further up than where the solver's
+  depth jumps: the pool's crest hides the lowest part of the slide, so it is counted from where the crest's level meets the slope.
+- **White hills at the foot of a fall** (Rock shoals at 480 L/s, Forest creek at 296) are the wall that water worked out by depth alone makes of every jump, one or two cells wide and 47 to 66 degrees steep,
+  where the steepest smooth wave has 30 degrees at its crest. **Two cures in the flow failed:**
+  - Landing water that presses to all sides. Where a sheet lands over several cells, the parts that run forward and back meet in the same cell and cancel in the one speed it has, so the water leaves
+    downhill only. Given back as a pressure, that made the water behind Rock shoals' main ledge (0.44 m high, 0.14 m²/s) 17.5 cm deep in place of 14.9, where Rand's flumes (1955) have 19.3. But the sheet
+    that runs off got too thin, 3.0 cm in place of 8.2 (Rand 4.8), and foam spread with it: closed white over 81% of the pool in place of 29%, where films 5580682 and 372408 keep clear water between the falls.
+  - Water steeper than 1 in 2 that slides down with its own speed. The hills were lower at 18 s and back at 22 s, at 15 pictures a second nothing changed, and Ledge falls' pool at 312 L/s broke into a
+    checkerboard 27 cm high: the solver spreads speed sideways already, and the two together went past what one step can bear.
 - **A smooth pale lid on a stone under a fall** (Rock shoals, Small creek at 84 L/s) had two causes. The streaks were drawn in Rock slide only, every other scene showed the same air as an even veil: they
   are one rule now (`chV`). And water splashed onto the stone kept the 95% of air of the froth it came from. Water that shoots down a slope holds three quarters at most (Straub and Anderson 1960).
 - **Black flecks with cut edges where fast water slows down** (Garden falls, Small creek, Forest creek and the shoal at high flow, Rock slide's landing): the bubble map marks water that shoots down
