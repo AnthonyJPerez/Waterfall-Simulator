@@ -682,8 +682,7 @@ vec2 emitPos(vec3 h, vec3 h2){
     L = Landscape({ fluxDamp: 0.996, mann: 0.025, momN: 2, domain: [16, 12], terrRes, simRes: [512, 384], dt: 0.0045, glsl: glslOf(),
       bake: { defs: '#define ROCK_KIT\n#define GROUND_TILES\n', U, nrmTail: '#ifdef GROUND_TILES\n      ao*=gGrAO;\n#endif\n' } });
     L.simulate(window.WARM ?? 60, 0.0045);
-    POURCFG = () => ({ impactV: [1.0, 3.0, 1.5], res: window.LOWRES ? [256, 256] : [512, 512], emitGlsl: EMIT, defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.5 }, look: { dropA: 0.3, dropShutter: 1 / 110, fluidR: 0.010 }, emitBox: [0.4, 2.0, 16, 10.5],
-      eachStep: true }); // (its water was made and judged with a pass for each step: several in one pass would change it)
+    POURCFG = () => ({ impactV: [1.0, 3.0, 1.5], res: window.LOWRES ? [256, 256] : [512, 512], emitGlsl: EMIT, defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.5 }, look: { dropA: 0.3, dropShutter: 1 / 110, fluidR: 0.010 }, emitBox: [0.4, 2.0, 16, 10.5] });
     P = window.NOPART ? null : Pour(L, POURCFG());
     window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.__P = P; window.LIVE_SCENE.P = P; P.simulate(1.2, 1 / 120); return P; };
     window.__P = P; window.LIVE_SCENE = { L, P, zc, el };
