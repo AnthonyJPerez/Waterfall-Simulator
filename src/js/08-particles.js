@@ -199,6 +199,11 @@ precision highp float; precision highp sampler2D;
   // ((v87) uMK steps in one pass; the time of the step being taken stands in for uTime from here on)
   uniform int uMK; float tNow=0.; float tReal(){ return uTime; }
 #define uTime tNow
+#ifdef FC_BORN
+#define FC_MKF float(uMK)
+#else
+#define FC_MKF 1.
+#endif
 #ifdef FALLS_C
   // ((v66) vol: quanta carried, given back this frame, taken this frame, the cell taken from; the accounts, their sum
   // pyramid and control texel, the core's state and the lip pass's main faces)
@@ -228,7 +233,7 @@ precision highp float; precision highp sampler2D;
   bool hitEmit(float id, out vec3 pos, out vec3 vel){
     float Wt=texelFetch(uPyr,ivec2(126,0),0).r;
     vec3 h=hash33(vec3(id*0.713+5.31, uTime*17.37+2.9, id*0.00711+uTime*1.73));
-    if(Wt<=0. || h.x>clamp(HIT_RATE*Wt*uDt,0.,1.)) return false;
+    if(Wt<=0. || h.x>clamp(HIT_RATE*Wt*uDt*FC_MKF,0.,1.)) return false;
     ivec2 p=ivec2(0); float u=h.y;
     for(int l=7;l>=1;l--){
       ivec2 b=p*2; float w0=pyrW(l-1,b), w1=pyrW(l-1,b+ivec2(1,0)), w2=pyrW(l-1,b+ivec2(0,1)), w3=pyrW(l-1,b+ivec2(1,1));
@@ -256,7 +261,7 @@ precision highp float; precision highp sampler2D;
   // off stone or into the pool) instead of the pool just rising
   bool jetEmit(float id, out vec3 pos, out vec3 vel, out vec4 aux){
     vec3 h=hash33(vec3(id*0.291+1.7, uTime*13.1+0.3, id*0.0017+uTime*2.1));
-    if(h.x>JET_P*uDt*120.) return false;
+    if(h.x>JET_P*uDt*120.*FC_MKF) return false;
     float a=h.y*6.2832, r=uPour.z*JET_R*sqrt(h.z); vec2 dr=vec2(cos(a),sin(a));
     vec2 q=uPour.xy+dr*r; float d; float s=Surf(uPour.xy,d);
     pos=vec3(q.x,max(s,Bt(uPour.xy))+JET_H*(1.+0.04*fract(h.z*13.7)),q.y);
@@ -283,7 +288,15 @@ precision highp float; precision highp sampler2D;
   bool fcEmit(float id, inout vec4 p, inout vec4 v, inout vec4 ax, inout vec4 vol){
     vec4 ctl=texelFetch(uFP,ivec2(fcOx(uNL)+1,0),0);
     vec3 h=hash33(vec3(id*0.4371+3.17, uTime*23.9+1.3, id*0.0137+uTime*0.77));
+#ifdef FC_BORN
+    // A chip works through the drops in blocks of neighbours, and one birth in a block makes all of it wait. With each free place throwing its own dice, two blocks in
+    // five held one or two births. So the lot falls on whole blocks of 4 x 4 places first, at least one block in 64, and then on places in them: as many
+    // births as before, each at a lip cell of its own
+    float pb=min(ctl.z*uEmitK*uEmN,1.), bp=max(pb,0.015625); int ii=int(id+0.5), bi=(ii/${4 * PW})*${PW / 4 | 0}+(ii%${PW})/4;
+    if(ctl.x<=0. || h.x*bp>=pb || hash12(vec2(float(bi)*0.7131+1.9,uTime*7.13+0.3))>=bp) return false;
+#else
     if(ctl.x<=0. || h.x>=ctl.z*uEmitK) return false;
+#endif
     // a cell, in proportion to the water waiting in it: down the pyramid, 16 children a level
     float u=h.y*ctl.x; ivec2 cc=ivec2(0);
     for(int l=uNL; l>=1; l--){
@@ -360,7 +373,12 @@ precision highp float; precision highp sampler2D;
       vec2 rm=pc*dot(ctr-lp,pc), al=dm*clamp(dot(cen-lp,dm),-0.012/PUNIT,0.012/PUNIT); float kc=1.; if(Bt(lp+rm+cho)>bb+hb) kc=Bt(lp+0.5*(rm+cho))>bb+hb ? 0. : 0.5; pos.xz+=kc*(rm+cho); cho=kc*cho-(1.-kc)*rm-al; }
     vec3 vel=(vec3(dm.x,0.,dm.y)*ub*sr+vec3(alg.x,0.,alg.y)*(1.-gs))*ou;
     // born at a random moment of this step: moved on along its path for the rest of it
-    float tau=h2.z*uDt; pos+=vel*tau; pos.y-=4.905*tau*tau; vel.y-=9.81*tau;
+#ifdef FC_BORN
+    float tau=(float(uMK)-h2.z*uEmN)*uDt; // (of all the steps of this pass)
+#else
+    float tau=h2.z*uDt;
+#endif
+    pos+=vel*tau; pos.y-=4.905*tau*tau; vel.y-=9.81*tau;
     // ((v76) small water: a sheet this thin does not stay whole. Holes and edges open at v = sqrt(2 sigma / (rho h)) and the
     // water between them gathers into cords, CORD_M apart. Where this water's cord hangs, across the flow, is kept in
     // ax.w (two 11-bit numbers, negative so that no splash count can be mistaken for it) and the flight below moves it there
@@ -466,9 +484,21 @@ precision highp float; precision highp sampler2D;
     v.w=20.+fract(h2.z*7.31); ax=vec4(0.,0.,0.,SPL_MAX); p.w=1.;
     float t=h.y*uDt*float(uMK); p.xyz+=v.xyz*t; v.y-=9.81*t; return true; } // (landings of one frame do not all leave at once)
 #endif
+#ifdef FALLS_C
+  // ((v76), (v102j)) how far the water of age a0 is drawn to its cord until it is a1 old; tb: when it was born
+  vec3 cordD(vec4 v, vec4 ax, float a0, float a1, float tb, float kG, float kQ, float kAh){ int kp=int(-ax.w-0.5); vec2 of=vec2(float(kp/2048),float(kp-(kp/2048)*2048))/1023.5-1.;
+    if(uChn.x>0. && uLipG*kG>0.5){ vec2 oo=of*(CORD_M/PUNIT); return chO(oo,a1,tb,ax.z,ax.xy,v.xz,PUNIT,uChn.y)-chO(oo,a0,tb,ax.z,ax.xy,v.xz,PUNIT,uChn.y); }
+    float hr=kQ/max(length(v.xyz)*sqrt(PUNIT),0.05), tc=0.5*CORD_M/sqrt(1.456e-4/max(hr,1e-5))/sqrt(PUNIT), f0=max(a0-kAh,0.)/tc, f1=max(a1-kAh,0.)/tc;
+    vec2 w=of*(CORD_M/PUNIT)*(exp(-f0*f0)-exp(-f1*f1)); return vec3(w.x,0.,w.y); }
+  float cordA(float q){ return smoothstep(20.,60.,19230.*pow(9.81*max(q,0.),0.3333)*q)*sqrt(0.0612*pow(max(q,1e-5),0.32)/PUNIT); }
+#endif
   void main(){
     ivec2 c=ivec2(gl_FragCoord.xy);
-    vec4 p=texelFetch(uPos,c,0), v=texelFetch(uVel,c,0), ax=texelFetch(uAux,c,0);
+    vec4 p=texelFetch(uPos,c,0);
+#ifdef FC_BORN
+    if(p.w>0.) discard; // (in the air: the other draw's)
+#endif
+    vec4 v=texelFetch(uVel,c,0), ax=texelFetch(uAux,c,0);
     float id=float(c.y*${PW}+c.x);
 #ifdef FALLS_C
     vec4 vol=texelFetch(uVol,c,0); float fcL= uFlush>0.5 && p.w<=0. ? vol.y : 0.; if(uFlush>0.5){ vol.y=0.; vol.z=0.; } // ((v98c) fcL: what it landed with last frame)
@@ -479,7 +509,27 @@ precision highp float; precision highp sampler2D;
 #ifdef FALLS_C
     float kG=0., kQ=0., kAh=0.;
 #endif
+#ifdef FC_BORN
+    // What begins in this pass: splashes of what landed last picture, water that leaves a lip, drops off a rock, the Pour tool's. Each begins at a moment of its own and falls
+    // freely for the rest of the pass; the next pass finds what it meets
+    tNow=tReal(); bool got=false; float te=0., T=float(uMK)*uDt, r0=hash12(vec2(id*0.533+9.1,uTime*19.3)); vec3 hp, hv; vec4 ha;
+    if(fcL>0.){ got=fcSplash(id,fcL,p,v,ax); te=T-uDt; }
+    if(!got && vol.y<=0.){ te=floor(r0*float(uMK))*uDt;
+      if(mod(id,SPRAY_MOD)>=1.){ got=fcEmit(id,p,v,ax,vol);
+        if(got){ te=0.; if(ax.w<0. && ax.z>0.){ float q=ax.z*pow(PUNIT,1.5), a1=2.-p.w; p.xyz+=cordD(v,ax,0.,a1,uTime+T-a1,chG(ax.z,PUNIT),q,cordA(q)); } }
+        else if(uPour.w>0.){ got=jetEmit(id,hp,hv,ha); if(got){ p=vec4(hp,2.); v=vec4(hv,hash12(vec2(id,uTime))); ax=ha; } } }
+      else { got=hitEmit(id,hp,hv); if(got){ p=vec4(hp,1.); v=vec4(hv,10.+hash12(vec2(id,uTime))); ax=vec4(0.); } } }
+    if(!got) discard;
+    p.xyz+=v.xyz*te; p.y-=4.905*te*te; v.y-=9.81*te; p.w-=te;
+#else
+#ifdef FC_FLY
+    if(p.w>0. && v.w<10. && vol.x>0. && ax.w<0. && ax.z>0.){ float q=ax.z*pow(PUNIT,1.5), a0=2.-p.w; p.xyz+=cordD(v,ax,a0,a0+float(uMK)*uDt,tReal()-a0,chG(ax.z,PUNIT),q,cordA(q)); } // (to its cord: all the pass's steps at once)
+#endif
     for(int ms=0;ms<uMK;ms++){ tNow=tReal()+float(ms)*uDt; // ((v87) the steps of this pass)
+#ifdef FC_FLY
+    if(p.w<=0.) break; // (free: what begins here is the other draw's)
+    {
+#else
     if(p.w<=0.){ nw=true;
       vec3 hp, hv;
       vec4 ha;
@@ -497,11 +547,12 @@ precision highp float; precision highp sampler2D;
         if(tryEmit(id,k,pp,vv,lf,kd,aa)){ p=vec4(pp,lf); v=vec4(vv, kd*10.+hash12(vec2(id,uTime))); ax=aa; break; }
       } } }
     } else {
+#endif
       float kind=floor(v.w/10.);
       if(nw){ nw=false; kLb=SHED_LBQ*6.*pow(max(SHEDQ*pow(PUNIT,1.5),1e-5),0.32)/PUNIT; kOwn=0.334*pow(max(ax.z,0.),0.6667)+0.01; // (kLb: Horeni's length is in metres)
 #ifdef FALLS_C
         kQ=ax.z*pow(PUNIT,1.5); kG=chG(ax.z,PUNIT);
-        kAh=smoothstep(20.,60.,19230.*pow(9.81*max(kQ,0.),0.3333)*kQ)*sqrt(0.0612*pow(max(kQ,1e-5),0.32)/PUNIT);
+        kAh=cordA(kQ);
 #endif
       }
       v.y-=9.81*uDt;
@@ -536,10 +587,9 @@ precision highp float; precision highp sampler2D;
 #ifdef FALLS_C
       // ((v76) the gathering into cords: across the flow only, from nothing at the lip to nearly all of the way after the
       // time an edge takes to run half the distance between two cords)
-      if(kind<0.5 && vol.x>0. && ax.w<0. && ax.z>0.){ int kp=int(-ax.w-0.5); vec2 of=vec2(float(kp/2048),float(kp-(kp/2048)*2048))/1023.5-1.;
-        if(uChn.x>0. && uLipG*kG>0.5){ float a0=2.-p.w, tb=uTime-a0; vec2 oo=of*(CORD_M/PUNIT); p.xyz+=chO(oo,a0+uDt,tb,ax.z,ax.xy,v.xz,PUNIT,uChn.y)-chO(oo,a0,tb,ax.z,ax.xy,v.xz,PUNIT,uChn.y); } else {
-        float ag=2.-p.w, hr=kQ/max(length(v.xyz)*sqrt(PUNIT),0.05), tc=0.5*CORD_M/sqrt(1.456e-4/max(hr,1e-5))/sqrt(PUNIT);
-        float f0=max(ag-kAh,0.)/tc, f1=max(ag+uDt-kAh,0.)/tc; p.xz+=of*(CORD_M/PUNIT)*(exp(-f0*f0)-exp(-f1*f1)); } }
+#ifndef FC_FLY
+      if(kind<0.5 && vol.x>0. && ax.w<0. && ax.z>0.) p.xyz+=cordD(v,ax,2.-p.w,2.-p.w+uDt,uTime-2.+p.w,kG,kQ,kAh);
+#endif
 #endif
       p.xyz+=v.xyz*uDt;
       p.w-=uDt;
@@ -599,6 +649,7 @@ precision highp float; precision highp sampler2D;
 #endif
     }
     }
+#endif
     oPos=p; oVel=v; oAux=ax;
 #ifdef FALLS_C
     oVol=vol;
@@ -722,6 +773,8 @@ fn hi(t: texture_2d<f32>, uv: vec2<f32>) -> f32 { let n = vec2<i32>(textureDimen
     const progs = () => {
       if (FCS.upd) return;
       FCS.upd = E.program(UPD_SRC.replace('precision highp float;', '#define FALLS_C 1\nprecision highp float;'));
+      FCS.fly = E.program(UPD_SRC.replace('precision highp float;', '#define FALLS_C 1\n#define FC_FLY 1\nprecision highp float;'));
+      FCS.born = E.program(UPD_SRC.replace('precision highp float;', '#define FALLS_C 1\n#define FC_BORN 1\nprecision highp float;'));
       // ((v73) the split step's two programs, built on every GPU so the page carries their translations)
       FCS.updA = E.program(UPD_SRC.replace('precision highp float;', '#define FALLS_C 1\n#define FC_SPLIT 1\nprecision highp float;'));
       FCS.updB = E.program(UPD_SRC.replace('precision highp float;', '#define FALLS_C 1\n#define FC_VOLONLY 1\nprecision highp float;'));
@@ -823,7 +876,8 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
           TG ? Object.assign({ uLip: lip.b }, tgU()) : {},
           { uVol: A.vol, uAcc: LF.acc, uFP: FCS.pyr.a, uQs: L.q.a, uLipI: LF.lipI, uLipS: window.LIP_S == null ? 1 : +window.LIP_S, uLipD: window.LIP_D == null ? 1 : +window.LIP_D, uLipV: window.LIP_V == null ? 1 : +window.LIP_V, uLipP: window.LIP_P == null ? 1 : +window.LIP_P, uLipH: window.LIP_H == null ? 1 : +window.LIP_H, uLipT: window.LIP_T == null ? 0.33 : +window.LIP_T, uLipG: window.LIP_G == null ? 1 : +window.LIP_G, uChn: [window.CHN == null ? 1 : +window.CHN, window.CHN_B == null ? 0.92 : +window.CHN_B], uLipB: window.LIP_B == null ? 1 : +window.LIP_B, uLipE: window.LIP_E == null ? 2 : +window.LIP_E, uEmN: em, uEmitK: 1 / FCS.kLast, uFlush: FCS.flush ? 1 : 0, uSdx: LF.dx, uSN: SN, uNL: NL });
         if (split) { E.draw({ p: FCS.updA, U: UU, target: [B.pos, B.vel, B.aux] }); E.draw({ p: FCS.updB, U: UU, target: [B.vol] }); }
-        else E.draw({ p: FCS.upd, U: UU, target: [B.pos, B.vel, B.aux, B.vol] });
+        else if (window.DROPS_ONE) E.draw({ p: FCS.upd, U: UU, target: [B.pos, B.vel, B.aux, B.vol] });
+        else for (const p of [FCS.fly, FCS.born]) E.draw({ p, U: UU, target: [B.pos, B.vel, B.aux, B.vol] });
         FCS.flush = false; FCS.dirty = true; },
       // once a frame, after the steps: landings and births summed per cell, then into the grid and off the accounts
       land(all, ev) { if (!all && !FCS.dirty) return; FCS.dirty = false; progs(); // (landings counted once, whatever calls this)
@@ -836,7 +890,7 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
     P.fallsReset = () => { if (FCP) FCP.reset(); };
     // (tests, data) the quanta in flight now: carried by live particles (vol.x), how many carry any, the most one carries
     P.fallsFlight = () => new Promise((res, rej) => E.read(A.vol, PW, PH, a => { let s = 0, n = 0, m = 0; for (let i = 0; i < PW * PH; i++) { const x = a[4 * i]; if (x > 0) { s += x; n++; if (x > m) m = x; } } res({ quanta: s, n, m }); }, rej));
-    P.tmNames = () => [[pUpd, 'drops move'], [FCS.upd, 'drops move'], [FCS.updA, 'drops move'], [FCS.updB, 'drops move'], [pImp, 'landing count'], [FCS.depP, 'landings'], [FCS.red0, 'births'], [FCS.red, 'births'], [FCS.pyrP, 'births'], [FCS.ctlP, 'births'], [pHit, 'rock hits'], [pPyr, 'rock hits']]; // ((v87) for Measure)
+    P.tmNames = () => [[pUpd, 'drops move'], [FCS.upd, 'drops move'], [FCS.fly, 'drops move'], [FCS.born, 'drops move'], [FCS.updA, 'drops move'], [FCS.updB, 'drops move'], [pImp, 'landing count'], [FCS.depP, 'landings'], [FCS.red0, 'births'], [FCS.red, 'births'], [FCS.pyrP, 'births'], [FCS.ctlP, 'births'], [pHit, 'rock hits'], [pPyr, 'rock hits']]; // ((v87) for Measure)
     P.__fcs = { get: () => ({ emitLeft: FCS.emitLeft, kLast: FCS.kLast, steps: FCS.steps, flush: FCS.flush, dirty: !!FCS.dirty }), set: o => { for (const k of ['emitLeft', 'kLast', 'steps', 'flush', 'dirty']) if (o[k] !== undefined) FCS[k] = o[k]; } }; // ((v75b))
     P.fallsCtl = () => new Promise((res, rej) => E.read(FCS.pyr.a, AW, AH, a => res({ T: a[4 * (OX[NL] + 1)], m: a[4 * (OX[NL] + 1) + 1], p: a[4 * (OX[NL] + 1) + 2], D: a[4 * (OX[NL] + 1) + 3], NL, AW, AH }), rej));
   }
