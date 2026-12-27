@@ -2561,7 +2561,7 @@ void main(){
     l*=mix(1.,0.42+0.95*nT,m);
     // ((v118) from near a flung lump is clear water, not a white crumb: grey and see-through, darker along its outline, with small bright points where it
     // mirrors the sun or bends it to the eye)
-    float gk=uTufG*m*(1.-smoothstep(0.5,1.2,vTg.z)); if(gk>0.01){ vec2 w=vQ*vTg.y; float f=noise3(vec3(w*1.1,vA.z*71.)), c=noise3(vec3(w*0.45+4.,vA.z*43.)), s=smoothstep(0.6,0.74,f);
+    float gk=uTufG*max(m*(1.-smoothstep(0.5,1.2,vTg.z)),uTufR*smoothstep(1.5,3.5,vTg.y/max(vTg.z,1e-4))); if(gk>0.01){ vec2 w=vQ*vTg.y*min(1.,0.5/max(vTg.z,1e-4)); /* ((v121) also a lump more than 2 to 3 dots in radius whose single drops are finer than a dot: they lay on Rock shoals' boulder as white balls. Its pattern is then as fine as two dots) */ float f=noise3(vec3(w*1.1,vA.z*71.)), c=noise3(vec3(w*0.45+4.,vA.z*43.)), s=smoothstep(0.6,0.74,f);
       l*=mix(1.,(0.2+0.5*c)*mix(0.45,1.,smoothstep(0.05,0.5,th))+1.6*s,gk); a*=mix(1.,0.35+0.35*c+0.4*s,gk); }
     a*=vA.x; o=vec4(vTc*l*a,a); return; }
 #endif
