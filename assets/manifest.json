@@ -220,16 +220,16 @@
    {
     "name": "moss_cushion",
     "layer": 0,
-    "world_size_m": 2,
-    "relief_m": 0.0581,
+    "world_size_m": 1,
+    "relief_m": 0.025,
     "mean_albedo_linear": [
-     0.038,
-     0.0391,
-     0.0135
+     0.0997,
+     0.1221,
+     0.0221
     ],
     "mean_roughness": 0.865,
     "mean_ao": 0.896,
-    "mean_height": 0.519
+    "mean_height": 0.5
    },
    {
     "name": "moss_deep",
@@ -290,13 +290,13 @@
   ],
   "files": {
    "moss_cushion_color.webp": {
-    "bytes": 199854,
-    "sha256": "a9f4e661464cd695208439e0ff158286c1190c8013b036a2be1ffe0f7060df52",
+    "bytes": 167272,
+    "sha256": "3e01393964bea0e1b00f1c321baa4c54c602a487189193bec24e223f5ee969d5",
     "b64": ""
    },
    "moss_cushion_height.webp": {
-    "bytes": 127390,
-    "sha256": "827d8f7de1456327ce1fd8dfb76569eccb6082e90eebfa1fddd8dd3a5a3f878a",
+    "bytes": 181778,
+    "sha256": "f2a08c7930cd8093c9cfc5c8335e7e3b9ca1224dc8f2c45708bff76351d830d2",
     "b64": ""
    },
    "moss_cushion_ao.webp": {

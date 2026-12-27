@@ -195,7 +195,7 @@ window.CreekParams = (function () {
 //  - by role, for textures whose job moves between physical textures: each E.pingpong pair of the Landscape and Pour
 //    owners ('pp:<key of its first texture>.a' / '.b': which is a now), the particles' current and next sets
 //    ('P0.A.pos', ... 'P0.B.vol'), the spray's ('P0.SA.pos', ...), the ground and its spare and undo copies (L.terr,
-//    L.terr2, L.base: an edit swaps them), and the look's tracer and bubbles (S.trc.a/.b, S.bub.a/.b);
+//    L.terr2, L.base: an edit swaps them), and the look's tracer, bubbles and wet rock (S.trc.a/.b, S.bub.a/.b, S.wm.a/.b);
 //  - by key ('key:<owner>#<n>/<w>x<h>:<fmt>#<k>') every other texture the Landscape and Pour owners hold: the solver's
 //    fields, the falls' accounts, the bed, the hit and landing maps, scratch targets (lazy ones: made after the owner's
 //    build, such as the goals' or the mesh's targets, may be missing on a fresh page; they are rewritten before read).
@@ -219,6 +219,7 @@ window.CreekState = (function () {
     for (const k of ['terr', 'terr2', 'base']) add('L.' + k, L[k], 'sim');
     for (const o of owners) for (const t of [...o.tex].sort((a, b) => a.id - b.id)) if (t.key) add('key:' + t.key, t, 'sim');
     if (S) for (const k of ['trc', 'bub']) if (S[k]) { add('S.' + k + '.a', S[k].a, 'look'); add('S.' + k + '.b', S[k].b, 'look'); }
+    if (S && S.wm) { add('S.wm.a', S.wm.m.a, 'look'); add('S.wm.b', S.wm.m.b, 'look'); } // (without it every stone above the water is dry again when the water is put back)
     return out; }
   async function readTex(t) { await E.sent(); const dev = E.gpu, bpp = BPP[t.format], row = t.w * bpp, bpr = Math.ceil(row / 256) * 256;
     const buf = dev.createBuffer({ size: bpr * t.h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
@@ -239,14 +240,14 @@ window.CreekState = (function () {
     js() { const c = scene(), L = c.L, P = c.P, S = c.S;
       return { scene: PLAY.scene, L: { time: L.time, flow: L.flow, pour: L.pour.slice(), impactK: L.impactK, impStamp: L.impStamp, impSeen: L.impSeen, stepN: L.stepN, core: L.core, terrVer: L.terrVer || 0,
           coreStats: Object.assign({}, L.coreStats), impactIsP: !!(P && L.impact === P.impact), falls: L.falls ? L.falls.mode : null }, Lc: L.__js ? L.__js.get() : null,
-        P: pours(c).map(p => ({ time: p.time, fcs: p.__fcs ? p.__fcs.get() : null })), S: S ? { n: S.n, unit: S.unit } : null, loop: window.CreekLoop ? { acc: CreekLoop.acc } : null }; },
+        P: pours(c).map(p => ({ time: p.time, fcs: p.__fcs ? p.__fcs.get() : null })), S: S ? { n: S.n, unit: S.unit, wet: S.wm ? S.wm.now : null } : null, loop: window.CreekLoop ? { acc: CreekLoop.acc } : null }; },
     setJS(o) { const c = scene(), L = c.L, P = c.P, S = c.S, l = o.L;
       Object.assign(L, { time: l.time, flow: l.flow, impactK: l.impactK, impStamp: l.impStamp, impSeen: l.impSeen, stepN: l.stepN }); L.pour.splice(0, 4, ...l.pour);
       if ((l.terrVer || 0) !== (L.terrVer || 0)) L.terrVer = l.terrVer;
       Object.assign(L.coreStats, l.coreStats); if (l.impactIsP && P) L.impact = P.impact;
       if (o.Lc && L.__js) L.__js.set(o.Lc);
       pours(c).forEach((p, i) => { const q = o.P[i]; if (!q) return; p.time = q.time; if (q.fcs && p.__fcs) p.__fcs.set(q.fcs); });
-      if (o.S && S) { S.n = o.S.n; if (o.S.unit != null) S.unit = o.S.unit; }
+      if (o.S && S) { S.n = o.S.n; if (o.S.unit != null) S.unit = o.S.unit; if (o.S.wet != null && S.wm) S.wm.now = o.S.wet; }
       if (o.loop && window.CreekLoop) CreekLoop.acc = o.loop.acc; },
     // the water at rest on the GPU: work submitted and done, no read-back of the step control still on its way (its
     // answer would land on the restored clock)
