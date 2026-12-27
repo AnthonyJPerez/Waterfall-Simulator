@@ -53,6 +53,8 @@ How far each scene's mix is from the films of the same kind of water, over the o
 | Rock slide | 5.8 | 3.0 | forest cascade, chute between boulders |
 | **Mean** | **5.6** | **2.6** | |
 
+Under water (the Dive view) the same recordings run slowed down, as the old ones did: 2 to 3 dB quieter than before.
+
 The old sound was far too bright and thin wherever the trickle led. Only Ledge falls was nearer before. There is no film with sound for Desk fountain, Dribbly stream, Spring pool and Rock shoals.
 
 ## What was tried and failed
