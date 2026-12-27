@@ -2662,7 +2662,7 @@ var<workgroup> fl: array<u32, 64>;
       if (G3.src !== L.terr.g || G3.ver !== (L.terrVer || 0)) { E.copy(L.terr, G3.terrC); G3.src = L.terr.g; G3.ver = L.terrVer || 0; }
       E.flush(); // (E's recorded passes first: the height map three.js reads is current)
       const v3 = Object.assign({}, view, { eye: [...view.eye], target: [...view.target] }), G = G3, rt = g3.rt, go = () => { const was = R3.getRenderTarget(), cc = R3.getClearColor(new THREE.Color()), ca = R3.getClearAlpha();
-        R3.setRenderTarget(rt); R3.setClearColor(0x000000, 0); R3.clear(); R3.render(G.scene, E.cam3(v3, W, H, G.cam));
+        R3.setRenderTarget(rt); R3.setClearColor(0x000000, 0); R3.render(G.scene, E.cam3(v3, W, H, G.cam));
         R3.setRenderTarget(was); R3.setClearColor(cc, ca); };
       go(); if (E.held()) E.inOrder(go); // ((v105) while work waits for its shaders: once now, which makes the texture handed out below, and once in its place, when the height map is there)
       const g = R3.backend.get(g3.rt.texture).texture;
