@@ -51,7 +51,7 @@ struct UB {
     uMossE: f32,
     uLay: f32,
     uWmK: vec4<f32>,
-    uWhL: vec2<f32>,
+    uWhL: f32,
 }
 
 struct VertexOutput {

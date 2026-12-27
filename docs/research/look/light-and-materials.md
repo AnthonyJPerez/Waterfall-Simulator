@@ -220,10 +220,12 @@ Rock between and beside white falls was nearly black in ours. In the films it is
 
 - **Foam before a wall.** A level strip of foam from w0 to w1 metres before a wall lights a spot h metres up the wall with 0.5 h (1 / sqrt(h2 + w0^2) - 1 / sqrt(h2 + w1^2)) of the foam's own light. Four strips do (to 8, 22, 58 and 157 cm); higher ground in between ends the
   look. The solver's map says where the foam is, so it follows the flow.
-- **A falling sheet is a second lamp.** What stands behind it gets the share of its light that comes through, 0.35 here, by eye. The map of falling water says how closely the sheet covers; a thin curtain covers less than it wets.
+- **A falling sheet as a second lamp: tried, taken out.** What stands behind a sheet should get the share of its light that comes through. The first try read the wrong map: the ground shader's `uHit` holds the wet map, whose fourth number
+  is the water's level, not how much falls there. So every stone with water before it counted as standing behind a fall. Garden falls and Rock shoals looked right by luck; Forest creek's wet stones came out at 0.029 (median, linear), where
+  the boulders in film 5301229 have 0.009 to 0.018. Without that part they have 0.008. A real lamp needs a map of how closely falling water covers a spot, and the ground shader has no texture slot left for one.
 - **Only what the sky does not reach.** Added in full, it bleached Garden falls: slate went as pale as the cream stones, 10 of 255 brighter on average. The light from foam comes in the place of what the surroundings take away, so it is
   multiplied by the part of the half sphere that is not open sky, which the contact shade knows already.
-- Switch: `whL` (first number: how strongly, 0 = off; second: the share that comes through a sheet).
+- Switch: `whL` (how strongly, 0 = off).
 
 ## Rock carried to a garden (v121)
 
