@@ -257,6 +257,25 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   inside Jolt. The other traps, and Rapier's, are in [../engines/libraries.md](../engines/libraries.md) and in the comments of `src/js/18c-stones-and-logs.js`.
 - **A dropped boulder** (4510319): the crown's rim opens to 2.8 to 3.3 rock widths, strands reach about 3.5 widths up, the jet passes 5.5 widths and is about 0.85 wide.
 
+## Plants beside the water
+
+- **Greens on film are far less green than drawn ones.** Red against green (as the picture stores them) in the owner's films: ferns and creek plants 0.82 to 0.84 at every brightness (creek-through-ferns), a
+  garden's leaves 0.88 to 0.96, conifers and moss 0.94 to 0.97 (forest-cascade). Our plants had 0.59 to 0.76, so they glowed. The pictures now stand at 0.75 to 0.84, with a third of the plants' own
+  differences kept.
+- **A leaf's skin adds the sky's light, white, to the green from inside.** Blue against green on film: 0.55 to 0.6 in the shade, 0.75 to 0.8 where a leaf is brightest. Ours fell from 0.5 to 0.4 instead,
+  the brighter the greener, like painted card. `plS: [0.04, 1.3]` sends back a twenty-fifth of the sky's light (`[0, 1]`: as before). The sun's own share must stay in the glare: counted twice, sunlit fronds went white.
+  What is dark in the picture lies deep between other leaves and gets less of it: with the same share everywhere, a dark cedar bough was one flat pale shape.
+- **Leaves, bark, moss and layered rock come from scans** (Poly Haven and ambientCG, public domain; `THIRD-PARTY.md` lists them). A scan keeps its own light and veins; its mean colour is brought to the one our plants had, so
+  the tints in `src/js/18-look.js` still hold. Each piece is laid at its real size: hemlock needles 8 to 18 mm, Douglas fir's 20 to 30, salal leaves 7 to 10 cm, bigleaf maple's 15 cm.
+- **Moss is a carpet, not cushions.** Our own tile, cushions 2 to 6 cm wide side by side, read as small green pads. Real moss on film (forest-cascade) is fine fuzz with patches of yellow-green, olive and brown a hand wide. The tile
+  is 1.6 m wide now, so its patches don't repeat within one bank. The brown heaps of needles in the scan had to go: one red patch every 1.6 m is what the eye finds first.
+- **Bark smeared on tall trunks** because one picture of bark was stretched over what was left of the trunk, up to 5 m. It covers twice its own width now, as in life.
+- **A whole scanned cedar frond closes to one flat lobed leaf** from a few metres off. It is laid out of its side sprays, 3 to 4 cm apart, each a little lighter or darker than the next.
+- **Moss on a log was teal** because it was lit like a leaf, with the sky's light in its skin. Moss has no such skin.
+- **A card made for a tree 45 m tall can't stand 4 m tall behind the water:** its needles become blots. Conifers under 7 m are built from a stem and 17 to 26 boughs.
+- Tried without gain: wet stones that mirror the photographed sky in place of the painted one. It changed 0.65% of Small creek's picture by more than 8 of 255 steps, because the ground stays rough and most
+  of the wet rock faces the dark wood.
+
 ## How to measure
 
 - Judge after at least 10 seconds of flow, beside a film of the same size, from the film's own camera angle.
