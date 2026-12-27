@@ -1012,7 +1012,7 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
       const m = cur.water.metrics(), fl = L.flow, sd = def.sound, pr = L.pour[3] > 0 ? (L.pourNew && cur.S.por ? Math.min(1, 0.3 + 0.7 * Math.sqrt(cur.S.por.Q / 5e-3)) : 1) : 0;
       if (!cur.ref) cur.ref = (sd.ref && Math.abs(fl - 1) >= 0.03 ? sd.ref[window.LOWRES ? 1 : 0] : m).slice(); else if (Math.abs(fl - 1) < 0.03 && !pr && !cur.edited) for (let i = 0; i < 3; i++) cur.ref[i] += 0.02 * (m[i] - cur.ref[i]);
       const r = i => clamp(m[i] / Math.max(cur.ref[i], 1e-5), 0, 2.4);
-      WaterSound.set({ trickle: sd.trickle * Math.pow(r(0), 0.8), plunge: sd.plunge * Math.pow(r(1), 0.9) + 0.3 * pr, hiss: sd.hiss * r(2) + 0.05 * pr }, sd.pitch * (1 - 0.05 * (r(1) - 1)), !heard);
+      WaterSound.set({ trickle: sd.trickle * Math.pow(r(0), 0.8), plunge: sd.plunge * Math.pow(r(1), 0.9) + 0.3 * pr, hiss: sd.hiss * r(2) + 0.05 * pr }, sd.pitch * (1 - 0.05 * (r(1) - 1)), !heard, def.lps ? def.lps(fl) : null);
       if (!heard) { heard = true; WaterSound.wake(); }
       mLast = m;
     } else if (mTick % 10 === 0) mLast = cur.water.metrics(); // (the first read-out asked for)
