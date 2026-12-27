@@ -111,10 +111,14 @@
     without foam on it looks like smoke or milk poured into the pool.
   - A raft sends back as much light as its bubbles do, 0.225 n / (1 + 0.225 n) for n of them (twice that, `shr[0]` 2, looked right), from a quarter of its mean thickness at the rim to three times in its middle.
     One opacity for all of it looked like paper stamps in Ledge falls, where the sun clips every white. Film has many greys and a fine grain there.
-  - Not in thin water that runs faster than its own waves (under 8 to 25 cm deep, Froude number over 0.7 to 1.3): it keeps its bubbles mixed in and pulls its foam into streaks along the current.
+  - Not in thin water that runs faster than its own waves (under 8 to 25 cm deep, Froude number over about 1): it keeps its bubbles mixed in and pulls its foam into streaks along the current.
     With torn foam there Rock shoals' upper shelf was covered with white lumps, and the long tongues below its ledge became a net.
   - How fine (`shr`, last number, 1.8). At 0.9 Ledge falls at 312 L/s looked like scraps of paper: white over 170 of 255 on 12.9% of its pool, 3.0% without torn foam. At 1.8 it is lace (9.7%), and Rock slide's
     rim comes closer to film. 0.45 is clearly too coarse. The streaks in thin, fast water keep a fineness of their own (`torn`, first number).
+  - From afar. Foam finer than about four dots of the picture is drawn in larger pieces: a size of noise that comes near a dot goes, and the larger ones take its share. Fading each size to its mean, as before, closed far
+    foam to a smooth white pane a third too bright, like snow on Rock shoals' upper steps at 480 L/s (light 0.54 where the torn foam gives 0.39), and left crumbs of one or two dots near by. A dot's reach is taken on the
+    water's own slope: a wave's front that faces the camera shows its foam finer than flat water at that angle.
+  - Waves press foam together at most 1.8 times, 1 / (1 - 0.44): 0.44 is how steep a wave gets before it breaks. It was 2.9 times, which closed the foam on every crest of a fast, wavy stretch.
   - The old way, for comparison: `shr` [0, 0, 0, 0, 0].
 - **Failed for that rim:** the cloud itself torn into eddies with sharp edges, its bubbles kept (grey rags, like oil on the water); shreds as wide as the map's share says, all of one thickness (cut paper).
 - **Failed:** a fixed life for foam without carrying it (a heap that came and went); no eddies (a hard edge); a fixed amount of fine bubbles that rise at 0.09 m/s or faster (Ledge falls' water clear a hand past its white); a cloud of fine bubbles that grows with the fall's
