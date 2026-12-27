@@ -121,8 +121,9 @@ Numbers that say how much, how strong or what colour can be marked `mediump` in 
 and work them out in half the room, by GLSL's own rule: an operation is done in half when everything in it is `mediump` or a constant. The water's
 shader (`WATER_FS` in `18-look.js`) is marked. Such a shader gets a second text beside its first (`half` in `shaders/index.jsonl`): glslang keeps the
 marks, `spirv-opt --convert-relaxed-to-half` carries them out, naga writes the WGSL (`half` in `tools/lib/convert.js`). The page uses it only for the
-trimmed copy of the shader, only where the chip has `shader-f16`, and only if the chip's own clock finds it quicker (`E.halfPick` in `03-engine.js`;
-`window.GPU_HALF = 0` never, `1` always).
+trimmed copy of the shader, only where the chip has `shader-f16`, and only if the chip's own clock finds it quicker (`halfTurn` in `03-engine.js`;
+`window.GPU_HALF = 0` never, `1` always). Each such shader is timed and chooses by itself, one after the other, about 72 pictures each (`E.halves`; Measure lists the times). In versions 121 and 122
+there was one choice for all, and the water's passes, once there were two, kept starting each other's timing again, so every chip stayed in full.
 
 Half holds about three digits, from 0.00006 to 65,504. So don't mark positions, distances along the view, normals, growing time, wave phases, or what
 something small is divided by: 0.001 times 0.001 is 0 in half, and 0 divided by 0 draws black dots. An operation stays in full as soon as one number in
