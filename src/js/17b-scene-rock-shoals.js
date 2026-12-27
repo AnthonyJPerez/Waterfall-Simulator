@@ -24,7 +24,7 @@ import { SCENES } from './09-scene-forest-creek.js';
 #define FOAM_CAP 1.0
 #define PLANT_MASK
 #define NDROPS 1
-#define SUN_DIR normalize(vec3(-0.35,0.80,-0.48))
+#define SUN_DIR normalize(vec3(0.42,0.80,-0.42))
 #define SUN_COL vec3(4.4,4.1,3.5)
 #define AMB_COL vec3(0.33,0.40,0.50)
 #define ALGAE vec3(0.16,0.12,0.05)
