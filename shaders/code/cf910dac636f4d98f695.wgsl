@@ -407,7 +407,7 @@ fn main_1() {
     var alb_1: vec3<f32>;
     var rough_1: f32;
     var nd_1: vec3<f32>;
-    var L: vec3<f32> = vec3<f32>(-0.35124916f, 0.8028552f, -0.48171312f);
+    var L: vec3<f32> = vec3<f32>(0.4215202f, 0.80289567f, -0.4215202f);
     var res: f32 = 1f;
     var t: f32 = 0.03f;
     var i_3: i32 = 0i;

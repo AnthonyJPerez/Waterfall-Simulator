@@ -147,12 +147,13 @@ fn main_1() {
     var h: vec4<f32>;
     var ph: f32;
     var local: f32;
+    var local_1: f32;
     var q_1: vec2<f32>;
     var n: vec3<f32>;
-    var local_1: f32;
     var local_2: f32;
-    var local_3: vec4<f32>;
+    var local_3: f32;
     var local_4: vec4<f32>;
+    var local_5: vec4<f32>;
 
     let _e11 = gl_VertexIndex_1;
     i = (i32(_e11) * 2i);
@@ -180,72 +181,79 @@ fn main_1() {
     ph = _e61.w;
     let _e64 = a;
     let _e66 = ph;
-    if (_e66 > 20f) {
-        local = -1f;
+    if (_e66 > 50f) {
+        local_1 = -2f;
     } else {
         let _e70 = ph;
-        local = _e70;
-    }
-    let _e72 = local;
-    vH = vec2<f32>(_e64.y, _e72);
-    let _e74 = b;
-    let _e81 = b;
-    q_1 = (((vec2<f32>((_e74.z - (floor((_e74.z / 4096f)) * 4096f)), floor((_e81.z / 4096f))) / vec2(4095f)) * 2f) - vec2(1f));
-    let _e96 = q_1;
-    let _e99 = q_1;
-    let _e103 = q_1;
-    let _e107 = q_1;
-    n = vec3<f32>(_e96.x, ((1f - abs(_e99.x)) - abs(_e103.y)), _e107.y);
-    let _e111 = n;
-    if (_e111.y < 0f) {
-        let _e116 = n;
-        let _e121 = n;
-        if (_e121.x < 0f) {
-            local_1 = -1f;
+        if (_e70 > 20f) {
+            local = -1f;
         } else {
-            local_1 = 1f;
+            let _e74 = ph;
+            local = _e74;
         }
-        let _e128 = local_1;
-        let _e129 = n;
-        if (_e129.z < 0f) {
+        let _e76 = local;
+        local_1 = _e76;
+    }
+    let _e78 = local_1;
+    vH = vec2<f32>(_e64.y, _e78);
+    let _e80 = b;
+    let _e87 = b;
+    q_1 = (((vec2<f32>((_e80.z - (floor((_e80.z / 4096f)) * 4096f)), floor((_e87.z / 4096f))) / vec2(4095f)) * 2f) - vec2(1f));
+    let _e102 = q_1;
+    let _e105 = q_1;
+    let _e109 = q_1;
+    let _e113 = q_1;
+    n = vec3<f32>(_e102.x, ((1f - abs(_e105.x)) - abs(_e109.y)), _e113.y);
+    let _e117 = n;
+    if (_e117.y < 0f) {
+        let _e122 = n;
+        let _e127 = n;
+        if (_e127.x < 0f) {
             local_2 = -1f;
         } else {
             local_2 = 1f;
         }
-        let _e136 = local_2;
-        let _e138 = ((vec2(1f) - abs(_e116.zx)) * vec2<f32>(_e128, _e136));
-        n.x = _e138.x;
-        n.z = _e138.y;
-    }
-    let _e143 = n;
-    vN = normalize(_e143);
-    let _e145 = b;
-    let _e152 = b;
-    let _e156 = floor((_e152.w / 256f));
-    let _e162 = b;
-    vT = ((vec3<f32>((_e145.w - (floor((_e145.w / 256f)) * 256f)), (_e156 - (floor((_e156 / 256f)) * 256f)), floor((_e162.w / 65536f))) / vec3(255f)) * 2f);
-    let _e174 = h;
-    if (_e174.w > 0.5f) {
-        let _e178 = global.uTop;
-        if (_e178 > 1.5f) {
-            let _e181 = vP;
-            let _e182 = sDisc(_e181);
-            local_3 = _e182;
+        let _e134 = local_2;
+        let _e135 = n;
+        if (_e135.z < 0f) {
+            local_3 = -1f;
         } else {
-            let _e183 = vP;
-            let _e184 = sProj(_e183);
-            local_3 = _e184;
+            local_3 = 1f;
         }
-        let _e186 = local_3;
-        local_4 = _e186;
-    } else {
-        local_4 = vec4<f32>(2f, 2f, 2f, 1f);
+        let _e142 = local_3;
+        let _e144 = ((vec2(1f) - abs(_e122.zx)) * vec2<f32>(_e134, _e142));
+        n.x = _e144.x;
+        n.z = _e144.y;
     }
-    let _e193 = local_4;
-    gl_Position = _e193;
-    let _e195 = gl_Position;
-    let _e198 = gl_Position;
-    gl_Position.z = min(_e195.z, (0.9999f * _e198.w));
+    let _e149 = n;
+    vN = normalize(_e149);
+    let _e151 = b;
+    let _e158 = b;
+    let _e162 = floor((_e158.w / 256f));
+    let _e168 = b;
+    vT = ((vec3<f32>((_e151.w - (floor((_e151.w / 256f)) * 256f)), (_e162 - (floor((_e162 / 256f)) * 256f)), floor((_e168.w / 65536f))) / vec3(255f)) * 2f);
+    let _e180 = h;
+    if (_e180.w > 0.5f) {
+        let _e184 = global.uTop;
+        if (_e184 > 1.5f) {
+            let _e187 = vP;
+            let _e188 = sDisc(_e187);
+            local_4 = _e188;
+        } else {
+            let _e189 = vP;
+            let _e190 = sProj(_e189);
+            local_4 = _e190;
+        }
+        let _e192 = local_4;
+        local_5 = _e192;
+    } else {
+        local_5 = vec4<f32>(2f, 2f, 2f, 1f);
+    }
+    let _e199 = local_5;
+    gl_Position = _e199;
+    let _e201 = gl_Position;
+    let _e204 = gl_Position;
+    gl_Position.z = min(_e201.z, (0.9999f * _e204.w));
     return;
 }
 
