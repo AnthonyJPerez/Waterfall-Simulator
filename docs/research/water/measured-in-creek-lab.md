@@ -152,6 +152,10 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   30 cm high. The cure is turbulence that the flow makes when it loses head, carries along and lets press only along the stream (`JUMP_A`). Pressing to all sides digs a hole.
 - **A smooth pale lid on a stone under a fall** (Rock shoals, Small creek at 84 L/s) had two causes. The streaks were drawn in Rock slide only, every other scene showed the same air as an even veil: they
   are one rule now (`chV`). And water splashed onto the stone kept the 95% of air of the froth it came from. Water that shoots down a slope holds three quarters at most (Straub and Anderson 1960).
+- **Black flecks with cut edges where fast water slows down** (Garden falls, Small creek, Forest creek and the shoal at high flow, Rock slide's landing): the bubble map marks water that shoots down
+  rock, so that its air is drawn as a chute's white and not a second time as a cloud. Map and drawing each decided by their own limit, and water between the two limits was drawn by neither: no foam, no
+  cloud, bare rock in the middle of the white. What the chute's rule doesn't draw is now drawn as a cloud (`chM`). It changes 0.4 % of Garden falls' picture at 136 L/s and 0.06 % of Rock slide's at
+  80 L/s, all or nearly all of it lighter. Found by painting the foam's share, the air and the mark in flat colours; steepness, small waves, holes in the surface and thrown-up drops had all looked likely and were not it.
 
 ## Thin water on steep rock
 
@@ -175,7 +179,7 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **None below 0.23 m/s.** Above it two sets stand on running water: long ones of 0.55 U² m (Dolcetti 2016, Horoshenkov 2013, and our own fit) and fine ones by surface tension, 10 mm at 0.25
   m/s, 6 at 0.3, 4 at 0.35, 3 at 0.4, 2 at 0.5. Height about 7.4 mm × U^2.8, ± 28%.
 - **On film the fine ones flicker,** gone in under 0.1 s; only 1 to 2% of the pattern stands still. That is the waves' own beat: a ripple of 1 cm swings 25 times a second
-  (ω² = g k + σ k³ / ρ). Share of the pattern that is still alike after one picture: 41695293 0.20 (0.02 s), nps-rocky-mountain-riffle 0.24 (0.04 s), 41596103 0.57 (0.017 s) and 0.12 (0.033 s).
+  (ω² = g k + σ k³ / ρ). Share of the pattern that is still alike after one picture: 41695293 0.20 (0.02 s), nps-rocky-mountain-riffle 0.24 (0.04 s), 41596103 0.57 (0.017 s) and 0.12 (0.033 s) of film; that film is slowed about 4 times, so 0.004 and 0.008 s of real time.
 - **They cover a riffle from bank to bank** (41695293, seen from about a metre). Contrast of the pattern between 3 and 20 dots of a picture 720 wide, as the spread of the logarithm of the light: 0.27
   on film, 0.19 in the gravel stream up to version 117, 0.21 (at 0.3 m/s) and 0.27 (faster) with ripples that beat (`swF`: slope 0.6, humps of 11 mm);
   0.17 of that pattern is still alike after 0.02 s. The stones on the bed then show only as soft patches of
