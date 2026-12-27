@@ -260,7 +260,7 @@ Ledge falls after the owner's photo and video [gorge-ledge](../films/our-own/REA
   The pool's stones carry a brown-green film like all stones that lie in water for long, and reflect a third less than the same stones on the bank.
 - **The pool is milky.** In the photo the bed can be seen for two hands under the edge and then goes under in green; ours was clear down to the floor. Fine silt is what does that: it throws light back all through the water. So less is swallowed and
   much more scattered than before (`watS`, `watC`): as shown, the deep part is 81, 101, 72 (photo 79, 92, 74), the part near the foam 98, 116, 101 (photo 132, 145, 131, blurred with foam). More red in the scattered light went yellow-green, 98, 123, 54.
-- **The rock scan's own colour shows less** (`matT` 0.12, elsewhere 0.5): the scan is of brown rock, and the left block came out orange beside the photo's pale grey.
+- **Still too brown: the left block.** Taking colour out of the rock scan (`matT` 0.12, elsewhere 0.5) hardly changes it: 73, 72, 58 with and without, because the orange patches are the scene's own iron stains. The pale slabs on the right are 208, 198, 185, in the photo 204, 203, 203.
 
 ## Bedrock worn smooth (v122)
 
