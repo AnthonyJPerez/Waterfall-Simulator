@@ -92,11 +92,35 @@
   Ledge falls without haze. A tenth at any density let Ledge falls' milky water run on: half-white in steps of one bank height 62, 47, 37, 33, 29, 26%, film 358693 47, 25, 16, 12, 13, 17.
 - **A deep pool drowns the jump.** A free jump takes its air in along its roller, about six times as long as the water behind it is deep. Where the pool is deeper than that the fast water dives,
   and the stretch is shorter by as much (`AIR_DROWN`). Rock slide's pool took air in up to 1 m from the landing.
+- **Air goes in at the edge of a jump,** where the fast water meets the slow, and the current carries it on down the roller (Chanson 1995, 2010): 1/e of it is in by 1.2 depths of the water behind
+  the jump (`AIR_TOE`; 4 up to version 120). Spread along the whole roller and then carried on by the map's current as well, it went twice as far as it should.
+- **Rock slide's landing beside 128640,** light at a place that is passed nine tenths of the time, half the time and one tenth of the time, against the brightest white: film, closed to 0.4 m past the
+  edge 0.92 / 0.98 / 1, at 0.6 m 0.55 / 0.78 / 0.93, clear from 0.9 m on (0.47 / 0.6 / 0.85). Version 120: foot 0.75 / 0.88 / 1, at 0.6 m 0.72 / 0.83 / 0.95, clear past 1.2 m. Now: foot 0.82 / 0.93 / 1,
+  at 0.6 m 0.63 / 0.75 / 0.88, clear at 0.9 m. Glints come and go, so the darkest tenth shows how closed the white is, and a single still doesn't.
 - **Foam on top:** 1.8 mm of air closes the surface once. In fresh water it lasts 2.2 to 2.5 s, in salt water half as long again (Monahan and Zietlow).
 - **Where the white lies:** in 9 cm of water nearly all of it is on top, in deep water most is below the surface.
 - **A flume with a 15 cm step at 6.7 L/s for each metre** (Peruzzo 2023): most bubbles are up within 10 cm, all by 30. Small creek and Forest creek match.
 - **How far white reaches** goes with the flow for each metre of width over the rise speed. 358693: closed for about one fall height, milky for half a height more.
 - **The edge of the white** (358693): it fades out over 0.14 to 0.18 of the fall's height. Alike after 0.25 / 0.5 / 1 s: 0.57 / 0.39 / 0.24.
+- **Foam past a landing is torn, not thin** (films 159627, 3787744, 3561902, 128640): the closed white runs out in connected threads round cells of clear water 10 to 30 cm wide, with a crisp, grainy
+  rim, then in loose flakes and crescents of 3 to 10 cm. Ours was a grey veil that faded out. Now (`shr`: how much light a bubble in it sends back, how wide the rim, how much the waves gather, how many bubbles thick, how fine):
+  - The map's foam share g is spread evenly. A raft of it N bubbles thick covers less, 1 − (1 − g)^(1/N), and is thicker in its middle. N is 1.6.
+  - Threads where more than about 0.4 of the water is covered, flakes where it is less than 0.1. Threads alone turned thin foam into worms, in Ledge falls above all.
+  - Waves gather it: where the surface is pressed together at a crest there is more of it, by the solved waves' height against the ring round it (3 cells away).
+  - **Over a cloud of bubbles there is foam too** (`cld`: at most, from and to which share of air, thickness at a raft's rim): its bubbles come up there. The map's foam alone left the rim of Rock slide's white at 80 L/s bare, and a cloud
+    without foam on it looks like smoke or milk poured into the pool.
+  - A raft sends back as much light as its bubbles do, 0.225 n / (1 + 0.225 n) for n of them (twice that, `shr[0]` 2, looked right), from a quarter of its mean thickness at the rim to three times in its middle.
+    One opacity for all of it looked like paper stamps in Ledge falls, where the sun clips every white. Film has many greys and a fine grain there.
+  - Not in thin water that runs faster than its own waves (under 8 to 25 cm deep, Froude number over about 1): it keeps its bubbles mixed in and pulls its foam into streaks along the current.
+    With torn foam there Rock shoals' upper shelf was covered with white lumps, and the long tongues below its ledge became a net.
+  - How fine (`shr`, last number, 1.8). At 0.9 Ledge falls at 312 L/s looked like scraps of paper: white over 170 of 255 on 12.9% of its pool, 3.0% without torn foam. At 1.8 it is lace (9.7%), and Rock slide's
+    rim comes closer to film. 0.45 is clearly too coarse. The streaks in thin, fast water keep a fineness of their own (`torn`, first number).
+  - From afar. Foam finer than about four dots of the picture is drawn in larger pieces: a size of noise that comes near a dot goes, and the larger ones take its share. Fading each size to its mean, as before, closed far
+    foam to a smooth white pane a third too bright, like snow on Rock shoals' upper steps at 480 L/s (light 0.54 where the torn foam gives 0.39), and left crumbs of one or two dots near by. A dot's reach is taken on the
+    water's own slope: a wave's front that faces the camera shows its foam finer than flat water at that angle.
+  - Waves press foam together at most 1.8 times, 1 / (1 - 0.44): 0.44 is how steep a wave gets before it breaks. It was 2.9 times, which closed the foam on every crest of a fast, wavy stretch.
+  - The old way, for comparison: `shr` [0, 0, 0, 0, 0].
+- **Failed for that rim:** the cloud itself torn into eddies with sharp edges, its bubbles kept (grey rags, like oil on the water); shreds as wide as the map's share says, all of one thickness (cut paper).
 - **Failed:** a fixed life for foam without carrying it (a heap that came and went); no eddies (a hard edge); a fixed amount of fine bubbles that rise at 0.09 m/s or faster (Ledge falls' water clear a hand past its white); a cloud of fine bubbles that grows with the fall's
   height (an even fog over half the pool); more light sent back by small bubbles everywhere (a milky pool).
 
@@ -192,6 +216,12 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   - At the thin rim of the foam the depth alone did not hold them back: at 480 L/s a comb of dark stripes with red rock between ran along the lower edge in Rock shoals. So the bubbles below also have to hide the bed (`runH`): none up to an optical depth of 1.5,
     full bands from 8. Dots along that rim that the bands darken by more than 60 of 255, at 20 s: 7.2% without the rule, 6.2 with 0.7 to 1.6, 4.0 with 2.5 to 5, 2.1 with 5 to 10. At the foot of Forest creek's front drop, where the pool is deep and white,
     1.6% stay of 2.3 with 5 to 10, and that closed two olive gaps in the white above it. At another moment 1.07% of the dots there are dark with 2.5 to 5, 0.81 with 1.5 to 8 and 0.24 with 5 to 10: the wide range keeps the gaps.
+    Checked again in version 121, Rock shoals' rim at 480 L/s at 20, 25 and 30 s: 3.6, 2.4 and 2.6% with 0.7 to 1.6, 2.8, 2.0 and 2.1 with 2.5 to 5, 2.3, 1.8 and 1.8 with 1.5 to 8, 1.5, 1.4 and 1.2 with 5 to 10.
+  - Two things made them wrong at the foot of a chute (`runB`, 0 = as in version 120). They stood where the current climbs the front of a jump, for the rule asked how steep the surface is and not whether it falls: a smooth
+    brown hump in Rock slide's landing, closed white in 128640. And they measured how well bubbles hide the water by how much light meets a bubble. Most of that goes on forward; what hides is the share sent back, 3t / (4 + 3t)
+    with t = 0.15 of the optical depth, which is a third where the other says nearly all.
+- **Lumps in the cloud under water** of 1 to 3 cm were drawn up to version 120 (`chG`, 0 = none). Light wanders about 7 cm inside a cloud with 9% air and 2 cm in the densest froth, so lumps that small are blurred away before they
+  can be seen; worked out by the light's path they keep 20% at most. Gone, two patterns less are read for each dot.
 - **Froth at a fall's foot has to know which water the fall lands in.** A strand that falls past a ledge has the ledge's own water straight below it, 25 cm above the pool, and was drawn as froth from
   there down: a white bar with a blunt end. The height counts from the lowest water deeper than 2 cm round the piece and one and a half cells on along its way now (`ftB`). Two and a half or four cells on
   miss narrow pools between stones, and the bar is back.
@@ -359,5 +389,5 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 
 - No good source yet for how bright white water in rivers is, for small sheets into shallow pools, or for thin water on rough rock.
 - No film yet of a storm fall on bare rock close up, of Yosemite's Horsetail and Ribbon falls, or of a garden fall that ends in gravel.
-- Where Rock slide's pool should clear: 128640 is clear 0.6 to 1 m past the landing, ours keeps a level haze of bubbles (0.25% air) all the way down.
+- Rock slide at 80 L/s: a rounded heap with grey upright bands stands in the white at the foot.
 - The flicker of fine ripples and the white after a flat ledge have not been compared with film in Garden falls and Ledge falls.
