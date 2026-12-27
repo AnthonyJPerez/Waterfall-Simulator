@@ -178,6 +178,10 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **A smooth pale lid on a stone under a fall** (Rock shoals, Small creek at 84 L/s) had two causes. The streaks were drawn in Rock slide only, every other scene showed the same air as an even veil: they
   are one rule now (`chV`). And water splashed onto the stone kept the 95% of air of the froth it came from. Water that shoots down a slope holds three quarters at most (Straub and Anderson 1960).
 - **Black flecks with cut edges where fast water slows down** (Garden falls, Small creek, Forest creek and the shoal at high flow, Rock slide's landing): the bubble map marks water that shoots down
+- **Foam below a low ledge runs on over shallow rock** (Rock shoals, 5580682): white in strips of half a ledge's height going away from the main ledge is 30, 18, 13, 5 and 0% in the film; ours was 54, 22,
+  1, 0, 0% in the upright view and 40, 13, 2% in the wide one. The water fell into a pool 10 cm deep that moved at 0.13 to 0.22 m/s, and bubbles had gone before they got anywhere. In the film rock lies
+  just under the surface there. With worn rock that falls 2 cm a metre the same 120 L/s run 4 to 5 cm deep at 0.55 to 0.77 m/s, and each bundle's foam goes on as a rope. So look at the depth first when
+  foam ends too soon, not at the foam.
   rock, so that its air is drawn as a chute's white and not a second time as a cloud. Map and drawing each decided by their own limit, and water between the two limits was drawn by neither: no foam, no
   cloud, bare rock in the middle of the white. What the chute's rule doesn't draw is now drawn as a cloud (`chM`). It changes 0.4 % of Garden falls' picture at 136 L/s and 0.06 % of Rock slide's at
   80 L/s, all or nearly all of it lighter. Found by painting the foam's share, the air and the mark in flat colours; steepness, small waves, holes in the surface and thrown-up drops had all looked likely and were not it.

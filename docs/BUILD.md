@@ -47,6 +47,23 @@ A changed water shader also needs glslang and spirv-opt, for its copy in half pr
 
     apt-get install glslang-tools spirv-tools
 
+## A new three.js
+
+`package.json` names one exact version, so three.js changes only when we change it. We use little of it: it owns the canvas and shows our finished
+picture (`E.presentQuad` in `03-engine.js`), and draws the ground's mesh into a texture that our shaders read (`ground3` in `18-look.js`). That one reads
+`renderer.backend.get(texture).texture`, which three.js doesn't promise to keep: look there first when the ground is missing.
+
+    npm run build                                  # before the change; keep dist/creek-lab.html as old.html, outside dist/
+    npm install -D --save-exact three@<version>
+    npm install -D @types/three@^<version>         # the type list that npm run check reads; it can come out some days later
+    npm run check
+    npm run things
+    npm run scenes
+    npm run same -- --against old.html --fresh     # should say "the same" for every scene
+
+Give `--against` the kept page, not a commit: a commit is built with the packages of this checkout, so it would hold the new three.js as well.
+Headless Chrome can't show the canvas, so the picture on screen and a change of the window's size are looked at on a real graphics card. Then change the version in `THIRD-PARTY.md`.
+
 ## Shaders
 
 Shaders are written in GLSL, in template strings beside the code that uses them. WebGPU takes WGSL, so each one is translated ahead
