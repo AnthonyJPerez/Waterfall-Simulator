@@ -245,6 +245,10 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   the water's speed (Brocchini and Peregrine 2001). Grain fixed to the stone made glints that stood still: 4.3 times likelier than chance to come again, on film 1.6 to 3.0.
 - **A glint needs an end** (`thG`, version 121). The sun is so many times brighter than white that even the thin tail of a bell curve comes out white: on the wet rock beside Rock slide's chute the glints on those dimples ran together into
   pale crumbs, up to 46 dots each, like crushed shells. With a curve that is nothing past 1.4 times its width (squared: 2) white dots there went from 2.1% to 1.05%, the largest crumb from 46 dots to 14, and it reads as wet stone.
+- **Clear water that runs fast over rock in the sun glitters all over** (`thE`, `thF`, version 122). On Rock slide's lower slab, 1 cm deep at 1.9 m/s, a dimple has to tilt by 0.03 to 0.13 to mirror the sun into the eye, and they
+  tilt by 0.11 on average: every dimple should flash once or twice. One in nine did, and the slab read as bare rock. Each flash was drawn as wide as a sixth of what the slope changes within a dot, so most fell between two
+  dots. Drawn at the right width they came out as crumbs of up to 10 dots, because this noise lies flat at the corners of its lattice. Ripples half as long and half as steep on top break those up. Dots 0.15 brighter
+  than the median around them: 73 in a thousand now, 117 on 128640's pool, about 290 on its slab. Checked against looks at 64 points in each dot (numpy, seconds): the same share of dots lit within a quarter.
 - **On film 9722029 three quarters of the contrast rides along with the water,** a quarter stands still over the rock.
 - **Rolling waves** need more length than Rock slide has. In one dimension a depth disturbed by 5% grows to 47% after 3 m and 91% after 4 m. In the scene only 2 to 3% came up. It would matter on
   a slope of 5 m and more, or on the face of a dam.
