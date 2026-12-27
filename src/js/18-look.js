@@ -651,7 +651,7 @@ void main(){
     dn*=-0.024/uMat2.x*uMat3.y; c.rgb=mix(vec3(1.),c.rgb,uMat3.y); c.rgb=mix(vec3(dot(c.rgb,vec3(0.2126,0.7152,0.0722))),c.rgb,uRokC); // ((v124) uRokC, K.rokC: how much of the scan's own colours a scene's rock shows. The split rock's rust ran over Ledge falls' grey blocks)
     // (24 mm of relief from black to white; uMat3.y: how much of the stone's pattern shows; less on a scene's bare sand)
     // (litter and moss lie on a slope as on the flat: laid from above, or from the side a steep face turns to)
-    int ax=nt.y>0.55 ? 1 : abs(nb.x)>abs(nb.z) ? 0 : 2; vec2 ql=(ax==1 ? Pm.xz : ax==0 ? Pm.zy : Pm.xy)*0.5;
+    int ax=nt.y>0.7 ? 1 : /* ((v124) was 0.55: on banks of 45 to 57 degrees the leaves were drawn out down the slope, up to 1.8 times as long) */ abs(nb.x)>abs(nb.z) ? 0 : 2; vec2 ql=(ax==1 ? Pm.xz : ax==0 ? Pm.zy : Pm.xy)*0.5;
     vec3 aw=vec3(0.), mt=Pm/uMat4.x; float mx1=px/uMat4.x; vec3 dt;
     if(side){ aw=pow(abs(nt),vec3(6.)); aw/=aw.x+aw.y+aw.z; aw=max(aw-0.1,0.); aw/=aw.x+aw.y+aw.z; }
     vec3 tone=alb; // (what each material's average is: the scene's colour, drawn toward the scan's own)
