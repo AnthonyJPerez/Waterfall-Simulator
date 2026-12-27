@@ -819,7 +819,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // bubbles are slower, so it thins a little on the way). Only water whose turbulence (ed) outruns the bubbles keeps them stirred
   // through; there the cloud thins by exp(-t w / depth) and never quite ends.
   const AIR_BODY1 = `
-  uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay, uEddy, uDeep, uFine, uSlo, uHide, uRise, uDrown; uniform vec2 uMrg; uniform float uKept; uniform vec4 uPourA;
+  uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay, uEddy, uDeep, uFine, uSlo, uHide, uRise, uDrown, uToe; uniform vec2 uMrg; uniform float uKept; uniform vec4 uPourA;
   const float FULL=0.09;
   #define RISE uRise
   vec3 A3(ivec2 c){ vec4 a=texelFetch(uAir, clamp(c,ivec2(0),uN-1), 0); float m=abs(a.a); return vec3(m, m*a.b, a.a<0. ? 0. : a.g); } // (what lies on water that shoots down rock is not on its way into the pool)
@@ -869,7 +869,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
         for(int j=0;j<5;j++){ float R=(j==0?0.06:(j==1?0.16:(j==2?0.32:(j==3?0.62:1.05))))/UNIT; if(j>2 && R>6.*d) break;
           vec4 n=S(clamp(c+ivec2(u*R/uDx),ivec2(0),uN-1)); float v1=length(n.yz); if(n.x<0.001||v1<0.2) continue;
           float F1=v1/sqrt(9.81*n.x); if(F1<1.7) continue;
-          float d2=0.5*n.x*(sqrt(1.+8.*F1*F1)-1.), dr=mix(1.,max(d/d2,1.),uDrown), e=0.018*pow(F1-1.,1.25)*v1*sqrt(UNIT)*n.x/(3.54*d2)*sizeRough(sizeWe(v1,n.x))*smoothstep(0.85,0.97,dot(n.yz/v1,-u))*dr*exp(-R*R*dr*dr/(16.*d2*d2));
+          float d2=0.5*n.x*(sqrt(1.+8.*F1*F1)-1.), dr=mix(1.,max(d/d2,1.),uDrown), e=0.018*pow(F1-1.,1.25)*v1*sqrt(UNIT)*n.x/(0.886*uToe*d2)*sizeRough(sizeWe(v1,n.x))*smoothstep(0.85,0.97,dot(n.yz/v1,-u))*dr*exp(-R*R*dr*dr/(uToe*uToe*d2*d2));
           if(e>q){ q=e; z=d2*UNIT; } } } }
     q*=dT; z*=q;
     // falling water, and poured water
@@ -915,6 +915,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   L.airFine = window.AIR_FINE ?? 0.06; L.fallH = null; // (0: all bubbles are 3 mm wide, as up to v113. ((v117) By L.airM: 0.015 in Dribbly stream, 0.02 in Rock slide, 0.055 in Garden falls and Ledge falls. A tenth of the cloud at any density, tried first, let Ledge falls' milky water run on. Before it was 0.08 in every scene, as if all fresh clouds had a density of 1: a third of Rock slide's thin cloud counted as fine and lay as a grey veil on its pool, up to 2 m from the landing) The look hands over how high the falls are, metres, measured from the water that lands)
   L.airDeep = window.AIR_DEEP ?? 1; // (0: the cloud of bubbles drifts off as fast as the foam on top of it, as up to v114)
   L.airDrown = window.AIR_DROWN ?? 1; // ((v117) a free jump takes its air in all along its roller, about six times as long as the water behind it is deep. Where the pool is deeper than that (dr times), it drowns the jump: the fast water dives, and takes air in only where it meets the surface. The same air over a stretch dr times shorter. Rock slide's pool took it in up to 1 m from the landing. 0: as before)
+  L.airToe = window.AIR_TOE ?? 1.2; // ((v121) how far past the edge of a jump, in depths of the water behind it, the air goes in: 1/e of it at that distance. Air is taken in at the very edge, where the fast water meets the slow, and the current carries it on down the roller (Chanson 1995, 2010). It went in all along the roller, 4 depths, and the current of the map carried it on once more: Rock slide's foot was thin grey and its haze lay over the pool to 1 m, where film 128640 is closed white for 0.4 m and clear from 0.9 on. 4: as before)
   L.airEnd = window.AIR_END ?? 1; // (0: the bubbles up to v109)
   L.airEddy = window.AIR_EDDY ?? 1; // (0: the eddies only blur the bubbles and the foam, as up to v112)
   const AIR_BODY = L.airEnd ? AIR_BODY1 : AIR_BODY0;
@@ -969,7 +970,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   const air1 = E.tex(1, 1, { fmt: 'rgba32f', nearest: true }); let still = null; L.surfCur = null; // (the look hands over the current at the surface)
   L.airStep = function (dt) {
     if (!pAir || !(dt > 0)) return;
-    E.pass(pAir, { uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uMrg: [L.airMrg / L.bubW(), L.airTear], uHide: 1500 / L.bubW(), uKept: window.AIR_KEPT ?? 1, uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
+    E.pass(pAir, { uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uToe: L.airToe, uMrg: [L.airMrg / L.bubW(), L.airTear], uHide: 1500 / L.bubW(), uKept: window.AIR_KEPT ?? 1, uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
       uAirBoil: window.AIR_BOIL !== undefined ? window.AIR_BOIL : cfg.airBoil !== undefined ? cfg.airBoil : 1 }, L.air.b); // ((v71) the boil: 0 for v70's air
     L.air.swap(); L.airNew = false;
   };
