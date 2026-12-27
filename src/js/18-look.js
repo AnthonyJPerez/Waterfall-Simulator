@@ -648,7 +648,7 @@ void main(){
     if(kM>0.01){ vec4 m; if(side) m=tMoss(mt*uMat4.x*0.625+0.57,mx1*uMat4.x*0.625,aw,dt); else { gPlane(ax==0 ? vec3(0.,0.,1.) : vec3(1.,0.,0.),ax==1 ? vec3(0.,0.,1.) : vec3(0.,1.,0.)); m=mMoss(ql*1.25+0.57,px*0.625,g); dt=-tilt(g,ax); }
       float me=kM+(m.a-0.5)*0.8+(0.5-c.a)*0.3, w=mix(smoothstep(0.3,0.7,kM+(m.a-c.a)*0.5),smoothstep(0.44,0.54,me),uMossE); tone*=1.-0.45*uMossE*(1.-w)*smoothstep(0.26,0.44,me);
       m.rgb*=mix(1.,mix(0.55,1.,smoothstep(0.15,0.55,kM)),uMossE); /* (where moss is thin only the tops of the tile's cushions stand out, its brightest parts: a small young cushion is dark) */
-      c=mix(c,m,w); gFilm=1.-w; dn=mix(dn,dt*0.014,w); tone=mix(tone,mix(vec3(0.05,0.066,0.014),alb,uMat.z),w); }
+      c=mix(c,m,w); gFilm=1.-w; dn=mix(dn,dt*0.014,w); { vec3 mt3=mix(vec3(0.05,0.066,0.014),alb,uMat.z); tone=mix(tone,mix(mt3,vec3(dot(mt3,vec3(0.2126,0.7152,0.0722))),0.22),w); } } // ((v121) moss a little greyer: its saturation as shown was 0.65 to 0.77, 0.40 to 0.50 in the film creek-through-ferns. 0.22 at 0: as before)
     if(uSand>0.){ float kS=uSand*(1.-kM)*(uMat2.z>0.5 ? flat_*smoothstep(0.86,0.95,nb.y) : smoothstep(0.66,0.8,nb.y))*smoothstep(0.86,0.97,ab.a); // ((v80) bare sand: fine-grained, almost without relief; (v112) up to as steep as sand stands, 34 to 40 degrees: Spring pool's mounds of it had the rock's pattern)
       c=mix(c,vec4(vec3(0.92+0.16*noise3(Pm*vec3(110.,1.,110.))),0.5),kS); dn*=1.-0.9*kS; }
     alb=tone*pow(max(c.rgb,1e-3),vec3(uMat.y));
