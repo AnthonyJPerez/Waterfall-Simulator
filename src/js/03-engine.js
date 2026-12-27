@@ -202,7 +202,7 @@ E.init = async function (W, H, opts) {
   E.gpu = dev; E.backend = 'three.js r' + THREE.REVISION + ' WebGPURenderer, shared device'; E.W = W; E.H = H; E.canvas = c; E.WGSL = bundle ? bundle.programs : {};
   E.f32filter = feats.includes('float32-filterable'); E.floatBlend = feats.includes('float32-blendable'); E.adapterInfo = adapter.info || {}; // ((v73b) the GPU's name, for Measure)
   dev.lost.then(i => { if (i.reason === 'destroyed') return; E.gpuLost = i.message || i.reason || 'lost'; console.error('WebGPU device lost: ' + E.gpuLost); if (E.onLost) E.onLost(); });
-  // (three.js move, phase 1) three.js r187's WebGPURenderer, on this same GPUDevice, owns the canvas and shows the
+  // (three.js move, phase 1) three.js's WebGPURenderer, on this same GPUDevice, owns the canvas and shows the
   // picture. E keeps issuing its own WebGPU passes; E.flush submits them before three.js's own submit, so order holds.
   
   const R = new THREE.WebGPURenderer({ canvas: c, device: dev, antialias: false, alpha: false, depth: false, stencil: false });

@@ -1,5 +1,32 @@
 # Versions
 
+## v119 (26 December 2026)
+
+Small water, fifth part: shoals, a riffle in its wood, white streaks over stones. `dist/creek-lab.html` sha256 `0ce6bb848beac93bd5f10453d25b696d3167b513c5e01c8912bb8bd40cfe54f5`
+
+Rock shoals, a tenth scene
+- A shallow stream 5 m wide runs over broken ledges of red-brown rock, 120 litres a second, with ferns, a mossy log and tall trees behind.
+
+Gravel stream
+- It runs through an alder wood between heaps of round cobbles, with half-buried drift logs. Its bars were flat plates with smooth sand, and behind it lay a yellow meadow.
+
+Running water
+- Water that shoots over a stone is drawn out in white streaks. It lay there as one smooth pale lid; only Rock slide had the streaks (`chV: [0, 0.35, 1.8, 1]`).
+- Black flecks with cut edges in white water are gone. They stood where fast water slows down, at high flow above all (`chM: 0`).
+- Water full of bubbles stays white over an edge and into the fall. It turned clear there, and at high water white hoods stood over bare rock (`lipAir: [1, 0]`).
+
+Small creek
+- Its branch is dead wood with bark, broken ends and patches of moss. From near it was one smooth green tube.
+
+Stones
+- From near they no longer look like woven cloth: their relief is stored without loss, which makes the page 0.7 MB larger.
+
+Cost
+- The gravel stream and Small creek draw about 2 % slower than in v118 (the whole picture, on a desktop graphics card). Rock shoals is the dearest scene, about 15 % above Ledge falls.
+- Every scene needs about 34 MB more graphics memory for the streaks' pictures, Rock slide 11 MB.
+- The gravel stream's fine ripples are cheaper by 1.5 % of its whole picture.
+
+
 ## v118 (26 December 2026)
 
 Small water, fourth part: broken rock, crisp moss, rippled water. `dist/creek-lab.html` sha256 `a71b4f68f8074df07f6ce42d0cefe45e2d36f454a0dc3cbb74416a43d38ffbd4`

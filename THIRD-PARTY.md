@@ -2,7 +2,7 @@
 
 | Part | Where | Licence |
 |---|---|---|
-| three.js r187 (`three/webgpu` and `three/tsl`) | from npm, in the built page | MIT, below |
+| three.js r188 (`three/webgpu` and `three/tsl`) | from npm, in the built page | MIT, below |
 | Tweakpane 4.0.5 | from npm, in the built page | MIT, below |
 | Jolt Physics, as [JoltPhysics.js](https://github.com/jrouwe/JoltPhysics.js) 1.1.2 | from npm, in the built page | MIT, below |
 | Rock, moss, forest floor and gravel scans, and the sky, from [Poly Haven](https://polyhaven.com), cut down and repacked | `assets/rocks_*.webp`, `assets/stone/` (Rock 08, Rock Face 04 with the loose chips on it taken out, and Cliff Side), `assets/ground/`, `assets/sky/` | CC0 1.0 |

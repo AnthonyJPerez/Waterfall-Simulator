@@ -91,7 +91,7 @@ Four parts of the article do not fit Creek Lab.
 - **"Keep going until it looks right."** Without a fixed target a loop drifts and never ends. Ours has fixed shots, a reference frame for each, a score sheet and stop rules.
 - **Rain, and 40,000-triangle trees.** Our cameras sit close to the water. Ferns, moss and litter within two metres of it matter more than tree geometry.
 
-The three.js version stays pinned at r187 until the hardware test. r188 is out.
+The three.js version is pinned, and moves with each release of three.js: `docs/BUILD.md`, "A new three.js", says how one is tried.
 
 ## The review loop
 
