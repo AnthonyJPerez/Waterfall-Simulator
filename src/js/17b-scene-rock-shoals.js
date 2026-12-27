@@ -118,10 +118,22 @@ ${CK.FOREST_SKY}
 float canopyQ(vec2 q){ return 1.; }
 vec3 applyFog(vec3 c, vec3 rd, float t){ return mix(c, vec3(0.55,0.62,0.7), 1.-exp(-t*0.012)); }
 void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd){
-  vec2 x=p.xz;
-  float band=fbm(vec2((p.y+0.10*x.x+0.012*x.y)*24.+2.*fbm(x*1.3,3),dot(x,vec2(0.3,0.9))),4);
-  vec3 bas=mix(vec3(0.10,0.055,0.035),vec3(0.30,0.185,0.115),smoothstep(0.28,0.72,band))*(0.7+0.6*fbm(x*5.,4))*(0.88+0.24*noise(x*90.));
-  alb=bas; rough=0.6; vec3 g=fbmd(x*18.,3), g2=fbmd(x*55.,2); nd=normalize(n+vec3(-g.y,0.,-g.z)*0.06+vec3(-g2.y,0.,-g2.z)*0.03); }
+  vec2 x=p.xz; float dz=bankD(x), top=smoothstep(0.55,0.85,n.y);
+  // layered sandstone: rust brown to plum where it breaks, bed by bed; the level tops keep one bed's tone and weather in blotches (the bands ran over them as
+  // wood grain). Film 5580682: red-brown wet and dry, near black in the hollows, a paler buff on what stands dry
+  float bed=(p.y+0.10*x.x+0.012*x.y)*24.+2.*fbm(x*1.3,3), band=fbm(vec2(bed,dot(x,vec2(0.3,0.9))),4), blot=fbm(x*2.1+vec2(4.,9.),4);
+  vec3 face=mix(vec3(0.060,0.031,0.023),vec3(0.180,0.098,0.065),smoothstep(0.28,0.72,band));
+  vec3 lev=mix(vec3(0.066,0.036,0.026),vec3(0.130,0.075,0.052),smoothstep(0.3,0.68,blot)); lev=mix(lev,vec3(0.040,0.032,0.028),0.7*smoothstep(0.52,0.68,fbm(x*3.7+1.,3)));
+  vec3 bas=mix(face,lev,top)*(0.72+0.56*fbm(x*5.,4))*(0.86+0.28*noise(x*90.));
+  // what the stream seldom reaches: bleached, with grey crusts of lichen
+  float dry=smoothstep(0.02,0.35,dz); bas=mix(bas,mix(vec3(0.125,0.103,0.085),vec3(0.215,0.190,0.165),smoothstep(0.35,0.65,blot))*(0.75+0.5*fbm(x*6.,4)),0.75*dry);
+  float li=smoothstep(0.60,0.66,noise(x*31.)*0.55+0.45*noise(x*13.+3.))*dry; bas=mix(bas,vec3(0.28,0.29,0.25),0.5*li);
+  // pebbles of the pool: greyer and paler than the ledges
+  float id, core, gr=smoothstep(3.75,4.3,x.x)*smoothstep(0.30,0.20,p.y)*(1.-dry); bas=mix(bas,mix(vec3(0.060,0.044,0.033),vec3(0.130,0.100,0.073),fbm(x*11.,3))*(0.7+0.6*noise(x*23.)),0.7*gr);
+  // moss and needles on the banks, from a hand above the water up; in the joints first
+  float mo=smoothstep(0.10,0.55,dz+0.55*(fbm(x*2.3+7.,4)-0.5))*smoothstep(0.35,0.75,n.y)*smoothstep(0.36,0.5,fbm(x*4.1+2.,3)+0.25*smoothstep(0.3,0.9,dz));
+  alb=mix(bas,mix(vec3(0.07,0.13,0.028),vec3(0.19,0.27,0.06),fbm(x*9.,4)),0.88*mo); rough=mix(0.6,0.9,mo);
+  vec3 g=fbmd(x*18.,3), g2=fbmd(x*55.,2); nd=normalize(n+vec3(-g.y,0.,-g.z)*0.06+vec3(-g2.y,0.,-g2.z)*0.03); }
 `;
   let L = null, P = null, POURCFG = null;
   // the playable unloads the scene (its Landscape destroyed, with its particles): the module lets go of them, so that a later visit builds it again
