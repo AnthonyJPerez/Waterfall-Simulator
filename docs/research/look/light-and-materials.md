@@ -177,3 +177,22 @@ This plan rests on reading the source and notes, two measured frame pairs, and c
 - **Versions on npm today:** three 0.188.0, tweakpane 4.0.5, playwright 1.66.1.
 
 Not checked: whether the water's state can be saved and reloaded exactly (only `setWater` and `readCore` exist today), the cost of any item on a real GPU or a phone, and the three clip pairings marked "matched by name".
+
+## Wet rock (v121)
+
+Measured on film, in the shade, as shown (of 255), and the share of dots that stand out from the median of their 9 x 9 neighbours by more than 50:
+
+| Where | Rock's median | Glints |
+|---|---|---|
+| film 41600391, steep wet face | 80 | 20 % |
+| film 41600391, stones farther off | | 31 % |
+| film 5301229, four stones | 44 to 47 | 10 to 17 % |
+| Forest creek, v120 | 17 to 33 | 0 to 0.4 % |
+| Forest creek, v121 | 31 to 79 | 0.2 to 6 % |
+
+- **How dark a water film makes a stone.** The film throws part of the stone's own light back at its upper side, and that part has to pass the stone again. Of a stone with brightness a, 0.565 a / (1 - 0.435 a) gets out (Angstrom 1925, water's
+  index 1.33). A dark stone keeps 0.57 to 0.6 of its brightness. Ours kept 0.35 to 0.45, and wet rock in the shade was nearly black. Under water nothing has changed.
+- **What makes it look wet is the pattern of the mirroring, not its amount.** An even sheen (`gliA`, the last number) only turned the rock grey. The film follows the stone's relief, and each slope mirrors another part of the wood: dark
+  leaves, or the light between them, about 2.5 times as bright as the mean sky. Read along the scan's own relief, nine times as steep as the stone is lit with, the bright places gather along layers and cracks, as on the slab in 41600391 (`wgl`; first 0: as before).
+- **What failed.** Grains of noise 6 mm wide in place of the relief gave the right share of glints and read as frost or spray. With 10 mm they were blobs. A steeper relief for the sun's glint alone changed nothing in the shade.
+- Moss and litter take no part: glints on moss looked like frost. The light between leaves is haze and cloud, nearly white (162, 163, 171 beside rock of 85, 79, 77), so the sky's blue is taken down to a third.
