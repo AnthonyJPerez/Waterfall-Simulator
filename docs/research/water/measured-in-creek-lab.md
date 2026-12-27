@@ -211,6 +211,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **Rock slide as computed:** 2.0 to 3.4 cm deep, 2.0 to 3.3 m/s, Froude 4 to 7.6 at 40 L/s; 1.1 to 2.5 cm and 1.7 to 2.9 m/s at 20.
 - **Thin fast water is dimpled all over,** 2 to 2.5 cm from dimple to dimple, glints gone within a frame (128640, 9722029). The eddies lift the surface by q² / (2 (g + σk²/ρ)), q a tenth of
   the water's speed (Brocchini and Peregrine 2001). Grain fixed to the stone made glints that stood still: 4.3 times likelier than chance to come again, on film 1.6 to 3.0.
+- **A glint needs an end** (`thG`, version 121). The sun is so many times brighter than white that even the thin tail of a bell curve comes out white: on the wet rock beside Rock slide's chute the glints on those dimples ran together into
+  pale crumbs, up to 46 dots each, like crushed shells. With a curve that is nothing past 1.4 times its width (squared: 2) white dots there went from 2.1% to 1.05%, the largest crumb from 46 dots to 14, and it reads as wet stone.
 - **On film 9722029 three quarters of the contrast rides along with the water,** a quarter stands still over the rock.
 - **Rolling waves** need more length than Rock slide has. In one dimension a depth disturbed by 5% grows to 47% after 3 m and 91% after 4 m. In the scene only 2 to 3% came up. It would matter on
   a slope of 5 m and more, or on the face of a dam.
@@ -257,6 +259,7 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   along the crests (`spkC`). Rock slide's pool, dots that stand out: 9.9% before, 6.7% now, 128640 5.6%. How uneven the flashes lie (as above, box over the whole pool): 1.59 and 1.55, film 1.62.
   **Failed:** drawing the patches out alone (fewer flashes, no bands to be seen); letting the current's speed decide (a pool beside a fall is slow but rough: the blots went and nothing took their place, so the fine waves' own
   slope decides now); strokes 2.6 times as long as high (they looked like rain).
+  From near a flash stays small: the sun's picture in a wave a hand wide is a quarter of a millimetre. They were let grow to 5.5 dots and looked like strewn rice; now 3 (second of `spkL`), and more of them.
 - **None below 0.23 m/s.** Above it two sets stand on running water: long ones of 0.55 U² m (Dolcetti 2016, Horoshenkov 2013, and our own fit) and fine ones by surface tension, 10 mm at 0.25
   m/s, 6 at 0.3, 4 at 0.35, 3 at 0.4, 2 at 0.5. Height about 7.4 mm × U^2.8, ± 28%.
 - **On film the fine ones flicker,** gone in under 0.1 s; only 1 to 2% of the pattern stands still. That is the waves' own beat: a ripple of 1 cm swings 25 times a second
