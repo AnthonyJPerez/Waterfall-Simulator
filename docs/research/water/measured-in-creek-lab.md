@@ -134,6 +134,10 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   (Rock slide's foot, `splT`).
 - **From near a flung lump is clear,** grey and see-through, with a dark outline and small bright points where it mirrors or gathers the light (boulder-weir-sharp). Drawn white all over, at 84 L/s in Small creek,
   the lumps looked like crumbs of popcorn (`tufG` 0). Only where a drop is wider than a picture dot; farther off the points melt into white.
+- **A deep pool's colour is mostly absorption.** In linear light against green, 358693's lower pool has red 0.20 and blue 0.93, the water above its lip 0.57 and 1.17. Ledge falls up to version 119 had three times
+  the measured absorption and a strong blue-green scatter: 0.05 and 0.44, and a flat turquoise band where the water runs over the lip. With twice the absorption (`sigK` 2) and a paler scatter: 0.36 to 0.39 and
+  0.55 to 0.75, the band 0.5 and 0.8. The factor of two is still there probably because
+  the pool drawn is shallower than the river filmed.
 
 ## Cascades
 
