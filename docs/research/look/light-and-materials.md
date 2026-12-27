@@ -196,3 +196,21 @@ Measured on film, in the shade, as shown (of 255), and the share of dots that st
   leaves, or the light between them, about 2.5 times as bright as the mean sky. Read along the scan's own relief, nine times as steep as the stone is lit with, the bright places gather along layers and cracks, as on the slab in 41600391 (`wgl`; first 0: as before).
 - **What failed.** Grains of noise 6 mm wide in place of the relief gave the right share of glints and read as frost or spray. With 10 mm they were blobs. A steeper relief for the sun's glint alone changed nothing in the shade.
 - Moss and litter take no part: glints on moss looked like frost. The light between leaves is haze and cloud, nearly white (162, 163, 171 beside rock of 85, 79, 77), so the sky's blue is taken down to a third.
+
+## Rock carried to a garden (v121)
+
+Garden falls' stones beside the owner's [garden-fall](../films/our-own/README.md). In the film no stone is round except the worn ones in the pool. Medians as shown (of 255), and red over blue:
+
+| Stone in the film | Colour | Red over blue |
+|---|---|---|
+| cream, in the sun | 173 to 186, 161 to 174, 161 to 177 | 1.05 to 1.07 |
+| rust brown, wet | 120, 83, 75 | 1.6 |
+| rust brown, dry | 76 to 138, 61 to 112, 57 to 106 | 1.2 to 1.3 |
+| slate | 55, 57, 71 | 0.8 |
+
+- **Shape.** Three tries, drawn as bare grey ground first. Edges that wander by noise and curved ledges looked like the contour lines of a map. Faces in upright chunks of 6 to 13 cm looked like basalt columns. What reads as broken rock is flat facets only
+  (`brokenH`): four sides, each a little askew and with a piece of its upper edge gone, two or three corners knocked off, two facets across the top, ledges along the bedding, and a crack in every other stone.
+- **Colour.** Cream, tan, grey and slate stones side by side, each with its own share of rust that has seeped in along cracks. The first rust was too orange (red over blue 2.2, as shown). The ground shader took rust for leaf litter, so a scene can now mark
+  its bare rock (roughness 0.2 in the colour map, with `matL` 2).
+- **Surface.** The scan of split rock (`matK` 1) did more than any colour: cracks and dark hollows make the faces read as stone. With the weathered scan they looked like clay.
+- **Moss.** The film has nearly none on its stones. `moss` went from 0.75 to 0.3, and what is left sits on level tops away from the stream.

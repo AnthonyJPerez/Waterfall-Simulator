@@ -6,52 +6,61 @@ import { SCENES } from './09-scene-forest-creek.js';
 (function () {
   // The fall: blocks of layered rock wedged into a steep gully, in tiers of different height. One row for each block, in metres: its middle (x downstream, z), half its
   // length and width, its turn in radians, the level of its top, how that tilts downstream and across, how steeply its broken face stands (down for each metre out), how far its
-  // upper edge is worn round. A later block wins only where it stands higher
+  // upper edge is worn round, how broken it is (0: water runs over its top, which stays whole). A later block wins only where it stands higher
   const BLOCKS = [
     // head: the pool runs out on both sides of a rock that stands in it (film 5080650)
-    [1.93, 3.42, 0.27, 0.27, 0.1, 1.16, 0.05, 0.03, 8, 0.02],
-    [2.1, 2.93, 0.36, 0.23, 0.12, 1.455, 0.05, 0.1, 5, 0.09],
-    [1.9, 2.45, 0.25, 0.2, -0.12, 1.185, 0.05, 0, 7, 0.02],
-    [2.03, 3.23, 0.1, 0.07, 0.4, 1.235, 0, 0, 5, 0.04],
+    [1.93, 3.42, 0.27, 0.27, 0.1, 1.16, 0.05, 0.03, 8, 0.02, 0],
+    [2.1, 2.93, 0.36, 0.23, 0.12, 1.455, 0.05, 0.1, 5, 0.09, 1],
+    [1.9, 2.45, 0.25, 0.2, -0.12, 1.185, 0.05, 0, 7, 0.02, 0],
+    [2.03, 3.23, 0.1, 0.07, 0.4, 1.235, 0, 0, 5, 0.04, 0.3],
     // the left stream: 17 cm onto a tread, then 28
-    [2.4, 3.52, 0.32, 0.33, -0.14, 0.985, 0.06, 0.04, 9, 0.02],
-    [2.6, 3.17, 0.15, 0.13, 0.5, 1.075, 0, -0.1, 6, 0.05],
-    [2.66, 3.72, 0.13, 0.1, 0.2, 1.03, 0, 0.05, 6, 0.03],
+    [2.4, 3.52, 0.32, 0.33, -0.14, 0.985, 0.06, 0.04, 9, 0.02, 0],
+    [2.6, 3.17, 0.15, 0.13, 0.5, 1.075, 0, -0.1, 6, 0.05, 1],
+    [2.66, 3.72, 0.13, 0.1, 0.2, 1.03, 0, 0.05, 6, 0.03, 0],
     // the right stream: down a slanting block and another
-    [2.25, 2.42, 0.2, 0.22, 0.15, 0.965, -0.22, 0.05, 6, 0.05],
-    [2.52, 2.27, 0.15, 0.17, -0.35, 0.82, -0.1, -0.15, 5, 0.04],
+    [2.25, 2.42, 0.2, 0.22, 0.15, 0.965, -0.22, 0.05, 6, 0.05, 0],
+    [2.52, 2.27, 0.15, 0.17, -0.35, 0.82, -0.1, -0.15, 5, 0.04, 0],
     // the middle shelf, where they meet
-    [3.04, 3.58, 0.42, 0.43, 0.12, 0.7, 0.03, 0.05, 7, 0.02],
-    [2.86, 2.8, 0.45, 0.36, -0.1, 0.672, 0.03, 0.02, 7, 0.02],
-    [3.05, 2.17, 0.33, 0.28, 0.22, 0.715, 0.03, -0.08, 6, 0.03],
-    [2.83, 3.12, 0.11, 0.09, 0.7, 0.785, 0, 0, 4, 0.05],
-    [3.13, 2.72, 0.08, 0.1, 0.3, 0.745, 0, 0.05, 4, 0.04],
+    [3.04, 3.58, 0.42, 0.43, 0.12, 0.7, 0.03, 0.05, 7, 0.02, 0],
+    [2.86, 2.8, 0.45, 0.36, -0.1, 0.672, 0.03, 0.02, 7, 0.02, 0],
+    [3.05, 2.17, 0.33, 0.28, 0.22, 0.715, 0.03, -0.08, 6, 0.03, 0.15],
+    [2.83, 3.12, 0.11, 0.09, 0.7, 0.785, 0, 0, 4, 0.05, 1],
+    [3.13, 2.72, 0.08, 0.1, 0.3, 0.745, 0, 0.05, 4, 0.04, 1],
     // the main ledge: its left part stands farther out, a block in the middle is still whole, the right part broke off in a step
-    [3.56, 3.92, 0.36, 0.24, 0.1, 0.64, 0.03, 0.05, 9, 0.02],
-    [3.64, 3.42, 0.33, 0.27, -0.07, 0.585, 0.03, -0.02, 12, 0.015],
-    [3.47, 3, 0.27, 0.17, 0.16, 0.745, 0.05, 0.08, 7, 0.05],
-    [3.4, 2.6, 0.31, 0.26, -0.09, 0.595, 0.03, 0.02, 11, 0.015],
-    [3.38, 2.16, 0.28, 0.21, 0.2, 0.665, 0.03, -0.05, 8, 0.03],
+    [3.56, 3.92, 0.36, 0.24, 0.1, 0.64, 0.03, 0.05, 9, 0.02, 0],
+    [3.64, 3.42, 0.33, 0.27, -0.07, 0.585, 0.03, -0.02, 12, 0.015, 0],
+    [3.47, 3, 0.27, 0.17, 0.16, 0.745, 0.05, 0.08, 7, 0.05, 1],
+    [3.4, 2.6, 0.31, 0.26, -0.09, 0.595, 0.03, 0.02, 11, 0.015, 0],
+    [3.38, 2.16, 0.28, 0.21, 0.2, 0.665, 0.03, -0.05, 8, 0.03, 0],
     // at its foot
-    [3.93, 2.56, 0.23, 0.27, 0.2, 0.355, -0.1, 0.06, 7, 0.03],
-    [4.17, 3.02, 0.2, 0.15, 0.5, 0.265, -0.08, 0.05, 4, 0.08],
-    [4.28, 3.92, 0.23, 0.18, -0.35, 0.255, -0.05, 0.08, 4, 0.08],
-    [4.42, 2.3, 0.15, 0.12, 0.9, 0.215, 0, 0.05, 4, 0.07],
-    [4.62, 3.35, 0.12, 0.15, 0.3, 0.095, 0, 0.05, 3, 0.06],
+    [3.93, 2.56, 0.23, 0.27, 0.2, 0.355, -0.1, 0.06, 7, 0.03, 0.6],
+    [4.17, 3.02, 0.2, 0.15, 0.5, 0.265, -0.08, 0.05, 4, 0.08, 1],
+    [4.28, 3.92, 0.23, 0.18, -0.35, 0.255, -0.05, 0.08, 4, 0.08, 0.7],
+    [4.42, 2.3, 0.15, 0.12, 0.9, 0.215, 0, 0.05, 4, 0.07, 1],
+    [4.62, 3.35, 0.12, 0.15, 0.3, 0.095, 0, 0.05, 3, 0.06, 1],
     // left side, going down
-    [1.92, 4.02, 0.42, 0.33, 0.3, 1.52, 0.03, 0.08, 5, 0.05],
-    [2.42, 4.22, 0.3, 0.38, -0.25, 1.33, -0.06, 0.12, 6, 0.03],
-    [3.12, 4.4, 0.52, 0.38, 0.34, 1.06, -0.09, 0.15, 7, 0.04],
-    [2.74, 3.98, 0.13, 0.12, 0.7, 0.88, 0, 0.1, 5, 0.05],
-    [3.93, 4.36, 0.27, 0.23, -0.3, 0.56, -0.16, 0.12, 6, 0.06],
-    [4.4, 4.66, 0.3, 0.21, 0.55, 0.33, -0.1, 0.05, 4, 0.09],
+    [1.92, 4.02, 0.42, 0.33, 0.3, 1.52, 0.03, 0.08, 5, 0.05, 1],
+    [2.42, 4.22, 0.3, 0.38, -0.25, 1.33, -0.06, 0.12, 6, 0.03, 1],
+    [3.12, 4.4, 0.52, 0.38, 0.34, 1.06, -0.09, 0.15, 7, 0.04, 1],
+    [2.74, 3.98, 0.13, 0.12, 0.7, 0.88, 0, 0.1, 5, 0.05, 1],
+    [3.93, 4.36, 0.27, 0.23, -0.3, 0.56, -0.16, 0.12, 6, 0.06, 1],
+    [4.4, 4.66, 0.3, 0.21, 0.55, 0.33, -0.1, 0.05, 4, 0.09, 1],
     // right side
-    [1.96, 2.02, 0.4, 0.28, -0.35, 1.5, 0.04, -0.1, 5, 0.04],
-    [2.62, 1.84, 0.37, 0.27, 0.3, 1.17, -0.05, -0.12, 6, 0.04],
-    [2.98, 1.6, 0.28, 0.36, -0.2, 1.16, -0.03, -0.1, 5, 0.03],
-    [3.5, 1.66, 0.42, 0.31, 0.46, 0.89, -0.12, -0.1, 7, 0.03],
-    [3.84, 2.02, 0.17, 0.19, -0.55, 0.45, -0.1, -0.05, 5, 0.06],
-    [4.36, 1.74, 0.36, 0.22, 0.1, 0.31, -0.08, -0.1, 4, 0.08],
+    [1.96, 2.02, 0.4, 0.28, -0.35, 1.5, 0.04, -0.1, 5, 0.04, 1],
+    [2.62, 1.84, 0.37, 0.27, 0.3, 1.17, -0.05, -0.12, 6, 0.04, 1],
+    [2.98, 1.6, 0.28, 0.36, -0.2, 1.16, -0.03, -0.1, 5, 0.03, 1],
+    [3.5, 1.66, 0.42, 0.31, 0.46, 0.89, -0.12, -0.1, 7, 0.03, 1],
+    [3.84, 2.02, 0.17, 0.19, -0.55, 0.45, -0.1, -0.05, 5, 0.06, 1],
+    [4.36, 1.74, 0.36, 0.22, 0.1, 0.31, -0.08, -0.1, 4, 0.08, 1],
+    // pieces that broke off and lie in the corners
+    [2.24, 3.84, 0.10, 0.07, 0.6, 1.16, -0.1, 0.1, 4, 0.02, 1],
+    [2.24, 2.17, 0.08, 0.09, 0.2, 1.24, 0.1, -0.1, 4, 0.02, 1],
+    [3.28, 1.99, 0.09, 0.07, 0.3, 0.80, -0.1, 0, 4, 0.02, 1],
+    [3.42, 4.17, 0.10, 0.09, 0.5, 0.88, 0, 0.1, 4, 0.02, 1],
+    [4.06, 3.52, 0.10, 0.13, 0.4, 0.21, -0.1, 0.1, 4, 0.02, 1],
+    [4.18, 2.08, 0.13, 0.09, 0.7, 0.24, 0.1, -0.1, 4, 0.02, 1],
+    [4.80, 4.42, 0.17, 0.12, 0.2, 0.27, -0.1, 0, 3, 0.02, 1],
+    [4.84, 1.90, 0.13, 0.17, 1.1, 0.25, 0, 0.1, 3, 0.02, 1],
   ];
   const num = v => Number.isInteger(v) ? v + '.' : '' + v;
   // a table as a function of the row's number: some phones can't read a constant array with a changing index
@@ -118,27 +127,49 @@ import { SCENES } from './09-scene-forest-creek.js';
 #define PLANT_MASK
 #define OUT_GROUND
 #define FACE_BUMP 26.
-#define FACE_BUMP_MASK(p) (smoothstep(4.25,4.4,(p).x)*(1.-plantM)*step(outDist((p).xz),0.))
+#define FACE_BUMP_MASK(p) (smoothstep(4.8,5.0,(p).x)*(1.-plantM)*step(outDist((p).xz),0.))
 #define OUT_HEDGE0 7.5
 ${CK.ROCK_GLSL}
-// blA: middle, half length and half width; blB: turn, level of the top, its tilt along and across; blC: how steep the broken face is, how far the upper edge is worn
+// blA: middle, half length and half width; blB: turn, level of the top, its tilt along and across; blC: how steep the broken face is, how far the upper edge is worn, how broken the block is
 ${rows('vec4','blA',0)}
 ${rows('vec4','blB',4)}
-${rows('vec2','blC',8)}
+${rows('vec3','blC',8)}
 const int NB=${BLOCKS.length};
 // the bed that the blocks of each tier lie on: it closes the joints between them to a few centimetres
 float tierBed(vec2 p){ float x=p.x+0.10*(noise(p*2.3+4.)-0.5)+0.03*(noise(p*9.)-0.5);
   float h=mix(mix(mix(mix(1.07,0.90,smoothstep(1.98,2.05,x)),0.60,smoothstep(2.56,2.62,x)),0.52,smoothstep(3.22,3.28,x)),-0.22,smoothstep(3.58,3.64,x)); return h+0.02*(noise(p*7.)-0.5); }
-// one block: straight sides that wander a little, two corners knocked off, a worn upper edge, a face that breaks down in one or two thin treads. e: metres outside its top
-float blockH(vec2 p, vec4 A, vec4 B, vec2 C, float sd){
+// a line of straight pieces with creases between them, 0..1: a broken edge has no round bends
+float crank(float v, float s){ float i=floor(v), f=v-i; return mix(hash12(vec2(i,s)),hash12(vec2(i+1.,s)),f); }
+// a broken block, as in the owner's garden-fall: nothing round, only flat facets that meet in creases. Four upright sides, each a little askew and with the piece of its upper edge that is
+// gone, two or three corners knocked off, two larger facets cut across the top, ledges along the bedding, and in every other one a crack with one side lower than the other.
+// q from its middle, a half length and width, t its top without the facets (m), g how steep it stands
+float brokenH(vec2 q, vec2 a, float t, float g, float s){
+  float m=max(a.x,a.y), h=t;
+  for(int i=0;i<4;i++){ float fi=float(i), an=1.5708*fi+0.5*(hash12(vec2(s+fi,7.3))-0.5); vec2 n=vec2(cos(an),sin(an)); float r=hash12(vec2(s+fi,9.1)), x=dot(abs(n),a)*(0.90+0.1*r)-dot(q,n);
+    h=min(h,min(t+g*(0.6+0.9*hash12(vec2(s+fi,11.9)))*x, t+0.01+(0.35+0.9*fract(r*7.7))*(x-0.35*m*fract(r*17.3)))); }
+  for(int i=0;i<4;i++){ float fi=float(i), r=hash12(vec2(s+fi,2.7)); if(r<0.35) continue; float an=0.7854+1.5708*fi+0.7*(fract(r*5.3)-0.5); vec2 n=vec2(cos(an),sin(an)); h=min(h,t+g*(0.4+0.8*fract(r*23.7))*(dot(abs(n),a)*(0.66+0.24*fract(r*13.7))-dot(q,n))); }
+  for(int i=0;i<2;i++){ float fi=float(i), an=6.2832*hash12(vec2(s+fi,13.7)); h=min(h,t+0.015+(0.2+0.6*hash12(vec2(s+fi,17.3)))*((0.05+0.4*hash12(vec2(s+fi,15.1)))*m-dot(q,vec2(cos(an),sin(an))))); }
+  float an=6.2832*hash12(vec2(s,3.1)); vec2 n=vec2(cos(an),sin(an)); float z=dot(q,n)+0.03*(crank(dot(q,vec2(-n.y,n.x))*9.,s+8.)-0.5)-0.3*m*(hash12(vec2(s,6.1))-0.5);
+  if(hash12(vec2(s,27.1))<0.55) h-=step(0.,z)*0.12*m*hash12(vec2(s,7.7))+0.03*smoothstep(0.014,0.004,abs(z));
+  float f=8.+6.*hash12(vec2(s,21.1)), c=0.25*dot(q,n.yx)+0.03*crank(dot(q,n)*7.,s+5.), y=(h+c)*f+s, fl=floor(y); return mix(h,(fl+smoothstep(0.6,1.,y-fl)-s)/f-c,0.25+0.6*hash12(vec2(fl,s))); }
+// one block. Where water runs over it (C.z 0): straight sides that wander a little, two corners knocked off, a worn upper edge, and a face in chunks between upright joints, each standing out
+// a little more or less than the next, with its own slant and one ledge across it. e: metres outside its top
+float blockH(vec2 p, vec4 A, vec4 B, vec3 C, float sd){
   vec2 q=p-A.xy; float ca=cos(B.x), sa=sin(B.x); q=vec2(ca*q.x+sa*q.y,-sa*q.x+ca*q.y); if(any(greaterThan(abs(q),A.zw+0.3))) return -9.;
-  q+=0.055*(vec2(noise(p*3.7+sd),noise(p*3.7+sd+17.))-0.5)+0.018*(vec2(noise(p*15.+sd),noise(p*15.+sd+9.))-0.5);
-  vec2 d=abs(q)-A.zw; float e=max(d.x,d.y);
+  float t=B.y+dot(q,B.zw)+0.012*(noise(p*11.+sd)-0.5); if(C.z>0.5) return brokenH(q+0.03*(vec2(noise(p*5.+sd),noise(p*5.+sd+17.))-0.5),A.zw,t,C.x,sd);
+  q+=0.055*(vec2(noise(p*3.7+sd),noise(p*3.7+sd+17.))-0.5)+0.012*(vec2(noise(p*15.+sd),noise(p*15.+sd+9.))-0.5); vec2 si=step(0.,q);
+  vec2 d=abs(q)-A.zw+0.03*(vec2(crank(q.y*6.+3.1*si.x,sd),crank(q.x*6.+3.1*si.y,sd+4.))-0.5); float e=max(d.x,d.y);
   for(int k=0;k<2;k++){ float r=hash12(vec2(sd,float(k)+2.7)); vec2 m=normalize(vec2(r<0.5 ? 1. : -1.,0.55+0.9*fract(r*7.3))*vec2(1.,k==0 ? 1. : -1.)); e=max(e,dot(q,m)-dot(A.zw,abs(m))*(0.74+0.14*fract(r*13.7))); }
-  float h=B.y+dot(q,B.zw)+(0.03+0.5*C.y)*(noise(p*2.9+sd*3.1)-0.5)+0.012*(noise(p*11.+sd)-0.5), k=clamp(1.+e/(0.03+1.6*C.y),0.,1.); h-=C.y*k*k*k;
-  if(e>0.){ float s=0.035+0.05*hash12(vec2(sd,5.1)), n=e/s+0.6*noise(p*5.+sd), fl=floor(n), st=s*(fl+smoothstep(0.35,0.75,n-fl)-0.6*noise(p*5.+sd)); h-=C.x*max(mix(e,st,0.6),0.); }
+  float h=t+(0.03+0.5*C.y)*(noise(p*2.9+sd*3.1)-0.5), k=clamp(1.+e/(0.03+1.6*C.y),0.,1.); h-=C.y*k*k*k;
+  if(e>0.){ float u=(d.x>d.y ? q.y+7.*si.x : q.x+7.*si.y+20.)*4.6, i=floor(u); i+=step(0.35+0.5*hash12(vec2(i,sd)),u-i)*0.5; vec3 r=vec3(hash12(vec2(i,sd+1.)),hash12(vec2(i,sd+2.)),hash12(vec2(i,sd+3.)));
+    float o=max(e-0.012*r.x,0.), e1=0.006+0.035*r.z, w1=0.008+0.022*fract(r.x*7.7); h-=C.x*(0.6+0.9*r.y)*(min(o,e1)+max(o-e1-w1,0.)); }
   return h; }
-float fallRock(vec2 p, out float id){ float h=-9.; id=0.; for(int i=0;i<NB;i++){ vec4 A=blA(i); if(distance(p,A.xy)<length(A.zw)+0.3){ float b=blockH(p,A,blB(i),blC(i),float(i)*3.1+1.7); if(b>h){ h=b; id=hash12(vec2(float(i),3.3)); } } } return h; }
+// the highest block at p; id: 0 to 1 for a broken one, 2 to 3 for one that water runs over
+float fallRock(vec2 p, out float id){ float h=-9.; id=0.; for(int i=0;i<NB;i++){ vec4 A=blA(i); if(distance(p,A.xy)<length(A.zw)+0.3){ float b=blockH(p,A,blB(i),blC(i),float(i)*3.1+1.7); if(b>h){ h=b; id=hash12(vec2(float(i),3.3))+2.*step(blC(i).z,0.5); } } } return h; }
+// stones on the ground beside the gully: a few broken ones as big as a head, small ones at the rock's foot. up: metres from the gully
+float scree(vec2 p, float up, out float id){ float i1, i2;
+  float a=boulder(p+vec2(5.1,2.2),2.4,0.08,0.24,i1)*step(hash12(vec2(i1,3.9)),0.5)*smoothstep(0.05,0.3,up), b=boulder(p+vec2(1.7,8.2),6.5,0.03,0.08,i2)*step(hash12(vec2(i2,5.3)),0.6)*smoothstep(0.75,0.25,up)*smoothstep(0.,0.06,up);
+  id= a>b ? i1 : fract(i2+0.31); return max(a,b); }
 void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-49.); h=0.1; }
 // how far a point lies outside the modelled plot (0 inside)
 float outDist(vec2 p){ vec2 od=max(max(-p,p-uDomain),0.); return max(od.x,od.y); }
@@ -188,7 +219,9 @@ float poolPeb(vec2 p, out float id, out float ed){
   p+=0.02*vec2(noise(p*6.),noise(p*6.+19.));
   vec3 s=voronoi(p*27.); float q=clamp(s.z/0.4,0.,1.), h=0.006*sqrt(q*(2.-q)); id=s.y; ed=1.-q;
   vec3 v=voronoi(p*12.); if(fract(v.y*9.1)<0.8){ q=clamp((v.z-0.03)/0.36,0.,1.); float k=0.017*(0.6+0.8*fract(v.y*5.7))*sqrt(q*(2.-q)); if(k>h){ h=k; id=v.y; ed=1.-q; } }
-  vec3 w=voronoi(p*4.4+3.7); if(fract(w.y*7.7)<0.5){ q=clamp((w.z-0.12)/0.3,0.,1.); float k=0.045*(0.6+0.8*fract(w.y*3.3))*sqrt(q*(2.-q)); if(k>h){ h=k; id=w.y; ed=1.-q; } }
+  // ((v121) and big worn ones, 15 to 45 cm across, half sunk between them, as on the bottom of the owner's garden-fall)
+  float i1, c1, i2, c2, a=looseStones(p+vec2(2.3,6.1),1.9,0.05,0.12,0.6,i1,c1), b=looseStones(p+vec2(8.9,3.4),4.1,0.025,0.06,0.55,i2,c2);
+  if(b>h){ h=b; id=fract(i2+0.41); ed=1.-c2; } if(a>h){ h=a; id=fract(i1+0.17); ed=1.-c1; }
   return h; }
 // metres outside the gully that holds the water: it opens downstream, from the spring's 1.2 m to 2.1 at the main ledge
 float gullyD(vec2 p){ float w=0.10*(noise(p*1.7+3.)-0.5); return max(mix(2.40,1.92,smoothstep(1.8,3.6,p.x))+w-p.y, p.y-mix(3.68,4.12,smoothstep(1.8,3.6,p.x))-w); }
@@ -201,8 +234,8 @@ float genTerrain(vec2 p){
   // pebble bed
   float pi0, pe0; float peb=poolPeb(p,pi0,pe0);
   // the gully's rock, and beside it ground that rises away from the water
-  float up=max(gullyD(p),0.), id2, ls1, ls2; float side=mix(1.40,0.30,smoothstep(1.7,4.5,x))+0.30*smoothstep(0.05,1.1,up)+0.22*(fbm(p*1.5+2.,4)-0.45)+0.07*(fbm(p*5.+7.,3)-0.45);
-  side+=looseStones(p+vec2(5.1,2.2),2.3,0.09,0.24,0.55,ls1,ls2)*smoothstep(0.05,0.3,up);
+  float up=max(gullyD(p),0.), id2, ls1; float side=mix(1.40,0.30,smoothstep(1.7,4.5,x))+0.30*smoothstep(0.05,1.1,up)+0.22*(fbm(p*1.5+2.,4)-0.45)+0.07*(fbm(p*5.+7.,3)-0.45);
+  side+=scree(p,up,ls1);
   float h=mix(tierBed(p),side,smoothstep(-0.02,0.12,up)*smoothstep(5.0,4.2,x));
   h=mix(h,pb+peb,pool); h=max(h,fallRock(p,id2));
   // the pool's bank: gravel sloping into the water, with river boulders and cobbles sitting along the waterline
@@ -218,7 +251,7 @@ float genTerrain(vec2 p){
 }
 float wallMask(vec3 q){
   if(outDist(q.xz)>0.) return 0.;
-  return 1.-smoothstep(4.25,4.4,q.x);
+  return 1.-smoothstep(4.8,5.0,q.x);
 }
 void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam, float dt, float t){
   float x=p.x;
@@ -260,23 +293,27 @@ vec4 outAlbedo(vec3 p, float a){
 }
 void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd){
   vec2 x=p.xz;
-  float id; float b=blocky(x,3.2,0.,1.,0.,id);
+  // ((v121) the rocks were carried here from one quarry: rust brown, cream, grey and slate side by side, with iron stains and pale veins, as in the owner's garden-fall.
+  // The rocks' roughness of 0.2 tells the ground shader (K.matL 2) that rust is the rock's own colour and not leaf litter)
+  float id, sid, up=gullyD(x), hb=fallRock(x,id), wetB=step(1.5,id), hs=scree(x,max(up,0.),sid), onB=step(p.y,hb+0.02), onS=(1.-onB)*step(0.012,hs); if(onB<0.5) id=sid; id=fract(id);
   float r=fract(id*7.3);
-  vec3 c1=vec3(0.23,0.155,0.11), c2=vec3(0.32,0.255,0.18), c3=vec3(0.16,0.16,0.18), c4=vec3(0.24,0.2,0.15);
-  vec3 slab= r<0.25?c1: r<0.5?c2: r<0.75?c3: c4;
-  slab*=0.75+0.4*fbm(x*9.+id,4); slab*=0.9+0.2*noise(x*120.);
+  vec3 slab= r<0.30 ? vec3(0.44,0.405,0.365) : r<0.52 ? vec3(0.33,0.28,0.24) : r<0.76 ? vec3(0.25,0.243,0.237) : r<0.88 ? vec3(0.13,0.133,0.145) : vec3(0.30,0.238,0.225);
+  slab*=0.72+0.5*fbm(x*9.+id*40.,4); slab*=0.9+0.2*noise(x*120.);
+  // iron has seeped in along cracks and stains whole sides rust brown, some stones all over and others hardly; pale quartz fills old cracks
+  float fe=0.65*fbm(vec2(x.x+x.y,p.y*2.2)*2.6+id*31.,4)+0.35*fbm(vec2(x.x-x.y,p.y*3.)*9.+id*13.,3), feK= r>0.76 && r<0.88 ? 0.2 : fract(id*11.7), vn=abs(fbm(vec2(x.x+0.6*x.y,p.y+0.5*x.y)*5.3+id*17.,3)-0.5);
+  slab=mix(slab,vec3(0.33,0.195,0.125)*(0.55+0.9*fbm(x*14.+id*5.,3)),0.85*smoothstep(0.62-0.26*feK,0.70-0.22*feK,fe));
+  slab=mix(slab,vec3(0.50,0.475,0.44),0.6*smoothstep(0.02,0.005,vn)*step(0.45,fract(id*3.7)));
   // pebbles
   float pi0, pe0; poolPeb(x,pi0,pe0); float pr=fract(pi0*13.1);
   vec3 peb= pr<0.3?vec3(0.55,0.5,0.42): pr<0.55?vec3(0.36,0.33,0.3): pr<0.75?vec3(0.5,0.32,0.2): pr<0.9?vec3(0.22,0.22,0.24):vec3(0.75,0.72,0.66);
   peb=mix(peb,vec3(0.3,0.29,0.26),0.45); peb*=(0.8+0.35*fbm(x*23.+pi0*40.,3))*(0.45+0.55*smoothstep(1.,0.75,pe0));
-  float isPool=smoothstep(0.0,-0.12,p.y)*step(4.3,x.x);
+  float isPool=smoothstep(0.03,-0.05,p.y)*step(3.7,x.x)*(1.-onB);
   vec3 a=mix(slab,peb,isPool);
   // garden ground: mulch and ground cover, plus moss creeping on boulders
   vec3 ground=gardenGround(x);
-  float flank=smoothstep(0.95,1.35,abs(x.y-3.)+0.12*noise(x*3.));
   float e=edgeC(x);
   float soil=smoothstep(1.3,1.45,p.y)*moundM(x)+step(4.4,x.x)*smoothstep(0.33,0.42,p.y)*smoothstep(0.25,0.5,e+0.25*noise(x*4.));
-  soil=max(soil,smoothstep(0.75,0.95,n.y)*flank*smoothstep(1.,1.6,fbm(x*1.2,3)*2.));
+  soil=max(soil,smoothstep(0.02,0.07,up)*(1.-onB)*(1.-onS)*step(x.x,5.)*smoothstep(0.12,0.2,p.y)); // the ground between the rocks
   // the pool's bank: pea gravel, and the boulders and cobbles on it
   float bk=bankM(x)*smoothstep(-0.3,-0.1,e);
   vec3 gv=voronoi(x*38.); float gr2=fract(gv.y*9.7);
@@ -295,6 +332,8 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   }
   soil=max(soil,step(x.x,4.4)*step(1.5,abs(x.y-3.1))*step(p.y,borderH(x)+0.012)); // open ground beside the slabs
   a=mix(a,ground,clamp(soil,0.,1.)*(1.-sv));
+  // moss: on level rock that no water runs over, more of it away from the stream, and in the shelter of the joints
+  a=mix(a,vec3(0.055,0.095,0.022)*(0.7+0.6*noise(x*7.)),max(onB*(1.-wetB),onS)*step(x.x,5.)*smoothstep(0.62,0.86,n.y)*smoothstep(0.66-0.2*smoothstep(-0.1,0.6,up),0.74-0.2*smoothstep(-0.1,0.6,up),0.6*fbm(x*2.7+3.,3)+0.4*fbm(x*11.,2)));
   // plants: one base colour for each, the leaves themselves are drawn where they are seen
   float pid, pm, pgb; plantsAt(x,pid,pm,pgb);
   if(pm>0.5){
@@ -302,7 +341,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
     vec3 pc= t<0.4?vec3(0.025,0.06,0.018): t<0.72?vec3(0.04,0.085,0.025): t<0.9?vec3(0.07,0.11,0.035): vec3(0.075,0.022,0.028);
     a=pc*(0.8+0.4*fbm(x*3.,3));
   }
-  alb=a; rough= pm>0.5 ? 1. : 0.6; // roughness 1 marks a plant for the renderer
+  alb=a; rough= pm>0.5 ? 1. : max(onB,onS)*(1.-isPool)*(1.-clamp(soil,0.,1.)*(1.-sv))>0.5 ? 0.2 : 0.6; // roughness 1 marks a plant for the renderer, 0.2 bare rock whose brown is its own
   vec3 gg=fbmd(x*30.,3);
   nd=normalize(n+vec3(-gg.y,0.,-gg.z)*0.02);
 }

@@ -546,7 +546,7 @@ void main(){
   vec3 nt=nb, cr=cross(dFdx(P),dFdy(P)); float fc=0., cl=length(cr); if(uFace>0.){ float nl=length(nb.xz), kf=uFace*smoothstep(0.99,0.93,nb.y);
     if(nl>1e-3){ float sl=max(dot(nh.xz,nb.xz)/max(nl*nh.y,1e-4),0.), gy=mix(nb.y,0.5*((cl>0. ? abs(cr.y)/cl : 1.)+inversesqrt(1.+sl*sl)),kf);
       nt=vec3(nb.xz/nl*sqrt(max(1.-gy*gy,0.)),gy).xzy;
-      vec3 a0=textureLod(uAlb,uv,4.).rgb; a0*=a0; float m0=max(a0.r,max(a0.g,a0.b))+1e-4, gn=smoothstep(0.05,0.3,(a0.g-max(a0.r*0.95,a0.b))/m0), br=smoothstep(0.3,0.6,(a0.r-a0.b)/m0)*(1.-gn)*uMat3.x;
+      vec3 a0=textureLod(uAlb,uv,4.).rgb; a0*=a0; float m0=max(a0.r,max(a0.g,a0.b))+1e-4, gn=smoothstep(0.05,0.3,(a0.g-max(a0.r*0.95,a0.b))/m0), br=smoothstep(0.3,0.6,(a0.r-a0.b)/m0)*(1.-gn)*min(uMat3.x,1.);
       fc=kf*mix(smoothstep(0.95,0.5,gy),smoothstep(0.75,0.4,gy),gn)*(1.-0.9*br); } }
   // on a steep side the top-down bakes (colour, sun shadow, AO) are stretched down the face into teeth: read them
   // blurred there, as much as the face stretches them, and a little way up the stone
@@ -616,7 +616,8 @@ void main(){
       vec3 fa=cross(rd,nf); float fl=length(fa); fa=fl>1e-3 ? fa/fl : normalize(cross(nf,vec3(0.,0.37,1.))); gFx=fa*mi/px; gFy=cross(nf,fa)*ma/px; gFm=mi/px; } // (uAni.x (K.ani) 0: as wide as long, as before; .y (K.aniW): the picture's dots it is averaged over)
     float mx=max(alb.r,max(alb.g,alb.b))+1e-4;
     float gr=uMat4.y>1.5 ? 1. : 0.; // ((v79) matV 2: green ground is grass, on steep banks too)
-    float kM=smoothstep(0.05-0.08*gr,0.3-0.16*gr,(alb.g-max(alb.r*0.95,alb.b))/mx), kL=smoothstep(0.3,0.6,(alb.r-alb.b)/mx)*(1.-kM)*uMat3.x;
+    float kM=smoothstep(0.05-0.08*gr,0.3-0.16*gr,(alb.g-max(alb.r*0.95,alb.b))/mx), kL=smoothstep(0.3,0.6,(alb.r-alb.b)/mx)*(1.-kM)*min(uMat3.x,1.)*(uMat3.x>1.5 ? smoothstep(0.3,0.5,ab.a) : 1.); // (matL 2: rock that the scene marks as bare, roughness 0.2, may be as rusty as it likes)
+
     // ((v118) the colour map's green on a stone under water is a skin of algae, in the stone's own colour, not moss: a current leaves little of that, and what stands in water is dark.
     // As cushions it was bright yellow flakes on Ledge falls' bed)
     kM*=1.-uMossE*(1.-gr)*smoothstep(0.006,0.025,texture(uState,uv).x*inP*UNIT);
