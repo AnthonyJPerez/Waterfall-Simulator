@@ -899,7 +899,8 @@ mediump vec2 nzV(vec3 x, vec2 v){ if(v==vec2(0.)) return nz2(x); float l=floor(x
 // was the difference to two more looks a little further on: three times as many reads
 mediump vec3 nzQ(mediump vec4 c, vec2 f){ mediump vec2 g=f*f*(3.-2.*f), d=6.*f*(1.-f); mediump float a=mix(c.w,c.z,g.x), b=mix(c.x,c.y,g.x); return vec3(mix(a,b,g.y),d.x*mix(c.z-c.w,c.y-c.x,g.y),d.y*(b-a)); }
 #define CORNERS_R(t,p) textureLod(t,p,-100.)
-#define CORNERS_G(t,p) textureLod(t,p,-101.) // (tools/lib/convert.js makes these the call that reads four corners)
+#define CORNERS_G(t,p) textureLod(t,p,-101.)
+#define CORNERS_B(t,p) textureLod(t,p,-102.) // (tools/lib/convert.js makes these the call that reads four corners)
 mediump vec3 nzS(vec3 x, vec2 v){ float l=floor(x.z), t=x.z-l; vec2 h=vec2(37.,17.)*mod(l,256.)+1., a=x.xy-v*t, b=x.xy-v*(t-1.), i=floor(a), j=floor(b); mediump float k=t*t*(3.-2.*t);
   return mix(nzQ(CORNERS_R(uNz,(i+h)/256.),a-i),nzQ(CORNERS_G(uNz,(j+h)/256.),b-j),k); }
 uniform vec2 uLcN;
@@ -925,9 +926,9 @@ vec2 heldW(vec2 p, float px, vec2 vd, float D, out float A, out vec3 J){ vec2 q=
 vec2 fineW(vec2 p, vec2 v, float h, float px, vec2 vd, out float V){ float U=length(v), F=U/sqrt(9.8*max(h,0.004)), f0=smoothstep(0.15,0.5,F)*(1.-(uThn.x>0. ? 1. : 0.7)*smoothstep(1.3,2.2,F)), on=smoothstep(0.23,0.45,U)*f0, of=smoothstep(0.032,0.057,uSwL.z*U/pow(max(h,0.004),0.1667))*f0; V=0.; if(max(on,of)<=0.) return vec2(0.); // (faster than that, thinW's dimples take over)
   vec2 d=v/U, s=vec2(0.); V=0.25*(on*on*uSwF.x*uSwF.x+of*of*uSwF.y*uSwF.y); if(px>0.6*uSwF.z) return s; v*=1.-0.23/max(U,0.23); float lf=0., t0=uTime*sqrt(UNIT)/0.4+0.35*(sin(1.7*p.x+2.1*p.y)+sin(1.3*p.y-2.3*p.x));
   for(int j=0;j<3;j++){ bool fi=j>1; float C=fi ? 0.85*uSwF.w : j<1 ? uSwF.z : 0.66*uSwF.z, a=fi ? uSwF.y*of : uSwF.x*on, L=fi ? 0.14 : 0.4, t=fi ? uTime*sqrt(UNIT)/L : t0+0.5*float(j), n=floor(t), w=fi ? a : sin(3.1416*(t-n))*a; if(a<=0. || px>0.7*C) continue; vec2 q=p-v*(t-n-0.5)*L; n=mod(n,97.)+float(j)*113.;
-    q=vec2(0.825*q.x-0.565*q.y,0.565*q.x+0.825*q.y)/C+vec2(37.3,17.7)*n; vec2 i=floor(q), f=q-i, u=f*f*f*(f*(f*6.-15.)+10.), g=30.*f*f*(f-1.)*(f-1.), c=vec2(1.,0.); ivec2 e=ivec2(mod(i,256.));
-    if(fi){ float k=2.5/C, b=mod(uTime*sqrt(UNIT),64.)*sqrt(9.8*k+7.3e-5*k*k*k); c=vec2(cos(b),sin(b)); }
-    float A=dot(texelFetch(uNz,e,0).rb,c), B=dot(texelFetch(uNz,(e+ivec2(1,0))&255,0).rb,c)-A, D=dot(texelFetch(uNz,(e+ivec2(0,1))&255,0).rb,c)-A, K=dot(texelFetch(uNz,(e+1)&255,0).rb,c)-A-B-D; g*=vec2(B+K*u.y,D+K*u.x);
+    q=vec2(0.825*q.x-0.565*q.y,0.565*q.x+0.825*q.y)/C+vec2(37.3,17.7)*n; vec2 i=floor(q), f=q-i, u=f*f*f*(f*(f*6.-15.)+10.), g=30.*f*f*(f-1.)*(f-1.), e=(mod(i,256.)+1.)/256.;
+    vec4 t4=CORNERS_R(uNz,e); if(fi){ float k=2.5/C, b=mod(uTime*sqrt(UNIT),64.)*sqrt(9.8*k+7.3e-5*k*k*k); t4=t4*cos(b)+CORNERS_B(uNz,e)*sin(b); }
+    float A=t4.w, B=t4.z-A, D=t4.x-A, K=t4.y-A-B-D; g*=vec2(B+K*u.y,D+K*u.x);
     g=vec2(0.825*g.x+0.565*g.y,0.825*g.y-0.565*g.x); vec2 r=g/(length(g)+1e-5); t=dot(r,vd); t=px*sqrt(1.+t*t); w*=1.-smoothstep(0.25,0.7,t/C); s+=w*(fi ? 0.3*g+dot(g,d)*d : 0.6*g+0.4*dot(g,d)*d); lf+=0.25*w*w; }
   V=max(V-1.4*lf,0.); return s; }
 // ((v115) the dimples of thin, fast water. The turbulence off the rock reaches the surface of a sheet and lifts it as high as its speed q can carry water against gravity and surface tension,
@@ -940,8 +941,8 @@ vec2 fineW(vec2 p, vec2 v, float h, float px, vec2 vd, out float V){ float U=len
 vec3 thinW(vec2 p, vec2 v, float h, vec4 J, out vec4 V){ float C=uThn.z*h, k=2.73/C, a=uThn.x*k*0.005*dot(v,v)/(9.81+7.3e-5*k*k); a*=uThn.w/sqrt(uThn.w*uThn.w+a*a); a*=smoothstep(0.01,0.03,a); V=vec4(0.25*a*a,a,0.,0.); vec3 s=vec3(0.); float j2=dot(J,J); if(a<=0. || j2>2.*C*C) return s; V.z=0.2*a*a*j2/(2.*C*C);
   float L=log2(C/0.01), l0=floor(L), lf=0., ph=0.35*(sin(1.7*p.x+2.1*p.y)+sin(1.3*p.y-2.3*p.x));
   for(int j=0;j<4;j++){ float hi=float(j&1), w=mix(1.-(L-l0),L-l0,hi); if(w<0.02) continue; float l=l0+hi, c=0.01*exp2(l), T=12.*c, t=mod(uTime,600.)*sqrt(UNIT)/T+0.5*float(j>>1)+ph, n=floor(t); w=sqrt(w)*sin(3.1416*(t-n)); vec2 q=p-v*((t-n-0.5)*T); n=mod(n,97.)+float(j>>1)*113.+l*41.;
-    q=vec2(0.825*q.x-0.565*q.y,0.565*q.x+0.825*q.y)/c+vec2(37.3,17.7)*n; vec2 i=floor(q), f=q-i, u=f*f*f*(f*(f*6.-15.)+10.), g=30.*f*f*(f-1.)*(f-1.); ivec2 e=ivec2(mod(i,256.));
-    float A=texelFetch(uNz,e,0).r, B=texelFetch(uNz,(e+ivec2(1,0))&255,0).r-A, D=texelFetch(uNz,(e+ivec2(0,1))&255,0).r-A, K=texelFetch(uNz,(e+1)&255,0).r-A-B-D; A+=B*u.x+D*u.y+K*u.x*u.y; g*=vec2(B+K*u.y,D+K*u.x);
+    q=vec2(0.825*q.x-0.565*q.y,0.565*q.x+0.825*q.y)/c+vec2(37.3,17.7)*n; vec2 i=floor(q), f=q-i, u=f*f*f*(f*(f*6.-15.)+10.), g=30.*f*f*(f-1.)*(f-1.); vec4 t4=CORNERS_R(uNz,(mod(i,256.)+1.)/256.);
+    float A=t4.w, B=t4.z-A, D=t4.x-A, K=t4.y-A-B-D; A+=B*u.x+D*u.y+K*u.x*u.y; g*=vec2(B+K*u.y,D+K*u.x);
     g=vec2(0.825*g.x+0.565*g.y,0.825*g.y-0.565*g.x); vec2 r=vec2(dot(g,J.xy),dot(g,J.zw))/(length(g)+1e-5); float m=w*(1.-smoothstep(0.25,0.7,length(r)/c)); s+=vec3(g,3.*(A-0.5)/c)*m; lf+=m*m; }
   V.w=min(lf,1.); V.x*=1.-V.w; return s*a; }
 // (the pattern falls down one coordinate at one speed, for the running and the falling white alike: how high the water is, and 0.7 of how far it has come toward the eye. Carried along each cell's own speed it was sheared into lines, for the water speeds up by half its speed within a copy's life)
