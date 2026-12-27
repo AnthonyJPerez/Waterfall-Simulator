@@ -39,9 +39,9 @@ To add a script, write the file and name it in `src/main.js`. What other files u
 | `npm run water` | fills scenes and keeps their running water for the two above | as above |
 
 `npm ci` fetches the packages, Playwright among them. `CREEK_CHROME` names another Chrome, `CREEK_GPU=hw` uses the real graphics card (the default on
-Windows). naga is the shader translator, and it has to be this version, because another one words its output differently:
+Windows). naga is the shader translator, and it has to be this version (or 30.0.2, which gives the same texts), because another one can word its output differently:
 
-    cargo install naga-cli --version 30.0.2 --locked
+    cargo install naga-cli --version 31.0.1 --locked
 
 A changed water shader also needs glslang and spirv-opt, for its copy in half precision (see "Half precision"):
 
@@ -67,6 +67,17 @@ into `docs/research/engines/three-js-releases.md`, a part for each release, in t
 
 Give `--against` the kept page, not a commit: a commit is built with the packages of this checkout, so it would hold the new three.js as well.
 Headless Chrome can't show the canvas, so the picture on screen and a change of the window's size are looked at on a real graphics card. Then change the version in `THIRD-PARTY.md`.
+
+## A new naga
+
+Install it beside the old one and name it with `NAGA`. This translates every shader of all ten scenes once more and says how many come out in other words, without storing anything:
+
+    NAGA=/path/to/new/naga npm run scenes -- --again
+
+If none does, change `NAGA_VERSION` in `tools/lib/convert.js`; the old version stays in `NAGA_SAME`, so nobody has to install the new one at once. If only some words differ and the
+meaning is the same, put the old words back in `worded` there, as for version 31: then no stored shader changes, and no open branch has to be translated again. If more differs, store the
+new texts with `npm run shaders -- --again`, compare the pictures (`npm run same`), and bring every open branch over. The same command tries a new glslang or spirv-opt, which make the copies in half precision.
+The stored ones come from Ubuntu 24.04's packages (glslang 15.1.0, SPIRV-Tools 2025.1).
 
 ## Shaders
 
