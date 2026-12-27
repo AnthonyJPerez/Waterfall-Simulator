@@ -132,6 +132,24 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **From near a flung lump is clear,** grey and see-through, with a dark outline and small bright points where it mirrors or gathers the light (boulder-weir-sharp). Drawn white all over, at 84 L/s in Small creek,
   the lumps looked like crumbs of popcorn (`tufG` 0). Only where a drop is wider than a picture dot; farther off the points melt into white.
 
+## Cascades
+
+- **A cascade is many small drops beside one another, not steps** (5301229, nps-hermit-small-cascade): the water splits round boulders and falls 10 to 40 cm here and there, and no edge runs across the whole
+  stream. Forest creek had two straight sills with level pools; since version 120 its bed falls 21 cm a metre, by turns steep (37) and nearly level (5), over wedged blocks with boulders between them.
+- **Low blocks, many boulders.** Blocks of very uneven height, up to 30 cm apart, only dam the stream into pools, and the drops drown. With blocks within 11 cm of the general fall and twice the boulders the
+  stream splits by itself.
+- **What comes out** (16 x 12 m, a plain shallow-water run with Manning's n 0.030 on the bed as the page makes it), at 3.7 / 74 / 296 litres a second: 53 / 76 / 91% of the channel is wet; middle depth 5 / 11 / 18 cm; middle speed
+  0.16 / 0.46 / 0.86 m/s, fastest 1.0 / 1.7 / 2.5; 14 / 27 / 37% runs faster than its own waves. The highest drop within 23 cm is 37 to 46 cm.
+- **Its speed fits the field rule:** at 74 litres a second the creek holds 3.07 m3 over 17 m, so water takes 41 s for them, 0.41 m/s. Rickenmann and Recking 2011 give 0.33 for that slope and boulders of 40 cm.
+- **White water rides on the current.** Its lumps, lobes and hollows came from noise that changed in place, like a flame, while the water ran on under it: at the foot of the front drop a quarter to a half of the
+  pattern still stood where it was after a sixth of a second. Now each layer of that noise rides along while it lasts (`ride`), and 7 to 26% stands still, beside the falling strands 43%.
+- **A pattern must ride on a smooth speed.** The speed at one point changes from cell to cell where water tumbles. Carried by that, a fifth of the white water was squeezed to less than two fifths of its width, thin
+  lines like a fingerprint; so its ride was cut short, to 0.58 of the water's speed. By the mean over 12 cells it is 0.2% of the white water, and 0.78 of the speed.
+- **Foam is torn open where eddies beat surface tension:** density x (a tenth of the speed)² x depth / tension, from 1 to 5 on (`tearW`). That is 6.8 at the foot of the front drop (0.7 m/s, 10 cm) and 0.07 where Dribbly
+  stream's trickle lands (0.1 m/s, 5 cm), so one opens (67 to 61% white) and the other stays as it was.
+- **Straight-edged pieces on crooked steps** came from rules that went by the slope of each triangle of the water's mesh: one white, the next clear, the next left out. By the surface's own slope, which changes evenly
+  across them (`trS`), the large pieces are gone. Any rule that goes by slope has to use that one.
+
 ## Fast water down rock
 
 - **Where it turns white:** water stays glassy until the turbulence off the rock reaches its surface (Wood's length, 1.7 to 2 m at 40 L/s) or until a ledge throws it. Just past a ledge it
