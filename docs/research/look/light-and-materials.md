@@ -196,6 +196,8 @@ Measured on film, in the shade, as shown (of 255), and the share of dots that st
   leaves, or the light between them, about 2.5 times as bright as the mean sky. Read along the scan's own relief, nine times as steep as the stone is lit with, the bright places gather along layers and cracks, as on the slab in 41600391 (`wgl`; first 0: as before).
 - **What failed.** Grains of noise 6 mm wide in place of the relief gave the right share of glints and read as frost or spray. With 10 mm they were blobs. A steeper relief for the sun's glint alone changed nothing in the shade.
 - Moss and litter take no part: glints on moss looked like frost. The light between leaves is haze and cloud, nearly white (162, 163, 171 beside rock of 85, 79, 77), so the sky's blue is taken down to a third.
+- **Only under leaves.** The 2.5 times holds where light falls between leaves. In Garden falls, with an open sky, the same factor made single grains white, like frost on the dark faces. The scenes' own switch for a canopy (`CANOPY_SKY`) decides
+  now, and grains finer than one and a half dots of the picture fade out.
 
 ## Rock carried to a garden (v121)
 
