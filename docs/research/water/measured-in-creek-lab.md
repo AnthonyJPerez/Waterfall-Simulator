@@ -36,6 +36,11 @@
 - **The first centimetres of a fall are as clear as the pool behind them** (`veilC`, version 118). In front of a pool deeper than 10 to 17 cm the lip hid 92 % of the rock behind it under one blue-green
   tone, whatever the water. It now lets through exp(-1.5 σ D) for a pool D deep: 85 to 93 % for 30 cm of Small creek's water. Most of the blue-green was the mirror, though: open sky, even in a gorge, and
   small waves that added up to 0.38 of it where still water mirrors 0.05. It now mirrors the rock it faces, and the waves add in step with what the slope mirrors.
+- **Water keeps its speed along an edge when it falls over it** (`LIP_V`, version 121; 0: as before). No rock stops that part of its motion, only the part across the edge changes with the depth at the
+  brink. The launch kept 30% of it, so water that came over a corner aslant fell square to each of the two sides. At the end of Garden falls' front ledge that was two bundles with bare rock between
+  them, thrown sideways at 0.4 to 0.8 m/s: the sheet was 55 cm wide just under its edge and 70 cm just above the pool, 40 cm lower. Now it is 44 cm wide at both heights, one curtain, as such sheets are in films 5080650 and 31201866.
+- **The free edge of a sheet draws in** at sqrt(2 sigma / (rho h)), the speed at which a hole in a sheet opens (Taylor, Culick): 0.2 m/s for a sheet 4 mm thick, 0.4 m/s for 1 mm (`LIP_P`, version 121; 0: as
+  before). So a sheet that nothing holds at its sides gets narrower on the way down, by 5 to 10 cm on each side in a fall of 40 cm.
 - **Behind a lip the line of sight goes on through air.** All of the way from the water's surface to the ground behind it counted as water, so 6 to 10 cm of water bent over Ledge falls' edge were as turquoise as a deep pool, a strip along
   the whole lip. Light bent into level water crosses it in at most 1.5 depths, so no more than 3 depths count now (`pthW`; 3 leaves room for sloping beds).
 - **A mark kept in the sign of a number leaves a dark outline.** The bubble map's density is negative where water shoots down rock. Between such a cell and a pool full of bubbles the picture reads it
