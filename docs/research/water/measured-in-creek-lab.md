@@ -99,6 +99,9 @@
 - **What tells a torn edge from a lacy one** is how hard the landing tears at the threads of foam: 273 × fall height × cell width, in metres. Ledge falls 5.6 and Rock slide 7.6 break into
   specks, Garden falls 2.3 and Forest creek 1.9 stay lacy.
 - **Foam is as white as it is thick.** One layer of bubbles sends back 31% of the light and lets the pool show through.
+- **Foam on thin water that runs faster than its own waves is rags, not a net** (5580682, below its ledge). In such water (Froude number over 1, shallower than 8 to 25 cm) our white strands closed to
+  rings round clear holes, all of one size, like a giraffe's coat, over the whole of Rock shoals' shallow run. A net needs foam that lies still long enough to drain into threads. `torF: 1` tears it up there
+  (0: as before), in every scene; judged by eye beside the film.
 - **Failed:** rafts cut out of the pattern of cells, or the net gathered in patches (both look like fishing nets); flecks of one tone with a clean outline (scraps of paper); foam that jumps
   from none to all within a cell.
 - Judge foam over several moments and at the size it is drawn on a phone: at half that size it looks like confetti that isn't there.
