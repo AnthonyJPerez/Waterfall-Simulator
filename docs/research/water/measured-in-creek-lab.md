@@ -29,6 +29,10 @@
 - **A lip is where the water itself goes down** (`lipS`, version 118). Up to 117 the glassy strip was wherever the rock drops 5 to 15 cm within 28 cm downstream, also at the edge of a stone deep
   under a pool: at 84 L/s that cut a black hole into the closed foam of Small creek's front pool. Now the surface has to go down 2 to 6 cm there too. **Failed:** to blame the film rules
   (`lipR`) for it. Drawing without the water's surface showed the hole was clear water, not a gap, and the kept water showed the pool's level hardly changes across the stone.
+- **Water full of bubbles stays white over an edge** (`lipAir`, second number, version 119). It crosses the last hand's breadth in a twentieth of a second, and a bubble rises about a centimetre in that
+  time. In 159627 the white thrown up by a ledge goes over the next edge as it is. Ours turned clear there, and the falling sheet was clear for another 0.3 to 1.2 critical depths, 4 to 17 cm at
+  Garden falls' highest flow: white hoods stood over bare rock. Both go by the bubbles in the water at the edge itself (from 0.3 to 0.57 of a look straight down meets one). How stirred up the water is
+  doesn't do for that: a fall off Small creek's clear pool then began white too.
 - **The first centimetres of a fall are as clear as the pool behind them** (`veilC`, version 118). In front of a pool deeper than 10 to 17 cm the lip hid 92 % of the rock behind it under one blue-green
   tone, whatever the water. It now lets through exp(-1.5 σ D) for a pool D deep: 85 to 93 % for 30 cm of Small creek's water. Most of the blue-green was the mirror, though: open sky, even in a gorge, and
   small waves that added up to 0.38 of it where still water mirrors 0.05. It now mirrors the rock it faces, and the waves add in step with what the slope mirrors.
