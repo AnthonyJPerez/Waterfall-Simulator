@@ -1,6 +1,6 @@
 // node tools/shaders.js [--check | --prune | --tidy] [scene,...]: opens every scene in headless Chrome, with the desktop's and the phone's settings (SIZES),
 // and translates the shaders it asks for that shaders/ does not hold. --check writes nothing and fails on any such shader.
-// Page and graphics errors fail both. A scene is not filled with water first, so all nine take a few minutes on SwiftShader.
+// Page and graphics errors fail both. A scene is not filled with water first, so all ten take a few minutes on SwiftShader.
 //
 // A scene makes its shaders when it opens, the ground tools' shader at the first edit, and those that carry the water from one core to the
 // other when the button "Core" is pressed. So one tiny edit is made here, and the core is changed there and back. A shader that is first
