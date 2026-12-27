@@ -74,7 +74,7 @@ Before you edit a material, make sure that it is what fills those pixels: hide i
 
 ## 5. Before you call it done
 
-- [ ] All nine scenes, Dribbly stream and Rock slide above all: a rule that helps one scene has to hold in each
+- [ ] All ten scenes, Dribbly stream and Rock slide above all: a rule that helps one scene has to hold in each
 - [ ] Several moments, not the best one; water swings, and a lucky frame proves nothing
 - [ ] In motion, at real speed and frame by frame
 - [ ] `npm run looks`: every move is either meant or explained

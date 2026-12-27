@@ -26,5 +26,9 @@
  "slide": {
   "phone": {"rock": [0, 0.1, 0.3, 0.55], "chute": [0.42, 0.13, 0.65, 0.38], "falls": [0.34, 0.42, 0.71, 0.72], "pool": [0.2, 0.75, 0.8, 1], "pool's left side": [0, 0.74, 0.18, 1], "pool's right side": [0.84, 0.74, 1, 0.94]},
   "ground": {"pool under the chute": [5, 1.9, 6.4, 3.1]}
+ },
+ "shoal": {
+  "phone": {"low ledges": [0, 0.21, 0.85, 0.33], "shelf": [0, 0.34, 0.6, 0.38], "curtain": [0, 0.38, 1, 0.47], "landing": [0, 0.48, 1, 0.56], "shoal": [0, 0.62, 1, 0.8], "water in front": [0, 0.82, 1, 1]},
+  "ground": {"main ledge": [3.2, 0.7, 4.1, 5.2]}
  }
 }

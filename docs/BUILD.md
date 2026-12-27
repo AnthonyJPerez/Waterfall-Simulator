@@ -31,7 +31,7 @@ To add a script, write the file and name it in `src/main.js`. What other files u
 | `npm run check` | the page builds, no script uses a name that it neither makes nor imports, pictures match `assets/manifest.json`, every shader has its code, nothing private in the source, no hidden place, date or camera in our own photos and videos. CI runs this and the build | as above |
 | `npm run things` | stones and logs against known answers: heaps that come to rest, logs on slopes, afloat and jammed, and that the water loses what they gain. Three seconds; run it after a change to `18c-stones-and-logs.js` and after a new Jolt. CI runs it too | as above |
 | `npm start` | serves the page from `src/` on http://localhost:5173; an edit shows at once | naga, for changed shaders |
-| `npm run shaders` | opens all nine scenes with desktop and phone settings, and translates the shaders that `shaders/` lacks | Chrome, Playwright, naga |
+| `npm run shaders` | opens all ten scenes with desktop and phone settings, and translates the shaders that `shaders/` lacks | Chrome, Playwright, naga |
 | `npm run scenes` | the same, but writes nothing and fails on a missing shader or any page or graphics error. Run it before a pull request | Chrome, Playwright |
 | `npm run shot -- desk out.png` | a picture of a scene (`tools/shot.js` lists the options); about 4 minutes for Desk fountain in software | Chrome, Playwright, naga for changed shaders |
 | `npm run looks` | measures each scene's picture and says what moved since the last release, and which known fault is back (see "Checking the look") | Chrome, Playwright, kept water; naga for changed shaders |
@@ -84,10 +84,10 @@ Old shaders stay in `shaders/`, so it only grows. `npm run scenes` prints how ma
 
 ## Checking the look
 
-A picture that got worse is easy to miss when nine scenes move. Two checks put numbers on it. Both start from running water, kept in
+A picture that got worse is easy to miss when ten scenes move. Two checks put numbers on it. Both start from running water, kept in
 `dist/water` (or in the folder that `CREEK_WATER` names), because filling a scene takes 7 to 35 minutes in software:
 
-    npm run water                                  # once: all nine scenes, three at a time, about an hour in software
+    npm run water                                  # once: all ten scenes, three at a time, about an hour in software
     npm run looks                                  # every scene against the numbers of the last release
     npm run looks -- falls --against <commit>      # one scene, both pages run here; both pictures and their difference in shots/looks/
 
