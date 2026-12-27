@@ -143,6 +143,9 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   stream splits by itself.
 - **Water that slips round the end of a drop hangs beside it as a loose strand.** Between the front drop's last block and the boulder next to it a gap 10 cm wide threw a thin arm sideways, at 2 m/s. No rule of
   the drawing touched it; a stone wedged into the gap did.
+- **Creek boulders are broken, not worn.** In nps-hermit-boulder-cascade, 5301229 and the owner's forest-cascade they have flat steep sides, a tilted top, a corner knocked off and thin ledges, dark where wet, with moss on
+  the top only. Ours were half eggs from a scan of round stones. They keep each stone's place, footprint and height, so the water's way hardly changes (`BROKEN 0`: the eggs): the same 15% of the wet bed runs faster than
+  1 m/s, and the creek holds the same 3.0 m³.
 - **What comes out** (16 x 12 m, a plain shallow-water run with Manning's n 0.030 on the bed as the page makes it), at 3.7 / 74 / 296 litres a second: 53 / 76 / 91% of the channel is wet; middle depth 5 / 11 / 18 cm; middle speed
   0.16 / 0.46 / 0.86 m/s, fastest 1.0 / 1.7 / 2.5; 14 / 27 / 37% runs faster than its own waves. The highest drop within 23 cm is 37 to 46 cm.
 - **Its speed fits the field rule:** at 74 litres a second the creek holds 3.07 m3 over 17 m, so water takes 41 s for them, 0.41 m/s. Rickenmann and Recking 2011 give 0.33 for that slope and boulders of 40 cm.
