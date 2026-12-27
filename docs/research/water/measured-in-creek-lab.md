@@ -52,6 +52,10 @@
   water tears into thin white seams round cells of clearer water: a net (`veilR`, `veilS`).
 - **Tones of a wide sheet,** at 5, 25, 50, 75 and 95% of its dots, 0 to 255: film 358693 60, 116, 153, 193, 234.
 - **Motion:** from one frame to the next the likeness is 0.35 to 0.42 on film, with no clear shift. A sheet that falls as one stiff picture scores 0.65.
+- **A camera's shutter draws falling water out** (`shut`, version 120). A film in the shade is open for about 1/50 s, and water that falls at 2 m/s moves 4 cm in that time. Ours was
+  frozen, so a small fall in the forest looked like crumbs. Contrast across the fall and down it, of 255, in films: shade 6 to 8 and 6 (5873378, 41600391, 5301229), sun 20 and 18
+  (6308964, 5080650). Ours in Forest creek: frozen 19 and 11, six moments of 1/50 s averaged 14 and 6, the rule 16 and 7. In the sun a camera opens for less time, so the time goes with the
+  scene's exposure: 1/50 s from exposure 1 on, 1/100 s in Rock slide. Only water is drawn out, each dot by its own speed; stones stay sharp.
 - **From a smooth lip a sheet stays clear glass until it lands,** even after 3 m; the first ledge turns it white (lab films, [../films/kinds-of-water.md](../films/kinds-of-water.md), kind 19).
   So height alone must not whiten a small fall.
 - **A lip of natural rock is not smooth steel.** Its last 15 cm stir up the lowest 8 mm by about 0.15 of the speed (1.5 shear speeds: Nezu and Nakagawa 1993), and Horeni's length does the rest:
