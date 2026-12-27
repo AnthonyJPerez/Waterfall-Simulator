@@ -286,7 +286,8 @@ E.init = async function (W, H, opts) {
     const t = { sto, g, w, h, id: ++E._tid, fmt, format: FMT[fmt], f32, unfilt: f32 && !E.f32filter, lin: !o.nearest, nearest: !!o.nearest || (f32 && !E.f32filter), repeat: !!o.repeat, mips, aniso: o.nearest ? 1 : o.aniso || 1, view: g.createView(nl > 1 ? { dimension: '2d', arrayLayerCount: 1 } : undefined), rt: g.createView({ dimension: '2d', baseMipLevel: 0, mipLevelCount: 1, arrayLayerCount: 1 }) };
     // ((v121) o.layers: several pictures of one size and kind behind one binding, because a shader may read no more than 16. t itself is the first of them, t.all is what a sampler2DArray
     // reads, t.lay[i] are the single ones, to draw into. They live and go with t)
-    if (nl > 1) { t.all = { ...t, id: ++E._tid, arr: true, view: g.createView({ dimension: '2d-array' }), rt: null }; t.lay = [t]; for (let i = 1; i < nl; i++) { const v = g.createView({ dimension: '2d', baseArrayLayer: i, arrayLayerCount: 1 }); t.lay.push({ ...t, id: ++E._tid, all: null, lay: null, view: v, rt: v }); } }
+    // ((v123) t.first: views of the first few layers alone (o.first says how many each holds), to be read while a pass draws into the others)
+    if (nl > 1) { t.all = { ...t, id: ++E._tid, arr: true, view: g.createView({ dimension: '2d-array' }), rt: null }; t.first = (o.first || []).filter(n => n < nl).map(n => ({ ...t.all, id: ++E._tid, view: g.createView({ dimension: '2d-array', arrayLayerCount: n }) })); t.lay = [t]; for (let i = 1; i < nl; i++) { const v = g.createView({ dimension: '2d', baseArrayLayer: i, arrayLayerCount: 1 }); t.lay.push({ ...t, id: ++E._tid, at: i, all: null, lay: null, view: v, rt: v }); } }
     if (o.depth) { t.dg = gTex({ size: [w, h], format: 'depth24plus', usage: TU.RENDER_ATTACHMENT | TU.COPY_SRC | TU.COPY_DST }, who); t.depthView = t.dg.createView(); }
     if (own) { t.own = own; own.tex.add(t); const sg = w + 'x' + h + ':' + fmt + (mips > 1 ? 'm' : ''); own.nk[sg] = (own.nk[sg] || 0) + 1; t.key = own.name + '#' + own.idx + '/' + sg + '#' + (own.nk[sg] - 1); t.lazy = !!own.built; } // ((v75b) key)
     if (E.track) E.track.push(t); // (v60b: a setup that may fail lists what it made, to free it: the creek's)
@@ -549,7 +550,7 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
   E.clear = function (t, c) { c = c || [0, 0, 0, 0]; const pass = need().beginRenderPass({ colorAttachments: [{ view: t.rt, loadOp: 'clear', clearValue: { r: c[0], g: c[1], b: c[2], a: c[3] }, storeOp: 'store' }] }); pass.end(); };
   // (v64) texture a's level 0 copied into b (same size and format), in order with the draws recorded so far: the
   // ground kept for undo (Landscape L.keep) and put back from it, bit for bit
-  E.copy = function (a, b) { need().copyTextureToTexture({ texture: a.g }, { texture: b.g }, [a.w, a.h]); };
+  E.copy = function (a, b) { need().copyTextureToTexture({ texture: a.g, origin: [0, 0, a.at || 0] }, { texture: b.g, origin: [0, 0, b.at || 0] }, [a.w, a.h]); }; // (at: which layer)
   E.copyRows = function (a, y0, b, y1, h) { need().copyTextureToTexture({ texture: a.g, origin: [0, y0] }, { texture: b.g, origin: [0, y1] }, [a.w, h]); }; // ((v85) whole rows)
   E.copyDepth = function (a, b) { need().copyTextureToTexture({ texture: a.dg }, { texture: b.dg }, [a.w, a.h]); };
   // ((v63b) fail: called with an Error when the buffer cannot be mapped (a lost device), so a caller that waits for the
