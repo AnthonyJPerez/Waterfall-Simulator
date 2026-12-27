@@ -490,13 +490,13 @@
   "files": {
    "pnw_color.webp": {
     "b64": "",
-    "bytes": 1324814,
-    "sha256": "77f9e48cf3d5394c0f7629f81e486496bb3d4641e9f617447decc89899554486"
+    "bytes": 1324192,
+    "sha256": "4bd0869700a2240f56eb23dbbdf7a705eb6e78c70d301d50a9618d2f5c6da4ff"
    },
    "pnw_normal.webp": {
     "b64": "",
-    "bytes": 1035020,
-    "sha256": "f28468764632dc0ab040cd8b0c5ac2f554ad97b37b23b56a74d7f69b781704ca"
+    "bytes": 1035706,
+    "sha256": "b031abf47ffb02ecfa9bb58bb26b7c4dc1678c02508d5dd9e8190e075713e8f5"
    }
   }
  },
