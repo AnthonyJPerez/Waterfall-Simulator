@@ -499,8 +499,21 @@ precision highp float; precision highp sampler2D;
     ivec2 c=ivec2(gl_FragCoord.xy);
     vec4 p=texelFetch(uPos,c,0);
 #ifdef FC_BORN
-    if(p.w>0.) discard; // (in the air: the other draw's)
-#endif
+    // What begins in this pass: splashes of what landed last picture, water that leaves a lip, drops off a rock, the Pour tool's. Each begins at a moment of its own and falls
+    // freely for the rest of the pass; the next pass finds what it meets. What is in the air is the other draw's. (A chip may work on through a dot after its FC_NONE, which only
+    // says that nothing is written. So the ifs leave the work out, and that word comes last)
+    vec4 v=vec4(0.), ax=vec4(0.), vol=vec4(0.); float id=float(c.y*${PW}+c.x); bool got=false;
+    if(p.w<=0.){ vol=texelFetch(uVol,c,0); float fcL= uFlush>0.5 ? vol.y : 0.; if(uFlush>0.5){ vol.y=0.; vol.z=0.; } // ((v98c) fcL: what it landed with last frame)
+      tNow=tReal(); float te=0., T=float(uMK)*uDt; vec3 hp, hv; vec4 ha;
+      if(fcL>0.){ v=texelFetch(uVel,c,0); ax=texelFetch(uAux,c,0); got=fcSplash(id,fcL,p,v,ax); te=T-uDt; }
+      if(!got && vol.y<=0.){ te=floor(hash12(vec2(id*0.533+9.1,uTime*19.3))*float(uMK))*uDt;
+        if(mod(id,SPRAY_MOD)>=1.){ got=fcEmit(id,p,v,ax,vol);
+          if(got){ te=0.; if(ax.w<0. && ax.z>0.){ float q=ax.z*pow(PUNIT,1.5), a1=2.-p.w; p.xyz+=cordD(v,ax,0.,a1,uTime+T-a1,chG(ax.z,PUNIT),q,cordA(q)); } }
+          else if(uPour.w>0.){ got=jetEmit(id,hp,hv,ha); if(got){ p=vec4(hp,2.); v=vec4(hv,hash12(vec2(id,uTime))); ax=ha; } } }
+        else { got=hitEmit(id,hp,hv); if(got){ p=vec4(hp,1.); v=vec4(hv,10.+hash12(vec2(id,uTime))); ax=vec4(0.); } } }
+      if(got){ p.xyz+=v.xyz*te; p.y-=4.905*te*te; v.y-=9.81*te; p.w-=te; } }
+    if(!got) FC_NONE;
+#else
     vec4 v=texelFetch(uVel,c,0), ax=texelFetch(uAux,c,0);
     float id=float(c.y*${PW}+c.x);
 #ifdef FALLS_C
@@ -512,19 +525,6 @@ precision highp float; precision highp sampler2D;
 #ifdef FALLS_C
     float kG=0., kQ=0., kAh=0.;
 #endif
-#ifdef FC_BORN
-    // What begins in this pass: splashes of what landed last picture, water that leaves a lip, drops off a rock, the Pour tool's. Each begins at a moment of its own and falls
-    // freely for the rest of the pass; the next pass finds what it meets
-    tNow=tReal(); bool got=false; float te=0., T=float(uMK)*uDt, r0=hash12(vec2(id*0.533+9.1,uTime*19.3)); vec3 hp, hv; vec4 ha;
-    if(fcL>0.){ got=fcSplash(id,fcL,p,v,ax); te=T-uDt; }
-    if(!got && vol.y<=0.){ te=floor(r0*float(uMK))*uDt;
-      if(mod(id,SPRAY_MOD)>=1.){ got=fcEmit(id,p,v,ax,vol);
-        if(got){ te=0.; if(ax.w<0. && ax.z>0.){ float q=ax.z*pow(PUNIT,1.5), a1=2.-p.w; p.xyz+=cordD(v,ax,0.,a1,uTime+T-a1,chG(ax.z,PUNIT),q,cordA(q)); } }
-        else if(uPour.w>0.){ got=jetEmit(id,hp,hv,ha); if(got){ p=vec4(hp,2.); v=vec4(hv,hash12(vec2(id,uTime))); ax=ha; } } }
-      else { got=hitEmit(id,hp,hv); if(got){ p=vec4(hp,1.); v=vec4(hv,10.+hash12(vec2(id,uTime))); ax=vec4(0.); } } }
-    if(!got) discard;
-    p.xyz+=v.xyz*te; p.y-=4.905*te*te; v.y-=9.81*te; p.w-=te;
-#else
 #ifdef FC_FLY
     if(p.w>0. && v.w<10. && vol.x>0. && ax.w<0. && ax.z>0.){ float q=ax.z*pow(PUNIT,1.5), a0=2.-p.w; p.xyz+=cordD(v,ax,a0,a0+float(uMK)*uDt,tReal()-a0,chG(ax.z,PUNIT),q,cordA(q)); } // (to its cord: all the pass's steps at once)
 #endif
@@ -777,7 +777,7 @@ fn hi(t: texture_2d<f32>, uv: vec2<f32>) -> f32 { let n = vec2<i32>(textureDimen
       if (FCS.upd) return;
       FCS.upd = E.program(UPD_SRC.replace('precision highp float;', '#define FALLS_C 1\nprecision highp float;'));
       FCS.fly = E.program(UPD_SRC.replace('precision highp float;', '#define FALLS_C 1\n#define FC_FLY 1\nprecision highp float;'));
-      FCS.born = E.program(UPD_SRC.replace('precision highp float;', '#define FALLS_C 1\n#define FC_BORN 1\nprecision highp float;'));
+      FCS.born = E.program(UPD_SRC.replace('precision highp float;', '#define FALLS_C 1\n#define FC_BORN 1\n#define FC_NONE discard\nprecision highp float;'));
       // ((v73) the split step's two programs, built on every GPU so the page carries their translations)
       FCS.updA = E.program(UPD_SRC.replace('precision highp float;', '#define FALLS_C 1\n#define FC_SPLIT 1\nprecision highp float;'));
       FCS.updB = E.program(UPD_SRC.replace('precision highp float;', '#define FALLS_C 1\n#define FC_VOLONLY 1\nprecision highp float;'));
