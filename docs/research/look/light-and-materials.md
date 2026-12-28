@@ -278,9 +278,21 @@ Rock slide after film [128640](https://www.pexels.com/video/128640/): a pool on 
   from the pool like a roof, a stack of blocks stands on the right, another slab comes down to the water at the near right, and the fall is a small, bright thing between them, wider than half its height.
 - **Both edges of the pool run toward the viewer's left.** That is what gives the picture its depth. Two banks that run straight away from the eye make a gutter.
 - **Two ways down in one fall.** On the left the water leaves a step and falls free, white. On the right the rock is worn round along the curve that falling water takes at 1 m a second (5 cm down for every 10 cm out, squared), so the water stays on it as a clear sheet with beads, and the brown rock shows through.
+- **40 litres a second, not 20.** At 20 the water came over a lip one metre wide 2 cm deep and broke into four thin grey strands with nothing white in the pool. At 40 it makes two bundles with a clear skin between them and white water along the foot, as in the film.
+- **The sun stands behind the fall, but high.** Falling water leaves this lip at 0.8 m a second and lands 36 cm out. The wall's own shade reaches out by its height times the sun's slant: at 64 degrees that was 48 cm at the foot, so the whole fall stood in it and was grey. At 72 degrees it is 31 cm and the falling water is lit, while the rock behind it stays in the shade and the pool still flashes.
 - **Few cracks, and long ones.** Two or three on the whole slab, each with corners in it, one of them a groove that runs down to the fall.
 - **Medians as shown (of 255) in the film:** slab in the sun 146, 134, 122 to 166, 154, 139, near slab 178, 168, 153, dark skins high up 69, 62, 56, rock within half a metre of the fall 116, 97, 75, face under the thin sheet 106, 88, 74, white half 149, 141, 136, foam 237, 231, 225, pool 121, 96, 53,
   lip 96, 72, 43, the wet recess beside the fall 50, 34, 13, under the big slab 15, 11, 2, forest shade behind 7, 6, 6.
+
+## Rock in the shade gives back what lies across from it (v125)
+
+The rock behind a fall came out nearly black in every scene: Rock slide's wall 29, 27, 27 of 255 where film 128640 has 106, 88, 74, Ledge falls' 25, 28, 26 where the owner's photo has 158, 151, 139. Three causes, in the order of their size, each found by drawing the colour and the light alone (`SIMPLE_K.dbgG` 1 and 2):
+
+- **The paint.** The strip that is always wet and dark had been painted up the whole height of any steep face near water. In the film it is a hand high. Now it ends 6 to 30 cm above the water's own level on either side of the lip, with an uneven upper edge.
+- **Steep faces lost their colour.** The ground's colours are a map seen from above, so a steep face takes the colour of the ground at its top, and keeps only 45 % of how colourful it is and 70 % of how light, because in most scenes that ground is moss or leaves. Where it is bare rock too, that made a brown wall grey. `stC` is that share, set by the scene: 1 in Rock slide and Ledge falls, 0.45 elsewhere, as before.
+- **The light from across.** A face took the light of its surroundings as if they had its own colour, so a dark wall opposite sunlit pale granite got a tenth of what it should. The strips before a face that already looked for white water (`whL`) now also ask what colour the ground there is and whether the sun is on it (`gdL`, 0 = as before). Under water it goes through the surface twice and counts for less. It adds about a third to the light on Rock slide's wall and next to nothing where a face looks at rock as dark as itself.
+
+More light from the sky alone (`ambK` 3.2 for 2.2) lifted the same wall only from 29 to 42 and flattened the rest.
 
 ## Two roots and a gap (v124)
 
