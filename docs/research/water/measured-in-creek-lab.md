@@ -215,6 +215,20 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   from none to all within a cell.
 - Judge foam over several moments and at the size it is drawn on a phone: at half that size it looks like confetti that isn't there.
 
+### The bubbles under white water are torn too (`mot`, for version 129)
+
+- **What was wrong:** the foot of a big fall was cotton wool with a soft, airbrushed rim. Drawn alone, the torn foam on top looked like film; drawn alone, the cloud of bubbles below it was one even white
+  slab, which closed every gap in that foam.
+- **On film** (159627, 128640) the closed white at a foot is flat as well, but small. A quarter of the foot is grey, torn water: lightness of the darkest twentieth, quarter and half 141, 180, 228 and
+  167, 213, 227 of 255. Ours, Rock slide at 160 L/s: 221, 235, 238.
+- **Rule:** the same eddies fold foam and bubbles. The amount of bubbles follows the foam's stirred pattern, spread evenly in its logarithm by 1.6 away from a landing and by 1 right at it. The mean stays what
+  the solver has. Ours is now 196, 233, 238 (164, 229, 236 without the next point). In a bubble column that is fed evenly the clusters hold about 1.5 times the mean and the voids 0.6 of it
+  ([study](https://arxiv.org/pdf/2210.02264)), a spread of about 0.5; a pool is fed in gusts and at one side, so more is to be expected, but the two numbers here are read off the films.
+- Light strays sideways among the bubbles before it comes back, about as far as the cloud is deep over (1 + the turns it takes on its way down). What is finer than that doesn't show from above. So the cloud has none of the foam's grain,
+  and a small cloud stays one soft glow. Without this Dribbly stream's half-grey cloud broke up into grain. Six tenths of that length (third number of `mot`) keeps both: torn feet, and Dribbly's soft grey.
+- **Failed:** light and shade on lumps of froth (3 to 11 cm, flat patches or true slopes). The curve of the picture is nearly flat at white, so half the light is 10 of 255 less, and what showed was drawn
+  out sideways by the shutter: marble.
+
 ## Riffles: where water tears its own surface
 
 - **The rule** (Brocchini and Peregrine 2001): eddies of size l break a surface when their speed u beats gravity and surface tension, u² > 0.13 g l + 1.57 σ / (ρ l). With eddies of 1 cm (at most half the depth) and
