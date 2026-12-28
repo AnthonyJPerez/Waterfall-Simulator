@@ -473,7 +473,8 @@ vec3 rkHash(vec2 c){ return vec3(hash12(c*917.),hash12(c.yx*611.+3.1),hash12(c*3
 vec3 rkTone(vec3 h, vec3 p, float rd, vec3 bed){ float v=h.x*h.x*(3.-2.*h.x); vec3 hue=mix(vec3(1.05,1.02,0.91),h.y>0.72 ? vec3(1.18,1.,0.78) : vec3(1.10,1.03,0.84),smoothstep(0.30,0.70,h.y)); return mix(uRkC.x*mix(0.5,1.6,v)*hue,bed*mix(0.7,1.35,v),uRkC.w)*(0.8+0.4*fbm3(p*3./rd+h*9.,3)); }
 vec3 rkScan(vec3 h, vec3 p, float rd, float un){ return p*un*clamp(0.25/(rd*un),1.,5.)+h*7.; } // (a small rock shows a small piece of the scan, larger, and each another one)
 `;
-    const RKM = 32, RK_MATS = [...Array.from({ length: RKM }, (_, i) => 'uRk' + i), ...Array.from({ length: RKM / 4 }, (_, i) => 'uRq' + i)].join(', '), RK_CALLS = Array.from({ length: RKM }, (_, i) => `if(uRkN>${i * 4}.5 && rkNear(uRq${i >> 2}[${i & 3}],P.xz)) rkFour(uRk${i},P);`).join(' '); // ((v126) laid rocks)
+    // ((v126) laid rocks: four to a matrix. ((v127b) RK_PICK: number i of the matrices uRk0... or uRq0..., for the loop in rkAll)
+    const RKM = 32, RK_MATS = [...Array.from({ length: RKM }, (_, i) => 'uRk' + i), ...Array.from({ length: RKM / 4 }, (_, i) => 'uRq' + i)].join(', '), RK_PICK = (n, m) => 'mat4 m; switch(i){ ' + Array.from({ length: m - 1 }, (_, i) => `case ${i}: m=${n + i}; break;`).join(' ') + ` default: m=${n + (m - 1)}; break; } return m;`;
     const GROUND_FS = LHEAD + `
 ${window.WETM === 0 ? '' : '#define WET_MAP'}
 uniform sampler2D uAlb, uNrm, uState, uSimB, uHit; uniform float uWetR, uHitOn, uHitK, uRockS, uDbgG, uFace, uStC; uniform vec2 uGridN, uTerrN;
@@ -523,9 +524,17 @@ void rkIn(vec4 k, vec3 p){ vec3 q=(p-k.xyz)/k.w; q*=vec3(1.3,q.y>0. ? 1.7 : 1.1,
 // ((v127) a map of heights has one height at a place: under a rock that lies on others, or hangs over an edge, it draws a wall straight down. That wall was the bare ground's, cut off in a level line
 // under the rock. It is another stone now, a little to one side, and another below that)
 void rkOne(vec4 k, vec3 p){ if(k.w<=0.) return; rkIn(k,p); vec3 w=(p-k.xyz)/k.w; if(w.y>-0.9 || dot(w.xz,w.xz)>2.) return; for(int i=0;i<2;i++){ k.xyz+=k.w*vec3(0.42*sin(k.x*917.+k.y*77.),-1.9,0.42*sin(k.z*611.+k.y*53.)); rkIn(k,p); } }
-// ((v127) four neighbours to a matrix, and uRq0 to uRq7 hold the box round each four (middle, half its size), as far as they reach (1.85 radii, where d0 below is 2.4, and the wobble of gPj): a dot asks only the rocks near it. It asked all 128)
-bool rkNear(vec4 q, vec2 p){ return all(lessThan(abs(p-q.xy),q.zw)); } bool gPjD=false; vec3 gPj=vec3(0.);
-void rkFour(mat4 m, vec3 p){ if(!gPjD){ gPjD=true; vec3 q=p*2.6/uRkC.z; gPj=p+0.10*uRkC.z*(vec3(noise3(q),noise3(q+13.7),noise3(q+31.1))-0.5); } rkOne(m[0],gPj); rkOne(m[1],gPj); rkOne(m[2],gPj); rkOne(m[3],gPj); }
+// ((v127) four neighbours to a matrix, and uRq0 to uRq7 hold the box round each four (middle, half its size), as far as they reach (1.85 radii, where d0 below is 2.4, and the wobble of p in rkAll): a dot asks only the rocks near it. It asked all 128)
+// ((v127b) Written once, in a loop. As 32 calls, one for each matrix, every call was a copy of its own with the three noises and rkOne's loop in it, and a PC's compiler took 16 s over the shader in place of 2)
+mat4 rkM(int i){ ${RK_PICK('uRk', RKM)} }
+mat4 rkQ(int i){ ${RK_PICK('uRq', RKM / 4)} }
+void rkAll(vec3 P){
+  int n=(int(uRkN+0.5)+3)/4; bool j=false; vec3 p=P;
+  for(int g=0;g<${RKM / 4};g++){ if(g*4>=n) break;
+    mat4 q=rkQ(g); for(int i=0;i<4;i++){ if(g*4+i>=n) break;
+      vec4 b=q[i]; if(any(greaterThanEqual(abs(P.xz-b.xy),b.zw))) continue;
+      if(!j){ j=true; vec3 a=P*2.6/uRkC.z; p+=0.10*uRkC.z*(vec3(noise3(a),noise3(a+13.7),noise3(a+31.1))-0.5); }
+      mat4 m=rkM(g*4+i); for(int k=0;k<4;k++) rkOne(m[k],p); } } }
 float gShine=0., gFilm=1., gRun=1., gPol=0.; vec3 gDn=vec3(0.); // (gRun, v122: how much of the wet came falling or splashing; the rest crept up from the water)
 #ifdef WET_MAP
 uniform vec4 uWmK; // creep above the water (units), units a stain, a pixel's width at distance 1, 0
@@ -651,7 +660,7 @@ void main(){
     alb=mix(alb,rock,stp); }
   // ((v126) a rock laid by the player is a stone of its own: its own tone, the scan at its own size, a rounded broken shape, and a dark gap where it meets the next)
   float rkW=0., rkU=0.; vec3 rkH=vec3(0.);
-  if(uRkN>0.5 && all(greaterThan(P.xz,uRkB.xy)) && all(lessThan(P.xz,uRkB.zw))){ ${RK_CALLS} }
+  if(uRkN>0.5 && all(greaterThan(P.xz,uRkB.xy)) && all(lessThan(P.xz,uRkB.zw)))rkAll(P);
   if(gR0<5.8){
     float d0=sqrt(gR0), d1=sqrt(gR1), dh=length(P.xz-gRk.xz)*1.3/max(gRk.w,1e-4);
     float ry=(P.y-gRk.y)/max(gRk.w,1e-4), rl=dot(P.xz-gRk.xz,vec2(-nb.z,nb.x))/max(gRk.w*length(nb.xz),1e-4), rb=-1.05+0.62*min(rl*rl,1.3)+0.3*(noise3(P*3.1/max(gRk.w,1e-4))-0.5); // (rb: how low its underside reaches: round, not a level cut)
