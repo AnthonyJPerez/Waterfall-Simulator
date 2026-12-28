@@ -267,7 +267,7 @@ E.init = async function (W, H, opts) {
   E.compCan = !!window.LOWRES && window.GPU_COMP !== 0; E.comp = false; E.small = E.compCan && window.GPU_SMALL !== 0; E.vis1 = window.GPU_VIS1 !== 0;
   // (v63) owners. A scene's Landscape and each particle system on it own every texture and program they make, when they
   // are made and later (their methods run as their owner: E.adopt; the mesh target remade at a new size, the edit's
-  // scratch copy, the pick and metrics targets), and E.release frees them all at once; a scene's setup runs as the
+  // scratch copy, the pick and sound targets), and E.release frees them all at once; a scene's setup runs as the
   // scene's owner, so anything else it makes is the scene's. A texture made with no owner (E.own null), or named by
   // o.who, is shared: the picture's targets, the dummy texture
   E.own = null;
