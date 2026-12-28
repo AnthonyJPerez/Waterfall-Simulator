@@ -668,7 +668,7 @@ void main(){
 #ifdef SKY_ORIGIN
   if(any(lessThan(P.xz,vec2(0.))) || any(greaterThan(P.xz,uDomain))) matOn=0.; // (the table top an indoor scene stands on)
 #endif
-  if(matOn>0.5 && uMoss.x>0.){ float mx=max(alb.r,max(alb.g,alb.b))+1e-4, br=smoothstep(0.12,0.4,(alb.r-alb.b)/mx), gn=smoothstep(0.03,0.2,(alb.g-max(alb.r*0.95,alb.b))/mx);
+  if(matOn>0.5 && uMoss.x>0. && nb.y>0.62){ float mx=max(alb.r,max(alb.g,alb.b))+1e-4, br=smoothstep(0.12,0.4,(alb.r-alb.b)/mx), gn=smoothstep(0.03,0.2,(alb.g-max(alb.r*0.95,alb.b))/mx);
     float no=0.55*noise(P.xz*uMat.w*1.9+3.)+0.3*noise(P.xz*uMat.w*6.1)+0.15*noise(P.xz*uMat.w*17.), m=uMoss.x*smoothstep(0.62,0.9,nb.y)*smoothstep(0.62-0.5*uMoss.x,0.82-0.5*uMoss.x,no)*(1.-gn)*mix(0.8,1.,br)*smoothstep(WTHR*3.,0.,texture(uState,uv).x*inP)*(1.-rkW);
     alb=mix(alb,vec3(0.050,0.088,0.018)*(0.6+0.8*noise(P.xz*uMat.w*3.3+9.)),uLogB.w>1.5 ? m*(1.-kW) : m); }
   if(matOn>0.5){
@@ -695,7 +695,8 @@ void main(){
     if(uMat2.z>0.5) kG*=smoothstep(0.4,0.6,ab.a); // ((v86) the gravel stream's boulders)
     kG*=1.-rkW;
     vec3 Ps=Pm; float pz=px; if(rkW>0.3){ Ps=rkScan(rkH,P-gRk.xyz,gRk.w,uMat.w); pz*=clamp(0.25/(gRk.w*uMat.w),1.,5.); }
-    vec3 dn; vec2 g; vec4 c=stone(Ps/uMat2.x,pz/uMat2.x,n1,cl>0. && abs(dot(cr,rd))>0.08*cl ? cr/cl : n1,dn); // the stone. (The direction goes by n1, the slope over three water cells. nb, the slope of the whole stone, let the pattern be drawn out into stripes on Rock slide's ridges, and nt goes in facets, each with a direction of its own)
+    vec3 dn=vec3(0.); vec2 g; vec4 c=vec4(vec3(0.5),0.5); // ((v127) a scan costs up to 21 looks: none where another lies over all of it, nor where its own share comes out as nothing whatever its relief)
+    if(max(kG/0.97,max(kW/0.99,kM*uMossE/0.9))<1.) c=stone(Ps/uMat2.x,pz/uMat2.x,n1,cl>0. && abs(dot(cr,rd))>0.08*cl ? cr/cl : n1,dn); // the stone. (The direction goes by n1, the slope over three water cells. nb, the slope of the whole stone, let the pattern be drawn out into stripes on Rock slide's ridges, and nt goes in facets, each with a direction of its own)
     dn*=-0.024/uMat2.x*uMat3.y; c.rgb=mix(vec3(1.),c.rgb,uMat3.y); c.rgb=mix(vec3(dot(c.rgb,vec3(0.2126,0.7152,0.0722))),c.rgb,uRokC); // ((v124) uRokC, K.rokC: how much of the scan's own colours a scene's rock shows. The split rock's rust ran over Ledge falls' grey blocks)
     // (24 mm of relief from black to white; uMat3.y: how much of the stone's pattern shows; less on a scene's bare sand)
     // (litter and moss lie on a slope as on the flat: laid from above, or from the side a steep face turns to)
@@ -709,8 +710,8 @@ void main(){
       vec2 e=vec2(0.0012,0.); float h0=barkH(lc), hu=barkH(lc+e.xy*3.), hs=barkH(lc+e.yx), wr=uLogB.w>1.5 ? 1. : 0. /* ((v124) worn bare by the water: no plates or furrows left, only fine grain */; float bl=clamp(1.6-px*260.,0.,1.)*(1.-0.75*wr); h0=mix(h0,0.62+0.2*h0,wr);
       vec3 bk=mix(vec3(0.012,0.008,0.006),mix(vec3(0.080,0.055,0.037),vec3(0.125,0.105,0.084),smoothstep(0.45,0.75,noise(lc*vec2(11.,34.)+9.))),h0)*(1.-0.45*wr); if(wr>0.) { float fb=0.6*noise(lc*vec2(8.,170.)+2.)+0.4*noise(lc*vec2(27.,470.)); bk*=0.30+1.25*smoothstep(0.15,0.85,fb)*(0.6+0.8*noise(lc*vec2(17.,41.)+5.)); } // ((v126) old wood under the water has its fibre and dark cracks: it was a smooth brown board)
       tone=mix(tone,bk,kW); c=mix(c,vec4(vec3(1.),0.25+0.5*h0),kW); dn=mix(dn,-(vec3(uLogA.z,0.,uLogA.w)*(hu-h0)/(e.x*3.)+lT*(hs-h0)/e.x)*0.0022*bl,kW); }
-    if(kG>0.01){ vec4 m; if(side) m=tGrav(Pm*0.5,px*0.5,aw,dt); else { gPlane(vec3(1.,0.,0.),vec3(0.,0.,1.)); m=mGrav(Pm.xz*0.5,px*0.5,g); dt=-vec3(g.x,0.,g.y); } float w=smoothstep(0.35,0.65,kG+(m.a-c.a)*0.35); c=mix(c,m,w); dn=mix(dn,dt*0.01,w); }
-    if(kL>0.01){ vec4 m; if(side) m=tLeaf(mt+0.19,mx1,aw,dt); else { gPlane(ax==0 ? vec3(0.,0.,1.) : vec3(1.,0.,0.),ax==1 ? vec3(0.,0.,1.) : vec3(0.,1.,0.)); m=mLeaf(ql+0.19,px*0.5,g); dt=-tilt(g,ax); } float w=smoothstep(0.35,0.65,kL+(m.a-c.a)*0.35); c=mix(c,m,w); dn=mix(dn,dt*0.012,w); tone=mix(tone,mix(vec3(0.085,0.062,0.036),alb,uMat.z),w); }
+    if(kG>max(0.01,0.35*c.a)){ vec4 m; if(side) m=tGrav(Pm*0.5,px*0.5,aw,dt); else { gPlane(vec3(1.,0.,0.),vec3(0.,0.,1.)); m=mGrav(Pm.xz*0.5,px*0.5,g); dt=-vec3(g.x,0.,g.y); } float w=smoothstep(0.35,0.65,kG+(m.a-c.a)*0.35); c=mix(c,m,w); dn=mix(dn,dt*0.01,w); }
+    if(kL>max(0.01,0.35*c.a)){ vec4 m; if(side) m=tLeaf(mt+0.19,mx1,aw,dt); else { gPlane(ax==0 ? vec3(0.,0.,1.) : vec3(1.,0.,0.),ax==1 ? vec3(0.,0.,1.) : vec3(0.,1.,0.)); m=mLeaf(ql+0.19,px*0.5,g); dt=-tilt(g,ax); } float w=smoothstep(0.35,0.65,kL+(m.a-c.a)*0.35); c=mix(c,m,w); dn=mix(dn,dt*0.012,w); tone=mix(tone,mix(vec3(0.085,0.062,0.036),alb,uMat.z),w); }
     // ((v118) moss ends in lumps, not in a wash, and shades the stone beside it (film 41600391). ((v120) a tile of 1.6 m out of two scans of real moss; ours, of cushions, looked like small green pads.) uMossE (K.mossE) 0: soft edges)
     if(kM>0.01){ vec4 m; if(side) m=tMoss(mt*uMat4.x*0.625+0.57,mx1*uMat4.x*0.625,aw,dt); else { gPlane(ax==0 ? vec3(0.,0.,1.) : vec3(1.,0.,0.),ax==1 ? vec3(0.,0.,1.) : vec3(0.,1.,0.)); m=mMoss(ql*1.25+0.57,px*0.625,g); dt=-tilt(g,ax); }
       float me=kM+(m.a-0.5)*0.8+(0.5-c.a)*0.3, w=mix(smoothstep(0.3,0.7,kM+(m.a-c.a)*0.5),smoothstep(0.44,0.54,me),uMossE); tone*=1.-0.45*uMossE*(1.-w)*smoothstep(0.26,0.44,me);
