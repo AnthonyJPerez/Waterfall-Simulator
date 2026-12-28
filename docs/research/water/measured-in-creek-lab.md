@@ -232,6 +232,9 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   | [0.008, 0.5] | 14, 65, 21 | 44, 46, 10 | 10, one flat patch with cut edges |
 
   Still missing: the photo's many tiny glints with dark gaps between them (contrast from dot to dot 0.17 of the mean, ours 0.15), and its blue-grey in place of our beige.
+- **Small mirroring facets.** Between the white our water was a smooth pane, because waves finer than the picture's dots were left out. In the photo every dot or two is a facet of its own: one mirrors the sky, the next the dark bank. So
+  where N goes from 0.15 to 0.8 the surface gets tilts by chance, up to 0.6 steep, 1.5 dots wide and never under 2 cm (`fct`; first number 0: none). Contrast from dot to dot across the riffle, as a share of its mean light: 0.10 without,
+  0.15 with them, about 0.17 in the photo; the beige water between the white takes on the sky's blue.
 - **Springs:** water that comes up through loose sand does so equally fast all over the opening. Taken as out of a long pipe, twice as fast in the middle, its heaps in Spring pool at 6 L/s were 8 to 18 mm high and 11 cm wide, so
   steep that each was a lens with its focus above the bed: rings and spirals in place of the sunken leaves. Now 3 to 5 mm.
 
