@@ -2777,7 +2777,7 @@ void main(){
 }`, pDrop = E.program(HEAD + '#define TUFTS 1\n' + DROP_FS, HEAD + '#define TUFTS 1\n' + PART_VS); // ((v103) named: the splash's drops use it too)
     // ---- to the screen: exposure, the tone curve, then the edge smoothing (E.pFxaa) ----
     const pOut = E.program(`#version 300 es
-precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc, uSoft, uNz, uAx, uG0, uGd; uniform float uExposure, uShare; uniform vec3 uGrade, uTone;
+precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc, uSoft, uSofF, uNz, uAx, uG0, uGd; uniform float uExposure, uShare; uniform vec3 uGrade, uTone;
 uniform sampler2D uState, uSimB, uSheet; uniform vec2 uDomain; uniform vec3 uShF; uniform vec4 uShut;
 uniform mat3 uCam; uniform float uFov; uniform vec2 uRes; uniform vec3 uSunD, uGSh, uGHi, uShC, uHz3; uniform vec4 uHz, uHz2, uFoc, uGlow; uniform float uEdge, uEdW; uniform vec2 uRim; uniform vec4 uMist; uniform vec3 uEyeP; uniform vec4 uHiN;
 ${MIST}
@@ -2824,10 +2824,8 @@ void main(){ vec4 s4=texture(uSrc,vUV); vec3 c=s4.rgb; if(any(isnan(c))||any(isi
   float hzF=0.; // (how much of this is mist or sky)
   if(uGlow.w>0.5){ float t=min(s4.a,1e4); vec4 b=texture(uSoft,vUV); vec3 rd=normalize(uCam*vec3((gl_FragCoord.xy-0.5*uRes)/uRes.y*uFov,1.));
     float fo=clamp(((t-uFoc.x)/uFoc.x-0.15)/uFoc.y,0.,1.)*uFoc.z, ne=clamp(((uFoc.x-t)/uFoc.x-0.15)/uFoc.y,0.,1.)*uFoc.w;
-    if(fo>0.02 && uFoc.z>0.){ float nr=0., jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715)))); vec4 fa=vec4(min(c,vec3(4.)),1.)*0.5;
-      for(int i=0;i<6;i++){ float an=1.047*(float(i)+jt); vec4 q=textureLod(uSrc,vUV+(0.004+0.0032*float((i*5)%6)+0.003*jt)*uRes.y*vec2(cos(an),sin(an))/uRes,0.); float far=smoothstep(0.72,0.9,q.a/t); nr+=1.-far; fa+=vec4(min(q.rgb,vec3(4.)),1.)*far; }
-      b.rgb=mix(b.rgb,fa.rgb/fa.a,min(nr*0.5,1.)); } /* ((v125) beside something near and sharp the blurred picture holds its light too: a pale edge drew a bright seam on the dark blur behind it, a dark one a halo. There a mean of the far points alone takes its place) */
-    c=mix(c,b.rgb,max(fo,ne)); gs*=1.-max(fo,ne);
+    vec3 bf=b.rgb; if(fo>0.02){ vec4 f=texture(uSofF,vUV); bf=mix(bf,f.rgb/max(f.a,1e-4),smoothstep(0.002,0.02,f.a)); } /* ((v125) what lies past the focus is blurred by itself. The one blurred picture holds the light of near, sharp things too: a pale edge drew a bright seam on the dark blur behind it, a dark one a halo */
+    c=mix(c,fo>ne ? bf : b.rgb,max(fo,ne)); gs*=1.-max(fo,ne);
     float f=mist0(rd,t); if(uMist.x>0.) f=clamp(f*mistB(rd,t),0.,0.95); // (drifting banks of mist)
     c=mix(c,mistL(rd,t,vUV),f); gs*=1.-f; hzF=max(f,smoothstep(60.,200.,t));
     c+=uGlow.x*b.rgb*smoothstep(uGlow.y,3.*uGlow.y,max(b.r,max(b.g,b.b)))+uShC*b.a; }
@@ -2883,15 +2881,16 @@ void main(){
     o=vec4(sy/sn,sh/sn,1.,1.); }
 }`);
     const pDown = E.program(HEAD + `
-in vec2 vUV; layout(location=0) out vec4 o; layout(location=1) out vec4 oM; uniform sampler2D uSrc, uGrd; uniform vec2 uTx; uniform vec4 uSh, uSwayS;
-void main(){ vec3 a=vec3(0.), g=vec3(0.); float w=0., wg=0., t=1e4;
+in vec2 vUV; layout(location=0) out vec4 o; layout(location=1) out vec4 oM; layout(location=2) out vec4 oF; uniform sampler2D uSrc, uGrd; uniform vec2 uTx; uniform vec4 uSh, uSwayS, uFoc;
+void main(){ vec3 a=vec3(0.), g=vec3(0.); float w=0., wg=0., t=1e4, fw=0., fm=0.; vec3 fc=vec3(0.);
   for(int i=0;i<4;i++){ vec4 q=texture(uSrc,vUV+vec2(i<2 ? -1. : 1.,(i==0||i==2) ? -1. : 1.)*uTx); vec3 c=q.rgb; if(any(isnan(c))||any(isinf(c))) c=vec3(0.); float k=1./(1.+max(c.r,max(c.g,c.b))); a+=c*k; w+=k; t=min(t,q.a);
+    { float m=clamp(((q.a-uFoc.x)/uFoc.x-0.15)/uFoc.y,0.,1.); m*=m; fc+=c*k*m; fw+=k*m; fm+=0.25*m; } // ((v125) only what lies past the focus, by how blurred it is itself)
     c=texture(uGrd,vUV+vec2(i<2 ? -1. : 1.,(i==0||i==2) ? -1. : 1.)*uTx).rgb; if(any(isnan(c))||any(isinf(c))) c=vec3(0.); k=1./(1.+max(c.r,max(c.g,c.b))); g+=c*k; wg+=k; }
   oM=vec4(a/w,dot(g/wg,vec3(0.3,0.6,0.1))); // ((v121) what the water mirrors next: the picture, and how bright the ground is there without the water)
   float l=0.; if(uSh.x>0.){ vec3 rd=normalize(uCam*vec3((vUV-0.5)*vec2(uRes.x/uRes.y,1.)*uFov,1.)); float tm=min(t,uSh.y), j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(0.0671,0.00584))));
     for(int i=0;i<5;i++) l+=sLeaf(uEye+rd*tm*(float(i)+j)/5.+vec3(uSwayS.x,0.,uSwayS.y));
     l=uSh.x*l/5.*(tm/uSh.y)*(0.2+0.8*pow(max(dot(rd,uSunD),0.),3.)); }
-  o=vec4(a/w,l); }`);
+  o=vec4(a/w,l); oF=vec4(fc/max(fw,1e-6),1.)*fm; }`);
     // the mist's noise: 256 x 256 random numbers, and in green the same ones 37 across and 17 down (the next layer of a 3-D noise)
     const nzMake = () => { const N = 256, r = new Uint8Array(N * N), r2 = new Uint8Array(N * N), d = new Uint8Array(N * N * 4); let q = 77; for (let i = 0; i < N * N; i++) { q = (Math.imul(q, 1664525) + 1013904223) >>> 0; r[i] = q >>> 24; } for (let i = 0; i < N * N; i++) { q = (Math.imul(q, 1664525) + 1013904223) >>> 0; r2[i] = q >>> 24; }
       for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = 4 * (y * N + x); d[i] = r[y * N + x]; d[i + 1] = r[((y + 17) % N) * N + (x + 37) % N]; d[i + 2] = r2[y * N + x]; d[i + 3] = r2[((y + 17) % N) * N + (x + 37) % N]; }
@@ -2935,8 +2934,9 @@ void main(){ if(vUV.y>0.6666667){ o=textureLod(uW,vec2(2.*vUV.x,3.*vUV.y-2.),0.)
     const chMake = () => { const was = E.own; E.own = null; try { const t = E.tex(2048, 3072, { fmt: 'rgba8', repeat: true, mips: true, who: 'streaks and foam web' }); E.pass(pChT, { uA: E.veTex || (E.veTex = veMake()), uW: E.lcTex || (E.lcTex = lcMake()) }, t); E.genMips(t); return t; } finally { E.own = was; } };
     const lcMake = () => { const was = E.own; E.own = null; try { const t = E.tex(1024, 1024, { fmt: 'rgba8', repeat: true, mips: true, who: 'foam web' }); E.pass(pWeb, {}, t); E.genMips(t); return t; } finally { E.own = was; } };
     const pBlur = E.program(`#version 300 es
-precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc; uniform vec2 uTx;
-void main(){ o=texture(uSrc,vUV)*0.227+(texture(uSrc,vUV+uTx*1.38)+texture(uSrc,vUV-uTx*1.38))*0.3165+(texture(uSrc,vUV+uTx*3.23)+texture(uSrc,vUV-uTx*3.23))*0.07; }`);
+precision highp float; in vec2 vUV; layout(location=0) out vec4 o; layout(location=1) out vec4 oF; uniform sampler2D uSrc, uSrF; uniform vec2 uTx;
+void main(){ o=texture(uSrc,vUV)*0.227+(texture(uSrc,vUV+uTx*1.38)+texture(uSrc,vUV-uTx*1.38))*0.3165+(texture(uSrc,vUV+uTx*3.23)+texture(uSrc,vUV-uTx*3.23))*0.07;
+  oF=texture(uSrF,vUV)*0.227+(texture(uSrF,vUV+uTx*1.38)+texture(uSrF,vUV-uTx*1.38))*0.3165+(texture(uSrF,vUV+uTx*3.23)+texture(uSrF,vUV-uTx*3.23))*0.07; }`);
     // the scene's scale: a rock's size (the tools' own, def.rock) sets how far wet rock reaches above the water
     // ((v66) the new constants: patch, the fine ground patch's size in water cells (0: none); blurT, the seconds over which
     // the tracer is read along the velocity; foamTau, the carried foam's fade; foamV, how white it shows; jumpFr, the
@@ -2962,7 +2962,7 @@ void main(){ o=texture(uSrc,vUV)*0.227+(texture(uSrc,vUV+uTx*1.38)+texture(uSrc,
     const K = Object.assign(JSON.parse(JSON.stringify(K0)), window.SIMPLE_K || {});
     const stoneOf = () => K.matK > 1.5 ? 'layered' : K.matK > 0.5 ? 'split' : 'weathered'; // ((v112) which of LookMats.stones the scene's rock is)
     S.K = K; S.n = 0; S.K0 = K0; S.__def = cur.def; if (window.CreekParams) window.CreekParams.applyTo(S);
-    let G = null, T = null, Tt = null, AG = null, Q0 = null, Q1 = null, Q2 = null, QM = null, BM = null, BM0 = null; // ((v84) Q0, Q1: the soft quarter-size picture)
+    let G = null, T = null, Tt = null, AG = null, Q0 = null, Q1 = null, Q2 = null, QM = null, QF0 = null, QF1 = null, QF2 = null, BM = null, BM0 = null; // ((v84) Q0, Q1: the soft quarter-size picture)
     const nrm3 = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
     const sun0 = (() => { const m = [...cfg.glsl.matchAll(/#define SUN_DIR normalize\(vec3\(([^)]*)\)\)/g)].pop(); return m ? m[1].split(',').map(Number) : [0.45, 0.75, 0.5]; })();
     // ((v81) what is drawn of the meshes: LT.ring the rings' own cells; LT.wat the cells near water, LT.sh and LT.dr the
@@ -3641,13 +3641,14 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
       if (UW) { const uo = { bed: (t, v, prep) => E.draw({ p: pGround, U: Object.assign({}, GU, { uFine: 0, uPatch: [0, 0, 0, 0] }, v), target: t, clearDepth: v.uTop < 2, depth: 'less', depthWrite: true, odd: true, prep, count: 6 * (SW + 2 * R) * (SH + 2 * R) }), plants: (t, v, prep) => S.drawPlants(v, t, undefined, { odd: true, prep }), g: keep && !(typeof bdOn !== 'undefined' && bdOn) ? GK.t : GS, li: Li ? Li.wat : null, rip: { uRip: S.rip ? S.rip.a : wavOn ? S.wv.a : rip0, uRipT: RG ? [0.5 / SW, 0.5 / SH] : [1 / SW, 1 / SH], uRipN: S.rip && K.rip > 0 ? (RG ? K.rgS ?? 1 : 1) : wavOn ? K.wv : 0 } }; if (UW.on) UW.draw(U, uo); else UW.warm(U, uo); } // ((v105) the view under water, over what of the air's the glass still shows)
       const post = def.post || {};
       const expo = K.exposure ?? post.exposure ?? 1, busy = window.CREEK_BUSY && window.CREEK_BUSY(); // ((v84) busy: a ground tool is held, so all of it must be sharp)
+      const FOC = [Math.hypot(view.eye[0] - view.target[0], view.eye[1] - view.target[1], view.eye[2] - view.target[2]) * K.focK, K.focR, busy ? 0 : K.foc, busy ? 0 : K.focN * (K.focS > 0 ? Math.min(1, K.focS / (Math.hypot(view.eye[0] - view.target[0], view.eye[1] - view.target[1], view.eye[2] - view.target[2]) * K.focK * unit)) : 1) /* ((v106) a lens blurs what is near the less the farther off it is focused: at 6 m hardly at all. A blurred front made big water look like a model) */];
       if (cine) { const qw = Math.ceil(W / 4), qh = Math.ceil(H / 4);
-        if (!Q0 || Q0.w !== qw || Q0.h !== qh) { E.free(Q0); E.free(Q1); E.free(Q2); E.free(QM); Q2 = E.tex(qw, qh, { fmt: 'rgba16f' }); Q0 = E.tex(qw, qh, { fmt: 'rgba16f' }); Q1 = E.tex(qw, qh, { fmt: 'rgba16f' }); QM = E.tex(qw, qh, { fmt: 'rgba16f', mips: 5, pic: true }); }
-        E.pass(pDown, Object.assign({ uSrc: E.hd, uGrd: keep ? GK.t : E.hd, uTx: [1 / W, 1 / H], uSh: [K.shaft * (UW ? 1 - UW.close : 1), K.shaftL, 0, 0], uSwayS: [K.sway * 0.03 / unit * Math.sin(0.5 * L.clock()), K.sway * 0.03 / unit * Math.cos(0.37 * L.clock()), 0, 0] }, U), [Q2, QM]); E.genMips(QM);
-        E.pass(pBlur, { uSrc: Q2, uTx: [1 / qw, 0] }, Q1); E.pass(pBlur, { uSrc: Q1, uTx: [0, 1 / qh] }, Q0); }
+        if (!Q0 || Q0.w !== qw || Q0.h !== qh) { for (const q of [Q0, Q1, Q2, QM, QF0, QF1, QF2]) E.free(q); QF0 = E.tex(qw, qh, { fmt: 'rgba16f' }); QF1 = E.tex(qw, qh, { fmt: 'rgba16f' }); QF2 = E.tex(qw, qh, { fmt: 'rgba16f' }); Q2 = E.tex(qw, qh, { fmt: 'rgba16f' }); Q0 = E.tex(qw, qh, { fmt: 'rgba16f' }); Q1 = E.tex(qw, qh, { fmt: 'rgba16f' }); QM = E.tex(qw, qh, { fmt: 'rgba16f', mips: 5, pic: true }); }
+        E.pass(pDown, Object.assign({ uSrc: E.hd, uGrd: keep ? GK.t : E.hd, uTx: [1 / W, 1 / H], uSh: [K.shaft * (UW ? 1 - UW.close : 1), K.shaftL, 0, 0], uSwayS: [K.sway * 0.03 / unit * Math.sin(0.5 * L.clock()), K.sway * 0.03 / unit * Math.cos(0.37 * L.clock()), 0, 0] }, U, { uFoc: FOC }), [Q2, QM, QF2]); E.genMips(QM);
+        E.pass(pBlur, { uSrc: Q2, uSrF: QF2, uTx: [1 / qw, 0] }, [Q1, QF1]); E.pass(pBlur, { uSrc: Q1, uSrF: QF1, uTx: [0, 1 / qh] }, [Q0, QF0]); }
       const nat = W >= (E.OW || W) /* ((v98n) any screen) */, sunny = K.sunK / (K.exposure ?? post.exposure ?? 1) /* ((v120) how bright the sun is on this scene's film */, shade = sunny < 1.1 ? 1 : sunny > 2.1 ? 0 : 1 - ((sunny - 1.1) ** 2) * (3 - 2 * (sunny - 1.1)), OU = { uSrc: E.hd, uShare: hiW ? 1 : nat ? 2 : 0, uAx: hiW ? HI.ax : E.hd, uG0: src && !(K.dbg & 2) ? GS : E.hd, uGd: keep ? GK.t : E.hd, uExposure: K.light ? K.exposure ?? post.exposure ?? 1 : (post.exposure ?? 1) * (K.exposure ?? 1) / ((cur.def.sl || {}).exposure ?? K.exposure ?? 1) /* (light 0: v74's own exposure, times what the slider adds) */, uGrade: K.grade || post.grade || [1, 1, 1], uTone: K.light ? [K.con, K.sat, cine ? K.vig : 0.45] : [0.25, 1, 0.45], uState: wDr, uSimB: L.simB, uDomain: cfg.domain, uSheet: SHT || E.hd, uShF: SHT ? [K.thK, 9.81, 0.4 / unit] : [0, 0, 0], uShut: uwOn() ? [0, 0, 0, 0] : [K.shut[0] * shade /* (in bright light a camera opens for less time) */ / Math.sqrt(unit) /* (the clock of a small scene runs faster) */, K.shut[1] * H / 1388, 0.003 / unit, 0.06 / unit], uCam: U.uCam, uFov: U.uFov, uRes: [W, H], uSunD: sunD,
-        uSoft: cine ? Q0 : E.hd, uNz: E.nzTex, uGSh: cine ? K.gSh : [1, 1, 1], uGHi: cine ? K.gHi : [1, 1, 1], uHiN: K.hiN, ...hzU(),
-        uShC: (cfg.sunCol || [4.3, 3.9, 3.1]).map((x, i) => x * K.sunK * K.sunT[i] * 0.08), uFoc: [Math.hypot(view.eye[0] - view.target[0], view.eye[1] - view.target[1], view.eye[2] - view.target[2]) * K.focK, K.focR, busy ? 0 : K.foc, busy ? 0 : K.focN * (K.focS > 0 ? Math.min(1, K.focS / (Math.hypot(view.eye[0] - view.target[0], view.eye[1] - view.target[1], view.eye[2] - view.target[2]) * K.focK * unit)) : 1) /* ((v106) a lens blurs what is near the less the farther off it is focused: at 6 m hardly at all. A blurred front made big water look like a model) */], uGlow: [K.glow, K.glowT / expo, cine ? K.toe : 0, cine ? 1 : 0], uEdge: cine ? K.edge : 0, uRim: [K.edgO, 0.4], uEdW: window.LOWRES && !window.EDW_ALL ? 0 : K.edW }; // ((v75b) K.exposure, K.grade)
+        uSoft: cine ? Q0 : E.hd, uSofF: cine ? QF0 : E.hd, uNz: E.nzTex, uGSh: cine ? K.gSh : [1, 1, 1], uGHi: cine ? K.gHi : [1, 1, 1], uHiN: K.hiN, ...hzU(),
+        uShC: (cfg.sunCol || [4.3, 3.9, 3.1]).map((x, i) => x * K.sunK * K.sunT[i] * 0.08), uFoc: FOC, uGlow: [K.glow, K.glowT / expo, cine ? K.toe : 0, cine ? 1 : 0], uEdge: cine ? K.edge : 0, uRim: [K.edgO, 0.4], uEdW: window.LOWRES && !window.EDW_ALL ? 0 : K.edW }; // ((v75b) K.exposure, K.grade)
       E.pass(pOut, UW ? UW.post(OU) : OU, E.ldr); SHT = null; if (uwOn() && cine) UW.meter(Q0); const LDR = UW ? UW.glass(E.ldr) : E.ldr; // ((v105))
       if (hiOn && keep) { // ((v85) the next strip of the full-size ground: from the third still frame on, one a frame until all are in, then one every third frame
         const hs = Math.max(8, Math.min(OH, window.HI_ROWS || Math.ceil(OH / 48))), N = Math.ceil(OH / hs), busyH = window.CREEK_BUSY && window.CREEK_BUSY();
