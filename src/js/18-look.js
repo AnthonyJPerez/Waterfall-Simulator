@@ -1057,7 +1057,7 @@ uniform vec2 uMirW; uniform float uMirN1, uPthW;
 float mirPatch(vec3 q0, float b, vec3 rX, vec3 rY, float sK, out vec2 w1, out vec2 w2){ vec3 a1=vec3(dot(rX,uCam[0]),dot(rX,uCam[1]),dot(rX,uCam[2])), a2=vec3(dot(rY,uCam[0]),dot(rY,uCam[1]),dot(rY,uCam[2])); float iz=1./max(q0.z,1e-3), k=uMirW.x*b*sK*iz;
   w1=(a1.xy-q0.xy*(a1.z*iz))*k; w2=(a2.xy-q0.xy*(a2.z*iz))*k; float f=max(length(w1),length(w2)), l=min(1.,uMirW.y/max(f,1e-3)); w1*=l; w2*=l; return f*l; }
 vec2 mirLook(int r, vec2 w1, vec2 w2){ return (r<2 ? w1*0.375+w2*0.125 : w2*0.375-w1*0.125)*(r==0||r==2 ? 1. : -1.); }
-uniform float uClg;
+uniform sampler2D uPv; uniform float uClg;
 uniform mediump vec4 uGrn; // (uGrn: clumps on or off, the most of them a metre, how wide the broken edge is, how round they look)
 mediump vec2 nfb2(vec3 p){ return 0.5*nz2(p)+0.25*nz2(p*2.02+vec3(1.7,9.2,3.1)); } // (two octaves of two noises)
 mediump float nfb3(vec3 p, int oct){ mediump float s=0., a=0.5; for(int i=0;i<3;i++){ if(i>=oct) break; s+=a*nz3(p); p=p*2.02+vec3(1.7,9.2,3.1); a*=0.5; } return s; }
@@ -1085,19 +1085,12 @@ mediump float lcT(vec2 p){ return 1.5*stkWeb(p/32.,0.).r; } // (foam's web from 
 uniform sampler2DArray uGA; // ((v121) layer 0 the scene without the water, a its distance; 1 to 4: see THIN)
 #define SCN(p) texelFetch(uGA,ivec3(p,0),0)
 #endif
-#ifdef WEB
-uniform sampler2DArray uGN; // (the two layers that NET left. In place of uPv: no shader may have more than 16 textures)
-#else
-uniform sampler2D uPv;
-#endif
 uniform vec3 uFtF; uniform mediump vec4 uFoA; uniform vec3 uFlmG; uniform float uFlmF, uFlmS; uniform float uSigP, uSpT; uniform vec2 uSpkW, uSpkR; uniform vec3 uSpkY; uniform float uThG, uThE, uThF; uniform vec4 uMudC; uniform sampler2D uState, uSimB, uTrc, uAir, uRip; uniform float uRipN; uniform vec2 uRipT; uniform vec2 uSimTexel, uTrcTexel; uniform float uRefr, uPathMax, uTrcN, uSigK, uBankR, uSteep, uAirD, uAirCap; uniform mediump float uFleck, uAirS; uniform mediump vec2 uAirO; uniform mediump float uChJ; uniform mediump vec4 uShG;
 // ((v120) one look at the wide patch: the last picture, small, but it has the water in it too. Where that is far brighter than the ground under it (white water) and the ray skims it (a: how much of it the mirror may show), the ground's
 // brightness counts. Without this narrow patches mirrored dark rock and wide ones beside them white foam: small dashes and loops in a dark pool.
 // ((v121) l: the level of the small picture, each half as large as the one before, whose dots are as wide as the look has to be. Four looks at the largest one left most of a wide patch out, and
 // the ground's brightness was one dot's: neighbours found different leaves, hard lines one dot high in Ledge falls' upper pool)
-#ifndef WEB
 vec3 mirWide(vec2 s, float a, float l){ vec4 c=textureLod(uPv,clamp(s,vec2(0.),uRes-1.)/uRes,l); float r=c.a/(dot(c.rgb,vec3(0.3,0.6,0.1))+1e-4); return c.rgb*mix(1.,min(r,1.),(1.-a)*smoothstep(0.65,0.3,r)); }
-#endif
 // (two looks do for a patch: sL from its middle to each along its longer side, and the level for them)
 vec2 mirTwo(vec2 w1, vec2 w2, out float l){ float a=length(w1), b=length(w2); l=max(log2(max(min(a,b),0.5*max(a,b))*0.25),0.); return 0.25*(a>b ? w1 : w2); }
 uniform float uAirF; uniform vec2 uWebS; uniform float uFoamW; uniform mediump vec4 uFoamT; uniform mediump vec4 uMw, uMwT; uniform mediump vec2 uMwL; uniform vec4 uGlit; uniform mediump vec3 uGlA, uGlB; uniform vec3 uGkA, uGkB, uGoA, uGoB; /* ((v98m) each small wave's share; ((v98w) its number over the one written below, and its beat) */ // ((v88) glitter: the flash, how fine the waves are (1: 16 to 3 cm), mean square slope of calm and of stirred water)
@@ -1117,10 +1110,7 @@ vec2 two(float v){ uint u=floatBitsToUint(v), n=((u>>13u)&1023u)|((((u>>23u)&255
 layout(location=0) out vec4 o; layout(location=1) out vec4 o1; layout(location=2) out vec4 o2; layout(location=3) out vec4 o3;
 float both(float a, float b){ uint n=uint(clamp(a,0.,1.)*255.+0.5)|(uint(clamp(b,0.,1.)*127.+0.5)<<8u); return uintBitsToFloat((((n>>10u)&15u)+120u)<<23u|(n&1023u)<<13u|(n>>14u)<<31u); }
 #else
-layout(location=0) out vec4 o;
-#ifndef MIR
-layout(location=1) out vec4 o1; // ((v85) o1: the bend in pixels, the bed's share)
-#endif
+layout(location=0) out vec4 o; layout(location=1) out vec4 o1; // ((v85) o1: the bend in pixels, the bed's share)
 #endif
 float etaAt(vec2 q, float e0){ vec4 s=texture(uState,q/uDomain); return s.x>WTHR ? texture(uSimB,q/uDomain).r+s.x : e0; }
 // (v66) a hydraulic jump through this point: the water a cell and a half upstream is supercritical (Froude number Fr1
@@ -1186,7 +1176,7 @@ void main(){
   ivec2 pc=ivec2(gl_FragCoord.xy); vec4 m0=texelFetch(uGA,ivec3(pc,1),0); bool dry=m0.x==0.;
   // (no water here: the scene as it is. The block of 2 x 2 goes on together if one of its dots is wet, since that one asks its neighbours how things change from dot to dot)
   if(dry){ ivec2 q=pc-(pc&1); bool all4=texelFetch(uGA,ivec3(q,1),0).x+texelFetch(uGA,ivec3(q+ivec2(1,0),1),0).x+texelFetch(uGA,ivec3(q+ivec2(0,1),1),0).x+texelFetch(uGA,ivec3(q+ivec2(1,1),1),0).x==0.;
-#ifdef LAY
+#ifdef FOUR
     if(all4) return; discard; }
 #else
     if(all4){ o=SCN(pc); o1=vec4(0.,0.,1.,1.); return; } }
@@ -1313,9 +1303,6 @@ void main(){
   // ((v116) chR: how far the chute's own streaks replace the net. Up to v115 they took over with the foam, from 5 to 30% of it. Where water strikes a ledge its foam passes through that within a cell or two, so its
   // upper rim was a hem of still-water net, closed white with a cut outline and round holes. On a slide the streaks thin out with the foam by themselves (chThk), so there they take all water that shoots. uChE 0: as before)
   mediump float mwA=uMw.x*max(uMw.w<0. ? smoothstep(uMwL.x,uMwL.y,max(am,air)) : smoothstep(uMw.w,uMw.w+0.35,max(air,0.9*jmp))*smoothstep(0.08,0.35,sp*sqrt(UNIT)),smoothstep(0.12,0.45,sp*sqrt(UNIT)))*(1.-smoothstep(0.,0.25,uChute.x*smoothstep(2.,4.,Fr)*smoothstep(0.05,0.75,st.w))), mwK=(1.+uFtF.y*smoothstep(0.08,0.25,dw*UNIT)*smoothstep(0.6,0.9,aM)*smoothstep(0.2,0.55,length(vN.xz)/max(vN.y,0.05)))*smoothstep(0.05,0.35,max(am,air)), wK=uFoamT.x*fR*(1.-smoothstep(1.,2.,sp*sqrt(UNIT))); // ((v99c) how much of the white is under the surface, and how dense it is)
-#ifdef WEB
-  { vec4 a=texelFetch(uGN,ivec3(pc,0),0), b=texelFetch(uGN,ivec3(pc,1),0); webC=a.x; webH=a.y; webR=a.z; gRd=a.w; webD=b.x; webT=b.y; kT=b.z; shB=b.w; }
-#else
   if(max(am,air)>0.05 && chR<1. && max(uWeb.w,uWeb5.x)>0.){ /* ((v97) no net, no work) */
     // (dP, fL, gC: ((v110) where a fall lands in a deep pool the water is full of air from top to bottom, with no clear gaps (clip 358693). Over a hand's depth or less it
     // stays broken. ((v111) And the foam on top closes shallow water: its own share of the surface, and a boil heaves up no clear water there (aT.r: never more than
@@ -1403,8 +1390,6 @@ void main(){
     /* (the two copies cross as logarithms, so the spread stays the same between them. n bubbles on top of each other send back x / (1 + x) of the light, x = 0.225 n (K.shr),
     and a share cG of the water closed at random is -log(1 - cG) bubbles on average: x0. With the logarithm of x spread by uShG.x the mean light stays the same if x0's is moved out by sqrt(1 + 0.39 uShG.x^2)) */
     if(zW>0.){ mediump float x0=-0.225*uShr.x*log(1.-clamp(cG,0.002,0.995)), bk=1./(1.+exp(-log(x0)*sqrt(1.+0.39*uShG.x*uShG.x)-uShG.x*zE/sqrt(zW))); bk*=(1.-oT)*kT*smoothstep(0.005,0.03,cG)*zT/zW; webT+=bk; shB+=min(1.5*bk,1.); } }
-#endif
-#ifndef NET
   // ((v71) in the churn the solid white is broken into the boil's cells, more of it white the denser the air)
   // ((v72) the foam made here (the churn, the solver's foam, a jump) covers a share of the surface that grows with how
   // much there is: the boil's white cells with the water showing between them, all white only where it is densest
@@ -1513,14 +1498,9 @@ void main(){
       wL*=mix(1.,uChG*((0.2+0.6*c1)*(0.5+c2)+0.35*smoothstep(0.7,0.85,c2)*f2),smoothstep(0.1,0.35,Rb)); }
     wB=min(Rb*mix(tx,1.,smoothstep(0.3,0.6,Rb)),1.); wB=uAirO.x*wB/(1.-uAirO.y*wB); wS=smoothstep(0.55,0.8,Rb); /* ((v123) uAirO: and what leaves the water of it, see airO */ } // (wB: how much of the light they send back, wS: how closed the white is, wL: how bright)
 #endif
-#endif
 #ifdef PAT
-#ifdef NET
-  o=vec4(webC,webH,webR,gRd); o1=vec4(webD,webT,kT,shB);
-#else
   // (what the later parts need of the patterns, 16 numbers. In Rock slide the falling sheet at the end needs chL too)
   o=vec4(both(air,aT.b),both(aoF,fU1),both(fa,wS),both(max(foamy,fc2),fc2)); o1=vec4(bN,fN); o2=vec4(wB,wL,rel,fL); o3=vec4(fM,uOneSheet>0.5 ? both(foR,0.4*chL) : foR,foA,both(fW,4.*fG)); if(uDbgW>0.5) o2.xy=vec2(tr,jmp);
-#endif
 #else
 #ifdef PART
   mediump float air, aoF, fU1, fa, wS, foamy, fc2, wB, wL, rel, fL, fM, foR, foA, fW, fG, chL=1., grain=0.5, tr=0., jmp=0.; mediump vec2 bN, fN; vec4 aT=vec4(0.);
@@ -1665,7 +1645,6 @@ void main(){
   // (what the last part needs of the surface, again 16 numbers)
   o=vec4(n.xz,hdF); o1=vec4(hdA,lens,rp2,rpL); o2=vec4(shF,sh,off); o3=vec4(foS,both(stC,rgh));
 #else
-#ifndef MIR
   // ---- the bed, seen through the water
   // thin water: a wet film over the stone (v66): no tint, no scattering, only a mirror and a glint
   mediump float body=smoothstep(uFilm*0.25,uFilm,dw);
@@ -1717,10 +1696,6 @@ void main(){
   if(uAirS>0.){ refr-=bed*(uShJ.z*wB); bed*=1.-wB; // ((v114) what the cloud sends back never lights the bed under it)
     mediump vec3 wT=vec3(0.72,0.95,0.84); if(uWeb3.y>1.5){ vec3 e3=exp(-WATER_SIGMA*min(0.65/UNIT,dw*clamp(aT.b,0.,1.))); wT=e3*(0.9/max(dot(e3,vec3(0.2126,0.7152,0.0722)),0.05)); } // ((v110) light that comes back from bubbles in the water has the water's own colour, more of it the deeper it went; it was one green in every scene. (v114) Down and up again to the middle of the cloud on average, not to its floor, nor to the pool's: a hand of water over leaves was tan)
     refr=mix(refr,mix(mix(whiteA,whiteA*wT,min(uWeb3.y,1.)),whiteA,wS),wB); } else { refr=mix(refr,milk,min(air*0.55,0.6)); bed*=1.-min(air*0.55,0.6); } // (airS < 0: v67's milk)
-#endif
-#ifdef MIRD
-  vec4 mi=texelFetch(uGA,ivec3(pc,13),0); mediump vec3 refl=mi.rgb; float kN=mi.a; // (what it mirrors, as its own pass left it: MIR)
-#else
   // ---- what the water mirrors
   // the sky mirrored, stronger at a glancing angle; the sun's glint from the solved slope
   vec3 rr=reflect(rd,n);
@@ -1755,7 +1730,7 @@ void main(){
         if(uPvK>0. && fp>3.){ float ml; vec2 sL=mirTwo(w1,w2,ml); vec3 h1=mirWide(sc+sL,pA,ml), h2=mirWide(sc-sL,pA,ml); float k1=1./(1.+h1.g), k2=1./(1.+h2.g); hc=mix(hc,(h1*k1+h2*k2)/(k1+k2),smoothstep(3.,8.,fp)); } break; }
       dp=d; d=max(0.45*uBankR,d*1.45); }
     sW=hit*(1.-0.5*rgh)*(1.-smoothstep(0.2,0.5,flm))*smoothstep(0.035,0.05,Fq)*smoothstep(0.006,0.012,mV); hR=hc; }
-  mediump vec3 refl=hR; if(mV<=0.002) kN=0.; else if(sW<0.95){ refl=skyColor(rr); if(rgh>0.004) refl=mix(refl,0.5*(skyColor(vec3(0.,1.,0.))+skyColor(normalize(vec3(rr.x,0.15,rr.z)))),rgh*0.8);
+  mediump vec3 refl=hR; if(mV<=0.002) refl=refr; else if(sW<0.95){ refl=skyColor(rr); if(rgh>0.004) refl=mix(refl,0.5*(skyColor(vec3(0.,1.,0.))+skyColor(normalize(vec3(rr.x,0.15,rr.z)))),rgh*0.8);
   if(uMirC>0.) refl/=1.+(1.-flm)*dot(refl,vec3(0.3,0.6,0.1))/uMirC;
   { mediump float oc=0.; vec3 qh=P; for(int k=1;k<=4;k++){ float d=float(k*k)*0.1*uBankR; vec3 q=P+rm*d; float o1=smoothstep(0.,0.1*d,sBfW(q.xz)-q.y); if(o1>oc){ oc=o1; qh=q; } }
     if(oc>0.){ vec3 bank=ambW*0.3+sunW*sh*0.04; if(uLt2.w>0.5) bank=0.8*skyColor(normalize(vec3(rr.x,0.12,rr.z))); // ((v75c) a bank outside the picture: the forest's foot, not a flat grey)
@@ -1767,10 +1742,6 @@ void main(){
         else { vec4 gb=SCN(ivec2(sc)); bank=mix(bank,gb.rgb,smoothstep(0.5,0.,abs(gb.a-dq)/dq)); } }
       refl=mix(refl,bank,oc*(1.-0.5*rgh)); } }
   refl=mix(refl,hR,min(uSsr*sW+(1.-uSsr)*smoothstep(0.8,0.95,sW),1.)); }
-#endif
-#ifdef MIR
-  o=vec4(refl,kN);
-#else
   refl=mix(refr,refl,kN);
   mediump float F=schlick(max(dot(v,n),0.),0.02); F=min(F,mix(1.,uAirF,smoothstep(0.25,0.7,air))); // ((v98s))
   // ---- all of it together
@@ -1804,12 +1775,10 @@ void main(){
 #endif
 #endif
 #endif
-#endif
 }`;
-    // ((v123) the long shader in parts, each a pass of its own: NET the foam's net, PAT with WEB the other patterns, SURF the surface and the light on it, MIR the mirrors, REST with MIRD the bed, the bubbles and
-    // all of it together. In one piece it held far more numbers at a time than a card has room for beside each dot, and kept moving them to memory and back: docs/BUILD.md. LAY: what is drawn goes into the layers, so
-    // dry dots are left alone. Without a define the text is still the whole in one)
-    const wfs = (...d) => WATER_FS.replace('#ifdef THIN', d.map(x => '#define ' + x + '\n').join('') + '#ifdef THIN'), pWaterM = E.program(wfs('THIN', 'FOUR'), WATER_VS), pWatN = E.program(wfs('PAT', 'NET', 'LAY')), pWatP = E.program(wfs('PAT', 'WEB', 'FOUR', 'LAY')), pWatS = E.program(wfs('PART', 'SURF', 'FOUR', 'LAY')), pWatR = E.program(wfs('PART', 'REST', 'MIR', 'LAY')), pWater = E.program(wfs('PART', 'REST', 'MIRD'));
+    // ((v123) the long shader in three parts, each a pass of its own: PAT the patterns, SURF the surface and the light on it, REST the bed, the bubbles and the mirrors. In one piece it held far more
+    // numbers at a time than a card has room for beside each dot, and kept moving them to memory and back: docs/BUILD.md. Without a define the text is still the whole in one)
+    const wfs = (...d) => WATER_FS.replace('#ifdef THIN', d.map(x => '#define ' + x + '\n').join('') + '#ifdef THIN'), pWaterM = E.program(wfs('THIN', 'FOUR'), WATER_VS), pWatP = E.program(wfs('PAT', 'FOUR')), pWatS = E.program(wfs('PART', 'SURF', 'FOUR')), pWater = E.program(wfs('PART', 'REST'));
     // ---- the tracer: carried by the solved velocity (midpoint back-trace, Catmull-Rom read clamped to the four
     // texels around it, so the specks stay sharp without overshoot), fading with TRC_TAU, specks put in by TRC_* ----
     const pTrc = E.program(HEAD + `
@@ -3146,7 +3115,7 @@ var<workgroup> fl: array<u32, 64>;
       if (!G3) return; const G = G3; G3 = null; E.flush();
       E.inOrder(() => { G.geo.dispose(); G.m.dispose(); G.terr.dispose(); if (G.rt) G.rt.dispose(); if (G.hi && G.hi.rt) G.hi.rt.dispose(); if (G.jt && G.jt.rt) G.jt.rt.dispose(); }); }; // ((v105) in its place: a scene left early still has work waiting that reads them)
     // the tracer carried on by dt simulated seconds
-    S.tmNames = () => [[pTrc, 'foam'], [pBubU, 'bubbles move'], ...(RG ? [RG.pAcc, RG.pLv, RG.p].map(p => [p, 'rings']) : []), ...(wavOn ? [pWvP, pWv1, pWvD0, pWvD, pWv2, pSc].map(p => [p, 'small waves']) : []), [pSky, 'sky and ground'], [pGround, 'ground'], [pAcc, 'ground kept'], [pPlant, 'plants'], [pSlE, 'water as drawn'], [pSlD, 'water as drawn'], [pWaterM, 'water mesh'], [pWatN, 'water foam net'], [pWatP, 'water patterns'], [pWatS, 'water surface'], [pWatR, 'water mirrors'], [pWater, 'water bed'], [pPut, 'sheet, drops and splashes'], [pBub, 'bubbles'], ...(LFN ? [[pLfU, 'leaves'], [pLf, 'leaves']] : []), ...(S.bod ? [[S.bod.pA, 'dropped things'], [S.bod.pF, 'dropped things'], [S.bod.pQ, 'dropped things'], [S.bod.pK, 'dropped things'], [S.bod.pT, 'dropped things'], [S.bod.pS, 'dropped things, drawn'], [S.bod.pB, 'dropped things, drawn']] : []), [pSheet, 'falling sheet'], [pSheet2, 'falling sheet'], [pShape, 'sheet shapes'], ...(E._dl ? [[E._dl.cnt, 'drop lists'], [E._dl.pre, 'drop lists'], [E._dl.put, 'drop lists']] : []), [pAge, 'sheet age'], [pComp, 'sheet over'], [pDrop, 'drops'], [pDown, 'glow'], [pBlur, 'glow'], [pOut, 'finish'], [pUp, 'to screen'], [E.pFxaa, 'to screen']]; // ((v87) for Measure)
+    S.tmNames = () => [[pTrc, 'foam'], [pBubU, 'bubbles move'], ...(RG ? [RG.pAcc, RG.pLv, RG.p].map(p => [p, 'rings']) : []), ...(wavOn ? [pWvP, pWv1, pWvD0, pWvD, pWv2, pSc].map(p => [p, 'small waves']) : []), [pSky, 'sky and ground'], [pGround, 'ground'], [pAcc, 'ground kept'], [pPlant, 'plants'], [pSlE, 'water as drawn'], [pSlD, 'water as drawn'], [pWaterM, 'water mesh'], [pWatP, 'water patterns'], [pWatS, 'water surface'], [pWater, 'water bed and mirrors'], [pPut, 'sheet, drops and splashes'], [pBub, 'bubbles'], ...(LFN ? [[pLfU, 'leaves'], [pLf, 'leaves']] : []), ...(S.bod ? [[S.bod.pA, 'dropped things'], [S.bod.pF, 'dropped things'], [S.bod.pQ, 'dropped things'], [S.bod.pK, 'dropped things'], [S.bod.pT, 'dropped things'], [S.bod.pS, 'dropped things, drawn'], [S.bod.pB, 'dropped things, drawn']] : []), [pSheet, 'falling sheet'], [pSheet2, 'falling sheet'], [pShape, 'sheet shapes'], ...(E._dl ? [[E._dl.cnt, 'drop lists'], [E._dl.pre, 'drop lists'], [E._dl.put, 'drop lists']] : []), [pAge, 'sheet age'], [pComp, 'sheet over'], [pDrop, 'drops'], [pDown, 'glow'], [pBlur, 'glow'], [pOut, 'finish'], [pUp, 'to screen'], [E.pFxaa, 'to screen']]; // ((v87) for Measure)
     // ---- ((v102b) see patch102wb.js) the wet map
     const WM = window.WETM === 0 ? null : { m: E.pingpong(SW, SH, { fmt: 'rgba32f', nearest: true }), sp: E.tex(SW, SH, { fmt: 'rgba16f', nearest: true }), n: 0, t: 0, now: 0 }; S.wm = WM;
     if (WM) { for (const t of [WM.m.a, WM.m.b, WM.sp]) t.lazy = true; WM.zero = () => { for (const t of [WM.m.a, WM.m.b]) E.clear(t, [-1000, 0, 0, -1000]); E.clear(WM.sp, [0, 0, 0, 0]); }; WM.zero();
@@ -3525,7 +3494,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
     S.draw = function (view, def) {
       if (UW) view = UW.begin(view); // ((v105))
       const W = E.W, H = E.H, n0 = E._nd || 0, unit = 1 / Math.pow(def.speed || 1, 2); S.unit = unit; // ((v66) metres per scene unit: the desk scene's speed is sqrt(10), 1 unit = 10 cm)
-      if (!G || G.w !== W || G.h !== H) { E.free(G); G = E.tex(W, H, { fmt: 'rgba16f', nearest: true, pic: true, layers: 14, first: [5, 9, 13, [9, 2]] }); } // ((v121) behind the scene, four layers of what the water's mesh knows at each dot, then what its other passes leave: docs/BUILD.md, "The water in six passes")
+      if (!G || G.w !== W || G.h !== H) { E.free(G); G = E.tex(W, H, { fmt: 'rgba16f', nearest: true, pic: true, layers: 13, first: [5, 9] }); } // ((v121) behind the scene, four layers of what the water's mesh knows at each dot)
       const U = { uCookie: L.cookie, uEye: view.eye, uCam: E.lookAt(view.eye, view.target), uFov: view.fov || 0.9, uRes: [W, H], uWin: [0, 0, W, H], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow, uTerr: L.terr, uNz: E.nzTex || (E.nzTex = nzMake()), uLc: E.lcTex || (E.lcTex = lcMake()) };
       const cine = K.cine > 0.5 && K.light > 0.5, sunD = nrm3(cine && K.sun ? K.sun : sun0); // ((v84))
       Object.assign(U, { uSunD: sunD, uSunT: cine ? K.sunT : [1, 1, 1], uAmbT: cine ? K.ambT : [1, 1, 1], uWatS: cine ? K.watS : [1, 1, 1], uWatC: cine ? K.watC : [1, 1, 1], uGnd: cine ? K.gnd : [1, 1, 1], uMoss: cine ? [K.moss, K.wht, K.strk] : [0, 1, 0] });
@@ -3614,10 +3583,9 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
         uRunB: K.runB, uShr: K.shr.slice(0, 4), uShG: K.shr.slice(5), uChJ: K.chJ, uCld: K.cld,
         uAirS: K.airS * unit * 3 / (L.bubW ? L.bubW() : 3), uAirD: K.airD / unit, uAirCap: K.airCap, uAirO: K.airO, uFtF: [K.ftF, K.ftD, K.foN], uFlmG: [K.flmG[0], K.flmG[1], K.hugs], uFlmF: K.flmF, uFlmS: K.flmS, uFoA: K.foA, ...(c => ({ uChurnS: K.churnS * unit * c, uChurnN: K.churnN / unit / c, uChurnC: K.churnR > 0 ? Math.sqrt(c * unit) : 1, uSwellH: K.swellH / unit / c }))(S.churn ? S.churn() : 1), uTorS: K.torS, uTorE: [K.torE[0], K.torE[1], tearE(), K.torF], uThn: K.thn, uTorn: K.torn, uShF: K.shr[4], uChG: K.chG, uChurnH: K.churnH, uAirG: K.airG, uFoamE: K.foamE, uOneSheet: K.steep > 20 ? 1 : 0, uSsr: cine && (PL && K.plants > 0 || Q2 && K.mirF > 0) ? K.ssr : 0, uGlit: cine ? [K.glit, glL.n, K.glitS, K.glitT] : [0, 1, 1, 1], uAirF: K.airF, uFoamT: K.foamT, uFoamW: K.foamW, uWebS: [K.webS, K.webD], uMw: [K.mw, K.mwE, K.mwD, K.mwA], uMwL: K.mwL, uWebB: K.webB, uFwY: K.fwY > 0 && def.eye && def.target ? (() => { const x = def.eye[0] - def.target[0], z = def.eye[2] - def.target[2], l = Math.hypot(x, z) || 1; return [K.fwY * x / l, K.fwY * z / l]; })() : [0, 0], uChD: K.chD, uCau: cine ? K.cau : 0, uCauS: K.cauS, uCauB: K.cauB, uPv: QM || G, uStk: E.chTex || (E.chTex = chMake()), uChE: K.chE, uChV: K.chV, uChTk: K.chT, uChN: K.chN, uChF: K.chF, uLipAir: K.lipAir, uLipS: K.lipS, uFlmW: K.flmW, uLipN: K.lipN, uLipR: K.lipR, uSigP: K.sigP, uSpT: K.splT, uSpkW: K.spkW, uSpkR: K.spkR, uSpkY: K.spkY, uSpkA: K.spkA, uSpkD: K.spkD, uThG: K.thG, uThE: K.thE, uThF: K.thF, uChS: K.chS, uPvK: Q2 && cine ? K.mirF : 0, uMirS: K.mirS, uMirN: K.mirN, uMirB: K.mirB, uMirW: K.mirW, uMirN1: K.mirN1, uPthW: K.pthW, uLipD: K.lipD, uTrS: K.trS, uRun: K.run, uRunT: K.runT, uRunH: K.runH, uChM: K.chM, uGltB: K.gltB, uGltP: K.gltP, uStrT: K.strT / Math.sqrt(unit), uBankU: K.bankU, uLcN: [K.lcN, 0], uGlitP: K.glitP, uMwT: [K.mwT[0], K.mwT[1], K.mwT[2], K.mwG], uGlA: glL.w.slice(0, 3), uGlB: glL.w.slice(3), uGkA: glL.k.slice(0, 3), uGkB: glL.k.slice(3), uGoA: glL.o.slice(0, 3), uGoB: glL.o.slice(3), uSpk: cine ? [K.spk, 0, K.spkV, 0] : [0, 1, 1, 1], uSpk2: [0, K.spkH, K.spkG, 0], uGlitF: K.glitF, uGlitD: K.glitD, uMirC: K.mirC, uShFm: K.foamSh, uFoamWp: S.fray(), uChute: [K.chute, K.chuteN * unit, K.chuteW, K.chuteR * unit], uChB: [K.chLo, K.chEd, K.chDp], uFoamC: K.foamC, uFoamCap: K.foamCap, uRaftA: K.raftA, uRaftT: K.raftT, uRaftE: K.raftE, uSwellC: K.swellC, uSwellS: K.swellS, uFoamAlb: K.foamAlb, uWeb: [0, K.webG, S.webT ? S.webT() : K.webT, K.webW], uRide: K.ride, uTearW: K.tearW, uCov: K.cov ?? 1, uFoD: K.foD, uShn: K.shn, uShJ: [0, K.chThk, K.airB, K.chDk],uFoL: (K.foL ?? 1) && L.airEnd ? 0.25 * 0.09 / 0.0018 * L.airLay : -1, uWebC: S.laceCell ? S.laceCell() : [7 * unit, 7 * unit], uWeb2: [K.webP, K.webHole, K.webLo, K.webHi], uWeb3: [K.webWarp, K.airTint, K.chopF * unit, K.chopS], uWeb4: [K.webRelief, K.webShB / unit], uWeb5: [K.webAirW, K.webAirLo, K.webAirHi], uGrn: [K.grn, K.grnF * unit, K.grnW, K.grnS], uRefr: K.refr, uPathMax: K.pathMax * (def.rock || 0.2) / 0.2, uTrcN: K.trcN, uFleck: K.fleck, uSigK: K.sigK * Math.pow(unit, 0.6), uBankR: K.bankR * (def.rock || 0.2), uSteep: K.steep, uSteepV: K.steep, uWallB: K.wallB, uWallP: K.wallP,
         uBlurT: K.blurT, uAirP: L.airEnd ? 2 * K.airP : K.airP, uFlmH: [K.flmH[0], K.flmH[1], K.flmA], uFlmU: K.flmU, uFilm: K.film / unit, uJumpFr: K.jumpFr, uJmpT: K.jmpT, uFoamV: K.foamV, uSpdF: K.spdF, uDbgW: K.dbg & 32 ? 1 : 0, uClg: window.CLING === 0 ? 0 : 1, uCine: cine ? [K.back, K.glint, K.sway * 0.03 / unit * Math.sin(0.5 * L.clock()), K.sway * 0.03 / unit * Math.cos(0.37 * L.clock())] : [0, 6, 0, 0] }, U);
-        // ((v121) the mesh first, into the layers behind the scene and the scene's depth; then five times over the picture. The net's two layers are the surface's later: only the patterns read them)
+        // ((v121) the mesh first, into the layers behind the scene and the scene's depth; then three times over the picture)
         const thin = G.lay.slice(1, 5); thin[0].depthView = E.hdr.depthView; E.draw({ p: pWaterM, U: wU, target: thin, clear: [0, 0, 0, 0], depth: 'less', depthWrite: true, index: Li ? Li.wat : null, count: 6 * (SW - 1) * (SH - 1) });
-        const part = (p, n, a, b, more) => E.draw({ p, U: { ...wU, uGA: G.first[n], ...more }, target: G.lay.slice(a, b), clear: [0, 0, 0, 0] });
-        part(pWatN, 0, 9, 11); part(pWatP, 0, 5, 9, { uGN: G.first[3] }); part(pWatS, 1, 9, 13); part(pWatR, 2, 13, 14);
+        E.draw({ p: pWatP, U: { ...wU, uGA: G.first[0] }, target: G.lay.slice(5, 9), clear: [0, 0, 0, 0] }); E.draw({ p: pWatS, U: { ...wU, uGA: G.first[1] }, target: G.lay.slice(9), clear: [0, 0, 0, 0] });
         E.draw({ p: pWater, U: wU, target: hiW ? [E.hdr, HI.ax] : E.hdr, depth: 'always' }); }
       if (S.lf && PlantKit.tex && lfc.length === 3 && !(K.dbg & 1) && !uwFull()) E.draw({ p: pLf, U: Object.assign({ uLf: S.lf.a, uState: wDr, uSimB: L.simB, uRip: wavOn ? S.wv.a : rip0, uRipN: wavOn ? K.wv : 0, uLC0: lfc[0].slice(0, 4), uLC1: lfc[1].slice(0, 4), uLC2: lfc[2].slice(0, 4), uPC: PlantKit.tex.col, uPN: PlantKit.tex.nrm, uShp: K.aaN > 0 ? K.shp : 1, uPK: [K.plB, K.plN, K.plT, K.plG], uPlS: K.plS, uPlR: K.plR }, U), target: hiW ? [E.hdr, HI.ax] : E.hdr, depth: 'less', depthWrite: true, count: 6 * LFN }); // ((v98b))
       if (K.bub > 0 && !(K.dbg & 64) && !uwFull()) E.draw({ p: pBub, U: Object.assign({ uAir: L.airTex(), uBubC: K.bubC, uBubF: K.bubF, uBubS: K.bubS, uBubQ: K.bubQ, uBubM: K.bubM, uBub: S.bub.a, uState: wDr, uSimB: L.simB, uBW: BW, uRMin: K.bubRMin, uBubA: K.bubA, uRip: S.rip ? S.rip.a : wavOn ? S.wv.a : rip0, uRipN: S.rip && K.rip > 0 ? 1 : wavOn ? K.wv : 0 }, U, WHT), target: hiW ? [E.hdr, HI.ax] : E.hdr, depth: 'less', blend: 'premul', count: 6 * BW * BH }); // ((v72) the floating bubbles; SIMPLE_K.dbg 64 hides them)
