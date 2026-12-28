@@ -2833,7 +2833,8 @@ void main(){ vec4 s4=texture(uSrc,vUV); vec3 c=s4.rgb; if(any(isnan(c))||any(isi
     const pUp = E.program(`#version 300 es
 precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc, uAx, uHi, uRef, uSwM, uSwD; uniform vec2 uTexel; uniform float uHiK, uBc, uEd2; uniform vec4 uWind, uWind2;
 vec2 sway(vec4 m){ vec2 w=m.gb*2.-1.; float s1=uWind.x*w.y+uWind.y*w.x, c1=uWind.y*w.y-uWind.x*w.x, s2=uWind2.x*(w.y*w.y-w.x*w.x)+uWind2.y*2.*w.x*w.y; // (w: sine and cosine of the pixel's place in the wave)
-  return m.r*0.02*uWind.z*vec2((0.3+0.6*s1+0.25*s2)*uTexel.x/uTexel.y,0.3*c1); }
+  float a=uTexel.x/uTexel.y; vec2 e=clamp(min(vUV,1.-vUV)/vec2(0.05*a,0.02),0.,1.); // (v125) calm at the picture's edge: beyond it there is no picture, and leaves there were drawn out into streaks
+  return m.r*0.02*uWind.z*e*vec2((0.3+0.6*s1+0.25*s2)*a,0.3*c1); }
 float luma(vec3 c){ return dot(c,vec3(0.299,0.587,0.114)); }
 void main(){
   // ((v88) wind: a pixel shows the leaf that has moved onto it (from the spread note), or else what its own leaf has moved off)
