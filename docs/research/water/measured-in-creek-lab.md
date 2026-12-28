@@ -9,7 +9,7 @@
 - **Weber number**, ρ u² h / σ, from the water's real speed and thickness: under about 25 water stays clear and smooth, over about 150 it tears and takes in air. It rules foam, bubbles,
   splashes and the white of falling water. The limits come from [falling-water-maths.md](falling-water-maths.md), they were not fitted to pictures.
 - Try any rule with a size in it in Dribbly stream (about 0.5 L/s) and Desk fountain (0.075 L/s), whose whole pool is 2 cm deep.
-- **Normal flows,** L/s: Ledge falls 78, Forest creek 74, Garden falls 34, gravel stream 34, Small creek 21 (7 up to version 114), Rock slide 20 (40 up to 113), Spring pool 1.5, Dribbly
+- **Normal flows,** L/s: gravel stream 330 (34 up to version 126), Ledge falls 78, Small creek 40 (21 up to 125), Rock slide 40, Garden falls 34, Forest creek 15 (74 up to 127), Spring pool 1.5, Dribbly
   stream 0.5, Desk fountain 0.075. Every scene puts in its flow and nothing else. A level held at the inlet let a rock wall stop the inflow, so the wall was never topped.
 - **Currents** as computed, half / 90% / 99% of the water, m/s, in version 104: gravel stream 0.47 / 0.73 / 1.05, Forest creek 0.4 / 0.93 / 1.4, Small creek 0.06 / 0.33 / 0.95, Dribbly stream
   0.01 / 0.04 / 0.18, Rock slide 0.25 / 2.25 / 3.48.
@@ -222,7 +222,7 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
 - **What N says in our scenes,** nine tenths of the slow water lie below, then the share over 1: the gravel stream's riffle 0.83 (8%), Small creek 0.58 (6%), Rock shoals at 120 L/s 0.88 (8%), at 480 L/s 1.60 (22%), Forest creek at 296 L/s
   1.62 (21%); Ledge falls, Garden falls, Dribbly stream, Desk fountain, Spring pool under 0.15 (at most 1.4%).
 - **What it does** from N = 0.7 on: folds in air, 4 mm a second for each unit (`AIR_STIR`; first number 0: none, as before), and the eddies push the solved small waves (`wvK`; 0: not). Without it the riffle was a glassy skin over cobbles as high as the water is deep, with every cobble to be seen; in our own photo of such a riffle none is.
-  1.5 mm a second was too little. Short waves and fine ripples up to 0.6 and 1 steep (`tnS`) could not be told from the usual ones, so they are off.
+  1.5 mm a second was too little. Short waves and fine ripples up to 0.6 and 1 steep (`tnS`) could not be told from the usual ones; they were off in v127 and are out since v128.
 - **White, grey and clear water in the riffle,** in percent, against our photo's shaded part 27, 34, 38 and its sunny part 41, 41, 17:
 
   | `AIR_STIR` | normal flow | highest flow | white on Rock shoals' front slab, 120 L/s |
@@ -251,7 +251,6 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
     takes 2.5 h^(7/6) / (sqrt(g) n) metres of way to come through: 9 cm for a centimetre of water. The first rule took friction where the water is. So the water that had just left Dribbly stream's still pool and sped up over the
     roots got a grey veil, where clip 57400 shows it clear as glass with the brown wood under it. Now the friction of the way behind counts, two looks half a metre back at most, never more than on the spot. The gravel stream's
     riffle gets a little darker by it (middle 131 of 255 for 144) and as grainy (0.22).
-  Forest creek at 74 L/s changes in 9% of its dots, mostly in the runs between the drops; Garden falls at 34 L/s not to be seen, because its pools are calm.
 - **What failed before: small mirroring facets,** a tilt by chance for every dot or two. In motion it read as confetti: pale blue bits with hard edges, evenly strewn over clear water as well. The change from picture to picture, over the
   spread in time, was 0.98 (real riffles 0.75 and 0.89), and on Rock shoals' clear slab at 120 L/s the facets mirrored the trees as round green spots. Part of the photo's grain is the phone's own sharpening.
 - **A small creek between ferns** (`our-own/creek-through-ferns.mp4`, outlines by eye, 11 pictures; white over 170 of 255, grey 105 to 170): its steep run is 32% white, 39% grey, 29% clear, the flatter run below 16, 45, 39, the foot of a

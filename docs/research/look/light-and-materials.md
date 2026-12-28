@@ -491,3 +491,16 @@ White dots one picture dot wide lay evenly strewn over the gravel stream's still
 - **Sunlit leaves in the photo** are 80, 86, 56 at the median and 178, 188, 111 at the bright end: yellow-green, but far from lime. Ours were 43, 63, 35 and 114, 140, 69. Light that comes
   through a leaf is now tinted 1.35, 1.15, 0.75 (it was 1.35, 1.2, 0.5, which took out nearly all blue).
 - **Driftwood is grey.** Ours used the whole picture of alder bark, which has lichen along its sides, and read as yellow-green. It takes the clean middle of that bark now.
+
+### Bushes made of single leaves (v128)
+
+- **A flat picture of a spray, seen from its side, is one long stroke.** A bush of 48 such pictures looked brushed on: seen from the front a spray has twenty leaves, from the side it has none.
+  In the photo cobble-riffle-sharp the far bank is a wall of single leaves, each hanging its own way, dark blue-green where they mirror the sky and yellow-green where light comes through.
+  So a twig now carries leaves one by one (`twig`, `leaf1` in the plant kit), each a small piece cut out of the photographed sprays, tilted by chance. Vine maples get bunches of two to five
+  leaves (`BUNCH`), huckleberries small pieces of their spray (`shred`).
+- **A young alder is not a young conifer.** The middle trees were a conifer's shape hung with alder sprays two metres long. A red alder of 3 to 7 m has a thin stem that leans to the light and
+  limbs that rise at 20 to 50 degrees all round, with leaves of 8 to 10 cm (`alder`).
+- **Trunks in a thicket are dark.** In the photo's shade alder bark is 42, 41, 38 of 255, the one trunk in the sun about 90, 85, 75. The scan of alder bark is white with lichen, a tree in the open;
+  on the gravel stream it stood out like birch (`trunk` with `alder*brown`).
+- **What it costs.** A leaf of 9 cm is 21 dots long at 7 m in the phone's upright picture and 7 at 22 m. A plant farther than 8 m from the first view (13 m on computers) gets fewer and larger
+  leaves, about as many dots each. The gravel stream has 138,000 triangles of plants on phones that way, 199,000 without it, 56,000 before; the other scenes 4,000 to 35,000.
