@@ -1996,9 +1996,11 @@ var<workgroup> wn: atomic<u32>;
   // the nappe along the floor, and that turn is what makes the jet past the toe shoot. The pocket fills until its push
   // turns the sheet flat (the back share then nears zero): yp ~ sqrt(2 q (U - u_b) / g).
   const FL_CUR = `
-  uniform sampler2D uCA, uCT; uniform float uCurA;
+  uniform sampler2D uCA, uCT; uniform float uCurA, uCurK;
   void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 a=texelFetch(uCA,c,0), p=texelFetch(uCT,c,0);
-    float s=mix(p.x, a.x>0. ? 1. : 0., uCurA);
+    // ((v125) uCurK: how many sixtieths of a second this picture is long. A share of pictures with a landing is more than a share of sixtieths with one: a cell that a drop hits every
+    // twentieth of a second counted as a third of a curtain at 60 pictures a second and as a whole one at 15, and held the water back more. a.x drops fall into 1 - (1 - 1 / K)^a.x of K sixtieths)
+    float hit= a.x>0. ? (uCurK>1.01 ? 1.-pow(1.-1./uCurK,a.x) : 1.) : 0., s=mix(p.x, hit, uCurA);
     vec3 m= a.x>0. ? mix(a.yzw/a.x, p.yzw, p.x>0.02 ? 1.-uCurA : 0.) : p.yzw;
     o=s>0.01 ? vec4(s, m) : vec4(0.); }`;
   const FL_DUMP = `
@@ -2018,7 +2020,7 @@ var<workgroup> wn: atomic<u32>;
   // (localStorage creeklab-v66-falls), else conserve. Conserving needs the new core and a particle system on this ground
   const fallsPick = () => { let k = cfg.falls || window.FALLS; try { k = k || new URLSearchParams(location.search).get('falls') || localStorage.getItem('creeklab-v66-falls'); } catch (e) { }
     return k === 'classic' ? 'classic' : 'conserve'; };
-  const FLS = { mode: fallsPick(), P: null, acc: null, lipW: null, lipI: null, dep: null, Q: 0, n: 0, stats: { lipPasses: 0, frames: 0, sat: 0, maxM: 0 } };
+  const FLS = { mode: fallsPick(), P: null, acc: null, lipW: null, lipI: null, dep: null, Q: 0, n: 0, k60: 1, stats: { lipPasses: 0, frames: 0, sat: 0, maxM: 0 } };
   const flMake = () => { if (FLS.acc) return;
     FLS.acc = E.pingpong(SW, SH, { fmt: 'rgba32f', nearest: true });
     FLS.lipW = E.tex(SW, SH, { fmt: 'rgba32f', nearest: true }); FLS.lipI = E.tex(SW, SH, { fmt: 'rgba32f', nearest: true });
@@ -2030,7 +2032,8 @@ var<workgroup> wn: atomic<u32>;
     for (const t of [FLS.acc.a, FLS.acc.b, FLS.lipW, FLS.lipI, FLS.curA, FLS.cur.a, FLS.cur.b, FLS.hit]) E.clear(t, [0, 0, 0, 0]); E.clear(FLS.lipI, [-1, 0, 0, 0]); };
   const flUB = () => ({ uDomain: cfg.domain, uTime: L.time, uDx: dx, uN: [SW, SH], uB: L.simB, uEps: NCC.eps, uQv: FLS.Q });
   L.falls = {
-    opts: FLC, get mode() { return FLS.mode; }, get Q() { return FLS.Q; }, get acc() { return FLS.acc && FLS.acc.a; }, get lipW() { return FLS.lipW; }, get lipI() { return FLS.lipI; }, get dep() { return FLS.dep; }, get curA() { return FLS.curA; }, get hit() { return FLS.hit; }, hitN: 0, get cur() { return FLS.cur && FLS.cur.a; },
+    opts: FLC, get mode() { return FLS.mode; }, get Q() { return FLS.Q; }, set k60(k) { FLS.k60 = window.CUR_K === 0 ? 1 : Math.max(1, k); }, // ((v125) this piece of a picture in sixtieths of a second; window.CUR_K = 0: every picture counts as one, as before)
+    get acc() { return FLS.acc && FLS.acc.a; }, get lipW() { return FLS.lipW; }, get lipI() { return FLS.lipI; }, get dep() { return FLS.dep; }, get curA() { return FLS.curA; }, get hit() { return FLS.hit; }, hitN: 0, get cur() { return FLS.cur && FLS.cur.a; },
     // ((v70) the curtain: on unless window.FALLS_CURTAIN = 0 or cfg.fallsOpts.curtain = 0)
     get curtain() { return window.FALLS_CURTAIN !== 0 && FLC.curtain !== 0; }, fluxProg() { return flProgs().flux; },
     get P() { return FLS.P; }, stats: FLS.stats, dx, SW, SH,
@@ -2054,10 +2057,10 @@ var<workgroup> wn: atomic<u32>;
       E.draw({ p: p.ret, U: Object.assign(U, { uLipI: FLS.lipI }), target: [L.q.b, FLS.acc.b], blkT: bT, blkR }); L.q.swap(); FLS.acc.swap(); FLS.stats.lipPasses++; if (L.nc1.kn) L.nc1.kn.dirty = true; },
     // once a frame, after the particles have written FLS.dep: landings into the grid, emissions off the accounts
     deposit() { const p = flProgs();
-      if (window.DEP1 !== 0) { E.draw({ p: p.depC, U: Object.assign({ uQ: L.q.a, uAcc: FLS.acc.a, uDep: FLS.dep, uCA: FLS.curA, uCT: FLS.cur.a, uCurA: FLC.curA }, flUB()), target: [L.q.b, FLS.acc.b, FLS.cur.b] }); // ((v87) in one pass)
+      if (window.DEP1 !== 0) { E.draw({ p: p.depC, U: Object.assign({ uQ: L.q.a, uAcc: FLS.acc.a, uDep: FLS.dep, uCA: FLS.curA, uCT: FLS.cur.a, uCurA: 1 - Math.pow(1 - FLC.curA, FLS.k60), uCurK: FLS.k60 }, flUB()), target: [L.q.b, FLS.acc.b, FLS.cur.b] }); // ((v87) in one pass)
         L.q.swap(); FLS.acc.swap(); FLS.cur.swap(); FLS.stats.frames++; if (L.nc1.kn) L.nc1.kn.dirty = true; return; }
       E.draw({ p: p.dep, U: Object.assign({ uQ: L.q.a, uAcc: FLS.acc.a, uDep: FLS.dep }, flUB()), target: [L.q.b, FLS.acc.b] }); L.q.swap(); FLS.acc.swap(); FLS.stats.frames++;
-      E.pass(p.cur, Object.assign({ uCA: FLS.curA, uCT: FLS.cur.a, uCurA: FLC.curA }, flUB()), FLS.cur.b); FLS.cur.swap(); if (L.nc1.kn) L.nc1.kn.dirty = true; }, // (v70) the curtain field
+      E.pass(p.cur, Object.assign({ uCA: FLS.curA, uCT: FLS.cur.a, uCurA: 1 - Math.pow(1 - FLC.curA, FLS.k60), uCurK: FLS.k60 }, flUB()), FLS.cur.b); FLS.cur.swap(); if (L.nc1.kn) L.nc1.kn.dirty = true; }, // (v70) the curtain field
     // every account given back to its own cell (a switch to classic, a cleared scene)
     dump() { if (!FLS.acc) return; const p = flProgs(); E.draw({ p: p.dump, U: Object.assign({ uQ: L.q.a, uAcc: FLS.acc.a }, flUB()), target: [L.q.b, FLS.acc.b] }); L.q.swap(); FLS.acc.swap(); E.clear(FLS.lipW, [0, 0, 0, 0]); E.clear(FLS.lipI, [-1, 0, 0, 0]); for (const t of [FLS.cur.a, FLS.cur.b]) E.clear(t, [0, 0, 0, 0]); if (L.nc1.kn) L.nc1.kn.dirty = true; },
     // the switch, live: conserve -> classic gives every account and every particle's water back to the grid
