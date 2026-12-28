@@ -1301,7 +1301,7 @@ vec4 rockFilm(ivec2 pc, vec3 rd){
   // (a film runs down the slope. What runs along it is the side of a stream, and the finer rock that stands out from it is dry)
   c*=smoothstep(0.3,0.7,-dot(s.yz,gr)/max(sb*length(s.yz),1e-6)); if(c<=0.) return g;
   // (over 30 to 60 cm2/s water leaps and is drawn as a fall: what the solver still has on the face then lies behind it)
-  c*=1.-smoothstep(3e-3,6e-3,q); if(c<=0.) return g;
+  c*=1.-smoothstep(3e-3,6e-3,q); if(c<0.02) return g; // ((v130) a trace of film can't be seen, and the light on it is the dear part: the sun's shade alone is 8 looks)
   float gs=9.81*sb*cb, vf=q/max(pow(3e-6*q/gs,0.3333),pow(0.0127*q*q/gs,0.3333));
   vec2 dn=-gr/sb; { float up=(textureLod(uSimB,uv-2.*c1*dn/uDomain,0.).r-G.y)*UNIT; vf=min(vf,sqrt(dot(s.yz,s.yz)*UNIT+19.62*max(up,0.)+0.04)); } // (nor faster than it can have become since the edge, two cells up)
   vec3 X=G*UNIT; float w0=uWfm.x, l0=uWfm.y, px=g.a*uFov/uRes.y*UNIT, tm=mod(uTime,600.)*sqrt(UNIT), L=log2(clamp(1.5*vf,0.1,6.)), j=floor(L), f=L-j, th=atan(dn.y,dn.x)/0.3927, k0=floor(th), fk=smoothstep(0.2,0.8,th-k0);
@@ -1313,7 +1313,7 @@ vec4 rockFilm(ivec2 pc, vec3 rd){
       if(ff>0.){ ha=nz2(vec3(p1+vec2(0.25,0.),z)); hl=nz2(vec3(p1+vec2(0.,0.25),z)); } if(fg>0.){ ga=nz2(vec3(p2+vec2(0.25,0.),z+31.)); gl=nz2(vec3(p2+vec2(0.,0.25),z+31.)); } // ((v129) a wave finer than a dot isn't worked out)
       H+=w*vec3(g0.x-0.5,ff*(ha.x-h0.x)+0.8*fg*(ga.x-g0.x),ff*(hl.x-h0.x)+0.8*fg*(gl.x-g0.x)); A+=w*(h0.y-0.5); if(fb2>0.) B+=w*(nz2(vec3(p1*vec2(2.7,1.3),z+53.)).x-0.5); W+=w*w; } }
   { float iw=1./sqrt(max(W,0.05)); H*=iw; A*=iw; B*=iw; }
-  c*=smoothstep(-0.12,0.12,H.x-0.12+0.5*clamp(q/3e-5,0.,1.)); // (below 0.3 cm2/s it gathers in threads)
+  c*=smoothstep(-0.12,0.12,H.x-0.12+0.5*clamp(q/3e-5,0.,1.)); if(c<0.02) return g; // (below 0.3 cm2/s it gathers in threads)
   vec3 n0=normalize(vec3(-gr.x,1.,-gr.y)), ta=vec3(-dn.y,0.,dn.x), tl=normalize(vec3(dn.x,-sb,dn.y)), v=-rd;
   // ((v127) where more runs, water gathers in threads: they lie in the hollows of the rock, which the solver's cells don't have, as noise that stays in its place and is drawn out along the way down.
   // Ng: hollows four times as wide, so that they come in bundles with wet rock between. tr: how much this dot is thread. ed: its sides are round. Threads finer than two dots are left out: from far a film is wet rock.
@@ -1329,9 +1329,10 @@ vec4 rockFilm(ivec2 pc, vec3 rd){
     // (just above the pool, lower than two fifths of what the wall falls in a cell and a half, a thread fades: cut off by the pool's first cell it had a square foot)
     { vec2 uf=uv+1.5*c1*dn/uDomain; float fo=smoothstep(0.,0.4,(G.y-textureLod(uSimB,uf,0.).r-textureLod(uState,uf,0.).x)/(1.5*c1*sb)); tr*=fo; ed*=fo; } }
   vec3 n=normalize(n0-(ta*(H.y*uWfm.z+ed)+tl*H.z*uWfm.z)); float nv=dot(n,v); if(nv<0.3){ n=normalize(n+v*(0.3-nv)); nv=0.3; }
-  mediump float vs=1.; if(uLt2.w>0.5){ vs=mix(0.2,1.,sVis2(G.xz).x); gAmb=sAmb(n)*vs; } gSkyR=0.02; vec3 rr=reflect(rd,n); mediump float sh=(uLt2.w>0.5 ? sSun(G) : 1.)*sCanopy(G+vec3(uCine.z,0.,uCine.w)), F=schlick(nv,0.02);
-  mediump vec3 amb=AMB_COL, sun=SUN_COL*sh, rf=mix(amb*0.25,mix(vs,1.,uWft.w*tr)*skyColor(vec3(rr.x,abs(rr.y),rr.z)),smoothstep(0.,0.4,rr.y));
+  mediump float vs=1.; if(uLt2.w>0.5){ vs=mix(0.2,1.,sVis2(G.xz).x); gAmb=sAmb(n)*vs; } gSkyR=0.02; vec3 rr=reflect(rd,n); mediump float F=schlick(nv,0.02);
+  mediump vec3 amb=AMB_COL, rf=mix(amb*0.25,mix(vs,1.,uWft.w*tr)*skyColor(vec3(rr.x,abs(rr.y),rr.z)),smoothstep(0.,0.4,rr.y));
   vec3 hv=normalize(v+SUN_DIR); float nh=max(dot(n,hv),0.), a2=0.0004, dd=nh*nh*(a2-1.)+1.; mediump float sp=min(a2/(dd*dd)*0.25*schlick(max(dot(v,hv),0.),0.02)*max(dot(n,SUN_DIR),0.)/max(nv,0.2),4.);
+  mediump vec3 sun=vec3(0.); if(sp>3e-4) sun=SUN_COL*(uLt2.w>0.5 ? sSun(G) : 1.)*sCanopy(G+vec3(uCine.z,0.,uCine.w)); // ((v130) asked only where the sun's own glint is, within 18 degrees of the mirror)
   // (a thread is a bent lens: it mirrors the open sky from a wider part than a film does, in places that its ripples carry down, and gathers a little light on the rock. White it is not: water that clings has no bubbles in it)
   mediump float sk=tr*smoothstep(-0.4,0.5,1.6*A+1.2*fb2*B); mediump vec3 bd=g.rgb*0.85*(1.+0.25*tr*(2.*A+fb2*B));
   if(sk>0.){ F+=uWft.z*sk*(1.-F); rf=mix(rf,mix(vs,1.,uWft.w)*skyColor(normalize(vec3(rr.x,max(abs(rr.y),0.5),rr.z))),sk); }

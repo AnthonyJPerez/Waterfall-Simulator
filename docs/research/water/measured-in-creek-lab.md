@@ -559,6 +559,9 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   fine streaks was chalk over the moss of Forest creek's standing stone (3.4% white where the wet rock has 0.1) and down Rock shoals' red block (9.8% against 0.7); light gathered into fine lines in the rock's
   own colour looked like grooves, corrugated iron on the red block, and shimmered at 15 pictures a second. On film 2774017 thin water runs in a few threads in the hollows of the rock, and the wet rock beside them
   shines in broad patches.
+- **What the film costs lies in the few dots that have one,** not in asking (measured on a graphics card, "water bed and mirrors" in microseconds: as it is, with no water thick enough, with no film thin enough, off): gravel stream 334,
+  209, 214, 199; Dribbly stream 96, 85, 88, 83. A dot with a film asked for the sun's shade, 8 looks at the shade map one after the other, though the sun's glint on it is only seen within 18 degrees of the mirror. Now it asks only
+  there, and a film under a fiftieth of its strength is left out (for version 130).
 - **A thin film gathers in threads** (`wfm`, last number, 0: none; `wft`: 12 mm wide, a ripple in them 0.16 s of its way long, a tenth more mirror than a flat film, half of the open sky where the rock lies in
   shade). A front of water that breaks up on a steep wall leaves threads 2 to 3 cm apart, whatever the size of the wall (contact line instability; surface tension sets it), and what gathers them is the finer
   rock, which the solver's cells don't have. So the threads are noise that lies still in the rock's place, 25 cm long down the slope, in bundles four times as wide with wet rock between, more of them the
