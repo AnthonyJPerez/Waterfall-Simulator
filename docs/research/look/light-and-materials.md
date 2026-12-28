@@ -765,6 +765,10 @@ What the film has and ours had not:
 - **The limit goes by the sun that reaches a spot, not by the scene's sun.** For a whole scene it was wrong: Dribbly stream's foam lies in a patch of sun and fell from 186 to 154 (now 163; film 57400 about 175), and Forest creek's water turned bluer,
   because less of its light was the sun's. Light from the sky is not touched.
 
+- **And a least.** Rock slide's picture is set by its pale rock, and its sun stood at 1.5 times full white where the other nine have 3.4 to 12. Its rock was right and its foam grey: 171 in the middle at the fall's foot, film 128640 has 221. Granite sends back about a
+  third of the light and dense foam two to three times that, and on the film foam is 2.4 to 2.8 times as bright as the slab beside it (in light, not in 0 to 255); ours was 1.1 times. So white water in full sun gets at least `whF` 3.2 in every scene, under the same
+  limit. Light inside the foam at 5, 25, 50, 75, 98 %: film 146, 199, 221, 236, 248; before 127, 152, 171, 185, 202; now 133, 166, 187, 201, 219. A higher limit (`whC` 2.4) gives 197 in the middle but takes the greys out of the foam elsewhere.
+
 ### A leaf that goes over a fall (v131)
 
 - **A floating leaf was a point on the map of the water.** At an edge the water's surface drops a hand's breadth within one cell of the map, so the leaf was hidden there (it would have been drawn on edge) and turned up in the lower pool in
