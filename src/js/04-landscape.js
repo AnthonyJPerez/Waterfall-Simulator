@@ -408,6 +408,13 @@ ${BAKE.nrmTail || ''}      o=vec4(nd.x, nd.z, sh, ao); }`;
 float sizeWe(float sp, float h){ return 13736.*sp*sp*h*UNIT*UNIT; }
 float sizeRough(float we){ return smoothstep(25.,150.,we); }
 `;
+  // ((v127) how hard water stirs its own surface, against what holds it: above 1 the surface tears. Eddies of a size l turn at (e l)^(1/3), e the energy each kilogram loses in a second (Kolmogorov): what rubs
+  // off on the bed, g n^2 V^3 / D^(4/3), and what the jets behind stones and steps lose, 0.6 k^1.5 / D (TK_BODY). Gravity and surface tension hold a lump of the size l until u^2 is above
+  // 0.13 g l + 1.57 s / (rho l) (Brocchini and Peregrine 2001). Lumps of a centimetre go first; in a film the eddies are no larger than half its depth, so it stays whole.
+  // D: metres, V: m/s, k: m2/s2, gn2: g n^2)
+  const TEAR_LAW = L.tearLaw = `
+float tearN(float D, float V, float k, float gn2){ float e=gn2*V*V*V/pow(D,1.3333)+0.6*k*sqrt(k)/D, l=min(0.01,0.5*D); return pow(e*l,0.6667)/(1.275*l+1.146e-4/l); }
+`; L.gn2 = 9.81 * (cfg.mann || 0.025) ** 2 * Math.cbrt(cfg.unit || 1);
   const SIMHDR = HDR + SIZE_LAW + `
   uniform sampler2D uState, uFlux, uB; uniform float uDt, uDx; uniform ivec2 uN; uniform vec4 uPour, uPourV; uniform sampler2D uImpact; uniform float uImpactK; uniform sampler2D uImpB; uniform float uMomN;
   vec4 S(ivec2 c){ return texelFetch(uState, clamp(c,ivec2(0),uN-1), 0); }
@@ -840,7 +847,8 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   //  Out: every bubble rises at about 0.25 m/s. In calm water its lower edge comes up and the cloud is gone after about its depth over that speed (m 0.4: small
   // bubbles are slower, so it thins a little on the way). Only water whose turbulence (ed) outruns the bubbles keeps them stirred
   // through; there the cloud thins by exp(-t w / depth) and never quite ends.
-  const AIR_BODY1 = `
+  const AIR_BODY1 = TEAR_LAW + `
+  uniform sampler2D uTk; uniform vec3 uStir;
   uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay, uEddy, uDeep, uFine, uSlo, uHide, uRise, uDrown, uToe, uSway; uniform vec2 uMrg; uniform float uKept; uniform vec4 uPourA; uniform float uPath;
   const float FULL=0.09;
   #define RISE uRise
@@ -893,6 +901,9 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
           float F1=v1/sqrt(9.81*n.x); if(F1<1.7) continue;
           float d2=0.5*n.x*(sqrt(1.+8.*F1*F1)-1.), dr=mix(1.,max(d/d2,1.),uDrown), e=0.018*pow(F1-1.,1.25)*v1*sqrt(UNIT)*n.x/(0.886*uToe*d2)*sizeRough(sizeWe(v1,n.x))*smoothstep(0.85,0.97,dot(n.yz/v1,-u))*dr*exp(-R*R*dr*dr/(uToe*uToe*d2*d2));
           if(e>q){ q=e; z=d2*UNIT; } } } }
+    // ((v127) water that is stirred hard enough tears its own surface and folds air in, with no jump and no fall: a riffle over cobbles as high as it is deep. uStir.y: metres of air a second for
+    // each unit above uStir.z)
+    if(uStir.y>0. && D>0.01 && V*V<28.4*D){ float h=uStir.y*max(tearN(D,V,texelFetch(uTk,c,0).a*UNIT,uStir.x)-uStir.z,0.)*(1.-smoothstep(20.,28.4,V*V/D)); if(h>q){ q=h; z=0.3*D; } }
     q*=dT; z*=q;
     // falling water, and poured water
     // ((v125) uPath: what came by here in this step took in air wherever it passed under a fall, and has lost some since. With the landing's own cells alone, water that runs three hands far
@@ -935,6 +946,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
     float hA=uHide*FULL*fs*air*cl, r=1.-(1.-g)*exp(C>0.02 ? -max(500.*C*D,uKept*hA) : -hA); air=max(air,1e-4);
     o=vec4(r,C>0.02 ? r : g,cl/D,C>0.02 ? -air : air);
   }`;
+  L.airStir = window.AIR_STIR ?? [0.004, 0.7]; // ((v127) air that stirred water folds in: metres a second, from how torn on; first 0: none, as before. With [0.008, 0.5] the riffle was as white as in our photo, but a flat white patch lay on Rock shoals' front slab)
   L.airLand = window.AIR_LAND ?? 0.85; // (how much air a landing takes in, of the rule above AIR_BODY1)
   L.airLay = window.AIR_LAY ?? 2.5; // (how long foam lasts on the water, seconds; 0: only the bubbles that are still in the water count as white)
   L.airMrg = window.AIR_MERGE ?? 5.5; // (bubbles that touch on the water merge: this over their width in mm, per second, for the smaller they are the sooner they touch. 2.8 for Dribbly stream's 2 mm, 1.8 for the 3 mm under a high fall. 0: up to v113)
@@ -1005,7 +1017,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   const air1 = E.tex(1, 1, { fmt: 'rgba32f', nearest: true }); let still = null; L.surfCur = null; // (the look hands over the current at the surface)
   L.airStep = function (dt) {
     if (!pAir || !(dt > 0)) return;
-    E.pass(pAir, { uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uToe: L.airToe, uSway: L.airSway, uMrg: [L.airMrg / L.bubW(), L.airTear], uHide: 1500 / L.bubW(), uKept: window.AIR_KEPT ?? 1, uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uPath: window.AIR_PATH === 0 ? 1 : Math.max(1, Math.min(4, Math.round(60 * dt * Math.sqrt(cfg.unit || 1)))) /* ((v125) window.AIR_PATH = 0: as before) */, uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
+    E.pass(pAir, { uTk: L.tkTex(), uStir: [L.gn2, ...L.airStir], uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uToe: L.airToe, uSway: L.airSway, uMrg: [L.airMrg / L.bubW(), L.airTear], uHide: 1500 / L.bubW(), uKept: window.AIR_KEPT ?? 1, uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uPath: window.AIR_PATH === 0 ? 1 : Math.max(1, Math.min(4, Math.round(60 * dt * Math.sqrt(cfg.unit || 1)))) /* ((v125) window.AIR_PATH = 0: as before) */, uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
       uAirBoil: window.AIR_BOIL !== undefined ? window.AIR_BOIL : cfg.airBoil !== undefined ? cfg.airBoil : 1 }, L.air.b); // ((v71) the boil: 0 for v70's air
     L.air.swap(); L.airNew = false;
   };

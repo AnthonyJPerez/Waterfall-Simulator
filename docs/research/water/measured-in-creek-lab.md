@@ -205,10 +205,32 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
 - **From very near there are no patches, only bubbles.** A bubble 5 mm wide covers about 9 dots of the picture on Desk fountain's pool and 7 on Dribbly stream's from near. Foam of one or two bubbles' thickness drawn there
   as a stirred patch was a grey, blurred film (Desk fountain at 0.28 L/s). Between 6 and 12 dots a bubble it now gives way to the single bubbles, which are drawn by themselves (`bbN: [0, 6, 12]`: patches from near too).
   Drawn as cells of bubbles instead it failed: rims cut up by the grain, or open polygons, and hard-edged rafts in Dribbly stream.
+- **Dense foam is no net either.** Where foam covers three quarters to all of the water, our old pattern of cells still showed: a honeycomb of dark cells, all of one size, in Small creek's lower pool at 40 L/s and
+  under the last step of the gravel stream. The stirred, torn foam now reaches up to closed white (`tornB: 1.3`; 0.75 as before), where its cells are wider than 5 cm. At small falls it would fade into single bubbles, and Dribbly stream at 2 L/s lost half of its white.
 - **Failed:** foam that stays closed on thin fast water from 0.8 of its surface covered on (meant for the smooth grey humps on Garden falls' lower ledge at 136 L/s, which are still there): flat white patches
   with hard edges lay on the stones in front of Rock shoals at 480 L/s, like paint. Rafts cut out of the pattern of cells, or the net gathered in patches (both look like fishing nets); flecks of one tone with a clean outline (scraps of paper); foam that jumps
   from none to all within a cell.
 - Judge foam over several moments and at the size it is drawn on a phone: at half that size it looks like confetti that isn't there.
+
+## Riffles: where water tears its own surface
+
+- **The rule** (Brocchini and Peregrine 2001): eddies of size l break a surface when their speed u beats gravity and surface tension, u² > 0.13 g l + 1.57 σ / (ρ l). With eddies of 1 cm (at most half the depth) and
+  u = (ε l)^(1/3), ε what friction on the bed (g n² V³ / D^(4/3)) and the turbulence the water carries (0.6 k^1.5 / D) use up. N is u² over that limit. Water that shoots (Froude number over 1.7) is left to the rule for chutes.
+- **What N says in our scenes,** nine tenths of the slow water lie below, then the share over 1: the gravel stream's riffle 0.83 (8%), Small creek 0.58 (6%), Rock shoals at 120 L/s 0.88 (8%), at 480 L/s 1.60 (22%), Forest creek at 296 L/s
+  1.62 (21%); Ledge falls, Garden falls, Dribbly stream, Desk fountain, Spring pool under 0.15 (at most 1.4%).
+- **What it does** from N = 0.7 on: folds in air, 4 mm a second for each unit (`AIR_STIR`; first number 0: none, as before), and the eddies push the solved small waves (`wvK`; 0: not). Without it the riffle was a glassy skin over cobbles as high as the water is deep, with every cobble to be seen; in our own photo of such a riffle none is.
+  1.5 mm a second was too little. Short waves and fine ripples up to 0.6 and 1 steep (`tnS`) could not be told from the usual ones, so they are off.
+- **White, grey and clear water in the riffle,** in percent, against our photo's shaded part 27, 34, 38 and its sunny part 41, 41, 17:
+
+  | `AIR_STIR` | normal flow | highest flow | white on Rock shoals' front slab, 120 L/s |
+  |---|---|---|---|
+  | none | 3, 51, 47 | 13, 58, 28 | 0 to 1 |
+  | [0.004, 0.7] | 8, 58, 34 | 34, 51, 16 | 3, torn flecks |
+  | [0.008, 0.5] | 14, 65, 21 | 44, 46, 10 | 10, one flat patch with cut edges |
+
+  Still missing: the photo's many tiny glints with dark gaps between them (contrast from dot to dot 0.17 of the mean, ours 0.15), and its blue-grey in place of our beige.
+- **Springs:** water that comes up through loose sand does so equally fast all over the opening. Taken as out of a long pipe, twice as fast in the middle, its heaps in Spring pool at 6 L/s were 8 to 18 mm high and 11 cm wide, so
+  steep that each was a lens with its focus above the bed: rings and spirals in place of the sunken leaves. Now 3 to 5 mm.
 
 ## The colour of white water
 
