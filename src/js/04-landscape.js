@@ -2078,23 +2078,28 @@ void main(){ vec3 rd=normalize(uCam*vec3(uPickNdc*uFov,1.)); float t=0.01*uSize,
     const r = pickRes; if (!r) return null;
     return (Math.hypot(r.ndc[0] - ndc[0], r.ndc[1] - ndc[1]) < 0.02 || (!exact && t0 - r.t < 120)) ? r.hit : null;
   };
-  // read-out of what the water is doing, for sound: x fast thin water, y aerated water, z general motion, each the mean of all cells
-  // (every cell is read. Up to version 124 it was 64 x 48 places, and what is loud in a small stream, one spot of fast water of 60 cells, fell between them)
-  const pMet = E.program(`#version 300 es
+  // what there is to hear of the water, for 14-sound.js: 24 x 16 places, each the sum of all its cells, so that nothing falls between them. It is the power that the water loses there, in watts.
+  // Left half of the texture, what falls: the landings of the last piece of a picture (falls.hit) by their speed; all of them, those that land in water a few centimetres deep, how much water that is, and
+  // how high the place lies. Right half, what runs: friction on the bed and the jets under slower water (as in tearN), where there is air in it; the same wherever it is; the area; how high
+  const EARS = [24, 16], pEars = E.program(`#version 300 es
 precision highp float; precision highp sampler2D;
-in vec2 vUV; out vec4 o; uniform sampler2D uState;
-void main(){ vec3 a=vec3(0.); vec2 N=vec2(textureSize(uState,0)), k=floor(vUV*vec2(8.,6.)); ivec2 p0=ivec2(floor(k*N/vec2(8.,6.))), p1=ivec2(floor((k+1.)*N/vec2(8.,6.)));
-  for(int j=p0.y;j<p1.y;j++) for(int i=p0.x;i<p1.x;i++){ vec4 s=texelFetch(uState,ivec2(i,j),0); float sp=length(s.yz);
-    a.x+=smoothstep(0.4,1.4,sp)*step(0.004,s.x)*smoothstep(0.2,0.05,s.x); a.y+=min(s.w,1.2)*step(0.01,s.x); a.z+=sp*step(0.02,s.x); }
-  o=vec4(a*48./(N.x*N.y),1.); }`);
-  let metT = null, metLast = [0, 0, 0];
-  L.metrics = function () {
-    if (!metT) metT = E.tex(8, 6, { fmt: 'rgba32f', nearest: true });
-    E.pass(pMet, { uState: L.state.a }, metT);
-    E.read(metT, 8, 6, metBuf => { let a = 0, b = 0, c = 0; for (let i = 0; i < 48; i++) { a += metBuf[i * 4]; b += metBuf[i * 4 + 1]; c += metBuf[i * 4 + 2]; } metLast = [a / 48, b / 48, c / 48]; L.metN++; });
-    return metLast;
+in vec2 vUV; out vec4 o; uniform sampler2D uState, uB, uHitE, uTk; uniform float uUnit, uGn2;
+void main(){ ivec2 N=textureSize(uState,0), c=ivec2(gl_FragCoord.xy), g=ivec2(24,16); bool falls=c.x<g.x; if(!falls) c.x-=g.x; ivec2 p0=c*N/g, p1=(c+1)*N/g, hN=textureSize(uHitE,0)-1, kN=textureSize(uTk,0)-1; vec4 a=vec4(0.);
+  for(int j=p0.y;j<p1.y;j++) for(int i=p0.x;i<p1.x;i++){ ivec2 k=ivec2(i,j); vec4 s=texelFetch(uState,k,0); float D=max(s.x,0.)*uUnit, top=max(s.x,0.)+texelFetch(uB,k,0).r;
+    if(falls){ vec4 h=texelFetch(uHitE,min(k,hN),0); if(h.g>0.){ float e=h.r*h.r/h.g; a+=vec4(e,e*smoothstep(0.005,0.03,D),h.g,e*top); } }
+    else if(D>1e-4){ float V=length(s.yz)*sqrt(uUnit), t=max(texelFetch(uTk,min(k,kN),0).a,0.)*uUnit, e=uGn2*V*V*V/pow(D,0.3333)+0.6*t*sqrt(t); a+=vec4(e*smoothstep(0.02,0.2,s.w),e,1.,e*top); } }
+  o=a; }`);
+  let earT = null, earLast = null;
+  // asks for the next read-out and gives the last one that came back (null until the first): for each place [W, W into water, m3/s, W x m], then for each place [W with air, W, m2, W x m]
+  L.heard = function () {
+    if (!earT) earT = E.tex(2 * EARS[0], EARS[1], { fmt: 'rgba32f', nearest: true });
+    const [w, h] = EARS, u = cfg.unit || 1, LF = L.falls, hit = LF && LF.on() && LF.hit, q = hit ? LF.Q * u ** 3 / (L.landS || 1 / 60) : 0, A = (dx * u) ** 2, K = [[500 * q * u, 500 * q * u, q, 500 * q * u * u], [1000 * A, 1000 * A, A, 1000 * A * u]];
+    E.pass(pEars, { uState: L.state.a, uB: L.simB, uHitE: hit || L.tkTex(), uTk: L.tkTex(), uUnit: u, uGn2: L.gn2 }, earT);
+    E.read(earT, 2 * w, h, b => { const falls = new Float32Array(4 * w * h), runs = new Float32Array(4 * w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) for (let k = 0; k < 4; k++) { const n = 4 * (j * w + i) + k; falls[n] = b[4 * (2 * j * w + i) + k] * K[0][k]; runs[n] = b[4 * (2 * j * w + w + i) + k] * K[1][k]; }
+      earLast = { w, h, size: [cfg.domain[0] * u, cfg.domain[1] * u], unit: u, falls, runs }; L.metN++; });
+    return earLast;
   };
-  L.metN = 0; // ((v63b) read-outs come back so far: until the first, metrics() answers zeros)
+  L.metN = 0; // ((v63b) read-outs come back so far)
   // the tools' first use builds their graphics programs (WebGPU: the whole scene shader again, for the one-pixel
   // pick target), which can take seconds on a phone: do it once while the scene is still filling, out of sight.
   // Nothing visible is touched: the edit writes only its own scratch copy of the ground, the pick answer is dropped
@@ -2111,7 +2116,7 @@ void main(){ vec3 a=vec3(0.); vec2 N=vec2(textureSize(uState,0)), k=floor(vUV*ve
 };
 // (v63) A Landscape owns every texture and program it makes (E.owner): the terrain, its bakes and the water's state when
 // it is made; the edit's scratch copy, the pick
-// and metrics targets and any program it compiles later, since its methods run as its owner (E.adopt). destroy() lets
+// and sound targets and any program it compiles later, since its methods run as its owner (E.adopt). destroy() lets
 // go of all of it, after the particle systems made on it (Pour pushes itself on L.pours; they read its maps). Made
 // once per visit to a scene: a scene left is destroyed, a scene come back to is made again. A constructor that throws
 // frees what it had made
