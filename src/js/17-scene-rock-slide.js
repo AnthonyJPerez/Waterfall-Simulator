@@ -133,7 +133,7 @@ vec2 bankH(vec2 p){
     float w=smoothstep(-0.10,0.12,x-4.02-0.32*u+0.14*(crank(u*3.1,19.)-0.5)); float br=mix(0.07+0.08*noise(vec2(x*1.7,9.1)),0.05,w);
     top=mix(x<X0 ? TOP-0.10 : 0.10,top,1.-exp(-u/br*1.1)); h=mix(top,max(nr,mix(0.10,0.,w)),w);
   }
-  float fo=dot(p,vec2(0.42,0.91)); h+=(0.012*(fbm(vec2(fo*21.,dot(p,vec2(0.91,-0.42))*1.9),3)-0.45)-0.045*c)*smoothstep(0.,0.12,max(eL,eR));
+  float fo=dot(p,vec2(0.42,0.91)); h+=(0.009*(fbm(vec2(fo*8.,dot(p,vec2(0.91,-0.42))*3.1),3)-0.45)-0.042*c)*smoothstep(0.,0.12,max(eL,eR));
   return vec2(h,c); }
 float poolBed(vec2 p){ float e=-bankD(p); return mix(0.40,0.13+0.06*(fbm(p*2.6+4.,3)-0.5),smoothstep(0.,0.5,e)); }
 // the rock under the water: the pool above, the lip, the face, the pool below
@@ -175,8 +175,10 @@ vec3 applyFog(vec3 c, vec3 rd, float t){ return mix(c, vec3(0.55,0.62,0.7), 1.-e
 void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd){
   vec2 x=p.xz; float dz=bankD(x), up=max(dz,0.); vec2 sh=dz>0. ? bankH(x) : vec2(0.); float nf=exp(-(x.x-3.35)*(x.x-3.35)*1.4);
   // pale weathered gneiss (clip 128640): streaks along the layers that the slabs' faces cut, darker skins in big patches, a little lichen
-  float fo=dot(x,vec2(0.42,0.91))+0.5*p.y, al=dot(x,vec2(0.91,-0.42)), band=fbm(vec2(fo*21.,al*1.9),4), big=fbm(x*0.9+2.,4);
-  vec3 bas=mix(vec3(0.205,0.193,0.176),vec3(0.315,0.298,0.270),smoothstep(0.25,0.72,0.45*band+0.55*fbm(vec3(x*3.1,p.y*2.).xy+17.,4)))*(0.8+0.4*fbm(x*6.,3));
+  float fo=dot(x,vec2(0.42,0.91))+0.5*p.y, al=dot(x,vec2(0.91,-0.42)), band=0.5*fbm(vec2(fo*9.,al*1.9),3)+0.5*fbm(vec2(fo*13.,al*8.)+5.,4), big=fbm(x*0.9+2.,4);
+  // (in the sun 166, 156, 143 and 149, 139, 128 as shown, from slab to slab and within each: up to 125a ours was 213, all one tone, and its fine streaks were eleven times as long as wide, like brush strokes)
+  vec3 bas=mix(vec3(0.120,0.112,0.101),vec3(0.262,0.245,0.218),smoothstep(0.28,0.72,0.42*band+0.58*fbm(vec3(x*2.6,p.y*2.).xy+17.,4)))*(0.8+0.4*fbm(x*6.,3));
+  bas*=mix(0.62,1.12,smoothstep(0.34,0.60,fbm(vec2(fo*1.5,al*0.8)+23.,4)));
   bas*=0.86+0.28*noise(x*95.);
   bas=mix(bas,vec3(0.105,0.100,0.095)*(0.7+0.6*band),0.75*smoothstep(0.50,0.68,big+0.25*(band-0.5)));             // dark skins
   bas=mix(bas,vec3(0.36,0.37,0.31),0.5*smoothstep(0.68,0.74,fbm(x*7.+31.,3))*smoothstep(0.15,0.5,dz));                // lichen

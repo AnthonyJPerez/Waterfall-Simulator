@@ -283,6 +283,11 @@ Rock slide after film [128640](https://www.pexels.com/video/128640/): a pool on 
 - **Few cracks, and long ones.** Two or three on the whole slab, each with corners in it, one of them a groove that runs down to the fall.
 - **Medians as shown (of 255) in the film:** slab in the sun 146, 134, 122 to 166, 154, 139, near slab 178, 168, 153, dark skins high up 69, 62, 56, rock within half a metre of the fall 116, 97, 75, face under the thin sheet 106, 88, 74, white half 149, 141, 136, foam 237, 231, 225, pool 121, 96, 53,
   lip 96, 72, 43, the wet recess beside the fall 50, 34, 13, under the big slab 15, 11, 2, forest shade behind 7, 6, 6.
+- **Dry slabs in the sun.** Medians in the clip, as shown (of 255): left slab 164, 152, 140 (a tenth below 96, a tenth above 210), front slab 162, 150, 136, blocks on the
+  right 106, 99, 89. The first version had 213, 211, 207, one tone over a whole slab, and streaks eleven times as long as wide, which read as brush strokes from 2.5 m and as
+  fur on the walls of the cracks. Now 170, 166, 147 (121 to 198): the tone goes from slab to slab (`bas`) and within each, no streak is more than three times as long as wide,
+  and the relief of the dry banks is as coarse. Rock in the shade beside the fall: 36, 31, 26 before, 71, 58, 47 now, half from the paint, half from the sky's light (`ambK` 4.4,
+  before 3.2).
 
 ## Rock in the shade gives back what lies across from it (v125)
 
@@ -341,8 +346,10 @@ millimetres of water looked like a failed waterfall. Film [4163900](https://www.
   grey. Sky 5.5 against sun 1.5 (it was 2.4 against 2.1), colour of the ground 0.68.
 - **Each lip stands over a wide tread of the slab below, on the side one sees.** Water runs to the lowest place of an edge; with the slabs turned at random it left most of them at the back.
 - **One tone for the boards.** The ground shader gives everything an old stone's tone of 0.62 except made things, and the table goes on past the map: a straight step 1.6 times as bright ran across it.
-- **What is out of focus holds no light of what is near.** The blurred copy of the picture mixes both, so a bright seam lay round the top slab on the dark table. Looking for the nearer thing and taking
-  the mean of the far points alone is what works. Limiting the blur's light to that of the sharp picture leaves a dark halo, the sharp picture itself a ring.
+- **What is out of focus holds no light of what is near.** The blurred copy of the picture mixes both, so a bright seam lay round the top slab on the dark table. Limiting the blur's light to that of the
+  sharp picture leaves a dark halo, the sharp picture itself a ring, and the mean of six scattered looks at far points a band of fine dots 8 pixels wide. What works is a second small picture in which every
+  point counts by how far out of focus it is, blurred the same way and then divided by its own share.
+- **The table is dry past the water's map.** Read past its edge, a map gives its last cell on and on: a few wet cells became stripes to the edge of the picture.
 
 ## Bedrock worn smooth (v122)
 
