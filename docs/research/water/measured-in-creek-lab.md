@@ -45,6 +45,9 @@
   the whole lip. Light bent into level water crosses it in at most 1.5 depths, so no more than 3 depths count now (`pthW`; 3 leaves room for sloping beds).
 - **A mark kept in the sign of a number leaves a dark outline.** The bubble map's density is negative where water shoots down rock. Between such a cell and a pool full of bubbles the picture reads it
   halfway, near 0: a thin black line without air. Where fast water less than 25 cm deep is white, the four cells are now read one by one (`lipS`).
+- **A fall mirrors the sky only once it falls** (`veilB`, fourth number: in how many critical depths; 0: as before; for version 131). Water that ran steeply down over dropped rocks into Ledge falls' lip met a falling sheet
+  that was taken to leave the edge level, and level water mirrors open sky at a low look: a hard, round, sky-blue edge, as if the fall began in the air below a dry rock. On film 29030987, a creek through a gap between
+  rocks, the pool's own colour runs on over the edge and the streaks begin little by little. **Failed:** to let the whole sheet fade in over the same way. Bare rock showed under Ledge falls' lip at 312 L/s.
 - **How to find such a leak:** run the same kept water twice with only the length of the steps changed, add up grid, waiting and flying water, and see whether the totals part.
 
 ### Small waves over deep water, and the bed under them (`wvF`, for version 129)
@@ -122,6 +125,10 @@
   by one at a stopped moment showed where the change came from: not the broadest marks that rush down (0.99 the same without them) but the middling ones (0.81) and the fine ones (0.90). On film the marks that run down are only
   fine, a fiftieth of the fall's height wide. So the middling marks keep 0.4 of their strength, the fine ones get 1.2 times theirs, and 0.6 of the pattern belongs to the strings that stay (`bnd: [60, 1, 1.7, 0.6]`,
   `bnW: [0.6, 0.4, 1.2]`): 0.89 after 0.1, 0.3 and 0.5 s. The light swings no more along the edge than before.
+- **Small falls hold their strings just as long.** garden-fall seemed to say otherwise: 0.36 after 0.3 s. That was the hand that held the camera, which moves 83 of 540 dots sideways in 2.5 s. With each picture laid over the first by the
+  pale stone beside the fall (a second stone agrees to within 0.7 dots, but for 1.4 dots up and down at the very end), the light along the edge, strings half as wide as the fall is high, is 0.85, 0.75, 0.76, 0.80 and 0.83 like itself
+  after 0.1, 0.3, 0.5, 1 and 2 s; a quarter as wide 0.65 to 0.50, an eighth 0.38 to 0.24. So there are two parts: one that stays for as long as the film lasts, and one that is new after a tenth of a second. Little lies between.
+  Ours at Garden falls, 34 L/s: 0.96 after 0.1 s and 0.90 after 2 s in the left fall, 0.78 and 0.08 in the right one. Take the camera's own movement out before reading any likeness from a film held in the hand.
 
 ### Falling water seen through the water in front of it (`frB`, for version 130)
 
@@ -559,6 +566,10 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   fine streaks was chalk over the moss of Forest creek's standing stone (3.4% white where the wet rock has 0.1) and down Rock shoals' red block (9.8% against 0.7); light gathered into fine lines in the rock's
   own colour looked like grooves, corrugated iron on the red block, and shimmered at 15 pictures a second. On film 2774017 thin water runs in a few threads in the hollows of the rock, and the wet rock beside them
   shines in broad patches.
+- **Only millimetres look like a film** (`flD`: from 12 to 30 mm it goes back to deep water's look; first number 0: as before; for version 131). Whether water clings to steep rock is a matter of its slope and speed, and
+  7 to 11 cm at 1.0 to 1.7 m/s pass that test too. They were drawn as a clear film without waves, sparkle or mirror of their own, and looked like dry rock. How far water covers the rock still goes by the slope alone.
+- **Ripples in a film go by the width of a dot as it lies on the rock** (`flD`, third number; for version 131). On the side of a rock seen along its face a dot is several times wider across the flow than it is on a face seen
+  square on, so ripples 1.5 mm to 5 mm wide were finer than the picture: a comb of stepped grey lines. They fade by that width now, and tilt the mirror less the lower the look.
 - **What the film costs lies in the few dots that have one,** not in asking (measured on a graphics card, "water bed and mirrors" in microseconds: as it is, with no water thick enough, with no film thin enough, off): gravel stream 334,
   209, 214, 199; Dribbly stream 96, 85, 88, 83. A dot with a film asked for the sun's shade, 8 looks at the shade map one after the other, though the sun's glint on it is only seen within 18 degrees of the mirror. Now it asks only
   there, and a film under a fiftieth of its strength is left out (for version 130).

@@ -10,7 +10,7 @@ import { SCENES } from './09-scene-forest-creek.js';
   const BLOCKS = [
     // head: the pool runs out on both sides of a rock that stands in it (film 5080650)
     [1.93, 3.42, 0.27, 0.27, 0.1, 1.16, 0.05, 0.03, 8, 0.02, 0],
-    [2.1, 2.93, 0.36, 0.23, 0.12, 1.455, 0.05, 0.1, 5, 0.09, 1],
+    [2.1, 2.93, 0.36, 0.28, 0.35, 1.41, 0.02, 0.24, 4, 0.09, 1],
     [1.9, 2.45, 0.25, 0.2, -0.12, 1.185, 0.05, 0, 7, 0.02, 0],
     [2.03, 3.23, 0.1, 0.07, 0.4, 1.235, 0, 0, 5, 0.04, 0.3],
     // the left stream: 17 cm onto a tread, then 28
@@ -29,15 +29,15 @@ import { SCENES } from './09-scene-forest-creek.js';
     // the main ledge: its left part stands farther out, a block in the middle is still whole, the right part broke off in a step
     [3.56, 3.92, 0.36, 0.24, 0.1, 0.64, 0.03, 0.05, 9, 0.02, 0],
     [3.64, 3.42, 0.33, 0.27, -0.07, 0.585, 0.03, -0.02, 12, 0.015, 0],
-    [3.47, 3, 0.27, 0.17, 0.16, 0.745, 0.05, 0.08, 7, 0.05, 1],
+    [3.47, 3, 0.27, 0.21, 0.34, 0.71, 0.02, 0.2, 5, 0.05, 1],
     [3.4, 2.6, 0.31, 0.26, -0.09, 0.595, 0.03, 0.02, 11, 0.015, 0],
     [3.38, 2.16, 0.28, 0.21, 0.2, 0.665, 0.03, -0.05, 8, 0.03, 0],
     // at its foot
-    [3.93, 2.56, 0.23, 0.27, 0.2, 0.355, -0.1, 0.06, 7, 0.03, 0.6],
-    [4.17, 3.02, 0.2, 0.15, 0.5, 0.265, -0.08, 0.05, 4, 0.08, 1],
-    [4.28, 3.92, 0.23, 0.18, -0.35, 0.255, -0.05, 0.08, 4, 0.08, 0.7],
-    [4.42, 2.3, 0.15, 0.12, 0.9, 0.215, 0, 0.05, 4, 0.07, 1],
-    [4.62, 3.35, 0.12, 0.15, 0.3, 0.095, 0, 0.05, 3, 0.06, 1],
+    [3.95, 2.52, 0.25, 0.3, 0.2, 0.33, -0.14, 0.16, 5, 0.03, 0.6],
+    [4.16, 3.0, 0.23, 0.27, 0.62, 0.27, -0.16, 0.14, 3.6, 0.08, 1],
+    [4.28, 3.94, 0.25, 0.27, -0.35, 0.3, -0.12, -0.18, 3.6, 0.08, 0.7],
+    [4.44, 2.2, 0.2, 0.17, 0.9, 0.255, -0.1, 0.12, 3.4, 0.07, 1],
+    [4.6, 3.52, 0.09, 0.13, 0.45, 0.22, -0.12, -0.16, 3, 0.06, 1],
     // left side, going down
     [1.92, 4.02, 0.42, 0.33, 0.3, 1.52, 0.03, 0.08, 5, 0.05, 1],
     [2.42, 4.22, 0.3, 0.38, -0.25, 1.33, -0.06, 0.12, 6, 0.03, 1],
@@ -140,18 +140,20 @@ float tierBed(vec2 p){ float x=p.x+0.10*(noise(p*2.3+4.)-0.5)+0.03*(noise(p*9.)-
   float h=mix(mix(mix(mix(1.07,0.90,smoothstep(1.98,2.05,x)),0.60,smoothstep(2.56,2.62,x)),0.52,smoothstep(3.22,3.28,x)),-0.22,smoothstep(3.58,3.64,x)); return h+0.02*(noise(p*7.)-0.5); }
 // a line of straight pieces with creases between them, 0..1: a broken edge has no round bends
 float crank(float v, float s){ float i=floor(v), f=v-i; return mix(hash12(vec2(i,s)),hash12(vec2(i+1.,s)),f); }
+// LEAN: the share of a broken block's sides that lean back at 48 to 67 degrees, their foot where an upright one would stand: rocks lie as they fell
+#define LEAN 0.45
 // a broken block, as in the owner's garden-fall: nothing round, only flat facets that meet in creases. Four upright sides, each a little askew and with the piece of its upper edge that is
 // gone, two or three corners knocked off, two larger facets cut across the top, ledges along the bedding, and in every other one a crack with one side lower than the other.
 // q from its middle, a half length and width, t its top without the facets (m), g how steep it stands
 float brokenH(vec2 q, vec2 a, float t, float g, float s){
   float m=max(a.x,a.y), h=t;
-  for(int i=0;i<4;i++){ float fi=float(i), an=1.5708*fi+0.5*(hash12(vec2(s+fi,7.3))-0.5); vec2 n=vec2(cos(an),sin(an)); float r=hash12(vec2(s+fi,9.1)), x=dot(abs(n),a)*(0.90+0.1*r)-dot(q,n);
-    h=min(h,min(t+g*(0.6+0.9*hash12(vec2(s+fi,11.9)))*x, t+0.01+(0.35+0.9*fract(r*7.7))*(x-0.35*m*fract(r*17.3)))); }
+  for(int i=0;i<4;i++){ float fi=float(i), an=1.5708*fi+0.5*(hash12(vec2(s+fi,7.3))-0.5); vec2 n=vec2(cos(an),sin(an)); float r=hash12(vec2(s+fi,9.1)), l=hash12(vec2(s+fi,11.9)), k=l<LEAN ? mix(1.1,2.4,l/LEAN) : g*(0.6+0.9*l), x=dot(abs(n),a)*(0.90+0.1*r)-dot(q,n); if(l<LEAN) x-=min(0.45*(1./k-1./g)*min(1.,2.2*m),0.55*m);
+    h=min(h,min(t+k*x, t+0.01+(0.35+0.9*fract(r*7.7))*(x-0.35*m*fract(r*17.3)))); }
   for(int i=0;i<4;i++){ float fi=float(i), r=hash12(vec2(s+fi,2.7)); if(r<0.35) continue; float an=0.7854+1.5708*fi+0.7*(fract(r*5.3)-0.5); vec2 n=vec2(cos(an),sin(an)); h=min(h,t+g*(0.4+0.8*fract(r*23.7))*(dot(abs(n),a)*(0.66+0.24*fract(r*13.7))-dot(q,n))); }
   for(int i=0;i<2;i++){ float fi=float(i), an=6.2832*hash12(vec2(s+fi,13.7)); h=min(h,t+0.015+(0.2+0.6*hash12(vec2(s+fi,17.3)))*((0.05+0.4*hash12(vec2(s+fi,15.1)))*m-dot(q,vec2(cos(an),sin(an))))); }
   float an=6.2832*hash12(vec2(s,3.1)); vec2 n=vec2(cos(an),sin(an)); float z=dot(q,n)+0.03*(crank(dot(q,vec2(-n.y,n.x))*9.,s+8.)-0.5)-0.3*m*(hash12(vec2(s,6.1))-0.5);
   if(hash12(vec2(s,27.1))<0.55) h-=step(0.,z)*0.12*m*hash12(vec2(s,7.7))+0.03*smoothstep(0.014,0.004,abs(z));
-  float f=8.+6.*hash12(vec2(s,21.1)), c=0.25*dot(q,n.yx)+0.03*crank(dot(q,n)*7.,s+5.), y=(h+c)*f+s, fl=floor(y); return mix(h,(fl+smoothstep(0.6,1.,y-fl)-s)/f-c,0.25+0.6*hash12(vec2(fl,s))); }
+  float f=8.+6.*hash12(vec2(s,21.1)), c=0.25*dot(q,n.yx)+0.03*crank(dot(q,n)*7.,s+5.), y=(h+c)*f+s, fl=floor(y); return mix(h,(fl+smoothstep(0.6,1.,y-fl)-s)/f-c,0.08+0.5*pow(hash12(vec2(fl,s)),2.)); }
 // one block. Where water runs over it (C.z 0): straight sides that wander a little, two corners knocked off, a worn upper edge, and a face in chunks between upright joints, each standing out
 // a little more or less than the next, with its own slant and one ledge across it. e: metres outside its top
 float blockH(vec2 p, vec4 A, vec4 B, vec3 C, float sd){
@@ -214,15 +216,17 @@ float plantsAt(vec2 p, out float id, out float m, out float gb){
   if(a>=b){ id=i1; m=m1; return a; }
   id=fract(i2+0.37); m=m2; return b;
 }
-// (v94) the pool's stones: height; id: which stone; ed: 0 at its middle, 1 at its edge
-float poolPeb(vec2 p, out float id, out float ed){
-  p+=0.02*vec2(noise(p*6.),noise(p*6.+19.));
-  vec3 s=voronoi(p*27.); float q=clamp(s.z/0.4,0.,1.), h=0.006*sqrt(q*(2.-q)); id=s.y; ed=1.-q;
-  vec3 v=voronoi(p*12.); if(fract(v.y*9.1)<0.8){ q=clamp((v.z-0.03)/0.36,0.,1.); float k=0.017*(0.6+0.8*fract(v.y*5.7))*sqrt(q*(2.-q)); if(k>h){ h=k; id=v.y; ed=1.-q; } }
-  // ((v121) and big worn ones, 15 to 45 cm across, half sunk between them, as on the bottom of the owner's garden-fall)
-  float i1, c1, i2, c2, a=looseStones(p+vec2(2.3,6.1),1.9,0.05,0.12,0.6,i1,c1), b=looseStones(p+vec2(8.9,3.4),4.1,0.025,0.06,0.55,i2,c2);
-  if(b>h){ h=b; id=fract(i2+0.41); ed=1.-c2; } if(a>h){ h=a; id=fract(i1+0.17); ed=1.-c1; }
-  return h; }
+${CK.WORN_GLSL}// the pool's bottom, as in the owner's garden-fall: worn cobbles a hand to a forearm long, some lying free and some half sunk, on fine gravel of many kinds with white chips in it.
+// height; id: which stone; ed: 0 at its middle, 1 at its edge; big: 1 on a cobble
+float poolPeb(vec2 p, out float id, out float ed, out float big){
+  vec2 pw=p+0.008*vec2(noise(p*23.),noise(p*23.+19.));
+  vec3 s=voronoi(pw*52.); float q=clamp((s.z-0.02)/0.36,0.,1.), h=0.0055*sqrt(q*(2.-q))*(0.5+fract(s.y*5.3)); id=s.y; ed=1.-q; big=0.;
+  vec3 v=voronoi(pw*23.+7.); if(fract(v.y*9.1)<0.42){ q=clamp((v.z-0.05)/0.34,0.,1.); float k=0.013*(0.5+0.9*fract(v.y*5.7))*sqrt(q*(2.-q)); if(k>h){ h=k; id=v.y; ed=1.-q; } }
+  vec2 g=p/0.33+vec2(2.3,6.1), n0=floor(g); float best=0.;
+  for(int k=0;k<9;k++){ vec2 n=n0+vec2(float(k-(k/3)*3)-1.,float(k/3)-1.); float e=hash12(n+vec2(7.3,1.9)); if(e>0.84) continue; vec2 c=(n+0.5+0.62*(hash22(n+vec2(3.1,8.4))-0.5)-vec2(2.3,6.1))*0.33, d=p-c; if(dot(d,d)>0.075) continue;
+    float f=hash12(n+vec2(4.9,2.7)), R=mix(0.075,0.205,f), a=e*47., ca=cos(a), sa=sin(a); d=vec2(ca*d.x+sa*d.y,-sa*d.x+ca*d.y); float t=R*mix(0.42,0.75,fract(e*17.3)), u=worn(d,vec2(R,R*mix(0.60,0.92,fract(e*31.7))),t,fract(e*7.9+f))-t*0.35*fract(e*53.1);
+    if(u>max(best,h)){ best=u; id=fract(e*7.9+f); ed=smoothstep(0.55,0.,u/t); big=1.; } }
+  return max(h,best); }
 // metres outside the gully that holds the water: it opens downstream, from the spring's 1.2 m to 2.1 at the main ledge
 float gullyD(vec2 p){ float w=0.10*(noise(p*1.7+3.)-0.5); return max(mix(2.40,1.92,smoothstep(1.8,3.6,p.x))+w-p.y, p.y-mix(3.68,4.12,smoothstep(1.8,3.6,p.x))-w); }
 float genTerrain(vec2 p){
@@ -232,7 +236,7 @@ float genTerrain(vec2 p){
   float sh=smoothstep(0.95,1.9,abs(z-3.05)), xs=3.80+0.80*sh+0.14*(noise(p*2.3+9.)-0.5); float pool=smoothstep(xs,xs+0.15+0.40*sh,x)*smoothstep(8.6,8.1,x)*smoothstep(2.0,1.5,abs(z-3.1)+0.15*noise(p*1.5));
   float pb=-0.22+0.05*fbm(p*2.,3);
   // pebble bed
-  float pi0, pe0; float peb=poolPeb(p,pi0,pe0);
+  float pi0, pe0, pb0; float peb=poolPeb(p,pi0,pe0,pb0);
   // the gully's rock, and beside it ground that rises away from the water
   float up=max(gullyD(p),0.), id2, ls1; float side=mix(1.40,0.30,smoothstep(1.7,4.5,x))+0.30*smoothstep(0.05,1.1,up)+0.22*(fbm(p*1.5+2.,4)-0.45)+0.07*(fbm(p*5.+7.,3)-0.45);
   side+=scree(p,up,ls1);
@@ -297,17 +301,23 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   // The rocks' roughness of 0.2 tells the ground shader (K.matL 2) that rust is the rock's own colour and not leaf litter)
   float id, sid, up=gullyD(x), hb=fallRock(x,id), wetB=step(1.5,id), hs=scree(x,max(up,0.),sid), onB=step(p.y,hb+0.02), onS=(1.-onB)*step(0.012,hs); if(onB<0.5) id=sid; id=fract(id);
   float r=fract(id*7.3);
-  vec3 slab= r<0.30 ? vec3(0.44,0.405,0.365) : r<0.52 ? vec3(0.33,0.28,0.24) : r<0.76 ? vec3(0.25,0.243,0.237) : r<0.88 ? vec3(0.13,0.133,0.145) : vec3(0.30,0.238,0.225);
+  // (the photo's rocks, taken from it: cream white 0.45, 0.40, 0.33, orange tan 0.36, 0.21, 0.11, iron red 0.20, 0.075, 0.045, dark plum 0.13, 0.09, 0.09, slate)
+  float kd= wetB>0.5 ? 0.42+0.42*r : r; // (what the water runs over is tan or red, not white)
+  vec3 slab= kd<0.40 ? vec3(0.45,0.405,0.335) : kd<0.66 ? vec3(0.37,0.245,0.145) : kd<0.84 ? vec3(0.235,0.105,0.065) : kd<0.92 ? vec3(0.165,0.125,0.125) : vec3(0.13,0.133,0.145);
   slab*=0.72+0.5*fbm(x*9.+id*40.,4); slab*=0.9+0.2*noise(x*120.);
-  // iron has seeped in along cracks and stains whole sides rust brown, some stones all over and others hardly; pale quartz fills old cracks
-  float fe=0.65*fbm(vec2(x.x+x.y,p.y*2.2)*2.6+id*31.,4)+0.35*fbm(vec2(x.x-x.y,p.y*3.)*9.+id*13.,3), feK= r>0.76 && r<0.88 ? 0.2 : fract(id*11.7), vn=abs(fbm(vec2(x.x+0.6*x.y,p.y+0.5*x.y)*5.3+id*17.,3)-0.5);
-  slab=mix(slab,vec3(0.33,0.195,0.125)*(0.55+0.9*fbm(x*14.+id*5.,3)),0.85*smoothstep(0.62-0.26*feK,0.70-0.22*feK,fe));
-  slab=mix(slab,vec3(0.50,0.475,0.44),0.6*smoothstep(0.02,0.005,vn)*step(0.45,fract(id*3.7)));
+  // iron seeps in along cracks: orange at the edge of a stain, red brown in its middle, some stones all over and others hardly
+  vec2 f1=vec2(x.x+x.y,p.y*2.2), f2=vec2(x.x-x.y,p.y*3.); float fe=0.65*fbm(f1*2.6+id*31.,4)+0.35*fbm(f2*9.+id*13.,3), feK= kd>0.92 ? 0.15 : fract(id*11.7), f0=0.60-0.24*feK;
+  slab=mix(slab,vec3(0.40,0.235,0.115)*(0.6+0.8*fbm(x*14.+id*5.,3)),0.80*smoothstep(f0,f0+0.06,fe)); slab=mix(slab,vec3(0.200,0.078,0.048)*(0.6+0.8*fbm(x*17.+id*9.,3)),0.85*smoothstep(f0+0.07,f0+0.13,fe));
+  // old cracks: a net of dark brown lines a hand apart on the pale rocks, pale quartz in the dark ones
+  vec2 vq=vec2(x.x+0.6*x.y,p.y+0.5*x.y); vq+=0.05*vec2(noise(vq*9.+id*7.),noise(vq*9.+31.)); float vz=voronoi(vq*mix(6.,11.,fract(id*5.3))+id*17.).z, vk=smoothstep(0.075,0.015,vz)*smoothstep(0.35,0.6,noise(vq*3.1+id*23.))*step(fract(id*3.7),0.65);
+  slab=mix(slab,kd<0.66 ? vec3(0.115,0.062,0.048) : vec3(0.46,0.43,0.38),0.7*vk);
   // pebbles
-  float pi0, pe0; poolPeb(x,pi0,pe0); float pr=fract(pi0*13.1);
-  vec3 peb= pr<0.3?vec3(0.55,0.5,0.42): pr<0.55?vec3(0.36,0.33,0.3): pr<0.75?vec3(0.5,0.32,0.2): pr<0.9?vec3(0.22,0.22,0.24):vec3(0.75,0.72,0.66);
-  peb=mix(peb,vec3(0.3,0.29,0.26),0.45); peb*=(0.8+0.35*fbm(x*23.+pi0*40.,3))*(0.45+0.55*smoothstep(1.,0.75,pe0));
-  float isPool=smoothstep(0.03,-0.05,p.y)*step(3.7,x.x)*(1.-onB);
+  float pi0, pe0, pb0, pbH=poolPeb(x,pi0,pe0,pb0)-0.22+0.05*fbm(x*2.,3); float pr=fract(pi0*13.1), pu=fract(pi0*31.7);
+  // cobbles: slate grey, plum brown, olive, buff, a few rust red; the gravel the same, with white chips. All a little brown with algae
+  vec3 peb= pr<0.30 ? vec3(0.150,0.152,0.158) : pr<0.54 ? vec3(0.170,0.115,0.098) : pr<0.72 ? vec3(0.158,0.150,0.092) : pr<0.93 ? vec3(0.262,0.212,0.150) : vec3(0.205,0.108,0.076);
+  if(pb0<0.5) peb=mix(vec3(0.185,0.160,0.128),peb*(0.75+0.6*pu),0.4); else peb*=0.75+0.6*pu; // (the gravel's single stones come from a scan of river gravel, laid over this)
+  peb*=(0.72+0.5*fbm(x*mix(23.,11.,pb0)+pi0*40.,4))*(0.92+0.16*noise(x*150.))*mix(1.,0.42,pe0*(pb0>0.5 ? 0.8 : 1.)); peb*=vec3(1.,0.96,0.84);
+  float isPool=smoothstep(0.03,-0.05,p.y)*step(3.7,x.x)*(1.-onB)*smoothstep(0.07,0.03,p.y-pbH); // (what stands out of the gravel is rock: low blocks had cobbles painted on their tops)
   vec3 a=mix(slab,peb,isPool);
   // garden ground: mulch and ground cover, plus moss creeping on boulders
   vec3 ground=gardenGround(x);
@@ -341,7 +351,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
     vec3 pc= t<0.4?vec3(0.025,0.06,0.018): t<0.72?vec3(0.04,0.085,0.025): t<0.9?vec3(0.07,0.11,0.035): vec3(0.075,0.022,0.028);
     a=pc*(0.8+0.4*fbm(x*3.,3));
   }
-  alb=a; rough= pm>0.5 ? 1. : max(onB,onS)*(1.-isPool)*(1.-clamp(soil,0.,1.)*(1.-sv))>0.5 ? 0.2 : 0.6; // roughness 1 marks a plant for the renderer, 0.2 bare rock whose brown is its own
+  alb=a; rough= pm>0.5 ? 1. : max(onB,onS)*(1.-isPool)*(1.-clamp(soil,0.,1.)*(1.-sv))>0.5 ? 0.2 : isPool*pb0>0.5 ? 0.3 : 0.6; // roughness 0.3 a cobble in the pool, 1 marks a plant for the renderer, 0.2 bare rock whose brown is its own
   vec3 gg=fbmd(x*30.,3);
   nd=normalize(n+vec3(-gg.y,0.,-gg.z)*0.02);
 }

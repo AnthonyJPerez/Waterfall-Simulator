@@ -283,6 +283,84 @@ Small creek was eleven low steps in a row, all of one width, with small rounded 
 Before water is filled in, two sums on the bare ground tell whether it will stay in its bed: how wide each step is below the level the water will have there, and how large the opening is. For 40 litres a second an
 opening of about 0.07 m² is enough at a lip (Froude 1, 0.6 m/s).
 
+## Water stained by leaves (v130)
+
+- Water that leaves have steeped in takes blue most, green less, red least: the brown matter's absorption falls off evenly from blue to red. Dribbly stream's took green most (0.24, 0.39, 0.34 per metre for red, green, blue), which can't be seen
+  through a hand of water from above but dyed everything pink from under it: 124, 53, 58 in the middle of a dive. With 0.30, 0.35, 0.84 the same place is 92, 48, 28.
+- From the bank the front pool came nearer to film 57400 as well (63, 44, 34): 63, 44, 26, before 54, 36, 27.
+- **The pale stripes on the slope behind the upper pool were water.** Past the plot's edge a stream is carried on as still water wherever the ground is level enough (`outS`), and a gently uneven slope is level enough in stripes. This pool ends at its
+  bank, so `outS` is 0 in this scene: the slope is leaf litter.
+
+## White water in open shade (v130)
+
+Forest creek beside creek-through-ferns (docs/research/films/our-own). The white is the sky seen in foam, so in open shade it is dim and blue. Median colour, 0 to 255, and the brightest fifth:
+
+| Place | median | brightest fifth |
+|---|---|---|
+| film, steep run | 120, 140, 126 | 172, 194, 204 |
+| film, front | 124, 130, 134 | 171, 193, 224 |
+| ours, front drop, v129 | 146, 153, 148 | 233, 234, 236 |
+| ours, front drop, v130 | 123, 133, 143 | 216, 224, 233 |
+| ours, front right, partly in the sun, v129 | 157, 155, 149 | 204, 204, 205 |
+| ours, front right, v130 | 143, 144, 145 | 196, 198, 202 |
+
+- Foam that sends back half the light (`wht` 0.42; many layers of bubbles measure about 50 %) and a cloud of bubbles with two thirds of its light (`cldL`) bring the drop's amount of white from 48 to 34 % of the dots. The film's steep run has 36.
+- The scene's sky light is one colour for the whole wood, mixed from leaves and sky. Water in a gap sees more of the blue sky: `whtS` -1.2 gives the white more of the blue than the ground gets.
+
+## A ledge in red rock with an amber pool (v130)
+
+Film [5580682](https://www.pexels.com/video/5580682/), a stream a few metres wide over beds of red sandstone. Median colour, 0 to 255, with the darkest and brightest tenth:
+
+| Place | median | darkest tenth | brightest tenth |
+|---|---|---|---|
+| the ledge's wet face, left | 64, 35, 25 | 48, 27, 18 | 83, 45, 32 |
+| the ledge's wet face, right | 57, 36, 25 | 30, 21, 15 | 79, 50, 38 |
+| top of the bed above, under a film of water | 80, 42, 21 | 48, 28, 11 | 108, 64, 33 |
+| pool, a hand or two deep | 89, 61, 28 | 51, 36, 21 | 113, 83, 45 |
+| pool, deep and in shade | 22, 20, 17 | 13, 13, 10 | 31, 27, 24 |
+| shallow run below the pool | 100, 73, 54 | 71, 48, 32 | 144, 119, 104 |
+| broken ochre rock in front, wet, in the sun | 190, 151, 99 | 111, 69, 26 | 239, 207, 170 |
+| broken rust rock beside it | 46, 26, 17 | 24, 12, 6 | 115, 78, 51 |
+| dry slab in the sun | 217, 192, 163 | 118, 93, 68 | 238, 212, 185 |
+
+- **The pool is amber because its water is.** The same ochre stone goes from 190, 151, 99 in the air to 89, 61, 28 under a quarter of a metre: of what red keeps, green keeps 0.7 and blue 0.3. Down and up again is about 0.6 m, so blue is
+  swallowed some 1.9 per metre faster than red and green 0.6 faster. That is water stained by leaves and peat.
+- **Below the ledge lies a pool, not a floor.** Until v129 the scene had worn rock there with a hand of water on it, and the falls' white ran out over it in a fan. In the film the white curls in a pool that a bar of broken rock holds up, and
+  between the curls one looks down to the bottom.
+- **The bar is not the ledge's own rock alone:** ochre, tan, rust and brown grey side by side. It gives the foreground its shapes.
+- **The stream has a head.** It came out of a straight line at the plot's edge, behind a log. It comes in between boulders now.
+- **The grey on the wet faces was the water film's shine,** not haze and not the light. The first picture had 86, 64, 57 on the left face; without haze, beams and glow it was the same to a point. Without the film's mirrored wood (`wgl`
+  first number 0, only the weak even sheen) it is 62, 41, 36. The film of water mirrors what stands opposite, and here that is a dark wood, which the shader does not know.
+- **Reached at 120 L/s:** left face 62, 41, 36, right face 66, 41, 34, pool 104, 61, 26 before the picture was made 8 % darker, broken ochre rock 205, 126, 67. Shares from the ledge to the pool: white 20, grey 13, clear 67 % (film 12, 28, 60): our white is
+  whiter and has less half-grey round it.
+- **Low leaf curtains make a wall.** Four canopies at 3 m behind the beds closed the view with one even green. With two at 4.3 m to the sides one sees trunks, bushes and the dark between them.
+
+## Broken garden rock over a cobbled pool (v130)
+
+Measured on our own photo garden-fall-sharp (docs/research/films/our-own), a fall of about 1.2 m that somebody built. Most of it lies in shade. Median colour, 0 to 255, with the darkest and brightest tenth:
+
+| Place | median | darkest tenth | brightest tenth |
+|---|---|---|---|
+| cream block in the middle | 129, 128, 121 | 91, 81, 71 | 174, 173, 173 |
+| cream rock at the left | 125, 130, 134 | 84, 86, 83 | 161, 169, 177 |
+| wet red slab under the water | 98, 59, 42 | 55, 28, 16 | 163, 133, 120 |
+| tan rock beside the upper pool | 94, 84, 81 | 64, 47, 39 | 136, 142, 146 |
+| red rock at the top | 92, 66, 63 | 74, 50, 49 | 106, 84, 79 |
+| upright slate | 77, 85, 83 | 42, 50, 51 | 116, 124, 121 |
+| dark basalt | 55, 64, 75 | 29, 31, 33 | 92, 102, 119 |
+| the pool's floor under water | 87, 78, 70 | 53, 47, 44 | 107, 101, 95 |
+
+- **Each rock is one colour, and neighbours differ:** cream beside iron red beside slate. One tone with blotches over the whole pile reads as one lump of clay.
+- **Broken rock has flat faces that lean,** five or six to a rock, with a straight crease where two meet. Upright walls with a ragged top read as a cliff of clay. In a map of heights a face can't be steeper than a few texels wide; at 48 to 67
+  degrees from level the colours don't smear down the wall either (`LEAN` 0.45: that share of a block's sides leans).
+- **Rust sits on cream rock in clouds with a soft edge and along hairline cracks,** not as an even tint. Rock that water runs over all year is red or orange throughout.
+- **The pool's floor is round cobbles on gravel the width of a finger,** all brown under a hand of water. Cobbles with a scan of gravel painted on them looked like lumps of concrete: the scan now stays off everything smoother than the bed
+  itself (`kG` in the ground's shader, roughness 0.3 for a cobble, 0.6 for the bed).
+- **In the photo a rock three metres away has sharp edges.** Our mist began four metres from the eye and the sun's beams hung over the falls: together they laid a beige veil on the rocks. Over a garden of ten metres mist belongs behind the falls,
+  between the trunks (`hz0` 7.5 m, `shaft` 0.06, `glow` 0.05; before 4, 0.22, 0.1).
+- **Water a foot deep hardly colours the stones.** Ours swallowed blue and gave back green, so the cobbles were olive, 68, 63, 29. With a third of that loss, less green scatter and less silt (`watS`, `watC`, `mud` 0.25) grey, plum and buff stones
+  stay grey, plum and buff: 59, 53, 31. The photo's floor is still paler, 87, 78, 70; an open sky lies on it, which our wood does not have.
+
 ## A riffle over cobbles (v127)
 
 The gravel stream was three threads of water a hand deep that split round low bars. Seen from above it was a carpet of stones all of one size, with too little water to look at. The owner's photo
