@@ -705,6 +705,12 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **Mud in the sun was still caramel.** Red against blue in linear light: three muddy rivers in the sun 3.1 to 3.4 (photos on Wikimedia Commons), under cloud 1.2 to 1.4; our pool 6.0 in the sun and 2.1 in the shade. Two causes,
   both cured for every scene: mud took all of the low sun's yellow, where white water already has a camera's white balance, and it reddened the light from the bed by more than it gave back in its own colour.
   After the cure, on a graphics card: 3.0 in the sun, 1.2 to 1.6 in the shade, 2.7 in the fall.
+- **Mud in the shade was slate grey** beside tan mud in the sun, like two liquids, and the 1.2 to 1.4 under cloud above was the wrong aim: those photos are full of mirrored sky. Eight photos of rivers after rain
+  (Pexels 39457982, 39457988, 39457990, 39457992, 30271011, 17025853, 33913298, 28447779), red against blue in linear light in the dark, the middle and the light parts of the water:
+  4.4 to 7.6, 3.0 to 6.3, 1.7 to 5.6 in six of them. **The darker the mud, the browner;** it only goes grey where it mirrors the sky. Ours did the opposite: 3.3 in the sun, 1.6 at the foot of the fall, since it took all of the sky's
+  blue. The eye and a camera set themselves by what lies around, so mud now loses nine tenths of the sky's tint and half of the sun's (`K.mudN` [0.5, 0.9]; [0.5, 0] is as before). Dribbly stream's lower pool, the same moment:
+  4.7 in the sun, 4.5 at the foot, 5.0 to 5.6 elsewhere. The colour it loses is worked out from each scene's own light, so a scene with a warmer shade gets no more of it. **Failed:** 0.6 of the sky's tint (3.1 at the foot,
+  still a little grey); mud of a browner colour of its own ([0.09, 0.062, 0.034]: 7 to 11, caramel).
 - **A dropped stone's cloud** needs a tenth of the silt that loose earth has. With a hundredth it hid nothing. Now a pale wisp shows after 1 and 2 s (at most 54 steps of 255) and is gone after 5.
 - **A cloud of mud has wisps at its rim,** because the stream's own eddies push it about, as wide as the water is deep (`eddyV`). Spread evenly, as before, the same mud over the same time looked sprayed on.
 - **What earth looks like:** it is painted over the colour map with a roughness of 1 as its mark, and the ground's shader draws clods of 20 mm, crumbs of 7 and grit of 3 there. Before, the scene's rule for steep ground painted it,
