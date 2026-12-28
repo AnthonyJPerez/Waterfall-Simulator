@@ -697,7 +697,7 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   above all of Desk fountain's upright slate turned brown, with straight sides. Where the face is steeper than 50 to 60 degrees and the earth on it thinner than 4 to 8 mm, the
   map now keeps the rock's colour and gets a mark of its own (a roughness of 0.955 in place of 1), and the earth is drawn on half of the face, in smears about 15 mm wide. **Failed:** going by the slope alone, which tore holes into the front
   of a thick dam; and smears over a map that was painted brown all the same, where the rock between them stayed brown as well. The rest of the brown on Desk fountain's wet slate is the muddy water that runs down it.
-- **Brown water is silt, not grains.** A twentieth of what is washed out stays in the water as silt. It sends back light like 70 m2 of screen for each kilogram: in field data, transparency in cm times turbidity
+- **Brown water is silt, not grains.** A twentieth of what is washed out stayed in the water as silt (a hundredth now, see below). It hides like 70 m2 of screen for each kilogram: in field data, transparency in cm times turbidity
   comes to 300 to 1000, about 1 mg of silt to 1 NTU, so a white disc is lost from sight behind about 6 g of silt per square metre; light that goes on forward after each grain is worth a tenth of that.
   **Failed:** stirring silt in at only four places in a picture, mud as dark as the pool ([0.06, 0.044, 0.028]), mud that ended at the lip. Falling drops now carry the pool's mud, and white water is tinted, too
   (Kubelka and Munk 1931): foam over muddy water is tan, not white. Mud of dry earth's colour ([0.13, 0.1, 0.068]) glared like peach juice in the sun;
@@ -711,6 +711,15 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   blue. The eye and a camera set themselves by what lies around, so mud now loses nine tenths of the sky's tint and half of the sun's (`K.mudN` [0.5, 0.9]; [0.5, 0] is as before). Dribbly stream's lower pool, the same moment:
   4.7 in the sun, 4.5 at the foot, 5.0 to 5.6 elsewhere. The colour it loses is worked out from each scene's own light, so a scene with a warmer shade gets no more of it. **Failed:** 0.6 of the sky's tint (3.1 at the foot,
   still a little grey); mud of a browner colour of its own ([0.09, 0.062, 0.034]: 7 to 11, caramel).
+- **Mud was too bright and too thick,** like milky coffee: it hid the bed at once, and falls and foam turned solid tan. Three causes, cured for every scene; the switch for the first two is `K.mudK` ([0.05, 1] is nearly as before).
+  - *Five times too much silt.* A twentieth of the earth gave 2 to 3 g in a litre. Johnson Creek in Oregon carries 39 to 378 mg/L in storms ([USGS SIR 2012-5200](https://pubs.usgs.gov/sir/2012/5200/section5.html)). Our earth is grit of 3 mm;
+    a hundredth of it is silt now. That the silt hides like 70 m2/kg stays: river silt takes in 0.02 to 0.07 and scatters 0.28 to 0.50 m2/g at 555 nm ([Biogeosciences 14, 5297](https://bg.copernicus.org/articles/14/5297/2017/bg-14-5297-2017.pdf)).
+  - *White water was browned twelve times too strongly.* The rule of Kubelka and Munk wants what the grains send back, about 0.08 of what they stop; it was given all of it. On film (Pexels 14622293, 27968997, a flood over a weir in Zion) foam over muddy water
+    is off-white, and falls stay white with a light tan.
+  - *A thin cloud of bubbles shone through thick mud.* It was mixed as if it were dense foam (150 of bubbles for each metre). A cloud that sends back a part w of the light over its depth d has w / (1 - w) / d: 5 to 10 in Dribbly stream's pool.
+  - And mud was lighter than what it is made of. River mud sends back 0.15 of the light at most, and more silt than about 200 mg/L hardly makes it brighter ([HYPERMAQ](https://essd.copernicus.org/articles/14/4935/2022/)); wet earth sends back about
+    as much. Our wet earth is 0.035, so mud is now 0.034 (`K.earC`), before 0.048. Dribbly stream 75 s after a dam broke, the sunlit pool in the finished picture, linear, 0 to 100, at three places: 33, 25, 21 before; 17, 10, 7 now;
+    the sunlit top of the dam 24. Leaves on the bed can be seen again through a hand of thin mud.
 - **A dropped stone's cloud** needs a tenth of the silt that loose earth has. With a hundredth it hid nothing. Now a pale wisp shows after 1 and 2 s (at most 54 steps of 255) and is gone after 5.
 - **A cloud of mud has wisps at its rim,** because the stream's own eddies push it about, as wide as the water is deep (`eddyV`). Spread evenly, as before, the same mud over the same time looked sprayed on.
 - **What earth looks like:** it is painted over the colour map with a roughness of 1 as its mark, and the ground's shader draws clods of 20 mm, crumbs of 7 and grit of 3 there. Before, the scene's rule for steep ground painted it,
