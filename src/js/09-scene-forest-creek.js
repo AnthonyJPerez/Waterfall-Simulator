@@ -142,8 +142,11 @@ float cushion(vec2 p){ vec3 v=voronoi(p*31.); float q=clamp(1.-v.x*1.25,0.,1.); 
 void one(vec2 p, vec4 A, vec4 C, float kd, float s, inout vec4 o){ vec2 q=p-A.xy; float r=1.2*A.z; if(dot(q,q)>r*r) return; q=vec2(C.x*q.x+C.y*q.y,-C.y*q.x+C.x*q.y); float k=worn(q,A.zw,1.,s); if(k<=0.) return; float b=C.z-C.w+C.w*k, m=0.;
   if(kd>2.5){ m=smoothstep(0.10,0.45,k+0.35*(fbm(p*9.+s*30.,3)-0.5)); b+=m*0.030*cushion(p); }
   if(b>o.x) o=vec4(b,s,kd,m); }
-float stones(vec2 p, out float id, out float kind, out float mo){ vec4 o=vec4(-9.,0.,0.,0.);
-${STONES.map((b, i) => `  one(p,vec4(${b.slice(0, 4).map(num)}),vec4(${[+Math.cos(b[4]).toFixed(3), +Math.sin(b[4]).toFixed(3), b[5], b[6]].map(num)}),${num(b[7])},${num(+frac(i * 0.618034 + 0.21).toFixed(4))},o);`).join('\n')}
+float stones(vec2 p, out float id, out float kind, out float mo){ vec4 o=vec4(-9.,0.,0.,0.), A=vec4(0.), C=A; vec2 T=vec2(0.), q;
+  // (one place lies on eight of them at most. Each round looks for the next stone that reaches p, so that the stone itself is written once: a call for each of them made this shader four times as long as any other for a PC's compiler)
+  for(int j=0;j<9;j++){ int n=0;
+${STONES.map((b, i) => `  q=p-vec2(${num(b[0])},${num(b[1])}); if(dot(q,q)<${num(+(1.4402 * b[2] * b[2]).toFixed(6))}){ if(n==j){ A=vec4(${b.slice(0, 4).map(num)}); C=vec4(${[+Math.cos(b[4]).toFixed(3), +Math.sin(b[4]).toFixed(3), b[5], b[6]].map(num)}); T=vec2(${num(b[7])},${num(+frac(i * 0.618034 + 0.21).toFixed(4))}); } n++; }`).join('\n')}
+  if(n<=j) break; one(p,A,C,T.x,T.y,o); if(n==j+1) break; }
   id=o.y; kind=o.z; mo=o.w; return o.x; }
 // loose stones, from a fist to a head, one to a square of 17 cm: heaped at the water's edge, in a patch on the right bank and strewn in the bed. up: metres from the water
 float strewn(vec2 p, out float id, out float core){

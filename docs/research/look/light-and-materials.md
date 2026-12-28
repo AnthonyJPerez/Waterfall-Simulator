@@ -295,6 +295,28 @@ The gravel stream was three threads of water a hand deep that split round low ba
 - Low ribs of stones lie across the riffle about a pace apart and askew, as floods leave them, and each lets the water down a little.
 - 330 litres a second at the normal setting: 2.4 m wide, about 14 cm deep, near 1 m/s, close to the speed of its own waves. That is where a riffle's water stands in steep little waves and shows white only at the stones.
 
+## A mossy creek half a metre wide (v128)
+
+Forest creek was a stream three metres wide at 74 litres a second, seen from ten metres away: its stones, leaves and white water were all too small in the picture to be looked at. The owner's film
+[creek-through-ferns](../films/our-own/README.md) stands at the edge of a creek one can step across. The scene is that kind of place now: 6.4 x 4.8 m, 15 litres a second, a bed about half a metre wide that comes down 1.7 m in thirteen steps
+of 5 to 20 cm, between stones under thick moss, ferns, driftwood and bare soil with leaves.
+
+- **Many small steps, not a few falls.** In the film no step is higher than a hand, and the water never comes to rest between them. The bed is a line of points (place, half width) with thirteen lips across it, each askew and broken, and two or
+  three stones wedged in each lip. Between them it falls a little, so the pools are short.
+- **Medians as shown (of 255) in the film:** moss in the light 118, 134, 68, in shade 53, 59, 31, on a branch 105, 113, 56; white water 165, 177, 200, the clear run 124, 122, 136; fern in the light 102, 119, 90; driftwood 111, 100, 84; pale
+  stone 170, 175, 167; soil under leaves 103, 94, 85.
+- **White, grey and clear** (lighter than 170, 105 to 170, darker or coloured; eleven moments of the film): the steep run in the middle 32, 39, 29%, the flatter run in front 16, 45, 39, the foot of one drop of 15 cm 13, 27, 60. White turns to grey within
+  about one width of the creek below a drop, and there is no clear pool anywhere.
+- **Moss is a carpet, not a coat of paint on what lies flat.** It wraps a stone down its steep sides. Ground marked as thick moss (roughness 0.7 in the baked colour) keeps it there (`mosF`, 0: only on what lies fairly flat, as in the other scenes).
+- **Bare stone must say so.** The look lays photographed leaves on brown ground, and on a steep stone they are drawn out into stripes. Here only ground marked rough gets them (`matL` 2).
+- The ground past the plot's edge climbs as a bank there (`BANK_RISE`), or the far side ends in a level field.
+- **Wood that lies in a creek is broken.** A log with worn, rounded ends reads as a bone. Old fallen wood here has a ragged grey skin, splinters of brown heartwood at its ends, slabs split off beside it and moss in patches (`old` in the plant
+  list).
+- **The light in the film is cool, and lies on both banks but not on the steps.** With the scene's first light (low sun from one side, a sky hardly blue) every thing in our picture had a third to a half too little blue beside red, and the left
+  bank, which faces away from the sun, was black. The sun stands higher now, the sky's light is stronger and bluer, and the leaf shade (`canX`, `canZ`) is put where it covers the steps and leaves dapples on the banks. Whole picture, film and ours:
+  mean 118, 117, 99 and 116, 112, 88; saturation 0.29 and 0.32. A strip of open sky over the bed (`SKY_LANE`) is what the shaded water mirrors.
+- **White, grey and clear in our picture** (at 15 litres a second, one moment, in percent; the film's in brackets): steep run in the middle 36, 33, 29 (32, 39, 29); run in front 36, 29, 34 (16, 45, 39); tallest step with its foot 74, 15, 10 (13, 27, 60). The tall steps are too white still: in the film a sheet tears into threads with grey between them.
+
 ## Rocks that are laid by hand (v126)
 
 A rock the player drops is raised out of the height map, and the ground's shader then coloured it as it colours whatever is steep there. In Dribbly stream that is mud, and on the old log in the gap it was worn wood: a heap of
