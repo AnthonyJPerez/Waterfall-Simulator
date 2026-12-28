@@ -1,5 +1,13 @@
 # Versions
 
+## v127.1 (28 December 2026)
+
+A fix to v127, which opened slowly on PCs. The picture is the same. `dist/creek-lab.html` sha256 `00357834ca460d6d92f07d4556b9c970d4aa71d99e487663fc95330b1b7218c3`
+
+Speed
+- The search for dropped rocks in the ground's shader is one loop (`rkAll`). Version 127 wrote it out as 32 calls with noise in each, and Microsoft's compiler copies every call: Desk fountain's ground came to 512 kB there, where version 126 had 218. It is 202 now. On one PC, on a first visit, Desk fountain stood after 21 seconds in version 127, 10 in 126 and 10 now. The faster copies of all other passes, which wait in line behind the ground's, never came in 127, so every scene cost more to draw; the scenes that 127 left alone cost what they did in 126 again.
+- `npm run check` counts what every shader comes to once its calls are written out, and stops at one that is too large (`tools/lib/spread.js`).
+
 ## v127 (28 December 2026)
 
 Small water, thirteenth part: a wide riffle over cobbles, torn white, that runs out into a still pool. `dist/creek-lab.html` sha256 `e95793c3abbcd68c8cee7fd620caa54c02a3be9cc3ecec217bf46aed99904627`
