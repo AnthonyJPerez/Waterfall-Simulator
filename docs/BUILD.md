@@ -139,28 +139,34 @@ compiler for an NVIDIA chip). The picture is the same in every dot.
 So work something out just before it is used, finish it, and carry on only its result: one number for how bright the foam is, not the five it came from. In `WATER_FS` that means: patterns,
 the surface's shape, the light on the foam, the sun, the bed, the bubbles' light, the mirrors, and then all of it together. A new pattern belongs with the patterns, not before the last line.
 
-### The water in four passes
+### The water in six passes
 
 A card works dots out in blocks of 2 x 2, one triangle at a time. Where triangles are only a few dots wide, as the water's mesh is on a phone, many blocks hang over an edge, and what is worked out
 beyond it is thrown away: in one piece the water's shader ran 1.25 (Forest creek) to 1.58 times (Ledge falls) for each dot that is seen. So the mesh is drawn with a short shader, which decides where there
-is water and writes down what only the mesh knows (the distance, the slope, the current). The rest goes over the picture, three times:
+is water and writes down what only the mesh knows (the distance, the slope, the current). The rest goes over the picture, five times:
 
-| Define | Works out | Leaves in layers |
-|---|---|---|
-| `THIN` | the mesh: where water is, its slope and current | 1 to 4 |
-| `PAT` | foam, white water and bubbles as patterns | 5 to 8 |
-| `PART` and `SURF` | the surface's shape, the light on the foam, the sun | 9 to 12 |
-| `PART` and `REST` | the bed, the bubbles' light, the mirrors, all of it together | the picture |
+| Program | Defines | Works out | Leaves in layers |
+|---|---|---|---|
+| `pWaterM` | `THIN` | the mesh: where water is, its slope and current | 1 to 4 |
+| `pWatN` | `PAT`, `NET` | the foam's net | 9 and 10, until the surface needs them |
+| `pWatP` | `PAT`, `WEB` | foam, white water and bubbles as patterns, with the net from the pass before | 5 to 8 |
+| `pWatS` | `PART`, `SURF` | the surface's shape, the light on the foam, the sun | 9 to 12 |
+| `pWatR` | `PART`, `REST`, `MIR` | what the water mirrors | 13 |
+| `pWater` | `PART`, `REST`, `MIRD` | the bed, the bubbles' light, all of it together | the picture |
 
-All four are one text, `WATER_FS`, cut by `#ifdef`. Without any define it is still everything after the mesh in one shader, to compare with.
+All six are one text, `WATER_FS`, cut by `#ifdef` (`LAY` says that a pass draws into layers, `FOUR` that it fills four). Without any define it is still everything after the mesh in one shader, to compare with.
 
-Why three: a phone's chip has room for 64 numbers beside each dot, and works on half as many dots at a time when a shader needs more than 32. The water needed far more than 64, and what had no room was
+Why so many: a phone's chip has room for 64 numbers beside each dot, and works on half as many dots at a time when a shader needs more than 32. The water needed far more than 64, and what had no room was
 moved to memory and back for every dot. Half precision doesn't cure that. Each part by itself needs fewer. In milliseconds for Small creek's water at 720 x 1384 on a phone with an Arm Mali chip:
-31.2 in one piece, 19.0 in two (patterns first), 16.7 in three as here. On a desktop graphics card 0.38, 0.25 and 0.22. A cut between the bed and the mirrors was as fast, but the mirrors then read a rounded bed and slope, and 3% of the dots changed.
+31.2 in one piece, 19.0 in two (patterns first), 16.7 in three (patterns, surface, the rest). On a desktop graphics card 0.38, 0.25 and 0.22.
+In three parts at 1080 x 2080 the same phone still spent 13.2 of the patterns' 18.6 ms on the foam's net, and 8.7 of the 18.2 ms for bed and mirrors on the search for mirror images. That is why those two have passes of their own.
+
+What the net or the mirrors need from before is worked out again in their own pass, because it is less than what would have to go through layers: about 90 numbers are in use where the net begins. So what only the net needs belongs
+inside its block (after `#ifdef WEB` ... `#else`), not ahead of it, where both passes pay for it. If the net ever hands on a ninth number, it has to go into its two layers. The mirrors may not use the bed's colours.
 
 The layers belong to one texture whose layer 0 is the scene without the water. That way all need one binding, because a shader may read no more than 16 textures and the water's does.
-`E.tex(w, h, { layers: 13, first: [5, 9] })` makes such a texture: it is its own first layer, `t.lay[i]` are the single layers to draw into, `t.all` is what a `sampler2DArray` reads, and `t.first` holds views of
-its first 5 and first 9 layers alone, since a pass may not read a layer it draws into. Four layers of `rgba16f` are the most that every card can draw into at once (32 bytes a dot), and all three sets are full: two
+`E.tex(w, h, { layers: 14, first: [5, 9, 13, [9, 2]] })` makes such a texture: it is its own first layer, `t.lay[i]` are the single layers to draw into, `t.all` is what a `sampler2DArray` reads, and `t.first` holds views of
+some layers alone (the first 5, 9 and 13, and two from the 9th on), since a pass may not read a layer it draws into. Four layers of `rgba16f` are the most that every card can draw into at once (32 bytes a dot), and the sets of four are full: two
 shares from 0 to 1 are packed into one number (`both` packs, `two` unpacks). A value made in one part and used in a later one has to go through them. What takes one line to work out (`dir`, `dw`, `Fr`, `px`, the light) is worked out again instead.
 
 The last part writes every dot, also where there is no water (there it takes layer 0). So the picture need not be loaded before it. Where all four dots of a 2 x 2 block are dry, each part returns at once. Layer 0 is copied from the
