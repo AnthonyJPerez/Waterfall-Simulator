@@ -1783,7 +1783,8 @@ var<workgroup> wn: atomic<u32>;
       float ub=max(dot(u,ef), 1.4*pow(NC_G*qn,0.33333333));    // brink speed: Rouse, or the arriving speed if faster
       float cs0= uNu>0. ? sqrt(1.+min(s0*s0,29.)) : 1.;         // ((v104) 1 / cos of the slope the water arrives on)
       float wk=smoothstep(0.5,2.0,ub*ub*cs0/(NC_G*R*uCling));     // leap clear (1) or cling (0)
-      wk*=fr*smoothstep(0.8,4.,sizeWe(ub,qn/ub));               // ((v76) and too weak a stream wraps under the edge)
+      ${window.EDGE_R === 0 ? 'wk*=fr*smoothstep(0.8,4.,sizeWe(ub,qn/ub));' : `float el=qn/ub*UNIT, r0=${(window.EDGE_R > 0 ? +window.EDGE_R : 0.001).toFixed(5)};
+      wk*=fr*smoothstep(0.8,1.6,sizeWe(ub,qn/ub)*el*el/(200.*(r0+0.5*el)*r0));`} // ((v76) and too weak a stream wraps under the edge. (v126) How weak: Duez et al. 2010 measured from which speed on water leaves a wet edge of radius r0 cleanly; their curve for a wetted edge is We = 200 (r0 + e/2) r0 / e^2, e: how thick the stream is. Broken rock: r0 = 1 mm, window.EDGE_R, 0: as before. So less than about 25 cm2/s runs down the face, more than 40 leaps. It leapt from 3 on: a dam that just runs over dripped from its edge in short pieces)
       if(k==0) w.x=wk; else if(k==1) w.y=wk; else if(k==2) w.z=wk; else w.w=wk; // ((v73c) not w[k]: Mali (ARM Valhall) drivers mishandle a dynamic vector index
       float r=wk*qn; rate+=r; if(r>best){ best=r; bi=k; qb=qn; }
     }
