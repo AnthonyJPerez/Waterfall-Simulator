@@ -20,7 +20,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       // 1 unit is 10 cm here, so for water to move at its real speed it must run sqrt(10) = 3.16 times faster than in
       // the metre-scale scenes, both the falling water (pspeed) and the stream and pool (speed). That is about 26
       // small steps a frame at 60 frames a second, so this scene may take more steps a frame than the others
-      pspeed: 3.16, maxSteps: 34,
+      pspeed: 3.16,
       tall: { eye: [11, 3.3, 3.9], target: [3.4, 0.8, 3] }, eye: [8.6, 1.7, 5.2], target: [4, 0.6, 3],
       post: { exposure: 0.85 }, dof: 0.035,
       fix(t) { t[0] = clamp(t[0], 1.5, 7.5); t[2] = clamp(t[2], 1.2, 4.8); t[1] = clamp(1.3 - 0.4 * (t[0] - 2.2), 0.3, 1.2); },
@@ -68,7 +68,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     },
     // (small water) scene 3 of the lineup: a dribbly stream 12 to 28 cm wide, 0.1 to 1 L/s, 5 mm cells
     dribble: {
-      label: 'Dribbly stream', sl: { watS: [0.4,0.35,0.14], watC: [1,0.95,1.9], mud: 1.6, mudC: [0.06, 0.044, 0.028], leafN: 48, grnW: 0.8, airG: 0.8, mirC: 0.3, exposure: 1.5, con: 0.6, ambK: 4.4, canK: 0.9, canS: 0.35, canC: 0.52, canW: 0.1, canX: 1.1, canZ: 12, matC: 0.8, matU: 0.35, matV: 1, matB: 2, matM: 0.8, strk: 0.6, moss: 0.35, plS: [0.04, 1.3, 0.42], gnd: [1.22,0.95,0.92], sun: [-0.86,0.31,0.4], sunT: [1,0.79,0.58], ambT: [0.76,0.85,1.1], sunK: 2.1, hz: [0.5,0.42,0.3], hzA: 0.14, hz0: 1, hzL: 3, hzS: 1.5, shaft: 0.5, shaftL: 2, glow: 0.25, glowT: 0.9, foc: 1, focN: 0.8, focR: 0.35, back: 1.6, glint: 12, rimK: 0.6, mirK: 1, gSh: [0.9,0.98,1.06], gHi: [1.1,1,0.92], sat: 1.05, vig: 0.55 , }, plants: 'dribble', blurb: 'A small stream slipping through a gap between two mossy roots', setup: () => SCENES.dribbleWide.setup(), release: () => SCENES.dribbleWide.release(), simDt: 0.00075, maxSteps: 26, warm: 4, fov: 0.6,
+      label: 'Dribbly stream', sl: { watS: [0.4,0.35,0.14], watC: [1,0.95,1.9], mud: 1.6, mudC: [0.06, 0.044, 0.028], leafN: 48, grnW: 0.8, airG: 0.8, mirC: 0.3, exposure: 1.5, con: 0.6, ambK: 4.4, canK: 0.9, canS: 0.35, canC: 0.52, canW: 0.1, canX: 1.1, canZ: 12, matC: 0.8, matU: 0.35, matV: 1, matB: 2, matM: 0.8, strk: 0.6, moss: 0.35, plS: [0.04, 1.3, 0.42], gnd: [1.22,0.95,0.92], sun: [-0.86,0.31,0.4], sunT: [1,0.79,0.58], ambT: [0.76,0.85,1.1], sunK: 2.1, hz: [0.5,0.42,0.3], hzA: 0.14, hz0: 1, hzL: 3, hzS: 1.5, shaft: 0.5, shaftL: 2, glow: 0.25, glowT: 0.9, foc: 1, focN: 0.8, focR: 0.35, back: 1.6, glint: 12, rimK: 0.6, mirK: 1, gSh: [0.9,0.98,1.06], gHi: [1.1,1,0.92], sat: 1.05, vig: 0.55 , }, plants: 'dribble', blurb: 'A small stream slipping through a gap between two mossy roots', setup: () => SCENES.dribbleWide.setup(), release: () => SCENES.dribbleWide.release(), simDt: 0.00075, warm: 4, fov: 0.6,
       tall: { eye: [2.05, 0.72, 0.98], target: [1.07, 0.13, 0.8] }, eye: [2.0, 0.68, 1.02], target: [1.06, 0.14, 0.82], lps: SMALLW.lps('dribble'), wood: SMALLW.wood('dribble'),
       post: { exposure: 0.85 }, dof: 0.01,
       fix(t) { t[0] = clamp(t[0], 0.1, 2.3); t[2] = clamp(t[2], 0.3, 1.3); t[1] = clamp(t[1], 0.0, 0.45); },
@@ -86,7 +86,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       sound: { trickle: 0.6, plunge: 0.1, hiss: 0.15, pitch: 1.15 }
     },
     spring: {
-      label: 'Spring pool', sl: { mud: 1.5, gnd: [0.8,0.78,0.74], mirC: 0.3, exposure: 1.9, ambK: 3.4, canK: 0.7, canS: 0.5, canC: 0.44, canW: 0.1, sandK: 1, matU: 0, moss: 0.8, watS: [0.95,0.75,0.7], watC: [0.3,0.5,0.55], sun: [-0.37,0.82,0.44], sunT: [1,0.97,0.9], ambT: [0.85,0.95,1.15], sunK: 0.8, hz: [0.62,0.7,0.7], hzA: 0.22, hz0: 2.4, hzL: 5, hzS: 0.5, shaft: 0.2, shaftL: 3, glow: 0.3, glowT: 1, foc: 0.2, focN: 0.7, focR: 0.5, back: 0.2, glint: 0.12, rimK: 0.2, mirK: 1.4, gSh: [1.05,0.98,0.92], gHi: [0.95,0.98,1.08], con: 0.5, aoK: 0.5, sat: 0.9, vig: 0.4 }, plants: 'spring', blurb: 'A sandy pool welling up from below, spilling through a gap', setup: () => SCENES.springWide.setup(), release: () => SCENES.springWide.release(), simDt: 0.0018, warm: 6, fov: 0.8, maxSteps: 24,
+      label: 'Spring pool', sl: { mud: 1.5, gnd: [0.8,0.78,0.74], mirC: 0.3, exposure: 1.9, ambK: 3.4, canK: 0.7, canS: 0.5, canC: 0.44, canW: 0.1, sandK: 1, matU: 0, moss: 0.8, watS: [0.95,0.75,0.7], watC: [0.3,0.5,0.55], sun: [-0.37,0.82,0.44], sunT: [1,0.97,0.9], ambT: [0.85,0.95,1.15], sunK: 0.8, hz: [0.62,0.7,0.7], hzA: 0.22, hz0: 2.4, hzL: 5, hzS: 0.5, shaft: 0.2, shaftL: 3, glow: 0.3, glowT: 1, foc: 0.2, focN: 0.7, focR: 0.5, back: 0.2, glint: 0.12, rimK: 0.2, mirK: 1.4, gSh: [1.05,0.98,0.92], gHi: [0.95,0.98,1.08], con: 0.5, aoK: 0.5, sat: 0.9, vig: 0.4 }, plants: 'spring', blurb: 'A sandy pool welling up from below, spilling through a gap', setup: () => SCENES.springWide.setup(), release: () => SCENES.springWide.release(), simDt: 0.0018, warm: 6, fov: 0.8,
       tall: { eye: [2.9, 2.1, 0.68], target: [1.47, 1, 1.58] }, eye: [2.85, 2, 0.55], target: [1.45, 1.05, 1.6],
       post: { exposure: 0.85 },
       fix(t) { t[0] = clamp(t[0], 0.7, 3.6); t[2] = clamp(t[2], 0.5, 2.5); t[1] = t[0] > 2.75 ? 0.9 : 1.0; },
@@ -95,7 +95,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       sound: { trickle: 0.35, plunge: 0.02, hiss: 0.02, pitch: 1.3 }
     },
     slide: {
-      label: 'Rock slide', sl: { mud: 0.4, foamTau: 1.2, mirF: 0, exposure: 0.5, con: 0.7, ambK: 2.2, canK: 0.1, canS: 1.2, canC: 0.35, canW: 0.12, matC: 0.8, matV: 1, matB: 2, matK: 1, matL: 2, matU: 0, steep: 99, moss: 0.08, sun: [-0.431,0.902,-0.021], sunT: [1,0.985,0.95], ambT: [0.98,0.98,1], sunK: 1.4, hz: [0.75,0.78,0.8], hzA: 0.08, hz0: 4, hzL: 12, hzS: 0.3, glow: 0.22, glowT: 1.1, foc: 0.3, focN: 0.4, focR: 1.2, back: 0.9, glint: 1, rimK: 0.1, mirK: 1.2, gSh: [0.95,0.98,1.05], gHi: [1,1,1], sat: 0.95, vig: 0.4 , chopS: 0.4, chopF: 12,  }, plants: 'slide', blurb: 'Water sliding down a steep rock slab into a pool', setup: () => SCENES.slideWide.setup(), release: () => SCENES.slideWide.release(), simDt: 0.002, warm: 8, fov: 0.78, maxSteps: 24,
+      label: 'Rock slide', sl: { mud: 0.4, foamTau: 1.2, mirF: 0, exposure: 0.5, con: 0.7, ambK: 2.2, canK: 0.1, canS: 1.2, canC: 0.35, canW: 0.12, matC: 0.8, matV: 1, matB: 2, matK: 1, matL: 2, matU: 0, steep: 99, moss: 0.08, sun: [-0.431,0.902,-0.021], sunT: [1,0.985,0.95], ambT: [0.98,0.98,1], sunK: 1.4, hz: [0.75,0.78,0.8], hzA: 0.08, hz0: 4, hzL: 12, hzS: 0.3, glow: 0.22, glowT: 1.1, foc: 0.3, focN: 0.4, focR: 1.2, back: 0.9, glint: 1, rimK: 0.1, mirK: 1.2, gSh: [0.95,0.98,1.05], gHi: [1,1,1], sat: 0.95, vig: 0.4 , chopS: 0.4, chopF: 12,  }, plants: 'slide', blurb: 'Water sliding down a steep rock slab into a pool', setup: () => SCENES.slideWide.setup(), release: () => SCENES.slideWide.release(), simDt: 0.002, warm: 8, fov: 0.78,
       tall: { eye: [7.85, 1.7, 2.75], target: [3.8, 1.0, 2.5] }, eye: [7.7, 1.25, 1.7], target: [4.3, 1, 2.5],
       post: { exposure: 0.65 },
       fix(t) { t[0] = clamp(t[0], 0.8, 7.4); t[2] = clamp(t[2], 1.2, 3.8); t[1] = t[0] < 1.7 ? 1.95 : t[0] > 5.1 ? 0.55 : 2.0 - 0.4348 * (t[0] - 1.7); },
@@ -104,7 +104,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       sound: { trickle: 0.3, plunge: 0.4, hiss: 0.35, pitch: 1.0 }
     },
     shoal: {
-      label: 'Rock shoals', sl: { mud: 0.5, sigK: 1, exposure: 0.74, con: 0.65, ambK: 2.2, canK: 0.3, canS: 1.2, canC: 0.35, canW: 0.12, matC: 0.8, matV: 1, matB: 2, matK: 2, matL: 0, moss: 0.05, sun: [0.42,0.80,-0.42], sunT: [1,0.97,0.9], ambT: [0.96,0.98,1.02], sunK: 1.5, hz: [0.75,0.78,0.8], hzA: 0.1, hz0: 5, hzL: 14, hzS: 0.3, glow: 0.22, glowT: 1.1, foc: 0.3, focN: 0.4, focR: 1.5, back: 0.8, glint: 4, rimK: 0.1, mirK: 1.2, sat: 0.85, vig: 0.35 }, plants: 'shoal', blurb: 'A wide stream running shallow over broken rock ledges', setup: () => SCENES.shoalWide.setup(), release: () => SCENES.shoalWide.release(), simDt: 0.0025, warm: 10, fov: 0.62, maxSteps: 24,
+      label: 'Rock shoals', sl: { mud: 0.5, sigK: 1, exposure: 0.74, con: 0.65, ambK: 2.2, canK: 0.3, canS: 1.2, canC: 0.35, canW: 0.12, matC: 0.8, matV: 1, matB: 2, matK: 2, matL: 0, moss: 0.05, sun: [0.42,0.80,-0.42], sunT: [1,0.97,0.9], ambT: [0.96,0.98,1.02], sunK: 1.5, hz: [0.75,0.78,0.8], hzA: 0.1, hz0: 5, hzL: 14, hzS: 0.3, glow: 0.22, glowT: 1.1, foc: 0.3, focN: 0.4, focR: 1.5, back: 0.8, glint: 4, rimK: 0.1, mirK: 1.2, sat: 0.85, vig: 0.35 }, plants: 'shoal', blurb: 'A wide stream running shallow over broken rock ledges', setup: () => SCENES.shoalWide.setup(), release: () => SCENES.shoalWide.release(), simDt: 0.0025, warm: 10, fov: 0.62,
       tall: { eye: [7.3, 1.5, 3.7], target: [3.9, 0.55, 2.0] }, eye: [7.7, 1.5, 3.1], target: [3.6, 0.6, 2.7],
       post: { exposure: 0.8 },
       fix(t) { t[0] = clamp(t[0], 0.9, 7.2); t[2] = clamp(t[2], 1.0, 5.0); t[1] = t[0] < 3.7 ? 0.95 - 0.1 * (t[0] - 1.1) : 0.56 - 0.05 * (t[0] - 3.7); },
@@ -668,7 +668,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // counted (it builds the programs). The water runs on meanwhile, so nothing is thrown away
   let compHold = false;
   const WAYS = { draw: 'drawing', comp: 'compute', tile: 'tiles', strip: 'strips', lean: 'lean strips', pair: 'double strips' };
-  const stepsOf = (def, simDt) => Math.max(1, Math.min(def.maxSteps || 22, Math.round((def.speed || 1) / 30 / simDt)));
+  const stepsOf = (def, simDt) => Math.max(1, Math.round((def.speed || 1) / 30 / simDt));
   // every way in turn, after each has run once and the chip has been busy for hot ms; go() is one run. The ms a run of each,
   // and in t.clock whose time that is; a way that raises a graphics error counts as endless. every: no way drops out.
   // ((v107) The time is the graphics chip's own where the browser tells it (E.chipTimes: span). By the page's clock a quick
@@ -868,7 +868,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
         const S = cur.S, simDt = def.simDt * L.dtK, f = v => (v || 0).toFixed(1), n1 = L.nc1 || {}, on = n1.on, dt = 1 / 30, W = cur.water;
         // n runs of g on the GPU, end to end, after one to warm up; js: the page's own time in them
         const G = async (g, n) => { g(); await E.sync(); let js = 0; const p0 = E._np || 0, t = performance.now(); for (let i = 0; i < n; i++) { const a = performance.now(); g(); E.flush(); js += performance.now() - a; } await E.sync(); return { ms: (performance.now() - t) / n, js: js / n, np: Math.round(((E._np || 0) - p0) / n) }; };
-        const nS = Math.max(1, Math.min(def.maxSteps || 22, Math.round(dt * (def.speed || 1) / simDt)));
+        const nS = Math.max(1, Math.round(dt * (def.speed || 1) / simDt));
         const sim = () => W.stepSolver(nS, simDt), par = () => W.stepParticles(dt, cam.target, clamp), oth = () => { W.stepAir(nS * simDt); W.stepLook(nS * simDt); }, draw = () => S.draw(view, def), all = () => { sim(); par(); oth(); draw(); };
         const still = async () => { if (window.GPU_FIX === 0 || !E.fix) return; let n0 = -1, t1 = performance.now(); const t0 = t1; for (let i = 0; performance.now() - t0 < 30000; i++) { all(); if (i % 4 === 3) { await E.sync(); if (E._nfp !== n0 || i < 60 || E.fixing && E.fixing()) { n0 = E._nfp; t1 = performance.now(); } else if (performance.now() - t1 > 2500) break; } } }; // ((v102p))
         await still(); E.fixHold = true;
@@ -944,8 +944,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   function advance(dt) {
     if (falling && (falling.cur !== cur || cur.L.time >= falling.t1)) landRock(); // ((v103))
     const L = cur.L, def = cur.def, simDt = def.simDt * L.dtK;
-    // simulate in fixed steps, capped so a slow frame cannot spiral
-    const was = acc; acc += dt * (def.speed || 1); let n = Math.floor(acc / simDt); const cap = O.maxSteps || Math.max(def.maxSteps || 22, nativeOn() ? Math.ceil(0.1 * (def.speed || 1) / simDt) : 0); /* ((v96) Native: all of the frame's time, so that the water keeps its real speed) */ if (n > cap) { n = cap; acc = 0; } else acc -= n * simDt;
+    // simulate in fixed steps, 1/10 s of water at most (frame), so a slow frame cannot spiral
+    const was = acc; acc += dt * (def.speed || 1); let n = Math.floor(acc / simDt); const cap = Math.ceil(0.1 * (def.speed || 1) / simDt); /* ((v96) all of the frame's time, so that the water keeps its real speed. (v124) In every quality: with 22 to 34 steps at most the water of Dribbly stream ran at less than half its speed on a card that draws 15 pictures a second, and the drops fell faster than the water they came from) */ if (n > cap) { n = cap; acc = 0; } else acc -= n * simDt;
     if (cur.S && cur.S.por && LOOKS.simple) cur.S.por.step(); // ((v103))
     cur.water.stepSolver(n, simDt);
     freshetTick(n * simDt / (def.speed || 1)); GOALS.tick(); // ((v64))
@@ -972,7 +972,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     if (E.busy && E.busy()) { if (E.held()) last = now; return; } // WebGPU: the last frames are still being drawn ((v105) or wait for shaders, which is not the water's time)
     if (profiling) { last = now; return; }
     const L = cur.L, P = cur.P, def = cur.def, simDt = def.simDt * L.dtK;
-    const raw = (now - last) / 1000; let dt = Math.min(raw, window.LOWRES && !nativeOn() ? 0.05 : 0.1); last = now; /* ((v81) phones: 0.05; (v96) but not at Native, whose frames are longer than that) */ if (!(dt > 0)) dt = 1 / 60;
+    const raw = (now - last) / 1000; let dt = Math.min(raw, 0.1); last = now; /* (more is lost: under 10 pictures a second the water runs slower than real) */ if (!(dt > 0)) dt = 1 / 60;
     if (warmLeft > 0) {
       if (compHold) return;
 if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk || 160) * simDt) { compHold = true; L.wayPick = {}; pickWay(simDt).catch(e => { console.warn('pick:', e); if (L.nc1 && L.nc1.kn) L.nc1.kn.way = 'draw'; }).finally(() => { compHold = false; }); return; } // ((v83g))
