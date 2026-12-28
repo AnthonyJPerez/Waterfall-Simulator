@@ -682,7 +682,7 @@ void main(){
     if(uSand>0.){ float kS=uSand*(1.-kM)*(uMat2.z>0.5 ? flat_*smoothstep(0.86,0.95,nb.y) : smoothstep(0.66,0.8,nb.y))*smoothstep(0.86,0.97,ab.a); // ((v80) bare sand: fine-grained, almost without relief; (v112) up to as steep as sand stands, 34 to 40 degrees: Spring pool's mounds of it had the rock's pattern)
       c=mix(c,vec4(vec3(0.92+0.16*noise3(Pm*vec3(110.,1.,110.))),0.5),kS); dn*=1.-0.9*kS; }
     // ((v125) made things, which a scene marks with its roughness: under 0.16 no scan of rough stone on them (a desk's boards), under 0.06 a clear mirror over their colour, too (glaze, polished pebbles))
-    { float k=smoothstep(0.19,0.16,ab.a); gPol=smoothstep(0.10,0.06,ab.a); if(k>0.){ c=mix(c,vec4(vec3(1.),0.5),k); dn*=1.-k; tone=mix(tone,ab.rgb*ab.rgb,k); } }
+    { float k=smoothstep(0.19,0.16,ab.a); gPol=smoothstep(0.10,0.06,ab.a); if(k>0.){ c=mix(c,vec4(vec3(1.),0.5),k); dn*=1.-k; tone=mix(tone,mix(alb,ab.rgb*ab.rgb,gPol),k); wet*=1.-k; } } // (boards in the tone they have past the map's edge, or a straight step runs across the table; and no square stains where single drops fell)
     alb=tone*pow(max(c.rgb,1e-3),vec3(uMat.y));
     gDn=dn; n=normalize(n+dn*uMat2.y); mAO=mix(1.,smoothstep(-0.1,0.55,c.a),uMat2.w);
     // ((v121) what a film of water takes from a rough stone's light: some of what the stone sends out is thrown back at the film's upper side and has to pass the stone again. 0.565 of it leaves, so
