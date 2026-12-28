@@ -537,7 +537,7 @@ in vec3 vP; in vec2 vQ; out vec4 o;
 // ---- (v75d) materials: each a repeating tile, rgb the square root of its colour over 4 times its mean, a its relief 0..1
 // uMat: on, how strong the pattern, how much of the scene's own colour is kept, metres a scene unit; uMat2: the stone tile's
 // size (m), the relief's tilt, gravel wherever grey and flat, hollows darkened
-uniform sampler2D uMRock, uMMoss, uMLeaf, uMGrav; uniform float uShp; /* ((v120) how much finer than one dot the pictures are read: rounds that are averaged can take it */ uniform vec4 uMat, uMat2, uMat3, uMat4; uniform float uRokC; uniform float uSand, uRimK, uPebD; uniform vec4 uGlt, uWgl; uniform vec4 uWgF; uniform vec2 uAni; uniform vec4 uLogA, uLogB; uniform float uFlmB, uOutS, uMossE, uMosF, uLay, uMosG; uniform float uRkN; uniform vec4 uRkB; uniform mat4 ${RK_MATS}; // ((v82) a trunk: where it starts and its direction; the height of its middle, its radius, its length, 1)
+uniform sampler2D uMRock, uMMoss, uMLeaf, uMGrav; uniform float uShp; /* ((v120) how much finer than one dot the pictures are read: rounds that are averaged can take it */ uniform vec4 uMat, uMat2, uMat3, uMat4; uniform float uRokC; uniform float uSand, uRimK, uPebD; uniform vec4 uGlt, uWgl; uniform vec4 uWgF; uniform vec2 uAni; uniform vec4 uLogA, uLogB; uniform float uFlmB, uOutS, uMossE, uMosF, uLay, uMosG; uniform float uRkN, uErt; uniform vec4 uRkB; uniform mat4 ${RK_MATS}; // ((v82) a trunk: where it starts and its direction; the height of its middle, its radius, its length, 1)
 // uMat3.x: litter where the ground is brown
 float barkH(vec2 p){
   p.y+=0.007*(noise(vec2(p.x*13.,p.y*20.))-0.5)+0.003*(noise(p*vec2(55.,80.)+7.)-0.5);
@@ -563,6 +563,12 @@ vec4 t${m}(vec3 p, float px, vec3 w, out vec3 d){ vec4 c=vec4(0.); d=vec3(0.); v
 // much that counts against it)
 ${STONE_AX}
 float stoneW(vec3 n, vec3 m, vec3 a){ return abs(dot(n,a))-uMat4.w*max(0.6-abs(dot(m,a)),0.); }
+// ((v130) loose earth: clods of 11 mm made of crumbs of 4 and 2 mm with dark gaps between them, each size only as long as a dot of the picture (px metres) can show it. xyz: the slope of its surface; w: how high, 0 to 1)
+vec4 crumb(vec3 p, float px){ vec3 a=vec3(0.30,0.42,0.28)*clamp(1.6-px*vec3(90.,230.,520.)*1.6,0.,1.), g=vec3(0.); float h0=0.;
+  const mat3 T=mat3(0.,0.8,0.6,-0.8,0.36,-0.48,-0.6,-0.48,0.64); /* (each size turned another way: along the noise's own axes the gaps ran upright and level, like joints between bricks. Gaps between the largest lumps as well, or a stronger push from size to size, looked like folds of clay) */
+  for(int k=0;k<4;k++){ vec3 e=k==1 ? vec3(1.,0.,0.) : k==2 ? vec3(0.,1.,0.) : k==3 ? vec3(0.,0.,1.) : vec3(0.), q=T*(p+0.0007*e), n; n.x=noise3(q*90.); q=T*q+0.002*n.x; n.y=abs(2.*noise3(q*230.+5.)-1.); q=T*q; n.z=abs(2.*noise3(q*520.+11.)-1.);
+    float h=dot(a,n); if(k==0) h0=h; else g+=(h-h0)*e; }
+  return vec4(g*(0.005/0.0007),h0+0.42*(1.-a.x-a.y-a.z)); }
 vec4 stone(vec3 p, float px, vec3 n, vec3 m, out vec3 d){ float b=-9., s=0.; vec4 c=vec4(0.); d=vec3(0.); vec2 g; for(int i=0;i<9;i++) b=max(b,stoneW(n,m,stoneAx(i)));
   for(int i=0;i<9;i++){ vec3 a=stoneAx(i); float w=stoneW(n,m,a)-b+0.08; if(w<=0.) continue; w*=w; vec3 u=a.y>0.9 ? vec3(1.,0.,0.) : normalize(vec3(-a.z,0.,a.x)), v=cross(a,u);
     vec2 q=vec2(dot(p,u),dot(p,v))+(uLay>0. ? 0. : 0.31*float(i)); gPlane(u,v); vec4 t=mRock(q,px,g);
@@ -793,6 +799,9 @@ void main(){
     if(uLogB.w>1.5) gFilm*=1.-0.7*kW; // ((v126) wet wood shines little: its fibre lit up in short level dashes)
     // ((v125) made things, which a scene marks with its roughness: under 0.16 no scan of rough stone on them (a desk's boards), under 0.06 a clear mirror over their colour, too (glaze, polished pebbles))
     { float k=smoothstep(0.19,0.16,ab.a); gPol=smoothstep(0.10,0.06,ab.a); if(k>0.){ c=mix(c,vec4(vec3(1.),0.5),k); dn*=1.-k; tone=mix(tone,mix(alb,ab.rgb*ab.rgb,gPol),k); wet*=1.-k; gShine*=1.-k*(1.-gPol); } } // (boards in the tone they have past the map's edge, or a straight step runs across the table; and no square stains where single drops fell)
+    if(uErt>0.){ // ((v130) loose earth that a player has laid (04-landscape.js, pEaC, marks it with a roughness of 1): crumbs, in place of the scene's stone, moss and leaves. Its colour is read half a cell up the slope: on a steep face the usual blur mixed in what lies beside it)
+      vec4 ea=textureLod(uAlb,uv+0.5*up/uDomain,min(lod,1.)); ea.rgb*=ea.rgb; float kE=smoothstep(0.93,0.985,ea.a)*smoothstep(0.32,0.24,max(ea.r,max(ea.g,ea.b)))*(1.-rkW)*step(0.5,inP);
+      if(kE>0.01){ vec4 m=crumb(Pm,px); c=mix(c,vec4(vec3((0.45+1.15*m.w)*(1.+0.9*smoothstep(0.74,0.80,noise3(Pm.zxy*171.+7.)))),m.w),kE); dn=mix(dn,-m.xyz,kE); tone=mix(tone,ea.rgb,kE); gFilm*=1.-0.8*kE; gMos*=1.-kE; } }
     alb=tone*pow(max(c.rgb,1e-3),vec3(uMat.y));
     gDn=dn; n=normalize(n+dn*uMat2.y); mAO=mix(1.,smoothstep(-0.1,0.55,c.a),uMat2.w);
     // ((v121) what a film of water takes from a rough stone's light: some of what the stone sends out is thrown back at the film's upper side and has to pass the stone again. 0.565 of it leaves, so
@@ -3856,7 +3865,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
       S.patch = patch;
       const GU = Object.assign({ uTop: 0, uGrid: [SW, SH, R, GG], uPatch: patch, uFine: 0, uAlb: L.alb, uNrm: L.nrm, uState: L.state.a, uSimB: L.simB, uHit: S.wm ? S.wm.m.a : L.hitMap || L.impact, uHitOn: L.hitMap ? 1 : 0, uHitK: K.hitK, uWmK: [K.wmR / unit, 0.012 / unit, (view.fov || 0.9) / H, K.wmE], uGridN: [SW, SH], uTerrN: [TW, TH], uRockS: (def.rock || 0.2) / 0.2, uWetR: K.wetR * (def.rock || 0.2), uDbgG: K.dbgG || 0, uRingsOnly: 0 }, U);
       { const m = LookMats.tiles, on = m && K.mat > 0.5 ? 1 : 0; // ((v75d))
-        Object.assign(GU, { uShp: K.aaN > 0 ? K.shp : 1, uMat: [on, K.matC, K.matT, unit], uMat2: [LookMats.stones[stoneOf()] * K.matR, K.matN, K.matG, K.matH], uFace: K.faceN, uMat3: [K.matL, K.matS, K.matU, K.matB], uSand: K.sandK || 0, uRimK: cine ? K.rimK : 0, uPebD: K.pebD / unit, uGlt: K.gliA, uWhL: cine ? K.whL : 0, uGdL: K.gdL, uStC: K.stC, uWgl: cine ? K.wgl : [0, 0, 1, 1], uWgF: K.wglF, uFlmB: K.flmB * K.shn[2] * K.chute * unit, uOutS: cine ? K.outS : 0, uMossE: cine ? K.mossE : 0, uMosF: K.mosF, uMosG: K.mosG, uLay: K.matK > 1.5 ? 1 : 0, uAni: [K.ani, K.aniW], uLogA: L.trunk ? L.trunk.a : [0, 0, 1, 0], uLogB: L.trunk ? L.trunk.b : [0, 1, 0, 0], uMat4: [K.matM, K.matV, K.matD, K.matF], uRokC: K.rokC }, laidRocks(), on ? { uMRock: m[stoneOf()], uMMoss: m.moss, uMLeaf: m.leaf, uMGrav: m.grav } : {}); }
+        Object.assign(GU, { uErt: L.earthMap && L.earthMap() ? 1 : 0, uShp: K.aaN > 0 ? K.shp : 1, uMat: [on, K.matC, K.matT, unit], uMat2: [LookMats.stones[stoneOf()] * K.matR, K.matN, K.matG, K.matH], uFace: K.faceN, uMat3: [K.matL, K.matS, K.matU, K.matB], uSand: K.sandK || 0, uRimK: cine ? K.rimK : 0, uPebD: K.pebD / unit, uGlt: K.gliA, uWhL: cine ? K.whL : 0, uGdL: K.gdL, uStC: K.stC, uWgl: cine ? K.wgl : [0, 0, 1, 1], uWgF: K.wglF, uFlmB: K.flmB * K.shn[2] * K.chute * unit, uOutS: cine ? K.outS : 0, uMossE: cine ? K.mossE : 0, uMosF: K.mosF, uMosG: K.mosG, uLay: K.matK > 1.5 ? 1 : 0, uAni: [K.ani, K.aniW], uLogA: L.trunk ? L.trunk.a : [0, 0, 1, 0], uLogB: L.trunk ? L.trunk.b : [0, 1, 0, 0], uMat4: [K.matM, K.matV, K.matD, K.matF], uRokC: K.rokC }, laidRocks(), on ? { uMRock: m[stoneOf()], uMMoss: m.moss, uMLeaf: m.leaf, uMGrav: m.grav } : {}); }
       // ((v85) the still part, into target t: the rows sc of it, or the window w (its size and corner in w.uRes) of a larger picture)
       const still = (t, sc, g3, w, hit) => { if (GK && t === GK.t) GK.v = (GK.v || 0) + 1; const u = w ? Object.assign({}, U, w) : U, gu = w || hit ? Object.assign({}, GU, w, hit ? { uHit: hit } : null) : GU; // ((v103m) hit: the copy of the wet map to use)
         E.draw({ p: pSky, U: u, target: t, sc, clearDepth: !sc, depth: 'always', depthWrite: true });

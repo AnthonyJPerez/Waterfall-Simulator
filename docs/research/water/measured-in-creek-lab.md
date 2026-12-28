@@ -660,6 +660,25 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   inside Jolt. The other traps, and Rapier's, are in [../engines/libraries.md](../engines/libraries.md) and in the comments of `src/js/18c-stones-and-logs.js`.
 - **A dropped boulder** (4510319): the crown's rim opens to 2.8 to 3.3 rock widths, strands reach about 3.5 widths up, the jet passes 5.5 widths and is about 0.85 wide.
 
+## Loose earth and brown water
+
+- **What the Pile tool lays is loose earth** (`window.EARTH`: grain in metres, slope it stands at under water, slope when damp; 0 = it holds for ever, as up to version 129). Each fifth of a second water takes
+  grains by the pull it has on its bed (they start at a Shields number of 0.047; Meyer-Peter and Müller 1948) and lets them settle where that pull ends. The volume taken out of one cell comes down in the
+  next (Exner). Packed earth, dropped rocks and the scene's own ground are firm.
+- **A dam of it breaks like one of sand in a flume:** nothing while the pool fills, a V-shaped notch where the first water runs over, then a rush that fades. In Dribbly stream at 0.5 L/s, on a graphics card: one
+  layer lets a jet through after 3 to 4 s and nearly the whole fall by 14 to 20 s; four layers get their notch 45 s after they were laid, the most water at 76 s (0.97 L/s), and the pool is normal again at 220 s.
+- **It has to rest when it is laid.** The tool heaps earth at up to 58 degrees, and earth stood at 32 under water: a dam sank from 297 to 271 mm before any water had reached its top. Now it stands at 40 degrees
+  under water and 50 when damp (published angles: soil 30 to 45, crushed stone 45; poured pebbles above, 35 to 39), and slides to that slope within the first two seconds, without making mud.
+- **Brown water is silt, not grains.** A twentieth of what is washed out stays in the water as silt. It sends back light like 70 m2 of screen for each kilogram: in field data, transparency in cm times turbidity
+  comes to 300 to 1000, about 1 mg of silt to 1 NTU, so a white disc is lost from sight behind about 6 g of silt per square metre; light that goes on forward after each grain is worth a tenth of that.
+  **Failed:** stirring silt in at only four places in a picture, mud as dark as the pool ([0.06, 0.044, 0.028]), mud that ended at the lip. Falling drops now carry the pool's mud, and white water is tinted, too
+  (Kubelka and Munk 1931): foam over muddy water is tan, not white. Mud of dry earth's colour ([0.13, 0.1, 0.068]) glared like peach juice in the sun;
+  wet it is half as light, and greyer (`K.earC`; as brown as the earth itself, the pool looked like orange juice).
+- **A cloud of mud has wisps at its rim,** because the stream's own eddies push it about, as wide as the water is deep (`eddyV`). Spread evenly, as before, the same mud over the same time looked sprayed on.
+- **What earth looks like:** it is painted over the colour map with a roughness of 1 as its mark, and the ground's shader draws crumbs of 11, 4 and 2 mm there. Before, the scene's rule for steep ground painted it,
+  as banded clay with moss. The mark is read half a cell up the slope: the usual blur let the scene's stone back in on steep faces. **Failed:** crumbs along the noise's own axes,
+  which looked like brickwork, and dark gaps between the largest clods as well, which looked like folds of clay.
+
 ## Plants beside the water
 
 - **Greens on film are far less green than drawn ones.** Red against green (as the picture stores them) in the owner's films: ferns and creek plants 0.82 to 0.84 at every brightness (creek-through-ferns), a

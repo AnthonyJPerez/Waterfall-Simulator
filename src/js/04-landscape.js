@@ -254,7 +254,7 @@ void main(){ ivec2 b=ivec2(gl_FragCoord.xy)*uK; vec4 a=vec4(0.);
   // The water's bed follows at once, which costs next to nothing. The picture's ground with its shadows and plants follows when 3 mm have come together, half a second apart at least, for that is a whole
   // new picture of it. Where earth is washed out the water turns brown (L.earth.mud, S.stir in 18-look.js).
   // The scene's own ground, dropped rocks and packed earth (Pack) are firm. window.EARTH = [grain in metres, slope it stands at under water, and above]; 0: earth holds for ever, as before)
-  const EAR = window.EARTH === 0 ? null : window.EARTH || [0.003, 0.84, 1.2], eaU = cfg.unit || 1; let pEaO = null, pEaQ = null, pEaM = null, pEaT = null, pEaZ = null, pEaB = null, pEaR = null, eaBd = null, eaA = null, eaB = null, eaQ = null, eaS = null, eaOn = false, eaT = 0, eaAsk = false, eaDue = false, eaAge = 0, eaNew = 0;
+  const EAR = window.EARTH === 0 ? null : window.EARTH || [0.003, 0.84, 1.2], eaU = cfg.unit || 1; let pEaO = null, pEaQ = null, pEaM = null, pEaT = null, pEaZ = null, pEaB = null, pEaR = null, eaBd = null, eaA = null, eaB = null, eaQ = null, pEaC = null, eaS = null, eaOn = false, eaT = 0, eaAsk = false, eaDue = false, eaAge = 0, eaNew = 0;
   const EAH = `#version 300 es
 precision highp float; precision highp sampler2D;
 in vec2 vUV; out vec4 o; uniform sampler2D uE, uS, uB, uQ, uFine; uniform vec4 uBrush, uEa, uEb; uniform vec2 uDomain; uniform int uM;
@@ -286,6 +286,11 @@ void main(){ vec4 e=texelFetch(uE,ivec2(gl_FragCoord.xy),0); vec2 p=vUV*uDomain,
     pEaT = E.program(EAH + `void main(){ vec2 M=vec2(textureSize(uE,0)), p=vUV*M-0.5, i=floor(p), f=p-i; ivec2 a=ivec2(i), N=ivec2(M)-1; ivec2 k0=clamp(a,ivec2(0),N), k1=clamp(a+1,ivec2(0),N);
   o=vec4(texelFetch(uFine,ivec2(gl_FragCoord.xy),0).r+mix(mix(texelFetch(uE,k0,0).y,texelFetch(uE,ivec2(k1.x,k0.y),0).y,f.x),mix(texelFetch(uE,ivec2(k0.x,k1.y),0).y,texelFetch(uE,k1,0).y,f.x),f.y),0.,0.,1.); }`);
     // ((v130) its colour, over the scene's own: brown crumbs, and no moss, leaves or layers of old clay on fresh earth. In the colour map's fourth number, how rough it is, earth has 1, which tells 18-look.js (uErt))
+    pEaC = E.program(EAH + `float th(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
+float tn(vec2 x){ vec2 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(th(i),th(i+vec2(1,0)),f.x),mix(th(i+vec2(0,1)),th(i+vec2(1,1)),f.x),f.y); }
+void main(){ vec2 M=vec2(textureSize(uE,0)), p=vUV*M-0.5, i=floor(p), f=p-i, m=vUV*uDomain*uEa.x; ivec2 a=ivec2(i), N=ivec2(M)-1; ivec2 k0=clamp(a,ivec2(0),N), k1=clamp(a+1,ivec2(0),N);
+  float x=uEa.x*mix(mix(texelFetch(uE,k0,0).x,texelFetch(uE,ivec2(k1.x,k0.y),0).x,f.x),mix(texelFetch(uE,ivec2(k0.x,k1.y),0).x,texelFetch(uE,k1,0).x,f.x),f.y), w=smoothstep(0.0015,0.005,x+0.004*(0.6*tn(m*70.)+0.4*tn(m*190.)-0.5));
+  float n=0.5*tn(m*9.+3.)+0.3*tn(m*31.)+0.2*tn(m*83.); vec3 c=mix(vec3(0.062,0.043,0.026),vec3(0.155,0.106,0.062),smoothstep(0.25,0.75,n)); /* (Munsell 10YR 3/3 to 4/3) */ o=vec4(sqrt(c)*w,w); }`);
     pEaZ = E.program(EAH + `void main(){ vec4 e=texelFetch(uE,ivec2(gl_FragCoord.xy),0); o=vec4(e.x,0.,e.zw); }`);
     // 16 x 16 fields to read back: the most the ground has changed, the most loose earth, the most that is on its way, and how much was washed out on average
     pEaR = E.program(EAH + `void main(){ vec2 T=vec2(textureSize(uE,0))/16.; vec2 b=floor(gl_FragCoord.xy)*T; vec4 m=vec4(0.); for(int j=0;j<24;j++) for(int i=0;i<24;i++){ ivec2 c=ivec2(b+(vec2(float(i),float(j))+0.5)*T/24.); vec4 e=texelFetch(uE,c,0); m=vec4(max(m.xyz,vec3(abs(e.y),e.x,texelFetch(uQ,c,0).z)),m.w+e.z/576.); }
@@ -397,6 +402,7 @@ ${SEAT}    o=vec4(uBrush.x,z0+sz/sw+0.3*uBrush.w,uBrush.y,uBrush.z); } }`);
   L.rebake = function (keepBed) { // (keepBed: washed earth has changed the water's bed already)
     if (!keepBed) E.pass(pDown, { uFine: L.terr, uSimTexel: [1 / SW, 1 / SH], uDomain: cfg.domain }, L.simB);
     E.pass(pBakeAlb, { uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, L.alb);
+    if (eaOn && pEaC) E.draw({ p: pEaC, U: { uE: eaA, uEa: [eaU, 0, 0, 0], uDomain: cfg.domain }, target: L.alb, blend: 'cover' });
     E.pass(pBakeN, { uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, L.nrm);
     if (/#define TEX_LOD/.test(cfg.glsl)) { E.genMips(L.alb); E.genMips(L.nrm); }
     readRocks();
