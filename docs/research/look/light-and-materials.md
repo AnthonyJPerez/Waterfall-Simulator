@@ -472,6 +472,7 @@ white front; ours were 115, 113, 102 and 156, 153, 145. Blue over red is 1.35 wh
   that the right half and the far end lie in it and the boulders and the pool in front in the sun, as in the photo.
 - **A wide stream lies under open sky.** The mirrored sky was a closed forest with one opening where the stream leaves. A stream 5 m wide has a lane of open sky along its whole length, right
   overhead as well. `SKY_LANE` in a scene's own file opens one along that direction (07-creek-kit.js); its number is the half width over the height, 0.45 here.
+- **With all three** the riffle's middle is 85, 90, 92 and its white front 163, 162, 156. Between the white it is still darker than the photo's (median light 89 against 110), which has more torn water.
 - **Fine structure was not what was missing.** The differences between dots 1, 2, 4 and 8 dots apart were already as large as in the photo (16, 8, 8, 9 against 16 to 19, 9, 9, 9).
 
 ### A still pool has no sparkle of its own (v127)
