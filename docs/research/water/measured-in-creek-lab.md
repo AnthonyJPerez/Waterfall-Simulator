@@ -231,13 +231,28 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   | [0.004, 0.7] | 8, 58, 34 | 34, 51, 16 | 3, torn flecks |
   | [0.008, 0.5] | 14, 65, 21 | 44, 46, 10 | 10, one flat patch with cut edges |
 
-  Still missing: the photo's many tiny glints with dark gaps between them (contrast from dot to dot 0.17 of the mean, ours 0.15), and its blue-grey in place of our beige.
-- **Small mirroring facets.** Between the white our water was a smooth pane, because waves finer than the picture's dots were left out. In the photo every dot or two is a facet of its own: one mirrors the sky, the next the dark bank. So
-  where N goes from 0.15 to 0.8 the surface gets tilts by chance, up to 0.6 steep, 1.5 dots wide and never under 2 cm (`fct`; first number 0: none). Contrast from dot to dot across the riffle, as a share of its mean light: 0.10 without,
-  0.15 with them, about 0.17 in the photo; the beige water between the white takes on the sky's blue.
-  **Off for now** (first number 0). In motion it read as confetti: pale blue bits with hard edges, evenly strewn over the clear water as well, where the photo's sparkle sits inside the broken white. The change from picture to picture,
-  over the spread in time, was 0.98 (real riffles 0.75 and 0.89, without facets 0.83), and on Rock shoals' clear slab at 120 L/s the facets mirrored the trees as round green spots, a few of them even at half the strength. Next to try:
-  facets only as far as there is air in the water. Part of the photo's grain is the phone's own sharpening.
+  The photo's many tiny glints with dark gaps between them, and its blue-grey in place of our beige, come from the next two points.
+- **A grainy layer of light on torn water** (`fct`, `fcA` to `fcE`; first number of `fct` 0: none). Between the white our water was a smooth pane, because waves finer than the picture's dots were left out. In our photo of a riffle torn
+  water is a body of its own: nothing of the bed shows, it is blue-grey in the shade (111, 124, 137) and white in the sun (181, 180, 183), and it changes from one dot to the next by 0.24 to 0.32 of its light. So where N goes from 0.4
+  to 1.2 a thin layer with the light of foam, sun and sky each with its own shadow, lies on the water in grains 1.2 dots wide, and the same grain breaks up the foam there. In the gravel stream's riffle, sun only:
+
+  | | light, darkest tenth, middle, brightest tenth | red, green, blue | step to the next dot |
+  |---|---|---|---|
+  | photo, in the sun | 98, 181, 235 | 181, 180, 183 | 0.24 |
+  | with the layer | 78, 146, 217 | 145, 148, 146 | 0.22 |
+  | one tone of foam's light, no grain in the foam | 85, 179, 234 | 179, 181, 179 | 0.13 |
+
+  From picture to picture (1/30 s) the riffle changes by 23 of 255; real riffles by 22 to 24. What it took:
+  - Grains drawn out along the water's way over 0.015 s, like a camera's shutter. As dots they trembled (33 of 255).
+  - The light of foam, not of the sky alone. In the sky's light Forest creek and Rock shoals got a lavender veil.
+  - Patches 8 cm wide with clear gaps between, for eddies come up in bursts. An even cover looked like milk.
+  - Finer grains near the eye (from 2.5 mm) and a fifth of the cover seen from straight above. With 7 mm and three fifths the clear water over Rock shoals' red stones at 480 L/s looked as if wool lay on it.
+  Forest creek at 74 L/s changes in 9% of its dots, mostly in the runs between the drops; Garden falls at 34 L/s not to be seen, because its pools are calm.
+- **What failed before: small mirroring facets,** a tilt by chance for every dot or two. In motion it read as confetti: pale blue bits with hard edges, evenly strewn over clear water as well. The change from picture to picture, over the
+  spread in time, was 0.98 (real riffles 0.75 and 0.89), and on Rock shoals' clear slab at 120 L/s the facets mirrored the trees as round green spots. Part of the photo's grain is the phone's own sharpening.
+- **A small creek between ferns** (`our-own/creek-through-ferns.mp4`, outlines by eye, 11 pictures; white over 170 of 255, grey 105 to 170): its steep run is 32% white, 39% grey, 29% clear, the flatter run below 16, 45, 39, the foot of a
+  drop of about 15 cm 13, 27, 60 with the stones in it. After a drop it goes from white to grey within one width of the creek, and the next small step feeds it again: there is no clear pool in the whole picture. Its colour is
+  (147, 166, 185) where it is steep and (135, 149, 160) below. From picture to picture it changes by 22 to 27 of 255.
 - **Springs:** water that comes up through loose sand does so equally fast all over the opening. Taken as out of a long pipe, twice as fast in the middle, its heaps in Spring pool at 6 L/s were 8 to 18 mm high and 11 cm wide, so
   steep that each was a lens with its focus above the bed: rings and spirals in place of the sunken leaves. Now 3 to 5 mm.
 
