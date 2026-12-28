@@ -1,5 +1,40 @@
 # Versions
 
+## v126 (28 December 2026)
+
+Small water, twelfth part: a creek of steps between broken boulders, a spring under mossy roots, grey cobbles. `dist/creek-lab.html` sha256 `bc45d199ba3fc8702849ac55ecfa3b286be73273573393e6132a78ec5b25b8ce`
+
+Small creek
+- It is a new place, after film 41600391: four short runs over stones and one real fall of 0.7 metres, between a great pale boulder, a slab of wet schist and stones of four kinds. An old dead root stands beside the fall. The normal flow is 40 litres a second (it was 21), because the film's creek carries about that much. Its shape has no switch.
+- Its rock has the scans of split rock and keeps its colour on steep sides (`matK`, `stC`), brown rock grows no carpet of leaves (`matL: 2`), and the sun comes from the viewer's side, so the faces you see are lit.
+
+Spring pool
+- It is a new place too, after films of forest springs: a basin of brown silt and sunken leaves under a mossy bank with bare roots, with pale sand only where the water wells up. The water is clear and a little olive where it was teal (`watS`, `watC`), and the sun reaches the bed. Sunken leaves lie on the bed, not on its steep sides.
+
+Gravel stream
+- A third of the cobbles are plain grey, as on the owner's photo of a cobble riffle.
+
+Rock slide
+- The sun and the sky's light come from the viewer's side, so its slabs show their cracks and grain instead of a white glare (scene settings `sun`, `sunK`, `ambK`).
+- It sounds like the metre-high fall it is since 125, not like a slide.
+
+Dropped rocks
+- A rock you drop is a stone of its own to look at: its own tone, a broken shape, grain at its own size, and a dark gap where it meets the next one. A heap of them was one smooth lump in the colour of the ground, in Dribbly stream reddish brown (`rkOn`, 0 for as before).
+- Its tone comes mostly from the ground round the spot where it lands: red in Rock shoals, slate in Desk fountain, grey in Dribbly stream, where the ground is soil (`rkB`, 0 to 1).
+- The last 128 rocks are drawn that way.
+
+Water over a dam, all scenes
+- Water that trickles over an edge clings to the rock and runs down it as a clear, wet film. It leaves the edge only when it is thick and fast enough, by a measured law (`EDGE_R`). Before, the face looked dry, with short white pieces hanging in front of it (`wfl`).
+- The bright line where water meets a stone is as wide as in nature, about 3 millimetres. It was six dots wide, a pale blue cord round every pool (`mnW`, 0 for as before).
+- No round white ball stands at the foot of Rock slide's upper fall any more (`TUFS`).
+
+Speed
+- On phones the water moves in one stage in place of two, with the same water: a picture takes 13 to 14 % less time in Small creek with stones, timed on a phone (`window.WATER_STAGES = 2` before loading puts the old way back). Desktops keep two stages.
+- On a desktop card a picture costs the same as in 125 with the view still (Small creek, Spring pool, Dribbly stream, Rock slide). While the view turns, Small creek is about a fifth dearer and Dribbly stream with a dozen dropped rocks about a tenth. The new places are not timed on a phone yet.
+
+Plants
+- Big trees on a slope stand in the ground on their lower side too.
+
 ## v125 (28 December 2026)
 
 Small water, eleventh part: a table fountain of stacked slate, a pool that spills through a notch in worn bedrock, cobbles of every colour. `dist/creek-lab.html` sha256 `0501456370df8ea727e7f949978838e94f406e8f987841a9c5e6ff88e9fb4758`
