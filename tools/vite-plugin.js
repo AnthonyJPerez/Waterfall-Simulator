@@ -19,5 +19,5 @@ module.exports = () => [{
     const page = bundle['index.html'].source, emit = (fileName, source) => this.emitFile({ type: 'asset', fileName, source }); let one = page; delete bundle['index.html'];
     for (const id in PARTS) { const [file, make] = PARTS[id], text = make(), was = one; emit('site/' + file, text); one = one.replace(new RegExp('(<script id="' + id + '"[^>]*) data-src="[^"]*">'), (m, a) => a + '>' + text); if (one === was) this.error('src/index.html has no place for ' + file); }
     emit('creek-lab.html', one); console.log('dist/creek-lab.html', Buffer.byteLength(one), 'bytes, sha256', P.sha256(one));
-    emit('site/index.html', '<!DOCTYPE html>\n' + page.replace(/<title>[^<]*<\/title>/, '<title>Creek Lab v' + require('../package.json').version.split('.')[0] + '</title>')); } },
+    emit('site/index.html', '<!DOCTYPE html>\n' + page.replace(/<title>[^<]*<\/title>/, '<title>Creek Lab v' + require('../package.json').version.replace(/(\.0)+$/, '') + '</title>')); } },
 }];

@@ -1,15 +1,16 @@
 // node tools/check.js: what can be checked without a browser. The page builds (every script parses, every import is there), no script uses a
 // name that it neither makes nor imports, every script is in the page, every picture is the one manifest.json describes, every shader in the index has its code and no
-// number too large for half precision, and nothing private is in the source or in what people read.
+// number too large for half precision and no more calls than a PC's compiler can write out in good time, and nothing private is in the source or in what people read.
 'use strict';
-const { tooBig } = require('./lib/convert'), { hidden } = require('./lib/hidden'), P = require('./lib/page'), fs = require('fs'), cp = require('child_process');
+const { tooBig } = require('./lib/convert'), { hidden } = require('./lib/hidden'), { spread, SPREAD_MAX } = require('./lib/spread'), P = require('./lib/page'), fs = require('fs'), cp = require('child_process');
 if (!fs.existsSync(P.at('node_modules/vite'))) { console.error('run `npm ci` first: the build and this check need the packages'); process.exit(1); }
 let bad = 0; const fail = m => { bad++; console.error('FAIL', m); };
 const js = fs.readdirSync(P.at('src/js')).map(f => 'src/js/' + f), css = fs.readdirSync(P.at('src/css')).map(f => 'src/css/' + f), main = P.read(P.at('src/main.js')), html = P.read(P.at('src/index.html'));
 for (const f of js) if (!main.includes("'./" + f.slice(4) + "'")) fail(f + ' is in no page: name it in src/main.js');
 for (const f of css) if (!html.includes('"./' + f.slice(4) + '"')) fail(f + ' is in no page: name it in src/index.html');
 try { P.readAssets(); } catch (e) { fail(e.message); }
-let n = 0; try { const gone = [], w = P.readShaders(gone); if (gone.length) fail(gone.length + ' lines in shaders/index.jsonl name a text that is not there: npm run shaders -- --tidy takes them out'); for (const k in w) { n++; if (!/^[0-9a-f]{16}$/.test(k) || !w[k].fs) fail('shader ' + k); const big = w[k].half && tooBig(w[k].half); if (big) fail('shader ' + k + ': its half-precision copy holds ' + big + ', more than 16 bits can (65504), so the browser refuses it'); } } catch (e) { fail(e.message); }
+let n = 0; try { const gone = [], w = P.readShaders(gone); if (gone.length) fail(gone.length + ' lines in shaders/index.jsonl name a text that is not there: npm run shaders -- --tidy takes them out'); for (const k in w) { n++; if (!/^[0-9a-f]{16}$/.test(k) || !w[k].fs) fail('shader ' + k); const big = w[k].half && tooBig(w[k].half); if (big) fail('shader ' + k + ': its half-precision copy holds ' + big + ', more than 16 bits can (65504), so the browser refuses it');
+  const all = Math.max(spread(w[k].fs), spread(w[k].vs || '')); if (all > SPREAD_MAX) fail('shader ' + k + ' comes to ' + all + ' statements once every call is written out (' + SPREAD_MAX + ' at most): a PC takes seconds over it. Put a call that is written many times into a loop (tools/lib/spread.js)'); } } catch (e) { fail(e.message); }
 // what people read (the pages in docs/, their scripts, the rules and skills) is public too, and holds links to other people's films and papers, never the files.
 // The owner's own photos and videos have one folder, and hold no place, date or camera
 const under = d => fs.readdirSync(P.at(d), { recursive: true, withFileTypes: true }).filter(e => e.isFile()).map(e => (e.parentPath || e.path).slice(P.ROOT.length + 1).replace(/\\/g, '/') + '/' + e.name);

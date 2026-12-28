@@ -413,8 +413,19 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   its flow runs on that slope, but no faster than it can have become since the edge. Below 0.3 cm²/s it gathers in threads; over 30 to 60 it is left to the falls.
   **It has no white of its own.** Water that clings is 1 to 2 mm deep and takes in no bubbles. Three patterns were tried on it and taken back: white with a grain of 13 mm was paper with stepped edges; white in
   fine streaks was chalk over the moss of Forest creek's standing stone (3.4% white where the wet rock has 0.1) and down Rock shoals' red block (9.8% against 0.7); light gathered into fine lines in the rock's
-  own colour (`wfm`, last number, 0.7) looked like grooves, corrugated iron on the red block, and shimmered at 15 pictures a second. On film 2774017 thin water runs in a few threads in the hollows of the rock,
-  and the wet rock beside them shines in broad patches.
+  own colour looked like grooves, corrugated iron on the red block, and shimmered at 15 pictures a second. On film 2774017 thin water runs in a few threads in the hollows of the rock, and the wet rock beside them
+  shines in broad patches.
+- **A thin film gathers in threads** (`wfm`, last number, 0: none; `wft`: 12 mm wide, a ripple in them 0.16 s of its way long, a tenth more mirror than a flat film, half of the open sky where the rock lies in
+  shade). A front of water that breaks up on a steep wall leaves threads 2 to 3 cm apart, whatever the size of the wall (contact line instability; surface tension sets it), and what gathers them is the finer
+  rock, which the solver's cells don't have. So the threads are noise that lies still in the rock's place, 25 cm long down the slope, in bundles four times as wide with wet rock between, more of them the
+  more water runs (up to 5 cm²/s). Only the ripples in them move. Round sides, and light: a thread is a bent lens that takes in the open sky from a wide part, so it is bright even on a wall in deep shade. No white.
+  Threads finer than two dots are left out, or a far stone looks combed. Tried and taken back: ripples 3 cm long at any speed (a herringbone where fast water ran past the picture's own steps), threads
+  without bundles (even stripes on Forest creek's standing stone). From picture to picture the dam's face changes by 5.7 of 255 on the left stone, 5.4 without threads.
+- **Where more than a few cm²/s run, the threads close** (`wtq`: from 1 to 6 cm²/s; how bright and how round what stays is). Threads are what a film breaks into when it has too little water to stay whole. Hartley and
+  Murgatroyd (1964) put that limit at 1.69 (μρ/g)^0.2 (σ(1 − cos θ))^0.6 kilograms a second for each metre of width: 0.9 to 1.5 cm²/s for water that meets the rock at 40 to 60 degrees (later measurements put it lower still).
+  With threads at every flow, and more of them the more ran, a sheer wall under a full dam (Dribbly stream at 2 L/s) had a comb of evenly spaced upright bars with square feet, and they jumped sideways at 15 pictures a
+  second. A map of the flow showed 3 to 30 cm²/s exactly there, and under 1 to 3 on the logs and stones where the threads looked right. Now a few broad, soft tongues over the wide hollows are left there, as on film
+  2774017. At twice their brightness and roundness (`wtq` 1, 3.5) the bars begin to show again.
 - **When water leaves an edge and when it runs down the face** (`EDGE_R`, the edge's radius in metres; 0: the rule before). Water leapt from 3 cm²/s on, a film 1 to 2 mm deep, and a dam that just ran over
   dripped from its edge in short white pieces. [Duez, Ybert, Clanet and Bocquet 2010](https://arxiv.org/abs/0910.3306) measured from which speed on water lets go of an edge: the limit grows with the
   edge's radius r and falls with the square of the sheet's thickness e. Fitted to a wetted edge, We = 200 (r + e/2) r / e². With r = 1 mm, broken rock, water clings up to about 25 cm²/s and leaps clean from
