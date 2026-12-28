@@ -583,5 +583,22 @@ Of the dots of a picture where green is the strongest colour, how much red and b
 - **Haze over two metres of air is a dirty lens.** Beams and mist (`shaft` 0.5, `glow` 0.25, `hzA` 0.14) laid a beige veil over the far pool and took the depth out of the picture. Film 57400 has none; at 0.1, 0.1 and 0.05 the dark bank and
   the mirrored wood came back.
 - **A pool must end at something.** Once it was sharper, the upper pool ended in a straight level line, the plot's edge. A fallen, mossy log lies there now, half in the water.
-- **White water did not turn blue by its own colour.** Forest creek's white in front is 181, 180, 176, the film's 124, 134, 142. Taking most of the neutral rule away (`whtN` 0.85 to 0.2) and a third of the brightness (`wht` 1.1 to 0.75)
-  gave 173, 175, 172. So it is the amount and the smoothness of the white, not its tint: left as it was.
+
+### White water: how bright, and how blue in the shade (v129)
+
+- **Ours sent back more light than fell on it.** Foam returned 130 % of the sky's light, the cloud of bubbles under it 116 %. Measured foam returns less: whitecaps 20 to 55 % as the wave breaks (Koepke 1984), several layers of foam
+  about 50 %, a ship's bow wave 50 to 75 % ([Dierssen 2019](https://www.frontiersin.org/articles/10.3389/feart.2019.00014) lists them). Now 76 % for foam (`wht`) and 58 % for the cloud (`cldL`). It showed as white that stays flat at
+  the top of the tone curve, whatever its shape.
+- **White water in the shade is blue.** A camera is balanced for the sun, so what only the sky lights shows the sky's colour. Median colour of white water in our own photos, by brightness (0 to 255):
+
+| Photo | light | 120 to 160 | 160 to 200 | 200 to 240 |
+|---|---|---|---|---|
+| garden-fall-sharp, pool | shade | 126, 150, 179 | 146, 177, 211 | 206, 213, 227 |
+| garden-fall-sharp, lower fall | shade | 127, 142, 169 | 154, 182, 217 | 180, 213, 247 |
+| cobble-riffle-sharp | half and half | 132, 140, 149 | 174, 177, 182 | 217, 217, 216 |
+| gorge-ledge-sharp | bright cloud | 140, 140, 133 | 179, 180, 180 | 217, 221, 223 |
+| leafy-creek-sharp | sun through leaves | 142, 139, 122 | 177, 177, 170 | 212, 215, 224 |
+
+- So the neutral rule of v106 is right for the sun's light and wrong for the sky's. Foam, sheets and drops lose 85 % of the sun's tint (`whtN`) and only 20 % of the sky's (`whtS`).
+- **What did not help:** halving the light on the cloud alone took 4 of 255 off Forest creek's white foot, and the falling water in front of it adds 3. The foam on top makes nearly all of it: with the foam at a quarter of its light the same
+  place went from 161, 157, 144 to 115, 109, 91.
