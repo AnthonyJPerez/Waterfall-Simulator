@@ -114,7 +114,12 @@ function water(o, dt, u, k) { const { r, hl, wood, m: kg, ns } = o.d, m = kg / K
 
 // ---- how fast it met something (o.knock): what changed its speed besides the water and its weight, less what holds up a thing that lies or rolls. A blow can take two or three steps, so it counts when it is over
 function blow(o, dt) { const v = o.s.v, a = o.v0, J = o.J0, m = o.d.m, k = Math.hypot(v[0] - a[0] - J[0] / m, v[1] - a[1] - J[1] / m, v[2] - a[2] - J[2] / m) - 1.5 * G * dt;
-  if (k > 0) o.blow += k; else if (o.blow) { o.knock = Math.max(o.knock, o.blow); o.blow = 0; } }
+  if (k > 0) { o.blow += k; return; } if (o.blow) { o.knock = Math.max(o.knock, o.blow); o.blow = 0; } rub(o, dt); }
+// ---- the work that friction does on it between blows (o.rub, in J of the scene's own units): what pushed it besides the water and its weight, times its friction and how fast it slips there, and
+// how fast it turns with a quarter of its radius for a lever, as in rolling(). Within 2 dB of what a log loses that slides or rolls down a slope (tools/things.js)
+function rub(o, dt) { const { m, r, wood } = o.d, { v, w } = o.s, a = o.v0, J = o.J0, x = m * (v[0] - a[0]) - J[0], y = m * (v[1] - a[1]) - J[1], z = m * (v[2] - a[2]) - J[2], N = Math.hypot(x, y, z); if (N < 1e-3 * m * G * dt) return;
+  const p = -r * x / N, q = -r * y / N, s = -r * z / N, ux = v[0] + w[1] * s - w[2] * q, uy = v[1] + w[2] * p - w[0] * s, uz = v[2] + w[0] * q - w[1] * p, n = (ux * x + uy * y + uz * z) / N;
+  o.rub += N * ((wood ? 0.47 : 0.75) * Math.sqrt(Math.max(0, ux * ux + uy * uy + uz * uz - n * n)) + 0.25 * r * Math.hypot(...w)); }
 
 // ---- how hard a log was pushed at each place where it touched in the last step, in N s: what changed its speed besides the water and its weight, shared out over the ways the contacts can push (never pull)
 function pushes(o) { const C = o.C, m = o.d.m, v = o.s.v, R = [0, 1, 2].map(i => m * (v[i] - o.v0[i]) - o.J0[i]); for (let i = 0; i < C.n; i++) C[i].N = 0;
@@ -134,7 +139,7 @@ function rolling(o, dt) { const { r, m } = o.d, { v, w, ax } = o.s, F = o.F, C =
 // ---- one thing as it is before it is let go. b: as T.add takes it; px, cell: metres of a cell of the ground and of the water
 const turned = o => { const s = o.s, q = o.qp = o.d.wood ? mulq(s.q, [0, 0, SQ, SQ]) : s.q.slice(); s.ax[0] = 1 - 2 * (q[1] * q[1] + q[2] * q[2]); s.ax[1] = 2 * (q[0] * q[1] + q[3] * q[2]); s.ax[2] = 2 * (q[0] * q[2] - q[3] * q[1]); }; // (Jolt's bar lies along y, the page's along x)
 const thing = (b, px, cell) => { const { r, hl, rho, sd } = b, wood = rho < 1, V = Math.PI * r * r * (2 * hl + 4 / 3 * r), y = b.yaw / 2, t = b.tilt / 2, q = b.at ? b.at.slice(3).map(v => v / Math.hypot(...b.at.slice(3))) : [Math.sin(t) * Math.sin(y), Math.sin(y) * Math.cos(t), Math.sin(t) * Math.cos(y), Math.cos(y) * Math.cos(t)], spin = f => b.at ? 0 : (fract(sd * f) - 0.5) * (wood ? 0.6 : 5), p = b.at ? b.at.slice(0, 3) : [b.x, 0, b.z];
-  const o = { i: 0, gen: 0, d: { r, hl, rho, sd, wood, V, m: KG * rho * V, ns: hl > 1.2 * r ? 7 : hl > 0.05 * r ? 3 : 1, lv: clamp(Math.floor(Math.log2(1.1 * r / px)), 0, LV - 1) }, b: null, W: null, in: false, wet: 0, sl: true, fix: false, old: false, home: [0, -1e9, 0], hot: 0, st: [0, -1e9, 0, 0, 0, 0, 0], sot: 0, pw: false, pf: false, low: false, held: null, F0: null, z: [0, -1e9, 0], far: 2 * cell, from: 0, splash: null, sunk: 0, blow: 0, knock: 0, dip: 0, said: -1,
+  const o = { i: 0, gen: 0, d: { r, hl, rho, sd, wood, V, m: KG * rho * V, ns: hl > 1.2 * r ? 7 : hl > 0.05 * r ? 3 : 1, lv: clamp(Math.floor(Math.log2(1.1 * r / px)), 0, LV - 1) }, b: null, W: null, in: false, wet: 0, sl: true, fix: false, old: false, home: [0, -1e9, 0], hot: 0, st: [0, -1e9, 0, 0, 0, 0, 0], sot: 0, pw: false, pf: false, low: false, held: null, F0: null, z: [0, -1e9, 0], far: 2 * cell, from: 0, splash: null, sunk: 0, blow: 0, knock: 0, rub: 0, dip: 0, said: -1,
     s: { p, m: p.slice(), q: wood ? mulq(q, [0, 0, -SQ, SQ]) : q, v: [0, 0, 0], w: [spin(3.7), spin(5.3), spin(9.1)], ax: [1, 0, 0] },
     C: Object.assign([], { n: 0 }), v0: [0, 0, 0], J0: [0, 0, 0], F: [0, 0, 0], T: [0, 0, 0], K: new Float64Array(14), L: new Float64Array(14), sp: new Float64Array(7), white: new Float64Array(7), wide: Math.max(1.3 * r, 1.6 * cell) };
   o.area = Math.PI * o.wide * o.wide / 3; turned(o); return o; };
@@ -172,7 +177,7 @@ function ground(L, D, wake) { const cx = D[0] / L.terr.w, cz = D[1] / L.terr.h, 
 // ---- one scene's things. SPL: its splash (18-look.js)
 export const Things = function (L, cfg, SPL) {
   const u = cfg.unit || 1, D = cfg.domain, cell = D[0] / L.state.a.w, X = new Float32Array(4 * N * ROWS), list = new Array(N).fill(null); let gr = null, pic = 0, time = 0, own = 0, pace = 1, each = 0, lead = 0, answers = [], terrVer = 0, dirty = false, still = true;
-  const T = { n: 0, max: N, most: 0.4, list, heard: [], tex: E.tex(N, ROWS, { nearest: true }), gen: 0, wet: false, foam: false, rest: null, load, cost: { ms: 0, top: 0, late: 0, awake: 0, steps: 0, pace: 1, raised: 0 } }; E.clear(T.tex);
+  const T = { n: 0, max: N, most: 0.4, list, heard: [], rubs: [], tex: E.tex(N, ROWS, { nearest: true }), gen: 0, wet: false, foam: false, rest: null, load, cost: { ms: 0, top: 0, late: 0, awake: 0, steps: 0, pace: 1, raised: 0 } }; E.clear(T.tex);
   passes(); // (its shaders asked for when the scene opens: `npm run shaders` translates what a scene asks for then)
   // At rest a thing is fixed, as a part of the ground (o.fix): a throw onto a heap of 240 pebbles woke them all, and a picture then took ten times as long. It is let loose again when something hits it, when what it may rest on
   // leaves its place, when the ground under it changes, and when the water's push on it changes
@@ -237,7 +242,8 @@ export const Things = function (L, cfg, SPL) {
     T.heard.length = 0; const f = Math.sqrt(u), across = ({ r, hl, wood }) => 2 * u * (wood ? Math.sqrt(r * (r + hl)) : r);
     for (const o of goes) if (own - o.said > 0.08) { const v = o.knock * f, w = o.dip * f, q = v > 0.12 ? met(o) : null; if (w > 0.4) { T.heard.push(['in', across(o.d), w, o.s.p.slice(), o.sunk]); o.said = own; }
       if (v > 0.12 && !(q && q.knock * f > 0.12 && (q.d.m < o.d.m || q.d.m === o.d.m && q.i < o.i))) { T.heard.push([o.d.wood ? 'wood' : 'stone', across(o.d), v, o.s.p.slice(), o.sunk, q ? q.d.wood ? 'wood' : 'stone' : 'ground', q ? across(q.d) : 0]); o.said = own; } }
-    for (const o of goes) o.dip = o.knock = 0;
+    // and what scrapes or rolls: [watts of friction, where, the share of it under water]
+    T.rubs.length = 0; const per = u * u * u * f / (ran * h); for (const o of goes) { if (o.rub * per > 1e-4) T.rubs.push([o.rub * per, o.s.p.slice(), o.sunk]); o.dip = o.knock = o.rub = 0; }
     if (T.heard.length > 4) { T.heard.sort((a, b) => b[1] * b[2] - a[1] * a[2]); T.heard.length = 4; }
     if (live) { const e = (now() - t1) / (ran * live); each += (each ? 0.2 : 1) * (e - each); }
     for (const o of logs) { const f = !o.sl && o.in && !o.C.n && (Math.hypot(...o.s.v) > 0.002 / u || Math.max(...o.sp) > 0.002 / u); if (f !== o.drifts) W.drifts(o.b, o.drifts = f); } // (Jolt lays to rest what is slow: not a log that drifts in a slow current and touches nothing)
