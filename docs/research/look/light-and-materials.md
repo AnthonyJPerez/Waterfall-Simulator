@@ -364,6 +364,8 @@ Rock slide after film [128640](https://www.pexels.com/video/128640/): a pool on 
   and the relief of the dry banks is as coarse. Rock in the shade beside the fall: 36, 31, 26 before, 71, 58, 47 now, half from the paint, half from the sky's light (`ambK` 4.4,
   before 3.2). On a real card the slabs still came out a little pale (178, 173, 165 and 170, 163, 149; the clip's 166, 156, 143 and 159, 148, 136), so since v128 the sun gives a
   fifth less and the sky a tenth more (`sunK` 0.98, `ambK` 4.9): same boxes in the container 164, 159, 151 to 158, 153, 146 and 147, 144, 120 to 135, 133, 111.
+- **The dark rock beside the fall was paint, not shade (v129).** On the light alone (`dbgG` 2) it was as bright as the slabs; its colour held a damp band half a metre wide and dark moss-brown on every steep face.
+  In the film the rock within half a metre of the fall is 116, 97, 75. The damp band is 5 to 17 cm now, uneven, and the steep rock beside the fall is brown. Measured with water on it: 115, 96, 71 on the left and 111, 94, 75 on the right (v128: 76, 62, 47 and 69, 59, 49).
 
 ## Rock in the shade gives back what lies across from it (v125)
 
@@ -386,7 +388,17 @@ Dribbly stream after film [57400](https://www.pexels.com/video/57400/): two moss
 - **The sill is a shallow V.** Flat, half a litre a second ran over it 9 mm deep and came down in five separate strands; the film's water gathers into one sheet with streaks in it.
 - **Earth slopes into water.** The pool ended at a bare upright wall under the roots, grey and flat, with a thin blue line along its foot: the last cell of water, tipped up against the wall, mirrored the sky. A foot of dark mud with an uneven shore takes both away. Thick wet roots laid in front of the wall instead looked like potatoes.
 - **Leaves:** a quarter red, a quarter orange, a third brown and gone dark, a tenth gold; most of them in the still pool above, where they come to rest against the roots. All orange and lit alike they looked like stickers.
+- **Look at it from low down (v129).** The first view looked down at 31 degrees; there one sees through still water to its bed, and the front pool read as dry ground with leaves on it. The film's camera looks down at
+  about 15 to 20. From 19 the pool has a surface, the gap stands above the eye's line to the far pool, and what lies behind goes out of focus.
+- **Red leaves are dark (v129).** Ours shone at 189, 56, 26 as shown, the film's red ones at 126, 55, 39 (a tenth of them 166, 77, 59). A red leaf sends back about a fifth of the red light and little else.
+- **The wood behind stands in its own shade (v129, `OUT_SHADE`).** The bank behind the far pool lay in full sun, a pale beige band across the top of the picture, 154, 130, 79 as shown. In the film it is 90, 62, 45.
+  Shade on the ground alone left 152, 127, 78: half of that light came from the still water that is drawn past the plot's edge, which mirrors an open sky at a grazing angle. It takes the same shade now. How it was found: the band
+  stayed when the water's surface was left out (`dbg` 71) and went when the ground's colour or its light was drawn alone (`dbgG` 1, 2), so it was something added after both.
+- **A tint for the soil browns the moss (v129, `mosG`).** `gnd` takes the green out of the mud (1.22, 0.95, 0.92) and did so with the moss, too. The film's moss has as much green as red (69, 69, 40 to 101, 101, 54).
+- **Old wood under water is brown, not grey (v129).** The sill the water goes over had 0.13, 0.105, 0.086 at its brightest, grey under a warm sun's shade. In the film the wood and leaves under the lip are dim but warm: red 1.75 times that, blue half.
 - **The light is warm, the shade is not.** The film's pool bed is 71, 48, 42; ours was 59, 41, 18, because sun, ground and water each took blue away.
+- **What lies behind the pool sets the mood.** In the film the water above the fall is full of red, orange and brown maple leaves, 90, 62, 45 on the whole; ours was pale sand and moss, 145, 124, 77, and out of focus
+  it read as a beige wall. The bed of the upper pool and the ground behind it carry a carpet of leaves now, and past the plot's edge the sun and most of the sky's light are gone (`OUT_SHADE`), as under closed trees.
 
 ## Every cobble its own stone (v125)
 
@@ -427,6 +439,9 @@ millimetres of water looked like a failed waterfall. Film [4163900](https://www.
 - **What is out of focus holds no light of what is near.** The blurred copy of the picture mixes both, so a bright seam lay round the top slab on the dark table. Limiting the blur's light to that of the
   sharp picture leaves a dark halo, the sharp picture itself a ring, and the mean of six scattered looks at far points a band of fine dots 8 pixels wide. What works is a second small picture in which every
   point counts by how far out of focus it is, blurred the same way and then divided by its own share.
+- **A shape is written down, not drawn by lot.** The slabs' breaks, their leaves and the pebbles came from `fract(sin(n)*43758.5)`. Every chip rounds a sine a little differently, and times 43,758 that is another number:
+  the container's fountain and a PC's differed in 34 % of the cells, by up to 40 % of the height, so nobody saw the fountain that was judged. Since v129 the numbers stand in three short tables (`SLAB_CUT`,
+  `SLAB_LEAF`, `PEBBLE`), taken from the container's; its ground is the same as before in all but 0.04 % of the cells. Elsewhere the ground uses `E.GLSL_SAME`, which gives the same on every chip.
 - **The table is dry past the water's map.** Read past its edge, a map gives its last cell on and on: a few wet cells became stripes to the edge of the picture.
 
 ## Bedrock worn smooth (v122)
@@ -483,7 +498,8 @@ under a mosaic of round pebbles, with thirteen stones round it like a row of egg
 - **Roots come out of the ground.** Laid on top of it with round ends they were sausages. What works: the first point of each lies one and a half times its thickness under the ground,
   the next ones rise until half of it shows, one thick root along the rim and one down the bank, thin ones that leave the thick ones and go into the water.
 - **Moss in the clip** 102, 106, 60 in the sun, 72, 71, 48 in the shade; ours 80, 93, 57.
-
+- **A pool is seen from its bank (v129).** From 33 degrees above, the view was all bed: the pool's edge, the roots and the trees lay outside the picture. From 24 degrees the mossy bank, a stone, the roots and the water share it.
+  Horsetails between the eye and the pool are gone, and the white haze over two metres of air as well (`hzA`): mist needs distance.
 
 ### What lies under a dropped rock (v127)
 
@@ -540,3 +556,49 @@ White dots one picture dot wide lay evenly strewn over the gravel stream's still
   on the gravel stream it stood out like birch (`trunk` with `alder*brown`).
 - **What it costs.** A leaf of 9 cm is 21 dots long at 7 m in the phone's upright picture and 7 at 22 m. A plant farther than 8 m from the first view (13 m on computers) gets fewer and larger
   leaves, about as many dots each. The gravel stream has 138,000 triangles of plants on phones that way, 199,000 without it, 56,000 before; the other scenes 4,000 to 35,000.
+
+### How green a leaf is (v129)
+
+Of the dots of a picture where green is the strongest colour, how much red and blue there is for 1 green (display values, 25th, 50th and 75th of a hundred):
+
+| Picture | red | blue | blue-green dots (red under 0.72, blue over 0.7) |
+|---|---|---|---|
+| creek-through-ferns, film | 0.77, 0.85, 0.92 | 0.60, 0.73, 0.82 | 4.8 % |
+| leafy-creek-sharp, photo | 0.83, 0.89, 0.94 | 0.55, 0.71, 0.83 | 0.4 % |
+| gorge-ledge-sharp, photo | 0.82, 0.86, 0.92 | 0.73, 0.80, 0.87 | 0.3 % |
+| Forest creek's near ferns, v128 | 0.70, 0.80, 0.88 | 0.62, 0.70, 0.76 | 12 % |
+
+- **Our ferns had the right blue and too little red.** That reads as painted tin. The leaves' own red in the plant shader is 0.82 now (it was 0.71); blue and green stay.
+
+### The foot of an old redcedar (v129)
+
+- **A smooth cone under a carpet of moss is a boulder.** Spring pool's big cedar flared out evenly and its foot was moss all round. An old redcedar's foot is fluted: ridges that run out into its roots, with deep
+  folds between them, 5 to 8 round the trunk, a sixth of its radius at the ground and gone at twice its width up. Its bark shows between patches of moss.
+  Built in `trunk` for cedars more than half a metre wide (`flu` in `tube`), with a mark of its own (40) for less moss in the plant shader.
+- **Its bark is grey-brown.** The photographed bark came out pink in warm light; a tint of 0.70, 0.76, 0.74 takes that away. The moss on it is lightened to what moss is elsewhere, since the dark bark under it had darkened it too.
+
+### What the far side does (v129)
+
+- **Out of focus is not a cure for a poor background.** With `foc` at 1, Dribbly stream's far bank was a beige wall. At 0.55 one can tell ferns, litter and trunks apart, as in film 57400, where the wood behind is soft but can be read.
+- **Haze over two metres of air is a dirty lens.** Beams and mist (`shaft` 0.5, `glow` 0.25, `hzA` 0.14) laid a beige veil over the far pool and took the depth out of the picture. Film 57400 has none; at 0.1, 0.1 and 0.05 the dark bank and
+  the mirrored wood came back.
+- **A pool must end at something.** Once it was sharper, the upper pool ended in a straight level line, the plot's edge. A fallen, mossy log lies there now, half in the water.
+
+### White water: how bright, and how blue in the shade (v129)
+
+- **Ours sent back more light than fell on it.** Foam returned 130 % of the sky's light, the cloud of bubbles under it 116 %. Measured foam returns less: whitecaps 20 to 55 % as the wave breaks (Koepke 1984), several layers of foam
+  about 50 %, a ship's bow wave 50 to 75 % ([Dierssen 2019](https://www.frontiersin.org/articles/10.3389/feart.2019.00014) lists them). Now 76 % for foam (`wht`) and 58 % for the cloud (`cldL`). It showed as white that stays flat at
+  the top of the tone curve, whatever its shape.
+- **White water in the shade is blue.** A camera is balanced for the sun, so what only the sky lights shows the sky's colour. Median colour of white water in our own photos, by brightness (0 to 255):
+
+| Photo | light | 120 to 160 | 160 to 200 | 200 to 240 |
+|---|---|---|---|---|
+| garden-fall-sharp, pool | shade | 126, 150, 179 | 146, 177, 211 | 206, 213, 227 |
+| garden-fall-sharp, lower fall | shade | 127, 142, 169 | 154, 182, 217 | 180, 213, 247 |
+| cobble-riffle-sharp | half and half | 132, 140, 149 | 174, 177, 182 | 217, 217, 216 |
+| gorge-ledge-sharp | bright cloud | 140, 140, 133 | 179, 180, 180 | 217, 221, 223 |
+| leafy-creek-sharp | sun through leaves | 142, 139, 122 | 177, 177, 170 | 212, 215, 224 |
+
+- So the neutral rule of v106 is right for the sun's light and wrong for the sky's. Foam, sheets and drops lose 85 % of the sun's tint (`whtN`) and only 20 % of the sky's (`whtS`).
+- **What did not help:** halving the light on the cloud alone took 4 of 255 off Forest creek's white foot, and the falling water in front of it adds 3. The foam on top makes nearly all of it: with the foam at a quarter of its light the same
+  place went from 161, 157, 144 to 115, 109, 91.

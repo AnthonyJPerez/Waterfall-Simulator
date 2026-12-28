@@ -111,22 +111,27 @@ void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-
 // the stack 22 cm high. (Up to v124 a tray of 74 x 46 cm full of rounded boulders stood here, which could as well have been a hillside)
 #define BOWL vec2(2.9,2.)
 #define BOWL_R 1.9
-float hash1(float n){ return fract(sin(n*12.9898)*43758.5453); }
+// The stack's shape is written down here, not drawn by lot in the shader. A lot of fract(sin(n)*43758.5) comes out otherwise on every chip: a PC and the test machine had other corners, steps and basins in a
+// third of the fountain (v129). Each slab: where its seven breaks are turned to and how far out they lie (x, y: 0 to 1), and where its six leaves begin. Each pebble: four numbers of its own
+const vec2 SLAB_CUT[28]=vec2[](vec2(0.285,0.387),vec2(0.068,0.836),vec2(0.684,0.548),vec2(0.77,0.947),vec2(0.816,0.01),vec2(0.605,0.188),vec2(0.818,0.918),vec2(0.992,0.871),vec2(0.102,0.355),vec2(0.453,0.746),vec2(0.334,0.75),vec2(0.301,0.986),vec2(0.858,0.761),vec2(0.143,0.119),vec2(0.316,0.518),vec2(0.867,0.805),vec2(0.986,0.305),vec2(0.055,0.023),vec2(0.844,0.283),vec2(0.771,0.044),vec2(0.293,0.78),vec2(0.598,0.563),vec2(0.434,0.966),vec2(0.23,0.475),vec2(0.207,0.172),vec2(0.493,0.766),vec2(0.187,0.805),vec2(0.523,0.547));
+const float SLAB_LEAF[24]=float[](0.285,0.357,0.455,0.332,0.621,0.221,0.992,0.422,0.201,0.73,0.582,0.406,0.316,0.926,0.982,0.783,0.152,0.723,0.598,0.615,0.637,0.66,0.324,0.961);
+const vec4 PEBBLE[16]=vec4[](vec4(0.613,0.746,0.006,0.013),vec4(0.44,0.848,0.169,0.836),vec4(0.45,0.25,0.497,0.398),vec4(0.596,0.031,0.771,0.008),vec4(0.113,0.176,0.988,0.738),vec4(0.918,0.262,0.902,0.637),vec4(0.695,0.873,0.387,0.189),vec4(0.855,0.76,0.879,0.538),vec4(0.946,0.615,0.99,0.273),vec4(0.288,0.621,0.281,0.344),vec4(0.572,0.723,0.982,0.484),vec4(0.062,0.797,0.783,0.852),vec4(0.059,0.941,0.863,0.496),vec4(0.301,0.742,0.398,0.336),vec4(0.449,0.791,0.09,0.108),vec4(0.332,0.904,0.363,0.988));
+float hash1(float n){ return hash12(vec2(n,389.7)); } // (for colours; on the ground hash12 is the one that comes out the same everywhere)
 float traySd(vec2 p){ return length(p-BOWL)-BOWL_R; }
 float faceMask(vec2 x){ return step(traySd(x),-0.2); }
 // a slab: seven straight breaks round a middle, none of them parallel (sd: how far outside its outline). Its outline is chipped, and its face is made of leaves of slate that each break off a little farther out
 // than the one above: xy its middle, r its size, a how it is turned, top the height of its top, th how thick it is
-float slabSd(vec2 q, float r, float a, float k){ float d=-9.; for(int i=0;i<7;i++){ float f=float(i), g=a+0.8976*f+0.5*(hash1(k+f)-0.5); d=max(d,dot(q,vec2(cos(g),sin(g)))-r*(0.76+0.36*hash1(k*1.7+f+9.))); } return d; }
+float slabSd(vec2 q, float r, float a, int j){ float d=-9.; for(int i=0;i<7;i++){ vec2 c=SLAB_CUT[7*j+i]; float g=a+0.8976*float(i)+0.5*(c.x-0.5); d=max(d,dot(q,vec2(cos(g),sin(g)))-r*(0.76+0.36*c.y)); } return d; }
 float chipN(vec2 p){ return 0.6*abs(noise(p*3.1)-0.5)*2.+0.3*abs(noise(p*8.3+3.)-0.5)*2.+0.1*noise(p*21.); }
 // x: height (0 beside it), y: how far inside the outline of its top
-vec2 slab(vec2 p, vec2 c, float r, float a, float top, float th, float k, float lean, float sp){ vec2 q=p-c; float sd=slabSd(q,r,a,k)+0.10*(chipN(p*0.9+k)-0.35); if(sd>0.30) return vec2(0.,-sd);
+vec2 slab(vec2 p, int j, vec2 c, float r, float a, float top, float th, float k, float lean, float sp){ vec2 q=p-c; float sd=slabSd(q,r,a,j)+0.10*(chipN(p*0.9+k)-0.35); if(sd>0.30) return vec2(0.,-sd);
   // where its water leaves: a leaf of slate has split off along a strip 3 cm wide that runs out through the edge (sp: which way), and the rest of the edge stands 3 mm higher. Without it 0.075 litres a second ran down
   // all round as a skin a fifth of a millimetre thick, which nobody could see
   vec2 e=vec2(cos(sp),sin(sp)); float al=dot(q,e), ac=dot(q,vec2(-e.y,e.x))+0.10*(noise(p*2.3+k)-0.5), gv=smoothstep(0.21,0.11,abs(ac)+0.05*(noise(p*11.+k)-0.5))*smoothstep(-0.10,0.12,al);
   // the top: split along the leaves, so it lies in a few low flat steps, and leans a little towards the front
   float y=top-lean*al+0.012*(noise(p*1.7+k)-0.5)+0.030*smoothstep(-0.16,-0.04,sd)*(1.-gv)-0.055*gv, st=noise(p*vec2(1.1,1.7)+k*3.); y-=0.020*smoothstep(0.55,0.575,st+0.06*(noise(p*9.)-0.5));
   // the broken edge: six leaves, thick and thin, each broken off at its own line; between them the face slopes
-  float h=-1.; for(int i=0;i<6;i++){ float f=float(i), u=(f+0.55*(hash1(f*3.1+k)-0.5))/5.; u=clamp(u,0.,1.); float o_=0.015+0.13*u+0.075*(noise(p*vec2(1.9,2.3)+f*5.7+k)-0.45)*step(0.5,f)+0.025*(noise(p*8.7+f*3.1+k)-0.5)*step(0.5,f);
+  float h=-1.; for(int i=0;i<6;i++){ float f=float(i), u=(f+0.55*(SLAB_LEAF[6*j+i]-0.5))/5.; u=clamp(u,0.,1.); float o_=0.015+0.13*u+0.075*(noise(p*vec2(1.9,2.3)+f*5.7+k)-0.45)*step(0.5,f)+0.025*(noise(p*8.7+f*3.1+k)-0.5)*step(0.5,f);
     if(sd<o_){ h=y-th*u*0.98-0.22*max(sd-o_+0.05,0.); break; } }
   return vec2(max(h,0.),-sd); }
 #define SLABS 4
@@ -134,11 +139,11 @@ vec4 slabAt(int i){ return i==0 ? vec4(2.52,2.02,1.24,0.55) : i==1 ? vec4(2.36,1
 float slabSp(int i){ return i==0 ? 0.55 : i==1 ? -0.10 : i==2 ? -0.80 : 0.30; }
 vec4 slabUp(int i){ return i==0 ? vec4(0.78,0.72,14.3,0.05) : i==1 ? vec4(1.26,0.46,27.9,0.06) : i==2 ? vec4(1.68,0.40,45.1,0.07) : vec4(2.02,0.32,63.7,0.09); }
 // x: height of the stack, y: which slab, z: how far inside its top's outline
-vec3 stack(vec2 p){ vec3 r=vec3(0.,-1.,-1.); for(int i=0;i<SLABS;i++){ vec4 a=slabAt(i), b=slabUp(i); vec2 h=slab(p,a.xy,a.z,a.w,b.x,b.y,b.z,b.w,slabSp(i)); if(h.x>r.x) r=vec3(h.x,float(i),h.y); } return r; }
+vec3 stack(vec2 p){ vec3 r=vec3(0.,-1.,-1.); for(int i=0;i<SLABS;i++){ vec4 a=slabAt(i), b=slabUp(i); vec2 h=slab(p,i,a.xy,a.z,a.w,b.x,b.y,b.z,b.w,slabSp(i)); if(h.x>r.x) r=vec3(h.x,float(i),h.y); } return r; }
 // the bowl: a flat floor, a side that curves up, a round rim 5 cm above the desk, and steep outside (upright, it had no slope that could mirror anything)
 float bowlH(vec2 p){ float r=length(p-BOWL), k=clamp((r-1.38)/0.40,0.,1.), h=0.06+0.42*(1.-sqrt(max(1.-k*k,0.))); float e=(r-(BOWL_R-0.07))/0.07; h=mix(h,0.47+0.05*sqrt(max(1.-e*e,0.)),smoothstep(1.72,1.80,r)); return r>BOWL_R ? 0.47*max(1.-(r-BOWL_R)/0.075,0.) : h; }
 // polished pebbles, 5 to 8 cm long, lying in the bowl round the stack: egg-shaped, each turned its own way. x: height, y: number
-vec2 pebbles(vec2 p){ vec2 r=vec2(0.,-1.); for(int i=0;i<16;i++){ if(i==3||i==8||i==12) continue; float f=float(i), h1=hash1(f+3.1), h2=hash1(f+17.7), h3=hash1(f+41.3), h4=hash1(f+77.9);
+vec2 pebbles(vec2 p){ vec2 r=vec2(0.,-1.); for(int i=0;i<16;i++){ if(i==3||i==8||i==12) continue; float f=float(i); vec4 pb=PEBBLE[i]; float h1=pb.x, h2=pb.y, h3=pb.z, h4=pb.w;
     float a=-2.2+f*0.30+0.16*(h1-0.5), R=1.47+0.13*(h2-0.5); vec2 c=BOWL+vec2(cos(a),sin(a))*R; float t=a+1.57+0.8*(h3-0.5), la=0.23+0.13*h4, lb=la*(0.60+0.14*h1), hh=0.78*lb;
     vec2 q=p-c, e=vec2(cos(t),sin(t)); q=vec2(dot(q,e),dot(q,vec2(-e.y,e.x))); q.y*=1.+0.3*q.x/la*(h2-0.5); float d=dot(q/vec2(la,lb),q/vec2(la,lb)); if(d<1.){ float y=bowlH(c)+hh*0.95+hh*sqrt(1.-d)*(1.+0.1*q.x/la*(h1-0.5)); if(y>r.x) r=vec2(y,f); } }
   return r; }
