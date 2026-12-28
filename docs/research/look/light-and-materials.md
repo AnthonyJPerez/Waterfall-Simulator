@@ -327,6 +327,10 @@ Measured on our own photo garden-fall-sharp (docs/research/films/our-own), a fal
 - **Rust sits on cream rock in clouds with a soft edge and along hairline cracks,** not as an even tint. Rock that water runs over all year is red or orange throughout.
 - **The pool's floor is round cobbles on gravel the width of a finger,** all brown under a hand of water. Cobbles with a scan of gravel painted on them looked like lumps of concrete: the scan now stays off everything smoother than the bed
   itself (`kG` in the ground's shader, roughness 0.3 for a cobble, 0.6 for the bed).
+- **In the photo a rock three metres away has sharp edges.** Our mist began four metres from the eye and the sun's beams hung over the falls: together they laid a beige veil on the rocks. Over a garden of ten metres mist belongs behind the falls,
+  between the trunks (`hz0` 7.5 m, `shaft` 0.06, `glow` 0.05; before 4, 0.22, 0.1).
+- **Water a foot deep hardly colours the stones.** Ours swallowed blue and gave back green, so the cobbles were olive, 68, 63, 29. With a third of that loss, less green scatter and less silt (`watS`, `watC`, `mud` 0.25) grey, plum and buff stones
+  stay grey, plum and buff: 59, 53, 31. The photo's floor is still paler, 87, 78, 70; an open sky lies on it, which our wood does not have.
 
 ## A riffle over cobbles (v127)
 
