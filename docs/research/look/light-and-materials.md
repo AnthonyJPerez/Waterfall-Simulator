@@ -448,3 +448,15 @@ under a mosaic of round pebbles, with thirteen stones round it like a row of egg
   the next ones rise until half of it shows, one thick root along the rim and one down the bank, thin ones that leave the thick ones and go into the water.
 - **Moss in the clip** 102, 106, 60 in the sun, 72, 71, 48 in the shade; ours 80, 93, 57.
 
+
+### What lies under a dropped rock (v127)
+
+The ground is a map of heights, one height at each place. Under a rock that lies on others, or hangs over an edge, the map draws a wall straight down, and that wall was
+painted with whatever the ground is there. In a dam of dropped rocks at Dribbly stream's gap it showed as a smooth brown band across the middle (the worn log the
+rocks lie on), and a rock's grey ended in a straight level line, as if cut off.
+
+- **The wall under a rock is drawn as more rocks:** below its middle by 1.9 and 3.8 times its radius, each up to 0.4 radii to one side, with their own tone, grain and gaps. A rock that
+  lies on flat ground has no wall, so nothing changes there. The first try began them at 1.35 radii, which drew a crease across a rock that lay alone.
+- **A rock's lower edge is round and uneven**, highest at its sides, in place of a level cut, and the wall just under it is dark, as an overhang is.
+- **The gaps** between rocks read as drawn outlines: a quarter of the light, up to a fifth of a radius wide. Now nearly half the light, and narrower. Judged by eye.
+- **Log and rock:** the wood of a log under them is kept to where no rock covers it.

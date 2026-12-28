@@ -512,7 +512,10 @@ vec3 tilt(vec2 g, int ax){ return ax==1 ? vec3(g.x,0.,g.y) : ax==0 ? vec3(0.,g.y
 // ((v126) rocks laid by the player (L.rocks: middle and radius, four to a matrix). Which of them a point belongs to: the one whose rounded body it lies closest to, measured
 // in that body's own size (gR0; gRk is that rock), and how close it is to the next (gR1): where the two are alike, two rocks meet)
 ${RK_TONE}float gR0=1e9, gR1=1e9; vec4 gRk=vec4(0.);
-void rkOne(vec4 k, vec3 p){ if(k.w<=0.) return; vec3 q=(p-k.xyz)/k.w; q*=vec3(1.3,q.y>0. ? 1.7 : 1.1,1.3); float d=dot(q,q); if(d<gR0){ gR1=gR0; gR0=d; gRk=k; } else gR1=min(gR1,d); }
+void rkIn(vec4 k, vec3 p){ vec3 q=(p-k.xyz)/k.w; q*=vec3(1.3,q.y>0. ? 1.7 : 1.1,1.3); float d=dot(q,q); if(d<gR0){ gR1=gR0; gR0=d; gRk=k; } else gR1=min(gR1,d); }
+// ((v127) a map of heights has one height at a place: under a rock that lies on others, or hangs over an edge, it draws a wall straight down. That wall was the bare ground's, cut off in a level line
+// under the rock. It is another stone now, a little to one side, and another below that)
+void rkOne(vec4 k, vec3 p){ if(k.w<=0.) return; rkIn(k,p); vec3 w=(p-k.xyz)/k.w; if(w.y>-0.9 || dot(w.xz,w.xz)>2.) return; for(int i=0;i<2;i++){ k.xyz+=k.w*vec3(0.42*sin(k.x*917.+k.y*77.),-1.9,0.42*sin(k.z*611.+k.y*53.)); rkIn(k,p); } }
 void rkFour(mat4 m, vec3 p){ rkOne(m[0],p); rkOne(m[1],p); rkOne(m[2],p); rkOne(m[3],p); }
 float gShine=0., gFilm=1., gRun=1., gPol=0.; vec3 gDn=vec3(0.); // (gRun, v122: how much of the wet came falling or splashing; the rest crept up from the water)
 #ifdef WET_MAP
@@ -638,15 +641,17 @@ void main(){
     vec3 rock=mix(vec3(dot(alb,vec3(0.3,0.5,0.2))),alb,uStC)*mix(0.95,mix(0.7,0.95,clamp(uStC*1.818-0.818,0.,1.)),sto/max(stp,1e-3))*m; /* ((v125) uStC, K.stC: how much of the scene's own colour a steep face keeps) */ // (0.95: a face that nb did not know keeps the brightness it had)
     alb=mix(alb,rock,stp); }
   // ((v126) a rock laid by the player is a stone of its own: its own tone, the scan at its own size, a rounded broken shape, and a dark gap where it meets the next)
-  float rkW=0.; vec3 rkH=vec3(0.);
+  float rkW=0., rkU=0.; vec3 rkH=vec3(0.);
   if(uRkN>0.5 && all(greaterThan(P.xz,uRkB.xy)) && all(lessThan(P.xz,uRkB.zw))){ vec3 pj=P+0.10*uRkC.z*(vec3(noise3(P*2.6/uRkC.z),noise3(P*2.6/uRkC.z+13.7),noise3(P*2.6/uRkC.z+31.1))-0.5);
     ${RK_CALLS}
     float d0=sqrt(gR0), d1=sqrt(gR1), dh=length(P.xz-gRk.xz)*1.3/max(gRk.w,1e-4);
-    rkW=smoothstep(2.0,1.65,d0)*(1.-smoothstep(1.0,1.25,dh)*smoothstep(0.7,0.9,nb.y))*smoothstep(-0.95,-0.7,(P.y-gRk.y)/max(gRk.w,1e-4))*(1.-smoothstep(0.55,0.8,n.y)*smoothstep(-0.08,-0.22,(P.y-gRk.y)/max(gRk.w,1e-4))); // (its sides down to a little below the ground it stands on, but not the flat ground round it, nor the flat foot some shapes have)
-    if(rkW>0.01){ rkH=rkHash(gRk.xz); float gap=smoothstep(0.,0.02+0.19*noise3(P*1.9/gRk.w+4.),d1-d0+0.06*(noise3(P*5./gRk.w)-0.5));
-      alb=mix(alb,rkTone(rkH,P-gRk.xyz,gRk.w,rkBed(gRk.xz,gRk.w))*mix(0.25,1.,gap),rkW); ab.a=mix(ab.a,0.5,rkW);
+    float ry=(P.y-gRk.y)/max(gRk.w,1e-4), rl=dot(P.xz-gRk.xz,vec2(-nb.z,nb.x))/max(gRk.w*length(nb.xz),1e-4), rb=-1.05+0.62*min(rl*rl,1.3)+0.3*(noise3(P*3.1/max(gRk.w,1e-4))-0.5); // (rb: how low its underside reaches: round, not a level cut)
+    rkW=smoothstep(2.0,1.65,d0)*(1.-smoothstep(1.0,1.25,dh)*smoothstep(0.7,0.9,nb.y))*smoothstep(rb,rb+0.12,ry)*(1.-smoothstep(0.55,0.8,n.y)*smoothstep(-0.08,-0.22,(P.y-gRk.y)/max(gRk.w,1e-4))); // (its sides down to a little below the ground it stands on, but not the flat ground round it, nor the flat foot some shapes have)
+    { float un=smoothstep(2.4,1.9,d0)*smoothstep(0.75,0.45,nb.y); nn.w*=1.-0.6*un*smoothstep(rb-0.35,rb,ry)*(1.-rkW); rkU=un*smoothstep(-2.6,-1.6,ry); } // (and dark in the gap under it)
+    if(rkW>0.01){ rkH=rkHash(gRk.xz); float gap=smoothstep(0.,0.02+0.13*noise3(P*1.9/gRk.w+4.),d1-d0+0.06*(noise3(P*5./gRk.w)-0.5));
+      alb=mix(alb,rkTone(rkH,P-gRk.xyz,gRk.w,rkBed(gRk.xz,gRk.w))*mix(0.45,1.,gap),rkW); ab.a=mix(ab.a,0.5,rkW);
       vec3 rn=normalize((P-gRk.xyz)*vec3(1.,1.3,1.)+1e-5); rn=normalize(rn+0.9*(vec3(noise3(P*1.6/gRk.w+rkH*17.),noise3(P*1.6/gRk.w+rkH*17.+5.),noise3(P*1.6/gRk.w+rkH*17.+11.))-0.5));
-      n=normalize(mix(n,rn,uRkC.y*rkW)); nn.w*=mix(1.,mix(0.45,1.,gap),rkW); } }
+      n=normalize(mix(n,rn,uRkC.y*rkW)); nn.w*=mix(1.,mix(0.6,1.,gap),rkW); } }
   float wet=inP>0. ? sWet(P)*inP : 0., mAO=1.; gShine*=inP;
 #ifdef SKY_ORIGIN
   if(deskO>0.5){ wet=0.; gShine=0.; } /* ((v125) past the map's edge the table is dry. The last cell's wetness was drawn out over it, in stripes to the edge of the picture) */
@@ -657,7 +662,7 @@ void main(){
     float cap=y-R*sqrt(max(1.-k*k,0.)); kW=smoothstep(1.32,1.18,abs(k))*max(smoothstep(0.035,0.018,cap),smoothstep(0.25,0.6,stp)*smoothstep(0.20,0.14,cap))*(uLogB.w>1.5 ? smoothstep(-0.03,0.01,u)*smoothstep(uLogB.z+0.03,uLogB.z-0.01,u) : smoothstep(-0.12,-0.02,u)*smoothstep(uLogB.z+0.12,uLogB.z+0.02,u)); // (and the steep face above it, where the bank rests on it)
     lCut=smoothstep(0.004,-0.008,cap)*smoothstep(0.95,0.8,abs(k)); // ((v112) below the round of its top: where the stream has cut into it)
     float th=atan(v,max(y,0.)); lc=vec2(u,y>0. ? R*th : sign(v)*(R*1.5708-y)); lTop=y>0. ? cos(th) : 0.; th=sin(th);
-    vec3 ac=vec3(uLogA.w,0.,-uLogA.z); lT=normalize(ac*lTop-vec3(0.,1.,0.)*(y>0. ? th : sign(v))); } kW*=1.-rkW; if(uLogB.w>1.5) kW*=smoothstep(-0.9*uLogB.y,-0.3*uLogB.y,P.y-uLogB.x); // ((v126) worn wood only on the round of it: the earth wall under it was drawn as a smooth board. And not on a rock that lies on the trunk: a heap of them in Dribbly stream's gap was drawn as worn wood)
+    vec3 ac=vec3(uLogA.w,0.,-uLogA.z); lT=normalize(ac*lTop-vec3(0.,1.,0.)*(y>0. ? th : sign(v))); } kW*=1.-max(rkW,rkU); if(uLogB.w>1.5) kW*=smoothstep(-0.9*uLogB.y,-0.3*uLogB.y,P.y-uLogB.x); // ((v126) worn wood only on the round of it: the earth wall under it was drawn as a smooth board. And not on a rock that lies on the trunk: a heap of them in Dribbly stream's gap was drawn as worn wood)
 #ifdef SKY_ORIGIN
   if(any(lessThan(P.xz,vec2(0.))) || any(greaterThan(P.xz,uDomain))) matOn=0.; // (the table top an indoor scene stands on)
 #endif
