@@ -283,6 +283,28 @@ Small creek was eleven low steps in a row, all of one width, with small rounded 
 Before water is filled in, two sums on the bare ground tell whether it will stay in its bed: how wide each step is below the level the water will have there, and how large the opening is. For 40 litres a second an
 opening of about 0.07 m² is enough at a lip (Froude 1, 0.6 m/s).
 
+## Broken garden rock over a cobbled pool (v130)
+
+Measured on our own photo garden-fall-sharp (docs/research/films/our-own), a fall of about 1.2 m that somebody built. Most of it lies in shade. Median colour, 0 to 255, with the darkest and brightest tenth:
+
+| Place | median | darkest tenth | brightest tenth |
+|---|---|---|---|
+| cream block in the middle | 129, 128, 121 | 91, 81, 71 | 174, 173, 173 |
+| cream rock at the left | 125, 130, 134 | 84, 86, 83 | 161, 169, 177 |
+| wet red slab under the water | 98, 59, 42 | 55, 28, 16 | 163, 133, 120 |
+| tan rock beside the upper pool | 94, 84, 81 | 64, 47, 39 | 136, 142, 146 |
+| red rock at the top | 92, 66, 63 | 74, 50, 49 | 106, 84, 79 |
+| upright slate | 77, 85, 83 | 42, 50, 51 | 116, 124, 121 |
+| dark basalt | 55, 64, 75 | 29, 31, 33 | 92, 102, 119 |
+| the pool's floor under water | 87, 78, 70 | 53, 47, 44 | 107, 101, 95 |
+
+- **Each rock is one colour, and neighbours differ:** cream beside iron red beside slate. One tone with blotches over the whole pile reads as one lump of clay.
+- **Broken rock has flat faces that lean,** five or six to a rock, with a straight crease where two meet. Upright walls with a ragged top read as a cliff of clay. In a map of heights a face can't be steeper than a few texels wide; at 48 to 67
+  degrees from level the colours don't smear down the wall either (`LEAN` 0.45: that share of a block's sides leans).
+- **Rust sits on cream rock in clouds with a soft edge and along hairline cracks,** not as an even tint. Rock that water runs over all year is red or orange throughout.
+- **The pool's floor is round cobbles on gravel the width of a finger,** all brown under a hand of water. Cobbles with a scan of gravel painted on them looked like lumps of concrete: the scan now stays off everything smoother than the bed
+  itself (`kG` in the ground's shader, roughness 0.3 for a cobble, 0.6 for the bed).
+
 ## A riffle over cobbles (v127)
 
 The gravel stream was three threads of water a hand deep that split round low bars. Seen from above it was a carpet of stones all of one size, with too little water to look at. The owner's photo

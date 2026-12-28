@@ -106,12 +106,7 @@ void seg(vec2 p, vec2 a, vec3 A, vec2 b, vec3 B, inout float W, inout vec4 o){ v
 vec4 way(vec2 p){ float W=0.; vec4 o=vec4(0.);
   ${WAY.slice(1).map((w, i) => { const v = WAY[i]; return `seg(p,vec2(${num(v[0])},${num(v[1])}),vec3(${num(v[2])},${num(v[3])},${num(v[4])}),vec2(${num(w[0])},${num(w[1])}),vec3(${num(w[2])},${num(w[3])},${num(w[4])}),W,o);`; }).join('\n  ')}
   o/=W; o.x=-log(W)/7.+0.16*(noise(p*1.7+3.)-0.5)+0.09*(noise(p*4.3+8.)-0.5); return o; }
-// a stone the stream has rolled round: its height above its own foot at q (metres from its middle), or 0
-float worn(vec2 q, vec2 ab, float tall, float s){ float an=atan(q.y/ab.y,q.x/ab.x); vec2 e=q/(ab*(1.+0.08*sin(an*2.+s*9.)+0.05*sin(an*3.+s*23.)+0.02*sin(an*5.+s*61.))); vec2 g=e*e; float r=pow(pow(g.x,1.15)+pow(g.y,1.15),0.4348); if(r>=1.) return 0.;
-  float h=pow(1.-pow(r,2.3),0.62); // (then three broad flats, their edges rubbed round, as on a stone that was broken once and has rolled since)
-  for(int i=0;i<3;i++){ float b=6.2832*fract(s*(7.3+3.1*float(i))+0.37*float(i)), pl=0.80+0.22*fract(s*(13.7+5.3*float(i)))-(0.18+0.45*fract(s*(29.1+7.7*float(i))))*dot(e,vec2(cos(b),sin(b))), k=max(0.16-abs(h-pl),0.)/0.16; h=min(h,pl)-k*k*0.04; }
-  return tall*max(h,0.); }
-// the highest big stone at p, above the scene's zero; its number as 0 to 1 and its kind
+${CK.WORN_GLSL}// the highest big stone at p, above the scene's zero; its number as 0 to 1 and its kind
 float stones(vec2 p, out float id, out float kind){ float h=-9.; id=0.; kind=0.;
   for(int i=0;i<NS;i++){ vec4 A=stA(i); vec2 q=p-A.xy; float r=1.15*A.z; if(dot(q,q)<r*r){ vec4 C=stB(i); float ca=cos(C.x), sa=sin(C.x), s=fract(float(i)*0.6180+0.21); q=vec2(ca*q.x+sa*q.y,-sa*q.x+ca*q.y); float k=worn(q,A.zw,1.,s); if(k>0.){ vec4 w=way(A.xy); float T=max(C.z,C.y+w.z-w.y+0.04), b=w.z+C.y-T+T*pow(k,C.z/T); /* (it reaches down to the bed, with fuller sides) */ if(b>h){ h=b; id=s; kind=C.w; } } } }
   return h; }

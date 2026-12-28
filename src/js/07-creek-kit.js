@@ -16,6 +16,13 @@ float massH(vec2 q, vec2 a, float t, float y0, float s){
   for(int i=0;i<2;i++){ float r=hash12(vec2(s+float(i),31.3)), c=mix(y0-0.1,t,0.15+0.7*r)+0.35*dot(q,vec2(fract(r*7.1)-0.5,fract(r*13.3)-0.5))+0.03*crank(dot(q,n.yx)*6.,s+float(i)*3.); if(h<c) h=min(h+0.05+0.16*fract(r*5.7),c); }
   return h; }
 `;
+// stones that water has rolled round (the gravel stream, Garden falls)
+CK.WORN_GLSL = `// a stone the stream has rolled round: its height above its own foot at q (metres from its middle), or 0
+float worn(vec2 q, vec2 ab, float tall, float s){ float an=atan(q.y/ab.y,q.x/ab.x); vec2 e=q/(ab*(1.+0.08*sin(an*2.+s*9.)+0.05*sin(an*3.+s*23.)+0.02*sin(an*5.+s*61.))); vec2 g=e*e; float r=pow(pow(g.x,1.15)+pow(g.y,1.15),0.4348); if(r>=1.) return 0.;
+  float h=pow(1.-pow(r,2.3),0.62); // (then three broad flats, their edges rubbed round, as on a stone that was broken once and has rolled since)
+  for(int i=0;i<3;i++){ float b=6.2832*fract(s*(7.3+3.1*float(i))+0.37*float(i)), pl=0.80+0.22*fract(s*(13.7+5.3*float(i)))-(0.18+0.45*fract(s*(29.1+7.7*float(i))))*dot(e,vec2(cos(b),sin(b))), k=max(0.16-abs(h-pl),0.)/0.16; h=min(h,pl)-k*k*0.04; }
+  return tall*max(h,0.); }
+`;
 CK.ROCK_GLSL = `
 #ifndef BLOCK_EDGE
 #define BLOCK_EDGE 0.09
