@@ -690,6 +690,38 @@ Of the dots of a picture where green is the strongest colour, how much red and b
 - **What did not help:** halving the light on the cloud alone took 4 of 255 off Forest creek's white foot, and the falling water in front of it adds 3. The foam on top makes nearly all of it: with the foam at a quarter of its light the same
   place went from 161, 157, 144 to 115, 109, 91.
 
+## Worn gneiss with a notch: Rock slide's rock (v131)
+
+Film [128640](https://www.pexels.com/video/128640/) again. Median colour, 0 to 255:
+
+| Place | median | darkest tenth | brightest tenth |
+|---|---|---|---|
+| big slab at the left, in the sun | 164, 152, 141 | 110, 98, 86 | 210, 199, 188 |
+| the same, its upper part | 146, 136, 124 | | |
+| near slab at the lower right | 166, 153, 139 | | |
+| rock behind the fall's thin sheet | 109, 91, 76 | | |
+| ochre rock beside the fall | 114, 94, 68 | | |
+| hollow under the slab's lip | 4, 3, 2 | | |
+| the wood behind | 5, 4, 5 | | |
+| pool in front, in the sun | 140, 114, 70 | | |
+
+What the film has and ours had not:
+
+- **One plane.** The left bank is a single slab that leans toward the viewer at 40 to 45 degrees beside the fall and at 20 near the viewer. Ours was three round humps, one behind the other: a bank whose height grows as 1 - exp(-u / 0.6 m) from the
+  water's edge is a pillow, whatever is painted on it. Now it is a ruled surface with a lip rounded over 10 to 17 cm (`slabTop`, `slabFoot` in 17-scene-rock-slide.js).
+- **A dark hollow under the lip.** A grid of heights can't hang over. So the upright face under the lip is drawn as dark as the hollow would be (`hollow`), worked out from the place's own height in the ground's shader. Painted into the colour map,
+  which is laid on from above, the same dark ended in spikes: one step of the map is a hand's height on a steep face.
+- **Cracks that are black.** They lie at the foot of each sheet's broken edge and are read sharp from the colour map, because a steep face takes its colour from a blurred copy.
+- **Layers with a direction.** Gneiss is thin layers of dark and pale minerals, all lying one way through the hill. A photo scan of rock, laid on in tiles, has no direction, and it hid the streaks that were painted under it. `layerLook` draws
+  them dot by dot in space, in place of half the scan (`LAYERED` 0.5). Four patterns were tried before one looked like stone:
+  1. Dashes four times as long as wide, and wavy: hair, or wood.
+  2. Dark flakes cut out of a pale ground by a threshold: camouflage. Every blot had the same dark and the same hard edge.
+  3. The same flakes where a face lies along the layers: large flat blotches, like lichen. The layers now lean away from the viewer across every slab, so no face lies along them.
+  4. What stayed: shreds of four sizes (2.7, 1.1, 0.5 and 0.2 cm thick, three times as long) added together, so that no two share an edge, with tone that runs through all greys, more shreds in some patches than in others, and a centimetre of
+     relief that the sun draws. A size finer than a dot of the picture fades out.
+  A pattern can be judged in two seconds in numpy, drawn at the film's own scale beside a cut from the film. That found 4; five-minute pictures of the whole scene found only what was wrong with 1 to 3.
+- **The light.** The sun stands high and a little to the side, so the slab is lit evenly and only cracks and hollows are black. With the sun behind the rock every face the viewer sees was in shade.
+
 ### Rock shoals' ledges, Garden falls' pool floor, leaves seen edge-on (v131)
 
 - **Beds come down with the water.** Film [5580682](https://www.pexels.com/video/5580682/) has no wall beside its pool: each bed ends somewhere else, a hand or two above the next. Ours ran as high as the main ledge on both sides, straight along the
@@ -697,3 +729,4 @@ Of the dots of a picture where green is the strongest colour, how much red and b
 - **A floor of stones is read by its largest stones.** Garden falls' pool floor was 65, 58, 38 of 255 and read as brown gravel; the owner's film of the place has 94, 101, 98 and single grey-green stones as big as a loaf. The cobbles are now from fist
   to loaf size and flat.
 - **A flat leaf card seen edge-on is a line of beads.** What is left of it is thinner than a dot and is hit or missed by chance. Within 5 degrees of that it fades (`window.EDGE_ON`).
+
