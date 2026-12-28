@@ -779,59 +779,53 @@ fn bankH(p_16: vec2<f32>) -> vec2<f32> {
             let _e679 = e_5;
             let _e682 = shell(_e679, 0.12f, 0.04f);
             nr = (_e678 + _e682);
-            let _e684 = c_1;
-            let _e685 = e_5;
-            let _e688 = x_15;
-            let _e691 = gape((_e685 + 0.034f), _e688, 0.038f, 18.3f);
-            let _e694 = x_15;
-            c_1 = max(_e684, (_e691 * smoothstep(4.2f, 4.5f, _e694)));
-            let _e700 = x_15;
-            let _e704 = u_2;
-            let _e708 = u_2;
-            let _e712 = crank((_e708 * 3.1f), 19f);
-            w_3 = smoothstep(-0.1f, 0.12f, (((_e700 - 4.02f) - (0.32f * _e704)) + (0.14f * (_e712 - 0.5f))));
-            let _e721 = x_15;
-            let _e726 = noise(vec2<f32>((_e721 * 1.7f), 9.1f));
-            let _e730 = w_3;
-            br_1 = mix((0.07f + (0.08f * _e726)), 0.05f, _e730);
-            let _e733 = x_15;
-            if (_e733 < X0_) {
+            let _e686 = x_15;
+            let _e690 = u_2;
+            let _e694 = u_2;
+            let _e698 = crank((_e694 * 3.1f), 19f);
+            w_3 = smoothstep(-0.1f, 0.12f, (((_e686 - 4.02f) - (0.32f * _e690)) + (0.14f * (_e698 - 0.5f))));
+            let _e707 = x_15;
+            let _e712 = noise(vec2<f32>((_e707 * 1.7f), 9.1f));
+            let _e716 = w_3;
+            br_1 = mix((0.07f + (0.08f * _e712)), 0.05f, _e716);
+            let _e719 = x_15;
+            if (_e719 < X0_) {
                 local_3 = 1.4499999f;
             } else {
                 local_3 = 0.1f;
             }
-            let _e738 = local_3;
-            let _e739 = top_1;
-            let _e741 = u_2;
-            let _e743 = br_1;
-            top_1 = mix(_e738, _e739, (1f - exp(((-(_e741) / _e743) * 1.1f))));
-            let _e750 = top_1;
-            let _e751 = nr;
-            let _e754 = w_3;
-            let _e757 = w_3;
-            h = mix(_e750, max(_e751, mix(0.1f, 0f, _e754)), _e757);
+            let _e724 = local_3;
+            let _e725 = top_1;
+            let _e727 = u_2;
+            let _e729 = br_1;
+            top_1 = mix(_e724, _e725, (1f - exp(((-(_e727) / _e729) * 1.1f))));
+            let _e736 = top_1;
+            let _e737 = nr;
+            let _e740 = w_3;
+            let _e743 = w_3;
+            h = mix(_e736, max(_e737, mix(0.1f, 0f, _e740)), _e743);
         }
     }
-    let _e759 = x_15;
-    let _e760 = h;
-    let _e761 = p_17;
-    let _e764 = layers(vec3<f32>(_e759, _e760, _e761.y));
-    l_1 = _e764;
-    let _e766 = h;
-    let _e768 = l_1;
-    let _e772 = l_1;
-    let _e778 = fbm(vec2<f32>((_e768.x * 9f), (_e772.y * 2f)), 3i);
-    let _e783 = x_15;
-    let _e784 = h;
-    let _e785 = p_17;
-    let _e788 = dashes(vec3<f32>(_e783, _e784, _e785.y));
-    let _e792 = c_1;
-    let _e797 = eL;
-    let _e798 = eR;
-    h = (_e766 + ((((0.016f * (_e778 - 0.45f)) - (0.007f * _e788)) - (0.035f * _e792)) * smoothstep(0f, 0.12f, max(_e797, _e798))));
-    let _e803 = h;
-    let _e804 = c_1;
-    return vec2<f32>(_e803, _e804);
+    let _e745 = x_15;
+    let _e746 = h;
+    let _e747 = p_17;
+    let _e750 = layers(vec3<f32>(_e745, _e746, _e747.y));
+    l_1 = _e750;
+    let _e752 = h;
+    let _e754 = l_1;
+    let _e758 = l_1;
+    let _e764 = fbm(vec2<f32>((_e754.x * 9f), (_e758.y * 2f)), 3i);
+    let _e769 = x_15;
+    let _e770 = h;
+    let _e771 = p_17;
+    let _e774 = dashes(vec3<f32>(_e769, _e770, _e771.y));
+    let _e778 = c_1;
+    let _e783 = eL;
+    let _e784 = eR;
+    h = (_e752 + ((((0.016f * (_e764 - 0.45f)) - (0.007f * _e774)) - (0.035f * _e778)) * smoothstep(0f, 0.12f, max(_e783, _e784))));
+    let _e789 = h;
+    let _e790 = c_1;
+    return vec2<f32>(_e789, _e790);
 }
 
 fn poolBed(p_18: vec2<f32>) -> f32 {
