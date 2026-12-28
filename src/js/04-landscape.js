@@ -250,6 +250,7 @@ void main(){ ivec2 b=ivec2(gl_FragCoord.xy)*uK; vec4 a=vec4(0.);
   //   where the bed falls with the flow, it carries 8 (theta - limit)^1.5 sqrt(1.65 g d^3) cubic metres a second for each metre of width (Meyer-Peter and Mueller 1948);
   // - what more comes into a cell than goes out stays there (Exner), so the earth lies as a bar further down;
   // - and what stands too steep slides: under water at 40 degrees, as broken grit does, damp above it at 50. (It was 32 under water, and a dam sank by a tenth while its pool filled, long before any water ran over it.)
+  //   The last layer, one grain thick (hc), sticks to any slope, as damp earth does: a pull between the grains of 50 Pa holds 3 mm on an upright wall. Without it the rock under a dam's crest came out, as a dark hole.
   // What a tool heaps up stands at up to 58 degrees, so new earth comes to rest at once, at the slope it can keep when it gets wet (uM 2: only sliding), and then lies still until water carries it off.
   // The water's bed follows at once, which costs next to nothing. The picture's ground with its shadows and plants follows when 3 mm have come together, half a second apart at least, for that is a whole
   // new picture of it. Where earth is washed out the water turns brown (L.earth.mud, S.stir in 18-look.js).
@@ -276,10 +277,10 @@ void main(){ vec4 e=texelFetch(uE,ivec2(gl_FragCoord.xy),0); vec2 p=vUV*uDomain,
   float t=uEa.y*V*V/pow(max(D,0.003),0.3333)*uEa.z, t0=0.047*clamp(1.+dot(v,g)/uEb.y,0.15,1.6), a=uEb.w*pow(max(t-t0,0.),1.5)*uEa.w/uEb.x; if(a<=0.) return;
   a=min(a*min(1.,x/0.006),0.4*x/(abs(v.x)+abs(v.y))); o=vec4(a*v/uEa.x,a/uEa.x,0.); }`);
     // what comes in, goes out and slides
-    pEaM = E.program(EAH + `void main(){ ivec2 c=ivec2(gl_FragCoord.xy), N=textureSize(uE,0)-1; vec4 e=texelFetch(uE,c,0), q=texelFetch(uQ,c,0); float k0=uM==1 ? 0. : 1., k2=uM==2 ? 0. : 1., b=texelFetch(uB,c,0).r+k0*e.w, D=texelFetch(uS,c,0).x, m=-k2*(abs(q.x)+abs(q.y)), dx=uEb.x/uEa.x;
+    pEaM = E.program(EAH + `void main(){ ivec2 c=ivec2(gl_FragCoord.xy), N=textureSize(uE,0)-1; vec4 e=texelFetch(uE,c,0), q=texelFetch(uQ,c,0); float k0=uM==1 ? 0. : 1., k2=uM==2 ? 0. : 1., b=texelFetch(uB,c,0).r+k0*e.w, D=texelFetch(uS,c,0).x, m=-k2*(abs(q.x)+abs(q.y)), dx=uEb.x/uEa.x, hc=1./(16.19*uEa.z*uEa.x);
   for(int k=0;k<4;k++){ ivec2 i=k==0 ? ivec2(1,0) : k==1 ? ivec2(-1,0) : k==2 ? ivec2(0,1) : ivec2(0,-1), n=c+i; if(any(lessThan(n,ivec2(0)))||any(greaterThan(n,N))) continue;
     vec4 f=texelFetch(uE,n,0); m+=k2*max(-dot(texelFetch(uQ,n,0).xy,vec2(i)),0.);
-    float d=b-texelFetch(uB,n,0).r-k0*f.w, t=uM==2 || max(D,texelFetch(uS,n,0).x)*uEa.x>0.003 ? uEb.y : uEb.z, y=0.15*max(abs(d)-t*dx,0.); m+=d>0. ? -min(y,0.12*e.x) : min(y,0.12*f.x); }
+    float d=b-texelFetch(uB,n,0).r-k0*f.w, t=uM==2 || max(D,texelFetch(uS,n,0).x)*uEa.x>0.003 ? uEb.y : uEb.z, y=0.15*max(abs(d)-t*dx,0.); m+=d>0. ? -min(y,0.12*max(e.x-hc,0.)) : min(y,0.12*max(f.x-hc,0.)); }
   float x=max(e.x+m,0.), g=x-e.x; o=vec4(x,e.y+g,k0*e.z+k2*max(-g,0.),k0*e.w+g); }`); // (uM 1: the first round of a step)
     pEaB = E.program(EAH + `void main(){ ivec2 c=ivec2(gl_FragCoord.xy); o=vec4(texelFetch(uB,c,0).r+texelFetch(uE,c,0).w,0.,0.,1.); }`);
     // into the ground itself, smoothly between the cells, and the count begins anew
@@ -289,8 +290,8 @@ void main(){ vec4 e=texelFetch(uE,ivec2(gl_FragCoord.xy),0); vec2 p=vUV*uDomain,
     pEaC = E.program(EAH + `float th(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
 float tn(vec2 x){ vec2 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(th(i),th(i+vec2(1,0)),f.x),mix(th(i+vec2(0,1)),th(i+vec2(1,1)),f.x),f.y); }
 void main(){ vec2 M=vec2(textureSize(uE,0)), p=vUV*M-0.5, i=floor(p), f=p-i, m=vUV*uDomain*uEa.x; ivec2 a=ivec2(i), N=ivec2(M)-1; ivec2 k0=clamp(a,ivec2(0),N), k1=clamp(a+1,ivec2(0),N);
-  float x=uEa.x*mix(mix(texelFetch(uE,k0,0).x,texelFetch(uE,ivec2(k1.x,k0.y),0).x,f.x),mix(texelFetch(uE,ivec2(k0.x,k1.y),0).x,texelFetch(uE,k1,0).x,f.x),f.y), w=smoothstep(0.0015,0.005,x+0.004*(0.6*tn(m*70.)+0.4*tn(m*190.)-0.5));
-  float n=0.5*tn(m*9.+3.)+0.3*tn(m*31.)+0.2*tn(m*83.); vec3 c=mix(vec3(0.062,0.043,0.026),vec3(0.155,0.106,0.062),smoothstep(0.25,0.75,n)); /* (Munsell 10YR 3/3 to 4/3) */ o=vec4(sqrt(c)*w,w); }`);
+  float x=uEa.x*mix(mix(texelFetch(uE,k0,0).x,texelFetch(uE,ivec2(k1.x,k0.y),0).x,f.x),mix(texelFetch(uE,ivec2(k0.x,k1.y),0).x,texelFetch(uE,k1,0).x,f.x),f.y), w=smoothstep(0.0004,0.0016,x+0.0018*(0.6*tn(m*70.)+0.4*tn(m*190.)-0.5)); /* (one grain thick covers) */
+  float n=0.5*tn(m*9.+3.)+0.3*tn(m*31.)+0.2*tn(m*83.); vec3 c=mix(vec3(0.041,0.0312,0.0195),vec3(0.094,0.0716,0.0448),smoothstep(0.25,0.75,n)); /* (brown forest soil, about Munsell 10YR 3/2 to 4/3) */ o=vec4(sqrt(c)*w,w); }`);
     pEaZ = E.program(EAH + `void main(){ vec4 e=texelFetch(uE,ivec2(gl_FragCoord.xy),0); o=vec4(e.x,0.,e.zw); }`);
     // 16 x 16 fields to read back: the most the ground has changed, the most loose earth, the most that is on its way, and how much was washed out on average
     pEaR = E.program(EAH + `void main(){ vec2 T=vec2(textureSize(uE,0))/16.; vec2 b=floor(gl_FragCoord.xy)*T; vec4 m=vec4(0.); for(int j=0;j<24;j++) for(int i=0;i<24;i++){ ivec2 c=ivec2(b+(vec2(float(i),float(j))+0.5)*T/24.); vec4 e=texelFetch(uE,c,0); m=vec4(max(m.xyz,vec3(abs(e.y),e.x,texelFetch(uQ,c,0).z)),m.w+e.z/576.); }
