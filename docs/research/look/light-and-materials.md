@@ -270,6 +270,19 @@ Ledge falls after the owner's photo and video [gorge-ledge](../films/our-own/REA
   middle vein, tips up, half of them oval and brown, cut out of the middle of the maple leaf's picture; more in hollows, none on rock or in water. Tried first and taken out: laying the photo from the side instead of from above on slopes over 45 degrees. The stripes stayed, because they come from the view and not from the
   slope, and rows of loose dots stood where the two ways of laying met.
 
+## Steps between broken boulders (v126)
+
+Small creek was eleven low steps in a row, all of one width, with small rounded stones. Film 41600391 (a steep creek in autumn, overcast, about 1.5 to 2 m of water across) shows what such a creek is made of:
+- **A few very big stones make the place.** One pale boulder and one slab of schist take up more of the picture than all the water. The smaller blocks lie wedged between them, and those are what the water steps over.
+- **The steps are uneven.** Four short runs over stones and one real fall, with a pool behind each. The fall is free on its left and slides down rock on its right.
+- **Four kinds of stone, not one**, medians of 255 in the film: pale boulder 134, 130, 111; flat layered slab 101, 94, 89; wet leaning slab 140, 144, 150 (its shine); rusty boulder 87, 72, 61; the dark blocks in the
+  water 28, 28, 30, and the dark ledge beside the fall 33, 26, 24. Old wood 63, 60, 58. The pool between the steps 136, 136, 134, a run over stones 147, 151, 159, the fall's white side 180, 188, 194.
+- Pale granite has worn round edges, schist breaks in flat planes. Both come from the same block formula (`CK.BLOCK_GLSL`); for the pale one its top is laid under a dome with a soft joint.
+- **One formula, every size.** The formula's cracks and knocked-off corners are in metres, sized for a block of 0.8 m. Used as it is for a stone of 20 cm it gives a stepped pyramid. Smaller stones are that block, scaled down.
+
+Before water is filled in, two sums on the bare ground tell whether it will stay in its bed: how wide each step is below the level the water will have there, and how large the opening is. For 40 litres a second an
+opening of about 0.07 m² is enough at a lip (Froude 1, 0.6 m/s).
+
 ## A notch in worn bedrock (v125)
 
 Rock slide after film [128640](https://www.pexels.com/video/128640/): a pool on worn gneiss spills through a gap a good metre wide, a metre down into an amber pool. The owner twice called the old scene fake.

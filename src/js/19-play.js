@@ -1,6 +1,7 @@
 // Live, playable build: orbit the camera, pour water, drop rocks, dig channels, change the flow.
 import { SCENES } from './09-scene-forest-creek.js';
-import { SMALLW } from './13-scenes-small-creek-dribbly-stream.js';
+import { STEPS } from './12b-scene-small-creek.js';
+import { SMALLW } from './13-scene-dribbly-stream.js';
 import { LOOKS, SimpleLook } from './18-look.js';
 import { E } from './03-engine.js';
 import { WaterSound } from './14-sound.js';
@@ -58,13 +59,13 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     },
     // (small water) scene 4 of the lineup: a creek about 1 m wide with eleven small falls, at true size and flow (L/s)
     brook: {
-      label: 'Small creek', sl: { mud: 1.2, mudC: [0.06, 0.044, 0.028], seam: [0, 1], sunSoft: 0.08, exposure: 0.78, con: 0.65, ambK: 2, canK: 0.75, canS: 0.9, canC: 0.47, canW: 0.08, canX: 15.6, canZ: 9.6, moss: 0.85, gnd: [0.8,0.84,0.84], sigK: 1 /* ((v117) a leafy creek's own absorption: 0.31, 0.15, 0.38 for each metre (docs/research/water/under-water.md). It was 1.2, 0.45, 0.49 and made the pools green */, watS: [0.62,0.6,0.84], watC: [0.8,0.8,0.7], sun: [-0.12,0.87,0.49], sunT: [1.05,0.96,0.8], ambT: [0.92,1,1.08], sunK: 1.2, hz: [0.66,0.76,0.78], hzA: 0.4, hz0: 3.2, hzL: 8, hzS: 0.9, hzY: 0.4, hzB: 1.5, hzH: 6, shaft: 0.7, shaftL: 5, glow: 0.25, glowT: 0.9, foc: 0.4, focN: 0.6, focR: 0.6, back: 0.4, glint: 6, rimK: 0.3, mirK: 1.5, gSh: [0.92,1,1.08], gHi: [1.04,1,0.92], sat: 1.15, vig: 0.4 }, plants: 'brook', blurb: 'A creek a metre wide with eleven small falls', setup: () => SCENES.brookWide.setup(), release: () => SCENES.brookWide.release(), simDt: 0.0013, warm: 5, fov: 0.66,
-      tall: { eye: [7.25, 1.5, 3.45], target: [3.4, 1.05, 2.72] }, eye: [7.2, 1.2, 3.6], target: [3.5, 1.05, 2.72], lps: SMALLW.lps('brook'), // ((v84) tall)
+      label: 'Small creek', sl: { mud: 1.2, mudC: [0.06, 0.044, 0.028], seam: [0, 1], sunSoft: 0.08, exposure: 0.82, con: 0.8, matK: 1, matL: 2, stC: 1, ambK: 2.6, canK: 0.75, canS: 0.9, canC: 0.47, canW: 0.08, canX: 15.6, canZ: 9.6, moss: 0.85, bank: 1.95, bmS: 0.4 /* ((v126) the sun stands behind the viewer: at full strength the beams are a grey veil) */, gnd: [0.92,0.95,0.93], sigK: 1 /* ((v117) a leafy creek's own absorption: 0.31, 0.15, 0.38 for each metre (docs/research/water/under-water.md). It was 1.2, 0.45, 0.49 and made the pools green */, watS: [0.62,0.6,0.84], watC: [0.8,0.8,0.7], sun: [0.30,0.80,0.52], sunT: [1.05,0.96,0.8], ambT: [0.92,1,1.08], sunK: 1.2, hz: [0.66,0.76,0.78], hzA: 0.24, hz0: 3.2, hzL: 8, hzS: 0.9, hzY: 0.4, hzB: 1.5, hzH: 6, shaft: 0.7, shaftL: 5, glow: 0.25, glowT: 0.9, foc: 0.4, focN: 0.6, focR: 0.6, back: 0.4, glint: 6, rimK: 0.3, mirK: 1.5, gSh: [0.92,1,1.08], gHi: [1.04,1,0.92], sat: 1.15, vig: 0.4 }, plants: 'brook', blurb: 'A steep creek of steps and pools between broken boulders', setup: () => SCENES.brookWide.setup(), release: () => SCENES.brookWide.release(), simDt: 0.0013, warm: 5, fov: 0.84,
+      tall: { eye: [7.6, 1.75, 3.1], target: [3.6, 0.85, 2.95] }, eye: [7.4, 1.5, 3.1], target: [3.6, 0.85, 2.92], lps: STEPS.lps, wood: STEPS.wood,
      
       post: { exposure: 0.85 },
       fix(t) { t[0] = clamp(t[0], 0.3, 7.8); t[2] = clamp(t[2], 1.2, 4.8); t[1] = clamp(t[1], 0.0, 1.9); },
       box() { }, dist: [0.35, 8], rock: 0.12, sheetTu: 0.1, // ((v73) the turbulence its falls carry over their lips: shallow water over stones
-      sound: { trickle: 0.55, plunge: 0.3, hiss: 0.1, pitch: 1.1 }
+      sound: { trickle: 0.4, plunge: 0.5, hiss: 0.22, pitch: 0.95 } // (a run of small steps, as Forest creek)
     },
     // (small water) scene 3 of the lineup: a dribbly stream 12 to 28 cm wide, 0.1 to 1 L/s, 5 mm cells
     dribble: {
@@ -532,18 +533,14 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     const C = { every: 0.25, smooth: 1, settle: 3,
       pool: { depth: 0.30, speed: 0.2, area: 0.25, hold: 20 },
       split: { wet: 0.005, share: 0.15, gap: 0.15, len: 0.8, margin: 0.45, hold: 2 },
-      fall: { q: 0.002, drop: 0.15, away: 0.4, flow: 2.1, hold: 5, native: [[5.99, 2.69]] } };
+      fall: { q: 0.002, drop: 0.15, away: 0.4, flow: 2.1, hold: 5, native: [] } };
     const IDS = ['pool', 'split', 'fall'], NAMES = ['Hold a pool', 'Split the stream', 'Make a waterfall of your own'];
     const card = $('goals'); let on = false, pending = false, nextAt = 0, since = [null, null, null], fails = [0, 0, 0], lips = null, last = null, gen = 0, avg = null, quiet = 0;
     function paint() { if (!on || !ED) return; IDS.forEach((id, i) => { const li = $('goal-' + id), d = !!ED.goals[i]; li.classList.toggle('done', d); li.querySelector('.vh').textContent = d ? ' (done)' : ' (not yet)'; }); }
-    function enter(k) { on = k === 'brook' && !!window.SMALLW; card.hidden = !on; pending = false; nextAt = 0; since = [null, null, null]; fails = [0, 0, 0]; last = null; avg = null; quiet = 0; gen++;
-      if (on && !lips) { lips = []; for (const l of SMALLW.lipSamples('brook')) for (const s of l.samples) lips.push([s.pos[0], s.pos[2]]); for (const p of C.fall.native) lips.push(p); }
+    function enter(k) { on = k === 'brook'; card.hidden = !on; pending = false; nextAt = 0; since = [null, null, null]; fails = [0, 0, 0]; last = null; avg = null; quiet = 0; gen++;
+      if (on && !lips) { lips = STEPS.lips.concat(C.fall.native); }
       paint(); }
-    // the channel's centre line and width at x (the layout's own description, SMALLW)
-    function chan(x) { const Y = SMALLW.LAYOUTS.brook, c = Y.ch, tp = 2 * Math.PI, zo = Y.domain[1] / 2;
-      const z = zo + c.a1 * Math.sin(tp / c.l1 * x + c.p1) + c.a2 * Math.sin(tp / c.l2 * x + c.p2);
-      const dz = c.a1 * tp / c.l1 * Math.cos(tp / c.l1 * x + c.p1) + c.a2 * tp / c.l2 * Math.cos(tp / c.l2 * x + c.p2);
-      return { z, hw: (c.w0 + c.w1 * Math.sin(tp / c.lw * x + c.pw)) / 2, cos: 1 / Math.hypot(1, dz) }; }
+    const chan = STEPS.chan; // the channel's middle, half its width and its heading at x
     // the three tests on one read-out a (4 floats a block), GW x GH blocks of cell [cx, cz] m
     // (o.all: the drops near the creek's own counted too, for finding them; r.where: where each figure was found)
     function judge(a, gi, o) {

@@ -1,7 +1,8 @@
 # Two layouts by the numbers: a creek of many small falls, and a dribble
 
 > 1 December 2026. Sizes, steps, lips and flows worked out for two scenes from the falling-water maths. Small creek and Dribbly stream started from it and have changed since (Dribbly
-> stream rebuilt in 80, Small creek's flow raised in 115), so the numbers in `src/js/13-scenes-small-creek-dribbly-stream.js` are the ones that count today.
+> stream rebuilt in 80 and in 124; Small creek built anew in 126, with five steps in place of eleven), so the numbers in `src/js/13-scene-dribbly-stream.js` and
+> `src/js/12b-scene-small-creek.js` are the ones that count today.
 
 Written 1 Dec 2026. Rough layout only: terrain, channel, lips, pools, inflow, cameras. Nothing was built or run. Polished falling water belongs to the falls rebuild; the lips here are written so they convert straight to its lip samples.
 
