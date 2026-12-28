@@ -66,7 +66,7 @@ was written.**
 | Forest creek | 2.1 | 2.2 | 1.6 | a creek, creek through ferns | 42, 138 | 71 | -24 |
 | Small creek | 5.8 | 2.0 | 2.2 | a creek, creek through ferns | 262, 105 | 78 | -23 |
 | Gravel stream | 11.2 | 2.6 | 1.4 | a creek, creek through ferns | 0, 856 | 58 | -28 |
-| Rock slide | 5.8 | 1.9 | 2.2 | garden fall, ledge between logs, gorge ledge | 558, 49 | 78 | -23 |
+| Rock slide | | 1.9 | 2.2 | garden fall, ledge between logs, gorge ledge | 558, 49 | 78 | -23 |
 | Spring pool | | | | none with sound | 0, 1.0 | 38 | -30 |
 | Garden falls, Rock shoals | | | | | not measured yet; `PLAY.ears` in the running page shows it | | |
 
