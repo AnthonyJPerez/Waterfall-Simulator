@@ -2043,7 +2043,7 @@ var<workgroup> wn: atomic<u32>;
     for (const t of [FLS.acc.a, FLS.acc.b, FLS.lipW, FLS.lipI, FLS.curA, FLS.cur.a, FLS.cur.b, FLS.hit]) E.clear(t, [0, 0, 0, 0]); E.clear(FLS.lipI, [-1, 0, 0, 0]); };
   const flUB = () => ({ uDomain: cfg.domain, uTime: L.time, uDx: dx, uN: [SW, SH], uB: L.simB, uEps: NCC.eps, uQv: FLS.Q });
   L.falls = {
-    opts: FLC, get mode() { return FLS.mode; }, get Q() { return FLS.Q; }, set k60(k) { FLS.k60 = window.CUR_K === 0 ? 1 : Math.max(1, k); }, // ((v125) this piece of a picture in sixtieths of a second; window.CUR_K = 0: every picture counts as one, as before)
+    opts: FLC, get mode() { return FLS.mode; }, get Q() { return FLS.Q; }, get k60() { return FLS.k60 || 1; }, set k60(k) { FLS.k60 = window.CUR_K === 0 ? 1 : Math.max(1, k); }, // ((v125) this piece of a picture in sixtieths of a second; window.CUR_K = 0: every picture counts as one, as before)
     get acc() { return FLS.acc && FLS.acc.a; }, get lipW() { return FLS.lipW; }, get lipI() { return FLS.lipI; }, get dep() { return FLS.dep; }, get curA() { return FLS.curA; }, get hit() { return FLS.hit; }, hitN: 0, get cur() { return FLS.cur && FLS.cur.a; },
     // ((v70) the curtain: on unless window.FALLS_CURTAIN = 0 or cfg.fallsOpts.curtain = 0)
     get curtain() { return window.FALLS_CURTAIN !== 0 && FLC.curtain !== 0; }, fluxProg() { return flProgs().flux; },

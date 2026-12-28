@@ -867,10 +867,13 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
       on() { return ok && LF.on(); },
       // once a frame, before the steps: count the free particles, sum the accounts, set the control texel
       prep() { progs();
+        // ((v125) at most half of the free places in a sixtieth of a second, not in a picture: at 15 pictures a second four times as much water waits at the lips, and with half the places for all of it each drop had to
+        // carry more, so high falls were made of a quarter fewer, bigger drops. window.EMIT_K = 0: half in a picture, as before)
+        const eF = window.EMIT_K === 0 ? FD.emitF : 1 - Math.pow(1 - FD.emitF, LF.k60);
         E.pass(FCS.red0, { uPos: A.pos, uDomain: L.cfg.domain }, FCS.r[0]);
         for (let i = 1; i < FCS.r.length; i++) E.pass(FCS.red, { uR: FCS.r[i - 1], uRN: [FCS.r[i - 1].w, FCS.r[i - 1].h], uDomain: L.cfg.domain }, FCS.r[i]);
         for (let l = 1; l <= NL; l++) { E.pass(FCS.pyrP, { uAcc: LF.acc, uFP: FCS.pyr.a, uSN: SN, uL: l, uDomain: L.cfg.domain }, FCS.pyr.b); FCS.pyr.swap(); }
-        E.pass(FCS.ctlP, { uAcc: LF.acc, uFP: FCS.pyr.a, uR: FCS.r[FCS.r.length - 1], uSN: SN, uNL: NL, uEmitF: P.nk ? Math.min(1, FD.emitF * P.nk[0] / P.nk[1]) : FD.emitF, uMMax: FD.mMax, uDomain: L.cfg.domain }, FCS.pyr.b); FCS.pyr.swap();
+        E.pass(FCS.ctlP, { uAcc: LF.acc, uFP: FCS.pyr.a, uR: FCS.r[FCS.r.length - 1], uSN: SN, uNL: NL, uEmitF: P.nk ? Math.min(1, eF * P.nk[0] / P.nk[1]) : eF, uMMax: FD.mMax, uDomain: L.cfg.domain }, FCS.pyr.b); FCS.pyr.swap();
         FCS.kLast = Math.max(1, P.nk ? P.nk[0] : FCS.steps || 1); P.nk = null; /* ((v103) this frame's own number of steps, or what is left of them) */ FCS.steps = 0; FCS.emitLeft = FCS.kLast; },
       // one particle step with water exchange (the same uniforms as the plain step, and the exchange's)
       step(dt, mk = 1) { progs();
