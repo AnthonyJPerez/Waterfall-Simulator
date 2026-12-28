@@ -2821,6 +2821,9 @@ void main(){ vec4 s4=texture(uSrc,vUV); vec3 c=s4.rgb; if(any(isnan(c))||any(isi
   float hzF=0.; // (how much of this is mist or sky)
   if(uGlow.w>0.5){ float t=min(s4.a,1e4); vec4 b=texture(uSoft,vUV); vec3 rd=normalize(uCam*vec3((gl_FragCoord.xy-0.5*uRes)/uRes.y*uFov,1.));
     float fo=clamp(((t-uFoc.x)/uFoc.x-0.15)/uFoc.y,0.,1.)*uFoc.z, ne=clamp(((uFoc.x-t)/uFoc.x-0.15)/uFoc.y,0.,1.)*uFoc.w;
+    if(fo>0.02 && uFoc.z>0.){ float nr=0., jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715)))); vec4 fa=vec4(min(c,vec3(4.)),1.)*0.5;
+      for(int i=0;i<6;i++){ float an=1.047*(float(i)+jt); vec4 q=textureLod(uSrc,vUV+(0.004+0.0032*float((i*5)%6)+0.003*jt)*uRes.y*vec2(cos(an),sin(an))/uRes,0.); float far=smoothstep(0.72,0.9,q.a/t); nr+=1.-far; fa+=vec4(min(q.rgb,vec3(4.)),1.)*far; }
+      b.rgb=mix(b.rgb,fa.rgb/fa.a,min(nr*0.5,1.)); } /* ((v125) beside something near and sharp the blurred picture holds its light too: a pale edge drew a bright seam on the dark blur behind it, a dark one a halo. There a mean of the far points alone takes its place) */
     c=mix(c,b.rgb,max(fo,ne)); gs*=1.-max(fo,ne);
     float f=mist0(rd,t); if(uMist.x>0.) f=clamp(f*mistB(rd,t),0.,0.95); // (drifting banks of mist)
     c=mix(c,mistL(rd,t,vUV),f); gs*=1.-f; hzF=max(f,smoothstep(60.,200.,t));
