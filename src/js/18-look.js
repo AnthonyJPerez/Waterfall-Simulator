@@ -1264,7 +1264,9 @@ vec4 rockFilm(ivec2 pc, vec3 rd){
       mediump float b0=nz2(vec3(p*vec2(0.25,0.5),z+11.)).x, b1=nz2(vec3(p*vec2(0.25,0.5)+vec2(0.1,0.),z+11.)).x; p.x+=2.*b0; mediump float u0=nz2(vec3(p,z)).x, u1=nz2(vec3(p+vec2(0.2,0.),z)).x; Ns+=wi*(u0-0.5); Nd+=wi*(u1-u0); Ng+=wi*(b0-0.5); Ne+=wi*(b1-b0); }
     mediump float cl=smoothstep(log2(uWtq.x),log2(uWtq.y),log2(q)), fd=uWfm.w*(1.-smoothstep(0.2,0.5,px/uWft.x)), hd=-0.25*(t-g.a)*dot(v,n0)/c1;
     mediump float rr0=clamp((mix(-0.9,0.1,smoothstep(3e-5,5e-4,q))+hd+2.*Ns+2.5*Ng)/0.7,0.,1.), rw=clamp((mix(-0.3,0.5,smoothstep(5e-4,4e-3,q))+hd+0.6*Ns+3.*Ng)/1.4,0.,1.);
-    tr=fd*mix(rr0*rr0*(3.-2.*rr0),uWtq.z*rw*rw*(3.-2.*rw),cl); ed=fd*mix(15.*Nd*rr0*(1.-rr0),uWtq.w*(4.*Ne)*rw*(1.-rw),cl); }
+    tr=fd*mix(rr0*rr0*(3.-2.*rr0),uWtq.z*rw*rw*(3.-2.*rw),cl); ed=fd*mix(15.*Nd*rr0*(1.-rr0),uWtq.w*(4.*Ne)*rw*(1.-rw),cl); 
+    // (just above the pool, lower than two fifths of what the wall falls in a cell and a half, a thread fades: cut off by the pool's first cell it had a square foot)
+    { vec2 uf=uv+1.5*c1*dn/uDomain; float fo=smoothstep(0.,0.4,(G.y-textureLod(uSimB,uf,0.).r-textureLod(uState,uf,0.).x)/(1.5*c1*sb)); tr*=fo; ed*=fo; } }
   vec3 n=normalize(n0-(ta*(H.y*uWfm.z+ed)+tl*H.z*uWfm.z)); float nv=dot(n,v); if(nv<0.3){ n=normalize(n+v*(0.3-nv)); nv=0.3; }
   mediump float vs=1.; if(uLt2.w>0.5){ vs=mix(0.2,1.,sVis2(G.xz).x); gAmb=sAmb(n)*vs; } gSkyR=0.02; vec3 rr=reflect(rd,n); mediump float sh=(uLt2.w>0.5 ? sSun(G) : 1.)*sCanopy(G+vec3(uCine.z,0.,uCine.w)), F=schlick(nv,0.02);
   mediump vec3 amb=AMB_COL, sun=SUN_COL*sh, rf=mix(amb*0.25,mix(vs,1.,uWft.w*tr)*skyColor(vec3(rr.x,abs(rr.y),rr.z)),smoothstep(0.,0.4,rr.y));
