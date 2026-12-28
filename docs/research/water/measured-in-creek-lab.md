@@ -562,6 +562,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   fine streaks was chalk over the moss of Forest creek's standing stone (3.4% white where the wet rock has 0.1) and down Rock shoals' red block (9.8% against 0.7); light gathered into fine lines in the rock's
   own colour looked like grooves, corrugated iron on the red block, and shimmered at 15 pictures a second. On film 2774017 thin water runs in a few threads in the hollows of the rock, and the wet rock beside them
   shines in broad patches.
+- **Only millimetres look like a film** (`flD`: from 12 to 30 mm it goes back to deep water's look; first number 0: as before; for version 131). Whether water clings to steep rock is a matter of its slope and speed, and
+  7 to 11 cm at 1.0 to 1.7 m/s pass that test too. They were drawn as a clear film without waves, sparkle or mirror of their own, and looked like dry rock. How far water covers the rock still goes by the slope alone.
 - **What the film costs lies in the few dots that have one,** not in asking (measured on a graphics card, "water bed and mirrors" in microseconds: as it is, with no water thick enough, with no film thin enough, off): gravel stream 334,
   209, 214, 199; Dribbly stream 96, 85, 88, 83. A dot with a film asked for the sun's shade, 8 looks at the shade map one after the other, though the sun's glint on it is only seen within 18 degrees of the mirror. Now it asks only
   there, and a film under a fiftieth of its strength is left out (for version 130).
