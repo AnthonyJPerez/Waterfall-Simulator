@@ -2198,18 +2198,18 @@ void main(){
   o=vec4(cu,v*smoothstep(0.,uBo.y,s.x)); // (rg: the boil's current, kept to be smoothed in time; ba: the eddies)
 }`);
     // ((v117) water that comes in through the bed (cfg.springs) rises as a round jet and lifts the surface over it: by its speed squared over 2 g, as wide as the jet has grown on its way
-    // up. Before, the water only appeared at the bottom of the column, and Spring pool looked the same at 0.1 and at 6 litres a second. Q through a disc of radius R, twice as fast
-    // in the middle as on average, has the momentum M = 4/3 Q^2 / (pi R^2); z above it the middle still moves at 6.8 sqrt(M) / z, never faster than at the start (Fischer and
-    // others 1979), and M gives the width. Its turbulence is a quarter of that speed, in eddies as wide as the jet, and the jet sways by a quarter of its width. window.SPRING_LIFT = 0: as before)
+    // up. Before, the water only appeared at the bottom of the column, and Spring pool looked the same at 0.1 and at 6 litres a second. Q through a disc of radius R, equally fast
+    // all over it (it comes up through loose sand, not out of a long pipe), has the momentum M = Q^2 / (pi R^2); z above it the middle still moves at 6.8 sqrt(M) / z, never faster than at the start (Fischer and
+    // others 1979), and M gives the width. Its turbulence is a quarter of that speed, in eddies as wide as the jet (2 b), and the jet sways by a quarter of its width. ((v127) As out of a pipe, twice as fast in the middle, and with eddies 0.8 b wide, the heaps at 6 L/s were 8 to 18 mm high and so tightly curved that each was a lens with its focus above the bed: the leaves below showed as rings and spirals. Now 3 to 5 mm.) window.SPRING_LIFT = 0: as before)
     let sprT = 0; // (counted on step by step: a rate that changes with the flow must not turn the whole past over again)
     const SPR = cfg.springs, pSpr = wavOn && SPR && E.program(HEAD + `
 uniform sampler2D uWv, uState; uniform float uDt, uSpT; uniform vec4 uSp0, uSp1, uSp2, uSp3; // up to four springs: x, z, water (m^3/s), radius (m); uSpT: how many times their eddies have turned over
 in vec2 vUV; out vec4 o;
 void main(){
   o=texelFetch(uWv,ivec2(gl_FragCoord.xy),0); if(o.a<0.5) return; vec2 p=vUV*uDomain; float w=0.;
-  for(int i=0;i<4;i++){ vec4 q= i==0 ? uSp0 : i==1 ? uSp1 : i==2 ? uSp2 : uSp3; if(q.z<=0.) continue; float R=q.w, z=max(textureLod(uState,q.xy/uDomain,0.).x*UNIT,R), W=q.z/(3.1416*R*R), sm=1.1547*W*R*1.7725, wc=min(6.8*sm/z,2.*W); if(wc<0.02) continue;
+  for(int i=0;i<4;i++){ vec4 q= i==0 ? uSp0 : i==1 ? uSp1 : i==2 ? uSp2 : uSp3; if(q.z<=0.) continue; float R=q.w, z=max(textureLod(uState,q.xy/uDomain,0.).x*UNIT,R), W=q.z/(3.1416*R*R), sm=W*R*1.7725, wc=min(6.8*sm/z,W); if(wc<0.02) continue;
     float b=0.798*sm/wc, k=17.3*float(i); vec2 d=p*UNIT-q.xy*UNIT-b*(vec2(noise3(vec3(k,3.1,uSpT)),noise3(vec3(k,8.7,uSpT)))-0.5);
-    float g=exp(-dot(d,d)/(b*b)); if(g<0.01) continue; w+=wc*(g+sqrt(g)*1.1*(noise3(vec3(d/b*1.3+k,2.*uSpT))-0.5)); }
+    float g=exp(-dot(d,d)/(b*b)); if(g<0.01) continue; w+=wc*(g+sqrt(g)*1.1*(noise3(vec3(d/b*0.5+k,2.*uSpT))-0.5)); }
   o.g+=uDt*0.5*w*abs(w)/UNIT;
 }`), sprU = i => { const a = SPR.at[i]; return a ? [a[0], a[1], SPR.q * L.flow / SPR.at.length, SPR.r] : [0, 0, 0, 1]; };
     // the longest steady step: 1.8 over the fastest wave the grid holds (the operator's largest value, gravity and surface tension)
