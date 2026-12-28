@@ -730,7 +730,8 @@ What the film has and ours had not:
   stream, and in a wide window the pool was a built basin. The phone's upright picture never showed it, so a scene is looked at in a wide window too.
 - **A floor of stones is read by its largest stones.** Garden falls' pool floor was 65, 58, 38 of 255 and read as brown gravel; the owner's film of the place has 94, 101, 98 and single grey-green stones as big as a loaf. The cobbles are now from fist
   to loaf size and flat.
-- **A flat leaf card seen edge-on is a line of beads.** What is left of it is thinner than a dot and is hit or missed by chance. Within 5 degrees of that it fades (`window.EDGE_ON`).
+- **A flat leaf card seen edge-on is a line of beads.** What is left of it is thinner than a dot and is hit or missed by chance. Within 5 degrees of that it fades, and from 20 degrees on
+  the gaps between its leaflets close, so that it narrows to one slim leaf (`window.EDGE_ON`).
 
 ### Foam in the sun has light and dark in it (v131)
 
