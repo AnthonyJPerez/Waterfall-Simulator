@@ -19,7 +19,32 @@ struct UB {
     uWatC: vec3<f32>,
     uCan: vec4<f32>,
     uPW: f32,
+    uR: f32,
     uAniso: f32,
+    uShutter: f32,
+    uDrops: f32,
+    uDropR: f32,
+    uBrkK: f32,
+    uHBrk: f32,
+    uRMin: f32,
+    uRockK: f32,
+    uDropA: f32,
+    uUnit: f32,
+    uSheetTu: f32,
+    uFoot: f32,
+    uFtS: f32,
+    uFtW: f32,
+    uSprd: f32,
+    uEdgW: f32,
+    uTieR: f32,
+    uLipW: f32,
+    uFtA: vec4<f32>,
+    uFtT: vec2<f32>,
+    uSunk: vec2<f32>,
+    uFtB: f32,
+    uTail: vec2<f32>,
+    uStr: vec4<f32>,
+    uChD: vec4<f32>,
     uK: f32,
     uNoOcc: f32,
 }
@@ -30,13 +55,12 @@ struct FragmentOutput {
 }
 
 const ROT: mat2x2<f32> = mat2x2<f32>(vec2<f32>(0.8f, 0.6f), vec2<f32>(-0.6f, 0.8f));
-const X0_: f32 = 1.7f;
-const X1_: f32 = 5.15f;
-const TOP: f32 = 2f;
-const CZ: f32 = 2.5f;
-const HW: f32 = 0.45f;
+const X0_: f32 = 3f;
+const X1_: f32 = 3.45f;
+const TOP: f32 = 1.55f;
+const CZ: f32 = 2.38f;
 const PLV: f32 = 0.5f;
-const SL: f32 = 0.4348f;
+const SZ: f32 = 2f;
 const SUN0_: vec3<f32> = vec3<f32>(4f, 3.7f, 3.2f);
 const AMB0_: vec3<f32> = vec3<f32>(0.3f, 0.38f, 0.48f);
 const WSG0_: vec3<f32> = vec3<f32>(0.36f, 0.48f, 0.9f);
@@ -44,7 +68,7 @@ const WSC0_: vec3<f32> = vec3<f32>(0.03f, 0.027f, 0.013f);
 
 @group(0) @binding(0) 
 var<uniform> global: UB;
-@group(1) @binding(18) 
+@group(1) @binding(24) 
 var uScene: texture_2d<f32>;
 var<private> vQ_1: vec2<f32>;
 var<private> vLen_1: f32;
@@ -102,7 +126,7 @@ fn main_1() {
 }
 
 @fragment 
-fn main(@location(0) vQ: vec2<f32>, @location(1) vLen: f32, @location(2) vA: vec4<f32>, @location(3) vD: f32, @location(4) vT: f32, @builtin(position) gl_FragCoord: vec4<f32>) -> FragmentOutput {
+fn main(@location(1) vQ: vec2<f32>, @location(2) vLen: f32, @location(3) vA: vec4<f32>, @location(4) vD: f32, @location(0) vT: f32, @builtin(position) gl_FragCoord: vec4<f32>) -> FragmentOutput {
     vQ_1 = vQ;
     vLen_1 = vLen;
     vA_1 = vA;

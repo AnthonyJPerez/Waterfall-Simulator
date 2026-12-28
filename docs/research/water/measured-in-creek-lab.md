@@ -177,6 +177,16 @@ Rock shoals at 480 L/s over 4 s, 15 pictures a second against 60, before and wit
 9.7 and 5.1% of the water. The amount of water is the same within 0.2%. What is left lies along the steps of the upper shelf, most likely because air that a jump's edge takes in is carried off in hops of a picture's
 length. The bubble map in more parts should cure that, at the price of a pass for each part.
 
+## Rock slide has falling water like the other scenes
+
+Up to version 124 Rock slide was the one scene with a fall and no falling drops: its water ran over the rock inside the grid, as a slide. Its new bed spills through a notch 40 cm wide and falls half a metre,
+then goes down a face of 70 degrees. From twice the normal flow on the upper fall was gone, and the main fall was clear strips (0, 15 and 85% white, grey and clear; film 128640: 5, 49 and 46). With the falls of the
+other scenes and their rule for where water leaves an edge (fast enough for the edge's radius, and the water beyond it lower), 36 of 39 L/s leave at the notch at the normal flow and 137 of 157 at four times as
+much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main fall is torn white water beside a thin veil over brown rock, as in the film. `window.SLIDE_FALLS = 0` before the page loads is the old way.
+
+- **Tried and left out:** a rule that looks for the drop over a distance as long as the water is deep. The notch looked as if the usual rule failed there (26 cm of water on cells of 2.3 cm). On the kept water both rules
+  let nearly the same amount leave (150 and 157 of 160 L/s).
+
 ## Foam on the pool
 
 - **A cell of foam is 0.45 (q H / √g)^0.4 m wide,** q the flow for each metre of width, H the fall's height, between 1.5 and 30 cm. It fits 57400 (2 cm), 40103518 (6), 372408 (10) and
