@@ -9,7 +9,7 @@
 - **Weber number**, ρ u² h / σ, from the water's real speed and thickness: under about 25 water stays clear and smooth, over about 150 it tears and takes in air. It rules foam, bubbles,
   splashes and the white of falling water. The limits come from [falling-water-maths.md](falling-water-maths.md), they were not fitted to pictures.
 - Try any rule with a size in it in Dribbly stream (about 0.5 L/s) and Desk fountain (0.075 L/s), whose whole pool is 2 cm deep.
-- **Normal flows,** L/s: Ledge falls 78, Forest creek 74, Garden falls 34, gravel stream 34, Small creek 21 (7 up to version 114), Rock slide 20 (40 up to 113), Spring pool 1.5, Dribbly
+- **Normal flows,** L/s: gravel stream 330 (34 up to version 126), Ledge falls 78, Small creek 40 (21 up to 125), Rock slide 40, Garden falls 34, Forest creek 15 (74 up to 127), Spring pool 1.5, Dribbly
   stream 0.5, Desk fountain 0.075. Every scene puts in its flow and nothing else. A level held at the inlet let a rock wall stop the inflow, so the wall was never topped.
 - **Currents** as computed, half / 90% / 99% of the water, m/s, in version 104: gravel stream 0.47 / 0.73 / 1.05, Forest creek 0.4 / 0.93 / 1.4, Small creek 0.06 / 0.33 / 0.95, Dribbly stream
   0.01 / 0.04 / 0.18, Rock slide 0.25 / 2.25 / 3.48.
