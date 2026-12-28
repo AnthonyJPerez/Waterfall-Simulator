@@ -1,5 +1,36 @@
 # Versions
 
+## v127 (28 December 2026)
+
+Small water, thirteenth part: a wide riffle over cobbles, torn white, that runs out into a still pool. `dist/creek-lab.html` sha256 `e95793c3abbcd68c8cee7fd620caa54c02a3be9cc3ecec217bf46aed99904627`
+
+Gravel stream
+- It is a new place, after the owner's photo of a cobble riffle: a stream five metres wide leaves a pool, drops 0.44 metres over grey, buff and dark stones and ends in a still pool over pale sand. Alders and willows stand on the far bank, with grey driftwood in the bend. The normal flow is 330 litres a second. Its shape has no switch.
+- The riffle is blue-grey: half of it lies in the trees' shade under a lane of open sky (`SKY_LANE`, `canK`), and the water holds little silt (`watS`, `watC`).
+
+Water, all scenes
+- Water that tumbles over stones about as high as it is deep tears its own surface and turns white, by a published rule for eddies against gravity and surface tension (`AIR_STIR`, `tnS`, `wvK`).
+- Dense foam is torn, no longer a honeycomb of dark cells (`tornB`).
+- Still pools flash in dashes along their longer waves, not in strewn white dots. Waves of 5 millimetres die within half a second, so only stirred water has them (`spkF`).
+
+Desk fountain
+- It runs at 0.14 litres a second (it was 0.075), so that water falls free from the slabs.
+
+Spring pool
+- The leaves on the bed lie still and whole at high water. The heaps over the springs are 3 to 5 millimetres high, as over loose sand (`SPRING_LIFT`).
+
+Dropped rocks
+- A rock that lies on others has more rocks under it, not a smooth wall in the ground's colour. The brown band across a dam in Dribbly stream is gone.
+
+Plants
+- Alder and maple branches carry sprays of leaves at their real size, 7 to 30 centimetres. Some were half a metre wide.
+- Driftwood is grey.
+- No flat pebbles are drawn on the steep sides of boulders.
+
+Speed
+- The ground asks only the dropped rocks near a dot, not all of them, and leaves out surfaces that something else covers. The picture stays the same.
+- With the view still a picture takes about 0.1 to 0.2 milliseconds longer than in v126 on a desktop card, 9 to 33 percent, in every scene measured; the pass with the bed and the mirrors has most of it. The cause is not found yet. Turning the gravel stream is cheaper (1.56 for 1.65 milliseconds, with 100 dropped rocks 2.01 for 2.21), Small creek, Desk fountain and Garden falls are 7 percent dearer.
+
 ## v126 (28 December 2026)
 
 Small water, twelfth part: a creek of steps between broken boulders, a spring under mossy roots, grey cobbles. `dist/creek-lab.html` sha256 `bc45d199ba3fc8702849ac55ecfa3b286be73273573393e6132a78ec5b25b8ce`

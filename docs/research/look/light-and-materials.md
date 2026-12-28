@@ -448,3 +448,46 @@ under a mosaic of round pebbles, with thirteen stones round it like a row of egg
   the next ones rise until half of it shows, one thick root along the rim and one down the bank, thin ones that leave the thick ones and go into the water.
 - **Moss in the clip** 102, 106, 60 in the sun, 72, 71, 48 in the shade; ours 80, 93, 57.
 
+
+### What lies under a dropped rock (v127)
+
+The ground is a map of heights, one height at each place. Under a rock that lies on others, or hangs over an edge, the map draws a wall straight down, and that wall was
+painted with whatever the ground is there. In a dam of dropped rocks at Dribbly stream's gap it showed as a smooth brown band across the middle (the worn log the
+rocks lie on), and a rock's grey ended in a straight level line, as if cut off.
+
+- **The wall under a rock is drawn as more rocks:** below its middle by 1.9 and 3.8 times its radius, each up to 0.4 radii to one side, with their own tone, grain and gaps. A rock that
+  lies on flat ground has no wall, so nothing changes there. The first try began them at 1.35 radii, which drew a crease across a rock that lay alone.
+- **A rock's lower edge is round and uneven**, highest at its sides, in place of a level cut, and the wall just under it is dark, as an overhang is.
+- **The gaps** between rocks read as drawn outlines: a quarter of the light, up to a fifth of a radius wide. Now nearly half the light, and narrower. Judged by eye.
+- **Log and rock:** the wood of a log under them is kept to where no rock covers it.
+
+### Why a riffle is blue-grey (v127)
+
+After the owner's photo cobble-riffle-sharp. Its riffle is blue-grey although the bed is brown. Medians as shown (of 255): 107, 120, 137 in the middle of the riffle, 179, 175, 173 in its
+white front; ours were 115, 113, 102 and 156, 153, 145. Blue over red is 1.35 where trees shade the photo's riffle and 1.00 where the sun lies on it.
+
+- **Silt lays a brown veil over everything it is in.** The pool in the photo (176, 162, 135) looks silty, so ours was given silt, and it made the riffle beige. What makes that pool brown is pale
+  sand (albedo about 0.31, 0.24, 0.17) under nearly clear water. With a third of the silt the riffle's dark tenth went from 93 to 61 (photo 33 in the shade, 88 in the sun).
+- **Half the riffle lies in tree shade.** Only the blue sky lights the water there. Ours lay in the sun from bank to bank. The leaf shade (`canK`, `canC`, `canS`) is shifted (`canX`, `canZ`) so
+  that the right half and the far end lie in it and the boulders and the pool in front in the sun, as in the photo.
+- **A wide stream lies under open sky.** The mirrored sky was a closed forest with one opening where the stream leaves. A stream 5 m wide has a lane of open sky along its whole length, right
+  overhead as well. `SKY_LANE` in a scene's own file opens one along that direction (07-creek-kit.js); its number is the half width over the height, 0.45 here.
+- **With all three** the riffle's middle is 85, 90, 92 and its white front 163, 162, 156. Between the white it is still darker than the photo's (median light 89 against 110), which has more torn water.
+- **Fine structure was not what was missing.** The differences between dots 1, 2, 4 and 8 dots apart were already as large as in the photo (16, 8, 8, 9 against 16 to 19, 9, 9, 9).
+
+### A still pool has no sparkle of its own (v127)
+
+White dots one picture dot wide lay evenly strewn over the gravel stream's still pool. With the sun flashes off (`spk: 0`) they were gone; without bubbles they stayed.
+
+- **Small waves die fast in still water.** Water's own friction takes a wave of length L down to a third in 1 / (2 v k^2) seconds, with k = 2 pi / L and v = 0.000001 to 0.0000013 m^2/s:
+  0.3 to 0.4 s for 5.5 mm, 1 s for 1 cm, 20 to 25 s for 4.5 cm. So the finest waves are found only where the water is being stirred. The longer ones run out into the pool.
+- In the photo cobble-riffle-sharp the riffle sparkles in dots, and the pool in front in dashes along its ripples, fewer the farther from the riffle.
+- The flashes' finest waves now come in with the current from 0.12 to 0.5 m/s (`spkF`; `[-1, 0]`: everywhere, as before). Below that only the rows of longer waves mirror the sun.
+
+### Leaves have a real size (v127)
+
+- **Red alder leaves are 7 to 15 cm long, bigleaf maple's 15 to 30 cm.** The drawn alders on the gravel stream carried maple sprays pulled to 1.1 to 2.2 m, so their leaves were half a metre
+  wide. Large branches now carry several sprays at their real size along a thin limb (`leafy` in the plant kit), in place of one spray drawn larger.
+- **Sunlit leaves in the photo** are 80, 86, 56 at the median and 178, 188, 111 at the bright end: yellow-green, but far from lime. Ours were 43, 63, 35 and 114, 140, 69. Light that comes
+  through a leaf is now tinted 1.35, 1.15, 0.75 (it was 1.35, 1.2, 0.5, which took out nearly all blue).
+- **Driftwood is grey.** Ours used the whole picture of alder bark, which has lichen along its sides, and read as yellow-green. It takes the clean middle of that bark now.
