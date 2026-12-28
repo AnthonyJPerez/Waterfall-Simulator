@@ -125,6 +125,10 @@
   by one at a stopped moment showed where the change came from: not the broadest marks that rush down (0.99 the same without them) but the middling ones (0.81) and the fine ones (0.90). On film the marks that run down are only
   fine, a fiftieth of the fall's height wide. So the middling marks keep 0.4 of their strength, the fine ones get 1.2 times theirs, and 0.6 of the pattern belongs to the strings that stay (`bnd: [60, 1, 1.7, 0.6]`,
   `bnW: [0.6, 0.4, 1.2]`): 0.89 after 0.1, 0.3 and 0.5 s. The light swings no more along the edge than before.
+- **Small falls hold their strings just as long.** garden-fall seemed to say otherwise: 0.36 after 0.3 s. That was the hand that held the camera, which moves 83 of 540 dots sideways in 2.5 s. With each picture laid over the first by the
+  pale stone beside the fall (a second stone agrees to within 0.7 dots, but for 1.4 dots up and down at the very end), the light along the edge, strings half as wide as the fall is high, is 0.85, 0.75, 0.76, 0.80 and 0.83 like itself
+  after 0.1, 0.3, 0.5, 1 and 2 s; a quarter as wide 0.65 to 0.50, an eighth 0.38 to 0.24. So there are two parts: one that stays for as long as the film lasts, and one that is new after a tenth of a second. Little lies between.
+  Ours at Garden falls, 34 L/s: 0.96 after 0.1 s and 0.90 after 2 s in the left fall, 0.78 and 0.08 in the right one. Take the camera's own movement out before reading any likeness from a film held in the hand.
 
 ### Falling water seen through the water in front of it (`frB`, for version 130)
 
