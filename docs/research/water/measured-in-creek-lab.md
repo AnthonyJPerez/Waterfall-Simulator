@@ -113,6 +113,14 @@
 - The place along the edge is counted along a fixed direction of the scene, one of eight. Counted across the picture, as before, strings that stay would slide along the fall while the eye goes round it.
 - **How strong:** in Ledge falls at 312 L/s the light along the edge swings by 12 of 255 in strings wider than 0.4 fall heights (gorge-ledge 7 to 8, before 3 to 7). With twice the weight it was 21, and the sheet fell into two blocks.
 
+### Falling water seen through the water in front of it (`frB`, for version 130)
+
+- **Rock slide at 160 L/s had a white patch of grains like popcorn under its upper lip.** It was not that lip's water: with only the pieces nearer than 6 m drawn it is gone, with only the farther ones it is there. A thin film, and the wall
+  between two levels, lets the falling water just behind it show through, and that was tested against the ground. Seen at a low angle over the lip, the ground is the bed of the pool above, 2 m farther back, so the froth at the foot of the
+  upper fall shone through the water in front. Now falling water shows at most 12 grid cells and four depths behind such a surface (`frB: [12, 4]`; first 0: any distance). White share of the patch (x 405 to 500, y 513 to 535): 67 %, now 9 %.
+- **Looked at and left:** in front of an edge the cell under a piece still holds the lip's own water, as high as the lip, so by the rules for froth and for sunken pieces it lands as soon as it has left. In Ledge falls at 312 L/s that is
+  a third of all pieces with froth. A rule that asks for water lower than the lip changed 0.3 % of the dots there and 0.06 % in Forest creek at 60 L/s, nothing the eye finds: the surface in front hides nearly all of them.
+
 ## Water in the air
 
 - **Froth at the foot of a low step:** a piece of falling water is drawn 1.75 shutters back along its way, 6 cm in a fall of 8. So froth set once for the whole piece stood as a hard white block
