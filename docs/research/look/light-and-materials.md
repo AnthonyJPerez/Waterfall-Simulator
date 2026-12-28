@@ -460,3 +460,11 @@ rocks lie on), and a rock's grey ended in a straight level line, as if cut off.
 - **A rock's lower edge is round and uneven**, highest at its sides, in place of a level cut, and the wall just under it is dark, as an overhang is.
 - **The gaps** between rocks read as drawn outlines: a quarter of the light, up to a fifth of a radius wide. Now nearly half the light, and narrower. Judged by eye.
 - **Log and rock:** the wood of a log under them is kept to where no rock covers it.
+
+### Leaves have a real size (v127)
+
+- **Red alder leaves are 7 to 15 cm long, bigleaf maple's 15 to 30 cm.** The drawn alders on the gravel stream carried maple sprays pulled to 1.1 to 2.2 m, so their leaves were half a metre
+  wide. Large branches now carry several sprays at their real size along a thin limb (`leafy` in the plant kit), in place of one spray drawn larger.
+- **Sunlit leaves in the photo** are 80, 86, 56 at the median and 178, 188, 111 at the bright end: yellow-green, but far from lime. Ours were 43, 63, 35 and 114, 140, 69. Light that comes
+  through a leaf is now tinted 1.35, 1.15, 0.75 (it was 1.35, 1.2, 0.5, which took out nearly all blue).
+- **Driftwood is grey.** Ours used the whole picture of alder bark, which has lichen along its sides, and read as yellow-green. It takes the clean middle of that bark now.
