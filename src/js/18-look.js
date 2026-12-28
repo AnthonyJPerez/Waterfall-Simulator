@@ -2231,7 +2231,7 @@ fn hash12(p: vec2<f32>) -> f32 { var p3 = fract(p.xyx * 0.1031); p3 = p3 + dot(p
       hv[f1 + i] = r; }
     workgroupBarrier(); }
   let l = vec2<i32>(i32(li % 8u), i32(li / 8u)) + 4; let c = o + l; if (any(c >= P.n)) { return; } let i = l.y * 16 + l.x; let r = hv[(P.m & 1) * 256 + i]; textureStore(oR, c, vec4<f32>(r, 0.0, select(0.0, 1.0, st[i].x >= 0.0))); }`;
-    let RK = null; const ripK = (n, h, cs, u) => { const kn = L.nc1 && L.nc1.on && L.core === 'new' && L.nc1.kn; if (window.RIPK === 0 || !kn || !kn.k || !kn.list || !kn.listed()) return false;
+    let RK = null; const ripK = (n, h, cs, u) => { const kn = L.nc1 && L.nc1.on && L.core === 'new' && L.nc1.kn; if (window.RIPK === 0 || !kn || !kn.k || !kn.list) return false;
       if (!RK) { RK = { k: E._ripk || (E._ripk = E.kernel(K_RIP, 'tttrh', 64)), u8: new Uint8Array(64) }; RK.i = new Int32Array(RK.u8.buffer); RK.f = new Float32Array(RK.u8.buffer); }
       const I = RK.i, F = RK.f, cur = L.falls.cur || rip0; I[0] = SW; I[1] = SH; I[2] = Math.ceil(SW / 8); I[3] = Math.ceil(SH / 8); F[4] = cs; F[5] = K.rip * 0.001 / u; F[6] = K.ripD * Math.sqrt(u); F[8] = h; F[10] = cfg.domain[0] / SW; F[11] = +(cfg.unit || 1).toFixed(4); F[13] = 0.004; I[14] = cur.w;
       for (let i = 0; i < n;) { const m = Math.min(4, n - i); F[9] = ripK.t0 + h * i; I[12] = m; E.runKernel(RK.k, RK.u8, [S.rip.a, L.state.a, cur, kn.list, S.rip.b], kn.nb); S.rip.swap(); i += m; }
