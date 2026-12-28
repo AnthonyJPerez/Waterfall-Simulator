@@ -11,18 +11,19 @@
   - **How loud:** 66 dB(A) for one watt of water falling into water, heard from a metre off; that is 78 dB(A) for 2 litres a second falling 1 m, as measured (below). A quarter of it (6 dB less) onto rock, a tenth for running
     water with air in it, three thousandths for clear running water. Each place counts by the square of its distance from the eye, so sound grows as you come nearer.
   - **From where:** each kind of water plays from the middle of where it is, as far to the left and right as it spreads, and turns as you turn.
-  - **Which recording:** four kinds. Little water, falling or running (*drip*); much running, onto rock or down low steps (*trickle*, a creek); much from high up into water (*plunge*, a waterfall); and spray (*hiss*), a fixed 10%
-    wherever there is much. Little is under 0.2 W for the whole scene, much is over 20 W; a low step is 10 cm, high up is half a metre. Between them one fades into the other. Ten times the power sounds a tenth lower.
+  - **Which recording:** five kinds. Little falling into water (*pool*); little onto rock or running over it (*drip*); much running, onto rock or down low steps (*trickle*, a creek); much from high up into water (*plunge*, a
+    waterfall); and spray (*hiss*), a fixed 10% wherever there is much. Little is under 0.2 W for the whole scene, much is over 20 W; a low step is 10 cm, high up is half a metre. Between them one fades into the other. Ten times the
+    power sounds a tenth lower.
   - **How loud it is played** (`level`): Ledge falls (79 dB(A) at the ear) is really 35 dB louder than Desk fountain (43). What lasts is squeezed to a quarter of that round 70 dB(A), or a phone could not play both. What changes is heard in full
     at first, and the ear gets used to it over 40 seconds, as real ears do.
-  - Each kind plays its recording twice, half a round apart, once to the left and once to the right.
+  - **So that nothing is heard to come round:** each kind but *hiss* is two recordings of different places, one after the other, and plays twice, half a round apart, once to the left and once to the right.
 - **Stones, pebbles and logs:** each blow and each plunge into the water is one recording, picked by chance from nine stones, nine woods, five plops and three splashes. The speed comes from the physics: what changed a
   thing's speed besides the water and its weight, summed over the steps that a blow takes (`blow` in `18c-stones-and-logs.js`). Loudness goes as size times speed over distance, pitch falls as size grows, and a blow under
   water is dull and faint. A thing speaks twelve times a second at most, and one picture lets the four strongest speak.
 - **A rock dropped with the Rock tool** splashes where the water is at least half as deep as the rock, thuds on dry ground, and does a little of both in between (`splash`).
 - **Off switch:** `window.SOUND_REAL = 0` before the page loads gives the sound that the page worked out itself up to version 122. A browser that can't read the recordings gets that one too.
 
-`assets/sound/` holds the recordings, 690 KB. [../scripts/sound/](../scripts/sound/) made them: `fetch-clips.py` brings single clips, `make-sounds.py` cuts and levels them, `measure-sound.py` gives the numbers below.
+`assets/sound/` holds the recordings, 1.2 MB. [../scripts/sound/](../scripts/sound/) made them: `fetch-clips.py` brings single clips, `make-sounds.py` cuts and levels them, `measure-sound.py` gives the numbers below.
 Whose they are is in `THIRD-PARTY.md`.
 
 ## What real water sounds like
@@ -70,7 +71,7 @@ Under water (the Dive view) the same recordings run slowed down, as the old ones
 
 **Dribbly stream since version 124** is one curtain, half a litre a second falling 9 cm into a pool, in place of trickles over a log. There is no film with sound of that, so the yardstick is five free recordings of small falls
 and spouts into water (Freesound 98454, 218844, 276279, 399137 and 137749). Their mean, in the octaves from 250 Hz to 8 kHz: -24, -11, -5, -5, -7, -13 dB, with a burble of 2 to 6. The levels made for the trickles were 9.7 dB off
-(too little at 500 Hz to 1 kHz, too much at 4 to 8 kHz, burble 7.6). With more plunge and a lower pitch it was 3.5 dB off, burble 3.8. The five differ from their mean by 1 to 4 dB in each octave.
+(too little at 500 Hz to 1 kHz, too much at 4 to 8 kHz, burble 7.6). With more plunge and a lower pitch it was 3.5 dB off, burble 3.8. By the rule, with a recording of its own kind (*pool*), it is 1.3 dB off, burble 3.6. The five differ from their mean by 1 to 4 dB in each octave.
 
 **Rock slide since version 125** is a fall of a metre into a pool in place of a slide, and its mix, written by hand, was still the slide's: 3.8 dB off our films of falls into a pool. So a scene that became another kind of water needed its
 levels looked at. Since version 131 there are none: the mix follows from the water.

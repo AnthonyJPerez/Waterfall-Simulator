@@ -1,10 +1,11 @@
 # python3 make-sounds.py <folder with the clips> [out folder, assets/sound if not given]
 # Cuts, levels and packs the recordings that the page plays (assets/sound/) from the clips that fetch-clips.py brings:
-#   python3 fetch-clips.py clips 405137 271145 352903 348818 369981 406270 406271 406272 406273 406274 406275 406276 406277 406278 164593 164594 164595 164596 325331 381155 404829 364700 389630 386007
+#   python3 fetch-clips.py clips 405137 271145 352903 348818 369981 406270 406271 406272 406273 406274 406275 406276 406277 406278 164593 164594 164595 164596 325331 381155 404829 364700 389630 386007 \
+#     403047 399137 276279 98454 395105
 # It prints where each hit stands in hits.ogg: HITS in src/js/14-sound.js has to say the same. Needs numpy, scipy, and ffmpeg with libopus.
 import importlib, os, subprocess, sys
 import numpy as np
-from scipy.signal import butter, resample_poly, sosfiltfilt
+from scipy.signal import butter, resample_poly, sosfilt, sosfiltfilt
 
 M = importlib.import_module('measure-sound')
 RATE = 48000
@@ -37,11 +38,27 @@ def loop(name, x, to):
     print(f'{name}: {len(x) / RATE:.1f} s, {M.level(x, RATE):.1f} dB(A), top {abs(x).max():.2f}')
 
 
-# the levels are those of the sounds that the page worked out itself up to v122, so that each scene stays as loud as it was
-loop('drip', cut(405137, 0.5, 17.5, 150), -22)
-loop('trickle', cut(271145, 0.3, 20.6, 80), -22)
-loop('plunge', cut(352903, 0.1, 11.8, 60), -21.5)
-loop('hiss', cut(348818, 4, 18, 100), -22.5)
+def fuller(x, low, by):
+    """x with what lies below `low` Hz `by` times as strong again: what stands far off or behind leaves is duller than close by"""
+    return x + by * sosfilt(butter(1, low, 'lp', fs=RATE, output='sos'), x)
+
+
+def join(*parts):
+    """recordings of the same kind of water one after the other, as loud as each other, each fading into the next over a second. The page plays a loop twice, half a round apart, so that two places are heard at once"""
+    out = parts[0] / 10 ** (M.level(parts[0], RATE) / 20)
+    up = np.sqrt(np.linspace(0, 1, RATE))
+    for x in parts[1:]:
+        x = x / 10 ** (M.level(x, RATE) / 20)
+        out = np.concatenate([out[:-RATE], out[-RATE:] * up[::-1] + x[:RATE] * up, x[RATE:]])
+    return out
+
+
+# each kind of water at the same level: the page's rule for how loud water is (LAWS in src/js/14-sound.js) counts on that
+loop('drip', join(cut(405137, 0.5, 17.5, 150), cut(403047, 0.05, 7.95, 150)), -22)
+loop('pool', join(cut(399137, 0.05, 10.5, 80), cut(276279, 0.05, 9.1, 200)), -22)
+loop('trickle', join(cut(271145, 0.3, 17.6, 80), cut(98454, 0.5, 17.8, 80)), -22)
+loop('plunge', join(cut(352903, 0.1, 11.8, 60), fuller(cut(395105, 0.5, 16.5, 60), 700, 2.5)), -22)
+loop('hiss', cut(348818, 4, 18, 100), -22)
 
 # kind, clip, where it starts, how long, lowest pitch kept, how long it fades out
 hits = [('stone', 369981, t, 0.3, 150, 0.08) for t in (0.475, 4.585, 7.045, 9.525, 13.155, 16.005, 18.795, 21.745, 24.505)]
