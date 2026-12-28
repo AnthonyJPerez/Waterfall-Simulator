@@ -776,6 +776,10 @@ vec3 skyColor(vec3 rd){
   vec3 c3=mix(vec3(0.02,0.05,0.025),vec3(0.15,0.25,0.08),lit)*1.4*sunSide*(0.65+0.7*smoothstep(h3-0.14*tall,h3,y));
   c=mix(c,mix(c3,haze,0.12),m3);
   float tree=max(m1,max(m2,m3));
+#ifdef WOOD_DARK
+  // ((v127) the wood round a sunny opening, seen from the sun's glare: how much of its light is left. Only the trees, not the sky over them)
+  c*=mix(1.,WOOD_DARK,tree*(1.-open*(1.-tree)));
+#endif
   c+=(SUN_COL*0.15*pow(sd,200.)+vec3(1.,0.9,0.7)*pow(sd,5.)*0.25)*(1.-tree)*open;
   return c;
 }
