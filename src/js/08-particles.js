@@ -836,7 +836,7 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
       if(wh==3){ if(uCurt>0.5){ int ix=int(vl.w+0.5); gl_Position=vec4((vec2(k0)+0.5)/vec2(uSN)*2.-1.,0.,1.); float V=max(-v.y,0.)*${Math.sqrt(PU).toFixed(6)}, qw=abs(ax.z)*${(PU ** 1.5).toFixed(7)};
         float la= V>0.8 ? smoothstep(25.,150.,13736.*V*qw)*min(1.5,0.2*(1.-0.8/V)*sqrt(V*V*V/(19.62*max(qw,1e-5)))) : 0.; // ((v110) la: the air it takes down, as a share of its own flow; goes about 17 V b deep, as measured under sheets 1 cm thick. V: its speed down, or water that has only just left an edge would count)
         vE=vec4(mq*max(-v.y,0.), mq, mq*la, mq*la*min(17.*qw,1.));
-        if(uCurF<0.5 || texelFetch(uBed,k0,0).r+b<texelFetch(uBed,ivec2(ix%uSN.x,ix/uSN.x),0).r) vC=vec4(mq, mq*qU*h, mq*cs); } return; } // ((v98a) vE: the push of its landing)
+        if(uCurF<0.5 || texelFetch(uBed,k0,0).r+b<texelFetch(uBed,ivec2(ix%uSN.x,ix/uSN.x),0).r) vC=vec4(1., qU*h, cs); } return; } // ((v98a) vE: the push of its landing)
       // ...and the pocket's push on it where the flux pass holds the pocket (s of the cell it lands in): F = g (h_p^2 -
       // h_l^2) / 2 per metre, the pocket's depth taken halfway back to the lip (or a cell back), none where that cell's
       // floor stands above the water it lands in
@@ -867,10 +867,13 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
       on() { return ok && LF.on(); },
       // once a frame, before the steps: count the free particles, sum the accounts, set the control texel
       prep() { progs();
+        // ((v125) at most half of the free places in a sixtieth of a second, not in a picture: at 15 pictures a second four times as much water waits at the lips, and with half the places for all of it each drop had to
+        // carry more, so high falls were made of a quarter fewer, bigger drops. window.EMIT_K = 0: half in a picture, as before)
+        const eF = window.EMIT_K === 0 ? FD.emitF : 1 - Math.pow(1 - FD.emitF, LF.k60);
         E.pass(FCS.red0, { uPos: A.pos, uDomain: L.cfg.domain }, FCS.r[0]);
         for (let i = 1; i < FCS.r.length; i++) E.pass(FCS.red, { uR: FCS.r[i - 1], uRN: [FCS.r[i - 1].w, FCS.r[i - 1].h], uDomain: L.cfg.domain }, FCS.r[i]);
         for (let l = 1; l <= NL; l++) { E.pass(FCS.pyrP, { uAcc: LF.acc, uFP: FCS.pyr.a, uSN: SN, uL: l, uDomain: L.cfg.domain }, FCS.pyr.b); FCS.pyr.swap(); }
-        E.pass(FCS.ctlP, { uAcc: LF.acc, uFP: FCS.pyr.a, uR: FCS.r[FCS.r.length - 1], uSN: SN, uNL: NL, uEmitF: P.nk ? Math.min(1, FD.emitF * P.nk[0] / P.nk[1]) : FD.emitF, uMMax: FD.mMax, uDomain: L.cfg.domain }, FCS.pyr.b); FCS.pyr.swap();
+        E.pass(FCS.ctlP, { uAcc: LF.acc, uFP: FCS.pyr.a, uR: FCS.r[FCS.r.length - 1], uSN: SN, uNL: NL, uEmitF: P.nk ? Math.min(1, eF * P.nk[0] / P.nk[1]) : eF, uMMax: FD.mMax, uDomain: L.cfg.domain }, FCS.pyr.b); FCS.pyr.swap();
         FCS.kLast = Math.max(1, P.nk ? P.nk[0] : FCS.steps || 1); P.nk = null; /* ((v103) this frame's own number of steps, or what is left of them) */ FCS.steps = 0; FCS.emitLeft = FCS.kLast; },
       // one particle step with water exchange (the same uniforms as the plain step, and the exchange's)
       step(dt, mk = 1) { progs();
@@ -882,7 +885,7 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
         else for (const p of [FCS.fly, FCS.born]) E.draw({ p, U: UU, target: [B.pos, B.vel, B.aux, B.vol] });
         FCS.flush = false; FCS.dirty = true; },
       // once a frame, after the steps: landings and births summed per cell, then into the grid and off the accounts
-      land(all, ev) { if (!all && !FCS.dirty) return; FCS.dirty = false; progs(); // (landings counted once, whatever calls this)
+      land(all, ev) { if (!all && !FCS.dirty) return; FCS.dirty = false; progs(); LF.more(); // (landings counted once, whatever calls this; what is left of the last ones goes in first)
         E.draw({ p: FCS.depP, index: ev || undefined, U: { uPos: A.pos, uVel: A.vel, uVol: A.vol, uAux: A.aux, uState: L.state.a, uBed: L.simB, uSN: SN, uAll: all ? 1 : 0, uSplit: window.FALLS_SPLIT === 0 ? 0 : 1, uPocket: window.FALLS_POCKET === 0 ? 0 : 1, uDomain: L.cfg.domain, uCurt: LF.curtain ? 1 : 0, uCurF: window.CURF === 0 ? 0 : 1, uCT: LF.cur }, target: [LF.dep, LF.curA, LF.hit], clear: [0, 0, 0, 0], blend: 'add', topology: 'points', count: P.count * 4 }); LF.hitN++; // ((v70) uCurt, curA: the curtain // ((v69) uSplit: landings split forward and back; window.FALLS_SPLIT = 0 for v66's)
         LF.deposit(); FCS.flush = true; },
       reset() { for (const t of [A.vol, B.vol]) E.clear(t); FCS.flush = false; FCS.steps = 0; },

@@ -75,8 +75,16 @@
   Ledge falls stays clear for a tenth to a sixth of its height at 14 L/s for each metre, for a third at four times that. With a tenth of the speed the strip was too tall and dark beside 358693.
 - **Holes belong to water that comes off a landing.** 0.75 exp(−thickness / 10.6 mm) of it in the lab films. A sheet off a pool has three tenths of that. A hole is never bare: a fifth of the sheet,
   as spray and film, stays in it. **Failed:** bare holes (flat black spots); holes filled with one dim colour (flat dark blue spots).
+- **What is white is torn.** Air gets into falling water where its surface tears, so a white strand can't be smooth. Strands a hand long and some millimetres thick (Weber number 150 to 200, too little for the
+  threads of a long fall) stood in Small creek's upper step as smooth white bars. White water that is no veil shows threads and beads now, as strongly as it is white (`thrA` 1; 0: as before). Clear strands
+  stay smooth, and Dribbly stream looks the same with and without.
 - **Thin sheets cover by their own thickness** down to Horeni's break-up length (`shHold`). Closing every hole made Garden falls and Ledge falls too white; no limit at all gave strands stubby,
   hard ends.
+- **A falling sheet's pattern has to go by the sheet's own distance, not by that of the rock behind it.** Where the pattern lies along the lip, how wide a dot is and what the sheet mirrors were all worked out from the
+  place of the ground behind each dot. Behind the right end of Ledge falls' curtain that ground is a stone's side, so the pattern slid along with it: slanted stripes. The sheet's drops write their own distance now
+  (`shD` 1, 0: as before). Tried before and taken back: the pattern read in the middle of strands 12 mm wide. It left the stripes, and the white stood in upright steps.
+- **Water that bends over a lip faces where it goes.** Its upper side was tilted down the slope of the bed under it, which turns at every stone: next to each other the sheet mirrored the dark forest here and the bright
+  sky there, with an upright edge between them (a flat grey-violet patch in Ledge falls' curtain). `bndV` 0: as before. And what a rough sheet mirrors is blurred by how rough it is (`shCn` 0.25; 0.06: like a pane).
 - **The foot's upper edge** stands up 3 to 8% of the fall's height, and nothing of a tuft is left after 0.1 to 0.2 s (358693). That is what water thrown that high does under gravity.
 - **The foot heaves:** swells wider than 0.3 of the fall's height move 2.0 to 2.4% of it (358693).
 
@@ -135,6 +143,7 @@
   - Grains twice as strong look like sand, 6 mm grains like blocks. Without grains it is smoke.
   - A patch narrower than a dozen bubbles doesn't hold together (`torn`, 3rd number), so at a small landing this foam fades with the size of its patches and single bubbles are left. Without that fade Dribbly stream's soft
     half-grey white turned into white cloths with torn edges.
+    It goes by the patch's own width. Until version 124 it went by a number that also leaves room for the net of foam, and Desk fountain at its highest flow (0.28 L/s) had one grey film over its pool.
   - In thin water that runs faster than its own waves it holds only from 0.75 of covered water on (9th number). Below that foam lies in streaks there; at 0.4, and here and there still at 0.55, white cloths hung over
     Rock shoals' clear waves at 480 L/s. Above it the streaks had left rows of fine dark ticks in closed white, which made the hills at a fall's foot look like plaster.
 - **Failed for that rim:** the cloud itself torn into eddies with sharp edges, its bubbles kept (grey rags, like oil on the water); shreds as wide as the map's share says, all of one thickness (cut paper).
@@ -148,6 +157,26 @@
 - **Film 159627:** foam drifts at 0.16 of the landing speed, one to two fall heights out. That share needs neither the film's scale nor its real speed. Ledge falls has 0.13 since version 115.
 - Up to version 114 loose foam ended in a line close to the falls. Longer-lived foam hardly helped; the water there moved too slowly.
 
+## The same water at 15 and at 60 pictures a second
+
+The water's own steps are as short at 15 pictures a second as at 60. What is done once a picture is not, and that showed. Rock shoals at 480 L/s, mean picture of seconds 14 to 20: at 15 pictures a second
+29% of the dots differed from 60 by more than 15 of 255, and white water ran over red stones that are bare at 60. Two runs at 60 with a nudge at the start differ on 1%. With everything done four times
+a picture it was 0.3%, but a phone can't pay for that. Four causes, each cured by counting in time:
+
+- **The curtain in front of a fall** (the share of the time something lands in a cell, which holds back the water behind it) was counted as a share of pictures. A cell that a drop hits twenty times a second
+  was a third of a curtain at 60 pictures and a whole one at 15. It counts sixtieths of a second now: n drops fall into 1 - (1 - 1 / K)^(n^0.85) of the K sixtieths in a picture. By chance alone the power would be 1, but drops come in clumps:
+  counted at 60 pictures a second, two, four and eight of them fell into 0.40, 0.62 and 0.83 of four sixtieths. `window.CUR_K = 0` is the old way.
+- **New drops at the lips** got at most half of the free places in one picture. At 15 four times as much water waits there, so each drop had to carry more: 57 parts in place of 40, and a quarter fewer drops
+  in the falls (26,500 in place of 36,500 in Rock shoals at 480 L/s). Half of the free places in each sixtieth of a second gives 48 parts and 30,400 drops. `window.EMIT_K = 0` is the old way.
+- **Landed water** went into the pool in one go. Four times as much at once stood up as a wave and ran over stones. It goes in as many parts now as the picture has rounds of steps, of 1/40 s at most, so three
+  at 15 pictures a second, two at 30 and one at 60. `window.DEP_PART = 0` is the old way.
+- **Air under a fall** went only into the cells it fell on. Water that runs past them within one picture was carried off without any. A cell now looks back along its way at as many places as
+  the step has sixtieths of a second, up to four. `window.AIR_PATH = 0` is the old way.
+
+Rock shoals at 480 L/s over 4 s, 15 pictures a second against 60, before and with the first, third and fourth (chance alone in the first): depth differs by 3.8 and 2.2 mm (of 114), speed by 0.059 and 0.034 m/s (of 0.96), and white by more than 0.15 on
+9.7 and 5.1% of the water. The amount of water is the same within 0.2%. What is left lies along the steps of the upper shelf, most likely because air that a jump's edge takes in is carried off in hops of a picture's
+length. The bubble map in more parts should cure that, at the price of a pass for each part.
+
 ## Foam on the pool
 
 - **A cell of foam is 0.45 (q H / √g)^0.4 m wide,** q the flow for each metre of width, H the fall's height, between 1.5 and 30 cm. It fits 57400 (2 cm), 40103518 (6), 372408 (10) and
@@ -160,7 +189,11 @@
 - **Foam on thin water that runs faster than its own waves is rags, not a net** (5580682, below its ledge). In such water (Froude number over 1, shallower than 8 to 25 cm) our white strands closed to
   rings round clear holes, all of one size, like a giraffe's coat, over the whole of Rock shoals' shallow run. A net needs foam that lies still long enough to drain into threads. `torF: 1` tears it up there
   (0: as before), in every scene; judged by eye beside the film.
-- **Failed:** rafts cut out of the pattern of cells, or the net gathered in patches (both look like fishing nets); flecks of one tone with a clean outline (scraps of paper); foam that jumps
+- **From very near there are no patches, only bubbles.** A bubble 5 mm wide covers about 9 dots of the picture on Desk fountain's pool and 7 on Dribbly stream's from near. Foam of one or two bubbles' thickness drawn there
+  as a stirred patch was a grey, blurred film (Desk fountain at 0.28 L/s). Between 6 and 12 dots a bubble it now gives way to the single bubbles, which are drawn by themselves (`bbN: [0, 6, 12]`: patches from near too).
+  Drawn as cells of bubbles instead it failed: rims cut up by the grain, or open polygons, and hard-edged rafts in Dribbly stream.
+- **Failed:** foam that stays closed on thin fast water from 0.8 of its surface covered on (meant for the smooth grey humps on Garden falls' lower ledge at 136 L/s, which are still there): flat white patches
+  with hard edges lay on the stones in front of Rock shoals at 480 L/s, like paint. Rafts cut out of the pattern of cells, or the net gathered in patches (both look like fishing nets); flecks of one tone with a clean outline (scraps of paper); foam that jumps
   from none to all within a cell.
 - Judge foam over several moments and at the size it is drawn on a phone: at half that size it looks like confetti that isn't there.
 
