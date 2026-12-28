@@ -268,6 +268,18 @@ Ledge falls after the owner's photo and video [gorge-ledge](../films/our-own/REA
   middle vein, tips up, half of them oval and brown, cut out of the middle of the maple leaf's picture; more in hollows, none on rock or in water. Tried first and taken out: laying the photo from the side instead of from above on slopes over 45 degrees. The stripes stayed, because they come from the view and not from the
   slope, and rows of loose dots stood where the two ways of laying met.
 
+## A notch in worn bedrock (v125)
+
+Rock slide after film [128640](https://www.pexels.com/video/128640/): a pool on worn gneiss spills through a gap a good metre wide, a metre down into an amber pool. The owner twice called the old scene fake.
+
+- **The old one had the film's rock but not its place.** Rock slide was 3.5 m of even slab, 90 cm wide, between two upright banks. However good the rock and the water got, the picture was a strip of water down the middle. The film has no such slide: one very big slab fills its left half and leans back
+  from the pool like a roof, a stack of blocks stands on the right, another slab comes down to the water at the near right, and the fall is a small, bright thing between them, wider than half its height.
+- **Both edges of the pool run toward the viewer's left.** That is what gives the picture its depth. Two banks that run straight away from the eye make a gutter.
+- **Two ways down in one fall.** On the left the water leaves a step and falls free, white. On the right the rock is worn round along the curve that falling water takes at 1 m a second (5 cm down for every 10 cm out, squared), so the water stays on it as a clear sheet with beads, and the brown rock shows through.
+- **Few cracks, and long ones.** Two or three on the whole slab, each with corners in it, one of them a groove that runs down to the fall.
+- **Medians as shown (of 255) in the film:** slab in the sun 146, 134, 122 to 166, 154, 139, near slab 178, 168, 153, dark skins high up 69, 62, 56, rock within half a metre of the fall 116, 97, 75, face under the thin sheet 106, 88, 74, white half 149, 141, 136, foam 237, 231, 225, pool 121, 96, 53,
+  lip 96, 72, 43, the wet recess beside the fall 50, 34, 13, under the big slab 15, 11, 2, forest shade behind 7, 6, 6.
+
 ## Two roots and a gap (v124)
 
 Dribbly stream after film [57400](https://www.pexels.com/video/57400/): two mossy roots as thick as a forearm dam a still pool full of leaves, and the water runs out through a gap one root wide, 9 cm down into a brown pool.
