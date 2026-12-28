@@ -292,7 +292,7 @@ float ph(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); re
   // ((v126) the rocks a player has laid, for the ground's shader: a height map alone runs a heap of them together into one smooth lump, and paints it as the scene paints
   // its steep ground, in Dribbly stream as mud. A row of texels, one a rock: x, how high its middle lies, z, its radius. The newest RKN of them; drawn, kept and taken back
   // like the ground itself. L.rocks: the row read back, 4 numbers each, L.rocksN: how many count)
-  const RKN = 64; let pRk = null, rkA = null, rkB = null, rkKept = null, rkN = 0, rkKeptN = 0, rkAsk = 0;
+  const RKN = 128; let pRk = null, rkA = null, rkB = null, rkKept = null, rkN = 0, rkKeptN = 0, rkAsk = 0;
   const layRock = (op, onBase, src) => {
     if (!pRk) pRk = E.program(`#version 300 es
 precision highp float; precision highp sampler2D;
