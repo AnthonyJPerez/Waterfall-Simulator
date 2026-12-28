@@ -167,6 +167,9 @@
 - **Foam on thin water that runs faster than its own waves is rags, not a net** (5580682, below its ledge). In such water (Froude number over 1, shallower than 8 to 25 cm) our white strands closed to
   rings round clear holes, all of one size, like a giraffe's coat, over the whole of Rock shoals' shallow run. A net needs foam that lies still long enough to drain into threads. `torF: 1` tears it up there
   (0: as before), in every scene; judged by eye beside the film.
+- **But water that is full of bubbles stays white however fast it runs.** That rule also opened the foam where bubbles filled the water from top to bottom, and what showed through was the cloud under it, one
+  smooth grey: Garden falls' lower ledge at 136 L/s looked like humps of grey plastic between two white sheets (358693: white and churning there). From 0.8 of the water's surface covered on, the foam stays
+  closed now (`foD`, 4th number; 1: as before). 0.7 looks the same.
 - **Failed:** rafts cut out of the pattern of cells, or the net gathered in patches (both look like fishing nets); flecks of one tone with a clean outline (scraps of paper); foam that jumps
   from none to all within a cell.
 - Judge foam over several moments and at the size it is drawn on a phone: at half that size it looks like confetti that isn't there.
