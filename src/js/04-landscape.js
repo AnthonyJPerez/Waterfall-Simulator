@@ -2064,7 +2064,7 @@ precision highp float; precision highp sampler2D;
 in vec2 vUV; out vec4 o; uniform sampler2D uTerr, uSimB, uState; uniform vec2 uDomain, uPickNdc; uniform vec3 uEye; uniform mat3 uCam; uniform float uFov, uSize;
 float top(vec3 p){ vec2 q=p.xz/uDomain; if(q.x<0. || q.y<0. || q.x>1. || q.y>1.) return -1e3; float d=texture(uState,q).x, g=texture(uTerr,q).r; return d>0.004 ? max(g,texture(uSimB,q).r+d) : g; }
 void main(){ vec3 rd=normalize(uCam*vec3(uPickNdc*uFov,1.)); float t=0.01*uSize, s=0.; o=vec4(0.);
-  for(int i=0;i<320;i++){ vec3 p=uEye+rd*t; float h=p.y-top(p); if(h<0.){ float a=t-s, b=t; for(int k=0;k<8;k++){ float m=0.5*(a+b); vec3 q=uEye+rd*m; if(q.y<top(q)) b=m; else a=m; } o=vec4(uEye+rd*b,1.); return; }
+  for(int i=0;i<320;i++){ vec3 p=uEye+rd*t; float h=p.y-top(p); if(h<0.){ float a=t-s, b=t; for(int k=0;k<8;k++){ float m=0.5*(a+b); vec3 q=uEye+rd*m; if(q.y<top(q)) b=m; else a=m; } p=uEye+rd*b; o=vec4(p,1.+max(texture(uState,p.xz/uDomain).x,0.)); return; }
     s=clamp(0.35*h,0.002*uSize,0.03*uSize); t+=s; if(t>6.*uSize) return; } }`);
   const pickPass = function (cam, ndc) {
     if (!pickT) pickT = E.tex(1, 1, { fmt: 'rgba32f', nearest: true });
@@ -2074,7 +2074,7 @@ void main(){ vec3 rd=normalize(uCam*vec3(uPickNdc*uFov,1.)); float t=0.01*uSize,
     pickPass(cam, ndc);
     // the answer may arrive a frame late (WebGPU reads back asynchronously): use it only if it is for this spot or is very recent
     const req = [ndc[0], ndc[1]], t0 = performance.now();
-    E.read(pickT, 1, 1, b => { pickRes = { ndc: req, t: t0, hit: b[3] > 0 ? [b[0], b[1], b[2]] : null }; });
+    E.read(pickT, 1, 1, b => { pickRes = { ndc: req, t: t0, hit: b[3] > 0 ? [b[0], b[1], b[2], b[3] - 1] : null }; /* (the last: how deep the water is there) */ });
     const r = pickRes; if (!r) return null;
     return (Math.hypot(r.ndc[0] - ndc[0], r.ndc[1] - ndc[1]) < 0.02 || (!exact && t0 - r.t < 120)) ? r.hit : null;
   };

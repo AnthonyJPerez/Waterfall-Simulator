@@ -383,10 +383,10 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   const RKK = () => [0.6, 1, 1.7][brushK]; // ((v104) see patch104wc.js)
   const ROCKH = sd => (0.8 + 0.5 * sd) * (0.6 + 0.4 * ((sd * 3.7) % 1)); // ((v99wd) height over def.rock)
   let falling = null; // ((v103) see patch103wa.js) a rock on its way down: { cur, t1 when it arrives, land }
-  function dropRock(x, z, r, a, sd, fall) {
+  function dropRock(x, z, r, a, sd, fall, deep) { // (deep: of the water there, in scene units, if known)
     const L = cur.L, S = cur.S, sp = S && S.spl && L.core === 'new' ? S.spl : null; if (falling) landRock();
     const s = ['r', q(r, Q4), q(a, 1e5), q(sd, 1e6), [Math.round(x * Q4), Math.round(z * Q4)]], op = opsOf(s, 0)[0];
-    const put = () => { if (!L.base) L.keep(); const bake = () => { L.op(op); L.rebake(); }; if (sp) { sp.land(op[1], op[2], op[3], op[4], op[5], bake); if (window.WaterSound && WaterSound.splash) WaterSound.splash(0.75 * op[3] * (L.cfg.unit || 1), sp.U * Math.sqrt(L.cfg.unit || 1)); } else bake(); cur.edited = true; GOALS.touch(); commit(s); };
+    const put = () => { if (!L.base) L.keep(); const bake = () => { L.op(op); L.rebake(); }; if (sp) { sp.land(op[1], op[2], op[3], op[4], op[5], bake); if (window.WaterSound && WaterSound.splash) { const u = L.cfg.unit || 1, v = viewNow(); WaterSound.splash(0.75 * op[3] * u, sp.U * Math.sqrt(u), deep == null ? undefined : deep * u, heardAt(v, [x, v.target[1], z])[1]); } } else bake(); cur.edited = true; GOALS.touch(); commit(s); };
     if (fall && sp && LOOKS.simple) falling = { cur, t1: L.time + sp.drop(op[1], op[2], op[3], op[4], op[5]), put }; else put();
     if (falling) { paintUndo(); if (/^Taken back/.test(hint.textContent)) hint.classList.add('quiet'); }
   }
@@ -984,7 +984,7 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
       // a tapped rock keeps its own spot until the scene has answered where that is: the answer can come a few frames
       // after the finger has lifted (WebGPU reads back asynchronously), and a quick tap must still place its rock
       const hit = cur.water.pick(view, ndcOf(rockAt[0], rockAt[1]), true);
-      if (hit) { seed = (seed * 7.13 + 0.37) % 1; dropRock(hit[0], hit[2], def.rock * RKK() * (0.8 + 0.5 * seed), ROCKH(seed) * def.rock * RKK(), seed, true); pending = null; rockAt = null; } // ((v64) kept: undo, saved)
+      if (hit) { seed = (seed * 7.13 + 0.37) % 1; dropRock(hit[0], hit[2], def.rock * RKK() * (0.8 + 0.5 * seed), ROCKH(seed) * def.rock * RKK(), seed, true, hit[3]); pending = null; rockAt = null; } // ((v64) kept: undo, saved)
       else if (--rockLeft <= 0) { pending = null; rockAt = null; }
     } else if (pending && rockAt) { // ((v105) a handful of pebbles, a log)
       const hit = cur.water.pick(view, ndcOf(rockAt[0], rockAt[1]), true);

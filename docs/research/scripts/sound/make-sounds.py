@@ -1,6 +1,6 @@
 # python3 make-sounds.py <folder with the clips> [out folder, assets/sound if not given]
 # Cuts, levels and packs the recordings that the page plays (assets/sound/) from the clips that fetch-clips.py brings:
-#   python3 fetch-clips.py clips 405137 271145 352903 348818 369981 406270 406271 406272 406273 406274 406275 406276 406277 406278 164593 164594 164595 164596 325331 381155 404829 364700
+#   python3 fetch-clips.py clips 405137 271145 352903 348818 369981 406270 406271 406272 406273 406274 406275 406276 406277 406278 164593 164594 164595 164596 325331 381155 404829 364700 389630 386007
 # It prints where each hit stands in hits.ogg: HITS in src/js/14-sound.js has to say the same. Needs numpy, scipy, and ffmpeg with libopus.
 import importlib, os, subprocess, sys
 import numpy as np
@@ -48,6 +48,7 @@ hits = [('stone', 369981, t, 0.3, 150, 0.08) for t in (0.475, 4.585, 7.045, 9.52
 hits += [('wood', 406270 + i, 0, 0.3, 80, 0.08) for i in range(9)]
 hits += [('plop', c, t, n, 80, 0.15) for c, t, n in ((164593, 0.12, 0.75), (164594, 0.09, 0.7), (164595, 0.89, 0.95), (164596, 0.5, 0.42), (325331, 1.62, 0.95))]
 hits += [('splash', c, t, n, 60, 0.3) for c, t, n in ((381155, 4.9, 1.3), (404829, 0.03, 0.85), (364700, 0.04, 0.75))]
+hits += [('thud', c, t, n, 50, 0.12) for c, t, n in ((389630, 0.17, 0.45), (386007, 0.645, 0.3), (386007, 3.87, 0.3))]
 gap = np.zeros(int(0.05 * RATE))
 row, at, where = [gap], len(gap), {}
 for kind, clip, start, long, low, fade in hits:

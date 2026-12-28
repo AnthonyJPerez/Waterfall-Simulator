@@ -19,6 +19,7 @@
 - **Stones, pebbles and logs:** each blow and each plunge into the water is one recording, picked by chance from nine stones, nine woods, five plops and three splashes. The speed comes from the physics: what changed a
   thing's speed besides the water and its weight, summed over the steps that a blow takes (`blow` in `18c-stones-and-logs.js`). Loudness goes as size times speed over distance, pitch falls as size grows, and a blow under
   water is dull and faint. A thing speaks twelve times a second at most, and one picture lets the four strongest speak.
+- **A rock dropped with the Rock tool** splashes where the water is at least half as deep as the rock, thuds on dry ground, and does a little of both in between (`splash`).
 - **Off switch:** `window.SOUND_REAL = 0` before the page loads gives the sound that the page worked out itself up to version 122. A browser that can't read the recordings gets that one too.
 
 `assets/sound/` holds the recordings, 690 KB. [../scripts/sound/](../scripts/sound/) made them: `fetch-clips.py` brings single clips, `make-sounds.py` cuts and levels them, `measure-sound.py` gives the numbers below.

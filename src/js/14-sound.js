@@ -87,9 +87,9 @@ export const WaterSound = (function () {
   const bytes = t => Uint8Array.fromBase64 ? Uint8Array.fromBase64(t) : Uint8Array.from(atob(t), c => c.charCodeAt(0));
   async function recorded() { const J = JSON.parse(await E.part('sounds')), oc = new OfflineAudioContext(1, 1, SR), out = {}, of = k => oc.decodeAudioData(bytes(J[k]).buffer);
     for (const k of ['drip', 'trickle', 'plunge', 'hiss']) out[k] = round((await of(k)).getChannelData(0)); shots = await of('hits'); return out; }
-  // where the hits stand in hits.ogg: seconds from its start, how long each is, and the size in metres of what was recorded (by its pitch and its maker's words: a guess). plop: a pebble going in, splash: a rock
+  // where the hits stand in hits.ogg: seconds from its start, how long each is, and the size in metres of what was recorded (by its pitch and its maker's words: a guess). plop: a pebble going in, splash: a rock, thud: a heavy thing on bare soil
   const HITS = { stone: { at: [0.05, 0.4, 0.75, 1.1, 1.45, 1.8, 2.15, 2.5, 2.85], len: 0.3, d: 0.1 }, wood: { at: [3.2, 3.55, 3.9, 4.25, 4.6, 4.95, 5.3, 5.65, 6.0], len: 0.3, d: 0.15 },
-    plop: { at: [6.35, 7.15, 7.9, 8.9, 9.37], len: [0.75, 0.7, 0.95, 0.42, 0.95], d: 0.03 }, splash: { at: [10.37, 11.72, 12.605], len: [1.3, 0.835, 0.75], d: 0.2 } };
+    plop: { at: [6.35, 7.15, 7.9, 8.9, 9.37], len: [0.75, 0.7, 0.95, 0.42, 0.95], d: 0.03 }, splash: { at: [10.37, 11.72, 12.605], len: [1.3, 0.835, 0.75], d: 0.2 }, thud: { at: [13.405, 13.905, 14.255], len: [0.45, 0.3, 0.3], d: 0.15 } };
   function ready(r) { loops = r; if (!ctx) try { for (const k in r) r[k].forEach(bufOf); } catch (e) { bufs.clear(); } build(); }
   function slices(g) { // fallback: keep each slice short so frames keep coming
     const t = performance.now(); let r; do { r = g.next(); } while (!r.done && performance.now() - t < 6);
@@ -176,9 +176,10 @@ export const WaterSound = (function () {
       const i = Math.floor(Math.random() * h.at.length), len = h.len[i] || h.len, r = Math.max(0.5, Math.min(2.2, Math.pow(h.d / d, what === 'in' ? 0.5 : 0.9))) * (0.94 + 0.12 * Math.random()), s = ctx.createBufferSource(), a = ctx.createGain(), p = ctx.createStereoPanner(); s.buffer = shots; s.playbackRate.value = r; a.gain.value = g; p.pan.value = Math.max(-1, Math.min(1, pan || 0));
       if (wet > 0.05) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 9000 * Math.pow(0.1, wet); s.connect(f); f.connect(a); } else s.connect(a); // (stones that meet under water are dull and faint from above)
       a.connect(p); p.connect(master); playing++; s.onended = () => { playing--; p.disconnect(); }; s.start(0, h.at[i], len); return true; },
-    // ((v103)) splash(R, U): a rock of radius R metres going in at U m/s
-    splash(R, U) {
-      if (this.hit('in', 2 * R, U, 1, 0, 0, 0.25 + 0.45 * Math.min(1, Math.sqrt(R / 0.12)))) return;
+    // ((v103)) splash(R, U, deep, pan): a rock of radius R metres comes down at U m/s where the water is `deep` metres deep. Water as deep as half the rock takes all of the blow; on dry ground it is a thud and a knock
+    splash(R, U, deep = R, pan = 0) {
+      const wet = Math.min(1, deep / R), loud = 0.25 + 0.45 * Math.min(1, Math.sqrt(R / 0.12)); if (shots && wet < 0.9) { this.hit('thud', 2 * R, U, 1, pan, 0, loud * (1 - wet)); this.hit('stone', 2 * R, U, 1, pan, 0, 0.4 * loud * (1 - wet)); if (wet < 0.05) return; }
+      if (this.hit('in', 2 * R, U, 1, pan, 0, loud * Math.sqrt(wet))) return;
       if (!ctx || !master || !on || quiet) return; const sr = 24000, tp = 2.38 * Math.sqrt(R / 9.81), n = Math.floor(sr * (tp + 0.9)), b = ctx.createBuffer(2, n, sr), L = b.getChannelData(0), Q = b.getChannelData(1), big = Math.min(1, Math.sqrt(R / 0.12)); let lp = 0, l2 = 0;
       const kl = 1 - Math.exp(-6.2832 * (7000 - 5200 * big) / sr), kh = 1 - Math.exp(-6.2832 * (900 - 650 * big) / sr), td = 0.03 + 0.1 * big, tb = 0.12 + 0.2 * big, d1 = Math.exp(-1 / (td * sr)), d2 = Math.exp(-1 / (tb * sr)); let e1 = 1, e2 = 1;
       for (let i = 0; i < n; i++) { const t = i / sr, t2 = t - tp; e1 *= d1; if (t2 > 0) e2 *= d2; const e = Math.min(1, t / 0.002) * (e1 + (t2 > 0 ? 0.7 * Math.min(1, t2 / 0.02) * e2 : 0)); lp += kl * ((Math.random() * 2 - 1) * e - lp); l2 += kh * (lp - l2); L[i] = Q[i] = 0.9 * (lp - l2); }
