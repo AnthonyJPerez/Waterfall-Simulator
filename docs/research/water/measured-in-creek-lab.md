@@ -111,13 +111,17 @@
 - **Why:** the edge's own bumps and grooves, and the pairs of long swirls that a rough bed holds in place, a pair two depths wide (Nezu and Nakagawa, Turbulence in Open-Channel Flows, 1993), bring the same water to the same spot: a thick
   string and a gap beside it.
 - **The rule:** each piece of falling water carries the thickness of the string it hangs in, from where and when it left the edge. The strings are as wide as the stream is deep at the edge (critical depth), with some half, twice and four
-  times as wide, and last 60 times the depth over the speed there. The thickest holds twice the bubbles of the middle one, the gaps half, and 0.3 of the white pattern belongs to them (`bnd: [60, 1, 1.5, 0.3]`; first 0: as before).
+  times as wide, and last 60 times the depth over the speed there. The thickest holds twice the bubbles of the middle one, the gaps half, and 0.3 of the white pattern belonged to them at first (`bnd: [60, 1, 1.5, 0.3]`; first 0: none).
 - **How strong:** light along the edge of Ledge falls at 78 L/s, averaged over the fall's height, its swing in 255: all, then strings wider than 0.5, 0.25 and 0.12 fall heights. gorge-ledge 15.7; 11.0, 13.4, 14.7. Before 14.0; 9.2, 10.9,
   12.4. Now 18.9; 12.9, 15.7, 17.5. With 3 and 0.5 it is 24.5 and the sheet falls into blocks.
 - **Failed first (page water-74):** strings drawn on the picture, counted along one of eight fixed directions of the scene. A falling sheet flies outward, so unless the direction was square to the flight the count changed on the way down:
   strings leaned by 25 to 30 degrees in Ledge falls and stood in zigzags in Rock shoals, and when the direction switched while the eye went round, all of them jumped upright in one picture.
 - **Trap:** the flow differs from piece to piece (11 to 96 L/s per metre in Ledge falls). With the string's width taken from each piece's own flow, neighbours read different strings and they cancelled out: the swing stayed at 11 to 13 however
   strong the setting. Four widths laid over each other, the ones nearest to the flow's own the strongest, cured it.
+- **That was not enough at Ledge falls (`bnW`):** after 0.3 s the light along the edge (strings about half as wide as the fall is high) was 0.65 like itself, in gorge-ledge it is still 0.89 after half a second. Taking the layers away one
+  by one at a stopped moment showed where the change came from: not the broadest marks that rush down (0.99 the same without them) but the middling ones (0.81) and the fine ones (0.90). On film the marks that run down are only
+  fine, a fiftieth of the fall's height wide. So the middling marks keep 0.4 of their strength, the fine ones get 1.2 times theirs, and 0.6 of the pattern belongs to the strings that stay (`bnd: [60, 1, 1.7, 0.6]`,
+  `bnW: [0.6, 0.4, 1.2]`): 0.89 after 0.1, 0.3 and 0.5 s. The light swings no more along the edge than before.
 
 ### Falling water seen through the water in front of it (`frB`, for version 130)
 
