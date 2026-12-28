@@ -819,7 +819,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // bubbles are slower, so it thins a little on the way). Only water whose turbulence (ed) outruns the bubbles keeps them stirred
   // through; there the cloud thins by exp(-t w / depth) and never quite ends.
   const AIR_BODY1 = `
-  uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay, uEddy, uDeep, uFine, uSlo, uHide, uRise, uDrown, uToe, uSway; uniform vec2 uMrg; uniform float uKept; uniform vec4 uPourA;
+  uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay, uEddy, uDeep, uFine, uSlo, uHide, uRise, uDrown, uToe, uSway; uniform vec2 uMrg; uniform float uKept; uniform vec4 uPourA; uniform float uPath;
   const float FULL=0.09;
   #define RISE uRise
   vec3 A3(ivec2 c){ vec4 a=texelFetch(uAir, clamp(c,ivec2(0),uN-1), 0); float m=abs(a.a); return vec3(m, m*a.b, a.a<0. ? 0. : a.g); } // (what lies on water that shoots down rock is not on its way into the pool)
@@ -873,7 +873,10 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
           if(e>q){ q=e; z=d2*UNIT; } } } }
     q*=dT; z*=q;
     // falling water, and poured water
-    vec2 l=texelFetch(uImpB,c,0).ba*uLandA; q+=l.x; z+=l.y;
+    // ((v125) uPath: what came by here in this step took in air wherever it passed under a fall, and has lost some since. With the landing's own cells alone, water that runs three hands far
+    // in a step of 1/15 s passed most of them by. As many looks back along its way as the step has sixtieths of a second)
+    vec2 l=vec2(0.); for(int j=0;j<4;j++){ if(float(j)>=uPath) break; float t=float(j)/uPath; vec2 g=texelFetch(uImpB,clamp(ivec2(floor(mix(vec2(c),cb,t)+0.5)),ivec2(0),uN-1),0).ba; if(g.x>0.) l+=g*exp(-t*RISE*dT/max(min(g.y/g.x,D),0.002)); }
+    l*=uLandA/uPath; q+=l.x; z+=l.y;
     if(uLandO>0.){ float h=0.03*dT*min(texture(uImpact,(vec2(c)+0.5)/vec2(uN)).r*uImpactK,1.); q+=h; z+=0.2*h; } // (where the falls don't keep count of their water)
     if(uPourA.w>0.){ float R=max(uPourA.z,0.5*d); vec2 x=((vec2(c)+0.5)*uDx-uPourA.xy)/R; float h=uPourA.w*dT*exp(-dot(x,x))/(3.1416*R*R*UNIT*UNIT); q+=h; z+=0.3*h; }
     // together: as deep as both clouds on average, never denser than 36%, never deeper than the water
@@ -980,7 +983,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   const air1 = E.tex(1, 1, { fmt: 'rgba32f', nearest: true }); let still = null; L.surfCur = null; // (the look hands over the current at the surface)
   L.airStep = function (dt) {
     if (!pAir || !(dt > 0)) return;
-    E.pass(pAir, { uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uToe: L.airToe, uSway: L.airSway, uMrg: [L.airMrg / L.bubW(), L.airTear], uHide: 1500 / L.bubW(), uKept: window.AIR_KEPT ?? 1, uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
+    E.pass(pAir, { uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uToe: L.airToe, uSway: L.airSway, uMrg: [L.airMrg / L.bubW(), L.airTear], uHide: 1500 / L.bubW(), uKept: window.AIR_KEPT ?? 1, uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uPath: window.AIR_PATH === 0 ? 1 : Math.max(1, Math.min(4, Math.round(60 * dt * Math.sqrt(cfg.unit || 1)))) /* ((v125) window.AIR_PATH = 0: as before) */, uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
       uAirBoil: window.AIR_BOIL !== undefined ? window.AIR_BOIL : cfg.airBoil !== undefined ? cfg.airBoil : 1 }, L.air.b); // ((v71) the boil: 0 for v70's air
     L.air.swap(); L.airNew = false;
   };
