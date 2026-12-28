@@ -761,7 +761,7 @@ void main(){
       float mo=smoothstep(0.46,0.68,noise(lw*vec2(7.,16.)+3.)*0.6+0.4*noise(lw*vec2(31.,47.))+0.30*lTop-0.12*wet); // ((v82) moss along its top and in patches down its side)
       mo=max(mo,lCut); // ((v112) where the stream has cut into the trunk its bark is gone: moss lines the notch. The bark ran up the notch's sides like a bent board)
       kM=mix(kM,uLogB.w>1.5 ? 0. /* ((v124) worn bare by the water) */ : max(kM*lTop,mo),kW); kL*=1.-kW; kG*=1.-kW; }
-    if(uMat2.z>0.5) kG*=smoothstep(0.4,0.6,ab.a); // ((v86) the gravel stream's boulders)
+    kG*=uMat2.z>0.5 ? smoothstep(0.4,0.6,ab.a) : 1.-smoothstep(0.24,0.27,ab.a)*smoothstep(0.40,0.35,ab.a); // ((v86) the gravel stream's boulders; (v130) and in every scene the stones a bed is made of, roughness 0.3: gravel lies between them, not painted on them)
     kG*=1.-rkW;
     vec3 Ps=Pm; float pz=px; if(rkW>0.3){ Ps=rkScan(rkH,P-gRk.xyz,gRk.w,uMat.w); pz*=clamp(0.25/(gRk.w*uMat.w),1.,5.); }
     vec3 dn=vec3(0.); vec2 g; vec4 c=vec4(vec3(0.5),0.5); // ((v127) a scan costs up to 21 looks: none where another lies over all of it, nor where its own share comes out as nothing whatever its relief)
