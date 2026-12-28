@@ -77,6 +77,9 @@
   as spray and film, stays in it. **Failed:** bare holes (flat black spots); holes filled with one dim colour (flat dark blue spots).
 - **Thin sheets cover by their own thickness** down to Horeni's break-up length (`shHold`). Closing every hole made Garden falls and Ledge falls too white; no limit at all gave strands stubby,
   hard ends.
+- **Where a lip drops away along a stone, the sheet parts into strands**, and each falls as one. A sheet's pattern is drawn by how long its water has been falling. Side by side there, that differs by a lot from
+  one dot to the next, and one pattern laid over all of it is sheared into slanted stripes (the right end of Ledge falls' curtain, clearest at 3840 x 2160). It is read in the middle of a strand 12 mm wide now
+  (`ageC`, metres; 0: as before), at least four dots. On a level lip nothing changes, since all its water has the same age.
 - **The foot's upper edge** stands up 3 to 8% of the fall's height, and nothing of a tuft is left after 0.1 to 0.2 s (358693). That is what water thrown that high does under gravity.
 - **The foot heaves:** swells wider than 0.3 of the fall's height move 2.0 to 2.4% of it (358693).
 
