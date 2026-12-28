@@ -161,16 +161,19 @@
 
 The water's own steps are as short at 15 pictures a second as at 60. What is done once a picture is not, and that showed. Rock shoals at 480 L/s, mean picture of seconds 14 to 20: at 15 pictures a second
 29% of the dots differed from 60 by more than 15 of 255, and white water ran over red stones that are bare at 60. Two runs at 60 with a nudge at the start differ on 1%. With everything done four times
-a picture it was 0.3%, but a phone can't pay for that. Three causes, each cured by counting in time:
+a picture it was 0.3%, but a phone can't pay for that. Four causes, each cured by counting in time:
 
 - **The curtain in front of a fall** (the share of the time something lands in a cell, which holds back the water behind it) was counted as a share of pictures. A cell that a drop hits twenty times a second
-  was a third of a curtain at 60 pictures and a whole one at 15. It counts sixtieths of a second now: n drops fall into 1 - (1 - 1 / K)^n of the K sixtieths in a picture. `window.CUR_K = 0` is the old way.
+  was a third of a curtain at 60 pictures and a whole one at 15. It counts sixtieths of a second now: n drops fall into 1 - (1 - 1 / K)^(n^0.85) of the K sixtieths in a picture. By chance alone the power would be 1, but drops come in clumps:
+  counted at 60 pictures a second, two, four and eight of them fell into 0.40, 0.62 and 0.83 of four sixtieths. `window.CUR_K = 0` is the old way.
+- **New drops at the lips** got at most half of the free places in one picture. At 15 four times as much water waits there, so each drop had to carry more: 57 parts in place of 40, and a quarter fewer drops
+  in the falls (26,500 in place of 36,500 in Rock shoals at 480 L/s). Half of the free places in each sixtieth of a second gives 48 parts and 30,400 drops. `window.EMIT_K = 0` is the old way.
 - **Landed water** went into the pool in one go. Four times as much at once stood up as a wave and ran over stones. It goes in as many parts now as the picture has rounds of steps, of 1/40 s at most, so three
   at 15 pictures a second, two at 30 and one at 60. `window.DEP_PART = 0` is the old way.
 - **Air under a fall** went only into the cells it fell on. Water that runs past them within one picture was carried off without any. A cell now looks back along its way at as many places as
   the step has sixtieths of a second, up to four. `window.AIR_PATH = 0` is the old way.
 
-Rock shoals at 480 L/s over 4 s, 15 pictures a second against 60, before and with the three: depth differs by 3.8 and 2.2 mm (of 114), speed by 0.059 and 0.034 m/s (of 0.96), and white by more than 0.15 on
+Rock shoals at 480 L/s over 4 s, 15 pictures a second against 60, before and with the first, third and fourth (chance alone in the first): depth differs by 3.8 and 2.2 mm (of 114), speed by 0.059 and 0.034 m/s (of 0.96), and white by more than 0.15 on
 9.7 and 5.1% of the water. The amount of water is the same within 0.2%. What is left lies along the steps of the upper shelf, most likely because air that a jump's edge takes in is carried off in hops of a picture's
 length. The bubble map in more parts should cure that, at the price of a pass for each part.
 
