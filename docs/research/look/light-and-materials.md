@@ -712,7 +712,7 @@ What the film has and ours had not:
 - **A dark hollow under the lip.** A grid of heights can't hang over. So the upright face under the lip is drawn as dark as the hollow would be (`hollow`), worked out from the place's own height in the ground's shader. Painted into the colour map,
   which is laid on from above, the same dark ended in spikes: one step of the map is a hand's height on a steep face.
 - **A crack right before the eye** is worked out dot by dot on ground that knows nothing of it (`crackN`). As a groove its far side was an upright face one step of the map wide, and a line that is straight on the map ran up and down that face from step
-  to step: a row of teeth.
+  to step: a row of teeth. Two things made such a face there: the crack of a block farther back, which ran on under the slab (`c*=1.-w` ends it), and the slab's own ledge, 12 cm in 4 cm. The ledge is 24 cm wide now, a slope the map can hold.
 - **Cracks that are black.** They lie at the foot of each sheet's broken edge and are read sharp from the colour map, because a steep face takes its colour from a blurred copy.
 - **Layers with a direction.** Gneiss is thin layers of dark and pale minerals, all lying one way through the hill. A photo scan of rock, laid on in tiles, has no direction, and it hid the streaks that were painted under it. `layerLook` draws
   them dot by dot in space, in place of half the scan (`LAYERED` 0.5). Four patterns were tried before one looked like stone:

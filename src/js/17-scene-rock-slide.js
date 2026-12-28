@@ -171,10 +171,11 @@ vec2 bankH(vec2 p){
     e=u-0.86-0.30*(x-2.7)+0.14*(crank(x*2.1,4.)-0.5)+wob; top+=shell(e,0.30,0.08); c=max(c,gape(e+0.070,x,0.075,4.7));
     e=2.25-0.35*u+0.16*(crank(u*2.3,6.)-0.5)+wob-x; top+=shell(e,0.20*smoothstep(0.05,0.3,u),0.06); c=max(c,gape(e+0.050,u,0.055,6.1));
     vec2 q=line(p,vec2(2.7,1.30),0.70); e=q.x+0.10*(crank(q.y*3.,16.)-0.5); c=max(c,gape(e,q.y,0.041,16.1)*smoothstep(-0.5,0.,q.y)); q=line(p,vec2(3.35,1.0),1.05); e=q.x+0.12*(crank(q.y*2.6,17.)-0.5); c=max(c,gape(e,q.y,0.033,17.1)*smoothstep(-0.6,-0.2,q.y)*smoothstep(1.2,0.8,q.y));
+    float w=smoothstep(-0.10,0.12,x-4.02-0.32*u+0.14*(crank(u*3.1,19.)-0.5)); c*=1.-w; // (w: 1 on the near slab; the blocks' cracks end where it begins)
     top=max(top,0.12); float nr=PLV-0.03+0.44*u-0.035*u*u+0.05*(fbm(p*0.9+9.,3)-0.47)*smoothstep(0.,0.5,u); // the near slab
     e=u-0.42+0.10*(crank(x*1.4,15.)-0.5)+wob*0.6; c=max(c,gape(e,x,0.030,15.7)*smoothstep(4.2,4.5,x)); nr+=0.03*smoothstep(-0.02,0.03,e);
-    e=u-1.15+0.12*(crank(x*1.7,18.)-0.5)+wob; nr+=shell(e,0.12,0.04); // (its crack: crackN)
-    float w=smoothstep(-0.10,0.12,x-4.02-0.32*u+0.14*(crank(u*3.1,19.)-0.5)); float br=mix(0.07+0.08*noise(vec2(x*1.7,9.1)),0.05,w);
+    e=u-1.15+0.12*(crank(x*1.7,18.)-0.5)+wob; nr+=0.12*smoothstep(-0.12,0.12,e); // (a soft step: an upright one is a row of teeth on the grid; its crack: crackN)
+    float br=mix(0.07+0.08*noise(vec2(x*1.7,9.1)),0.05,w);
     top=mix(x<X0 ? TOP-0.10 : 0.10,top,1.-exp(-u/br*1.1)); h=mix(top,max(nr,mix(0.10,0.,w)),w);
   }
   vec2 l=layers(vec3(x,h,p.y)); h+=(0.016*(fbm(vec2(l.x*9.,l.y*2.),3)-0.45)-0.007*dashes(vec3(x,h,p.y))-0.035*c)*smoothstep(0.,0.12,max(eL,eR));
