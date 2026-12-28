@@ -283,6 +283,18 @@ Small creek was eleven low steps in a row, all of one width, with small rounded 
 Before water is filled in, two sums on the bare ground tell whether it will stay in its bed: how wide each step is below the level the water will have there, and how large the opening is. For 40 litres a second an
 opening of about 0.07 m² is enough at a lip (Froude 1, 0.6 m/s).
 
+## Rocks that are laid by hand (v126)
+
+A rock the player drops is raised out of the height map, and the ground's shader then coloured it as it colours whatever is steep there. In Dribbly stream that is mud, and on the old log in the gap it was worn wood: a heap of
+26 rocks in the gap was one smooth reddish brown lump with short level dashes on it, the wet shine along the wood's fibre. A height map also has no edges between two rocks that touch.
+- Each laid rock is now a stone of its own to the shader (`L.rocks`: x, height of its middle, z, radius; the newest 64). A point of the ground belongs to the rock whose rounded body it lies closest to, measured in that body's own
+  size. Where the two closest are alike, two rocks meet: a dark gap.
+- Its tone comes from where it was dropped, so it is the same in the air, on the ground and after a reload. Its brightness is set by the scene's light, so stone looks as bright in deep shade as in the open.
+- The old log that makes the sill there was painted on every steep face a hand above and below it, so rocks on it and the wall under it had the wood's fibre. Now the fibre ends at the log.
+- A scene's ground tint (`gnd`) is for its own ground: Dribbly stream's takes the green out of the mud, and made dropped rocks violet. They keep their own grey.
+- The scan is shown at the rock's own size: a rock of 6 cm in a scan of 2 m is a blur.
+- `K.rkOn` 0: as before.
+
 ## A notch in worn bedrock (v125)
 
 Rock slide after film [128640](https://www.pexels.com/video/128640/): a pool on worn gneiss spills through a gap a good metre wide, a metre down into an amber pool. The owner twice called the old scene fake.
