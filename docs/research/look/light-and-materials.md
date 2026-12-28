@@ -461,6 +461,15 @@ rocks lie on), and a rock's grey ended in a straight level line, as if cut off.
 - **The gaps** between rocks read as drawn outlines: a quarter of the light, up to a fifth of a radius wide. Now nearly half the light, and narrower. Judged by eye.
 - **Log and rock:** the wood of a log under them is kept to where no rock covers it.
 
+### A still pool has no sparkle of its own (v127)
+
+White dots one picture dot wide lay evenly strewn over the gravel stream's still pool. With the sun flashes off (`spk: 0`) they were gone; without bubbles they stayed.
+
+- **Small waves die fast in still water.** Water's own friction takes a wave of length L down to a third in 1 / (2 v k^2) seconds, with k = 2 pi / L and v = 0.000001 to 0.0000013 m^2/s:
+  0.3 to 0.4 s for 5.5 mm, 1 s for 1 cm, 20 to 25 s for 4.5 cm. So the finest waves are found only where the water is being stirred. The longer ones run out into the pool.
+- In the photo cobble-riffle-sharp the riffle sparkles in dots, and the pool in front in dashes along its ripples, fewer the farther from the riffle.
+- The flashes' finest waves now come in with the current from 0.12 to 0.5 m/s (`spkF`; `[-1, 0]`: everywhere, as before). Below that only the rows of longer waves mirror the sun.
+
 ### Leaves have a real size (v127)
 
 - **Red alder leaves are 7 to 15 cm long, bigleaf maple's 15 to 30 cm.** The drawn alders on the gravel stream carried maple sprays pulled to 1.1 to 2.2 m, so their leaves were half a metre
