@@ -416,3 +416,20 @@ looked like mint.
 Six looks along the sunlight in the scan's height picture, so that pebbles, dry leaves and cracks shade themselves. Tried on the scans alone first: with the relief at its true size (20 mm
 for the gravel, 24 mm for split rock) and a sun 45 to 53 degrees up, 0.3 to 0.6 % of the dots at 2 mm a dot fall into such a shadow, and 2 % with the gravel two and a half times as high. At the distance of
 our first views a dot is 3 to 5 mm wide, so even less is left. The scans' colour pictures and `mAO` already hold the dark rims. Seven more reads a dot are not worth that. It would pay under a sun lower than 25 degrees.
+
+## A spring in the forest (v126)
+
+After the clip Schwindebeck (sand boils in a German spring) for the bed, 2774017 (boulders under moss at a dark clear pool) for the shore. Up to v125 the pool was white sand
+under a mosaic of round pebbles, with thirteen stones round it like a row of eggs.
+
+- **Clean sand lies only where water wells up.** Medians as shown (of 255): the sand of a boil 184, 180, 178, the bed a hand away 101, 94, 93 and 87, 85, 88, the rim between them
+  72, 73, 78. The boil is a patch with a torn edge and a small lumpy crater; there are no rings round it (ours were drawn as ripples, like a target). The dark rim is the light
+  litter that the rising water pushes aside.
+- **The rest is brown silt and litter:** short sticks lying every way, sunken leaves in drifts. Painted leaves were blurred spots. What works is to leave the ground brown and not mark it as bare
+  (roughness 0.8 instead of 1): then the look lays its photographed litter there, as on the bank.
+- **Mud lies at 40 degrees at most.** The pool's sides were steeper, and the look took them for rock.
+- **Boulders lie in heaps,** two or three that touch and a few alone, as a slope leaves them. Evenly spaced round the water they read as placed, whatever each one looks like.
+- **Roots come out of the ground.** Laid on top of it with round ends they were sausages. What works: the first point of each lies one and a half times its thickness under the ground,
+  the next ones rise until half of it shows, one thick root along the rim and one down the bank, thin ones that leave the thick ones and go into the water.
+- **Moss in the clip** 102, 106, 60 in the sun, 72, 71, 48 in the shade; ours 80, 93, 57.
+
