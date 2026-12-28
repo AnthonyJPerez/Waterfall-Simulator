@@ -95,6 +95,38 @@
   the way down. So Dribbly stream's fall is strings from lip to pool, and Ledge falls' curtain below its edge, with the round marks of before further down.
 - **Numbers:** `veilD: [4, 1]`: four times longer than wide at the edge, one turn. 8 looks like cloth. First number 0: as before.
 
+### The strings of a fall stay where they are (`bnd`, for version 130)
+
+- **On film:** the light along the edge, averaged over the height of the fall, sorted by the width of the strings (in fall heights). How like itself it is after 0.1, 0.5, 1 and 2 seconds (1: the same, 0: all new), the camera's own
+  drift taken out:
+
+  | width | gorge-ledge (a river's ledge) | 358693 (a wide fall) | 57400 (a hand high) |
+  |---|---|---|---|
+  | 0.4 to 0.8 | 0.94, 0.85, 0.82, 0.82 | 0.85, 0.62, 0.53, 0.84 | 0.80, 0.81, 0.78, 0.79 |
+  | 0.2 to 0.4 | 0.88, 0.75, 0.70, 0.69 | 0.27, 0.27, 0.25, 0.24 | 0.57, 0.52, 0.55, 0.51 |
+  | 0.1 to 0.2 | 0.53, 0.33, 0.29, 0.38 | 0.0 to 0.1 | 0.56, 0.51, 0.54, 0.45 |
+
+  So thick white strings and the dark gaps beside them hang from the same place of the edge for seconds, and fine marks run down them. Ours were all new within a tenth of a second (0.13 for single dots of Ledge falls at 78 L/s, 0.38 in
+  gorge-ledge), and the sheet was one even grey-white from end to end.
+- **Why:** the edge's own bumps and grooves, and the pairs of long swirls that a rough bed holds in place, a pair two depths wide (Nezu and Nakagawa, Turbulence in Open-Channel Flows, 1993), bring the same water to the same spot: a thick
+  string and a gap beside it.
+- **The rule:** each piece of falling water carries the thickness of the string it hangs in, from where and when it left the edge. The strings are as wide as the stream is deep at the edge (critical depth), with some half, twice and four
+  times as wide, and last 60 times the depth over the speed there. The thickest holds twice the bubbles of the middle one, the gaps half, and 0.3 of the white pattern belongs to them (`bnd: [60, 1, 1.5, 0.3]`; first 0: as before).
+- **How strong:** light along the edge of Ledge falls at 78 L/s, averaged over the fall's height, its swing in 255: all, then strings wider than 0.5, 0.25 and 0.12 fall heights. gorge-ledge 15.7; 11.0, 13.4, 14.7. Before 14.0; 9.2, 10.9,
+  12.4. Now 18.9; 12.9, 15.7, 17.5. With 3 and 0.5 it is 24.5 and the sheet falls into blocks.
+- **Failed first (page water-74):** strings drawn on the picture, counted along one of eight fixed directions of the scene. A falling sheet flies outward, so unless the direction was square to the flight the count changed on the way down:
+  strings leaned by 25 to 30 degrees in Ledge falls and stood in zigzags in Rock shoals, and when the direction switched while the eye went round, all of them jumped upright in one picture.
+- **Trap:** the flow differs from piece to piece (11 to 96 L/s per metre in Ledge falls). With the string's width taken from each piece's own flow, neighbours read different strings and they cancelled out: the swing stayed at 11 to 13 however
+  strong the setting. Four widths laid over each other, the ones nearest to the flow's own the strongest, cured it.
+
+### Falling water seen through the water in front of it (`frB`, for version 130)
+
+- **Rock slide at 160 L/s had a white patch of grains like popcorn under its upper lip.** It was not that lip's water: with only the pieces nearer than 6 m drawn it is gone, with only the farther ones it is there. A thin film, and the wall
+  between two levels, lets the falling water just behind it show through, and that was tested against the ground. Seen at a low angle over the lip, the ground is the bed of the pool above, 2 m farther back, so the froth at the foot of the
+  upper fall shone through the water in front. Now falling water shows at most 12 grid cells and four depths behind such a surface (`frB: [12, 4]`; first 0: any distance). White share of the patch (x 405 to 500, y 513 to 535): 67 %, now 9 %.
+- **Looked at and left:** in front of an edge the cell under a piece still holds the lip's own water, as high as the lip, so by the rules for froth and for sunken pieces it lands as soon as it has left. In Ledge falls at 312 L/s that is
+  a third of all pieces with froth. A rule that asks for water lower than the lip changed 0.3 % of the dots there and 0.06 % in Forest creek at 60 L/s, nothing the eye finds: the surface in front hides nearly all of them.
+
 ## Water in the air
 
 - **Froth at the foot of a low step:** a piece of falling water is drawn 1.75 shutters back along its way, 6 cm in a fall of 8. So froth set once for the whole piece stood as a hard white block
@@ -137,6 +169,9 @@
 - **A tuft has a limit.** Which drops throw one up was a share of all that land, so where a whole fall lands on one spot (Rock slide's upper fall), hundreds of pieces came up in the same tuft and stood there as one
   round white ball. Now at most 40 (`TUFS`, last number, 0: any number). The ball is gone at 40 and 80 L/s; at 160 small clumps still
   come up at the foot (burnt-out white 0.4%, 1.9% before).
+- **Only a pool is thrown up** (version 130). Between a ledge and the pool below it the grid's surface runs down like a ramp, and water that met the ramp counted as landed there: at 160 L/s tufts stood on the wall halfway up Rock
+  slide's upper fall, 10 to 25 cm above the pool, several in one spot, as one white ball. Now a tuft leaves only where the water is less steep than 45 degrees (`TUFT_V` 1, height over width; 1e4: any). Share of all tufts that stood on
+  steeper water: Rock slide 160 L/s 29%, Ledge falls 312 20%, Rock shoals 480 10%, Garden falls 136 8%, Forest creek 60 4%, Dribbly stream 2 none.
 - **The foot heaves:** swells wider than 0.3 of the fall's height move 2.0 to 2.4% of it (358693).
 
 ## Air taken in by a landing
@@ -306,6 +341,8 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   | [0.008, 0.5] | 14, 65, 21 | 44, 46, 10 | 10, one flat patch with cut edges |
 
   The photo's many tiny glints with dark gaps between them, and its blue-grey in place of our beige, come from the next two points.
+  Version 127 and 128 have the middle row, for the sake of Rock shoals' slab. Since foam goes sooner where water is stirred (`AIR_MEET`, for version 129) the last row leaves no patch there, at 120 and 480 L/s, and the riffle at 1320 L/s comes
+  nearest to the photo with it (white, grey, clear by a stricter measure: photo 38, 36, 26; [0.008, 0.5] 38, 31, 31; [0.004, 0.7] 29, 33, 38). So it is [0.008, 0.5] from version 129 on.
 - **A grainy layer of light on torn water** (`fct`, `fcA` to `fcE`; first number of `fct` 0: none). Between the white our water was a smooth pane, because waves finer than the picture's dots were left out. In our photo of a riffle torn
   water is a body of its own: nothing of the bed shows, it is blue-grey in the shade (111, 124, 137) and white in the sun (181, 180, 183), and it changes from one dot to the next by 0.24 to 0.32 of its light. So where N goes from 0.3
   to 1 a thin layer with the light of foam, sun and sky each with its own shadow, lies on the water in grains 1.2 dots wide, and the same grain breaks up the foam there. In the gravel stream's riffle, sun only:
