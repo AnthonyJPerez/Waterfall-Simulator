@@ -2,7 +2,7 @@
 // wide, between one big smooth slab and a stack of broken blocks, and falls 1.05 m into an amber pool. On the left the
 // lip has two flutes and the water falls free; on the right the rock is worn round and the water slides down it. A low
 // fall feeds the upper pool from a shelf behind it. True size: 8 x 5 m plot, 1.5 cm cells, real metres and seconds.
-// 20 L/s at the normal setting (0 to 80 L/s on the slider), let in through the bed of the shelf, so the flow is set
+// 40 L/s at the normal setting (0 to 160 L/s on the slider), let in through the bed of the shelf, so the flow is set
 // exactly. Scene-only: its own terrain, sources and material. No shared code is changed by this block.
 import { CK } from './07-creek-kit.js';
 import { Landscape } from './04-landscape.js';
@@ -157,7 +157,7 @@ float genTerrain(vec2 p){
 float wallMask(vec3 q){ return smoothstep(0.02,0.15,bankD(q.xz)); }
 // the flow: 20 L/s at the normal setting ((v114) 40 from v99 to v113: its white reached the near edge of the picture, where clip 128640 has clear water. The slider goes up to 80), put
 // in through the bed at the top of the run
-float flowQ(){ return 0.020*uFlow; }
+float flowQ(){ return 0.040*uFlow; }
 void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam, float dt, float t){
   float x=p.x;
   if(t<0.001){
@@ -188,6 +188,8 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   float trough=(1.-smoothstep(-0.05,0.10,dz))*(1.-dry);
   vec3 worn=mix(vec3(0.019,0.015,0.011),vec3(0.054,0.044,0.031),fbm(x*4.,4))*(0.9+0.2*noise(x*60.));
   worn=mix(worn,worn*vec3(1.08,0.74,0.42),0.6*smoothstep(0.42,0.66,fbm(x*3.+5.,3)));
+  // the face the water falls over, and its foot: brown algae and iron, much paler than the pool's rock (128640: 107, 91, 75 behind the sheet)
+  float face=exp(-(x.x-3.45)*(x.x-3.45)*5.); worn=mix(worn,mix(vec3(0.15,0.088,0.040),vec3(0.31,0.215,0.120),smoothstep(0.3,0.7,0.6*noise(vec2(x.y*17.,x.x*2.))+0.4*fbm(x*5.+3.,3))),0.9*face);
   bas=mix(bas,worn,0.85*trough);
   bas*=1.-0.68*(1.-smoothstep(0.0,mix(0.05,0.20,nf)+0.25*nf*fbm(x*3.,3),dz))*(1.-trough);                                        // damp beside it
   // moss where it is flat, damp and away from the current; leaves in the hollows of the banks
