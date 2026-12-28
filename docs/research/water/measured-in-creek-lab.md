@@ -95,6 +95,24 @@
   the way down. So Dribbly stream's fall is strings from lip to pool, and Ledge falls' curtain below its edge, with the round marks of before further down.
 - **Numbers:** `veilD: [4, 1]`: four times longer than wide at the edge, one turn. 8 looks like cloth. First number 0: as before.
 
+### The strings of a fall stay where they are (`bnd`, for version 129)
+
+- **On film:** the light along the edge, averaged over the height of the fall, sorted by the width of the strings (in fall heights). How like itself it is after 0.1, 0.5, 1 and 2 seconds (1: the same, 0: all new), the camera's own
+  drift taken out:
+
+  | width | gorge-ledge (a river's ledge) | 358693 (a wide fall) | 57400 (a hand high) |
+  |---|---|---|---|
+  | 0.4 to 0.8 | 0.94, 0.85, 0.82, 0.82 | 0.85, 0.62, 0.53, 0.84 | 0.80, 0.81, 0.78, 0.79 |
+  | 0.2 to 0.4 | 0.88, 0.75, 0.70, 0.69 | 0.27, 0.27, 0.25, 0.24 | 0.57, 0.52, 0.55, 0.51 |
+  | 0.1 to 0.2 | 0.53, 0.33, 0.29, 0.38 | 0.0 to 0.1 | 0.56, 0.51, 0.54, 0.45 |
+
+  So thick white strings and the dark gaps beside them hang from the same place of the edge for seconds, and fine marks run down them. Ours were all new within a tenth of a second (0.13 for single dots of Ledge falls at 78 L/s, 0.38 in
+  gorge-ledge), and the sheet was one even grey-white from end to end.
+- **Why:** the edge's own bumps and grooves, and the pairs of long swirls that a rough bed holds in place, two depths wide (Nezu and Nakagawa, Turbulence in Open-Channel Flows, 1993), bring the same water to the same spot.
+- **The rule:** the broad part of the sheet's pattern (two depths wide in both falls) lasts 60 times the depth over the speed at the edge, up to 4 s, the middle part 8 times, the fine part as before. `bnd: [60, 8]`; 0, 0: as before.
+- The place along the edge is counted along a fixed direction of the scene, one of eight. Counted across the picture, as before, strings that stay would slide along the fall while the eye goes round it.
+- **How strong:** in Ledge falls at 312 L/s the light along the edge swings by 12 of 255 in strings wider than 0.4 fall heights (gorge-ledge 7 to 8, before 3 to 7). With twice the weight it was 21, and the sheet fell into two blocks.
+
 ## Water in the air
 
 - **Froth at the foot of a low step:** a piece of falling water is drawn 1.75 shutters back along its way, 6 cm in a fall of 8. So froth set once for the whole piece stood as a hard white block
