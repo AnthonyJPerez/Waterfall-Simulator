@@ -884,7 +884,9 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
     float C=0.; if(V*V>28.4*D && V>0.5){ float f=s.w, F1=V/sqrt(9.81*D), d2=0.5*d*(sqrt(1.+8.*F1*F1)-1.);
       if(uSway>0.){ vec2 u=s.yz/max(length(s.yz),1e-4); float hs=B(c)+d, h1=hs, t1=0., dl=d, zp=-1e4;
         for(int j=1;j<9;j++){ float t=0.25*float(j)*d2; ivec2 k=c+ivec2(floor(u*t/uDx+0.5)); vec4 n=S(k); float h=B(k)+n.x; if(n.x>2.*d && dot(n.yz,n.yz)<9.81*n.x){ if(zp<-9e3) t1+=0.25*d2*clamp((2.*d-dl)/(n.x-dl),0.,1.); zp=max(zp,h); } else if(zp<-9e3){ h1=h; t1=t; dl=n.x; } }
-        if(zp>-9e3){ float t=max(t1-max(zp-h1,0.)/(max(hs-h1,0.)/max(t1,uDx)+0.2),0.); float g=exp(-t*t/(uSway*uSway*d2*d2)); if(g>0.02) f=max(f,0.68+0.27*g); } } // (below 0.68 the map counts no air in a slide, chuteAir)
+        if(zp>-9e3){ float t=max(t1-max(zp-h1,0.)/(max(hs-h1,0.)/max(t1,uDx)+0.2),0.); float g=exp(-t*t/(uSway*uSway*d2*d2)); g*=smoothstep(2.5,4.5,F1)*sizeRough(sizeWe(length(s.yz),d)); if(g>0.02) f=max(f,0.68+0.27*g); } } // (below 0.68 the map counts no air in a slide, chuteAir)
+    // (F1: weak jumps throw no foam about. In a flume with F1 2.1 and 2.4 the air is gone again four depths past the edge (Wuthrich, Shi and Chanson 2022), here a few centimetres; from 4.5 on the
+    // roller is steady and full of it. Every riffle of the gravel stream is a jump of F1 1.7 to 2.5, and three of them were white puffs a hand and more across; film 41695293 has none)
       C=-0.2*log(1.-min(f,0.95)); } // (water shooting down rock: the air that its foam stands for, chuteAir)
     if(C>0.02){ A=max(A,max(C-0.23,0.)/FULL*D); cl=D; }
     cl=min(max(cl,0.25*A),D); air= cl>1e-4 ? min(A/cl,4.)*smoothstep(0.004,0.008,d) : 0.;
