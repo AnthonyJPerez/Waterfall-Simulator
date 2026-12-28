@@ -1309,7 +1309,8 @@ vec4 rockFilm(ivec2 pc, vec3 rd){
   vec3 H=vec3(0.); mediump float A=0., W=0., B=0., fb2=1.-smoothstep(0.25,0.8,2.7*px/w0), ff=1.-smoothstep(0.25,0.8,px/w0), fg=1.-smoothstep(0.25,0.8,0.3*px/w0);
   for(int i=0;i<2;i++){ float an=0.3927*(k0+float(i)); vec2 d=vec2(cos(an),sin(an)); float a=dot(X.xz,vec2(-d.y,d.x)), l=dot(X.xz,d)-X.y;
     for(int k=0;k<2;k++){ float w=(i==0 ? 1.-fk : fk)*(k==0 ? 1.-f : f); if(w<0.02) continue; float lt=l-exp2(j+float(k))*tm, z=float(i)*3.7+float(k)*7.3+17.; vec2 p1=vec2(a/w0,lt/(uWfm.w>0. ? max(l0,uWft.y*0.67*exp2(j+float(k))) : l0)), p2=p1*vec2(0.3,0.4);
-      vec2 h0=nz2(vec3(p1,z)), ha=nz2(vec3(p1+vec2(0.25,0.),z)), hl=nz2(vec3(p1+vec2(0.,0.25),z)), g0=nz2(vec3(p2,z+31.)), ga=nz2(vec3(p2+vec2(0.25,0.),z+31.)), gl=nz2(vec3(p2+vec2(0.,0.25),z+31.));
+      vec2 h0=nz2(vec3(p1,z)), ha=h0, hl=h0, g0=nz2(vec3(p2,z+31.)), ga=g0, gl=g0;
+      if(ff>0.){ ha=nz2(vec3(p1+vec2(0.25,0.),z)); hl=nz2(vec3(p1+vec2(0.,0.25),z)); } if(fg>0.){ ga=nz2(vec3(p2+vec2(0.25,0.),z+31.)); gl=nz2(vec3(p2+vec2(0.,0.25),z+31.)); } // ((v129) a wave finer than a dot isn't worked out)
       H+=w*vec3(g0.x-0.5,ff*(ha.x-h0.x)+0.8*fg*(ga.x-g0.x),ff*(hl.x-h0.x)+0.8*fg*(gl.x-g0.x)); A+=w*(h0.y-0.5); if(fb2>0.) B+=w*(nz2(vec3(p1*vec2(2.7,1.3),z+53.)).x-0.5); W+=w*w; } }
   { float iw=1./sqrt(max(W,0.05)); H*=iw; A*=iw; B*=iw; }
   c*=smoothstep(-0.12,0.12,H.x-0.12+0.5*clamp(q/3e-5,0.,1.)); // (below 0.3 cm2/s it gathers in threads)
@@ -1319,9 +1320,10 @@ vec4 rockFilm(ivec2 pc, vec3 rd){
   // Water only gathers in threads while there is too little of it for a closed film, up to about 1 cm2/s (Hartley and Murgatroyd 1964). From uWtq.x to uWtq.y, m2/s, the threads close, and what stays are a few broad, soft tongues over
   // the wide hollows (rw). With threads at any flow a sheer wall under a full dam had a comb of upright bars)
   mediump float tr=0., ed=0.;
-  if(uWfm.w>0.){ mediump float Ns=0., Nd=0., Ng=0., Ne=0.; for(int i=0;i<2;i++){ mediump float wi=i==0 ? 1.-fk : fk; if(wi<0.02) continue; float an=0.3927*(k0+float(i)); vec2 d=vec2(cos(an),sin(an)), p=vec2(dot(X.xz,vec2(-d.y,d.x))/uWft.x,(dot(X.xz,d)-X.y-0.03*tm)/(21.*uWft.x)); float z=float(i)*3.7+71.;
-      mediump float b0=nz2(vec3(p*vec2(0.25,0.5),z+11.)).x, b1=nz2(vec3(p*vec2(0.25,0.5)+vec2(0.1,0.),z+11.)).x; p.x+=2.*b0; mediump float u0=nz2(vec3(p,z)).x, u1=nz2(vec3(p+vec2(0.2,0.),z)).x; Ns+=wi*(u0-0.5); Nd+=wi*(u1-u0); Ng+=wi*(b0-0.5); Ne+=wi*(b1-b0); }
-    mediump float cl=smoothstep(log2(uWtq.x),log2(uWtq.y),log2(q)), fd=uWfm.w*(1.-smoothstep(0.2,0.5,px/uWft.x)), hd=-0.25*(t-g.a)*dot(v,n0)/c1;
+  mediump float fd=uWfm.w*(1.-smoothstep(0.2,0.5,px/uWft.x)), cl=smoothstep(log2(uWtq.x),log2(uWtq.y),log2(q)); // ((v129) from as far as threads can't be seen from, none are worked out, and of the two kinds only the one that q asks for)
+  if(fd>0.){ mediump float Ns=0., Nd=0., Ng=0., Ne=0.; for(int i=0;i<2;i++){ mediump float wi=i==0 ? 1.-fk : fk; if(wi<0.02) continue; float an=0.3927*(k0+float(i)); vec2 d=vec2(cos(an),sin(an)), p=vec2(dot(X.xz,vec2(-d.y,d.x))/uWft.x,(dot(X.xz,d)-X.y-0.03*tm)/(21.*uWft.x)); float z=float(i)*3.7+71.;
+      mediump float b0=nz2(vec3(p*vec2(0.25,0.5),z+11.)).x, b1=b0; if(cl>0.) b1=nz2(vec3(p*vec2(0.25,0.5)+vec2(0.1,0.),z+11.)).x; p.x+=2.*b0; mediump float u0=nz2(vec3(p,z)).x, u1=u0; if(cl<1.) u1=nz2(vec3(p+vec2(0.2,0.),z)).x; Ns+=wi*(u0-0.5); Nd+=wi*(u1-u0); Ng+=wi*(b0-0.5); Ne+=wi*(b1-b0); }
+    mediump float hd=-0.25*(t-g.a)*dot(v,n0)/c1;
     mediump float rr0=clamp((mix(-0.9,0.1,smoothstep(3e-5,5e-4,q))+hd+2.*Ns+2.5*Ng)/0.7,0.,1.), rw=clamp((mix(-0.3,0.5,smoothstep(5e-4,4e-3,q))+hd+0.6*Ns+3.*Ng)/1.4,0.,1.);
     tr=fd*mix(rr0*rr0*(3.-2.*rr0),uWtq.z*rw*rw*(3.-2.*rw),cl); ed=fd*mix(15.*Nd*rr0*(1.-rr0),uWtq.w*(4.*Ne)*rw*(1.-rw),cl); 
     // (just above the pool, lower than two fifths of what the wall falls in a cell and a half, a thread fades: cut off by the pool's first cell it had a square foot)
