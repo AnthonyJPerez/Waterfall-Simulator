@@ -61,6 +61,10 @@ Under water (the Dive view) the same recordings run slowed down, as the old ones
 and spouts into water (Freesound 98454, 218844, 276279, 399137 and 137749). Their mean, in the octaves from 250 Hz to 8 kHz: -24, -11, -5, -5, -7, -13 dB, with a burble of 2 to 6. The levels made for the trickles were 9.7 dB off
 (too little at 500 Hz to 1 kHz, too much at 4 to 8 kHz, burble 7.6). With more plunge and a lower pitch it is 3.5 dB off, burble 3.8, and as loud as it was. The five differ from their mean by 1 to 4 dB in each octave.
 
+**Rock slide since version 125** is a fall of a metre into a pool, 40 litres a second, in place of a slide, and its mix was still the slide's: 3.8 dB off our films of falls into a pool (garden fall, ledge between logs, gorge ledge).
+With Ledge falls' mix it is 1.9 dB off, and 2 dB louder than before, as loud as Ledge falls. How loud a scene is follows its water by itself, but which recordings it is mixed from does not: **a scene that becomes another kind of
+water needs its `sound` in `19-play.js` looked at**, until step 1 below takes those levels away.
+
 The old sound was far too bright and thin wherever the trickle led. Only Ledge falls was nearer before. There is no film with sound for Desk fountain, Dribbly stream, Spring pool and Rock shoals.
 
 ## What was tried and failed
