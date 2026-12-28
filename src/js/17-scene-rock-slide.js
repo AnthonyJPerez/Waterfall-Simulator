@@ -6,6 +6,7 @@
 // exactly. Scene-only: its own terrain, sources and material. No shared code is changed by this block.
 import { CK } from './07-creek-kit.js';
 import { Landscape } from './04-landscape.js';
+import { Pour } from './08-particles.js';
 import { SCENES } from './09-scene-forest-creek.js';
 (function () {
   const glsl = `
@@ -210,16 +211,23 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   nd=normalize(n+(vec3(-g.y,0.,-g.z)*0.09+vec3(-g2.y,0.,-g2.z)*0.05)*mix(1.,0.25,trough));
 }
 `;
-  let L = null;
+  let L = null, P = null, POURCFG = null;
   // (v63) the playable unloads the scene (its Landscape destroyed): the module lets go of it, so that a later visit
   // builds the scene again
-  function release() { L = null; }
+  function release() { L = null; P = null; POURCFG = null; }
   function setup() {
     if (L) return;
     const lo = window.LOWRES && !window.SHARP2K && !window.SHARP;
     L = Landscape({ fluxDamp: 0.996, mann: 0.014, momN: 2, domain: [8, 5], terrRes: lo ? [1280, 800] : [2560, 1600], simRes: [528, 330], dt: 0.002, glsl });
     L.simulate(window.WARM ?? 10, 0.002);
-    window.LIVE_SCENE = { L, P: null };
+    // ((v125) falling water, as in every other scene with a fall. While all of it slid down one slope it could stay on the rock; now it spills through a notch and down a face of 70 degrees, and at twice the
+    // normal flow the notch's fall was gone: water that should have left the edge ran down the rock inside the grid. window.SLIDE_FALLS = 0 before the page loads: none, as before)
+    POURCFG = () => ({ impactV: [1.0, 2.8, 1.5], res: window.LOWRES ? [256, 256] : [384, 384], emitBox: [0.3, 0.4, 7.6, 4.6], defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.0 },
+      look: { fluidR: 0.009, dropA: 0.3, dropShutter: 1 / 120 } });
+    P = window.NOPART || window.SLIDE_FALLS === 0 ? null : Pour(L, POURCFG());
+    window.LIVE_SCENE = { L, P };
+    window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(1.0, 1 / 120); return 'ok'; };
+    if (P) P.simulate(1.0, 1 / 120);
   }
   SCENES.slideWide = { setup, release };
 })();
