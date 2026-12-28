@@ -753,6 +753,16 @@ What the film has and ours had not:
 - **The limit goes by the sun that reaches a spot, not by the scene's sun.** For a whole scene it was wrong: Dribbly stream's foam lies in a patch of sun and fell from 186 to 154 (now 163; film 57400 about 175), and Forest creek's water turned bluer,
   because less of its light was the sun's. Light from the sky is not touched.
 
+### A leaf that goes over a fall (v131)
+
+- **A floating leaf was a point on the map of the water.** At an edge the water's surface drops a hand's breadth within one cell of the map, so the leaf was hidden there (it would have been drawn on edge) and turned up in the lower pool in
+  the next picture. To the eye it went through a portal.
+- **Now it has a height and a speed of its own.** As long as the water under it sinks no faster than a thing falls, it lies on the water. Where the water drops away faster, it falls: with the pace it had at the edge, at 9.81 m/s2, as the water
+  round it does, and turned along its path. Dribbly stream's 9 cm take 0.14 seconds, four pictures at 30 a second (measured: landing at 1.2 m/s).
+- **What it does below depends on how fast it lands.** Off a step of less than 6 cm (1.1 m/s) it stays on top. Off more it goes down with the jet, for a tenth of a second to a second and a half, and comes up a little further on. On wet stone it slides on.
+- **A leaf is wider than a thin stream is deep:** its rim and stem drag over the bed where the water is under 15 mm, so it goes slower than the water there, and under 6 mm it can stay caught.
+- It is worked out for each leaf from the water itself, so it holds in every scene that has floating leaves (`leafN`), and for a dam that breaks.
+
 ### A falling sheet has the pool's own colour (v131)
 
 - A sheet tinted what lies behind it ten times as strongly as the same water does in a pool. Nobody saw it in clear water. In Rock shoals' amber water the thick foot of a fall, 10 cm on a slanting look, became a yellow block with hard corners
