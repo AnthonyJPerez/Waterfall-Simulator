@@ -47,6 +47,19 @@
   halfway, near 0: a thin black line without air. Where fast water less than 25 cm deep is white, the four cells are now read one by one (`lipS`).
 - **How to find such a leak:** run the same kept water twice with only the length of the steps changed, add up grid, waiting and flying water, and see whether the totals part.
 
+### Small waves over deep water, and the bed under them (`wvF`, for version 129)
+
+- **What was wrong:** the stones in the pool in front of Garden falls (30 to 40 cm deep) were crumpled into small closed loops with dark outlines, like stained glass. In our clip of a garden fall stones keep their outline, and long soft
+  bands of reflection lie over them.
+- **Cause,** found by switching off one kind of wave after another on one kept moment: not the solved waves, the held ripples or the rings, but the six small waves (16 to 3 cm long) that stand for a stirred pool's roughness. A wave with slopes up to
+  s and wave number k gathers light 4 / (k s) below it. Together theirs lies about 40 cm down there. Past its focus a wave shows each stone several times over.
+- **Now** each of the six bends the sight of the bed by 1 / (1 + (6 D k s / 4)²) of what it did, s the slope it is drawn with: hardly less in a hand of water, half for the longest over 40 cm and a twentieth for the shortest. With 3 in place of 6 some loops stayed. Their glints on the surface stay as they are. The light nets on the bed
+  have followed the same rule since version 100.
+- **Open:** the slopes themselves. Over fine gravel (depth 4 to 10 cm, 0.17 to 0.57 m/s) the surface is 0.11 to 0.97 mm rough with a period of 7 to 30 cm
+  ([Horoshenkov and others 2013](https://eprints.whiterose.ac.uk/95111/7/Horoshenkov_et_al-2013-Journal_of_Geophysical_Research-_Earth_Surface.pdf), tables 1 and 3). That is a slope of 0.01 to 0.02 at every speed, and the height follows
+  2 u*² / g. Over a stream's cobbles the same rule gives 0.02 to 0.04. Ours are drawn with about 0.08 at 0.5 m/s, because `glitT` was chosen for the width of the sun's glints, which also come from waves too fine to draw. A pool under a fall
+  is rougher than a flume, but we have found no measurement of one.
+
 ### A falling sheet tears from below (`und`, for version 129)
 
 - **What was wrong:** under Ledge falls' lip hung a clear green block with a flat top, hardly white until more than halfway down. In 358693 the sheet is torn into white and green strands within a hand's
