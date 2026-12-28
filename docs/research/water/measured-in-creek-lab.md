@@ -741,6 +741,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
     the sunlit top of the dam 24.
     How much of the bed still shows (1 all, 0 none) with a hundredth, a quarter of that, an eighth, a tenth and a sixteenth: 60 s after the dam was laid 0.07, 0.12, 0.29, 0.34, 0.58; light of the sunlit mud 12.7, 12.3, 10.7, 9.9, 7.8, the dam's own sunlit earth 15.
     So little silt is thin in a big stream: a heap washed away in the gravel stream's flood leaves only a veil.
+- **What a dropped rock stirs up.** Stirring the water over a river's bed by hand lifts 166 g of fine grains from a square metre, scraping the bed's surface 239 g, digging in it 402 g ([Lambert and Walling 1988](https://iahs.info/uploads/dms/6684.263-276-159-Lambert.pdf)); 230 streams in
+  England and Wales hold 181 g in the top layer (median, a tenth of them under 26). A stone of 6 cm lifted 7 g here, which was a wisp until clouds of mud began to mix with clear water, and then nothing. Now it lifts 25 to 30 g, a stone of 40 cm most of what lies there (`K.mudR` 1.6, 0.4: as before).
 - **A dropped stone's cloud** needs a tenth of the silt that loose earth has. With a hundredth it hid nothing. Now a pale wisp shows after 1 and 2 s (at most 54 steps of 255) and is gone after 5.
 - **A cloud of mud has wisps at its rim,** because the stream's own eddies push it about, as wide as the water is deep (`eddyV`). Spread evenly, as before, the same mud over the same time looked sprayed on.
 - **What earth looks like:** it is painted over the colour map with a roughness of 1 as its mark, and the ground's shader draws clods of 20 mm, crumbs of 7 and grit of 3 there. Before, the scene's rule for steep ground painted it,
