@@ -3,7 +3,7 @@
 #   python3 fetch-clips.py clips 405137 271145 352903 348818 369981 406270 406271 406272 406273 406274 406275 406276 406277 406278 164593 164594 164595 164596 325331 381155 404829 364700 389630 386007 \
 #     403047 399137 276279 98454
 # and from these eleven, which only freesound.org has (https://freesound.org/s/<id>/, it asks for a login), as <id>.wav in the same folder, each as it comes:
-#   567701 179341 269717 577453 503672 699479 705058 737644 583348 349074 (459412, a small river, is not used: README.md says why)
+#   567701 179341 269717 577453 503672 699479 705058 737644 583348 202989 349074 (459412, a small river, is not used: README.md says why)
 # It prints where each hit stands in hits.ogg: HITS in src/js/14-sound.js has to say the same. Needs numpy, scipy, and ffmpeg with libopus.
 import importlib, math, os, subprocess, sys
 import numpy as np
@@ -60,6 +60,8 @@ loop('plunge', join(cut(352903, 0.1, 11.8, 60), cut(699479, 0.1, 16.6, 60)), -22
 loop('hiss', cut(348818, 4, 18, 100), -22)
 loop('under', join(cut(705058, 0.6, 9, 60), cut(705058, 13, 20, 60)), -22)  # (heard by a microphone under water, by rocks that waves run over)
 
+# wind in a stand of pines, without its gusts: the page blows its own, those that the plants sway in. Little of it lies over 4 kHz
+loop('wind', cut(202989, 63, 94, 80), -22, 40)
 # gravel that trickles, for what scrapes or rolls over the ground
 loop('gravel', join(*(cut(179341, t, t + n, 150) for t, n in ((5.0, 1.3), (7.1, 1.3), (9.3, 1.35), (11.5, 1.1), (0.53, 0.6))), fade=0.15), -22, slower=4)
 
