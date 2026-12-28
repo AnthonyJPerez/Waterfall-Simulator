@@ -1,5 +1,30 @@
 # Versions
 
+## v124 (27 December 2026)
+
+Small water, tenth part: a new Dribbly stream, grey rock and curled leaves in Ledge falls, foam in soft swirls, real recordings. `dist/creek-lab.html` sha256 `3e17776c08113bb02b81cdcd2cce547aa48fbda51382e1e2d3f59a944291df91`
+
+Dribbly stream
+- It is a new place, after film 57400: two mossy tree roots as thick as a forearm with a gap between them, one glassy curtain that falls through the gap into a small brown pool, dark mud and thin roots under the edge, leaves on the bottom. The old one ran over a log and split into trickles. The bed's shape has no switch.
+
+Ledge falls
+- The big block is grey, as in the owner's photo. It was brown because the scanned stone brings its own rust; a scene now says how much of the scan's own colours its rock shows (`rokC`, 1 = as before).
+- Its lip has a gap beside the big block, where the strongest strand falls, and one broken chunk next to it, with a rock that broke off it lying against the wall.
+- 2,160 curled leaves lie on the banks. They were flat in a photo of the ground, which looks like straw from the side.
+
+White water
+- Foam on pools lies in soft swirls of fine grains (`shr`).
+- White water at the foot of big falls is lower and rounder (`slm: [0.5, 0]` = as before).
+- Rock slide's fall fades into its pool at high flow, where a cut edge stood (`chJ: 0` = as before). Weak jumps such as the gravel stream's riffles stay clear.
+
+Sound
+- Water in all ten scenes is made of real recordings, and stones, pebbles and logs knock and splash (`window.SOUND_REAL = 0` = as before). The page is 0.9 MB larger. All recordings are CC0, their makers are in THIRD-PARTY.md.
+
+Speed
+- Phones draw what falls or splashes over the water in one pass in place of two, with the same picture.
+- Phones try each part of the water in half precision again and keep what is quicker (`window.GPU_HALF = 0` = full precision).
+- Turning the view costs 4 to 9 % more than in 123 on a desktop card (measured in three scenes), standing still the same.
+
 ## v123 (27 December 2026)
 
 Small water, ninth part: a new Ledge falls, sun that runs along the waves, a broken lip on Rock slide. `dist/creek-lab.html` sha256 `5fca7b5bfa6daecd272a2728fd26e010c7bc6f644212a1897f562760d3ddc937`
