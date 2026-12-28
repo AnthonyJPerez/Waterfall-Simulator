@@ -784,7 +784,7 @@ void main(){
     dn*=-0.024/uMat2.x*uMat3.y; c.rgb=mix(vec3(1.),c.rgb,uMat3.y); c.rgb=mix(vec3(dot(c.rgb,vec3(0.2126,0.7152,0.0722))),c.rgb,uRokC); // ((v124) uRokC, K.rokC: how much of the scan's own colours a scene's rock shows. The split rock's rust ran over Ledge falls' grey blocks)
 ${/#define LAYERED/.test(cfg.glsl) ? `    { vec3 ln=vec3(0.); vec4 g4=layerLook(P,n1,px/uMat.w,ln); ln-=n1*dot(ln,n1); float w=(1.-kM)*(1.-rkW)*(1.-kW)*(1.-0.75*smoothstep(0.03,0.15,dwB)); // ((v131) a scene's own layered rock)
       c=mix(c,vec4(mix(vec3(1.),c.rgb,LAYERED)*g4.rgb,mix(c.a,g4.a,0.6)),w); dn=mix(dn,dn*LAYERED+ln,w);
-      { vec3 a0=textureLod(uAlb,P.xz/uDomain,0.).rgb; c.rgb*=(1.-0.94*smoothstep(0.11,0.075,max(a0.r,max(a0.g,a0.b)))*smoothstep(0.40,0.60,n1.y))*(1.-0.95*hollow(P)); } } // (cracks and hollows, read sharp: steep faces take their colour blurred)
+      { vec3 a0=textureLod(uAlb,P.xz/uDomain,0.).rgb; c.rgb*=(1.-0.94*smoothstep(0.11,0.075,max(a0.r,max(a0.g,a0.b)))*smoothstep(0.40,0.60,n1.y))*(1.-0.95*hollow(P))*(1.-0.96*crackN(P)); } } // (cracks and hollows, read sharp: steep faces take their colour blurred)
 ` : ''}    // (24 mm of relief from black to white; uMat3.y: how much of the stone's pattern shows; less on a scene's bare sand)
     // (litter and moss lie on a slope as on the flat: laid from above, or from the side a steep face turns to)
     int ax=nt.y>0.55 ? 1 : abs(nb.x)>abs(nb.z) ? 0 : 2; vec2 ql=(ax==1 ? Pm.xz : ax==0 ? Pm.zy : Pm.xy)*0.5;

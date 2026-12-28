@@ -144,6 +144,10 @@ float slabFoot(float z){ return PLV+0.10+0.10*smoothstep(3.3,4.2,z); } // (its l
 // a grid of heights can't hang over: what would be the hollow under the slab's lip is an upright face, and it is as dark as the hollow (128640: 4, 3, 2 as shown). 1: deep in it
 float hollow(vec3 q){ float e=edL(q.xz); if(e<-0.10||e>0.24||q.x<3.4) return 0.; vec2 l=q.xz+vec2(-0.06,0.10);
   float lip=max(slabTop(l),slabFoot(l.y))-0.05-0.05*noise(vec2(q.x*2.3,7.))-0.03*noise(vec2(q.x*9.,3.)); return smoothstep(0.,0.13,lip-q.y)*smoothstep(3.55,4.05,q.x)*smoothstep(0.24,0.17,e); }
+// the wide crack in the near slab, which lies right before the eye. It is black and nothing else: worked out dot by dot, neither painted into the map nor cut into the ground. As a groove its far side was an upright face one step of the
+// map wide, and a line that is straight on the map ran up and down it from step to step: a row of teeth. 1: in the crack (e, v and w as in bankH and gape)
+float crackN(vec3 q){ if(q.x<4.15) return 0.; float u=edR(q.xz); if(u<0.8||u>1.6) return 0.; float e=u-1.15+0.12*(crank(q.x*1.7,18.)-0.5)+0.10*(fbm(q.xz*1.3+2.,2)-0.5)+0.034; if(abs(e)>0.06) return 0.;
+  e+=0.012*(noise(vec2(q.x*17.,21.3))-0.5)+0.005*(noise(vec2(q.x*43.,23.3))-0.5); float g=0.040*smoothstep(0.24,0.58,noise(vec2(q.x*1.9,18.3)))*smoothstep(4.2,4.5,q.x); return g<0.001 ? 0. : smoothstep(g,g*0.72,abs(e)); }
 // the banks. x: height over 0, y: how far a crack gapes there (0 to 1)
 vec2 bankH(vec2 p){
   float x=p.x, wob=0.10*(fbm(p*1.3+2.,2)-0.5), c=0., h, eL=edL(p), eR=edR(p);
@@ -169,7 +173,7 @@ vec2 bankH(vec2 p){
     vec2 q=line(p,vec2(2.7,1.30),0.70); e=q.x+0.10*(crank(q.y*3.,16.)-0.5); c=max(c,gape(e,q.y,0.041,16.1)*smoothstep(-0.5,0.,q.y)); q=line(p,vec2(3.35,1.0),1.05); e=q.x+0.12*(crank(q.y*2.6,17.)-0.5); c=max(c,gape(e,q.y,0.033,17.1)*smoothstep(-0.6,-0.2,q.y)*smoothstep(1.2,0.8,q.y));
     top=max(top,0.12); float nr=PLV-0.03+0.44*u-0.035*u*u+0.05*(fbm(p*0.9+9.,3)-0.47)*smoothstep(0.,0.5,u); // the near slab
     e=u-0.42+0.10*(crank(x*1.4,15.)-0.5)+wob*0.6; c=max(c,gape(e,x,0.030,15.7)*smoothstep(4.2,4.5,x)); nr+=0.03*smoothstep(-0.02,0.03,e);
-    e=u-1.15+0.12*(crank(x*1.7,18.)-0.5)+wob; nr+=shell(e,0.12,0.04); c=max(c,gape(e+0.034,x,0.038,18.3)*smoothstep(4.2,4.5,x));
+    e=u-1.15+0.12*(crank(x*1.7,18.)-0.5)+wob; nr+=shell(e,0.12,0.04); // (its crack: crackN)
     float w=smoothstep(-0.10,0.12,x-4.02-0.32*u+0.14*(crank(u*3.1,19.)-0.5)); float br=mix(0.07+0.08*noise(vec2(x*1.7,9.1)),0.05,w);
     top=mix(x<X0 ? TOP-0.10 : 0.10,top,1.-exp(-u/br*1.1)); h=mix(top,max(nr,mix(0.10,0.,w)),w);
   }
