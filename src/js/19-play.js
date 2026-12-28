@@ -27,7 +27,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       box() { }, dist: [1.6, 12], lps: f => 0.075 * f, rock: 0.2,
       // ((v63b) ref, each scene: its first sound read-out after the fill at the normal flow, at the desktop and the phone
       // tier (after/v63b/scripts/soundref.js); used when a scene is entered with the flow slider away from normal)
-      sound: { trickle: 0.55, plunge: 0.16, hiss: 0.05, pitch: 1.3, ref: [[0.0153, 0.00372, 0.0428], [0.0149, 0.00300, 0.0426]] }
+      sound: { trickle: 0.55, plunge: 0.16, hiss: 0.05, pitch: 1.3 }
     },
     falls: {
       label: 'Ledge falls', sl: { mud: 0.5, lipN: 0, mwE: 0.1, mirC: 0.35, exposure: 0.87, con: 0.8, sat: 1.15, ambK: 2.4, matK: 1, matL: 2, rokC: 0.3, canK: 0.5, canS: 0.8, canC: 0.33, canW: 0.12, milkS: 0.08, matU: 0, mirK: 1.6, milkL: 0.5, milkT: 0.8, sheetScat: 0.6, strand: 0.6, strandBig: 0.35, swellS: 1.4, chopS: 0.5, moss: 0.3, bank: 0.85, gnd: [0.46,0.46,0.455], watS: [0.6,0.75,0.55], sigK: 2, watC: [1.5,1.6,3.6], sun: [-0.35,0.72,-0.6], sunT: [1,0.98,0.94], ambT: [1,1.02,0.95], sunK: 1.35, hz: [0.72,0.82,0.86], hzA: 0.2, bmS: 0.6, hz0: 3, hzL: 10, hzS: 0.5, hzY: 0.6, hzB: 1, hzH: 2.5, glow: 0.3, glowT: 1, foc: 0.35, focN: 0.4, focR: 1.2, back: 0.8, glint: 4, rimK: 0.2, gSh: [1,1,0.97], gHi: [1,1.01,1.01], vig: 0.3 }, plants: 'falls', blurb: 'A river ledge between a big boulder and broken slabs, over a deep green pool', setup: () => SCENES.fallsWide.setup(), release: () => SCENES.fallsWide.release(), simDt: 0.003, warm: 9, fov: 0.8,
@@ -35,7 +35,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       post: { exposure: 0.9 },
       fix(t) { t[0] = clamp(t[0], 2.0, 7.6); t[2] = clamp(t[2], 1.5, 4.5); t[1] = t[0] < 4.0 ? 0.55 : 0.05; },
       box() { }, dist: [1.4, 7], lps: f => 78 * f, rock: 0.22,
-      sound: { trickle: 0.2, plunge: 0.75, hiss: 0.3, pitch: 0.85, ref: [[0.00721, 0.00604, 0.0943], [0.00810, 0.00739, 0.0984]] }
+      sound: { trickle: 0.2, plunge: 0.75, hiss: 0.3, pitch: 0.85 }
     },
     creek: {
       label: 'Forest creek', sl: { matK: 1, mud: 1.5, mudC: [0.06, 0.044, 0.028], lipN: 0, foamV: 0.35, exposure: 1, con: 0.5, ambK: 3.4, canK: 0.8, canS: 0.6, canC: 0.46, canW: 0.1, milkL: 0.9, milkS: 0.05, moss: 0.8, gnd: [1.45,1.45,1.42] /* ((v121) it was 0.9, and rock in the shade stood at 17 to 33 of 255; 44 to 80 in films 5301229 and 41600391 */, watS: [1,2.5,2.6], watC: [1.3,0.67,0.47], sun: [-0.34,0.71,0.62], sunT: [1,0.93,0.8], ambT: [0.85,1,0.95], sunK: 0.8, hz: [0.62,0.7,0.72], bmX: [4, 0], hzA: 0.42, hz0: 4, hzL: 9, hzS: 1.2, hzY: 0.4, hzB: 2.5, hzH: 8, shaft: 0.4, shaftL: 6, glow: 0.2, glowT: 1, foc: 0.6, focN: 0.5, focR: 0.8, back: 0.5, glint: 0.2, rimK: 0.3, mirK: 1, gSh: [0.92,1.02,1], gHi: [1.04,1,0.94], sat: 1, vig: 0.5 }, plants: 'creek', blurb: 'A cascade between mossy boulders', setup: tok => SCENES.cascadeWide.setup(tok), release: () => SCENES.cascadeWide.release(), simDt: 0.0045, warm: 10, fov: 0.8,
@@ -44,7 +44,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       fix(t) { t[0] = clamp(t[0], 2.5, 13.8); t[2] = clamp(t[2], zc(t[0]) - 2.6, zc(t[0]) + 2.6); t[1] = el(t[0]) + 0.1; },
       box(P, t) { P.box[0] = clamp(t[0] - 4.5, 0.4, 16); P.box[2] = clamp(t[0] + 5.0, 0.4, 16); },
       dist: [1.6, 8], lps: f => 74 * f, rock: 0.3,
-      sound: { trickle: 0.4, plunge: 0.5, hiss: 0.22, pitch: 0.95, ref: [[0.0467, 0.0648, 0.118], [0.0476, 0.0653, 0.115]] }
+      sound: { trickle: 0.4, plunge: 0.5, hiss: 0.22, pitch: 0.95 }
     },
     garden: {
       label: 'Garden falls', sl: { mud: 0.7, mudC: [0.06, 0.044, 0.028], lipN: 0, mirF: 0, swellS: 1.4, exposure: 1, con: 0.5, ambK: 2.6, matC: 0.8, sat: 0.95, canK: 0.4, canS: 0.6, canC: 0.44, canW: 0.12, moss: 0.3, matL: 2, matK: 1, gnd: [0.8, 0.78, 0.76], watS: [0.05,0.15,0.45], watC: [1.2,1,0.7], sun: [-0.03,0.57,-0.82], sunT: [1,0.95,0.86], ambT: [0.95,1,1], sunK: 1.1, sunSoft: 0.06, hz: [0.68,0.75,0.72], hzA: 0.55, hz0: 4, hzL: 7, hzS: 0.5, hzY: 0.5, hzB: 2, hzH: 3, shaft: 0.4, shaftL: 5, glow: 0.18, glowT: 1.1, foc: 0.5, focN: 0.3, focR: 0.8, back: 0.5, glint: 8, rimK: 0.4, mirK: 1.2, gSh: [0.96,1,0.98], gHi: [1.02,1.01,0.97], vig: 0.4 }, plants: 'garden', blurb: 'A cascade down layered rock into a garden pond', setup: () => SCENES.gardenWide.setup(), release: () => SCENES.gardenWide.release(), simDt: 0.0033, warm: 8, fov: 0.7,
@@ -54,7 +54,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       box() { }, dist: [1.4, 7], lps: f => 34 * f, rock: 0.22,
       // lowest the camera may sit: clear of the lawn outside the plot, and above the mound when it is behind it
       floor(e) { return e[0] < 0.2 ? 2.3 : (e[0] > 9.5 || e[2] < 0 || e[2] > 6) ? 0.95 : 0; },
-      sound: { trickle: 0.5, plunge: 0.35, hiss: 0.12, pitch: 1.05, ref: [[0.0101, 0.0261, 0.0433], [0.0116, 0.0279, 0.0532]] }
+      sound: { trickle: 0.5, plunge: 0.35, hiss: 0.12, pitch: 1.05 }
     },
     // (small water) scene 4 of the lineup: a creek about 1 m wide with eleven small falls, at true size and flow (L/s)
     brook: {
@@ -64,7 +64,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       post: { exposure: 0.85 },
       fix(t) { t[0] = clamp(t[0], 0.3, 7.8); t[2] = clamp(t[2], 1.2, 4.8); t[1] = clamp(t[1], 0.0, 1.9); },
       box() { }, dist: [0.35, 8], rock: 0.12, sheetTu: 0.1, // ((v73) the turbulence its falls carry over their lips: shallow water over stones
-      sound: { trickle: 0.55, plunge: 0.3, hiss: 0.1, pitch: 1.1, ref: [[0.00353, 0.000542, 0.0133], [0.00377, 0.000615, 0.0130]] }
+      sound: { trickle: 0.55, plunge: 0.3, hiss: 0.1, pitch: 1.1 }
     },
     // (small water) scene 3 of the lineup: a dribbly stream 12 to 28 cm wide, 0.1 to 1 L/s, 5 mm cells
     dribble: {
@@ -73,7 +73,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       post: { exposure: 0.85 }, dof: 0.01,
       fix(t) { t[0] = clamp(t[0], 0.1, 2.3); t[2] = clamp(t[2], 0.3, 1.3); t[1] = clamp(t[1], 0.0, 0.45); },
       box() { }, dist: [0.12, 3], rock: 0.03,
-      sound: { trickle: 0.7, plunge: 0.05, hiss: 0.03, pitch: 1.5 }
+      sound: { trickle: 0.6, plunge: 0.32, hiss: 0.03, pitch: 1.1 } // (one curtain into a pool: water on water, lower and fuller than trickles over a log)
     },
     // (no-falls scenes) lps: litres a second put into the scene at a flow setting (each puts its water in through the bed)
     braid: {
@@ -92,7 +92,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       fix(t) { t[0] = clamp(t[0], 0.7, 3.6); t[2] = clamp(t[2], 0.5, 2.5); t[1] = t[0] > 2.75 ? 0.9 : 1.0; },
       box() { }, dist: [0.6, 5], rock: 0.08,
       lps: f => 1.5 * f,
-      sound: { trickle: 0.35, plunge: 0.02, hiss: 0.02, pitch: 1.3, ref: [[0.000847, 0.0000831, 0.00232], [0.000867, 0.0000467, 0.00234]] }
+      sound: { trickle: 0.35, plunge: 0.02, hiss: 0.02, pitch: 1.3 }
     },
     slide: {
       label: 'Rock slide', sl: { mud: 0.4, foamTau: 1.2, mirF: 0, exposure: 0.5, con: 0.7, ambK: 2.2, canK: 0.1, canS: 1.2, canC: 0.35, canW: 0.12, matC: 0.8, matV: 1, matB: 2, matK: 1, matL: 2, matU: 0, steep: 99, moss: 0.08, sun: [-0.431,0.902,-0.021], sunT: [1,0.985,0.95], ambT: [0.98,0.98,1], sunK: 1.4, hz: [0.75,0.78,0.8], hzA: 0.08, hz0: 4, hzL: 12, hzS: 0.3, glow: 0.22, glowT: 1.1, foc: 0.3, focN: 0.4, focR: 1.2, back: 0.9, glint: 1, rimK: 0.1, mirK: 1.2, gSh: [0.95,0.98,1.05], gHi: [1,1,1], sat: 0.95, vig: 0.4 , chopS: 0.4, chopF: 12,  }, plants: 'slide', blurb: 'Water sliding down a steep rock slab into a pool', setup: () => SCENES.slideWide.setup(), release: () => SCENES.slideWide.release(), simDt: 0.002, warm: 8, fov: 0.78, maxSteps: 24,
@@ -1010,17 +1010,13 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
       }
     }
     const n = advance(dt); // ((v75a) the state: solver, freshet, goals, particles, air, the Simple look's tracer)
-    // sound follows the water itself: a coarse read-out of fast thin water, aerated water and general motion
-    // is compared with how this scene sounds at its normal flow, so a rock that splits the stream or a dug channel changes the mix
-    // ((v63b) the reference is the scene's first read-out after the fill (before it a fresh Landscape answers zeros), as
-    // it comes at the normal flow: taken from it when the flow is normal, and from the scene's own figure for it
-    // (sound.ref, at this tier) when the slider is elsewhere, so that a lower flow sounds quieter. Nothing is heard of a
-    // scene until that first read-out is back; its first mix is then set at once and faded in)
+    // sound follows the water itself: a read-out of fast thin water, aerated water and general motion is compared with how this
+    // scene is at its normal flow, so a rock that splits the stream or a dug channel changes the mix (WaterSound.follow).
+    // ((v63b) nothing is heard of a scene until its first read-out after the fill is back; its first mix is then set at once and faded in)
     if (++mTick % 10 === 0 && L.metN > 0) {
       const m = cur.water.metrics(), fl = L.flow, sd = def.sound, pr = L.pour[3] > 0 ? (L.pourNew && cur.S.por ? Math.min(1, 0.3 + 0.7 * Math.sqrt(cur.S.por.Q / 5e-3)) : 1) : 0;
-      if (!cur.ref) cur.ref = (sd.ref && Math.abs(fl - 1) >= 0.03 ? sd.ref[window.LOWRES ? 1 : 0] : m).slice(); else if (Math.abs(fl - 1) < 0.03 && !pr && !cur.edited) for (let i = 0; i < 3; i++) cur.ref[i] += 0.02 * (m[i] - cur.ref[i]);
-      const r = i => clamp(m[i] / Math.max(cur.ref[i], 1e-5), 0, 2.4);
-      WaterSound.set({ trickle: sd.trickle * Math.pow(r(0), 0.8), plunge: sd.plunge * Math.pow(r(1), 0.9) + 0.3 * pr, hiss: sd.hiss * r(2) + 0.05 * pr }, sd.pitch * (1 - 0.05 * (r(1) - 1)), !heard, def.lps ? def.lps(fl) : null);
+      const r = WaterSound.follow(cur.loud || (cur.loud = {}), m, fl, 10 * dt, !pr && !cur.edited);
+      WaterSound.set({ trickle: sd.trickle * Math.pow(r[0], 0.8), plunge: sd.plunge * Math.pow(r[1], 0.9) + 0.3 * pr, hiss: sd.hiss * r[2] + 0.05 * pr }, sd.pitch * (1 - 0.05 * (r[1] - 1)), !heard, def.lps ? def.lps(fl) : null);
       if (!heard) { heard = true; WaterSound.wake(); }
       mLast = m;
     } else if (mTick % 10 === 0) mLast = cur.water.metrics(); // (the first read-out asked for)

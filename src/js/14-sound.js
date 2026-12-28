@@ -88,6 +88,7 @@ export const WaterSound = (function () {
   // where the hits stand in hits.ogg: seconds from its start, how long each is, and the size in metres of what was recorded (by its pitch and its maker's words: a guess). plop: a pebble going in, splash: a rock
   const HITS = { stone: { at: [0.05, 0.4, 0.75, 1.1, 1.45, 1.8, 2.15, 2.5, 2.85], len: 0.3, d: 0.1 }, wood: { at: [3.2, 3.55, 3.9, 4.25, 4.6, 4.95, 5.3, 5.65, 6.0], len: 0.3, d: 0.15 },
     plop: { at: [6.35, 7.15, 7.9, 8.9, 9.37], len: [0.75, 0.7, 0.95, 0.42, 0.95], d: 0.03 }, splash: { at: [10.37, 11.72, 12.605], len: [1.3, 0.835, 0.75], d: 0.2 } };
+  const LEAST = 3e-4; // (see follow; 0 would leave it all to the read-out)
   function ready(r) { loops = r; if (!ctx) try { for (const k in r) bufOf(r[k]); } catch (e) { bufs.clear(); } build(); }
   function slices(g) { // fallback: keep each slice short so frames keep coming
     const t = performance.now(); let r; do { r = g.next(); } while (!r.done && performance.now() - t < 6);
@@ -118,7 +119,10 @@ export const WaterSound = (function () {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
     ctx = ctx0 || newCtx(); if (!ctx) return; if (ctx.state === 'suspended') ctx.resume();
     master = ctx.createGain(); master.gain.value = 0;
-    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; master.connect(comp); air = ctx.createGain(); comp.connect(air); air.connect(ctx.destination); bus = comp;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; master.connect(comp); air = ctx.createGain();
+    // what goes over 0.7 is rounded off below 1: single drops and knocks stand far above the level of the water, and would crack at full flow. Below 0.7 nothing changes
+    const half = ctx.createGain(), soft = ctx.createWaveShaper(); half.gain.value = 0.5; soft.curve = Float32Array.from({ length: 2049 }, (_, i) => { const v = i / 512 - 2, a = Math.abs(v); return a < 0.7 ? v : Math.sign(v) * (0.7 + 0.28 * Math.tanh((a - 0.7) / 0.28)); }); comp.connect(half); half.connect(soft); soft.connect(air);
+    air.connect(ctx.destination); bus = comp;
     build(); // (loops: from prepare(), once the first picture is out. A tap before that finds none yet)
   }
   return {
@@ -149,6 +153,14 @@ export const WaterSound = (function () {
       const f0 = Math.max(90, 3.26 / (R / 3)); ring(tp, f0, 9 / f0, 0.8, 0.5); ring(tp + 0.02, f0 * 1.7, 7 / f0, 0.35, 0.4);
       const nd = Math.round(25 + 60 * big), fl = 2 * U * 0.8 / 9.81; for (let k = 0; k < nd; k++) ring(Math.min(n / sr - 0.05, (0.35 + 0.65 * Math.random()) * fl + 0.05), 900 * Math.pow(6, Math.random()), 0.004 + 0.006 * Math.random(), 0.05 + 0.12 * Math.random() * Math.random(), Math.random());
       const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = 0.25 + 0.45 * big; s.connect(g); g.connect(master); s.start(); },
+    // follow(w, m, flow, sec, usual): how much there is of each kind of water (m, from L.metrics) against the scene's normal flow, 1 being as much, at most 2.4. w is what is kept of the scene
+    // (w.ref: the mean of what was read at normal flow), sec the seconds since the last call, usual: nobody has changed the scene. A scene opened at another flow is taken to have had water as its flow.
+    // Where the solver's cells hold hardly any of it (a fountain's falls, a small stream's one lip), the read-out says nothing and the flow itself decides: LEAST of all cells goes with the flow, as it was these 2 seconds
+    follow(w, m, flow, sec, usual) {
+      if (!w.ref) { w.run = flow; w.n = 0; w.ref = m.map(v => v / Math.max(flow, 0.1)); } else w.run += Math.min(1, sec / 2) * (flow - w.run);
+      if (usual && Math.abs(flow - 1) < 0.03 && Math.abs(w.run - 1) < 0.03) { const k = Math.max(0.02, 1 / ++w.n); w.ref = w.ref.map((v, i) => v + k * (m[i] - v)); }
+      return m.map((v, i) => Math.min(2.4, (v + LEAST * w.run) / (w.ref[i] + LEAST)));
+    },
     // levels 0..1 for each layer; pitch > 1 for smaller, desk-scale water. ((v63b) now: at once, not glided, for a scene's
     // first mix, set while the master gain is 0). lps: the water that runs, litres a second. Each bubble rings by itself in a dribble and thousands at once in a creek, so up to 2 L/s
     // the trickle is a recording of a dribble, as it is, and from 15 L/s on one of a creek
