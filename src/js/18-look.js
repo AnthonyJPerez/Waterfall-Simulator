@@ -1038,6 +1038,8 @@ void main(){ vec4 b=texture(uSrc,vUV); float al=b.a;
       E.put({ texture: PL.v.g }, V, { bytesPerRow: 1024 * 16, rowsPerImage: vh }, [1024, vh]); E.put({ texture: PL.a.g }, b.A, { bytesPerRow: 2 * b.n * 16, rowsPerImage: 1 }, [2 * b.n, 1]); const ib = PL.index.buf; E.inOrder(() => E.gpu.queue.writeBuffer(ib, 0, b.I)); };
     if (window.PLANTS !== 0) plant(cur.def.wood ? [...((window.PNW_SCENES || {})[cur.def.plants] || []), ...cur.def.wood] : (window.PNW_SCENES || {})[cur.def.plants]); S.plant = plant; // (S.plant(list): plants changed while the page runs, for tuning)
     S.plants = () => PL; S.windNote = () => SY;
+    // the gusts that the plants sway in, 0.24 to 1. How far they sway goes with the push of the wind, that is with its speed squared: S.wind is that speed, for 14-sound.js. At its strongest 2.5 m/s, a light breeze that only just moves leaves; 0 where no plants stand
+    const gust = t => 0.62 + 0.25 * Math.sin(0.43 * t) + 0.13 * Math.sin(1.13 * t + 1); S.wind = () => PL && K.plants > 0 && K.wind > 0 ? 2.5 * Math.sqrt(K.wind * gust(window.WIND_T ?? L.clock())) : 0;
     // the plants drawn, as the ground is (colour, distance in alpha, depth), right after it and into the same picture
     S.drawPlants = function (U, target, sc = null, xo) { if (!PL || !PlantKit.tex || !(K.plants > 0)) return;
       E.draw({ p: pPlant, U: Object.assign({ uTop: 0, uPV: PL.v, uPH: PL.h, uPA: PL.a, uPC: PlantKit.tex.col, uPN: PlantKit.tex.nrm, uShp: K.aaN > 0 ? K.shp : 1, uPK: [K.plB, K.plN, K.plT, K.plG], uPlS: K.plS, uPlM: K.plM, uPlR: K.plR }, U), target, sc, depth: 'less', depthWrite: true, index: PL.index, ...xo }); };
@@ -3985,7 +3987,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
         if (SY.key !== GK.key) { SY.key = GK.key; SY.n = 0; SY.mix = 0; }
         else if (++SY.n === 4) { E.copyDepth(GK.t, SY.m); E.draw({ p: pSwM, U: Object.assign({ uPV: PL.v, uPH: PL.h, uPA: PL.a, uPC: PlantKit.tex.col }, U), target: SY.m, clear: [0, 0, 0, 0], depth: 'less', index: PL.index }); E.pass(pSwD, { uSrc: SY.m, uTx: [1 / W, 1 / H], uFar: 0 }, SY.e); E.pass(pSwD, { uSrc: SY.e, uTx: [1 / W, 1 / H], uFar: 1 }, SY.d); }
         else if (SY.n > 4) SY.mix = Math.min(1, SY.mix + 0.04); } else if (SY) SY.mix = 0;
-      const hiF = hiW && HI.full, wt = window.WIND_T ?? L.clock(), wn = SY && SY.mix > 0 && !uwOn() ? K.wind * SY.mix * SY.mix * (3 - 2 * SY.mix) * (0.62 + 0.25 * Math.sin(0.43 * wt) + 0.13 * Math.sin(1.13 * wt + 1)) : 0; // (gusts)
+      const hiF = hiW && HI.full, wt = window.WIND_T ?? L.clock(), wn = SY && SY.mix > 0 && !uwOn() ? K.wind * SY.mix * SY.mix * (3 - 2 * SY.mix) * gust(wt) : 0;
       if (hiF || wn > 0 || nat || window.OLD_LAST !== 1) E.pass(pUp, { uEd2: cine && K.edge > 0 && K.edgO > 0 ? 0 : 1, uBc: W >= (E.OW || W) ? 0 : 1 / 3, uSrc: LDR, uAx: hiW ? HI.ax : E.ldr, uHi: hiF ? HI.f : E.ldr, uRef: hiF ? HI.r : E.ldr, uTexel: [1 / W, 1 / H], uHiK: hiF ? HI.mix * HI.mix * (3 - 2 * HI.mix) : 0, uSwM: SY ? SY.e : E.ldr, uSwD: SY ? SY.d : E.ldr, uWind: [Math.sin(2.1 * wt), Math.cos(2.1 * wt), wn, hiW ? 1 : 0], uWind2: [Math.sin(5.3 * wt), Math.cos(5.3 * wt), 0, 0] }, null);
       else E.pass(E.pFxaa, { uSrc: E.ldr, uTexel: [1 / W, 1 / H], uRes: [W, H], uTime: 0, uGrain: 0, uSharp: 0 }, null);
       S.passes = (E._nd || 0) - n0;

@@ -1,5 +1,6 @@
 // The page's sound: recordings of real water, stone and wood (assets/sound/; THIRD-PARTY.md says whose), mixed live from what the water and the things in it are doing.
-// Five loops for the water (drip, pool, trickle, plunge, hiss), mixed by one rule for every scene from the power the water loses in each place (ears), and single hits for what knocks or goes in.
+// Five loops for the water (drip, pool, trickle, plunge, hiss), mixed by one rule for every scene from the power the water loses in each place (ears), one for the wind, one for what scrapes and rolls over
+// the ground (rub), and single hits for what knocks, goes in or is dug.
 // docs/research/sound/ has the plan and what each recording measures.
 //
 // window.SOUND_REAL = 0 before the page loads, or a browser that can't read the recordings, gives the sound the page made itself up to v122. Real brook sound is mostly thousands of small air
@@ -79,11 +80,11 @@ export const WaterSound = (function () {
   let air = null, bus = null, sea = null, seaX = 0, seaA = 0, deep = null; // ((v105) see under())
   // what goes over 0.7 is rounded off below 1: single drops and knocks stand far above the level of the water, and would crack at full flow. Below 0.7 nothing changes. Returns [in, out]
   const softly = () => { const half = ctx.createGain(), soft = ctx.createWaveShaper(); half.gain.value = 0.5; soft.curve = Float32Array.from({ length: 2049 }, (_, i) => { const v = i / 512 - 2, a = Math.abs(v); return a < 0.7 ? v : Math.sign(v) * (0.7 + 0.28 * Math.tanh((a - 0.7) / 0.28)); }); half.connect(soft); return [half, soft]; };
-  // under water two things are heard: what comes down through the surface, dull and in the middle, and what is made in the water itself (((v131)) near: a hydrophone's recording of water that falls into water, and stones that knock down there, both clear).
+  // under water two things are heard: what comes down through the surface, dull and in the middle, and what is made in the water itself (((v131)) near: a hydrophone's recording of waves that wash over rocks, and stones that knock and roll down there, both clear).
   // The sound that was worked out has no such recording, so it slows two of its loops down (hum, bub)
   function seaMake() { const mono = ctx.createGain(), f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter(), out = ctx.createGain(); mono.channelCount = 1; mono.channelCountMode = 'explicit'; f1.type = f2.type = 'lowpass'; f1.frequency.value = 620; f2.frequency.value = 900; f1.Q.value = 0.6; f2.Q.value = 0.5; out.gain.value = 0;
     bus.connect(mono); mono.connect(f1); f1.connect(f2); f2.connect(out); out.connect(ctx.destination);
-    if (deep) { const [a, b] = softly(), gate = ctx.createGain(), g = ctx.createGain(), buf = bufOf(deep); gate.gain.value = 0; gate.gain.setTargetAtTime(lvl(), ctx.currentTime, 0.1); g.gain.value = 0; gate.connect(a); b.connect(out); g.connect(gate);
+    if (deep) { const [a, b] = softly(), gate = ctx.createGain(), g = ctx.createGain(), buf = bufOf(deep); gate.gain.value = 0; gate.gain.setTargetAtTime(lvl(), ctx.currentTime, 0.1); g.gain.value = 0; gate.connect(a); b.connect(out); g.connect(gate); if (layers.gravel) layers.gravel.g.connect(gate);
       const src = [0, 0.5].map(at => { const n = ctx.createBufferSource(); n.buffer = buf; n.loop = true; n.connect(g); n.start(0, at * buf.duration); return n; }); return { out, gate, near: g, src }; }
     const loop = (ch, rate) => { const b = ctx.createBuffer(1, ch.length, SR), s = ctx.createBufferSource(), g = ctx.createGain(); b.copyToChannel(ch, 0); s.buffer = b; s.loop = true; s.playbackRate.value = rate; g.gain.value = 0; s.connect(g); g.connect(master); s.start(); return g; };
     return { out, hum: loop(loops.hiss[0], 0.07), bub: loop(loops.trickle[0], 0.16) }; }
@@ -94,10 +95,18 @@ export const WaterSound = (function () {
   // (one after the other, so that no picture waits for more than one of them; the decoding itself runs on a thread of the browser's own)
   const bytes = t => Uint8Array.fromBase64 ? Uint8Array.fromBase64(t) : Uint8Array.from(atob(t), c => c.charCodeAt(0));
   async function recorded() { const J = JSON.parse(await E.part('sounds')), oc = new OfflineAudioContext(1, 1, SR), out = {}, of = k => oc.decodeAudioData(bytes(J[k]).buffer);
-    for (const k of ['drip', 'pool', 'trickle', 'plunge', 'hiss']) out[k] = round((await of(k)).getChannelData(0)); deep = round((await of('under')).getChannelData(0))[0]; shots = await of('hits'); return out; }
-  // where the hits stand in hits.ogg: seconds from its start, how long each is, and the size in metres of what was recorded (by its pitch and its maker's words: a guess). plop: a pebble going in, splash: a rock, thud: a heavy thing on bare soil
-  const HITS = { stone: { at: [0.05, 0.4, 0.75, 1.1, 1.45, 1.8, 2.15, 2.5, 2.85], len: 0.3, d: 0.1 }, wood: { at: [3.2, 3.55, 3.9, 4.25, 4.6, 4.95, 5.3, 5.65, 6.0], len: 0.3, d: 0.15 },
-    plop: { at: [6.35, 7.15, 7.9, 8.9, 9.37], len: [0.75, 0.7, 0.95, 0.42, 0.95], d: 0.03 }, splash: { at: [10.37, 11.72, 12.605], len: [1.3, 0.835, 0.75], d: 0.2 }, thud: { at: [13.405, 13.905, 14.255], len: [0.45, 0.3, 0.3], d: 0.15 } };
+    for (const k of [...KINDS, 'wind', 'gravel']) out[k] = round((await of(k)).getChannelData(0)); deep = round((await of('under')).getChannelData(0))[0]; shots = await of('hits'); return out; }
+  // where the hits stand in hits.ogg: [seconds from its start, how long, the size in metres of what was recorded (by its maker's words or its pitch: a guess)], as make-sounds.py prints them.
+  // stone: on ground, knock: on another stone, plop: a pebble going into water, splash: a rock, thud: a heavy thing on bare soil, spade: into soil, heap: gravel tipped out
+  const HITS = {
+    stone: [[0.05, 0.3, 0.1], [0.4, 0.3, 0.1], [0.75, 0.3, 0.1], [1.1, 0.3, 0.1], [1.45, 0.3, 0.1], [1.8, 0.3, 0.1], [2.15, 0.3, 0.1], [2.5, 0.3, 0.1], [2.85, 0.3, 0.1]],
+    knock: [[3.2, 0.07, 0.052], [3.32, 0.2, 0.069], [3.57, 0.09, 0.095], [3.71, 0.2, 0.078], [3.96, 0.24, 0.065], [4.25, 0.145, 0.059], [4.445, 0.13, 0.053], [4.625, 0.26, 0.059], [4.935, 0.07, 0.091], [5.055, 0.13, 0.062], [5.235, 0.2, 0.051]],
+    wood: [[5.485, 0.3, 0.15], [5.835, 0.3, 0.15], [6.185, 0.3, 0.15], [6.535, 0.3, 0.15], [6.885, 0.3, 0.15], [7.235, 0.3, 0.15], [7.585, 0.3, 0.15], [7.935, 0.3, 0.15], [8.285, 0.3, 0.15], [8.635, 0.14, 0.11], [8.825, 0.105, 0.16], [8.98, 0.07, 0.15], [9.1, 0.36, 0.17], [9.51, 0.21, 0.25], [9.77, 0.105, 0.25], [9.925, 0.11, 0.25], [10.085, 0.5, 0.25]],
+    plop: [[10.635, 0.75, 0.03], [11.435, 0.7, 0.03], [12.185, 0.95, 0.03], [13.185, 0.42, 0.03], [13.655, 0.95, 0.03]],
+    splash: [[14.655, 1.3, 0.2], [16.005, 0.835, 0.2], [16.89, 0.75, 0.2], [17.69, 1.3, 0.2], [19.04, 1.2, 0.2], [20.29, 1.5, 0.2], [21.84, 1.6, 0.2], [23.49, 1.45, 0.2], [24.99, 1.9, 0.35]],
+    thud: [[26.94, 0.45, 0.15], [27.44, 0.3, 0.15], [27.79, 0.3, 0.15]],
+    spade: [[28.14, 0.45, 0.25], [28.64, 0.45, 0.25], [29.14, 0.45, 0.25], [29.64, 0.45, 0.25], [30.14, 0.45, 0.25], [30.64, 0.45, 0.25], [31.14, 0.45, 0.25], [31.64, 0.45, 0.25], [32.14, 0.45, 0.25]],
+    heap: [[32.64, 1.1, 0.25], [33.79, 1.2, 0.25], [35.04, 1.3, 0.25], [36.39, 1.3, 0.25], [37.74, 1.35, 0.25], [39.14, 1.2, 0.25]] };
   function ready(r) { loops = r; if (!ctx) try { for (const k in r) r[k].forEach(bufOf); } catch (e) { bufs.clear(); } build(); }
   function slices(g) { // fallback: keep each slice short so frames keep coming
     const t = performance.now(); let r; do { r = g.next(); } while (!r.done && performance.now() - t < 6);
@@ -141,7 +150,9 @@ export const WaterSound = (function () {
     few: 0.2, many: 20, // watts: up to here each bubble rings by itself (the recordings of dribbles), from here on thousands at once (of a creek, of a fall)
     low: 0.1, tall: 0.5, // metres: up to here water that falls into water sounds like the steps of a creek, from here on like a waterfall (the deeper it drives its bubbles, the more of them ring together, and lower)
     hiss: 0.1,         // how much of it all is spray and foam, where there are many
-    size: 0.04         // pitch: ten times the power, 10 ** -size as high
+    size: 0.04,        // pitch: ten times the power, 10 ** -size as high
+    wind: 30,          // dB(A) of wind in conifers at 1 m/s, and 36 more for ten times the speed: 55 to 60 dB(A) at 5 m/s by the edge of a wood, pressure as speed to the power of 1.8 for pine (Bolin 2006)
+    rub: 0.08          // what scrapes or rolls: the loop's gain squared for one watt of friction, from a metre off. A stone's knock gives this share of its energy (12 d v in hit, for a stone of 2.65), and rolling is many small knocks
   };
   const KINDS = ['drip', 'pool', 'trickle', 'plunge', 'hiss'], within = (v, a, b) => Math.max(a, Math.min(b, v));
   // the five kinds of water: little of it onto rock or running (drip), little of it into water (pool), much running, onto rock or down low steps (trickle, a creek), much from high up into water (plunge, a waterfall), and spray (hiss)
@@ -165,6 +176,7 @@ export const WaterSound = (function () {
   // level(w, db, sec): how loud to play what is db loud at the ear, in dB below full scale. What lasts is squeezed to a quarter round 70 dB(A), or a phone could not play a desk fountain and a waterfall (43 and 79 dB(A)) both; what changes is heard
   // whole at first, and the ear gets used to it over 40 seconds. w is what is kept of the scene
   function level(w, db, sec) { if (db < 0) return -99; w.used = w.used == null ? db : w.used + (1 - Math.exp(-sec / 40)) * (db - w.used); return -24 + within((w.used - 70) / 4, -8, 5) + within(db - w.used, -30, 9); }
+  let rubs = 0, next = 0; // (how loud the loop of rub is now; when the next stroke of a tool may be heard)
   return {
     start, prepare, get ready() { return !!layers; },
     get on() { return on; },
@@ -176,17 +188,24 @@ export const WaterSound = (function () {
     under(x, a) { if (!ctx || !loops || !layers || !(x > 0) && !sea) return; if (!sea) sea = seaMake(); if (Math.abs(x - seaX) < 0.03 && Math.abs(a - seaA) < 0.05 && (x > 0.99) === (seaX > 0.99) && (x > 0) === (seaX > 0)) return;
       if ((x > 0.5) !== (seaX > 0.5) && this.splash) this.splash(0.03, x > 0.5 ? 1.6 : 0.9); seaX = x; seaA = a; const t = ctx.currentTime, k = x * x * (3 - 2 * x); air.gain.setTargetAtTime(1 - k, t, 0.03); sea.out.gain.setTargetAtTime(0.95 * k, t, 0.03); if (sea.near) return; sea.hum.gain.setTargetAtTime(k * (0.35 + 0.9 * a), t, 0.15); sea.bub.gain.setTargetAtTime(k * (0.10 + 1.2 * a), t, 0.15); },
     get sea() { return { x: seaX, a: seaA, on: !!sea }; },
-    // meet(what, d, v, far, pan, sunk, on, D): a stone or a log d metres across knocks at v m/s against `on` ('stone', 'wood' or 'ground'), D metres across. A log rings whoever strikes it, two logs both ring, and what is heavy thuds on dry ground too
+    // meet(what, d, v, far, pan, sunk, on, D): a stone or a log d metres across knocks at v m/s against `on` ('stone', 'wood' or 'ground'), D metres across. A log rings whoever strikes it, two logs both ring, two stones click, and what is heavy thuds on dry ground too
     meet(what, d, v, far, pan, sunk, on, D) { const g = k => Math.min(0.9, 12 * d * v / Math.max(far, 0.2)) * k * (1 - 0.85 * (sunk || 0));
       if (what === 'stone' && on === 'wood') { this.hit('wood', D, v, far, pan, sunk, g(0.7)); this.hit('stone', d, v, far, pan, sunk, g(0.35)); return; }
-      this.hit(what, d, v, far, pan, sunk); if (on === 'wood') this.hit('wood', D, v, far, pan, sunk, g(0.5)); if (on === 'ground' && !(sunk > 0.05) && d > 0.08) this.hit('thud', d, v, far, pan, 0, g(Math.min(1, d / 0.3))); },
-    // hit(what, d, v, far, pan, sunk): something d metres across knocks at v m/s ('stone', 'wood') or goes into the water ('in'), far metres from the ear, pan -1 (left) to 1; sunk: the share of it under water.
-    // Of what a blow holds, the same share is heard at any size, so the pressure goes as size times speed over distance. Pitch falls as size grows, nearly 1 to 1 (stones: Thorne 1985; docs/research/sound/)
+      this.hit(what === 'stone' && on === 'stone' ? 'knock' : what, d, v, far, pan, sunk); if (on === 'wood') this.hit('wood', D, v, far, pan, sunk, g(0.5)); if (on === 'ground' && !(sunk > 0.05) && d > 0.08) this.hit('thud', d, v, far, pan, 0, g(Math.min(1, d / 0.3))); },
+    // hit(what, d, v, far, pan, sunk): something d metres across knocks at v m/s (a kind of HITS) or goes into the water ('in'), far metres from the ear, pan -1 (left) to 1; sunk: the share of it under water.
+    // Of what a blow holds, the same share is heard at any size, so the pressure goes as size times speed over distance. Pitch falls as size grows, nearly 1 to 1 (stones: Thorne 1985; docs/research/sound/). The recording is picked by chance among those of nearly its size, three at least
     hit(what, d, v, far, pan, sunk, loud) {
-      if (!ctx || !master || !on || quiet || !shots) return false; const h = HITS[what === 'in' ? d < 0.08 ? 'plop' : 'splash' : what], dive = !!(sea && sea.gate) && seaX > 0.5 && what !== 'in' && sunk > 0.5, wet = what === 'in' || dive ? 0 : sunk || 0, g = loud || Math.min(0.9, 12 * d * v / Math.max(far, 0.2)) * (1 - 0.85 * wet); if (g < 0.004 || playing > 11) return true;
-      const i = Math.floor(Math.random() * h.at.length), len = h.len[i] || h.len, r = Math.max(0.5, Math.min(2.2, Math.pow(h.d / d, what === 'in' ? 0.5 : 0.9))) * (0.94 + 0.12 * Math.random()), s = ctx.createBufferSource(), a = ctx.createGain(), p = ctx.createStereoPanner(); s.buffer = shots; s.playbackRate.value = r; a.gain.value = g; p.pan.value = Math.max(-1, Math.min(1, pan || 0));
+      if (!ctx || !master || !on || quiet || !shots) return false; const off = h => Math.abs(Math.log(h[2] / d)), H = [...HITS[what === 'in' ? d < 0.08 ? 'plop' : 'splash' : what]].sort((a, b) => off(a) - off(b)), dive = !!(sea && sea.gate) && seaX > 0.5 && what !== 'in' && sunk > 0.5, wet = what === 'in' || dive ? 0 : sunk || 0, g = loud || Math.min(0.9, 12 * d * v / Math.max(far, 0.2)) * (1 - 0.85 * wet); if (g < 0.004 || playing > 11) return true;
+      const may = H.filter((h, i) => i < 3 || off(h) < off(H[0]) + 0.4), [at, len, D] = may[Math.floor(Math.random() * may.length)], r = Math.max(0.5, Math.min(2.2, Math.pow(D / d, what === 'in' ? 0.5 : 0.9))) * (0.94 + 0.12 * Math.random()), s = ctx.createBufferSource(), a = ctx.createGain(), p = ctx.createStereoPanner(); s.buffer = shots; s.playbackRate.value = r; a.gain.value = g; p.pan.value = Math.max(-1, Math.min(1, pan || 0));
       if (wet > 0.05) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 9000 * Math.pow(0.1, wet); s.connect(f); f.connect(a); } else s.connect(a); // (stones that meet under water are dull and faint from above, and clear to an ear that is under water too, though it can hardly tell from where)
-      a.connect(p); if (dive) p.pan.value *= 0.3; p.connect(dive ? sea.gate : master); playing++; s.onended = () => { playing--; p.disconnect(); }; s.start(0, h.at[i], len); return true; },
+      a.connect(p); if (dive) p.pan.value *= 0.3; p.connect(dive ? sea.gate : master); playing++; s.onended = () => { playing--; p.disconnect(); }; s.start(0, at, len); return true; },
+    // rub(list): what scrapes or rolls over the ground in this picture, each [watts of friction, metres off, pan, the share of it under water]. All of it is one loop, as loud as their power
+    rub(list) { const L = layers && layers.gravel; if (!L || !list.length && !rubs) return; let all = 0, mid = 0; const t = ctx.currentTime;
+      for (const [W, far, pan, sunk] of list) { const p = W * ((1 - (seaX > 0.5 && sunk > 0.5 ? 0 : 0.85 * sunk)) / Math.max(far, 0.2)) ** 2; all += p; mid += p * pan; }
+      const g = Math.min(0.5, Math.sqrt(LAWS.rub * all)); L.g.gain.setTargetAtTime(g, t, g > rubs ? 0.03 : 0.12); rubs = g; if (all) L.two.forEach((v, i) => v.pan.pan.setTargetAtTime(within(mid / all + (i ? 0.15 : -0.15), -1, 1), t, 0.05)); },
+    // work(tool, d, pan, deep): Dig, Pile or Pack goes on, d metres wide, in water `deep` metres deep; called with every dab. A spade goes in twice a second, however fast the dabs come. (Smooth rubs: 19-play.js gives it to rub)
+    work(tool, d, pan, deep) { const t = ctx ? ctx.currentTime : 0, [what, loud, wait] = { dig: ['spade', 0.35, 0.5], pile: ['heap', 0.35, 0.45], pack: ['thud', 0.3, 0.36] }[tool] || []; if (!what || t < next) return; next = t + wait * (0.85 + 0.3 * Math.random());
+      const wet = Math.min(1, 2 * deep / d); this.hit(what, d, 1, 1, pan, wet, loud * (1 - 0.85 * wet)); if (wet > 0.1 && tool !== 'pack') this.hit('in', 0.15 * d, 1, 1, pan, 0, loud * wet); },
     // ((v103)) splash(R, U, deep, pan): a rock of radius R metres comes down at U m/s where the water is `deep` metres deep. Water as deep as half the rock takes all of the blow; on dry ground it is a thud and a knock
     splash(R, U, deep = R, pan = 0) {
       const wet = Math.min(1, deep / R), loud = 0.25 + 0.45 * Math.min(1, Math.sqrt(R / 0.12)); if (shots && wet < 0.9) { this.hit('thud', 2 * R, U, 1, pan, 0, loud * (1 - wet)); this.hit('stone', 2 * R, U, 1, pan, 0, 0.4 * loud * (1 - wet)); if (wet < 0.05) return; }
@@ -203,12 +222,14 @@ export const WaterSound = (function () {
     hear(w, m, sec) { if (!w.map) { w.map = { ...m, falls: m.falls.slice(), runs: m.runs.slice() }; return; } const k = 1 - Math.exp(-sec / 0.7); for (const s of ['falls', 'runs']) { const a = w.map[s], b = m[s]; for (let i = 0; i < a.length; i++) a[i] += k * (b[i] - a[i]); } },
     // mix(w, view, pour, sec, now): the loops set to what is heard of the scene w from the eye, sec seconds after the last time. now: at once, not glided, for a scene's first mix, set while the master gain is 0.
     // Each loop measures -22 dB(A) by itself, and its two voices stand to the left and right of the middle of its kind of water, as far as that water spreads and a little further, for what the banks and trees throw back
-    mix(w, view, pour, sec, now) {
-      const o = w.ears = ears(w.map, view, pour); o.out = level(w, o.db, sec); if (!layers) return o; const t = ctx.currentTime, to = (p, x, glide) => { if (now) { p.cancelScheduledValues(t); p.setValueAtTime(x, t); } else p.setTargetAtTime(x, t, glide); };
-      const vol = 10 ** ((o.out + 22) / 20), share = k => k === 'trickle' && !layers.drip ? o.trickle.share + o.drip.share + o.pool.share : o[k].share; // (the sound that was worked out has one trickle for all three)
-      for (const k in layers) { const { g, two } = layers[k], s = o[k]; to(g.gain, vol * Math.sqrt(share(k)), 0.25); two.forEach((v, i) => { to(v.pan.pan, within(s.mid + (i ? 1 : -1) * Math.hypot(s.wide, 0.3), -1, 1), 0.12); to(v.src.playbackRate, k === 'drip' || k === 'pool' ? 1 : o.pitch, 0.3); }); }
+    // wind: metres a second (the plants sway in the same gusts: S.wind in 18-look.js). It counts in dB(A) beside the water, so a fall drowns it as in life
+    mix(w, view, pour, sec, now, wind) {
+      const o = w.ears = ears(w.map, view, pour), blows = wind > 0.2 ? LAWS.wind + 36 * Math.log10(wind) : -99, all = 10 * Math.log10(10 ** (o.db / 10) + 10 ** (blows / 10)); o.wind = blows; o.out = level(w, all, sec); if (!layers) return o; const t = ctx.currentTime, to = (p, x, glide) => { if (now) { p.cancelScheduledValues(t); p.setValueAtTime(x, t); } else p.setTargetAtTime(x, t, glide); };
+      const vol = 10 ** ((o.out + 22 + o.db - all) / 20), share = k => k === 'trickle' && !layers.drip ? o.trickle.share + o.drip.share + o.pool.share : o[k].share; // (the sound that was worked out has one trickle for all three)
+      if (layers.wind) { const { g, two } = layers.wind; to(g.gain, 10 ** ((o.out + 22 + blows - all) / 20), 0.25); two.forEach((v, i) => { to(v.pan.pan, i ? 0.7 : -0.7, 0.12); to(v.src.playbackRate, within(wind / 2, 0.85, 1.15), 0.3); }); } // (needles sing higher the harder it blows; a recording can't be bent far)
+      for (const k of KINDS) if (layers[k]) { const { g, two } = layers[k], s = o[k]; to(g.gain, vol * Math.sqrt(share(k)), 0.25); two.forEach((v, i) => { to(v.pan.pan, within(s.mid + (i ? 1 : -1) * Math.hypot(s.wide, 0.3), -1, 1), 0.12); to(v.src.playbackRate, k === 'drip' || k === 'pool' ? 1 : o.pitch, 0.3); }); }
       // under water the bubbles that falling and churning water makes are heard, as loud as the water is, and more so where there is air round the ear
-      if (sea && sea.near) { to(sea.near.gain, vol * Math.min(1.2, 0.35 + 0.9 * seaA) / Math.SQRT2, 0.2); sea.src.forEach(v => to(v.playbackRate, o.pitch / 1.2, 0.3)); } // (the recording is of a tap that fills a basin, some 0.15 W, whose pitch by the rule is 1.2)
+      if (sea && sea.near) { to(sea.near.gain, vol * Math.min(1.2, 0.35 + 0.9 * seaA) / Math.SQRT2, 0.2); sea.src.forEach(v => to(v.playbackRate, o.pitch, 0.3)); }
       return o;
     }
   };

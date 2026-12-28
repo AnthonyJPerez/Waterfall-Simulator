@@ -287,7 +287,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // ((v104) the slider's place p, 0 to 2, and the flow it stands for: p itself up to the middle, then FLOW_TOP^(p - 1))
   const FLOW_TOP = window.FLOW_TOP || 4, flowOf = p => p <= 1 ? p : Math.pow(FLOW_TOP, p - 1), placeOf = f => f <= 1 ? f : 1 + Math.log(f) / Math.log(FLOW_TOP);
   $('flow').addEventListener('input', e => { if (fr) endFreshet(false); if (cur) cur.L.flow = flowOf(+e.target.value); });
-  const ptrs = new Map(); let rockAt = null, rockLeft = 0; let mode = '', act = null, pending = null, g0 = null, lastDig = 0;
+  const ptrs = new Map(); let rockAt = null, rockLeft = 0; let mode = '', act = null, pending = null, g0 = null, lastDig = 0, raked = null;
   window.CREEK_BUSY = () => mode === 'tool'; // ((v84) a ground tool is held)
   function ndcOf(x, y) { const r = canvas.getBoundingClientRect(); return [((x - r.left) / r.width - 0.5) * (r.width / r.height), 0.5 - (y - r.top) / r.height]; }
   function pan(dx, dy) {
@@ -994,16 +994,19 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
       if (hit) {
         if (tool === 'pour' && cur.S && cur.S.por && LOOKS.simple) cur.S.por.at(hit[0], hit[1], hit[2]); // ((v103))
         else if (tool === 'pour') { L.pour[0] = hit[0]; L.pour[1] = hit[2]; L.pour[2] = 0.2; L.pour[3] = 0.9; }
-        else if (GROUND[tool] && now - lastDig > 90) { dab(tool, hit[0], hit[2]); lastDig = now; } // ((v64) Dig, Pile, Pack, Smooth: one stroke)
+        else if (GROUND[tool] && now - lastDig > 90) { dab(tool, hit[0], hit[2]); lastDig = now; // ((v64) Dig, Pile, Pack, Smooth: one stroke)
+          const u = L.cfg.unit || 1, d = 2 * stroke[1] * u, side = heardAt(view, hit)[1], deep = (hit[3] || 0) * u; if (tool === 'smooth') raked = [1.5, 1, side, 0.6 * Math.min(1, 2 * deep / d), now + 200]; else WaterSound.work(tool, d, side, deep); }
       }
     }
     const n = advance(dt); // ((v75a) the state: solver, freshet, goals, particles, air, the Simple look's tracer)
     // sound follows the water itself: every tenth picture reads back the power it loses in each place (L.heard), and every third works out what of that is heard from where the eye is now (WaterSound.mix).
     // ((v63b) nothing is heard of a scene until its first read-out after the fill is back; its first mix is then set at once and faded in)
     { const w = cur.ear || (cur.ear = { t: 0 }); w.t += dt; if (++mTick % 10 === 0) { const m = cur.water.heard(); if (m) { WaterSound.hear(w, m, w.t - (w.at || 0)); w.at = w.t; } }
-      if (w.map && mTick % 3 === 0) { const p = L.pour, u = L.cfg.unit || 1, o = L.pourNew && cur.S.por, y = o && o.last ? o.last[1] - o.H : view.target[1]; WaterSound.mix(w, view, p[3] > 0 ? [p[0] * u, y * u, p[1] * u, o ? o.W : 0.5] : null, w.t - (w.was || 0), !heard); w.was = w.t; if (!heard) { heard = true; WaterSound.wake(); } } }
+      if (w.map && mTick % 3 === 0) { const p = L.pour, u = L.cfg.unit || 1, o = L.pourNew && cur.S.por, y = o && o.last ? o.last[1] - o.H : view.target[1]; WaterSound.mix(w, view, p[3] > 0 ? [p[0] * u, y * u, p[1] * u, o ? o.W : 0.5] : null, w.t - (w.was || 0), !heard, cur.S && cur.S.wind ? cur.S.wind() : 0); w.was = w.t; if (!heard) { heard = true; WaterSound.wake(); } } }
     // what knocked or went into the water just now (18c-stones-and-logs.js), as far off and as much to the side as it is from the eye
-    { const B = cur.S && cur.S.bod, u = L.cfg.unit || 1; if (B) for (const [what, d, v, p, sunk, on, D] of B.heard.splice(0)) { const [far, side] = heardAt(view, p); WaterSound[on ? 'meet' : 'hit'](what, d, v, u * far, side, sunk, on, D); } }
+    // and what scrapes and rolls; the Smooth tool rubs too, with a watt or two, at arm's length (raked: as rub takes it, and until when)
+    { const B = cur.S && cur.S.bod, u = L.cfg.unit || 1; WaterSound.rub([...(B ? B.rubs.splice(0).map(([W, p, sunk]) => { const [far, side] = heardAt(view, p); return [W, u * far, side, sunk]; }) : []), ...(raked && raked[4] > now ? [raked] : [])]);
+      if (B) for (const [what, d, v, p, sunk, on, D] of B.heard.splice(0)) { const [far, side] = heardAt(view, p); WaterSound[on ? 'meet' : 'hit'](what, d, v, u * far, side, sunk, on, D); } }
     const drew = drawFrame(view, n, now); // ((v75a))
     if (lifting && drew) { lifting = false; E.sent().then(() => { if (!lifting && !busy && !dead) unveil(); }); }
     { const U = cur.S && cur.S.uw, s = U && U.on && U.st; WaterSound.under(s ? s.share : 0, s ? s.m.air : 0); } // ((v105))
