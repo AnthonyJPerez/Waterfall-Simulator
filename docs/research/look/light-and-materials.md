@@ -283,6 +283,18 @@ Small creek was eleven low steps in a row, all of one width, with small rounded 
 Before water is filled in, two sums on the bare ground tell whether it will stay in its bed: how wide each step is below the level the water will have there, and how large the opening is. For 40 litres a second an
 opening of about 0.07 m² is enough at a lip (Froude 1, 0.6 m/s).
 
+## A riffle over cobbles (v127)
+
+The gravel stream was three threads of water a hand deep that split round low bars. Seen from above it was a carpet of stones all of one size, with too little water to look at. The owner's photo
+[cobble-riffle-sharp](../films/our-own/README.md) shows the kind of place they know: a bar of cobbles across a small river, a riffle over it, and a still pool in front.
+
+- **Three sizes of stone, sorted.** Pebbles of 4 to 9 cm are the bed, cobbles from a fist to a head lie heaped along the water's edge and strewn in the riffle, and some forty boulders of 30 to 80 cm stand where the water could not move them: in a line
+  along the outer bank and in one group where the riffle ends. One group near the viewer, with the pool before it, makes the picture.
+- **Rolled stones have flats.** An ellipsoid looks like a pill. A rounded outline with two and three gentle lobes, a full shoulder, and three broad flats whose edges are rubbed round looks like a river stone.
+- **The bed is a line of points** (place, half width, level of the bed, level of the water), so the stream can come from the side. Every stretch of the line has a say, weighted by how near it is; taking the nearest alone leaves a step in the ground where two stretches meet.
+- Low ribs of stones lie across the riffle about a pace apart and askew, as floods leave them, and each lets the water down a little.
+- 330 litres a second at the normal setting: 2.4 m wide, about 14 cm deep, near 1 m/s, close to the speed of its own waves. That is where a riffle's water stands in steep little waves and shows white only at the stones.
+
 ## Rocks that are laid by hand (v126)
 
 A rock the player drops is raised out of the height map, and the ground's shader then coloured it as it colours whatever is steep there. In Dribbly stream that is mud, and on the old log in the gap it was worn wood: a heap of

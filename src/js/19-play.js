@@ -1,6 +1,7 @@
 // Live, playable build: orbit the camera, pour water, drop rocks, dig channels, change the flow.
 import { SCENES } from './09-scene-forest-creek.js';
 import { STEPS } from './12b-scene-small-creek.js';
+import { RIFFLE } from './15-scene-cobble-riffle.js';
 import { SMALLW } from './13-scene-dribbly-stream.js';
 import { LOOKS, SimpleLook } from './18-look.js';
 import { E } from './03-engine.js';
@@ -78,13 +79,13 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     },
     // (no-falls scenes) lps: litres a second put into the scene at a flow setting (each puts its water in through the bed)
     braid: {
-      label: 'Braided gravel stream', sl: { sigK: 1 /* ((v117) a clear stream's own absorption: 0.30, 0.08, 0.12 for each metre. It was 1.35, 0.48, 0.36: green pools */, watS: [0.667,0.5,1], watC: [0.7,0.75,0.75], exposure: 0.42, ambK: 1.5, open: 1, sandK: 1, matG: 1, matV: 2, matB: 1.5, matM: 0.7, sat: 0.95, sun: [-0.41,0.53,-0.74], sunT: [1.05,0.98,0.88], ambT: [0.95,0.98,1.05], sunK: 2.4, canK: 0, hz: [0.62,0.70,0.72], hzA: 0.24, hz0: 5, hzL: 14, hzS: 1.2, hzY: 0.6, hzB: 2.5, hzH: 7, glow: 0.38, glowT: 1.2, foc: 0.25, focN: 0.2, focR: 2, back: 0.3, glint: 14, rimK: 0, mirK: 1.6, gSh: [0.98,0.99,1.03], gHi: [1,1,0.98], con: 0.5, vig: 0.3 }, plants: 'braid', blurb: 'Shallow threads of water splitting across a gravel bed', setup: () => SCENES.braidWide.setup(), release: () => SCENES.braidWide.release(), simDt: 0.004, warm: 8, fov: 0.62,
-      tall: { eye: [11.44, 1.86, 3.71], target: [7.5, 0.42, 3.9] }, eye: [11.44, 1.75, 3.71], target: [7.4, 0.4, 3.9],
+      label: 'Gravel stream', sl: { sigK: 1 /* ((v117) a clear stream's own absorption: 0.30, 0.08, 0.12 for each metre. It was 1.35, 0.48, 0.36: green pools */, watS: [2.1,6,9.5], watC: [13,8.6,7.4] /* ((v127) a little silt in it, as in the photo: a hand's depth down a stone is a pale shadow */, exposure: 0.42, ambK: 1.9, open: 1, sandK: 1, matG: 1, matV: 2, matB: 1.5, matM: 0.7, matU: 0.6, gnd: [0.85,0.85,0.85], sat: 0.95, sun: [-0.38,0.83,0.41], sunT: [1.05,0.98,0.88], ambT: [0.95,0.98,1.05], sunK: 2.4, canK: 0.3, bank: 1.0, hz: [0.50,0.56,0.50], hzA: 0.14, hz0: 5, hzL: 14, hzS: 1.2, hzY: 0.6, hzB: 2.5, hzH: 7, glow: 0.38, glowT: 1.2, foc: 0.25, focN: 0.2, focR: 2, back: 0.3, glint: 14, rimK: 0, mirK: 1.6, gSh: [0.98,0.99,1.03], gHi: [1,1,0.98], con: 0.6, vig: 0.3 }, plants: 'braid', blurb: 'A riffle over cobbles that runs out into a still pool', setup: () => SCENES.braidWide.setup(), release: () => SCENES.braidWide.release(), simDt: 0.004, warm: 8, fov: 0.80,
+      tall: { eye: [14.4, 1.75, 5.0], target: [9.4, 0.85, 5.05] }, eye: [13.9, 1.6, 4.9], target: [9.2, 0.75, 5.0],
       post: { exposure: 0.66 },
-      fix(t) { t[0] = clamp(t[0], 1.0, 11.0); t[2] = clamp(t[2], 1.5, 6.5); t[1] = 0.5 - 0.02 * t[0]; },
-      box() { }, dist: [1.0, 9], rock: 0.12,
-      lps: f => 34 * f,
-      sound: { trickle: 0.6, plunge: 0.1, hiss: 0.15, pitch: 1.15 }
+      fix(t) { t[0] = clamp(t[0], 2.0, 14.0); t[2] = clamp(t[2], 2.5, 8.0); t[1] = clamp(t[1], 0.3, 1.2); },
+      box() { }, dist: [1.0, 9], rock: 0.15,
+      lps: RIFFLE.lps,
+      sound: { trickle: 0.55, plunge: 0.2, hiss: 0.35, pitch: 1.0 }
     },
     spring: {
       label: 'Spring pool', sl: { mud: 1.5, gnd: [0.8,0.78,0.74], mirC: 0.3, exposure: 2.1, ambK: 3.4, canK: 0.7, canS: 0.5, canC: 0.44, canW: 0.1, sandK: 1, matU: 0, moss: 0.8, plM: [0.52, 0.70, 0.42, 0.14], watS: [0.5,0.7,1.5], watC: [0.2,0.3,0.2], sun: [0.10,0.84,-0.53], sunT: [1,0.97,0.9], ambT: [0.92,0.98,1.05], sunK: 1.6, hz: [0.62,0.7,0.7], hzA: 0.22, hz0: 2.4, hzL: 5, hzS: 0.5, shaft: 0.2, shaftL: 3, glow: 0.3, glowT: 1, foc: 0.2, focN: 0.7, focR: 0.5, back: 0.2, glint: 0.12, rimK: 0.2, mirK: 1.4, gSh: [1.05,0.98,0.92], gHi: [0.95,0.98,1.08], con: 0.75, aoK: 0.5, sat: 0.9, vig: 0.4 }, plants: 'spring', blurb: 'A sandy pool welling up from below, spilling through a gap', wood: SCENES.springWide.wood, setup: () => SCENES.springWide.setup(), release: () => SCENES.springWide.release(), simDt: 0.0018, warm: 6, fov: 0.8,
