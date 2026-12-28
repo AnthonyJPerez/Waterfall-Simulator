@@ -730,3 +730,25 @@ What the film has and ours had not:
   to loaf size and flat.
 - **A flat leaf card seen edge-on is a line of beads.** What is left of it is thinner than a dot and is hit or missed by chance. Within 5 degrees of that it fades (`window.EDGE_ON`).
 
+### Foam in the sun has light and dark in it (v131)
+
+- **The foot of a sunlit fall was flat white.** Not because there was too much white, but because nothing in it was grey. Brightness inside the foam at a fall's foot, films and ours scaled to the same size (0 to 255; the darkest 5 % up to
+  the brightest 2 %):
+
+| Picture | 5 % | 25 % | 50 % | 75 % | 98 % |
+|---|---|---|---|---|---|
+| film [5451130](https://www.pexels.com/video/5451130/), wide ledge | 148 | 190 | 213 | 223 | 231 |
+| film 128640, granite slide | 92 | 171 | 213 | 234 | 247 |
+| film [5580682](https://www.pexels.com/video/5580682/), middle fall | 102 | 182 | 219 | 242 | 253 |
+| film 5580682, right fall | 98 | 159 | 199 | 226 | 253 |
+| Ledge falls, version 130 | 126 | 207 | 227 | 240 | 248 |
+| Ledge falls now | 100 | 192 | 214 | 229 | 243 |
+
+- **Less light on the whole picture is not the cure.** At half the exposure the foot stayed flat, only darker: 36, 164, 218, 234, 243. Neither is a softer shoulder in the tone curve: it turned white to grey and brought no form back. Nor does
+  the foam's relief alone (`foN` 0, `swellH` 0.3): it moved the median by 1.
+- **Two things made it flat.** Taken apart layer by layer, the median was 227 with everything, 225 without drops, 225 without the falling sheet, and still 197 with the foam's own light off: the bubbles under the foam are nearly as bright as
+  the foam, so a gap in the foam shows white too. And the sun on both was up to 4 times full white, where the tone curve is level and the patterns in the foam, which were there all the time, are lost.
+- **So a limit, the same for every scene:** `whC` 1.8 is the most that the sun on foam and on the bubbles under it may be in the finished picture, 1 being full white. A camera that is set for sunlit water does the same. And `foC` widens
+  the span of the foam's own patterns: [exponent on clumps and grain, scale, exponent on relief, on or off].
+- **The limit goes by the sun that reaches a spot, not by the scene's sun.** For a whole scene it was wrong: Dribbly stream's foam lies in a patch of sun and fell from 186 to 154 (now 163; film 57400 about 175), and Forest creek's water turned bluer,
+  because less of its light was the sun's. Light from the sky is not touched.
