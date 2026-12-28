@@ -694,3 +694,5 @@ Of the dots of a picture where green is the strongest colour, how much red and b
 
 - **Beds come down with the water.** Film [5580682](https://www.pexels.com/video/5580682/) has no wall beside its pool: each bed ends somewhere else, a hand or two above the next. Ours ran as high as the main ledge on both sides, straight along the
   stream, and in a wide window the pool was a built basin. The phone's upright picture never showed it, so a scene is looked at in a wide window too.
+- **A floor of stones is read by its largest stones.** Garden falls' pool floor was 65, 58, 38 of 255 and read as brown gravel; the owner's film of the place has 94, 101, 98 and single grey-green stones as big as a loaf. The cobbles are now from fist
+  to loaf size and flat.
