@@ -117,7 +117,7 @@ float stones(vec2 p, out float id, out float kind){ float h=-9.; id=0.; kind=0.;
 float strewn(vec2 p, out float id, out float core){
   id=0.; core=0.; vec2 q=p/0.23+vec2(3.7,9.2), n0=floor(q); float best=0.;
   for(int k=0;k<9;k++){ vec2 n=n0+vec2(float(k-(k/3)*3)-1.,float(k/3)-1.); float e=hash12(n+vec2(5.3,2.7)); vec2 c=(n+0.5+0.6*(hash22(n+vec2(8.1,4.4))-0.5)-vec2(3.7,9.2))*0.23, d=p-c; if(dot(d,d)>0.045) continue;
-    if(length(c-vec2(10.42,5.22))<0.2) continue; /* (one lay flat against the big grey boulder's face) */ vec4 w=way(c); float deep=smoothstep(0.16,0.30,w.z-w.y), dn= w.x>0. ? 0.92*smoothstep(1.,0.,(w.x+0.8*(noise(c*1.3+4.)-0.5)-0.7+0.45*w.w)/mix(1.2,0.8,w.w)) : mix(0.42+0.4*smoothstep(-0.35,0.,w.x),0.22+0.5*smoothstep(-0.5,0.,w.x),deep);
+    vec4 w=way(c); float deep=smoothstep(0.16,0.30,w.z-w.y), dn= w.x>0. ? 0.92*smoothstep(1.,0.,(w.x+0.8*(noise(c*1.3+4.)-0.5)-0.7+0.45*w.w)/mix(1.2,0.8,w.w)) : mix(0.42+0.4*smoothstep(-0.35,0.,w.x),0.22+0.5*smoothstep(-0.5,0.,w.x),deep);
     if(e>dn) continue;
     float f=hash12(n+vec2(1.9,7.7)), R=mix(0.055,0.165,f*f)*(w.x<-0.1 ? 0.85 : 1.), a=e*41., ca=cos(a), sa=sin(a); d=vec2(ca*d.x+sa*d.y,-sa*d.x+ca*d.y); vec2 ab=vec2(R,R*mix(0.62,0.95,hash12(vec2(e*31.,3.7))));
     float h=worn(d,ab,R*mix(0.55,0.9,fract(e*17.3)),fract(e*7.9+f)); if(h>best){ best=h; id=fract(e*7.9+f); core=smoothstep(0.,0.35,h/R); } }
