@@ -60,6 +60,8 @@ The old sound was far too bright and thin wherever the trickle led. Only Ledge f
 ## What was tried and failed
 
 - **A dribble as the trickle of every scene** (clip 405137): 5.5 dB off the films, no better than the old sound. It is right for a dribble and wrong for a creek, hence two recordings and the flow between them.
+- **Loops at the level of the old ones, with nothing to hold their peaks:** the single drops of the drip recording stand so far above their mean that Dribbly stream and Desk fountain went over full scale at full flow
+  (0.02% of the time). What goes over 0.7 is now rounded off below 1 (`soft` in `14-sound.js`).
 - **A close, bright waterfall as the hiss** (348820): the same fault, too much at 4 to 8 kHz.
 - **The first step of a blow as its speed:** a blow takes two or three steps of the physics, so it came out too soft, and the pause of 0.08 s then swallowed the rest.
 - **A burble measured over the whole clip:** clips that end in silence came out with 5 to 10 dB. Leave the ends out.

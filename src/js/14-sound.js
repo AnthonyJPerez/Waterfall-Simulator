@@ -118,7 +118,10 @@ export const WaterSound = (function () {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
     ctx = ctx0 || newCtx(); if (!ctx) return; if (ctx.state === 'suspended') ctx.resume();
     master = ctx.createGain(); master.gain.value = 0;
-    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; master.connect(comp); air = ctx.createGain(); comp.connect(air); air.connect(ctx.destination); bus = comp;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; master.connect(comp); air = ctx.createGain();
+    // what goes over 0.7 is rounded off below 1: single drops and knocks stand far above the level of the water, and would crack at full flow. Below 0.7 nothing changes
+    const half = ctx.createGain(), soft = ctx.createWaveShaper(); half.gain.value = 0.5; soft.curve = Float32Array.from({ length: 2049 }, (_, i) => { const v = i / 512 - 2, a = Math.abs(v); return a < 0.7 ? v : Math.sign(v) * (0.7 + 0.28 * Math.tanh((a - 0.7) / 0.28)); }); comp.connect(half); half.connect(soft); soft.connect(air);
+    air.connect(ctx.destination); bus = comp;
     build(); // (loops: from prepare(), once the first picture is out. A tap before that finds none yet)
   }
   return {
