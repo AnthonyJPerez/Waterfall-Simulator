@@ -1003,7 +1003,7 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
     { const w = cur.ear || (cur.ear = { t: 0 }); w.t += dt; if (++mTick % 10 === 0) { const m = cur.water.heard(); if (m) { WaterSound.hear(w, m, w.t - (w.at || 0)); w.at = w.t; } }
       if (w.map && mTick % 3 === 0) { const p = L.pour, u = L.cfg.unit || 1, o = L.pourNew && cur.S.por, y = o && o.last ? o.last[1] - o.H : view.target[1]; WaterSound.mix(w, view, p[3] > 0 ? [p[0] * u, y * u, p[1] * u, o ? o.W : 0.5] : null, w.t - (w.was || 0), !heard); w.was = w.t; if (!heard) { heard = true; WaterSound.wake(); } } }
     // what knocked or went into the water just now (18c-stones-and-logs.js), as far off and as much to the side as it is from the eye
-    { const B = cur.S && cur.S.bod, u = L.cfg.unit || 1; if (B) for (const [what, d, v, p, sunk] of B.heard.splice(0)) { const [far, side] = heardAt(view, p); WaterSound.hit(what, d, v, u * far, side, sunk); } }
+    { const B = cur.S && cur.S.bod, u = L.cfg.unit || 1; if (B) for (const [what, d, v, p, sunk, on, D] of B.heard.splice(0)) { const [far, side] = heardAt(view, p); WaterSound[on ? 'meet' : 'hit'](what, d, v, u * far, side, sunk, on, D); } }
     const drew = drawFrame(view, n, now); // ((v75a))
     if (lifting && drew) { lifting = false; E.sent().then(() => { if (!lifting && !busy && !dead) unveil(); }); }
     { const U = cur.S && cur.S.uw, s = U && U.on && U.st; WaterSound.under(s ? s.share : 0, s ? s.m.air : 0); } // ((v105))

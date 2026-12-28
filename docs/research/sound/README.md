@@ -20,6 +20,7 @@
 - **Stones, pebbles and logs:** each blow and each plunge into the water is one recording, picked by chance from nine stones, nine woods, five plops and three splashes. The speed comes from the physics: what changed a
   thing's speed besides the water and its weight, summed over the steps that a blow takes (`blow` in `18c-stones-and-logs.js`). Loudness goes as size times speed over distance, pitch falls as size grows, and a blow under
   water is dull and faint. A thing speaks twelve times a second at most, and one picture lets the four strongest speak.
+- **What met what** counts too (`meet`): a stone that hits a log rings the log, and is faintly heard itself; two logs both ring; what is heavy also thuds on dry ground. Of two things that knock together only the lighter one speaks.
 - **A rock dropped with the Rock tool** splashes where the water is at least half as deep as the rock, thuds on dry ground, and does a little of both in between (`splash`).
 - **Off switch:** `window.SOUND_REAL = 0` before the page loads gives the sound that the page worked out itself up to version 122. A browser that can't read the recordings gets that one too.
 
@@ -102,7 +103,8 @@ In this order. Each step can be released by itself.
 
 1. **Sound from where the water is, by its physics:** done for version 131, above. Left: listen to it, and trees and rocks that stand between the water and the ear.
 2. **A recording for each kind of water:** two of each since version 131, five kinds. Left: fall onto rock, chute and riffle as kinds of their own, once there are recordings that differ enough.
-3. **Knocks by what meets what:** stone on stone, on gravel, on wet rock, on wood, log on log, in three sizes and two strengths. Jolt knows the pair. Then what lasts: logs that scrape and roll, gravel that rattles along the bed in a flood.
+3. **Knocks by what meets what:** which pair met is known since version 131 (`met` in `18c-stones-and-logs.js`, `meet` in `14-sound.js`). Left: recordings of stone on stone, on gravel and on wet rock, and of log on log, in three sizes and two strengths,
+   for stone on stone still sounds like stone on ground. Then what lasts: logs that scrape and roll, gravel that rattles along the bed in a flood.
 4. **The tools:** Dig, Pile, Pack, Smooth, Pour. (The Rock tool is done, above.)
 5. **The place:** wind in needles and leaves that follows the wind the plants move in, drips from wet rock, the echo of a gorge against that of a meadow. No animals, as in the picture.
 6. **Under water** (the Dive view): recordings from under water in place of slowed-down loops, and stones that click clearly there.

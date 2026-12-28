@@ -169,6 +169,10 @@ export const WaterSound = (function () {
     under(x, a) { if (!ctx || !loops || !layers || !(x > 0) && !sea) return; if (!sea) sea = seaMake(); if (Math.abs(x - seaX) < 0.03 && Math.abs(a - seaA) < 0.05 && (x > 0.99) === (seaX > 0.99) && (x > 0) === (seaX > 0)) return;
       if ((x > 0.5) !== (seaX > 0.5) && this.splash) this.splash(0.03, x > 0.5 ? 1.6 : 0.9); seaX = x; seaA = a; const t = ctx.currentTime, k = x * x * (3 - 2 * x); air.gain.setTargetAtTime(1 - k, t, 0.03); sea.out.gain.setTargetAtTime(0.95 * k, t, 0.03); sea.hum.gain.setTargetAtTime(k * (0.35 + 0.9 * a), t, 0.15); sea.bub.gain.setTargetAtTime(k * (0.10 + 1.2 * a), t, 0.15); },
     get sea() { return { x: seaX, a: seaA, on: !!sea }; },
+    // meet(what, d, v, far, pan, sunk, on, D): a stone or a log d metres across knocks at v m/s against `on` ('stone', 'wood' or 'ground'), D metres across. A log rings whoever strikes it, two logs both ring, and what is heavy thuds on dry ground too
+    meet(what, d, v, far, pan, sunk, on, D) { const g = k => Math.min(0.9, 12 * d * v / Math.max(far, 0.2)) * k * (1 - 0.85 * (sunk || 0));
+      if (what === 'stone' && on === 'wood') { this.hit('wood', D, v, far, pan, sunk, g(0.7)); this.hit('stone', d, v, far, pan, sunk, g(0.35)); return; }
+      this.hit(what, d, v, far, pan, sunk); if (on === 'wood') this.hit('wood', D, v, far, pan, sunk, g(0.5)); if (on === 'ground' && !(sunk > 0.05) && d > 0.08) this.hit('thud', d, v, far, pan, 0, g(Math.min(1, d / 0.3))); },
     // hit(what, d, v, far, pan, sunk): something d metres across knocks at v m/s ('stone', 'wood') or goes into the water ('in'), far metres from the ear, pan -1 (left) to 1; sunk: the share of it under water.
     // Of what a blow holds, the same share is heard at any size, so the pressure goes as size times speed over distance. Pitch falls as size grows, nearly 1 to 1 (stones: Thorne 1985; docs/research/sound/)
     hit(what, d, v, far, pan, sunk, loud) {
