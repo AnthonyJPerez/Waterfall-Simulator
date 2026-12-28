@@ -247,6 +247,10 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   - The light of foam, not of the sky alone. In the sky's light Forest creek and Rock shoals got a lavender veil.
   - Patches 8 cm wide with clear gaps between, for eddies come up in bursts. An even cover looked like milk.
   - Finer grains near the eye (from 2.5 mm) and a fifth of the cover seen from straight above. With 7 mm and three fifths the clear water over Rock shoals' red stones at 480 L/s looked as if wool lay on it.
+  - Only stirring that has reached the surface (`grown`, fourth number of `fcA`: how far back it is looked for, 0: not at all). Friction stirs water at its bed, and that grows upward at about 0.4 of the shear speed, so it
+    takes 2.5 h^(7/6) / (sqrt(g) n) metres of way to come through: 9 cm for a centimetre of water. The first rule took friction where the water is. So the water that had just left Dribbly stream's still pool and sped up over the
+    roots got a grey veil, where clip 57400 shows it clear as glass with the brown wood under it. Now the friction of the way behind counts, two looks half a metre back at most, never more than on the spot. The gravel stream's
+    riffle gets a little darker by it (middle 131 of 255 for 144) and as grainy (0.22).
   Forest creek at 74 L/s changes in 9% of its dots, mostly in the runs between the drops; Garden falls at 34 L/s not to be seen, because its pools are calm.
 - **What failed before: small mirroring facets,** a tilt by chance for every dot or two. In motion it read as confetti: pale blue bits with hard edges, evenly strewn over clear water as well. The change from picture to picture, over the
   spread in time, was 0.98 (real riffles 0.75 and 0.89), and on Rock shoals' clear slab at 120 L/s the facets mirrored the trees as round green spots. Part of the photo's grain is the phone's own sharpening.
