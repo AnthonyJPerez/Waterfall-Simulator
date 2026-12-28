@@ -73,7 +73,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       post: { exposure: 0.85 }, dof: 0.01,
       fix(t) { t[0] = clamp(t[0], 0.1, 2.3); t[2] = clamp(t[2], 0.3, 1.3); t[1] = clamp(t[1], 0.0, 0.45); },
       box() { }, dist: [0.12, 3], rock: 0.03,
-      sound: { trickle: 0.7, plunge: 0.05, hiss: 0.03, pitch: 1.5 }
+      sound: { trickle: 0.6, plunge: 0.32, hiss: 0.03, pitch: 1.1 } // (one curtain into a pool: water on water, lower and fuller than trickles over a log)
     },
     // (no-falls scenes) lps: litres a second put into the scene at a flow setting (each puts its water in through the bed)
     braid: {

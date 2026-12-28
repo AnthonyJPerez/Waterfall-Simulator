@@ -55,6 +55,10 @@ How far each scene's mix is from the films of the same kind of water, over the o
 
 Under water (the Dive view) the same recordings run slowed down, as the old ones did: 2 to 3 dB quieter than before.
 
+**Dribbly stream since version 124** is one curtain, half a litre a second falling 9 cm into a pool, in place of trickles over a log. There is no film with sound of that, so the yardstick is five free recordings of small falls
+and spouts into water (Freesound 98454, 218844, 276279, 399137 and 137749). Their mean, in the octaves from 250 Hz to 8 kHz: -24, -11, -5, -5, -7, -13 dB, with a burble of 2 to 6. The levels made for the trickles were 9.7 dB off
+(too little at 500 Hz to 1 kHz, too much at 4 to 8 kHz, burble 7.6). With more plunge and a lower pitch it is 3.5 dB off, burble 3.8, and as loud as it was. The five differ from their mean by 1 to 4 dB in each octave.
+
 The old sound was far too bright and thin wherever the trickle led. Only Ledge falls was nearer before. There is no film with sound for Desk fountain, Dribbly stream, Spring pool and Rock shoals.
 
 ## What was tried and failed
