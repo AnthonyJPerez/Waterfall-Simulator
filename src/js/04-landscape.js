@@ -2105,7 +2105,7 @@ var<workgroup> wn: atomic<u32>;
   // ((v75b) the saved water: the solver's state held in this closure (not in textures), read and put back
   L.tmNames = () => [[pNcSrc, 'sources'], [pNcClk, 'clock'], [pImpB, 'landing spread'], [pAir, 'air']].concat(flP ? [[flP.lip, 'lips'], [flP.ret, 'lips back'], [flP.dep, 'landings in'], [flP.depC, 'landings in'], [flP.cur, 'curtain'], [flP.one, 'water steps']] : [], KN.k ? [[KN.k.strip, 'water steps'], [KN.k.lean, 'water steps'], [KN.k.pair, 'water steps'], [KN.k.tile, 'water steps'], [KN.k.list, 'water lists'], [KN.k.red, 'water lists'], [KN.k.fall, 'water lists'], [KN.k.acc, 'lip accounts']] : [], E._ripk ? [[E._ripk, 'rings']] : []); // ((v87) for Measure)
   L.__js = { get: () => ({ ncAmax, ncN, ncReading, flsQ: FLS.Q, flsN: FLS.n, flsMode: FLS.mode, flsStats: Object.assign({}, FLS.stats) }),
-    set(o) { NC1.allOn = 8; if (o.ncAmax != null) ncAmax = o.ncAmax; if (o.ncN != null) ncN = o.ncN; if (o.flsQ != null) FLS.Q = o.flsQ; if (o.flsN != null) FLS.n = o.flsN; if (o.flsStats) Object.assign(FLS.stats, o.flsStats); } };
+    set(o) { NC1.allOn = 8; KN.dirty = true; KN.tkN = -1; if (o.ncAmax != null) ncAmax = o.ncAmax; if (o.ncN != null) ncN = o.ncN; if (o.flsQ != null) FLS.Q = o.flsQ; if (o.flsN != null) FLS.n = o.flsN; if (o.flsStats) Object.assign(FLS.stats, o.flsStats); } };
   { const clr = L.clearWater; L.clearWater = function () { clr(); if (FLS.acc) { for (const t of [FLS.acc.a, FLS.acc.b, FLS.lipW, FLS.cur.a, FLS.cur.b]) E.clear(t, [0, 0, 0, 0]); E.clear(FLS.lipI, [-1, 0, 0, 0]); } if (FLS.P && FLS.P.fallsReset) FLS.P.fallsReset(); }; }
   // ---------- (v66) end ----------
 
