@@ -1,6 +1,6 @@
 // The page's sound: recordings of real water, stone and wood (assets/sound/; THIRD-PARTY.md says whose), mixed live from what the water and the things in it are doing.
 // Five loops for the water (drip, pool, trickle, plunge, hiss), mixed by one rule for every scene from the power the water loses in each place (ears), one for what scrapes and rolls over
-// the ground (rub), and single hits for what knocks or goes in.
+// the ground (rub), and single hits for what knocks, goes in or is dug.
 // docs/research/sound/ has the plan and what each recording measures.
 //
 // window.SOUND_REAL = 0 before the page loads, or a browser that can't read the recordings, gives the sound the page made itself up to v122. Real brook sound is mostly thousands of small air
@@ -175,7 +175,7 @@ export const WaterSound = (function () {
   // level(w, db, sec): how loud to play what is db loud at the ear, in dB below full scale. What lasts is squeezed to a quarter round 70 dB(A), or a phone could not play a desk fountain and a waterfall (43 and 79 dB(A)) both; what changes is heard
   // whole at first, and the ear gets used to it over 40 seconds. w is what is kept of the scene
   function level(w, db, sec) { if (db < 0) return -99; w.used = w.used == null ? db : w.used + (1 - Math.exp(-sec / 40)) * (db - w.used); return -24 + within((w.used - 70) / 4, -8, 5) + within(db - w.used, -30, 9); }
-  let rubs = 0; // (how loud the loop of rub is now)
+  let rubs = 0, next = 0; // (how loud the loop of rub is now; when the next stroke of a tool may be heard)
   return {
     start, prepare, get ready() { return !!layers; },
     get on() { return on; },
@@ -202,6 +202,9 @@ export const WaterSound = (function () {
     rub(list) { const L = layers && layers.gravel; if (!L || !list.length && !rubs) return; let all = 0, mid = 0; const t = ctx.currentTime;
       for (const [W, far, pan, sunk] of list) { const p = W * ((1 - (seaX > 0.5 && sunk > 0.5 ? 0 : 0.85 * sunk)) / Math.max(far, 0.2)) ** 2; all += p; mid += p * pan; }
       const g = Math.min(0.5, Math.sqrt(LAWS.rub * all)); L.g.gain.setTargetAtTime(g, t, g > rubs ? 0.03 : 0.12); rubs = g; if (all) L.two.forEach((v, i) => v.pan.pan.setTargetAtTime(within(mid / all + (i ? 0.15 : -0.15), -1, 1), t, 0.05)); },
+    // work(tool, d, pan, deep): Dig, Pile or Pack goes on, d metres wide, in water `deep` metres deep; called with every dab. A spade goes in twice a second, however fast the dabs come. (Smooth rubs: 19-play.js gives it to rub)
+    work(tool, d, pan, deep) { const t = ctx ? ctx.currentTime : 0, [what, loud, wait] = { dig: ['spade', 0.35, 0.5], pile: ['heap', 0.35, 0.45], pack: ['thud', 0.3, 0.36] }[tool] || []; if (!what || t < next) return; next = t + wait * (0.85 + 0.3 * Math.random());
+      const wet = Math.min(1, 2 * deep / d); this.hit(what, d, 1, 1, pan, wet, loud * (1 - 0.85 * wet)); if (wet > 0.1 && tool !== 'pack') this.hit('in', 0.15 * d, 1, 1, pan, 0, loud * wet); },
     // ((v103)) splash(R, U, deep, pan): a rock of radius R metres comes down at U m/s where the water is `deep` metres deep. Water as deep as half the rock takes all of the blow; on dry ground it is a thud and a knock
     splash(R, U, deep = R, pan = 0) {
       const wet = Math.min(1, deep / R), loud = 0.25 + 0.45 * Math.min(1, Math.sqrt(R / 0.12)); if (shots && wet < 0.9) { this.hit('thud', 2 * R, U, 1, pan, 0, loud * (1 - wet)); this.hit('stone', 2 * R, U, 1, pan, 0, 0.4 * loud * (1 - wet)); if (wet < 0.05) return; }
