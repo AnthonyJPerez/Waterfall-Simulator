@@ -1,5 +1,29 @@
 # Versions
 
+## v128 (28 December 2026)
+
+Small water, fourteenth part: a creek one can step across, under ferns and moss. `dist/creek-lab.html` sha256 `640cf0cb2801b0c50a9c7659a7433938df354d87752747a52fd0aca1c785878f`
+
+Forest creek
+- A new place after the owner's film creek-through-ferns: 6.4 x 4.8 m, 15 litres a second (it was 74, seen from ten metres away). Its bed winds, 0.24 to 0.9 m wide, and comes down 1.7 m in a dozen or so uneven steps, most of 5 to 20 cm, between stones under thick moss, sword ferns, broken old wood and soil with leaves. No switch.
+- Moss can wrap a stone down its steep sides (`mosF`, 0: only what lies fairly flat).
+- Old fallen wood has a ragged skin, splintered ends of brown heartwood and slabs split off beside it (`old` in the plant list).
+
+Plants, in every scene
+- Bushes and young alders are made of single leaves, each hanging its own way, not of flat pictures of whole sprays.
+- Alder trunks in a thicket are as dark as in the owner's photo (`alder*brown`).
+- A thicket of ferns, salal, huckleberry and saplings stands behind Garden falls, Ledge falls, Small creek and Rock shoals, where bare trunks stood like boards (about sixty rows in each scene's plant list).
+
+Rock slide
+- The sun on its slabs is softer and the sky's light stronger, closer to the film (`sunK` 0.98 and `ambK` 4.9; 1.25 and 4.4 before).
+
+Water, in every scene
+- A trickle over a dam runs in bright glassy threads (`K.wfm[3] = 0`: as before).
+
+Speed
+- The boulder scans and ground scans that only the old Forest creek used are gone: 3 MB less to load.
+- On one desktop card a picture costs 3 % more at most behind the thickets, 5 % more in the gravel stream with the view still, and 9 to 12 % less in Forest creek. Forest creek opens in 11.8 seconds on a first visit (14.7 before). Not measured on a phone.
+
 ## v127.1 (28 December 2026)
 
 A fix to v127, which opened slowly on PCs. The picture is the same. `dist/creek-lab.html` sha256 `00357834ca460d6d92f07d4556b9c970d4aa71d99e487663fc95330b1b7218c3`
