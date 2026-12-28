@@ -148,7 +148,7 @@ float genTerrain(vec2 p){ float sd=traySd(p); if(sd>0.08) return 0.; float b=bow
 void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam, float dt, float t){
   float sd=traySd(p);
   if(t<0.001){ if(sd<-0.1 && B<0.3) d=max(d,0.3-B); }
-  { vec2 q=p-WELL; if(dot(q,q)<0.12*0.12 && uFlow>0.01) d+=0.075*uFlow*0.001*316.23/(3.1416*0.12*0.12)*dt; } // ((v76) L/s to scene units^3/s: 1 / unit^2.5)
+  { vec2 q=p-WELL; if(dot(q,q)<0.12*0.12 && uFlow>0.01) d+=0.14*uFlow*0.001*316.23/(3.1416*0.12*0.12)*dt; } // (0.14 L/s at the slider's 1 since v127, was 0.075: so little clings to the slate and hardly shows. (v76) L/s to scene units^3/s: 1 / unit^2.5)
   // the pump takes back what runs into the bowl, holding the pool at its level. It has to do that gently and evenly:
   // cutting every crest above the level on every step flattened each ripple within a few centimetres
 #ifndef POOL_RELAX
