@@ -357,7 +357,8 @@ Rock slide after film [128640](https://www.pexels.com/video/128640/): a pool on 
   right 106, 99, 89. The first version had 213, 211, 207, one tone over a whole slab, and streaks eleven times as long as wide, which read as brush strokes from 2.5 m and as
   fur on the walls of the cracks. Now 170, 166, 147 (121 to 198): the tone goes from slab to slab (`bas`) and within each, no streak is more than three times as long as wide,
   and the relief of the dry banks is as coarse. Rock in the shade beside the fall: 36, 31, 26 before, 71, 58, 47 now, half from the paint, half from the sky's light (`ambK` 4.4,
-  before 3.2).
+  before 3.2). On a real card the slabs still came out a little pale (178, 173, 165 and 170, 163, 149; the clip's 166, 156, 143 and 159, 148, 136), so since v128 the sun gives a
+  fifth less and the sky a tenth more (`sunK` 0.98, `ambK` 4.9): same boxes in the container 164, 159, 151 to 158, 153, 146 and 147, 144, 120 to 135, 133, 111.
 
 ## Rock in the shade gives back what lies across from it (v125)
 
