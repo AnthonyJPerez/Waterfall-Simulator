@@ -124,7 +124,8 @@ shader (`WATER_FS` in `18-look.js`) is marked. Such a shader gets a second text 
 marks, `spirv-opt --convert-relaxed-to-half` carries them out, naga writes the WGSL (`half` in `tools/lib/convert.js`). The page uses it only for the
 trimmed copy of the shader, only where the chip has `shader-f16`, and only if the chip's own clock finds it quicker (`halfTurn` in `03-engine.js`;
 `window.GPU_HALF = 0` never, `1` always). Each such shader is timed and chooses by itself, one after the other, about 72 pictures each (`E.halves`; Measure lists the times). In versions 121 and 122
-there was one choice for all, and the water's passes, once there were two, kept starting each other's timing again, so every chip stayed in full.
+there was one choice for all, and the water's passes, once there were two, kept starting each other's timing again, so every chip stayed in full. Up to version 123 a pass
+was timed from its own start to its end. A phone's chip starts a pass while the ones before it still run, so the water's bed, 1.9 ms by itself, read 17.7, and which copy looked quicker was luck. Now a pass counts from the end of the one before it.
 
 Half holds about three digits, from 0.00006 to 65,504. So don't mark positions, distances along the view, normals, growing time, wave phases, or what
 something small is divided by: 0.001 times 0.001 is 0 in half, and 0 divided by 0 draws black dots. An operation stays in full as soon as one number in
@@ -158,6 +159,10 @@ Why three: a phone's chip has room for 64 numbers beside each dot, and works on 
 moved to memory and back for every dot. Half precision doesn't cure that. Each part by itself needs fewer. In milliseconds for Small creek's water at 720 x 1384 on a phone with an Arm Mali chip:
 31.2 in one piece, 19.0 in two (patterns first), 16.7 in three as here. On a desktop graphics card 0.38, 0.25 and 0.22. A cut between the bed and the mirrors was as fast, but the mirrors then read a rounded bed and slope, and 3% of the dots changed.
 
+**More passes were tried (December 2026) and don't pay.** The foam's net and the mirrors each in a pass of their own drew the same picture. On that phone the changed parts took 11.5 in place of 12.6 ms, and in the running page, in turns, all
+of it was within 2 ms of 70 whichever way. With half precision, which saves about as much by itself, 0.3 ms were left of it. A desktop card needed 16 to 63 us more for the water, and the picture 8 MB more at 720 x 1384. The net is sums, not
+texture reads: with its reads all at one place it took 0.2 ms less of 3.3. A map of the nearest and farthest thing in each 8 x 8 dots gave the mirrors the very same image with fewer looks: it saved 0.8 ms and cost 1.3 to make.
+
 The layers belong to one texture whose layer 0 is the scene without the water. That way all need one binding, because a shader may read no more than 16 textures and the water's does.
 `E.tex(w, h, { layers: 13, first: [5, 9] })` makes such a texture: it is its own first layer, `t.lay[i]` are the single layers to draw into, `t.all` is what a `sampler2DArray` reads, and `t.first` holds views of
 its first 5 and first 9 layers alone, since a pass may not read a layer it draws into. Four layers of `rgba16f` are the most that every card can draw into at once (32 bytes a dot), and all three sets are full: two
@@ -165,6 +170,10 @@ shares from 0 to 1 are packed into one number (`both` packs, `two` unpacks). A v
 
 The last part writes every dot, also where there is no water (there it takes layer 0). So the picture need not be loaded before it. Where all four dots of a 2 x 2 block are dry, each part returns at once. Layer 0 is copied from the
 kept ground only when that changed: `GK.v` in `18-look.js` counts its changes, so whatever draws into `GK.t` has to count too.
+
+**Timing two ways on a phone.** Its clock moves by a quarter within a minute or two: one unchanged frame read 52 and then 42 ms. So let the ways take many short turns while the page runs, in an order that comes back (A B B A), and time what doesn't change beside
+them: where that grew as well, it was the clock. A pass begins while the ones before it still run, so count it from the end of the one before. And look at the running page, not only at a frame by itself: at 14 pictures a second in Small creek
+moving the water, drops and foam took 32 of 70 ms, because a slow picture has more water to move, and drawing it 27. In a frame for 30 pictures a second it is 15 and 21. So a millisecond saved in a slow picture shortens it by nearly two.
 
 What lies over the water (the falling sheet, drops, a rock's splash, poured water, the view under water) bends the scene with its water in it, so it can't draw into that same picture. The picture used to be copied for it, then
 loaded and stored once for the sheet and once more for the drops. Now it stays where it is (`GS` in `18-look.js`), and `over` starts one pass into layer 5, which the water is done with by then: first the picture as it is (`pPut`), then all
