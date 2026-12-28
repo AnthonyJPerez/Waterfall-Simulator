@@ -22,8 +22,8 @@ Sizes below are by eye. Nothing has been measured on these yet.
 | [gorge-ledge.mp4](gorge-ledge.mp4) (3.4 s), [gorge-ledge-sharp.jpg](gorge-ledge-sharp.jpg), [gorge-ledge-blurred.jpg](gorge-ledge-blurred.jpg), [gorge-ledge-wide-blurred.jpg](gorge-ledge-wide-blurred.jpg) | A river in a rocky gorge, a low fall across it, full sun | How white ends in a pool: it fades into a pale green cloud below the surface, then into clear green water, with no hard edge. Far larger than our small scenes, so use the look and not the sizes | Ledge falls (look only) |
 | [chute-between-boulders.mp4](chute-between-boulders.mp4) (2.5 s) | A river squeezed through a gap between boulders | Clear as it bends over the edge, white soon after; spray along the rock at the sides | Rock slide (look only) |
 | [boulder-weir-sharp.jpg](boulder-weir-sharp.jpg) | A row of boulders across a cobble river | Lumpy clear water over the stones, white only just past where it lands, single drops above it | Forest creek |
-| [cobble-riffle-sharp.jpg](cobble-riffle-sharp.jpg) | A riffle over cobbles, seen against the sun, a log jam behind | The bright patches are the sun and sky on small waves, not foam; the run in front is clear and brown | Braided gravel stream, Forest creek |
-| [cobble-chute-blurred.jpg](cobble-chute-blurred.jpg) | A quick, shallow river over cobbles | Where the quick water goes between stones | Braided gravel stream |
+| [cobble-riffle-sharp.jpg](cobble-riffle-sharp.jpg) | A riffle over cobbles, seen against the sun, a log jam behind | The bright patches are the sun and sky on small waves, not foam; the run in front is clear and brown | Gravel stream, Forest creek |
+| [cobble-chute-blurred.jpg](cobble-chute-blurred.jpg) | A quick, shallow river over cobbles | Where the quick water goes between stones | Gravel stream |
 | [mossy-fan-blurred.jpg](mossy-fan-blurred.jpg) | A tall fall that spreads over a mossy face in ribbons | How one stream splits into many, with moss between them. Much larger than our scenes | None yet |
 
 ## Before measuring on them

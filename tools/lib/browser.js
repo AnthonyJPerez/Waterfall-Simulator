@@ -14,7 +14,7 @@ let pw; try { pw = require('playwright-core'); } catch (e) { pw = require('playw
 const HW = process.env.CREEK_GPU ? process.env.CREEK_GPU === 'hw' : process.platform === 'win32';
 const CHROME = [process.env.CREEK_CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/opt/pw-browsers/chromium'].find(f => f && fs.existsSync(f));
 const ARGS = ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--disable-gpu-watchdog'].concat(HW ? [] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox']);
-const SCENES = { desk: 'Desk fountain', falls: 'Ledge falls', creek: 'Forest creek', garden: 'Garden falls', brook: 'Small creek', dribble: 'Dribbly stream', braid: 'Braided gravel stream', spring: 'Spring pool', slide: 'Rock slide', shoal: 'Rock shoals' };
+const SCENES = { desk: 'Desk fountain', falls: 'Ledge falls', creek: 'Forest creek', garden: 'Garden falls', brook: 'Small creek', dribble: 'Dribbly stream', braid: 'Gravel stream', spring: 'Spring pool', slide: 'Rock slide', shoal: 'Rock shoals' };
 
 let browser = null;
 const start = async () => browser ??= await pw.chromium.launch({ headless: true, args: ARGS, ...(CHROME ? { executablePath: CHROME } : {}) });

@@ -51,7 +51,7 @@ How far each scene's mix is from the films of the same kind of water, over the o
 | Forest creek | 2.1 | 2.2 | a creek, creek through ferns |
 | Garden falls | 8.1 | 3.5 | garden fall |
 | Small creek | 5.8 | 2.0 | a creek, creek through ferns |
-| Braided gravel stream | 11.2 | 2.6 | a creek, creek through ferns |
+| Gravel stream | 11.2 | 2.6 | a creek, creek through ferns |
 | Rock slide | 5.8 | 3.0 | forest cascade, chute between boulders |
 | **Mean** | **5.6** | **2.6** | |
 
