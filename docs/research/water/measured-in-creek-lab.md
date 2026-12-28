@@ -186,6 +186,9 @@ length. The bubble map in more parts should cure that, at the price of a pass fo
 - **Foam on thin water that runs faster than its own waves is rags, not a net** (5580682, below its ledge). In such water (Froude number over 1, shallower than 8 to 25 cm) our white strands closed to
   rings round clear holes, all of one size, like a giraffe's coat, over the whole of Rock shoals' shallow run. A net needs foam that lies still long enough to drain into threads. `torF: 1` tears it up there
   (0: as before), in every scene; judged by eye beside the film.
+- **From very near there are no patches, only bubbles.** A bubble 5 mm wide covers about 9 dots of the picture on Desk fountain's pool and 7 on Dribbly stream's from near. Foam of one or two bubbles' thickness drawn there
+  as a stirred patch was a grey, blurred film (Desk fountain at 0.28 L/s). Between 6 and 12 dots a bubble it now gives way to the single bubbles, which are drawn by themselves (`bbN: [0, 6, 12]`: patches from near too).
+  Drawn as cells of bubbles instead it failed: rims cut up by the grain, or open polygons, and hard-edged rafts in Dribbly stream.
 - **Failed:** foam that stays closed on thin fast water from 0.8 of its surface covered on (meant for the smooth grey humps on Garden falls' lower ledge at 136 L/s, which are still there): flat white patches
   with hard edges lay on the stones in front of Rock shoals at 480 L/s, like paint. Rafts cut out of the pattern of cells, or the net gathered in patches (both look like fishing nets); flecks of one tone with a clean outline (scraps of paper); foam that jumps
   from none to all within a cell.
