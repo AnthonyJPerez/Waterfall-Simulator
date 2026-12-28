@@ -243,6 +243,9 @@ float hollow(vec2 p){ vec2 q=(p-vec2(1.13,1.09))/vec2(0.24,0.23); return smooths
 #define CANOPY_SKY 1.
 #define CANOPY_GLOW 0.7
 #define CANOPY_AUTUMN vec3(2.0,0.92,0.22)
+// ((v129) what the water mirrors is a photograph of a green wood with blue sky in it: over a brown bed the upper pool was a green mirror. Here it keeps
+// its light and takes the turned wood's brown. Film 57400: 85, 61, 42)
+#define MIRROR_TURNED vec4(1.55,1.08,0.78,0.88)
 #define SKY_NOTCH vec2(1.,0.)
 #define SKY_LANE 0.30
 #define OUT_SHADE vec4(0.92,0.86,0.85,0.10)

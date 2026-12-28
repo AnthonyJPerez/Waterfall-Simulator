@@ -394,6 +394,11 @@ Dribbly stream after film [57400](https://www.pexels.com/video/57400/): two moss
 - **The wood behind stands in its own shade (v129, `OUT_SHADE`).** The bank behind the far pool lay in full sun, a pale beige band across the top of the picture, 154, 130, 79 as shown. In the film it is 90, 62, 45.
   Shade on the ground alone left 152, 127, 78: half of that light came from the still water that is drawn past the plot's edge, which mirrors an open sky at a grazing angle. It takes the same shade now. How it was found: the band
   stayed when the water's surface was left out (`dbg` 71) and went when the ground's colour or its light was drawn alone (`dbgG` 1, 2), so it was something added after both.
+- **From the bank, a pool is what it mirrors (v129).** Seen from 19 degrees the upper pool was a green mirror with a patch of blue sky in it, 57, 59, 30 as shown, over a bed that was as brown as the film's. In film 57400 it is
+  85, 61, 42: a beech wood in autumn turns as a whole. Turning the drawn wood's crowns changed nothing there, and neither did two redcedars in place of mossy maples: outside the picture the water mirrors a photographed sky (`uSky0`), and that
+  one shows a green wood. In this scene the photograph keeps its light and takes the leaves' brown (`MIRROR_TURNED`).
+- **Leaves on water need edges by share, and height (v129).** Cut out dot by dot and lying flat, a leaf seen from the bank was a dark stroke one dot high with stairs at its ends. Now each dot is covered by the share the leaf has of it, the leaf
+  is folded along its middle like a little boat, and some show their pale underside. Most of them float before the fall, as in the film; a thousand of them, 4 cm each.
 - **A tint for the soil browns the moss (v129, `mosG`).** `gnd` takes the green out of the mud (1.22, 0.95, 0.92) and did so with the moss, too. The film's moss has as much green as red (69, 69, 40 to 101, 101, 54).
 - **Old wood under water is brown, not grey (v129).** The sill the water goes over had 0.13, 0.105, 0.086 at its brightest, grey under a warm sun's shade. In the film the wood and leaves under the lip are dim but warm: red 1.75 times that, blue half.
 - **The light is warm, the shade is not.** The film's pool bed is 71, 48, 42; ours was 59, 41, 18, because sun, ground and water each took blue away.
