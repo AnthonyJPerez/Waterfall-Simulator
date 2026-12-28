@@ -2099,6 +2099,30 @@ void main(){ ivec2 N=textureSize(uState,0), c=ivec2(gl_FragCoord.xy), g=ivec2(24
       earLast = { w, h, size: [cfg.domain[0] * u, cfg.domain[1] * u], unit: u, falls, runs }; L.metN++; });
     return earLast;
   };
+  // where wet rock drips, for 14-sound.js: 24 x 16 places again. An edge drips when the ground falls away from it steeper than 60 degrees by 3 cm or more, it has been wet (map: the wet map of 18-look.js; dry: the seconds after which it calls rock dry)
+  // and no water runs over it now. What runs off is the film that the last water left on the face, H high, t seconds ago: it thins as sqrt(nu H / (g t)) (Jeffreys 1930), so a metre of edge lets go of sqrt(nu / g) / 3 (H / t)^1.5 m3 a second.
+  // Left half: what lands on rock; right half: in water. Each [m3/s, x how far it falls, x how high it lands, metres of edge]
+  const pDrips = E.program(`#version 300 es
+precision highp float; precision highp sampler2D;
+in vec2 vUV; out vec4 o; uniform sampler2D uState, uB, uWm; uniform vec4 uK;
+void main(){ ivec2 N=textureSize(uState,0), c=ivec2(gl_FragCoord.xy), g=ivec2(24,16), M=N-1; bool pool=c.x>=g.x; if(pool) c.x-=g.x; ivec2 p0=c*N/g, p1=(c+1)*N/g; vec4 a=vec4(0.); float dx=uK.x, u=uK.y;
+  for(int j=p0.y;j<p1.y;j++) for(int i=p0.x;i<p1.x;i++){ ivec2 k=ivec2(i,j); vec4 w=texelFetch(uWm,k,0); float wet=max(clamp(w.y,0.,1.),fract(w.z)); if(wet<=0.) continue;
+    vec4 s=texelFetch(uState,k,0); if(s.x*u>0.001&&length(s.yz)*sqrt(u)>0.02) continue;
+    float t=max(5.,(1.-wet)*uK.z), b=texelFetch(uB,k,0).r;
+    for(int d=0;d<4;d++){ ivec2 e=d==0?ivec2(1,0):d==1?ivec2(-1,0):d==2?ivec2(0,1):ivec2(0,-1), q=k+e, back=k-e; if(q.x<1||q.y<1||q.x>=M.x||q.y>=M.y||back.x<0||back.y<0||back.x>M.x||back.y>M.y) continue;
+      float h=texelFetch(uB,q,0).r; if((b-h)*u<1.7*dx||(texelFetch(uB,back,0).r-b)*u>dx) continue;
+      for(int n=0;n<48;n++){ ivec2 r=q+e; if(r.x<1||r.y<1||r.x>=M.x||r.y>=M.y) break; float f=texelFetch(uB,r,0).r; if((h-f)*u<dx) break; h=f; q=r; }
+      float H=(b-h)*u, D=max(texelFetch(uState,q,0).x,0.)*u; if(H<0.03||(D>0.005)!=pool) continue;
+      float x=H/t, v=1.135e-4*x*sqrt(x)*dx; a+=vec4(v,v*H,v*(h*u+D),dx); } }
+  o=a; }`);
+  let dripT = null, dripAsk = false, dripLast = null;
+  L.wets = function (map, dry) {
+    if (!map || dripAsk) return dripLast;
+    if (!dripT) dripT = E.tex(48, 16, { fmt: 'rgba32f', nearest: true }); const u = cfg.unit || 1; dripAsk = true;
+    E.pass(pDrips, { uState: L.state.a, uB: L.simB, uWm: map, uK: [dx * u, u, dry, 0] }, dripT);
+    E.read(dripT, 48, 16, b => { dripAsk = false; const n = 4 * 24, q = new Float32Array(2 * n * 16); for (let j = 0; j < 16; j++) for (const s of [0, 1]) for (let i = 0; i < n; i++) q[(s * 16 + j) * n + i] = b[(2 * j + s) * n + i]; dripLast = { w: 24, h: 16, size: [cfg.domain[0] * u, cfg.domain[1] * u], unit: u, q }; }, () => { dripAsk = false; });
+    return dripLast;
+  };
   // the lie of the ground for the echo of the place (14b-echo.js), once: its height in metres, the mean of 8 x 8 looks in each of 64 places across and as many down as keep them square
   const pLay = E.program(`#version 300 es
 precision highp float; precision highp sampler2D;

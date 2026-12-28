@@ -20,7 +20,7 @@ export const Water = function (cur) {
     draw(view, n, simDt) { return window.LOOKS && window.LOOKS.simple && cur.S && cur.S.frame(view, n * simDt, def) ? 'simple' : null; },
     // what tools, sound and gameplay ask of it
     pick: (view, ndc, exact) => L.pick(view, ndc, exact),
-    heard: () => L.heard(), lay: () => L.lay(),
+    heard: () => L.heard(), wets: (map, dry) => L.wets(map, dry), lay: () => L.lay(),
     async sample(pts) { const c = await L.readCore(); return pts.map(([x, z]) => { const i = Math.min(c.w - 1, Math.max(0, Math.floor(x / c.dx))), j = Math.min(c.h - 1, Math.max(0, Math.floor(z / c.dx))), k = j * c.w + i;
       return { depth: c.d[k], vx: c.u[k], vz: c.v[k] }; }); },
     // top-down textures for three.js materials (as ExternalTextures): solver state, water surface height, ground height

@@ -1004,8 +1004,8 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
     // sound follows the water itself: every tenth picture reads back the power it loses in each place (L.heard), and every third works out what of that is heard from where the eye is now (WaterSound.mix).
     // ((v63b) nothing is heard of a scene until its first read-out after the fill is back; its first mix is then set at once and faded in)
     { const w = cur.ear || (cur.ear = { t: 0 }); w.t += dt; if (++mTick % 10 === 0) { const m = cur.water.heard(); if (m) { WaterSound.hear(w, m, w.t - (w.at || 0)); w.at = w.t; } }
-      // once, as the scene opens, what stands round it, for its echo
-      const S = cur.S, D = cur.def; if (window.ECHO !== 0 && !w.asked) { w.asked = true; cur.water.lay().then(ground => WaterSound.place(w, { ground, trunks: S && S.trunks ? S.trunks() : [], room: D.room }, view), e => console.warn('no echo: ' + (e && e.message))); }
+      // where wet rock drips, every 40th picture; and once, as the scene opens, what stands round it, for its echo
+      const S = cur.S, D = cur.def; if (window.DRIPS !== 0 && S && S.wm && mTick % 40 === 5) w.wets = cur.water.wets(S.wm.m.a, S.lookK.wmT); if (window.ECHO !== 0 && !w.asked) { w.asked = true; cur.water.lay().then(ground => WaterSound.place(w, { ground, trunks: S && S.trunks ? S.trunks() : [], room: D.room }, view), e => console.warn('no echo: ' + (e && e.message))); }
       if (w.map && mTick % 3 === 0) { const p = L.pour, u = L.cfg.unit || 1, o = L.pourNew && cur.S.por, y = o && o.last ? o.last[1] - o.H : view.target[1]; WaterSound.mix(w, view, p[3] > 0 ? [p[0] * u, y * u, p[1] * u, o ? o.W : 0.5] : null, w.t - (w.was || 0), !heard, cur.S && cur.S.wind ? cur.S.wind() : 0); w.was = w.t; if (!heard) { heard = true; WaterSound.wake(); } } }
     // what knocked or went into the water just now (18c-stones-and-logs.js), as far off and as much to the side as it is from the eye
     // and what scrapes and rolls; the Smooth tool rubs too, with a watt or two, at arm's length (raked: as rub takes it, and until when)

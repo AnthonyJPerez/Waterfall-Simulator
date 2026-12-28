@@ -1,6 +1,6 @@
 // The page's sound: recordings of real water, stone and wood (assets/sound/; THIRD-PARTY.md says whose), mixed live from what the water and the things in it are doing.
 // Five loops for the water (drip, pool, trickle, plunge, hiss), mixed by one rule for every scene from the power the water loses in each place (ears), one for the wind, one for what scrapes and rolls over
-// the ground (rub), and single hits for what knocks, goes in or is dug. What the banks, the trees or the room throw back of the hits is worked out from where they stand (14b-echo.js).
+// the ground (rub), and single hits for what knocks, goes in, is dug or drips. What the banks, the trees or the room throw back of the hits is worked out from where they stand (14b-echo.js).
 // docs/research/sound/ has the plan and what each recording measures.
 //
 // window.SOUND_REAL = 0 before the page loads, or a browser that can't read the recordings, gives the sound the page made itself up to v122. Real brook sound is mostly thousands of small air
@@ -99,7 +99,7 @@ export const WaterSound = (function () {
   async function recorded() { const J = JSON.parse(await E.part('sounds')), oc = new OfflineAudioContext(1, 1, SR), out = {}, of = k => oc.decodeAudioData(bytes(J[k]).buffer);
     for (const k of [...KINDS, 'wind', 'gravel']) out[k] = round((await of(k)).getChannelData(0)); deep = round((await of('under')).getChannelData(0))[0]; shots = await of('hits'); return out; }
   // where the hits stand in hits.ogg: [seconds from its start, how long, the size in metres of what was recorded (by its maker's words or its pitch: a guess)], as make-sounds.py prints them.
-  // stone: on ground, knock: on another stone, plop: a pebble going into water, splash: a rock, thud: a heavy thing on bare soil, spade: into soil, heap: gravel tipped out
+  // stone: on ground, knock: on another stone, plop: a pebble going into water, splash: a rock, thud: a heavy thing on bare soil, spade: into soil, heap: gravel tipped out, drop: a drop into water, tap: onto wet rock
   const HITS = {
     stone: [[0.05, 0.3, 0.1], [0.4, 0.3, 0.1], [0.75, 0.3, 0.1], [1.1, 0.3, 0.1], [1.45, 0.3, 0.1], [1.8, 0.3, 0.1], [2.15, 0.3, 0.1], [2.5, 0.3, 0.1], [2.85, 0.3, 0.1]],
     knock: [[3.2, 0.07, 0.052], [3.32, 0.2, 0.069], [3.57, 0.09, 0.095], [3.71, 0.2, 0.078], [3.96, 0.24, 0.065], [4.25, 0.145, 0.059], [4.445, 0.13, 0.053], [4.625, 0.26, 0.059], [4.935, 0.07, 0.091], [5.055, 0.13, 0.062], [5.235, 0.2, 0.051]],
@@ -108,7 +108,9 @@ export const WaterSound = (function () {
     splash: [[14.655, 1.3, 0.2], [16.005, 0.835, 0.2], [16.89, 0.75, 0.2], [17.69, 1.3, 0.2], [19.04, 1.2, 0.2], [20.29, 1.5, 0.2], [21.84, 1.6, 0.2], [23.49, 1.45, 0.2], [24.99, 1.9, 0.35]],
     thud: [[26.94, 0.45, 0.15], [27.44, 0.3, 0.15], [27.79, 0.3, 0.15]],
     spade: [[28.14, 0.45, 0.25], [28.64, 0.45, 0.25], [29.14, 0.45, 0.25], [29.64, 0.45, 0.25], [30.14, 0.45, 0.25], [30.64, 0.45, 0.25], [31.14, 0.45, 0.25], [31.64, 0.45, 0.25], [32.14, 0.45, 0.25]],
-    heap: [[32.64, 1.1, 0.25], [33.79, 1.2, 0.25], [35.04, 1.3, 0.25], [36.39, 1.3, 0.25], [37.74, 1.35, 0.25], [39.14, 1.2, 0.25]] };
+    heap: [[32.64, 1.1, 0.25], [33.79, 1.2, 0.25], [35.04, 1.3, 0.25], [36.39, 1.3, 0.25], [37.74, 1.35, 0.25], [39.14, 1.2, 0.25]],
+    drop: [[40.39, 0.25, 0.005], [40.69, 0.25, 0.005], [40.99, 0.25, 0.005], [41.29, 0.25, 0.005], [41.59, 0.25, 0.005], [41.89, 0.25, 0.005], [42.19, 0.25, 0.005], [42.49, 0.25, 0.005]],
+    tap: [[42.79, 0.09, 0.005], [42.93, 0.09, 0.005], [43.07, 0.09, 0.005], [43.21, 0.09, 0.005], [43.35, 0.09, 0.005], [43.49, 0.09, 0.005], [43.63, 0.09, 0.005]] };
   function ready(r) { loops = r; if (!ctx) try { for (const k in r) r[k].forEach(bufOf); } catch (e) { bufs.clear(); } build(); }
   function slices(g) { // fallback: keep each slice short so frames keep coming
     const t = performance.now(); let r; do { r = g.next(); } while (!r.done && performance.now() - t < 6);
@@ -155,6 +157,7 @@ export const WaterSound = (function () {
     hiss: 0.1,         // how much of it all is spray and foam, where there are many
     size: 0.04,        // pitch: ten times the power, 10 ** -size as high
     wind: 30,          // dB(A) of wind in conifers at 1 m/s, and 36 more for ten times the speed: 55 to 60 dB(A) at 5 m/s by the edge of a wood, pressure as speed to the power of 1.8 for pine (Bolin 2006)
+    drop: 4,           // a drop that falls by itself is louder for its energy than a stream: a tap's drop of 4 mm that fell 9 cm gave 0.28 Pa close by (Phillips and others 2018; they don't say how close, so this is a guess)
     rub: 0.08          // what scrapes or rolls: the loop's gain squared for one watt of friction, from a metre off. A stone's knock gives this share of its energy (12 d v in hit, for a stone of 2.65), and rolling is many small knocks
   };
   const KINDS = ['drip', 'pool', 'trickle', 'plunge', 'hiss'], within = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -188,6 +191,18 @@ export const WaterSound = (function () {
   // the scene's echo in the place of the last one's (w.place, from place below)
   function stand(P) { if (back) { yard.disconnect(); back.disconnect(); back = null; } stood = P; if (!P) return; const { out } = echo(P.taps, ctx.sampleRate, P.trees), b = new AudioBuffer({ length: out[0].length, numberOfChannels: 2, sampleRate: ctx.sampleRate });
     out.forEach((a, i) => b.copyToChannel(a, i)); back = new ConvolverNode(ctx, { buffer: b, disableNormalization: true }); yard.connect(back); back.connect(master); }
+  // ---- drips: rock that was wet and has no water over it any more lets go of its film at its edges, drop by drop (map: the read-out L.wets in 04-landscape.js). Every place that drips keeps its own spot, recording and pitch, and its own time, which grows longer as the rock dries
+  const DROP = 6.5e-8, SPLAT = { drop: -38, tap: -31 }; // m3 in a drop, 5 mm across; what the recordings of a kind hold, in dB(A) for a second, as make-sounds.py prints it
+  function spots(w) { const m = w.wets, was = w.spots || new Map(), now = new Map(), n = m.w * m.h; w.spotsOf = m;
+    for (let i = 0; i < 2 * n; i++) { const [q, qH, qy, long] = m.q.subarray(4 * i, 4 * i + 4), many = within(Math.round(long / 0.3), 1, 4); if (!(q / DROP / many > 0.003)) continue;
+      for (let j = 0; j < many; j++) { const id = 4 * i + j, r = rng(id * 7919 + 1); let s = was.get(id); if (!s) { r(); s = { x: (i % m.w + r()) * m.size[0] / m.w, z: (Math.floor(i % n / m.w) + r()) * m.size[1] / m.h, wet: i >= n, pick: r(), bend: 0.85 + 0.3 * r(), at: r() }; }
+        s.rate = Math.min(6, q / DROP / many); s.high = qH / q; s.y = qy / q; now.set(id, s); } } // (up to four spots a place: a hand or two of edge drips from one point)
+    w.spots = now; }
+  // what drips is heard by the energy that each drop brings down. sec: the seconds that have gone by; Gives how loud all drips are together, and the drops that are due: [seconds from now, spot, dB(A) for a second, metres off, side]
+  function dripping(w, view, sec, K = LAWS) { if (w.wets && w.spotsOf !== w.wets) spots(w); if (!w.spots || !w.spots.size) return [-99, []]; const u = w.wets.unit, e = view.eye, a = view.target[0] - e[0], b = view.target[2] - e[2], n = Math.hypot(a, b) || 1, due = []; let all = 0;
+    for (const s of w.spots.values()) { const X = s.x - e[0] * u, Y = s.y - e[1] * u, Z = s.z - e[2] * u, far = Math.max(0.2, Math.hypot(X, Y, Z)), E = 9810 * DROP * s.high * K.drop * (s.wet ? 1 : K.rock) / (far * far); all += E * s.rate;
+      s.at += sec * s.rate; if (s.at >= 1) { s.at = Math.min(s.at - 1, 0.5); due.push([Math.max(0, sec - s.at / s.rate), s, K.watt + 10 * Math.log10(E), far, 0.8 * (Z * a - X * b) / (n * far)]); s.at += 0.1 * (Math.random() - 0.5); } }
+    return [all > 0 ? K.watt + 10 * Math.log10(all) : -99, due]; }
   let rubs = 0, next = 0; // (how loud the loop of rub is now; when the next stroke of a tool may be heard)
   return {
     start, prepare, get ready() { return !!layers; },
@@ -228,7 +243,7 @@ export const WaterSound = (function () {
       const f0 = Math.max(90, 3.26 / (R / 3)); ring(tp, f0, 9 / f0, 0.8, 0.5); ring(tp + 0.02, f0 * 1.7, 7 / f0, 0.35, 0.4);
       const nd = Math.round(25 + 60 * big), fl = 2 * U * 0.8 / 9.81; for (let k = 0; k < nd; k++) ring(Math.min(n / sr - 0.05, (0.35 + 0.65 * Math.random()) * fl + 0.05), 900 * Math.pow(6, Math.random()), 0.004 + 0.006 * Math.random(), 0.05 + 0.12 * Math.random() * Math.random(), Math.random());
       const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = 0.25 + 0.45 * big; s.connect(g); g.connect(master); s.start(); },
-    ears, level, LAWS,
+    ears, level, dripping, LAWS,
     // place(w, { ground, trunks, room }, view): what stands round the scene w (L.lay in 04-landscape.js, S.trunks in 18-look.js, `room` in the scene's own words, all in scene units but the heights), so what it throws back of a sound made in the middle of the view. It is worked out once, for the first view
     place(w, { ground, trunks, room }, view) { const u = ground.unit, [x, , z] = view.target.map(v => v * u), i = within(Math.floor(x / ground.size[0] * ground.w), 0, ground.w - 1), j = within(Math.floor(z / ground.size[1] * ground.n), 0, ground.n - 1), m = a => a.map(v => v * u);
       const T = taps({ ground, trunks: trunks && m(trunks), room: room && { ...room, lo: m(room.lo), hi: m(room.hi) } }, [x, ground.h[j * ground.w + i] + 0.1, z], m(view.eye), m(view.target)); let all = 0; for (let k = 0; k < T.length; k += 4) all += (T[k + 1] + T[k + 2]) / 2; w.place = { taps: T, trees: !room, all }; },
@@ -238,11 +253,13 @@ export const WaterSound = (function () {
     // Each loop measures -22 dB(A) by itself, and its two voices stand to the left and right of the middle of its kind of water, as far as that water spreads and a little further, for what the banks and trees throw back
     // wind: metres a second (the plants sway in the same gusts: S.wind in 18-look.js). It counts in dB(A) beside the water, so a fall drowns it as in life
     mix(w, view, pour, sec, now, wind) {
-      const o = w.ears = ears(w.map, view, pour, w.place && w.place.all), blows = wind > 0.2 ? LAWS.wind + 36 * Math.log10(wind) : -99, all = 10 * Math.log10(10 ** (o.db / 10) + 10 ** (blows / 10)); o.wind = blows; o.out = level(w, all, sec); if (!layers) return o;
+      const o = w.ears = ears(w.map, view, pour, w.place && w.place.all), blows = wind > 0.2 ? LAWS.wind + 36 * Math.log10(wind) : -99, [drips, due] = dripping(w, view, sec), all = 10 * Math.log10(10 ** (o.db / 10) + 10 ** (blows / 10) + 10 ** (drips / 10)); o.wind = blows; o.drips = drips; o.out = level(w, all, sec); if (!layers) return o;
       if (stood !== (w.place || null)) stand(w.place || null); const t = ctx.currentTime, to = (p, x, glide) => { if (now) { p.cancelScheduledValues(t); p.setValueAtTime(x, t); } else p.setTargetAtTime(x, t, glide); };
       const vol = 10 ** ((o.out + 22 + o.db - all) / 20), share = k => k === 'trickle' && !layers.drip ? o.trickle.share + o.drip.share + o.pool.share : o[k].share; // (the sound that was worked out has one trickle for all three)
       if (layers.wind) { const { g, two } = layers.wind; to(g.gain, 10 ** ((o.out + 22 + blows - all) / 20), 0.25); two.forEach((v, i) => { to(v.pan.pan, i ? 0.7 : -0.7, 0.12); to(v.src.playbackRate, within(wind / 2, 0.85, 1.15), 0.3); }); } // (needles sing higher the harder it blows; a recording can't be bent far)
       for (const k of KINDS) if (layers[k]) { const { g, two } = layers[k], s = o[k]; to(g.gain, vol * Math.sqrt(share(k)), 0.25); two.forEach((v, i) => { to(v.pan.pan, within(s.mid + (i ? 1 : -1) * Math.hypot(s.wide, Math.max(0.3, 0.7 * Math.sqrt(o.back))), -1, 1), 0.12); to(v.src.playbackRate, k === 'drip' || k === 'pool' ? 1 : o.pitch, 0.3); }); }
+      // (a drop is over in 30 ms, so for that long it is 15 dB louder than over a second. What the water drowns is not played)
+      if (shots && on && !quiet && !now) for (const [when, s, db, far, side] of due) if (db + 15 > all - 6 && playing < 9) { const k = s.wet ? 'drop' : 'tap', H = HITS[k], [at, len] = H[Math.floor(s.pick * H.length)]; strike(at, len, s.bend, Math.min(0.9, 10 ** ((db + o.out - all - SPLAT[k]) / 20)), far, side, 0, false, when); }
       // under water the bubbles that falling and churning water makes are heard, as loud as the water is, and more so where there is air round the ear
       if (sea && sea.near) { to(sea.near.gain, vol * Math.min(1.2, 0.35 + 0.9 * seaA) / Math.SQRT2, 0.2); sea.src.forEach(v => to(v.playbackRate, o.pitch, 0.3)); }
       return o;

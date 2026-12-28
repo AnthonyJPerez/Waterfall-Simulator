@@ -28,12 +28,14 @@
   a fall like any other, from where the hand is.
 - **Wind in the trees** where plants stand: a stand of pines, in the same gusts that the plants sway in (`S.wind` in `18-look.js`), 1.2 to 2.5 m/s, a light breeze. That is 33 to 44 dB(A) (`LAWS.wind`), and it counts beside the water like another
   source. So it is as loud as the water in Spring pool (38), 20 dB under the gravel stream, and drowned at a fall, as in life. The needles sing a little higher in a gust. Desk fountain stands in a room and has none.
-- **The place answers** (`14b-echo.js`): what knocks or scrapes is thrown back by the banks, the trunks of the trees, or the walls of Desk fountain's room, worked out from where they stand. The water's own loops were recorded outdoors with their echo in
+- **Wet rock drips** (`L.wets` in `04-landscape.js`, every 40th picture; `dripping` in `14-sound.js`) where water has gone away from an edge steeper than 60 degrees and at least 3 cm high. What runs off is the film that the last water left. It thins with time, so
+  the drops come quickly at first and ever more slowly. Every spot keeps its own recording, pitch and beat. A drop is heard by the energy it brings down, so what falls far is louder, and water that runs near drowns it. Numbers below.
+- **The place answers** (`14b-echo.js`): what knocks, drips or scrapes is thrown back by the banks, the trunks of the trees, or the walls of Desk fountain's room, worked out from where they stand. The water's own loops were recorded outdoors with their echo in
   them, so for them the place only counts in how loud and how wide they are. Under water there is none.
 - **A rock dropped with the Rock tool** splashes where the water is at least half as deep as the rock, thuds on dry ground, and does a little of both in between (`splash`).
 - **Under water** (the Dive view): what comes from above is dull (nothing over 600 to 900 Hz) and in the middle. What is made in the water is clear: a hydrophone's recording of waves that wash over rocks, as loud as the scene's water
   is (`level`) and up to three times stronger where there is air round the lens, lower the more power the water has; and stones that knock and roll on the bed, which are dull from above.
-- **Off switches:** `window.ECHO = 0` for the echo. `window.SOUND_REAL = 0` before the page loads gives the sound that the page worked out itself up to version 122. A browser that can't read the recordings gets that one too.
+- **Off switches:** `window.ECHO = 0` for the echo, `window.DRIPS = 0` for the drips. `window.SOUND_REAL = 0` before the page loads gives the sound that the page worked out itself up to version 122. A browser that can't read the recordings gets that one too.
 
 `assets/sound/` holds the recordings, 2.1 MB. [../scripts/sound/](../scripts/sound/) made them: `fetch-clips.py` brings single clips, `make-sounds.py` cuts and levels them (twelve came from freesound.org itself, which asks for a login), `measure-sound.py` gives the numbers below.
 Whose they are is in `THIRD-PARTY.md`.
@@ -90,6 +92,23 @@ All of it against what comes straight from the sound a metre off, in dB, for a s
   tree, and ends at 0.6 s.
 - **Checked** with a knock, a log and a plop played through the page's own code, with and without echo: the echo is within 1 dB of this sum for the first two in Desk fountain, the gravel stream and Garden falls, 1.3 to 1.7 dB weaker in Ledge falls. The plop's echo is 1 to 3.4 dB
   weaker than the sum in all four, in the woods because a plop is low; why in the room too was not looked into.
+
+## How wet rock drips
+
+A film of water on a steep face thins as the root of (viscosity x height / (gravity x time)) (Jeffreys 1930, from memory), so a metre of edge lets go of 1.135e-4 (height / time)^1.5 m3 a second. A drop is 5 mm across, 0.065 ml (from memory too). Drops a second in the whole scene when all water is taken
+away at once, worked out by the page:
+
+| Scene | metres of edge | 2 s after | 10 s | 60 s | 5 min | how far they fall |
+|---|---|---|---|---|---|---|
+| Ledge falls | 37 | 493 | 154 | 14 | 1.3 | 42 cm |
+| Garden falls | 22 | 219 | 66 | 6.1 | 0.6 | 28 cm |
+| Spring pool | 0.8 | 3.5 | 1.2 | 0.08 | 0.01 | 11 cm |
+| Dribbly stream | 0.8 | 1.6 | 0.5 | 0.05 | 0 | 7 cm |
+| Desk fountain | 0.7 | 0.9 | 0.3 | 0.03 | 0 | 5 cm |
+
+- **How loud:** a drop of 4 mm that fell 9 cm from a tap gave 0.28 Pa ([Phillips and others 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6014985)); they don't say how far the microphone was. Taken as a hand's breadth, that is four times what the same energy gives in a stream
+  (`LAWS.drop`, a guess). All drips of Ledge falls together are 40 dB(A) at the ear after 10 seconds and 27 after a minute and a half; the wind in the trees is 33 to 44. While the falls run (79) nothing is heard of them.
+- **It takes a while to be heard:** the ear is still used to the fall, so the drips come up over 40 seconds, as the wind does.
 
 ## Before and after, measured
 
@@ -158,7 +177,7 @@ In this order. Each step can be released by itself.
 3. **Knocks by what meets what, and what scrapes and rolls:** done, above. Left: stones on bare rock and on wet rock, which now sound like stones on ground, because the physics does not know what the ground is made of; and a recording of a log
    that rolls. Not to be done: gravel that rattles along the bed in a flood. The page's bed does not move, and from above the surface keeps back 30 dB of it.
 4. **The tools:** done, above. Left: ears on how loud they are beside a quiet pool and beside a fall.
-5. **The place:** wind and echo are done, above. Left: drips from wet rock, and ears on the echo, above all in Desk fountain's room. No animals, as in the picture.
+5. **The place:** wind, drips and echo are done, above. Left: ears on them, above all on Desk fountain's room, and rain, if there ever is any. No animals, as in the picture.
 6. **Under water** (the Dive view): done, above. Left: a recording from a stream; the sea's is the nearest there is.
 7. **Take the worked-out sound away** once the recordings have been heard on a desktop and a phone.
 
