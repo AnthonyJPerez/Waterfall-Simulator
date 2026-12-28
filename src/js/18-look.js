@@ -1307,6 +1307,13 @@ uniform vec4 uWfl, uWfm, uWft, uWtq; uniform float uMnW; uniform vec2 uFrB; unif
 // ((v126) Water that runs down steep rock in a film thinner than uWfl.y metres has no side that could be seen, so it is drawn on the rock itself, dot by dot, where the solver has water running (uWfl.x; 0: by
 // the water's mesh, as before). The mesh goes straight from cell to cell, and the finer rock comes out through it: of a film on a dam only slivers were left, short bright dashes across the way it runs.
 // q: the flow, m2/s; vf: how fast a film of that flow runs on this slope, smooth (Nusselt) or rough (friction 0.1); a: across the way it runs, l: along it)
+// ((v132) the sky as a film on wet rock mirrors it: one look, blurred as far as ripples finer than a dot spread it (rms slope 0.04): for the film on wet rock. sSky's cone of 0.02 lies just where it reads the sharp sky and the first blurred one as well)
+vec3 sSky1(vec3 d){
+#ifndef SKY_ORIGIN
+  if(uLt2.x>0.5){ float c=cos(radians(SKY_YAW)), s=sin(radians(SKY_YAW)); vec3 k=skyLevel(skyUV(vec3(c*d.x+s*d.z,d.y,c*d.z-s*d.x)),2)*SKY_GAIN*uLt.z;${/#define MIRROR_TURNED/.test(cfg.glsl) ? ' k=mix(k,dot(k,vec3(0.3,0.6,0.1))*MIRROR_TURNED.rgb,MIRROR_TURNED.a);' : ''} return k/(1.+max(k.r,max(k.g,k.b))/6.); }
+#endif
+  return skyColor(d);
+}
 vec4 rockFilm(ivec2 pc, vec3 rd){
   vec4 g=SCN(pc); if(uWfl.x<=0. || uOneSheet>0.5 || g.a<=0.) return g;
   vec2 e=uSimTexel; float c1=e.x*uDomain.x, U15=pow(UNIT,1.5); vec3 G=uEye+rd*g.a; vec2 uv=G.xz/uDomain; if(any(lessThan(uv,vec2(0.))) || any(greaterThan(uv,vec2(1.)))) return g;
@@ -1355,13 +1362,13 @@ vec4 rockFilm(ivec2 pc, vec3 rd){
     // (just above the pool, lower than two fifths of what the wall falls in a cell and a half, a thread fades: cut off by the pool's first cell it had a square foot)
     { vec2 uf=uv+1.5*c1*dn/uDomain; float fo=smoothstep(0.,0.4,(G.y-textureLod(uSimB,uf,0.).r-textureLod(uState,uf,0.).x)/(1.5*c1*sb)); tr*=fo; ed*=fo; } }
   vec3 n=normalize(n0-(ta*(H.y*uWfm.z+ed)*es+tl*H.z*uWfm.z)); float nv=dot(n,v); if(nv<0.3){ n=normalize(n+v*(0.3-nv)); nv=0.3; }
-  mediump float vs=1.; if(uLt2.w>0.5){ vs=mix(0.2,1.,sVis2(G.xz).x); gAmb=sAmb(n)*vs; } gSkyR=0.02; vec3 rr=reflect(rd,n); mediump float F=schlick(nv,0.02);
-  mediump vec3 amb=AMB_COL, rf=mix(amb*0.25,mix(vs,1.,uWft.w*tr)*skyColor(vec3(rr.x,abs(rr.y),rr.z)),smoothstep(0.,0.4,rr.y));
+  mediump float vs=1.; if(uLt2.w>0.5){ vs=mix(0.2,1.,sVis2(G.xz).x); gAmb=sAmb(n)*vs; } vec3 rr=reflect(rd,n); mediump float F=schlick(nv,0.02);
+  mediump vec3 rf=AMB_COL*0.25; if(rr.y>0.) rf=mix(rf,mix(vs,1.,uWft.w*tr)*sSky1(rr),smoothstep(0.,0.4,rr.y));
   vec3 hv=normalize(v+SUN_DIR); float nh=max(dot(n,hv),0.), a2=0.0004, dd=nh*nh*(a2-1.)+1.; mediump float sp=min(a2/(dd*dd)*0.25*schlick(max(dot(v,hv),0.),0.02)*max(dot(n,SUN_DIR),0.)/max(nv,0.2),4.);
   mediump vec3 sun=vec3(0.); if(sp>3e-4) sun=SUN_COL*(uLt2.w>0.5 ? sSun(G) : 1.)*sCanopy(G+vec3(uCine.z,0.,uCine.w)); // ((v130) asked only where the sun's own glint is, within 18 degrees of the mirror)
   // (a thread is a bent lens: it mirrors the open sky from a wider part than a film does, in places that its ripples carry down, and gathers a little light on the rock. White it is not: water that clings has no bubbles in it)
   mediump float sk=tr*smoothstep(-0.4,0.5,1.6*A+1.2*fb2*B); mediump vec3 bd=g.rgb*0.85*(1.+0.25*tr*(2.*A+fb2*B));
-  if(sk>0.){ F+=uWft.z*sk*(1.-F); rf=mix(rf,mix(vs,1.,uWft.w)*skyColor(normalize(vec3(rr.x,max(abs(rr.y),0.5),rr.z))),sk); }
+  if(sk>0.){ F+=uWft.z*sk*(1.-F); rf=mix(rf,mix(vs,1.,uWft.w)*sSky1(normalize(vec3(rr.x,max(abs(rr.y),0.5),rr.z))),sk); }
   g.rgb=mix(g.rgb,mix(bd,rf,F)+sun*sp,c); return g; }
 #endif
 #endif
