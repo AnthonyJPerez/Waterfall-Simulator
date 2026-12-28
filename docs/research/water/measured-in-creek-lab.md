@@ -324,6 +324,8 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   | [0.008, 0.5] | 14, 65, 21 | 44, 46, 10 | 10, one flat patch with cut edges |
 
   The photo's many tiny glints with dark gaps between them, and its blue-grey in place of our beige, come from the next two points.
+  Version 127 and 128 have the middle row, for the sake of Rock shoals' slab. Since foam goes sooner where water is stirred (`AIR_MEET`, for version 129) the last row leaves no patch there, at 120 and 480 L/s, and the riffle at 1320 L/s comes
+  nearest to the photo with it (white, grey, clear by a stricter measure: photo 38, 36, 26; [0.008, 0.5] 38, 31, 31; [0.004, 0.7] 29, 33, 38). So it is [0.008, 0.5] from version 129 on.
 - **A grainy layer of light on torn water** (`fct`, `fcA` to `fcE`; first number of `fct` 0: none). Between the white our water was a smooth pane, because waves finer than the picture's dots were left out. In our photo of a riffle torn
   water is a body of its own: nothing of the bed shows, it is blue-grey in the shade (111, 124, 137) and white in the sun (181, 180, 183), and it changes from one dot to the next by 0.24 to 0.32 of its light. So where N goes from 0.3
   to 1 a thin layer with the light of foam, sun and sky each with its own shadow, lies on the water in grains 1.2 dots wide, and the same grain breaks up the foam there. In the gravel stream's riffle, sun only:
