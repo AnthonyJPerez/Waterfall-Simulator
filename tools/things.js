@@ -1,4 +1,4 @@
-// node tools/things.js: stones and logs against answers that are known, in under a minute and without a browser. It runs src/js/18c-stones-and-logs.js itself, with Jolt, on made-up ground and water.
+// node tools/things.js: stones and logs, and how loud the water is, against answers that are known, in under a minute and without a browser. It runs src/js/18c-stones-and-logs.js itself, with Jolt, on made-up ground and water.
 // E, the page's way to the graphics chip, is a stand-in here: its two passes are written out below, so a change to GATHER or TILE there belongs here too. Run it after any change to that file and after a new Jolt.
 'use strict';
 const P = require('./lib/page'), fs = require('fs'), os = require('os'), path = require('path'), { pathToFileURL } = require('url');
@@ -30,6 +30,12 @@ const log = (x, z, r, hl, yaw, more) => ({ x, z, r, hl, rho: 0.55, sd: 0.3, yaw,
   fs.copyFileSync(P.at('node_modules/jolt-physics/dist/jolt-physics.wasm.js'), path.join(dir, 'jolt.mjs')); const f = path.join(dir, 'things.mjs');
   fs.writeFileSync(f, P.read(P.at('src/js/18c-stones-and-logs.js')).replace("'jolt-physics/wasm'", "'./jolt.mjs'").replace(/import \{ E \} from [^;]+;/, 'const E = globalThis.E;')); ({ Things, skin, flats } = await import(pathToFileURL(f).href));
   let w, id;
+  // how loud a scene's water is against its normal flow (14-sound.js). The read-outs are those of a graphics card in version 124: Ledge falls, and two scenes whose loudest water it hardly saw, so that a layer of theirs was mute
+  { const g = path.join(dir, 'sound.mjs'); fs.writeFileSync(g, P.read(P.at('src/js/14-sound.js')).replace(/import \{ E \} from [^;]+;/, 'const E = globalThis.E;')); globalThis.window = {}; const { WaterSound } = await import(pathToFileURL(g).href); delete globalThis.window; /* (with it left there, Jolt would take this for a browser) */
+    const heard = (parts, w = {}) => { let r; for (const [m, flow, sec] of parts) for (let t = 0; t < sec; t += 0.25) r = WaterSound.follow(w, m, flow, 0.25, true); return r; };
+    for (const [name, k, m] of [['Ledge falls\' plunge', 1, [0.01078, 0.0177, 0.0673]], ['Dribbly stream\'s trickle', 0, [0, 0.00156, 0.0115]], ['Desk fountain\'s plunge', 1, [0.0123, 0, 0.0411]]]) { const x = f => m.map(v => v * f);
+      say(`${name}, how loud at normal flow`, heard([[m, 1, 10]])[k], 0.98, 1.02); say('  at half the flow', heard([[m, 1, 10], [x(0.5), 0.5, 12]])[k], 0.45, 0.55); say('  at 1.5 times the flow', heard([[m, 1, 10], [x(1.5), 1.5, 12]])[k], 1.4, 1.6);
+      say('  dried up', heard([[m, 1, 10], [x(0), 0, 20]])[k], 0, 0.01); say('  opened at half the flow', heard([[x(0.5), 0.5, 1]])[k], 0.45, 0.55); say('  then set to normal', heard([[x(0.5), 0.5, 5], [m, 1, 60]])[k], 0.95, 1.05); } }
   // a stone is solid as it is drawn: skin and flats are a copy of 18-look.js's bd_stone and its flat sides. If these texts change, change the copy with them, then the texts here
   { const L = P.read(P.at('src/js/18-look.js')), T = ['vec3 q=vec3(p.x/(1.+L),p.y*1.5,p.z*1.03); float d=length(q)-1.+0.2*(noise3(q*1.25+sd*17.)-0.5)+0.05*(noise3(q*3.7+sd*41.)-0.5);',
       'd=bd_smax(d,dot(q,vA)-0.8,0.16); d=bd_smax(d,dot(q,vB)-0.8,0.16); d=bd_smax(d,dot(q,vC)-0.8,0.16);',

@@ -8,6 +8,8 @@
 - **Water:** four recordings that go round, mixed anew every tenth picture from what the water does (`src/js/14-sound.js`, called from `src/js/19-play.js`): *drip* (single bubbles of a dribble), *trickle* (a creek), *plunge*
   (a fall into a pool) and *hiss* (white water from close by). The litres a second decide between drip and trickle: up to 2 L/s it is all drip, from 15 L/s all trickle. How loud each is follows fast thin water,
   water with air in it, and motion, each compared with the scene's normal flow.
+  - **How loud** (`follow` in `14-sound.js`, by the read-out `L.metrics` in `04-landscape.js`): the read-out is the mean of all cells of the solver, set against the same scene's own mean at normal flow, 2.4 times at most. A scene
+    opened at another flow is taken to have water in step with its flow. Three ten-thousandths of the cells (`LEAST`) always go with the flow itself. In a scene whose loud water the cells hardly see, that share decides.
 - **Stones, pebbles and logs:** each blow and each plunge into the water is one recording, picked by chance from nine stones, nine woods, five plops and three splashes. The speed comes from the physics: what changed a
   thing's speed besides the water and its weight, summed over the steps that a blow takes (`blow` in `18c-stones-and-logs.js`). Loudness goes as size times speed over distance, pitch falls as size grows, and a blow under
   water is dull and faint. A thing speaks twelve times a second at most, and one picture lets the four strongest speak.
@@ -66,6 +68,12 @@ The old sound was far too bright and thin wherever the trickle led. Only Ledge f
 - **A dribble as the trickle of every scene** (clip 405137): 5.5 dB off the films, no better than the old sound. It is right for a dribble and wrong for a creek, hence two recordings and the flow between them.
 - **Loops at the level of the old ones, with nothing to hold their peaks:** the single drops of the drip recording stand so far above their mean that Dribbly stream and Desk fountain went over full scale at full flow
   (0.02% of the time). What goes over 0.7 is now rounded off below 1 (`soft` in `14-sound.js`).
+- **Reading the water at a few places** (64 x 48 of 320 x 216 cells, up to version 124): Dribbly stream's fast water is one spot of about 60 cells over its lip and nearly all of it fell between them, so its fast water read 0
+  and its main recording was mute: 25 dB under Ledge falls on a graphics card, and close to silent on a phone's speaker. Desk fountain's plunge was mute too, because its falls are not in the solver's cells at all, and there reading
+  every cell does not help: hence the share that goes with the flow. Both had been so before the recordings came. Worked out offline from the read-outs of a graphics card, with the lows cut as a phone's speaker does (12 dB an octave
+  under 600 Hz, a guess), Dribbly stream now plays at -25.8 dB and the ten scenes lie between -24.6 and -30.7 dB, Spring pool lowest. Before, that same sum gave Dribbly stream -46.7. It gave the levels measured on the card within
+  1.5 dB for three scenes, and 4 dB too much for Desk fountain.
+- **Each scene's usual read-out written down by hand** (`sound.ref`): those numbers were up to 60 times off after the scenes had changed, so a scene opened at another flow than normal could be far too loud. They are gone.
 - **A close, bright waterfall as the hiss** (348820): the same fault, too much at 4 to 8 kHz.
 - **The first step of a blow as its speed:** a blow takes two or three steps of the physics, so it came out too soft, and the pause of 0.08 s then swallowed the rest.
 - **A burble measured over the whole clip:** clips that end in silence came out with 5 to 10 dB. Leave the ends out.
