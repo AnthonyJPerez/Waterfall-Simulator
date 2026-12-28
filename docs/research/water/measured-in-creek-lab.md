@@ -570,6 +570,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   fine streaks was chalk over the moss of Forest creek's standing stone (3.4% white where the wet rock has 0.1) and down Rock shoals' red block (9.8% against 0.7); light gathered into fine lines in the rock's
   own colour looked like grooves, corrugated iron on the red block, and shimmered at 15 pictures a second. On film 2774017 thin water runs in a few threads in the hollows of the rock, and the wet rock beside them
   shines in broad patches.
+- **Ragged dark patches with a rim of light dots on calm water** (gravel stream, under the boulders): the mirror looks along a ray in 12 steps, each 1.45 times the last, and the last one ends about where the far trees stand. In one dot it ended just behind a leaf and mirrored the forest,
+  in the next just before one and mirrored the sky. What the last look sees is now mirrored either way (`K.mirE` 1, 0: as before).
 - **What the film on wet rock costs** (gravel stream, desktop graphics card, 720 x 1388, view still, microseconds, three rounds in turns): the whole film 123, of that the mirrored sky 65, the threads 35, the film's waves 19, shade and light thrown back by the ground 10. Looking up threads and waves only
   where they can show saved nothing, so that was dropped. The sky was read the way a clear pool mirrors it, as a sharp picture mixed with a blurred one, and once more under each thread. Ripples finer than a dot blur it anyway, so one look at the blurred sky does (`sSky1`, for version 132).
 - **Only millimetres look like a film** (`flD`: from 12 to 30 mm it goes back to deep water's look; first number 0: as before; for version 131). Whether water clings to steep rock is a matter of its slope and speed, and
