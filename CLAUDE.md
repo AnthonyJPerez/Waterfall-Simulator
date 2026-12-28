@@ -56,7 +56,7 @@ A shader is made in the background (`soon` in `src/js/03-engine.js`), and work t
 - Random numbers that decide where something stands come from `E.GLSL_SAME` (`src/js/03-engine.js`). The short ones in `E.GLSL_COMMON` differ
   from chip to chip in the last digit, and about 1 stone in 10 stood on one device and not on another.
 - A PC's compiler writes every call out in full. Work for each of many things goes into one loop, not into a line of calls: 32 calls with noise in
-  them made the ground's shader take 16 s in place of 2 (version 127). `npm run check` counts it (`tools/lib/spread.js`).
+  them made the ground's shader take nearly three times as long to compile (version 127). `npm run check` counts it (`tools/lib/spread.js`).
 - The ground shader is at WebGPU's limit of 16 textures.
 - A texture first made while a scene is being drawn belongs to that scene and goes when the scene does. Make shared ones with `E.own = null`, and
   test a switch between scenes.
