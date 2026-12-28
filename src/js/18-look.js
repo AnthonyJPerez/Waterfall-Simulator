@@ -1041,7 +1041,7 @@ void main(){ ivec2 c=ivec2(gl_FragCoord.xy), M=textureSize(uState,0)-1; o=texelF
   for(int k=1;k<25;k++){ float r=sqrt(float(k)/25.), a=2.39996*float(k); ivec2 n=clamp(c+ivec2(round(8.*r*vec2(cos(a),sin(a)))),ivec2(0),M); float dn=texelFetch(uState,n,0).x, bn=texelFetch(uSimB,n,0).r; if(dn<0.4*uSl.x || bn>=y || bn+dn<=b) continue; float q=1.-r*r; h+=q*(bn+dn); w+=q; }
   o.x=max(o.x+(h/w-y)*m,min(o.x,0.4*uSl.x)); }`);
     let slT = null; const drawnWater = () => { if (!(K.slm[1] > 0)) return L.state.a; if (!slT) slT = { e: E.tex(SW, SH, { fmt: 'rgba16f', nearest: true }), d: E.tex(SW, SH, { fmt: 'rgba32f' }) }; /* (d is read between its cells, like the solver's own state) */
-      const U = { uState: L.state.a, uSimB: L.simB, uSl: [cfg.domain[0] / SW, K.slm[0], K.slm[1]] }; E.pass(pSlE, U, slT.e); E.pass(pSlD, Object.assign({ uSlE: slT.e }, U), slT.d); return slT.d; };
+      const U = { uState: L.state.a, uSimB: L.simB, uSl: [cfg.domain[0] / SW, K.slm[0], K.slm[1]] }; E.draw({ p: pSlE, U, target: slT.e, early: true }); E.draw({ p: pSlD, U: Object.assign({ uSlE: slT.e }, U), target: slT.d, early: true }); return slT.d; };
     // ---- the water surface ----
     const WATER_VS = HEAD + `
 uniform sampler2D uState, uSimB, uRip; uniform float uRipN; uniform vec2 uSN; out vec3 vP; out float vW; out float vS; out float vK; out float vG; out float vJ; out vec2 vGr; out vec3 vRd; uniform float uRide; uniform vec4 uSpJ; out vec3 vN; uniform float uSteepV, uWallB, uClg, uWallP;
@@ -3445,7 +3445,7 @@ void main(){
       // (every fourth picture on a phone, every second on a computer; what a look ahead covers is the time to the next one)
       WM.step = dt => { WM.t += dt; WM.now += dt; const ev = window.LOWRES ? 4 : 2; if (++WM.n % ev) return;
         const T = WM.t, rt = T * Math.sqrt(wu), src = cur.P && cur.P.simpleSrc && cur.P.simpleSrc(), cell = WM.q * wdx * wu; WM.t = 0;
-        if (src) E.draw({ p: WM.pS, U: { uPos: src.pos, uVel: src.vel, uState: L.state.a, uSimB: L.simB, uSN: [SW, SH], uDomain: cfg.domain, uWk: [T, 0, K.wmH / wu, 0], uPW: [src.PW, src.PH] }, target: WM.sp, clear: [0, 0, 0, 0], blend: 'add', topology: 'points', count: src.PW * src.PH * WM.q * WM.q });
+        if (src) E.draw({ p: WM.pS, U: { uPos: src.pos, uVel: src.vel, uState: L.state.a, uSimB: L.simB, uSN: [SW, SH], uDomain: cfg.domain, uWk: [T, 0, K.wmH / wu, 0], uPW: [src.PW, src.PH] }, target: WM.sp, clear: [0, 0, 0, 0], blend: 'add', topology: 'points', count: src.PW * src.PH * WM.q * WM.q, pts: ['vec4<f32>(vC, 0.0, 0.0, 1.0)'] });
         // (the first three seconds count eight times: the rock beside a fall that has long been running is wet already)
         E.pass(WM.pU, { uWm: WM.m.a, uSp: WM.sp, uState: L.state.a, uSimB: L.simB, uRip: wavOn ? S.wv.a : rip0, uSN: [SW, SH], uWk: [rt, K.wmT, K.wmH / wu, wavOn ? K.wv : 0], uWs: [K.wmG / wu, (WM.now < 3 ? 8 : 1) * K.wmS * Math.min(1, 1.13e-4 / (cell * cell)), 20, K.wmR / wu], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow }, WM.m.b);
         WM.m.swap(); }; }
@@ -3886,7 +3886,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
         const r = (src.look.fluidR || 0.02), PU = Object.assign({ uPos: src.pos, uVel: src.vel, uAux: src.aux, uPW: src.PW, uBrkK: K.brkK, uHBrk: K.hBrk, uRockK: K.rockK, uUnit: unit, uSheetTu: def.sheetTu ?? K.sheetTu, uStr: [K.strand, K.strandBig, K.strandF, K.strandG] }, U);
         const SU = Object.assign({ uR: r, uAniso: (src.look.aniso || (window.LOWRES ? 2.2 : 1.6)) * (K.thr[0] > 0 ? K.thrW : 1), uDrops: 0, uShutter: K.shutter, uRMin: K.rMin, uScene: E.hdr, uK: W / hw, uNoOcc: 0, uStW: wDr, uBdW: L.simB, uFoot: K.foot, uFtA: K.ftA, uFtT: K.ftT, uSunk: K.sunk, uFtB: K.ftB, uAiW: L.airTex(), uFtS: K.ftS, uFtW: K.ftW, uSprd: K.sprd, uEdgW: K.edgW, uBnd: K.bnd, uTieR: K.tieB[1], uLipW: K.lipAir[1], uTail: [K.tailA, K.tailC], uChD: [window.CHN == null ? 1 : +window.CHN, window.CHN_L || 0.8, window.CHN_W || 0.8, src.time || 0] }, PU);
         if (Li) { if (!Li.sh || Li.n !== src.PW * src.PH) { if (Li.sh) { E.dropComputeGroups(); for (const x of [Li.sh.buf, Li.sh.ind, Li.dr.buf, Li.dr.ind]) E.freeBuf(x); } Li.n = src.PW * src.PH; Li.sh = Li.list(6 * Li.n); Li.dr = Li.list(6 * Li.n); }
-          if (window.SHAPE !== 0) { if (!SHP || SHP[0].w !== src.PW || SHP[0].h !== src.PH) { if (SHP) for (const t of SHP) E.free(t); SHP = [0, 1, 2].map(() => E.tex(src.PW, src.PH, { fmt: 'rgba32f', nearest: true })); } E.draw({ p: pShape, U: SU, target: SHP }); }
+          if (window.SHAPE !== 0) { if (!SHP || SHP[0].w !== src.PW || SHP[0].h !== src.PH) { if (SHP) for (const t of SHP) E.free(t); SHP = [0, 1, 2].map(() => E.tex(src.PW, src.PH, { fmt: 'rgba32f', nearest: true })); } E.draw({ p: pShape, U: SU, target: SHP, early: true }); }
           Li.shp = window.SHAPE !== 0 ? SHP : null;
           if (window.ORDER !== 0) dropLists(src, Li, Li.shp && Li.shp[1]);
           else E.compute(PAR_WGSL, { nm: 'drop lists', tex: [src.pos, src.vel], tex2: [Li.shp ? Li.shp[1] : src.pos], buf: [Li.sh.buf, Li.dr.buf, Li.sh.ind, Li.dr.ind], u: [src.PW, src.PH, Li.shp ? 1 : 0, 0], n: [Math.ceil(src.PW / 8), Math.ceil(src.PH / 8)], reset: [[Li.sh.ind, Li.zero], [Li.dr.ind, Li.zero]] }); }

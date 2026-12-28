@@ -192,6 +192,22 @@ In microseconds on a desktop graphics card at 30 pictures a second, before and a
 Where those two reads stand, inside the ifs or ahead of them, makes no difference. The water in the air stayed the same within 1%
 in Small creek, Garden falls and Dribbly stream. In Desk fountain it is 3% more at 30 pictures a second than it was, and closer to the count at 60: 70,500 beside 71,500, before 68,500.
 
+### The water moves while the picture is drawn
+A phone's chip can compute and draw at the same time. Measured on one with an Arm Mali chip: 8.9 ms of drawing and 2.8 ms of water steps took 9.4 ms together. Up to version 129 it did one after the other, because each picture
+was drawn from the very textures that the next water was written into, and some of the water's own steps were drawings. A step waits for **all** drawing sent before it as soon as it touches one texture or buffer that a drawing uses,
+even if both only read it.
+
+So the page takes turns (`E.turn` in `03-engine.js`; the loop is in `19-play.js`). `picture` draws the water as the last turn left it, then `water` moves it on for the next picture. The view is always the newest; the water in it is one turn old.
+
+- **In the water's turn everything is computed.** A drawing that fills a whole texture becomes a compute step by itself (`compText`). Points that add up (landings, births, marks on wet rock) go through `splat`: it runs the same vertex shader and
+  needs to be told what the fragment shader stores, in `pts`. What can't be computed is drawn in its place, which is right but makes the chip wait: today only what loose stones and logs do to the water.
+- **The picture is drawn from copies** of what the water's turn touches. They are found and made by themselves (`g.sim`, `shown`), and made again only when the original has changed (`g.ver`). So whatever writes into a texture past `E.draw`,
+  `E.put`, `E.copy`, `E.clear` and the kernels has to count `ver` up, or the picture shows old water.
+- What the picture itself computes (lists, the drawn surface: `early`) goes out ahead of all its drawing, if it needs nothing that is drawn in it (`clash`).
+
+`window.OVERLAP = 0` before the page loads, or `E.lap = false` while it runs, goes back to one after the other. Desktops always do that, since they don't compute the water. To see whether a new step fits in, set `E.drawn = new Set()`: it collects the
+programs that were drawn in the water's turn. A chip adds the landings up in any order, so the last digits differ between two runs; tests that have to repeat draw them (`window.GPU_SPLAT = 0`, which `same` sets).
+
 ## Checking the look
 
 A picture that got worse is easy to miss when ten scenes move. Two checks put numbers on it. Both start from running water, kept in

@@ -867,24 +867,26 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
         // n runs of g on the GPU, end to end, after one to warm up; js: the page's own time in them
         const G = async (g, n) => { g(); await E.sync(); let js = 0; const p0 = E._np || 0, t = performance.now(); for (let i = 0; i < n; i++) { const a = performance.now(); g(); E.flush(); js += performance.now() - a; } await E.sync(); return { ms: (performance.now() - t) / n, js: js / n, np: Math.round(((E._np || 0) - p0) / n) }; };
         const nS = Math.max(1, Math.round(dt * (def.speed || 1) / simDt));
-        const sim = () => W.stepSolver(nS, simDt), par = () => W.stepParticles(dt, cam.target, clamp), oth = () => { W.stepAir(nS * simDt); W.stepLook(nS * simDt); }, draw = () => S.draw(view, def), all = () => { sim(); par(); oth(); draw(); };
+        // ((v130) in turns, as the page's loop has them: E.turn. Old: all of it one after the other)
+        const turn = (k, f) => () => { E.turn(k); try { f(); } finally { E.turn(''); } }, sim0 = () => W.stepSolver(nS, simDt), par0 = () => W.stepParticles(dt, cam.target, clamp), oth0 = () => { W.stepAir(nS * simDt); W.stepLook(nS * simDt); };
+        const sim = turn('water', sim0), par = turn('water', par0), oth = turn('water', oth0), draw = turn('picture', () => S.draw(view, def)), move = turn('water', () => { sim0(); par0(); oth0(); }), all = () => { draw(); move(); }, old = async (g, n) => { const l = E.lap; E.lap = false; try { return await G(g, n); } finally { E.lap = l; } };
         const still = async () => { if (window.GPU_FIX === 0 || !E.fix) return; let n0 = -1, t1 = performance.now(); const t0 = t1; for (let i = 0; performance.now() - t0 < 30000; i++) { all(); if (i % 4 === 3) { await E.sync(); if (E._nfp !== n0 || i < 60 || E.fixing && E.fixing()) { n0 = E._nfp; t1 = performance.now(); } else if (performance.now() - t1 > 2500) break; } } }; // ((v102p))
         await still(); E.fixHold = true;
-        r.all = await G(all, 6); { const s = def.speed || 1, n2 = Math.max(1, Math.round(s / 15 / simDt)); r.all15 = await G(() => { W.stepSolver(n2, simDt); W.stepParticles(1 / 15, cam.target, clamp); W.stepAir(n2 * simDt); W.stepLook(n2 * simDt); draw(); }, 6); } r.sim = await G(sim, 6); r.par = await G(par, 6); if (P) { const pm = window.PMERGE, sep = async () => { window.PMERGE = 0; const x = await G(par, 6); window.PMERGE = pm; return x; }; r.par6 = await sep(); r.par6.ms = (r.par6.ms + (await sep()).ms) / 2; r.par.ms = (r.par.ms + (await G(par, 6)).ms) / 2; } /* ((v96d) A B B A: what is timed later comes out faster) */ r.oth = await G(oth, 6); r.draw = await G(draw, 6);
+        r.all = await G(all, 6); if (E.lap) { r.one = await old(all, 6); r.all = { ...r.all, ms: (r.all.ms + (await G(all, 6)).ms) / 2 }; } { const s = def.speed || 1, n2 = Math.max(1, Math.round(s / 15 / simDt)); const m15 = turn('water', () => { W.stepSolver(n2, simDt); W.stepParticles(1 / 15, cam.target, clamp); W.stepAir(n2 * simDt); W.stepLook(n2 * simDt); }); r.all15 = await G(() => { draw(); m15(); }, 6); } r.sim = await G(sim, 6); r.par = await G(par, 6); if (P) { const pm = window.PMERGE, sep = async () => { window.PMERGE = 0; const x = await G(par, 6); window.PMERGE = pm; return x; }; r.par6 = await sep(); r.par6.ms = (r.par6.ms + (await sep()).ms) / 2; r.par.ms = (r.par.ms + (await G(par, 6)).ms) / 2; } /* ((v96d) A B B A: what is timed later comes out faster) */ r.oth = await G(oth, 6); r.draw = await G(draw, 6);
         const hg = window.HI_GROUND; if (S.hi && S.hi()) { for (let i = 0; i < 80 && !(S.hi().full && S.hi().mix >= 1); i++) { draw(); if (i % 6 === 5) await E.sync(); } r.draw = await G(draw, 6); S.hiForce = 1; r.hF = await G(draw, 6); S.hiForce = 0; window.HI_GROUND = 0; r.h0 = await G(draw, 6); window.HI_GROUND = hg; } // ((v85))
         r.no = []; if (S.lookK) for (const [k, n] of [['ssr', 'mirror'], ['glit', 'small waves'], ['wind', 'sway']]) if (S.lookK[k] > 0) { const v = S.lookK[k]; S.lookK[k] = 0; r.no.push([n, (await G(draw, 6)).ms]); S.lookK[k] = v; } // ((v89))
         const W0 = E.W, H0 = E.H, OW = E.OW, OH = E.OH, kz = nativeOn() ? 0.707 : 1.414, W1 = Math.round(W0 * kz / 4) * 4, H1 = Math.round(H0 * kz / 4) * 4;
         E.resize(W1, H1, OW, OH); r.big = await G(draw, 4); E.resize(W0, H0, OW, OH);
         const lt = window.LITE, jn = E.join; window.LITE = 0; E.join = false; r.draw0 = await G(draw, 4); window.LITE = lt; E.join = jn;
-        const cw = E.comp, vw = E.vis1, way = async (c, v, g, n) => { E.comp = c; E.vis1 = v; const x = await G(g, n); E.comp = cw; E.vis1 = vw; return x; };
-        if (E.compCan) { const rest = () => { par(); oth(); }; const kn = n1.kn, kw = kn && kn.way; r.w = {}; if (kn) { const s0 = L.coreStats.substeps, t = await raceWays(kn, sim, window.PICK_ROUNDS || 5, 300, () => true, true); kn.way = kw; const s1 = L.coreStats.substeps, g0 = L.coreStats.stages || 0; for (const w in t) r.w[w] = { ms: t[w] }; for (let i = 0; i < 4; i++) { sim(); await E.sync(); } r.w.strip.sub = Math.round((L.coreStats.substeps - s1) / 4); r.w.strip.stg = Math.round(((L.coreStats.stages || 0) - g0) / 4); } r.rC = await way(true, true, rest, 4); r.rD = await way(false, true, rest, 4); { const sm = E.small; E.small = false; r.rN = await way(false, true, rest, 4); E.small = sm; } r.dO = await way(cw, false, draw, 4);
+        const cw = E.comp, way = async (c, g, n) => { E.comp = c; const x = await G(g, n); E.comp = cw; return x; };
+        if (E.compCan) { const rest = () => { par0(); oth0(); }; const kn = n1.kn, kw = kn && kn.way; r.w = {}; if (kn) { const s0 = L.coreStats.substeps, t = await raceWays(kn, sim, window.PICK_ROUNDS || 5, 300, () => true, true); kn.way = kw; const s1 = L.coreStats.substeps, g0 = L.coreStats.stages || 0; for (const w in t) r.w[w] = { ms: t[w] }; for (let i = 0; i < 4; i++) { sim(); await E.sync(); } r.w.strip.sub = Math.round((L.coreStats.substeps - s1) / 4); r.w.strip.stg = Math.round(((L.coreStats.stages || 0) - g0) / 4); } r.rC = await way(true, rest, 4); r.rD = await way(false, rest, 4); { const sm = E.small; E.small = false; r.rN = await way(false, rest, 4); E.small = sm; }
           const gk = window.GROUND_KEEP; window.GROUND_KEEP = 0; r.dG = await G(draw, 4); const KK = S.lookK, db = KK && KK.dbg; if (KK) { KK.dbg = (db | 0) | 67; r.dB = await G(draw, 4); KK.dbg = db; } window.GROUND_KEEP = gk; const kt = S.kept && S.kept() && S.kept().t; if (kt && kt.w === E.hdr.w && kt.h === E.hdr.h) r.cp = await G(() => { E.copy(kt, E.hdr); E.copyDepth(kt, E.hdr); }, 8); }
         r.allB = await G(all, 6); E.fixHold = false; await still(); r.allB = await G(all, 6);
         const nm = new Map(); { for (const o of [L, P, S]) if (o && o.tmNames) for (const [p, w] of o.tmNames()) if (p) nm.set(p, w); r.tm = await E.chipTimes(nm, all, 10); }
         if (E.chipTest) r.chip = await E.chipTest();
         const tmt = !r.tm ? ' (This browser gives no chip timer.)' : r.tm.err ? ' (Chip timer: ' + r.tm.err + ')' : ' Chip, pass by pass, ' + f(r.tm.all) + ' ms: ' + r.tm.by.filter(x => x[1] >= 0.05).slice(0, 32).map(x => x[0] + ' ' + x[1].toFixed(2) + (x[2] > 1.05 ? ' (' + Math.round(x[2]) + ')' : '')).join(', ') + '.';
-        const wy = r.w && r.w.strip ? ' Water each way: ' + Object.keys(WAYS).map(w => WAYS[w] + ' ' + f(r.w[w].ms)).join(', ') + ' (' + r.w.strip.sub + ' steps in ' + r.w.strip.stg + ' stages, wave ' + (L.coreStats.amax || 0).toFixed(1) + ' of ' + (L.coreStats.top || 0).toFixed(1) + ' m/s, room ' + (L.coreStats.room || 0).toFixed(2) + ', wet ' + (n1.wet || 0) + ' of ' + (n1.kn.nb || L.q.a.w * L.q.a.h / 64 | 0) + '); using ' + WAYS[n1.kn.way] + (L.wayPick && L.wayPick.strip ? ' (picked from ' + Object.keys(WAYS).map(w => f(L.wayPick[w])).join(', ') + ' by the ' + L.wayPick.clock + "'s clock)" : '') + '. Falls and foam as compute ' + f(r.rC.ms) + ', small passes only ' + f(r.rD.ms) + ', as drawing ' + f(r.rN.ms) + '; drawing as in v81 ' + f(r.dO.ms) + ', with all the ground ' + f(r.dG.ms) + (r.dB ? ', ground alone ' + f(r.dB.ms) : '') + (r.cp ? ', putting the kept ground back ' + f(r.cp.ms) : '') + '.' : '';
-        profText = 'Simple look, ' + (E.OW || W0) + '×' + (E.OH || H0) + ' on screen, drawn at ' + W0 + '×' + H0 + ', now ' + fps.toFixed(0) + ' fps. One frame at 30 fps: ' + f(r.all.ms) + ' ms, at the end ' + f(r.allB.ms) + '; at 15 fps ' + f(r.all15.ms) + ' (page ' + f(r.all.js) + ', ' + r.all.np + ' passes).' + tmt + ' Water ' + f(r.sim.ms) + ', falling water ' + f(r.par.ms) + (r.par6 ? ' (a pass for each step ' + f(r.par6.ms) + ')' : '') + ', air and foam ' + f(r.oth.ms) + ', drawing ' + f(r.draw.ms) + ' (v80 meshes ' + f(r.draw0.ms) + '; at ' + W1 + '×' + H1 + ' ' + f(r.big.ms) + r.no.map(x => '; without the ' + x[0] + ' ' + f(x[1])).join('') + (r.h0 ? '; without the full-size ground ' + f(r.h0.ms) + ', while it is drawn in ' + f(r.hF.ms) : '') + ').' + wy + (r.chip ? ' Chip: ' + r.chip + '.' : '');
+        const wy = r.w && r.w.strip ? ' Water each way: ' + Object.keys(WAYS).map(w => WAYS[w] + ' ' + f(r.w[w].ms)).join(', ') + ' (' + r.w.strip.sub + ' steps in ' + r.w.strip.stg + ' stages, wave ' + (L.coreStats.amax || 0).toFixed(1) + ' of ' + (L.coreStats.top || 0).toFixed(1) + ' m/s, room ' + (L.coreStats.room || 0).toFixed(2) + ', wet ' + (n1.wet || 0) + ' of ' + (n1.kn.nb || L.q.a.w * L.q.a.h / 64 | 0) + '); using ' + WAYS[n1.kn.way] + (L.wayPick && L.wayPick.strip ? ' (picked from ' + Object.keys(WAYS).map(w => f(L.wayPick[w])).join(', ') + ' by the ' + L.wayPick.clock + "'s clock)" : '') + '. Falls and foam as compute ' + f(r.rC.ms) + ', small passes only ' + f(r.rD.ms) + ', as drawing ' + f(r.rN.ms) + '; drawing with all the ground ' + f(r.dG.ms) + (r.dB ? ', ground alone ' + f(r.dB.ms) : '') + (r.cp ? ', putting the kept ground back ' + f(r.cp.ms) : '') + '.' : '';
+        profText = 'Simple look, ' + (E.OW || W0) + '×' + (E.OH || H0) + ' on screen, drawn at ' + W0 + '×' + H0 + ', now ' + fps.toFixed(0) + ' fps. One frame at 30 fps: ' + f(r.all.ms) + ' ms' + (r.one ? ' (the water moved after the picture, not beside it: ' + f(r.one.ms) + ')' : '') + ', at the end ' + f(r.allB.ms) + '; at 15 fps ' + f(r.all15.ms) + ' (page ' + f(r.all.js) + ', ' + r.all.np + ' passes).' + tmt + ' Water ' + f(r.sim.ms) + ', falling water ' + f(r.par.ms) + (r.par6 ? ' (a pass for each step ' + f(r.par6.ms) + ')' : '') + ', air and foam ' + f(r.oth.ms) + ', drawing ' + f(r.draw.ms) + ' (v80 meshes ' + f(r.draw0.ms) + '; at ' + W1 + '×' + H1 + ' ' + f(r.big.ms) + r.no.map(x => '; without the ' + x[0] + ' ' + f(x[1])).join('') + (r.h0 ? '; without the full-size ground ' + f(r.h0.ms) + ', while it is drawn in ' + f(r.hF.ms) : '') + ').' + wy + (r.chip ? ' Chip: ' + r.chip + '.' : '');
         const c1 = L.fastCheck, c2 = S.liteCheck; profText += ' Checks here: water step ' + (c1 ? (c1.ok ? 'same as v80' : 'WRONG, off') + ' (' + c1.mm.toFixed(4) + ' mm of ' + c1.deep.toFixed(0) + ')' : 'not run') + ', mesh lists ' + (c2 ? (c2.ok ? 'right' : 'WRONG, off') + ' (' + c2.n.join(', ') + ')' : 'not run') + '.';
         { const h = [...E.halves.values()].filter(h => nm.has(h.p)); if (h.length) profText += ' Half precision against full: ' + (E.halfPick ? 'all in ' + E.halfPick : h.map(h => nm.get(h.p) + ' ' + (h.full ? h.half.toFixed(2) + ' and ' + h.full.toFixed(2) + ' ms' : h.pick ? 'not timed' : 'still timing') + (h.pick ? ', drawn in ' + h.pick : '')).join('; ')) + '.'; }
         if (S.bod && S.bod.n) { const c = S.bod.cost; profText += ' Stones and logs: ' + S.bod.n + ', ' + c.awake + ' of them moving, ' + c.ms.toFixed(2) + ' ms of the processor (the slowest picture so far ' + c.top.toFixed(1) + '), ' + c.steps + ' steps, water back after ' + c.late.toFixed(1) + ' pictures.'; }
@@ -927,7 +929,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   CreekLoop = window.CreekLoop = { get acc() { return acc; }, set acc(v) { acc = +v || 0; } }; // ((v75b) for the saved water)
   // ((v75a) one frame = input + advance + draw. The review rig calls the same advance and draw through PLAY.advance
   // and PLAY.shoot, so its pictures cannot drift from the live page's. tNow: the clock the last draw was given)
-  let tNow = 0;
+  let tNow = 0, moved = null, movedN = 0; // ((v130) moved: the scene whose water has been moved on since it was last shown, and by how many steps)
   // the view the loop draws from: the camera held to the scene's range and kept above the ground
   const viewNow = () => DV.on ? DV.view() : orbitView(); // ((v105))
   function orbitView() {
@@ -939,7 +941,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     return { eye: ev, target: cam.target, fov: cam.fov * Math.max(1, 0.62 * cssH / cssW) };
   }
   // everything one frame of dt seconds does to the state, in v73c's order; returns the solver steps taken
-  function advance(dt) {
+  function advance(dt) { E.turn('water'); try { return move(dt); } finally { E.turn(''); } }
+  function move(dt) {
     if (falling && (falling.cur !== cur || cur.L.time >= falling.t1)) landRock(); // ((v103))
     const L = cur.L, def = cur.def, simDt = def.simDt * L.dtK;
     // simulate in fixed steps, 1/10 s of water at most (frame), so a slow frame cannot spiral
@@ -959,9 +962,10 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // everything one frame draws, from view; n: the solver steps this frame took (the water module's draw is told them)
   function drawFrame(view, n, now) {
     const def = cur.def, simDt = def.simDt * cur.L.dtK; tNow = now;
+    E.turn('picture');
     const drew = cur.water.draw(view, n, simDt); // (three.js move, phase 2) the water module draws the frame
     E.view = view; // (the camera three.js draws with)
-    E.endFrame();
+    E.endFrame(); E.turn('');
     return !!drew;
   }
   function frame(now) {
@@ -988,6 +992,9 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
     if (keys.has('w') || keys.has('arrowup')) pan(0, sp); if (keys.has('s') || keys.has('arrowdown')) pan(0, -sp); }
     DV.keys(keys, dt); DV.tick(dt);
     const view = viewNow(); // ((v75a))
+    // ((v130) the water as the last turn left it is drawn first, then it is moved on for the next picture: the chip does that while it draws (E.turn). The picture shows
+    // the water one turn later, the view as it is now. A scene's first turn, and every one where the chip can't: moved, then drawn)
+    const ahead = E.lap && moved === cur; let drew = ahead ? drawFrame(view, movedN, now) : false;
     // tools
     if (!(cur.S && cur.S.por && LOOKS.simple)) { L.pour[3] = 0; L.pourNew = false; L.pourV = [0, 1, 0, 0]; } if (window.TEST_POUR) L.pour.splice(0, 4, ...window.TEST_POUR); // (tests: hold a pour at a spot)
     if (pending === 'rock' && rockAt) {
@@ -1007,7 +1014,7 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
         else if (GROUND[tool] && now - lastDig > 90) { dab(tool, hit[0], hit[2]); lastDig = now; } // ((v64) Dig, Pile, Pack, Smooth: one stroke)
       }
     }
-    const n = advance(dt); // ((v75a) the state: solver, freshet, goals, particles, air, the Simple look's tracer)
+    const n = advance(dt); moved = cur; movedN = n; // ((v75a) the state: solver, freshet, goals, particles, air, the Simple look's tracer)
     // sound follows the water itself: a read-out of fast thin water, aerated water and general motion is compared with how this
     // scene is at its normal flow, so a rock that splits the stream or a dug channel changes the mix (WaterSound.follow).
     // ((v63b) nothing is heard of a scene until its first read-out after the fill is back; its first mix is then set at once and faded in)
@@ -1020,7 +1027,7 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
     } else if (mTick % 10 === 0) mLast = cur.water.metrics(); // (the first read-out asked for)
     // what knocked or went into the water just now (18c-stones-and-logs.js), as far off and as much to the side as it is from the eye
     { const B = cur.S && cur.S.bod, u = L.cfg.unit || 1; if (B) for (const [what, d, v, p, sunk] of B.heard.splice(0)) { const e = view.eye, t = view.target, x = p[0] - e[0], y = p[1] - e[1], z = p[2] - e[2], far = Math.hypot(x, y, z) || 1, a = t[0] - e[0], b = t[2] - e[2]; WaterSound.hit(what, d, v, u * far, 0.8 * (z * a - x * b) / (Math.hypot(a, b) * far || 1), sunk); } }
-    const drew = drawFrame(view, n, now); // ((v75a))
+    if (!ahead) drew = drawFrame(view, n, now); // ((v75a))
     if (lifting && drew) { lifting = false; E.sent().then(() => { if (!lifting && !busy && !dead) unveil(); }); }
     { const U = cur.S && cur.S.uw, s = U && U.on && U.st; WaterSound.under(s ? s.share : 0, s ? s.m.air : 0); } // ((v105))
     // adapt resolution to hold a playable frame rate
