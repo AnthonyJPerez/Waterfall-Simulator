@@ -119,18 +119,22 @@ float faceMask(vec2 x){ return step(traySd(x),-0.2); }
 float slabSd(vec2 q, float r, float a, float k){ float d=-9.; for(int i=0;i<7;i++){ float f=float(i), g=a+0.8976*f+0.5*(hash1(k+f)-0.5); d=max(d,dot(q,vec2(cos(g),sin(g)))-r*(0.76+0.36*hash1(k*1.7+f+9.))); } return d; }
 float chipN(vec2 p){ return 0.6*abs(noise(p*3.1)-0.5)*2.+0.3*abs(noise(p*8.3+3.)-0.5)*2.+0.1*noise(p*21.); }
 // x: height (0 beside it), y: how far inside the outline of its top
-vec2 slab(vec2 p, vec2 c, float r, float a, float top, float th, float k, float lean){ vec2 q=p-c; float sd=slabSd(q,r,a,k)+0.10*(chipN(p*0.9+k)-0.35); if(sd>0.30) return vec2(0.,-sd);
+vec2 slab(vec2 p, vec2 c, float r, float a, float top, float th, float k, float lean, float sp){ vec2 q=p-c; float sd=slabSd(q,r,a,k)+0.10*(chipN(p*0.9+k)-0.35); if(sd>0.30) return vec2(0.,-sd);
+  // where its water leaves: a leaf of slate has split off along a strip 3 cm wide that runs out through the edge (sp: which way), and the rest of the edge stands 3 mm higher. Without it 0.075 litres a second ran down
+  // all round as a skin a fifth of a millimetre thick, which nobody could see
+  vec2 e=vec2(cos(sp),sin(sp)); float al=dot(q,e), ac=dot(q,vec2(-e.y,e.x))+0.10*(noise(p*2.3+k)-0.5), gv=smoothstep(0.21,0.11,abs(ac)+0.05*(noise(p*11.+k)-0.5))*smoothstep(-0.10,0.12,al);
   // the top: split along the leaves, so it lies in a few low flat steps, and leans a little towards the front
-  float y=top-lean*q.x+0.012*(noise(p*1.7+k)-0.5), st=noise(p*vec2(1.1,1.7)+k*3.); y-=0.020*smoothstep(0.55,0.575,st+0.06*(noise(p*9.)-0.5));
+  float y=top-lean*al+0.012*(noise(p*1.7+k)-0.5)+0.030*smoothstep(-0.16,-0.04,sd)*(1.-gv)-0.055*gv, st=noise(p*vec2(1.1,1.7)+k*3.); y-=0.020*smoothstep(0.55,0.575,st+0.06*(noise(p*9.)-0.5));
   // the broken edge: six leaves, thick and thin, each broken off at its own line; between them the face slopes
   float h=-1.; for(int i=0;i<6;i++){ float f=float(i), u=(f+0.55*(hash1(f*3.1+k)-0.5))/5.; u=clamp(u,0.,1.); float o_=0.015+0.13*u+0.075*(noise(p*vec2(1.9,2.3)+f*5.7+k)-0.45)*step(0.5,f)+0.025*(noise(p*8.7+f*3.1+k)-0.5)*step(0.5,f);
     if(sd<o_){ h=y-th*u*0.98-0.22*max(sd-o_+0.05,0.); break; } }
   return vec2(max(h,0.),-sd); }
 #define SLABS 4
-vec4 slabAt(int i){ return i==0 ? vec4(2.50,2.02,1.24,0.55) : i==1 ? vec4(2.28,1.90,0.88,0.80) : i==2 ? vec4(2.10,2.09,0.56,0.15) : vec4(2.02,2.,0.34,0.6); }
+vec4 slabAt(int i){ return i==0 ? vec4(2.52,2.02,1.24,0.55) : i==1 ? vec4(2.36,1.92,0.92,0.80) : i==2 ? vec4(2.20,2.07,0.63,0.15) : vec4(2.02,2.,0.36,0.6); }
+float slabSp(int i){ return i==0 ? 0.55 : i==1 ? -0.10 : i==2 ? -0.80 : 0.30; }
 vec4 slabUp(int i){ return i==0 ? vec4(0.78,0.72,14.3,0.05) : i==1 ? vec4(1.26,0.46,27.9,0.06) : i==2 ? vec4(1.68,0.40,45.1,0.07) : vec4(2.02,0.32,63.7,0.09); }
 // x: height of the stack, y: which slab, z: how far inside its top's outline
-vec3 stack(vec2 p){ vec3 r=vec3(0.,-1.,-1.); for(int i=0;i<SLABS;i++){ vec4 a=slabAt(i), b=slabUp(i); vec2 h=slab(p,a.xy,a.z,a.w,b.x,b.y,b.z,b.w); if(h.x>r.x) r=vec3(h.x,float(i),h.y); } return r; }
+vec3 stack(vec2 p){ vec3 r=vec3(0.,-1.,-1.); for(int i=0;i<SLABS;i++){ vec4 a=slabAt(i), b=slabUp(i); vec2 h=slab(p,a.xy,a.z,a.w,b.x,b.y,b.z,b.w,slabSp(i)); if(h.x>r.x) r=vec3(h.x,float(i),h.y); } return r; }
 // the bowl: a flat floor, a side that curves up, a round rim 5 cm above the desk, and steep outside (upright, it had no slope that could mirror anything)
 float bowlH(vec2 p){ float r=length(p-BOWL), k=clamp((r-1.38)/0.40,0.,1.), h=0.06+0.42*(1.-sqrt(max(1.-k*k,0.))); float e=(r-(BOWL_R-0.07))/0.07; h=mix(h,0.47+0.05*sqrt(max(1.-e*e,0.)),smoothstep(1.72,1.80,r)); return r>BOWL_R ? 0.47*max(1.-(r-BOWL_R)/0.075,0.) : h; }
 // polished pebbles, 5 to 8 cm long, lying in the bowl round the stack: egg-shaped, each turned its own way. x: height, y: number
