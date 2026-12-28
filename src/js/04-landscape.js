@@ -2007,9 +2007,11 @@ var<workgroup> wn: atomic<u32>;
   uniform sampler2D uCA, uCT; uniform float uCurA, uCurK;
   void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 a=texelFetch(uCA,c,0), p=texelFetch(uCT,c,0);
     // ((v125) uCurK: how many sixtieths of a second this picture is long. A share of pictures with a landing is more than a share of sixtieths with one: a cell that a drop hits every
-    // twentieth of a second counted as a third of a curtain at 60 pictures a second and as a whole one at 15, and held the water back more. a.x drops fall into 1 - (1 - 1 / K)^a.x of K sixtieths)
-    float hit= a.x>0. ? (uCurK>1.01 ? 1.-pow(1.-1./uCurK,a.x) : 1.) : 0., s=mix(p.x, hit, uCurA);
-    vec3 m= a.x>0. ? mix(a.yzw/a.x, p.yzw, p.x>0.02 ? 1.-uCurA : 0.) : p.yzw;
+    // twentieth of a second counted as a third of a curtain at 60 pictures a second and as a whole one at 15, and held the water back more. By pure chance a.x drops would fall into 1 - (1 - 1 / K)^a.x of K
+    // sixtieths. They come in clumps, though: counted in Rock shoals at 480 L/s, two, four and eight drops fall into 0.40, 0.62 and 0.83 of four sixtieths, as if they were a.x^0.85. The curtain's flow is evened out over as many
+    // sixtieths as had a landing)
+    float hit= a.x>0. ? (uCurK>1.01 ? 1.-pow(1.-1./uCurK,pow(a.x,0.85)) : 1.) : 0., s=mix(p.x, hit, uCurA), km= uCurK>1.01 ? pow(1.-uCurA,hit) : 1.-uCurA;
+    vec3 m= a.x>0. ? mix(a.yzw/a.x, p.yzw, p.x>0.02 ? km : 0.) : p.yzw;
     o=s>0.01 ? vec4(s, m) : vec4(0.); }`;
   const FL_MORE = `
   uniform sampler2D uDep; uniform float uQv, uPart;
