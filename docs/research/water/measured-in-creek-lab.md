@@ -87,7 +87,8 @@
   sky there, with an upright edge between them (a flat grey-violet patch in Ledge falls' curtain). `bndV` 0: as before. And what a rough sheet mirrors is blurred by how rough it is (`shCn` 0.25; 0.06: like a pane).
 - **The foot's upper edge** stands up 3 to 8% of the fall's height, and nothing of a tuft is left after 0.1 to 0.2 s (358693). That is what water thrown that high does under gravity.
 - **A tuft has a limit.** Which drops throw one up was a share of all that land, so where a whole fall lands on one spot (Rock slide's upper fall), hundreds of pieces came up in the same tuft and stood there as one
-  round white ball. Now at most 40 (`TUFS`, last number, 0: any number). Not yet judged in motion.
+  round white ball. Now at most 40 (`TUFS`, last number, 0: any number). The ball is gone at 40 and 80 L/s; at 160 small clumps still
+  come up at the foot (burnt-out white 0.4%, 1.9% before).
 - **The foot heaves:** swells wider than 0.3 of the fall's height move 2.0 to 2.4% of it (358693).
 
 ## Air taken in by a landing
@@ -376,12 +377,12 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **A film is drawn on the rock itself, not by the water's mesh** (`rockFilm` in `18-look.js`, `wfl`: on, up to how thick, the least flow that shows). The mesh goes straight from cell to cell, 7.5 mm
   apart in Dribbly stream, and the finer rock stands out through it by up to three cells. So of the water that ran over a dam of dropped rocks only slivers showed, and water thinner than the depth at
   which drawing starts (0.6 mm there, 2 to 4 mm elsewhere) not at all. Now each dot of the picture where rock is seen asks the solver whether water runs there, down the slope. The film is clear: it
-  darkens the rock, mirrors the sky in ripples drawn out along its way, and the ripples gather the light that reaches the rock into bright lines with dark ones between, in the rock's own colour (`wfm`: 1.5 mm
-  wide, more where the camera stands far off, twenty times as long, tilt, how strongly they gather). It moves as fast as a smooth or rough film of its flow runs on that slope, but no faster than it can have
-  become since the edge. Below 0.3 cm²/s it gathers in threads; over 30 to 60 it is left to the falls.
-  **It has no white of its own.** Water that clings is 1 to 2 mm deep and takes in no bubbles; what looks white on film 2774017 (light and dark streaks a few millimetres wide, rock between them) is gathered and
-  mirrored light. Two films painted white were tried: with a grain of 13 mm it was paper with stepped edges, in fine streaks still chalk over the moss of Forest creek's standing stone (3.4% white where the wet
-  rock has 0.1) and down Rock shoals' red block (9.8% against 0.7). White by thresholds made spindles.
+  darkens the rock and mirrors the sky in ripples drawn out along its way (`wfm`: 1.5 mm wide, more where the camera stands far off, twenty times as long, tilt). It moves as fast as a smooth or rough film of
+  its flow runs on that slope, but no faster than it can have become since the edge. Below 0.3 cm²/s it gathers in threads; over 30 to 60 it is left to the falls.
+  **It has no white of its own.** Water that clings is 1 to 2 mm deep and takes in no bubbles. Three patterns were tried on it and taken back: white with a grain of 13 mm was paper with stepped edges; white in
+  fine streaks was chalk over the moss of Forest creek's standing stone (3.4% white where the wet rock has 0.1) and down Rock shoals' red block (9.8% against 0.7); light gathered into fine lines in the rock's
+  own colour (`wfm`, last number, 0.7) looked like grooves, corrugated iron on the red block, and shimmered at 15 pictures a second. On film 2774017 thin water runs in a few threads in the hollows of the rock,
+  and the wet rock beside them shines in broad patches.
 - **When water leaves an edge and when it runs down the face** (`EDGE_R`, the edge's radius in metres; 0: the rule before). Water leapt from 3 cm²/s on, a film 1 to 2 mm deep, and a dam that just ran over
   dripped from its edge in short white pieces. [Duez, Ybert, Clanet and Bocquet 2010](https://arxiv.org/abs/0910.3306) measured from which speed on water lets go of an edge: the limit grows with the
   edge's radius r and falls with the square of the sheet's thickness e. Fitted to a wetted edge, We = 200 (r + e/2) r / e². With r = 1 mm, broken rock, water clings up to about 25 cm²/s and leaps clean from
