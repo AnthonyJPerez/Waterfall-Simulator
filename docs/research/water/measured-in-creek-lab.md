@@ -207,6 +207,9 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   Drawn as cells of bubbles instead it failed: rims cut up by the grain, or open polygons, and hard-edged rafts in Dribbly stream.
 - **Dense foam is no net either.** Where foam covers three quarters to all of the water, our old pattern of cells still showed: a honeycomb of dark cells, all of one size, in Small creek's lower pool at 40 L/s and
   under the last step of the gravel stream. The stirred, torn foam now reaches up to closed white (`tornB: 1.3`; 0.75 as before), where its cells are wider than 5 cm. At small falls it would fade into single bubbles, and Dribbly stream at 2 L/s lost half of its white.
+- **Nor does it lie in streaks on water full of bubbles.** Thin water that shoots pulls its foam into streaks, and where they cover more than about 0.6 of it they close to one flat grey skin. On Garden falls' ledges at 136 L/s, just below
+  a landing, that made smooth humps like grey plastic. There the cloud of bubbles under the surface already sends back a quarter and more of the light: the water is stirred white, not a clear stream with foam on it. From there on
+  (`torP`, first number) the foam has the soft grain of stirred foam. A limit on the foam's cover alone can't do it: at 0.55 white cloths lay over Rock shoals' clear waves at 480 L/s, whose water holds few bubbles.
 - **Failed:** foam that stays closed on thin fast water from 0.8 of its surface covered on (meant for the smooth grey humps on Garden falls' lower ledge at 136 L/s, which are still there): flat white patches
   with hard edges lay on the stones in front of Rock shoals at 480 L/s, like paint. Rafts cut out of the pattern of cells, or the net gathered in patches (both look like fishing nets); flecks of one tone with a clean outline (scraps of paper); foam that jumps
   from none to all within a cell.
@@ -229,6 +232,12 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   | [0.008, 0.5] | 14, 65, 21 | 44, 46, 10 | 10, one flat patch with cut edges |
 
   Still missing: the photo's many tiny glints with dark gaps between them (contrast from dot to dot 0.17 of the mean, ours 0.15), and its blue-grey in place of our beige.
+- **Small mirroring facets.** Between the white our water was a smooth pane, because waves finer than the picture's dots were left out. In the photo every dot or two is a facet of its own: one mirrors the sky, the next the dark bank. So
+  where N goes from 0.15 to 0.8 the surface gets tilts by chance, up to 0.6 steep, 1.5 dots wide and never under 2 cm (`fct`; first number 0: none). Contrast from dot to dot across the riffle, as a share of its mean light: 0.10 without,
+  0.15 with them, about 0.17 in the photo; the beige water between the white takes on the sky's blue.
+  **Off for now** (first number 0). In motion it read as confetti: pale blue bits with hard edges, evenly strewn over the clear water as well, where the photo's sparkle sits inside the broken white. The change from picture to picture,
+  over the spread in time, was 0.98 (real riffles 0.75 and 0.89, without facets 0.83), and on Rock shoals' clear slab at 120 L/s the facets mirrored the trees as round green spots, a few of them even at half the strength. Next to try:
+  facets only as far as there is air in the water. Part of the photo's grain is the phone's own sharpening.
 - **Springs:** water that comes up through loose sand does so equally fast all over the opening. Taken as out of a long pipe, twice as fast in the middle, its heaps in Spring pool at 6 L/s were 8 to 18 mm high and 11 cm wide, so
   steep that each was a lens with its focus above the bed: rings and spirals in place of the sunken leaves. Now 3 to 5 mm.
 
