@@ -69,6 +69,31 @@
   fall; about 0.35 s over smooth steel. The sheet has to be thick enough at the edge to hold such an eddy, and fast enough for its width to tear at all: none below a Weber number of 100, all of it from 500 on.
   So Dribbly stream at 0.5 L/s and Desk fountain stay glassy, and at 2 L/s (300) about half of its little fall is torn.
 - **Failed:** to ask for the thickness of the sheet where it is drawn. It gets thinner as it falls, and the left half of Ledge falls stayed glass; what counts is its thickness at the edge.
+- **From the very edge on:** the first setting let the white begin after 0.5 to 1.5 turns of those eddies, and a glassy band hung under the lip. In gorge-ledge a quarter of the sheet is white in the first tenth of
+  the fall. The eddies don't have to grow there, they arrive fully grown; 0.15 to 0.7 turns (`und: [1, 0.15, 0.7]`) looks like the film.
+
+### Foam collapses sooner in hard stirred water (`AIR_MEET`, for version 129)
+
+- **What was wrong:** at 15 L/s Forest creek was white from one step to the next, about twice as much as in creek-through-ferns, where the runs between the drops are clear and dark again within a hand or two.
+- **Why:** foam merges and bursts at a rate that was measured on calm pools (57400, 358693), where surface tension draws the bubbles together. Stirred water throws them against each other as well. Two bubbles of
+  width d meet at about (e d)^(1/3), so 64 √k / D^(1/3) times a second for 3 mm, with e = 0.164 k^1.5 / (0.07 D).
+- **How often they meet** in the white of our scenes, times a second (middle value): Forest creek 48 at 15 L/s and 56 at 60, gravel stream 49, Rock shoals 22 at 120, Ledge falls 10 at 312, Small creek 6, Garden falls 6 at 136,
+  Rock slide and Dribbly stream under 1.
+- **Rule:** the loss by merging grows by 16 √k / D^(1/3) times itself: four meetings a second double it. The 16 is chosen by eye beside the film; 6.4 gives nearly the same picture, because thick foam goes with the cube of its layers.
+- **Result:** wet cells closed to more than half by foam in Forest creek at 15 L/s: 45 % before, 23 % with 6.4, 20 % with 16. White in the run above the last drop: 26 to 15 % of the dots.
+  In the gravel stream (330 L/s) the long white sheets behind the stones break up into small torn crests, as in our photo. In Ledge falls at 312 L/s the foot stays closed and white, past it the white is more torn and ends
+  sooner (15 % of the wet cells, 30 before).
+- **Left:** the foot of the front drop is still an even, soft white. That is the cloud of bubbles under the surface, not the foam: with half the bubbles it hardly changes. By our count that drop takes in about a quarter of its water's volume in air.
+
+### White on a falling sheet hangs in strings (`veilD`, for version 129)
+
+- **On film:** in 57400 (a fall of a hand's height) and gorge-ledge (a river's low ledge) the white runs in strings along the fall, 1 to 3 cm wide, straight and side by side, from the lip on. How far the marks run one way (0: none,
+  1: all): 0.71 in 57400, 0.49 in ours at 2 L/s, where the sheet looked like smoke behind glass.
+- **Why:** a stream's own swirls are long. Over a rough bed the largest are about two depths wide and 5.7 (width / depth)^0.6 depths long, 20 to 35 in our streams
+  ([Cameron, Nikora and Stewart 2017](https://www.cambridge.org/core/product/1EDFAB52E0CC9BE4B8803B2305169117/core-reader)). Over the edge a mark keeps its width and gets longer with the speed.
+- **How long it lasts:** until the sheet's own swirls, a tenth of its speed, have turned over once and made round marks of it: the small ones first. Where those swirls can't beat surface tension (137 u q below 2.5 to 5.5) it lasts all
+  the way down. So Dribbly stream's fall is strings from lip to pool, and Ledge falls' curtain below its edge, with the round marks of before further down.
+- **Numbers:** `veilD: [4, 1]`: four times longer than wide at the edge, one turn. 8 looks like cloth. First number 0: as before.
 
 ## Water in the air
 
@@ -233,6 +258,8 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
 - **Nor does it lie in streaks on water full of bubbles.** Thin water that shoots pulls its foam into streaks, and where they cover more than about 0.6 of it they close to one flat grey skin. On Garden falls' ledges at 136 L/s, just below
   a landing, that made smooth humps like grey plastic. There the cloud of bubbles under the surface already sends back a quarter and more of the light: the water is stirred white, not a clear stream with foam on it. From there on
   (`torP`, first number) the foam has the soft grain of stirred foam. A limit on the foam's cover alone can't do it: at 0.55 white cloths lay over Rock shoals' clear waves at 480 L/s, whose water holds few bubbles.
+  - A quarter was too much. In front of a lip of Rock shoals at 120 L/s water 5 to 15 cm deep, a Froude number near 1, heaps up in a hump. Its bubbles send back 10 to 25 % of the light, so the streaks closed over it to the
+    same smooth grey. From a tenth on (`torP: [0.1, 1]`) it is a torn white crest. At one frozen moment that changes 0.6 % of the dots in Garden falls at 136 L/s and 0.02 % in Rock slide at 40.
 - **Failed:** foam that stays closed on thin fast water from 0.8 of its surface covered on (meant for the smooth grey humps on Garden falls' lower ledge at 136 L/s, which are still there): flat white patches
   with hard edges lay on the stones in front of Rock shoals at 480 L/s, like paint. Rafts cut out of the pattern of cells, or the net gathered in patches (both look like fishing nets); flecks of one tone with a clean outline (scraps of paper); foam that jumps
   from none to all within a cell.
