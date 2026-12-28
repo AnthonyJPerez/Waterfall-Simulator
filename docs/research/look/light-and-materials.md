@@ -270,6 +270,34 @@ Ledge falls after the owner's photo and video [gorge-ledge](../films/our-own/REA
   middle vein, tips up, half of them oval and brown, cut out of the middle of the maple leaf's picture; more in hollows, none on rock or in water. Tried first and taken out: laying the photo from the side instead of from above on slopes over 45 degrees. The stripes stayed, because they come from the view and not from the
   slope, and rows of loose dots stood where the two ways of laying met.
 
+## Steps between broken boulders (v126)
+
+Small creek was eleven low steps in a row, all of one width, with small rounded stones. Film 41600391 (a steep creek in autumn, overcast, about 1.5 to 2 m of water across) shows what such a creek is made of:
+- **A few very big stones make the place.** One pale boulder and one slab of schist take up more of the picture than all the water. The smaller blocks lie wedged between them, and those are what the water steps over.
+- **The steps are uneven.** Four short runs over stones and one real fall, with a pool behind each. The fall is free on its left and slides down rock on its right.
+- **Four kinds of stone, not one**, medians of 255 in the film: pale boulder 134, 130, 111; flat layered slab 101, 94, 89; wet leaning slab 140, 144, 150 (its shine); rusty boulder 87, 72, 61; the dark blocks in the
+  water 28, 28, 30, and the dark ledge beside the fall 33, 26, 24. Old wood 63, 60, 58. The pool between the steps 136, 136, 134, a run over stones 147, 151, 159, the fall's white side 180, 188, 194.
+- Pale granite has worn round edges, schist breaks in flat planes. Both come from the same block formula (`CK.BLOCK_GLSL`); for the pale one its top is laid under a dome with a soft joint.
+- **One formula, every size.** The formula's cracks and knocked-off corners are in metres, sized for a block of 0.8 m. Used as it is for a stone of 20 cm it gives a stepped pyramid. Smaller stones are that block, scaled down.
+
+Before water is filled in, two sums on the bare ground tell whether it will stay in its bed: how wide each step is below the level the water will have there, and how large the opening is. For 40 litres a second an
+opening of about 0.07 m² is enough at a lip (Froude 1, 0.6 m/s).
+
+## Rocks that are laid by hand (v126)
+
+A rock the player drops is raised out of the height map, and the ground's shader then coloured it as it colours whatever is steep there. In Dribbly stream that is mud, and on the old log in the gap it was worn wood: a heap of
+26 rocks in the gap was one smooth reddish brown lump with short level dashes on it, the wet shine along the wood's fibre. A height map also has no edges between two rocks that touch.
+- Each laid rock is now a stone of its own to the shader (`L.rocks`: x, height of its middle, z, radius; the newest 64). A point of the ground belongs to the rock whose rounded body it lies closest to, measured in that body's own
+  size. Where the two closest are alike, two rocks meet: a dark gap.
+- Its tone comes from where it was dropped, so it is the same in the air, on the ground and after a reload. Its brightness is set by the scene's light, so stone looks as bright in deep shade as in the open.
+- The old log that makes the sill there was painted on every steep face a hand above and below it, so rocks on it and the wall under it had the wood's fibre. Now the fibre ends at the log.
+- A scene's ground tint (`gnd`) is for its own ground: Dribbly stream's takes the green out of the mud, and made dropped rocks violet. They keep their own grey.
+- **One grey for every scene is wrong.** On a real card a rock dropped in Rock shoals was a cream ball on red rock (185, 174, 144 on 131, 88, 56), and brown on Desk fountain's slate. Loose stones are broken off
+  the bed they lie on, so 0.8 of the tone is now the scene's own colour, averaged over four radii round the spot (`rkB`, 0: as before). In Rock shoals four of them then had the slab's hue: red over green 1.30 to
+  1.63, the slab 1.24 to 1.30. Where the ground is soil it says nothing about its stones: Dribbly stream has 0, Spring pool 0.3.
+- The scan is shown at the rock's own size: a rock of 6 cm in a scan of 2 m is a blur.
+- `K.rkOn` 0: as before.
+
 ## A notch in worn bedrock (v125)
 
 Rock slide after film [128640](https://www.pexels.com/video/128640/): a pool on worn gneiss spills through a gap a good metre wide, a metre down into an amber pool. The owner twice called the old scene fake.
@@ -327,6 +355,8 @@ Medians as shown (of 255) in full sun, with red and blue against green in linear
 | dark greenish grey, shade | 58, 56, 52 | 1.08 | 0.85 |
 
 So each cobble draws one of six hues, the pale ones between 0.16 and 0.29 of the light, one in six dark (`cobbleCol`). A dark stone that is greener than it is red grew moss: the ground shader takes green ground for moss from a margin of 5 % on.
+
+In v126 a third of the cobbles are plain grey, where it was a fifth. The photo's sunlit bank has a median of 104, 101, 101, the page's had 146, 138, 125: the warm sun colours every stone, so a stone that shall look grey has to be a little blue itself (red 1, blue 1.05 against green).
 
 ## Slate in a glazed bowl (v125)
 
@@ -389,3 +419,20 @@ looked like mint.
 Six looks along the sunlight in the scan's height picture, so that pebbles, dry leaves and cracks shade themselves. Tried on the scans alone first: with the relief at its true size (20 mm
 for the gravel, 24 mm for split rock) and a sun 45 to 53 degrees up, 0.3 to 0.6 % of the dots at 2 mm a dot fall into such a shadow, and 2 % with the gravel two and a half times as high. At the distance of
 our first views a dot is 3 to 5 mm wide, so even less is left. The scans' colour pictures and `mAO` already hold the dark rims. Seven more reads a dot are not worth that. It would pay under a sun lower than 25 degrees.
+
+## A spring in the forest (v126)
+
+After the clip Schwindebeck (sand boils in a German spring) for the bed, 2774017 (boulders under moss at a dark clear pool) for the shore. Up to v125 the pool was white sand
+under a mosaic of round pebbles, with thirteen stones round it like a row of eggs.
+
+- **Clean sand lies only where water wells up.** Medians as shown (of 255): the sand of a boil 184, 180, 178, the bed a hand away 101, 94, 93 and 87, 85, 88, the rim between them
+  72, 73, 78. The boil is a patch with a torn edge and a small lumpy crater; there are no rings round it (ours were drawn as ripples, like a target). The dark rim is the light
+  litter that the rising water pushes aside.
+- **The rest is brown silt and litter:** short sticks lying every way, sunken leaves in drifts. Painted leaves were blurred spots. What works is to leave the ground brown and not mark it as bare
+  (roughness 0.8 instead of 1): then the look lays its photographed litter there, as on the bank.
+- **Mud lies at 40 degrees at most.** The pool's sides were steeper, and the look took them for rock.
+- **Boulders lie in heaps,** two or three that touch and a few alone, as a slope leaves them. Evenly spaced round the water they read as placed, whatever each one looks like.
+- **Roots come out of the ground.** Laid on top of it with round ends they were sausages. What works: the first point of each lies one and a half times its thickness under the ground,
+  the next ones rise until half of it shows, one thick root along the rim and one down the bank, thin ones that leave the thick ones and go into the water.
+- **Moss in the clip** 102, 106, 60 in the sun, 72, 71, 48 in the shade; ours 80, 93, 57.
+

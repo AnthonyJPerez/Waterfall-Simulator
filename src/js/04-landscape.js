@@ -191,16 +191,17 @@ ${ROCK_SHAPE}
       float ab(vec2 u){ float m=0.; for(int i=0;i<16;i++){ float a=2.39996*float(i), r=0.022*sqrt((float(i)+0.5)/16.); m+=at(u+r*vec2(cos(a),sin(a))); } return m/16.; } // (softened, or its steep sides have teeth)
       void main(){ float m=0.; for(int i=0;i<48;i++){ float a=2.39996*float(i), r=0.32*sqrt((float(i)+0.5)/48.); m+=smoothstep(0.02,0.3,at(vUV+r*vec2(cos(a),sin(a)))); } o=vec4(ab(vUV),0.8*sqrt(clamp((m/48.-0.4)/0.6,0.,1.)),0,1.); }`);
   L.rockShape = (x, z, r, sd) => { E.pass(pRockS, Object.assign({ uBrush: [x, z, r, 1], uSeed: sd, uDomain: cfg.domain, uTime: 0, uFlow: 1 }, BU), L.rockT); E.pass(pRockU, Object.assign({ uRkT: L.rockT, uDomain: cfg.domain, uTime: 0, uFlow: 1 }, BU), L.rockU); };
+  const SEAT = `          float z0=texture(uFine,uBrush.xy/uDomain).r, sw=1., sz=0., k=0.; vec2 sg=vec2(0.);
+          for(int i=0;i<16;i++){ float an=0.7854*float(i)+(i<8?0.:0.3927); vec2 e=vec2(cos(an),sin(an)); float rr=(i<8?0.3:0.6)*uBrush.z;
+            float dz=texture(uFine,clamp((uBrush.xy+e*rr)/uDomain,vec2(0.),vec2(1.))).r-z0, w=exp(-dz*dz/(0.1*uBrush.z*uBrush.z)); sw+=w; sz+=w*dz; sg+=w*e*dz/rr; }
+`;
   let pEdit = null;
   const mkEdit = () => {
     if (!pEdit) pEdit = E.program(BHDR + `uniform sampler2D uFine; uniform vec4 uBrush; uniform float uSeed;
       void main(){ vec2 p=vUV*uDomain; float h=texture(uFine,vUV).r; vec2 rel=(p-uBrush.xy)/uBrush.z;
         if(uBrush.w>0.){
           // ((v99wd) the ground it sits on: height and lean from two rings of points about its middle, those far above or below the middle, a cliff, left out)
-          float z0=texture(uFine,uBrush.xy/uDomain).r, sw=1., sz=0., k=0.; vec2 sg=vec2(0.);
-          for(int i=0;i<16;i++){ float an=0.7854*float(i)+(i<8?0.:0.3927); vec2 e=vec2(cos(an),sin(an)); float rr=(i<8?0.3:0.6)*uBrush.z;
-            float dz=texture(uFine,clamp((uBrush.xy+e*rr)/uDomain,vec2(0.),vec2(1.))).r-z0, w=exp(-dz*dz/(0.1*uBrush.z*uBrush.z)); sw+=w; sz+=w*dz; sg+=w*e*dz/rr; }
-          vec2 ln=2.*sg/sw; ln*=min(1.,0.4/max(length(ln),1e-4)); float seat=z0+sz/sw+dot(p-uBrush.xy,ln);
+${SEAT}          vec2 ln=2.*sg/sw; ln*=min(1.,0.4/max(length(ln),1e-4)); float seat=z0+sz/sw+dot(p-uBrush.xy,ln);
 ${ROCK_SHAPE}          if(k>0.) h=max(h,seat+uBrush.w*k);
         } else {
           float d2=dot(rel,rel); h+=uBrush.w*exp(-d2*2.2)*(0.85+0.3*fbm(p*7.,3));
@@ -288,8 +289,27 @@ float ph(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); re
   for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 b=gi+vec2(float(i),float(j)); vec2 v=b+0.2+0.6*vec2(ph(b),ph(b+71.7))-g; d=min(d,dot(v,v)); }
   o.r=h+max((a.r-h)*a.g-uBrush.z*(0.08+0.16*min(d,0.6)),0.); }`);
   };
+  // ((v126) the rocks a player has laid, for the ground's shader: a height map alone runs a heap of them together into one smooth lump, and paints it as the scene paints
+  // its steep ground, in Dribbly stream as mud. A row of texels, one a rock: x, how high its middle lies, z, its radius. The newest RKN of them; drawn, kept and taken back
+  // like the ground itself. L.rocks: the row read back, 4 numbers each, L.rocksN: how many count)
+  const RKN = 128; let pRk = null, rkA = null, rkB = null, rkKept = null, rkN = 0, rkKeptN = 0, rkAsk = 0;
+  const layRock = (op, onBase, src) => {
+    if (!pRk) pRk = E.program(`#version 300 es
+precision highp float; precision highp sampler2D;
+in vec2 vUV; out vec4 o; uniform sampler2D uFine, uRow; uniform vec4 uBrush; uniform vec2 uDomain; uniform int uAt;
+void main(){ int c=int(gl_FragCoord.x); o=texelFetch(uRow,ivec2(c,0),0);
+  if(c==uAt){
+${SEAT}    o=vec4(uBrush.x,z0+sz/sw+0.3*uBrush.w,uBrush.y,uBrush.z); } }`);
+    const row = () => E.tex(RKN, 1, { fmt: 'rgba32f', nearest: true }); if (!rkA) rkA = row(); if (!rkB) rkB = row(); if (onBase && !rkKept) rkKept = row();
+    const n = onBase ? rkKeptN++ : rkN++, from = onBase ? rkKept : rkA;
+    E.pass(pRk, { uFine: src, uRow: from, uBrush: [op[1], op[2], op[3], op[4]], uDomain: cfg.domain, uAt: n % RKN }, rkB);
+    if (onBase) rkKept = rkB; else rkA = rkB; rkB = from;
+  };
+  const readRocks = () => { const ask = ++rkAsk, n = Math.min(rkN, RKN), done = a => { L.rocks = a; L.rocksN = n; L.rocksVer = (L.rocksVer || 0) + 1; };
+    if (!n) { if (L.rocksN) done(null); } else E.read(rkA, RKN, 1, b => { if (ask === rkAsk) done(Float32Array.from(b)); }); };
   L.op = function (op, onBase) {
     mkEdit(); const src = onBase ? L.base : L.terr;
+    if (op[0] === 'd' && op[4] > 0) layRock(op, onBase, src);
     if (op[0] === 'd') E.pass(pEdit, Object.assign({ uFine: src, uBrush: [op[1], op[2], op[3], op[4]], uSeed: op[5] || 0, uDomain: cfg.domain, uTime: 0, uFlow: 1 }, BU), L.terr2);
     else E.pass(pTool, { uFine: src, uBrush: [op[1], op[2], op[3], op[4]], uTool: [TOOLN[op[0]], op[5] || 0, op[6] || 0, 0], uDomain: cfg.domain }, L.terr2);
     let t = L.terr2, old = src;
@@ -306,8 +326,9 @@ float ph(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); re
   };
   // (v64) the ground kept (L.base: a copy of L.terr now) and put back from it (L.terr made a copy of L.base again); the
   // copies are exact, so the undo gives back the very same heights
-  L.keep = function () { if (!L.base) L.base = E.tex(TW, TH, { fmt: 'r32f' }); E.copy(L.terr, L.base); };
-  L.fromBase = function () { E.copy(L.base, L.terr); L.terrVer = (L.terrVer || 0) + 1; };
+  L.keep = function () { if (!L.base) L.base = E.tex(TW, TH, { fmt: 'r32f' }); E.copy(L.terr, L.base);
+    rkKeptN = rkN; if (rkN) { if (!rkKept) rkKept = E.tex(RKN, 1, { fmt: 'rgba32f', nearest: true }); E.copy(rkA, rkKept); } };
+  L.fromBase = function () { E.copy(L.base, L.terr); L.terrVer = (L.terrVer || 0) + 1; rkN = rkKeptN; if (rkN) E.copy(rkKept, rkA); };
   // (v64) the water's coarse read-out for the goals: GW x GH texels of K x K cells each (K = 4: 6 cm on the Small creek),
   // depth, discharge along x and z (m2/s) and surface height; cb gets them as a Float32Array (4 per texel), fail if the
   // read-back cannot be had. A few times a second, as the sound's read-out is
@@ -325,8 +346,9 @@ float ph(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); re
     E.pass(pBakeAlb, Object.assign({ uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, BU), L.alb);
     E.pass(pBakeN, Object.assign({ uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, BU), L.nrm);
     if (/#define TEX_LOD/.test(cfg.glsl)) { E.genMips(L.alb); E.genMips(L.nrm); }
+    readRocks();
   };
-  L.regen = function () { genTerr(); L.rebake(); L.terrVer = (L.terrVer || 0) + 1; }; // ((v113) and what stands on the ground follows it, as in L.op)
+  L.regen = function () { rkN = 0; genTerr(); L.rebake(); L.terrVer = (L.terrVer || 0) + 1; }; // ((v113) and what stands on the ground follows it, as in L.op)
 
   // ---------- bakes: material, normal/shadow/AO, tileable detail textures ----------
   const ALB_SRC = `uniform sampler2D uTerr; uniform vec2 uTT;

@@ -1,6 +1,21 @@
 // Shared pieces for the creek-focused shots: ledge-drop curtains, forest sky, rock/moss materials, exposure rendering.
 import { E } from './03-engine.js';
 export const CK = {}; window.CK = CK;
+// broken blocks of massive rock (Ledge falls, Small creek)
+CK.BLOCK_GLSL = `// a line of straight pieces with creases between them, 0..1: a broken edge has no round bends
+float crank(float v, float s){ float i=floor(v), f=v-i; return mix(hash12(vec2(i,s)),hash12(vec2(i+1.,s)),f); }
+// a block of massive rock without layers: flat faces that meet in sharp edges, one side steep and the next sloping, corners knocked off, a top of two or three planes, sometimes split,
+// and here and there a joint where the lower part stands out by a few centimetres. q from its middle, a half length and width at the level y0, t its top without the planes
+float massH(vec2 q, vec2 a, float t, float y0, float s){
+  float m=max(a.x,a.y), h=t;
+  for(int i=0;i<3;i++){ float fi=float(i), an=6.2832*hash12(vec2(s+fi,13.7)); h=min(h,t+0.02+(0.12+0.75*hash12(vec2(s+fi,17.3)))*((0.02+0.42*hash12(vec2(s+fi,15.1)))*m-dot(q,vec2(cos(an),sin(an))))); }
+  for(int i=0;i<4;i++){ float fi=float(i), an=1.5708*fi+0.5*(hash12(vec2(s+fi,7.3))-0.5), r=hash12(vec2(s+fi,9.1)); vec2 n=vec2(cos(an),sin(an)); h=min(h,y0+mix(2.2,9.,r*r)*(dot(abs(n),a)*(0.92+0.1*fract(r*7.7))-dot(q,n))); }
+  for(int i=0;i<4;i++){ float fi=float(i), r=hash12(vec2(s+fi,2.7)); if(r<0.35) continue; float an=0.7854+1.5708*fi+0.7*(fract(r*5.3)-0.5); vec2 n=vec2(cos(an),sin(an)); h=min(h,y0+(1.4+4.5*fract(r*23.7))*(dot(abs(n),a)*(0.72+0.2*fract(r*13.7))-dot(q,n))); }
+  float an=6.2832*hash12(vec2(s,3.1)); vec2 n=vec2(cos(an),sin(an)); float z=dot(q,n)+0.04*(crank(dot(q,vec2(-n.y,n.x))*7.,s+8.)-0.5)-0.4*m*(hash12(vec2(s,6.1))-0.5);
+  if(hash12(vec2(s,27.1))<0.6) h-=step(0.,z)*0.16*m*hash12(vec2(s,7.7))+0.05*smoothstep(0.016,0.004,abs(z));
+  for(int i=0;i<2;i++){ float r=hash12(vec2(s+float(i),31.3)), c=mix(y0-0.1,t,0.15+0.7*r)+0.35*dot(q,vec2(fract(r*7.1)-0.5,fract(r*13.3)-0.5))+0.03*crank(dot(q,n.yx)*6.,s+float(i)*3.); if(h<c) h=min(h+0.05+0.16*fract(r*5.7),c); }
+  return h; }
+`;
 CK.ROCK_GLSL = `
 #ifndef BLOCK_EDGE
 #define BLOCK_EDGE 0.09
