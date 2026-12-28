@@ -81,7 +81,7 @@ was written.**
 | Garden falls | | 3.5 | 2.9 | garden fall | 268, 89 | 76 | -23 |
 | Rock shoals | | | | none with sound | 546, 268 | 81 | -23 |
 
-From the lowest flow to the highest, and with the flow made four times as large at once, no peak goes over 0.83 of full scale. The power fits the drop: Rock slide's 40 L/s come down 1.7 m, which is 660 W, and 607 are found. Turned round, a scene moves about 10 dB from one ear to the other.
+From the lowest flow to the highest, and with the flow made four times as large at once, no peak goes over 0.85 of full scale. The power fits the drop: Rock slide's 40 L/s come down 1.7 m, which is 660 W, and 607 are found. Turned round, a scene moves about 10 dB from one ear to the other.
 
 Under water (the Dive view), up to version 130 two loops ran slowed down through the filter for what comes from above, so that nothing over 1 kHz was heard, and where there is air as loud in every scene. With the hydrophone's recording most of the sound lies at 1 to 2 kHz in
 quiet scenes and at 500 Hz to 1 kHz under falls, single bubbles can be told apart (burble 4.6 to 6, it was 2.4 to 4), and Spring pool is 11 to 14 dB quieter than Ledge falls. At first it was a tap that fills a wash basin (190918), and the basin rang at 1.5 to 2 kHz. Now it is the sea washing over rocks (705058), with no basin round it: it is spread over 250 Hz to
