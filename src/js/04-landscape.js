@@ -946,7 +946,7 @@ float tearN(float D, float V, float k, float gn2){ float e=gn2*V*V*V/pow(D,1.333
     float hA=uHide*FULL*fs*air*cl, r=1.-(1.-g)*exp(C>0.02 ? -max(500.*C*D,uKept*hA) : -hA); air=max(air,1e-4);
     o=vec4(r,C>0.02 ? r : g,cl/D,C>0.02 ? -air : air);
   }`;
-  L.airStir = window.AIR_STIR ?? [0.008, 0.5]; // ((v127) air that stirred water folds in: metres a second, from how torn on; first 0: none, as before)
+  L.airStir = window.AIR_STIR ?? [0.004, 0.7]; // ((v127) air that stirred water folds in: metres a second, from how torn on; first 0: none, as before. With [0.008, 0.5] the riffle was as white as in our photo, but a flat white patch lay on Rock shoals' front slab)
   L.airLand = window.AIR_LAND ?? 0.85; // (how much air a landing takes in, of the rule above AIR_BODY1)
   L.airLay = window.AIR_LAY ?? 2.5; // (how long foam lasts on the water, seconds; 0: only the bubbles that are still in the water count as white)
   L.airMrg = window.AIR_MERGE ?? 5.5; // (bubbles that touch on the water merge: this over their width in mm, per second, for the smaller they are the sooner they touch. 2.8 for Dribbly stream's 2 mm, 1.8 for the 3 mm under a high fall. 0: up to v113)
