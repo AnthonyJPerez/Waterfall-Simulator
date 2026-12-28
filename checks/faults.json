@@ -64,6 +64,7 @@
 { "id": "desk-grey-film", "cured": "after v124", "scene": "desk", "what": "At its highest flow, 0.28 L/s, a grey, blurred film with some straight edges lies on the pool in front of the fall, where film shows clear water with single bubbles", "eye": "PLAY.cur.L.flow = 4, 10 seconds or more of flow; K.bbN = [0, 6, 12] brings it back" },
 { "id": "dam-dry-face", "cured": "after v125", "scene": "dribble", "what": "Water that runs over a dam of dropped rocks can't be seen on the rock below: the face looks dry, or a few slivers of water stick out of it", "eye": "Fill the gap between the roots with 26 rocks (PLAY.stroke('rock', [[x, z]]), x 0.93 to 1.0, z 0.70 to 0.86) and wait until the pool runs over; K.wfl = [0, 0.0025, 1e-6, 0] brings it back" },
 { "id": "dam-short-pieces", "cured": "after v125", "scene": "dribble", "what": "A thin overflow leaps off every edge and hangs in front of it in short white pieces that start below the edge", "eye": "The same dam; window.EDGE_R = 0 before loading brings it back" },
-{ "id": "blue-cord", "cured": "after v125", "scene": "dribble", "what": "A pale blue line six dots wide runs along the water's edge at every stone", "eye": "First view from near; K.mnW = 0 brings it back" }
+{ "id": "blue-cord", "cured": "after v125", "scene": "dribble", "what": "A pale blue line six dots wide runs along the water's edge at every stone", "eye": "First view from near; K.mnW = 0 brings it back" },
+{ "id": "white-ball", "cured": "after v125", "scene": "slide", "what": "A round white ball, as high as the step, stands now and then where the upper fall lands", "eye": "Upper fall from near, for some seconds; window.TUFS = [0.3, 0.5, 0.8, 0] before loading brings it back" }
  ]
 }
