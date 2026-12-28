@@ -439,6 +439,9 @@ millimetres of water looked like a failed waterfall. Film [4163900](https://www.
 - **What is out of focus holds no light of what is near.** The blurred copy of the picture mixes both, so a bright seam lay round the top slab on the dark table. Limiting the blur's light to that of the
   sharp picture leaves a dark halo, the sharp picture itself a ring, and the mean of six scattered looks at far points a band of fine dots 8 pixels wide. What works is a second small picture in which every
   point counts by how far out of focus it is, blurred the same way and then divided by its own share.
+- **A shape is written down, not drawn by lot.** The slabs' breaks, their leaves and the pebbles came from `fract(sin(n)*43758.5)`. Every chip rounds a sine a little differently, and times 43,758 that is another number:
+  the container's fountain and a PC's differed in 34 % of the cells, by up to 40 % of the height, so nobody saw the fountain that was judged. Since v129 the numbers stand in three short tables (`SLAB_CUT`,
+  `SLAB_LEAF`, `PEBBLE`), taken from the container's; its ground is the same as before in all but 0.04 % of the cells. Elsewhere the ground uses `E.GLSL_SAME`, which gives the same on every chip.
 - **The table is dry past the water's map.** Read past its edge, a map gives its last cell on and on: a few wet cells became stripes to the edge of the picture.
 
 ## Bedrock worn smooth (v122)
