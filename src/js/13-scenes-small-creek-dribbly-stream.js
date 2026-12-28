@@ -60,15 +60,30 @@ export const SMALLW = (function () {
       head: { x1: 0.32, depth: 0.09, w: 0.20 }, tail: { depth: 0.05 },
       Qn: 0.5, Qhi: 1.5, Qlo: 0.12, band: { x: 0.04, w: 0.3 },
       lips: [
-        ['D1', 0.985, -0.025, 4, 0.235, 0.09, 0.0, [[9, 0]], [8, 12]],
+        ['D1', 0.985, -0.025, 4, 0.222, 0.09, 0.0, [[9, 0]], [8, 12, 0.05]],
         ['D2', 1.98, 0.008, -10, 0.135, 0.24, 0.02, [[14, 0], [10, 0.6]], [3, 4]],
       ],
-      // the trunk: from a to b across the plot, radius, height of its middle, and the notch worn into it
-      log: { a: [0.86, -0.10], b: [0.99, 1.75], r: 0.105, y: 0.165, z: 0.775, w: 0.045, crest: 0.235, edge: 0.072 },
+      // the sill in the gap between the two roots: a piece of old wood, the water goes over it (from a to b, radius, height of its middle, and the gap: its middle, half its width, its floor, its edge)
+      log: { a: [0.9325, 0.712], b: [0.939, 0.838], r: 0.072, y: 0.165, z: 0.775, w: 0.045, crest: 0.235, edge: 0.046, bare: 1 },
+      // ((v124) two roots of a tree dam the stream and leave a gap, as in clip 57400. Each row is a root: points [x, height of its middle, z, half its thickness], metres; `air`: thin ones that hang free, drawn only.
+      // The ground is shaped by the thick ones (they hold the water), and the plant kit lays bark and moss round all of them, so they are round from below too)
+      roots: [
+        { p: [[0.972, 0.213, 0.854, 0.049], [0.957, 0.226, 0.910, 0.056], [0.932, 0.232, 0.99, 0.060], [0.905, 0.238, 1.07, 0.058], [0.885, 0.246, 1.16, 0.060], [0.868, 0.262, 1.27, 0.067], [0.856, 0.288, 1.40, 0.077], [0.845, 0.315, 1.60, 0.09]] },
+        { p: [[0.965, 0.214, 0.694, 0.051], [0.951, 0.234, 0.62, 0.065], [0.982, 0.240, 0.53, 0.068], [1.058, 0.232, 0.45, 0.066], [1.17, 0.222, 0.38, 0.064], [1.32, 0.212, 0.32, 0.062], [1.50, 0.202, 0.26, 0.060], [1.74, 0.190, 0.17, 0.058]] },
+        { air: 1, p: [[0.84, 0.345, 1.30, 0.030], [0.92, 0.325, 1.20, 0.026], [1.00, 0.270, 1.12, 0.021], [1.055, 0.205, 1.06, 0.016], [1.095, 0.150, 1.01, 0.011], [1.13, 0.095, 0.97, 0.007]] },
+        { air: 1, p: [[0.86, 0.365, 1.43, 0.029], [0.97, 0.345, 1.34, 0.024], [1.07, 0.285, 1.27, 0.019], [1.14, 0.205, 1.21, 0.014], [1.18, 0.115, 1.17, 0.009]] },
+        { air: 1, p: [[0.89, 0.36, 1.54, 0.025], [1.02, 0.33, 1.47, 0.020], [1.14, 0.26, 1.42, 0.015], [1.22, 0.17, 1.38, 0.011], [1.26, 0.10, 1.36, 0.008]] },
+        { air: 1, p: [[0.90, 0.315, 1.08, 0.013], [0.97, 0.300, 1.15, 0.012], [1.04, 0.245, 1.23, 0.010], [1.09, 0.170, 1.31, 0.008], [1.12, 0.10, 1.36, 0.006]] },
+        // (and four thin ones that come out from under the thick roots and go down into the pool)
+        { air: 1, p: [[0.972, 0.226, 0.935, 0.014], [1.015, 0.192, 0.950, 0.011], [1.038, 0.155, 0.972, 0.009], [1.052, 0.115, 1.0, 0.006]] },
+        { air: 1, p: [[0.960, 0.228, 1.015, 0.017], [1.012, 0.200, 1.030, 0.014], [1.045, 0.160, 1.032, 0.011], [1.075, 0.110, 1.028, 0.007]] },
+        { air: 1, p: [[0.992, 0.226, 0.565, 0.016], [1.042, 0.196, 0.588, 0.012], [1.064, 0.157, 0.602, 0.010], [1.080, 0.112, 0.606, 0.006]] },
+        { air: 1, p: [[1.085, 0.224, 0.455, 0.015], [1.128, 0.190, 0.500, 0.012], [1.152, 0.150, 0.527, 0.009], [1.168, 0.110, 0.550, 0.006]] },
+      ],
       sill: 0.080,
-      boulders: [[1.21, -0.31, 0.115, 0.27], [1.15, 0.30, 0.08, 0.25], [1.50, -0.35, 0.07, 0.21], [1.62, 0.33, 0.095, 0.26], [1.36, 0.31, 0.045, 0.20], [0.55, 0.30, 0.09, 0.10], [1.93, -0.17, 0.05, 0.05]],
+      boulders: [[1.53, -0.36, 0.10, 0.27], [1.09, 0.25, 0.06, 0.08], [1.60, 0.35, 0.095, 0.26], [0.62, -0.42, 0.07, 0.12], [1.93, -0.17, 0.05, 0.05]],
       bar: null,
-      cobble: { scale: 34, hmin: 0.003, hmax: 0.011, keep: 0.4 },
+      cobble: { scale: 34, hmin: 0.003, hmax: 0.011, keep: 0.16 },
       look: { caustic: 45, detailF: 45, detailA: 0.002, bubbles: 260, maxStep: 0.02, tmax: 12, marchMin: '(0.0004+0.0008*(t))' },
       cams: {
         default: { eye: [1.80, 0.47, 0.36], target: [1.12, 0.13, -0.03], fov: 0.52 },  // K1, like 57400 at a third
@@ -89,7 +104,8 @@ export const SMALLW = (function () {
       let t = -w / 2; const segs = [];
       const tot = prof.reduce((s, p) => s + p[0], 0) / 100; const k = w / tot;
       for (const [wc, hc, st] of prof) { const ww = wc / 100 * k; segs.push({ t0: t, t1: t + ww, h: hc / 100, stone: !!st }); t += ww; }
-      return { id, i, x, z: z + zo, zSpec: z, th: th * D2R, crest, w, R, segs, step: crest - next, next, gap: Math.max(nx - x, 0.3), pool: pool[0] / 100, land: pool[1] / 100 };
+      return { id, i, x, z: z + zo, zSpec: z, th: th * D2R, crest, w, R, segs, step: crest - next, next, gap: Math.max(nx - x, 0.3), pool: pool[0] / 100, land: pool[1] / 100,
+        head: Math.pow(Y.Qn * 0.001 / (1.7 * (pool[2] || w)), 2 / 3) }; // how high the water stands over it at normal flow (pool's third: the width that is left between two roots)
     });
   }
   // ---- GLSL: the channel, the lips and the pools ----
@@ -200,7 +216,7 @@ float swPool(vec2 p){
 `;
     // (each pool stands above its lip's crest by the weir head at normal flow, h = (Q / 1.7 w)^(2/3), so the first fill
     // already holds the water that normal flow keeps in it and the reach runs through at once instead of filling for 30 s)
-    for (const l of L) s += `  if(swD(p,vec2(${f(l.x)},${f(l.z)}),${f(Math.tan(l.th))},c,hwc)<0.) return ${f(l.crest + Math.pow(Y.Qn * 0.001 / (1.7 * l.w), 2 / 3))};\n`;
+    for (const l of L) s += `  if(swD(p,vec2(${f(l.x)},${f(l.z)}),${f(Math.tan(l.th))},c,hwc)<0.) return ${f(l.crest + l.head)};\n`;
     s += `  return ${f(Y.sill)}; }
 // the valley floor the banks stand on: smooth, through every lip's crest (the steps belong to the channel only)
 float swValley(float x){
@@ -231,17 +247,27 @@ float gLog=0.; vec2 gLogUV=vec2(0.);
 float trunk(vec2 p){
   vec2 q=p-vec2(${f(G.a[0])},${f(G.a[1])}); float u=dot(q,vec2(${f(gl.ux)},${f(gl.uz)})), v=dot(q,vec2(${f(gl.uz)},${f(-gl.ux)}));
   v+=0.012*sin(u*4.2+0.5); float r=${f(G.r)}*(1.+0.10*sin(u*5.+1.)+0.12*(noise(vec2(u*6.,3.))-0.5)); float k=v/r; gLogUV=vec2(u,k);
-  if(abs(k)>=1.) return -1e3;
+  if(abs(k)>=1.${Y.roots ? ' || u<0. || u>'+f(Math.hypot(G.b[0]-G.a[0],G.b[1]-G.a[1])) : ''}) return -1e3;
   float y=${f(G.y)}+r*sqrt(1.-k*k);
   // bark: plates and furrows along it; two broken-off knots
   y+=0.004*(noise(vec2(u*22.,k*9.))-0.5)-0.005*smoothstep(0.35,0.1,abs(noise(vec2(u*9.,k*13.+4.))-0.5)*4.);
   { float d=length(vec2(u-0.45,(k+0.1)*r)); y+=0.022*smoothstep(0.03,0.012,d); d=length(vec2(u-1.28,(k-0.25)*r)); y+=0.018*smoothstep(0.026,0.01,d); }
   // the notch the water has worn: flat-bottomed, its sides rounded, one higher than the other
-  float t=u-${f(gl.u0)}; float n=${f(G.crest)}+0.004*(noise(vec2(t*60.,k*3.))-0.5)+0.012*smoothstep(0.4,1.,t/${f(G.w)})+0.09*smoothstep(${f(G.w * 0.8)},${f(G.w * 1.9)},abs(t));
+  float t=u-${f(gl.u0)}; float n=${f(G.crest)}+0.004*(noise(vec2(t*60.,k*3.))-0.5)${G.bare ? '-0.012+0.030*min(t*t/0.003,1.)' : `+0.012*smoothstep(0.4,1.,t/${f(G.w)})`}${G.bare ? '' : `+0.09*smoothstep(${f(G.w * 0.8)},${f(G.w * 1.9)},abs(t))`};
   // (downstream of its edge the notch is broken away, so the water leaves the wood and falls free)
-  if(v>${f(G.edge)}+0.006*(noise(vec2(t*45.,9.))-0.5) && abs(t)<${f(G.w*1.15)}+0.01*(noise(vec2(v*60.,2.))-0.5)) return -1e3;
+  if(v>${f(G.edge)}+0.006*(noise(vec2(t*45.,9.))-0.5)${G.bare ? '' : ` && abs(t)<${f(G.w*1.15)}+0.01*(noise(vec2(v*60.,2.))-0.5)`}) return -1e3;
   return min(y,n); }
 ` : '';
+    const RT = Y.roots ? Y.roots.filter(r => !r.air).flatMap(r => [...r.p, [0, 0, 0, 0]]) : []; // (r = 0 ends a root)
+    const rootGlsl = !RT.length ? '' : `${table('rtP', RT)}
+// the ground's share of the roots: 3 mm inside the wood that is drawn round it
+float gRoot=0., gRd=9.; // (1 at a root's foot, 0 from 2 cm off it; how far off the nearest root, metres)
+float roots(vec2 p){ float h=-1e3; gRoot=0.; gRd=9.; for(int i=0;i<${RT.length - 1};i++){ vec4 A=rtP(i), B=rtP(i+1); if(min(A.w,B.w)<=0.) continue; vec2 d=B.xz-A.xz; float t=clamp(dot(p-A.xz,d)/dot(d,d),0.,1.), r=mix(A.w,B.w,t)-0.003; vec2 q=p-mix(A.xz,B.xz,t); float w=r*r-dot(q,q); gRoot=max(gRoot,smoothstep(0.02,0.004,length(q)-r)); gRd=min(gRd,length(q)-r); if(w>0.) h=max(h,mix(A.y,B.y,t)+sqrt(w)); } return h; }
+// the still water behind the right root: 1 there. Its shore runs along the root, which bends downstream
+float behind(vec2 p){ return smoothstep(-0.01,0.035,0.95+3.41*pow(max(0.60-p.y,0.),1.81)-p.x)*smoothstep(1.36,1.24,p.x)*smoothstep(0.09,0.17,p.y+0.03*(noise(p*9.)-0.5))*smoothstep(0.70,0.66,p.y)*smoothstep(0.15,0.35,p.x); }
+// the hollow under the left root and its fine ones, where the lower pool reaches in
+float hollow(vec2 p){ vec2 q=(p-vec2(1.13,1.09))/vec2(0.24,0.23); return smoothstep(1.1,0.75,length(q)+0.25*(noise(p*11.+2.)-0.5)); }
+`;
     // hand-placed rounded boulders
     let bould = '';
     const rock = key !== 'dribble', big = rock ? Y.boulders.filter(b => b[2]) : [];
@@ -311,7 +337,7 @@ ${CK.ROCK_GLSL}
 void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-49.); h=0.1; }
 ${terrainGlsl(Y, dx, key)}
 ${rock ? table('crC', big.map(([x, z, r, h]) => [x, z + zo, r, h * 0.7])) : ''}float gStone=0.;
-${logGlsl}float genTerrain(vec2 p){
+${logGlsl}${rootGlsl}float genTerrain(vec2 p){
   float hw; float h=swBed(p,hw); float c=swC(p.x); float dz=abs(p.y-c);
   // a dished cross-section, then the banks: soft soil rising ${B} m above the bed, a little noisy
   h+=0.03*2.*hw*pow(min(dz/max(hw,1e-3),1.2),2.);
@@ -320,7 +346,7 @@ ${bar}  float bk=smoothstep(0.55*hw,hw+${f(B * C.bankSlope * 4.)},dz+0.3*hw*(fbm
   // the banks stand on the smooth valley floor, so the channel's steps do not terrace the ground beside it
   float vb=swValley(p.x)+bankH+${f(B * 0.6)}*smoothstep(hw+${f(B * C.bankSlope)},hw+${f(B * C.bankSlope + 1.2 * TX)},dz)*fbm(p*${f(1 / TX)}+3.,3);
   h=mix(h,max(h,vb),bk);
-  // cobbles on the bed (kept off each lip's crest, so the crest profiles stay as specified) and bank stones
+${RT.length ? '  h=mix(h,min(h,0.200+0.02*(fbm(p*9.+4.,3)-0.5)),behind(p));\n  h=mix(h,min(h,0.105+0.03*(fbm(p*8.,3)-0.5)),hollow(p));\n  // the right root lies against the bank, so no water gets round behind it\n  { float e=p.y-(0.305-0.26*(p.x-1.3)); h=mix(h,max(h,0.285+0.02*(fbm(p*7.+1.,3)-0.5)),smoothstep(0.015,-0.02,e)*smoothstep(1.22,1.30,p.x)*smoothstep(2.0,1.8,p.x));\n    h=mix(h,max(h,0.31+0.02*(fbm(p*7.+1.,3)-0.5)),smoothstep(0.12,0.05,p.y)*smoothstep(2.0,1.8,p.x)); }\n' : ''}  // cobbles on the bed (kept off each lip's crest, so the crest profiles stay as specified) and bank stones
   float sid,core; float cbl=looseStones(p,${f(cb.scale)},${f(cb.hmin)},${f(cb.hmax)},${f(cb.keep)},sid,core);
 ${rock ? '  float smC; float hC=swCrest(p,-1e3,smC); float onCrest=step(-1e2,hC);' : '  float onCrest=0.; { float tmp; float h0=swCrest(p,-1e3,tmp); onCrest=step(-1e2,h0); }'}
   float keepB=(1.-onCrest)*smoothstep(0.04,0.12,swNearLip(p));
@@ -332,10 +358,10 @@ ${rock ? '  float smC; float hC=swCrest(p,-1e3,smC); float onCrest=step(-1e2,hC)
     if(eb>0.01){ float a=swBed(p,hw)+eb; if(a>h){ h=mix(h,a,smoothstep(0.01,0.04,eb)); bm=1.; } } }
 ${bould}  // the lips' crest stones and raised sides go on last, on the crest itself
 ${rock ? '  gStone=max(bm*step(hC,h),smC*step(h,hC)); h=max(h,hC);' : '  float sm; h=max(h,swCrest(p,h,sm)); gStone=max(bm,sm);'}
-${G ? '  { float lg=trunk(p); gLog=0.; if(lg>h){ h=lg; gLog=1.; gStone=0.; } }\n' : ''}  return h;
+${G ? '  { float lg=trunk(p); gLog=0.; if(lg>h){ h=lg; gLog=1.; gStone=0.; } }\n' : ''}${RT.length ? '  { float lg=roots(p); /* a foot of mud slopes into the pool from under the roots, not where the fall lands. An upright wall stood there bare, with a blue line along it: the last cell of water, tipped up */ h=max(h,0.182+0.040*(fbm(p*15.,3)-0.5)-0.75*max(gRd,0.)-0.13*smoothstep(0.125,0.055,abs(p.y-0.775)+0.03*(fbm(p*21.+3.,3)-0.5))-behind(p)); if(lg>h){ h=lg; gLog=2.; gStone=0.; } }\n' : ''}  return h;
 }
 void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam, float dt, float t){
-  if(t<0.001){ float lv=swPool(p); if(swIn(p)>0.5 && B<lv) d=max(d,lv-B); }
+  if(t<0.001){ float lv=swPool(p); if(swIn(p)>0.5 && B<lv) d=max(d,lv-B);${RT.length ? ` if(behind(p)>0.5) d=max(d,${f(Y.lips[0][4] + lipsOf(Y)[0].head)}-B); if(hollow(p)>0.5) d=max(d,${f(Y.lips[1][4] + lipsOf(Y)[1].head)}-B);` : ''} }
   // the inflow: a discharge (L/s) added over the head pool's top band with no speed of its own (the head is a pool)
   if(p.x<${f(Y.band.x)} && abs(p.y-swC(0.))<${f(Y.band.w / 2)} && uFlow>0.01){
     float Q=${f(Y.Qn)}*uFlow*0.001; // ((v104) see patch104wh.js)
@@ -348,7 +374,7 @@ float canopyQ(vec2 q){ return 1.; }
 vec3 applyFog(vec3 c, vec3 rd, float t){ return mix(c, vec3(0.5,0.58,0.6), 1.-exp(-t*0.02)); }
 void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd){
   vec2 x=p.xz; genTerrain(x); float hw; float bed=swBed(x,hw); float c=swC(x.x); float dz=abs(x.y-c);
-  float inC=smoothstep(hw+0.03,hw-0.05,dz);
+  float inC=smoothstep(hw+0.03,hw-0.05,dz);${RT.length ? ' inC=max(inC,max(behind(x),hollow(x)));' : ''}
   float wl=swPool(x);
   // stone: grey with lichen and dark streaks; bed: brown-grey gravel; banks: dark soil and leaf litter
   float id; float b=blocky(x,${f(3 / TX)},0.,1.,0.,id);
@@ -363,7 +389,7 @@ ${G ? `  { // (a slack pool under trees: brown silt over the gravel, with sunken
     vec3 silt=mix(vec3(0.125,0.100,0.078),vec3(0.24,0.196,0.155),fbm(x*11.,4)); silt=mix(silt,leaf*0.9,0.8*smoothstep(0.52,0.66,fbm(x*17.+3.,3)));
     rock*=0.6; grav=mix(grav*vec3(1.0,0.86,0.68),silt,(1.-0.8*sw)*smoothstep(0.3,0.55,fbm(x*6.+1.,3)+0.15)); }
 ` : ''}  vec3 a=mix(soil,grav,inC);
-  a=mix(a,rock,max(gStone,steep*0.8));
+  ${RT.length ? 'rock=mix(vec3(0.050,0.038,0.029),rock,gStone); /* (what is steep here is earth and wood) */ ' : ''}a=mix(a,rock,max(gStone,steep*0.8));
 ${G ? `  if(gLog>0.5){ float fu=noise(vec2(gLogUV.x*9.,gLogUV.y*13.+4.)); vec3 bk=mix(vec3(0.05,0.040,0.033),vec3(0.13,0.105,0.086),noise(vec2(gLogUV.x*14.,gLogUV.y*22.)))*(0.7+0.6*fbm(vec2(gLogUV.x*40.,gLogUV.y*30.),3));
     a=bk*mix(0.45,1.,smoothstep(0.05,0.25,abs(fu-0.5)*2.))*mix(vec3(1.),vec3(0.42,0.33,0.25),smoothstep(0.35,0.85,abs(gLogUV.y))); }
 ` : ''}  // moss on tops that stay dry, thick on the banks and the big stones
@@ -375,8 +401,8 @@ ${G ? `  if(gLog>0.5){ float fu=noise(vec2(gLogUV.x*9.,gLogUV.y*13.+4.)); vec3 b
   float wet=smoothstep(wl+${f(B * 0.15)},wl,p.y)*smoothstep(hw+${f(B * 2.)},hw,dz);
   a*=1.-0.55*wet; a=mix(a,a*vec3(0.8,0.95,0.65),0.4*wet);
 ${G ? `  if(gLog>0.5){ float tn=abs(gLogUV.x-${f(gl.u0)}); // (moss along the trunk's top, none where the water runs over it)
-    mossy=smoothstep(0.42,0.6,fbm(vec2(gLogUV.x*7.,gLogUV.y*2.5)+2.,4)+0.22*(1.-abs(gLogUV.y))-0.06)*smoothstep(${f(G.w * 1.3)},${f(G.w * 2.6)},tn); wet=max(wet,smoothstep(${f(G.w * 2.2)},${f(G.w)},tn)); a*=1.-0.4*smoothstep(${f(G.w * 2.2)},${f(G.w)},tn); }
-` : ''}  alb=mix(a,moss,mossy*0.85); rough=mix(0.65,0.9,mossy)-0.3*wet;
+    ${G.bare ? 'mossy=0.' : `mossy=smoothstep(0.42,0.6,fbm(vec2(gLogUV.x*7.,gLogUV.y*2.5)+2.,4)+0.22*(1.-abs(gLogUV.y))-0.06)*smoothstep(${f(G.w * 1.3)},${f(G.w * 2.6)},tn)`}; wet=max(wet,smoothstep(${f(G.w * 2.2)},${f(G.w)},tn)); a*=1.-0.4*smoothstep(${f(G.w * 2.2)},${f(G.w)},tn); }
+` : ''}${RT.length ? '  { float tmp=roots(x); a=mix(a,vec3(0.050,0.037,0.027)*(0.6+0.8*fbm(x*34.,3)),smoothstep(0.075,0.045,gRd)); a=mix(a,vec3(0.035,0.027,0.021),gRoot); mossy*=(1.-gRoot)*(1.-behind(x)); }\n' : ''}  alb=mix(a,moss,mossy*0.85); rough=mix(0.65,0.9,mossy)-0.3*wet;
   vec3 g=fbmd(x*${f(18 / TX)},3), g2=fbmd(x*${f(55 / TX)},2);
   nd=normalize(n+vec3(-g.y,0.,-g.z)*0.08+vec3(-g2.y,0.,-g2.z)*0.04);
 }
@@ -411,6 +437,8 @@ ${G ? `  if(gLog>0.5){ float tn=abs(gLogUV.x-${f(gl.u0)}); // (moss along the tr
       return { id: l.id, centre: [l.x, l.crest, l.z], dir: [n[0], 0, n[1]], width: l.w, R: l.R, crest: l.crest, fall: l.step, profile: l.segs, samples: pts };
     });
   }
+  // the wood the plant kit lays round the roots (height 0 is the scene's own zero, not the ground's)
+  const wood = key => (LAYOUTS[key].roots || []).map(r => ['root', r.p[0][0], r.p[0][2], 1, 0, r, 0, 1e-6]);
   const lps = key => { const Y = LAYOUTS[key]; return fl => fl > 0.01 ? Y.Qn * fl : 0; };
   function makeScene(key) {
     const Y = LAYOUTS[key];
@@ -425,7 +453,7 @@ ${G ? `  if(gLog>0.5){ float tn=abs(gLogUV.x-${f(gl.u0)}); // (moss along the tr
       const low = window.LOWRES && !window.SHARP2K && !window.SHARP;
       L = Landscape({ fluxDamp: 0.996, mann: key === 'dribble' ? 0.04 : 0.035, domain: Y.domain, terrRes: low ? Y.terrResLow : Y.terrRes, simRes: Y.simRes.slice(), dt: Y.dt, glsl });
       L.unit = 1; L.lps = lps(key); L.band = bi;
-      { const G = Y.log; if (G) { const dx = G.b[0] - G.a[0], dz = G.b[1] - G.a[1], l = Math.hypot(dx, dz); L.trunk = { a: [G.a[0], G.a[1], dx / l, dz / l], b: [G.y, G.r, l, 1] }; } } // ((v82) for its bark)
+      { const G = Y.log; if (G) { const dx = G.b[0] - G.a[0], dz = G.b[1] - G.a[1], l = Math.hypot(dx, dz); L.trunk = { a: [G.a[0], G.a[1], dx / l, dz / l], b: [G.y, G.r, l, G.bare ? 2 : 1] }; } } // ((v82) for its bark)
       if (!window.NOFILL) L.fillPools(`max(swIn(p),step(B(c),swPool(p))*step(abs(p.y-swC(p.x)),${Y.run ? '0.6' : '0.9'}))`, 'swPool(p)'); // ((v80) out to the shore, or the first second is spent sloshing over the dry edge)
       L.simulate(window.WARM ?? 4, Y.dt);
       const Lx = Y.domain[0], Lz = Y.domain[1];
@@ -443,5 +471,5 @@ ${G ? `  if(gLog>0.5){ float tn=abs(gLogUV.x-${f(gl.u0)}); // (moss along the tr
   SCENES.dribbleWide = makeScene('dribble');
   // spec z to engine z for the cameras
   const cam = (key, v) => { const Y = LAYOUTS[key], zo = Y.domain[1] / 2, c = Y.cams[v]; return { eye: [c.eye[0], c.eye[1], c.eye[2] + zo], target: [c.target[0], c.target[1], c.target[2] + zo], fov: c.fov }; };
-  return { LAYOUTS, lipsOf, lipSamples, lps, cam, terrainGlsl };
+  return { LAYOUTS, lipsOf, lipSamples, lps, wood, cam, terrainGlsl };
 })(); window.SMALLW = SMALLW;

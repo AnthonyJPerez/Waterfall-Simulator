@@ -143,9 +143,14 @@ float massH(vec2 q, vec2 a, float t, float y0, float s){
   if(hash12(vec2(s,27.1))<0.6) h-=step(0.,z)*0.16*m*hash12(vec2(s,7.7))+0.05*smoothstep(0.016,0.004,abs(z));
   for(int i=0;i<2;i++){ float r=hash12(vec2(s+float(i),31.3)), c=mix(y0-0.1,t,0.15+0.7*r)+0.35*dot(q,vec2(fract(r*7.1)-0.5,fract(r*13.3)-0.5))+0.03*crank(dot(q,n.yx)*6.,s+float(i)*3.); if(h<c) h=min(h+0.05+0.16*fract(r*5.7),c); }
   return h; }
-// the lip of the fall runs across the stream in broken pieces, its left end a little nearer. Its level changes by 1 to 3 cm: that is enough to share the water out into curtains
+// the lip of the fall runs across the stream in broken pieces, its left end a little nearer. Its level changes by 1 to 3 cm: that is enough to share the water out into curtains.
+// ((v124) and by more beside the big boulder, where a gap takes more of the water, as in the owner's photo; one broken chunk of the sill stands beside the gap and parts the water)
+float lipGap(float z){ return 0.06*smoothstep(0.19,0.07,abs(z-3.40+0.05*(noise(vec2(z*9.,4.))-0.5))); }
 float lipX(float z){ return 4.00+0.10*(z-2.8)+0.13*(crank(z*3.1,3.)-0.5)+0.05*(crank(z*10.3,5.)-0.5); }
-float crestH(float z){ return 0.500+0.034*(crank(z*5.3,7.)-0.5)+0.016*(crank(z*17.,9.)-0.5); }
+float crestH(float z){ return 0.500+0.034*(crank(z*5.3,7.)-0.5)+0.016*(crank(z*17.,9.)-0.5)-lipGap(z); }
+float lipLump(vec2 p){ vec2 q=p-vec2(lipX(3.17)-0.05,3.17); return massH(mat2(0.88,-0.47,0.47,0.88)*q,vec2(0.080,0.048),0.602-0.15*q.x+0.1*q.y,0.5,41.3); }
+// (what broke off below that chunk lies against the wall, two thirds as high as the fall: the wall behind it was one upright black slab)
+float lipFoot(vec2 p){ vec2 a=p-vec2(lipX(3.17)+0.12,3.17), b=p-vec2(lipX(3.17)+0.25,3.04); return max(massH(mat2(0.91,0.42,-0.42,0.91)*a,vec2(0.150,0.115),0.30-0.25*a.x+0.15*a.y,0.06,11.0),massH(mat2(0.62,0.78,-0.78,0.62)*b,vec2(0.085,0.060),0.15-0.3*b.x,0.02,19.7)); }
 void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-49.); h=0.1; }
 // the waterline on the right and on the left
 float zR(float x){ return 1.98+0.30*smoothstep(4.0,5.2,x)+0.40*smoothstep(5.2,6.6,x)-0.45*smoothstep(7.2,8.6,x)+0.12*(crank(x*2.7,3.)-0.5); }
@@ -170,10 +175,11 @@ float genTerrain(vec2 p){
   low=mix(low,-0.075,smoothstep(7.5,8.35,x)*step(up,0.)); low+=poolBed(p,id,ed)*smoothstep(8.3,7.9,x)+0.03*(fbm(p*2.,3)-0.45);
   // the pool above, the sill before the fall and the step at its head
   float high=mix(0.40,0.20,smoothstep(-0.05,-0.55,up)); high=mix(high,crestH(z)-0.028+0.02*(crank(x*4.1+z*2.3,2.)-0.5)+0.026*smoothstep(-0.5,-0.12,pd)-0.012*smoothstep(-0.10,0.,pd),smoothstep(-0.95,-0.70,pd+0.10*(crank(z*4.3,4.)-0.5)));
+  if(abs(pd)<0.6) high=max(high,lipLump(p));
   float px=x-1.16-0.10*(crank(z*4.7,6.)-0.5); high=mix(mix(0.60,0.775+0.03*(crank(z*6.,8.)-0.5),smoothstep(-0.35,-0.12,px)),high,smoothstep(-0.01,0.05,px));
   // the face: upright, in pieces that stand out more or less, with a broken step partway down on parts of it
   float st=smoothstep(0.52,0.60,crank(z*2.9,11.)), hs=0.16+0.16*crank(z*3.7,12.);
-  float face=mix(high,low,smoothstep(0.,0.05,pd)); face=max(face,mix(-9.,hs-0.6*max(pd-0.04,0.),st*step(0.,pd)*step(pd,0.05+0.12*crank(z*6.1,13.))));
+  float face=mix(high,low,smoothstep(0.,0.05,pd)); face=max(face,mix(-9.,hs-0.6*max(pd-0.04,0.),st*step(0.,pd)*step(pd,0.05+0.12*crank(z*6.1,13.)))); if(pd>-0.02 && pd<0.6) face=max(face,lipFoot(p));
   // the ground beside the water
   float side=-0.04+0.62*smoothstep(0.,1.2,up)+0.30*max(up,0.)+0.58*smoothstep(4.35,3.75,x)+0.22*smoothstep(1.5,1.0,x)+0.20*(fbm(p*1.5+2.,4)-0.45)+0.06*(fbm(p*5.+7.,3)-0.45);
   float h=mix(face,side,smoothstep(-0.06,0.08,up)); h+=scree(p,up,ls)*step(4.3,x+3.*step(0.,up));
@@ -202,16 +208,18 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   vec2 x=p.xz; float id, sid, pid, pe, up=outW(x), hb=fallRock(x,id), hs=scree(x,up,sid), onB=step(p.y,hb+0.02), onS=(1.-onB)*step(0.012,hs)*step(-0.05,up); if(onB<0.5) id=sid;
   // grey rock without layers, on the left bluish and on the right with a breath of pink, as in the film; every block has its own shade
   float r=fract(id*7.3), left=smoothstep(3.0,3.6,x.y);
-  vec3 a=mix(vec3(0.355,0.328,0.332),vec3(0.330,0.334,0.336),left)*(0.72+0.55*r); a=mix(a,vec3(0.36,0.315,0.27),0.55*step(0.78,fract(id*11.7)));
+  vec3 a=mix(vec3(0.385,0.362,0.370),vec3(0.415,0.428,0.450),left)*(0.72+0.55*r); a=mix(a,vec3(0.36,0.328,0.295),0.45*step(0.78,fract(id*11.7)));
   a*=0.74+0.5*fbm(x*8.+id*40.,4); a*=0.9+0.2*noise(x*120.);
   // pale veins, and thin iron stains along cracks
   float vn=abs(fbm(vec2(x.x+0.6*x.y,p.y+0.5*x.y)*4.7+id*17.,3)-0.5), fe=0.65*fbm(vec2(x.x+x.y,p.y*2.2)*2.6+id*31.,4)+0.35*fbm(vec2(x.x-x.y,p.y*3.)*9.+id*13.,3);
-  a=mix(a,vec3(0.50,0.49,0.475),0.5*smoothstep(0.014,0.004,vn)*step(0.5,fract(id*3.7))); a=mix(a,vec3(0.26,0.185,0.125),0.6*smoothstep(0.62,0.72,fe)*step(0.45,fract(id*5.1)));
+  a=mix(a,vec3(0.50,0.49,0.475),0.5*smoothstep(0.014,0.004,vn)*step(0.5,fract(id*3.7))); a=mix(a,vec3(0.26,0.185,0.125),0.4*smoothstep(0.66,0.76,fe)*step(0.62,fract(id*5.1)));
   // the sill and all rock the water has run over for long is brown with algae; under the pool it is olive to yellow
   float under=smoothstep(0.02,-0.05,p.y)*step(up,0.35)*step(x.x,9.), sill=(1.-onB)*step(up,0.05)*step(x.x,lipX(x.y)+0.3);
-  a=mix(a,vec3(0.20,0.165,0.105)*(0.6+0.8*fbm(x*9.,4)),0.75*sill*step(0.02,p.y)); a=mix(a,vec3(0.200,0.190,0.100)*(0.65+0.7*fbm(x*7.+id*9.,4)),0.72*under*onB);
+  // ((v124) paler toward the edge, which the wall under it takes its colour from: ochre in the photo, where it was nearly black here)
+  a=mix(a,mix(vec3(0.20,0.165,0.105),vec3(0.46,0.385,0.265),smoothstep(0.32,0.04,lipX(x.y)-x.x))*(0.6+0.8*fbm(x*9.,4)),0.75*sill*step(0.02,p.y));
+  a=mix(a,vec3(0.200,0.190,0.100)*(0.65+0.7*fbm(x*7.+id*9.,4)),0.72*under*onB);
   // the pool's stones
-  if(up<0.05 && x.x>lipX(x.y) && onB<0.5){ float ph=poolBed(x,pid,pe), pr=fract(pid*13.1); vec3 peb= pr<0.35 ? vec3(0.30,0.285,0.24) : pr<0.65 ? vec3(0.20,0.195,0.175) : pr<0.85 ? vec3(0.27,0.21,0.14) : vec3(0.38,0.36,0.31); a=peb*vec3(0.66,0.66,0.50)*(0.75+0.4*fbm(x*21.+pid*40.,3))*(0.5+0.5*smoothstep(1.,0.7,pe)); }
+  if(up<0.05 && x.x>lipX(x.y) && onB<0.5){ float ph=poolBed(x,pid,pe), pr=fract(pid*13.1); vec3 peb= pr<0.35 ? vec3(0.30,0.285,0.24) : pr<0.65 ? vec3(0.20,0.195,0.175) : pr<0.85 ? vec3(0.27,0.21,0.14) : vec3(0.38,0.36,0.31); a=peb*vec3(0.66,0.66,0.50)*(0.75+0.4*fbm(x*21.+pid*40.,3))*(0.5+0.5*smoothstep(1.,0.7,pe)); a=mix(a,vec3(0.56,0.505,0.425)*(0.7+0.6*fbm(x*9.+4.,4)),smoothstep(0.,0.05,p.y)); }
   // grit between the stones on the banks, soil and needles higher up
   float dry=(1.-onB)*(1.-onS)*smoothstep(-0.02,0.06,up); vec3 gv=voronoi(x*42.); float g2=fract(gv.y*9.7);
   vec3 grit=(g2<0.4 ? vec3(0.30,0.29,0.275) : g2<0.7 ? vec3(0.21,0.205,0.20) : vec3(0.34,0.30,0.25))*(0.55+0.45*smoothstep(0.6,0.3,gv.x)); a=mix(a,grit,dry);
