@@ -95,7 +95,7 @@
   the way down. So Dribbly stream's fall is strings from lip to pool, and Ledge falls' curtain below its edge, with the round marks of before further down.
 - **Numbers:** `veilD: [4, 1]`: four times longer than wide at the edge, one turn. 8 looks like cloth. First number 0: as before.
 
-### The strings of a fall stay where they are (`bnd`, for version 129)
+### The strings of a fall stay where they are (`bnd`, for version 130)
 
 - **On film:** the light along the edge, averaged over the height of the fall, sorted by the width of the strings (in fall heights). How like itself it is after 0.1, 0.5, 1 and 2 seconds (1: the same, 0: all new), the camera's own
   drift taken out:
@@ -108,10 +108,16 @@
 
   So thick white strings and the dark gaps beside them hang from the same place of the edge for seconds, and fine marks run down them. Ours were all new within a tenth of a second (0.13 for single dots of Ledge falls at 78 L/s, 0.38 in
   gorge-ledge), and the sheet was one even grey-white from end to end.
-- **Why:** the edge's own bumps and grooves, and the pairs of long swirls that a rough bed holds in place, two depths wide (Nezu and Nakagawa, Turbulence in Open-Channel Flows, 1993), bring the same water to the same spot.
-- **The rule:** the broad part of the sheet's pattern (two depths wide in both falls) lasts 60 times the depth over the speed at the edge, up to 4 s, the middle part 8 times, the fine part as before. `bnd: [60, 8]`; 0, 0: as before.
-- The place along the edge is counted along a fixed direction of the scene, one of eight. Counted across the picture, as before, strings that stay would slide along the fall while the eye goes round it.
-- **How strong:** in Ledge falls at 312 L/s the light along the edge swings by 12 of 255 in strings wider than 0.4 fall heights (gorge-ledge 7 to 8, before 3 to 7). With twice the weight it was 21, and the sheet fell into two blocks.
+- **Why:** the edge's own bumps and grooves, and the pairs of long swirls that a rough bed holds in place, a pair two depths wide (Nezu and Nakagawa, Turbulence in Open-Channel Flows, 1993), bring the same water to the same spot: a thick
+  string and a gap beside it.
+- **The rule:** each piece of falling water carries the thickness of the string it hangs in, from where and when it left the edge. The strings are as wide as the stream is deep at the edge (critical depth), with some half, twice and four
+  times as wide, and last 60 times the depth over the speed there. The thickest holds twice the bubbles of the middle one, the gaps half, and 0.3 of the white pattern belongs to them (`bnd: [60, 1, 1.5, 0.3]`; first 0: as before).
+- **How strong:** light along the edge of Ledge falls at 78 L/s, averaged over the fall's height, its swing in 255: all, then strings wider than 0.5, 0.25 and 0.12 fall heights. gorge-ledge 15.7; 11.0, 13.4, 14.7. Before 14.0; 9.2, 10.9,
+  12.4. Now 18.9; 12.9, 15.7, 17.5. With 3 and 0.5 it is 24.5 and the sheet falls into blocks.
+- **Failed first (page water-74):** strings drawn on the picture, counted along one of eight fixed directions of the scene. A falling sheet flies outward, so unless the direction was square to the flight the count changed on the way down:
+  strings leaned by 25 to 30 degrees in Ledge falls and stood in zigzags in Rock shoals, and when the direction switched while the eye went round, all of them jumped upright in one picture.
+- **Trap:** the flow differs from piece to piece (11 to 96 L/s per metre in Ledge falls). With the string's width taken from each piece's own flow, neighbours read different strings and they cancelled out: the swing stayed at 11 to 13 however
+  strong the setting. Four widths laid over each other, the ones nearest to the flow's own the strongest, cured it.
 
 ### Falling water seen through the water in front of it (`frB`, for version 130)
 
