@@ -560,73 +560,121 @@ fn crank(v_1: f32, s_1: f32) -> f32 {
     return mix(_e14, _e20, _e21);
 }
 
-fn way(x_14: f32) -> vec2<f32> {
+fn bend(x_14: f32) -> f32 {
     var x_15: f32;
-    var r_2: vec2<f32> = vec2<f32>(3.6f, 0.24f);
+    var r_2: f32 = 3.42f;
 
     x_15 = x_14;
-    let _e6 = r_2;
-    let _e12 = x_15;
-    r_2 = mix(_e6, vec2<f32>(3.42f, 0.2f), vec2(smoothstep(0f, 0.75f, _e12)));
-    let _e16 = r_2;
+    let _e4 = r_2;
+    let _e8 = x_15;
+    r_2 = mix(_e4, 3.5f, smoothstep(0f, 0.85f, _e8));
+    let _e11 = r_2;
+    let _e15 = x_15;
+    r_2 = mix(_e11, 2.28f, smoothstep(0.85f, 2.5f, _e15));
+    let _e18 = r_2;
     let _e22 = x_15;
-    r_2 = mix(_e16, vec2<f32>(3.34f, 0.27f), vec2(smoothstep(0.75f, 1.1f, _e22)));
-    let _e26 = r_2;
-    let _e32 = x_15;
-    r_2 = mix(_e26, vec2<f32>(3.24f, 0.21f), vec2(smoothstep(1.1f, 1.42f, _e32)));
-    let _e36 = r_2;
-    let _e42 = x_15;
-    r_2 = mix(_e36, vec2<f32>(3.03f, 0.23f), vec2(smoothstep(1.42f, 2.02f, _e42)));
-    let _e46 = r_2;
-    let _e52 = x_15;
-    r_2 = mix(_e46, vec2<f32>(2.92f, 0.29f), vec2(smoothstep(2.02f, 2.35f, _e52)));
-    let _e56 = r_2;
-    let _e62 = x_15;
-    r_2 = mix(_e56, vec2<f32>(2.8f, 0.22f), vec2(smoothstep(2.35f, 2.64f, _e62)));
-    let _e66 = r_2;
-    let _e72 = x_15;
-    r_2 = mix(_e66, vec2<f32>(2.64f, 0.28f), vec2(smoothstep(2.64f, 3f, _e72)));
-    let _e76 = r_2;
-    let _e82 = x_15;
-    r_2 = mix(_e76, vec2<f32>(2.36f, 0.3f), vec2(smoothstep(3f, 3.7f, _e82)));
-    let _e86 = r_2;
-    let _e92 = x_15;
-    r_2 = mix(_e86, vec2<f32>(2.2f, 0.23f), vec2(smoothstep(3.7f, 4.02f, _e92)));
-    let _e96 = r_2;
-    let _e102 = x_15;
-    r_2 = mix(_e96, vec2<f32>(2.02f, 0.34f), vec2(smoothstep(4.02f, 4.4f, _e102)));
-    let _e106 = r_2;
-    let _e112 = x_15;
-    r_2 = mix(_e106, vec2<f32>(1.86f, 0.27f), vec2(smoothstep(4.4f, 4.76f, _e112)));
-    let _e116 = r_2;
-    let _e122 = x_15;
-    r_2 = mix(_e116, vec2<f32>(1.66f, 0.4f), vec2(smoothstep(4.76f, 5.2f, _e122)));
-    let _e126 = r_2;
-    let _e132 = x_15;
-    r_2 = mix(_e126, vec2<f32>(1.46f, 0.33f), vec2(smoothstep(5.2f, 5.56f, _e132)));
-    let _e136 = r_2;
-    let _e142 = x_15;
-    r_2 = mix(_e136, vec2<f32>(1.05f, 0.46f), vec2(smoothstep(5.56f, 6.4f, _e142)));
-    let _e146 = r_2;
-    return _e146;
+    r_2 = mix(_e18, 2.44f, smoothstep(2.5f, 3.65f, _e22));
+    let _e25 = r_2;
+    let _e29 = x_15;
+    r_2 = mix(_e25, 1.68f, smoothstep(3.65f, 5.15f, _e29));
+    let _e32 = r_2;
+    let _e36 = x_15;
+    r_2 = mix(_e32, 1.34f, smoothstep(5.15f, 6.4f, _e36));
+    let _e39 = r_2;
+    return _e39;
+}
+
+fn wide(x_16: f32) -> f32 {
+    var x_17: f32;
+    var r_3: f32 = 0.24f;
+
+    x_17 = x_16;
+    let _e4 = r_3;
+    let _e8 = x_17;
+    r_3 = mix(_e4, 0.17f, smoothstep(0f, 0.55f, _e8));
+    let _e11 = r_3;
+    let _e15 = x_17;
+    r_3 = mix(_e11, 0.26f, smoothstep(0.55f, 0.95f, _e15));
+    let _e18 = r_3;
+    let _e22 = x_17;
+    r_3 = mix(_e18, 0.12f, smoothstep(0.95f, 1.4f, _e22));
+    let _e25 = r_3;
+    let _e29 = x_17;
+    r_3 = mix(_e25, 0.17f, smoothstep(1.4f, 1.78f, _e29));
+    let _e32 = r_3;
+    let _e36 = x_17;
+    r_3 = mix(_e32, 0.33f, smoothstep(1.78f, 2.12f, _e36));
+    let _e39 = r_3;
+    let _e43 = x_17;
+    r_3 = mix(_e39, 0.13f, smoothstep(2.12f, 2.62f, _e43));
+    let _e46 = r_3;
+    let _e50 = x_17;
+    r_3 = mix(_e46, 0.22f, smoothstep(2.62f, 2.98f, _e50));
+    let _e53 = r_3;
+    let _e57 = x_17;
+    r_3 = mix(_e53, 0.31f, smoothstep(2.98f, 3.3f, _e57));
+    let _e60 = r_3;
+    let _e64 = x_17;
+    r_3 = mix(_e60, 0.12f, smoothstep(3.3f, 3.8f, _e64));
+    let _e67 = r_3;
+    let _e71 = x_17;
+    r_3 = mix(_e67, 0.2f, smoothstep(3.8f, 4.12f, _e71));
+    let _e74 = r_3;
+    let _e78 = x_17;
+    r_3 = mix(_e74, 0.39f, smoothstep(4.12f, 4.46f, _e78));
+    let _e81 = r_3;
+    let _e85 = x_17;
+    r_3 = mix(_e81, 0.23f, smoothstep(4.46f, 4.84f, _e85));
+    let _e88 = r_3;
+    let _e92 = x_17;
+    r_3 = mix(_e88, 0.15f, smoothstep(4.84f, 5.14f, _e92));
+    let _e95 = r_3;
+    let _e99 = x_17;
+    r_3 = mix(_e95, 0.37f, smoothstep(5.14f, 5.56f, _e99));
+    let _e102 = r_3;
+    let _e106 = x_17;
+    r_3 = mix(_e102, 0.33f, smoothstep(5.56f, 5.95f, _e106));
+    let _e109 = r_3;
+    let _e113 = x_17;
+    r_3 = mix(_e109, 0.46f, smoothstep(5.95f, 6.4f, _e113));
+    let _e116 = r_3;
+    return _e116;
+}
+
+fn way(x_18: f32) -> vec2<f32> {
+    var x_19: f32;
+
+    x_19 = x_18;
+    let _e2 = x_19;
+    let _e3 = bend(_e2);
+    let _e4 = x_19;
+    let _e5 = wide(_e4);
+    return vec2<f32>(_e3, _e5);
 }
 
 fn outW(p_10: vec2<f32>) -> f32 {
     var p_11: vec2<f32>;
     var w: vec2<f32>;
+    var k_1: f32;
 
     p_11 = p_10;
     let _e2 = p_11;
     let _e4 = way(_e2.x);
     w = _e4;
-    let _e7 = p_11;
-    let _e9 = w;
-    let _e13 = p_11;
-    let _e18 = crank((_e13.x * 4.3f), 3f);
-    let _e24 = p_11;
-    let _e30 = noise(vec2<f32>((_e24.x * 9f), 5f));
-    let _e37 = w;
-    return ((0.93f * abs((((_e7.y - _e9.x) + (0.07f * (_e18 - 0.5f))) + (0.05f * (_e30 - 0.5f))))) - _e37.y);
+    let _e6 = p_11;
+    let _e10 = bend((_e6.x + 0.02f));
+    let _e11 = w;
+    k_1 = ((_e10 - _e11.x) / 0.02f);
+    let _e18 = k_1;
+    let _e19 = k_1;
+    let _e23 = p_11;
+    let _e25 = w;
+    let _e29 = p_11;
+    let _e34 = crank((_e29.x * 4.3f), 3f);
+    let _e40 = p_11;
+    let _e46 = noise(vec2<f32>((_e40.x * 9f), 5f));
+    let _e53 = w;
+    return ((inverseSqrt((1f + (_e18 * _e19))) * abs((((_e23.y - _e25.x) + (0.07f * (_e34 - 0.5f))) + (0.05f * (_e46 - 0.5f))))) - _e53.y);
 }
 
 fn leftB(p_12: vec2<f32>) -> f32 {
@@ -639,30 +687,35 @@ fn leftB(p_12: vec2<f32>) -> f32 {
     return smoothstep(-0.05f, 0.05f, (_e4.y - _e8.x));
 }
 
-fn past(p_14: vec2<f32>, x0_: f32, sl: f32, z0_: f32, s_3: f32) -> f32 {
+fn past(p_14: vec2<f32>, x0_: f32, sl: f32, z0_: f32, s_3: f32, two: f32) -> f32 {
     var p_15: vec2<f32>;
     var x0_1: f32;
     var sl_1: f32;
     var z0_1: f32;
     var s_4: f32;
+    var two_1: f32;
 
     p_15 = p_14;
     x0_1 = x0_;
     sl_1 = sl;
     z0_1 = z0_;
     s_4 = s_3;
-    let _e10 = p_15;
-    let _e12 = x0_1;
-    let _e14 = sl_1;
-    let _e15 = p_15;
-    let _e17 = z0_1;
-    let _e22 = p_15;
-    let _e26 = s_4;
-    let _e27 = crank((_e22.y * 5.3f), _e26);
-    let _e33 = p_15;
-    let _e37 = s_4;
-    let _e40 = crank((_e33.y * 17f), (_e37 + 2f));
-    return ((((_e10.x - _e12) - (_e14 * (_e15.y - _e17))) - (0.11f * (_e27 - 0.5f))) - (0.03f * (_e40 - 0.5f)));
+    two_1 = two;
+    let _e12 = p_15;
+    let _e14 = x0_1;
+    let _e16 = sl_1;
+    let _e17 = p_15;
+    let _e19 = z0_1;
+    let _e23 = two_1;
+    let _e26 = p_15;
+    let _e28 = z0_1;
+    let _e36 = p_15;
+    let _e40 = s_4;
+    let _e41 = crank((_e36.y * 5.3f), _e40);
+    let _e47 = p_15;
+    let _e51 = s_4;
+    let _e54 = crank((_e47.y * 17f), (_e51 + 2f));
+    return (((((_e12.x - _e14) - (_e16 * (_e17.y - _e19))) - (_e23 * (smoothstep(-0.05f, 0.05f, (_e26.y - _e28)) - 0.5f))) - (0.11f * (_e41 - 0.5f))) - (0.03f * (_e54 - 0.5f)));
 }
 
 fn bed(p_16: vec2<f32>) -> f32 {
@@ -672,183 +725,182 @@ fn bed(p_16: vec2<f32>) -> f32 {
 
     p_17 = p_16;
     let _e5 = p_17;
-    let _e10 = past(_e5, 0.5f, 0.25f, 3.467f, 3f);
-    d_4 = _e10;
-    let _e11 = h_1;
-    let _e14 = p_17;
-    let _e19 = crank((_e14.y * 7.1f), 7f);
+    let _e11 = past(_e5, 0.45f, 0.3f, 3.464f, 3f, 0f);
+    d_4 = _e11;
+    let _e12 = h_1;
+    let _e15 = p_17;
     let _e25 = p_17;
-    let _e30 = crank((_e25.y * 23f), 9f);
-    let _e37 = d_4;
-    h_1 = mix(_e11, ((2.02f + (0.035f * (_e19 - 0.5f))) + (0.014f * (_e30 - 0.5f))), smoothstep(-0.4f, -0.03f, _e37));
-    let _e40 = h_1;
-    let _e44 = d_4;
-    h_1 = mix(_e40, 1.85f, smoothstep(0f, 0.16f, _e44));
-    let _e47 = p_17;
-    let _e52 = past(_e47, 0.92f, 0.4f, 3.382f, 7f);
-    d_4 = _e52;
-    let _e53 = h_1;
-    let _e56 = p_17;
-    let _e61 = crank((_e56.y * 7.1f), 8f);
-    let _e67 = p_17;
-    let _e72 = crank((_e67.y * 23f), 10f);
-    let _e79 = d_4;
-    h_1 = mix(_e53, ((1.91f + (0.035f * (_e61 - 0.5f))) + (0.014f * (_e72 - 0.5f))), smoothstep(-0.16f, -0.03f, _e79));
-    let _e82 = h_1;
-    let _e86 = d_4;
-    h_1 = mix(_e82, 1.72f, smoothstep(0f, 0.18f, _e86));
+    let _e30 = crank((_e25.y * 7.1f), 7f);
+    let _e36 = p_17;
+    let _e41 = crank((_e36.y * 23f), 9f);
+    let _e48 = d_4;
+    h_1 = mix(_e12, (((2.02f + (0.1f * clamp((_e15.y - 3.464f), -0.3f, 0.3f))) + (0.035f * (_e30 - 0.5f))) + (0.014f * (_e41 - 0.5f))), smoothstep(-0.4f, -0.03f, _e48));
+    let _e51 = h_1;
+    let _e55 = d_4;
+    h_1 = mix(_e51, 1.92f, smoothstep(0f, 0.12f, _e55));
+    let _e58 = p_17;
+    let _e64 = past(_e58, 0.75f, 0.9f, 3.497f, 7f, 0.14f);
+    d_4 = _e64;
+    let _e65 = h_1;
+    let _e68 = p_17;
+    let _e78 = p_17;
+    let _e83 = crank((_e78.y * 7.1f), 8f);
     let _e89 = p_17;
-    let _e94 = past(_e89, 1.32f, 0.25f, 3.263f, 11f);
-    d_4 = _e94;
-    let _e95 = h_1;
-    let _e98 = p_17;
-    let _e103 = crank((_e98.y * 7.1f), 9f);
-    let _e109 = p_17;
-    let _e114 = crank((_e109.y * 23f), 11f);
-    let _e121 = d_4;
-    h_1 = mix(_e95, ((1.79f + (0.035f * (_e103 - 0.5f))) + (0.014f * (_e114 - 0.5f))), smoothstep(-0.14f, -0.03f, _e121));
-    let _e124 = h_1;
-    let _e128 = d_4;
-    h_1 = mix(_e124, 1.59f, smoothstep(0f, 0.18f, _e128));
+    let _e94 = crank((_e89.y * 23f), 10f);
+    let _e101 = d_4;
+    h_1 = mix(_e65, (((1.94f + (-0.16f * clamp((_e68.y - 3.497f), -0.3f, 0.3f))) + (0.035f * (_e83 - 0.5f))) + (0.014f * (_e94 - 0.5f))), smoothstep(-0.11f, -0.03f, _e101));
+    let _e104 = h_1;
+    let _e108 = d_4;
+    h_1 = mix(_e104, 1.75f, smoothstep(0f, 0.16f, _e108));
+    let _e111 = p_17;
+    let _e117 = past(_e111, 1.62f, 0.45f, 2.951f, 11f, 0f);
+    d_4 = _e117;
+    let _e118 = h_1;
+    let _e121 = p_17;
     let _e131 = p_17;
-    let _e136 = past(_e131, 1.76f, 0.45f, 3.114f, 15f);
-    d_4 = _e136;
-    let _e137 = h_1;
-    let _e140 = p_17;
-    let _e145 = crank((_e140.y * 7.1f), 10f);
-    let _e151 = p_17;
-    let _e156 = crank((_e151.y * 23f), 12f);
-    let _e163 = d_4;
-    h_1 = mix(_e137, ((1.65f + (0.035f * (_e145 - 0.5f))) + (0.014f * (_e156 - 0.5f))), smoothstep(-0.16f, -0.03f, _e163));
-    let _e166 = h_1;
-    let _e170 = d_4;
-    h_1 = mix(_e166, 1.47f, smoothstep(0f, 0.16f, _e170));
-    let _e173 = p_17;
-    let _e178 = past(_e173, 2.14f, 0.3f, 2.997f, 19f);
-    d_4 = _e178;
-    let _e179 = h_1;
-    let _e182 = p_17;
-    let _e187 = crank((_e182.y * 7.1f), 11f);
-    let _e193 = p_17;
-    let _e198 = crank((_e193.y * 23f), 13f);
-    let _e205 = d_4;
-    h_1 = mix(_e179, ((1.53f + (0.035f * (_e187 - 0.5f))) + (0.014f * (_e198 - 0.5f))), smoothstep(-0.14f, -0.03f, _e205));
-    let _e208 = h_1;
-    let _e212 = d_4;
-    h_1 = mix(_e208, 1.31f, smoothstep(0f, 0.2f, _e212));
-    let _e215 = p_17;
-    let _e220 = past(_e215, 2.62f, 0.5f, 2.802f, 23f);
-    d_4 = _e220;
-    let _e221 = h_1;
-    let _e224 = p_17;
-    let _e229 = crank((_e224.y * 7.1f), 12f);
-    let _e235 = p_17;
-    let _e240 = crank((_e235.y * 23f), 14f);
-    let _e247 = d_4;
-    h_1 = mix(_e221, ((1.38f + (0.035f * (_e229 - 0.5f))) + (0.014f * (_e240 - 0.5f))), smoothstep(-0.17f, -0.03f, _e247));
-    let _e250 = h_1;
-    let _e254 = d_4;
-    h_1 = mix(_e250, 1.19f, smoothstep(0f, 0.17f, _e254));
-    let _e257 = p_17;
-    let _e262 = past(_e257, 3.02f, 0.25f, 2.639f, 27f);
-    d_4 = _e262;
+    let _e136 = crank((_e131.y * 7.1f), 9f);
+    let _e142 = p_17;
+    let _e147 = crank((_e142.y * 23f), 11f);
+    let _e154 = d_4;
+    h_1 = mix(_e118, (((1.69f + (0.22f * clamp((_e121.y - 2.951f), -0.3f, 0.3f))) + (0.035f * (_e136 - 0.5f))) + (0.014f * (_e147 - 0.5f))), smoothstep(-0.67f, -0.03f, _e154));
+    let _e157 = h_1;
+    let _e161 = d_4;
+    h_1 = mix(_e157, 1.6f, smoothstep(0f, 0.12f, _e161));
+    let _e164 = p_17;
+    let _e170 = past(_e164, 1.9f, 1.3f, 2.647f, 15f, -0.16f);
+    d_4 = _e170;
+    let _e171 = h_1;
+    let _e174 = p_17;
+    let _e184 = p_17;
+    let _e189 = crank((_e184.y * 7.1f), 10f);
+    let _e195 = p_17;
+    let _e200 = crank((_e195.y * 23f), 12f);
+    let _e207 = d_4;
+    h_1 = mix(_e171, (((1.61f + (0.14f * clamp((_e174.y - 2.647f), -0.3f, 0.3f))) + (0.035f * (_e189 - 0.5f))) + (0.014f * (_e200 - 0.5f))), smoothstep(-0.1f, -0.03f, _e207));
+    let _e210 = h_1;
+    let _e214 = d_4;
+    h_1 = mix(_e210, 1.4f, smoothstep(0f, 0.18f, _e214));
+    let _e217 = p_17;
+    let _e223 = past(_e217, 2.8f, 0.6f, 2.307f, 19f, 0.2f);
+    d_4 = _e223;
+    let _e224 = h_1;
+    let _e227 = p_17;
+    let _e237 = p_17;
+    let _e242 = crank((_e237.y * 7.1f), 11f);
+    let _e248 = p_17;
+    let _e253 = crank((_e248.y * 23f), 13f);
+    let _e260 = d_4;
+    h_1 = mix(_e224, (((1.34f + (-0.2f * clamp((_e227.y - 2.307f), -0.3f, 0.3f))) + (0.035f * (_e242 - 0.5f))) + (0.014f * (_e253 - 0.5f))), smoothstep(-0.68f, -0.03f, _e260));
     let _e263 = h_1;
-    let _e266 = p_17;
-    let _e271 = crank((_e266.y * 7.1f), 13f);
-    let _e277 = p_17;
-    let _e282 = crank((_e277.y * 23f), 15f);
-    let _e289 = d_4;
-    h_1 = mix(_e263, ((1.25f + (0.035f * (_e271 - 0.5f))) + (0.014f * (_e282 - 0.5f))), smoothstep(-0.14f, -0.03f, _e289));
-    let _e292 = h_1;
-    let _e296 = d_4;
-    h_1 = mix(_e292, 1.05f, smoothstep(0f, 0.2f, _e296));
-    let _e299 = p_17;
-    let _e304 = past(_e299, 3.5f, 0.45f, 2.416f, 31f);
-    d_4 = _e304;
-    let _e305 = h_1;
-    let _e308 = p_17;
-    let _e313 = crank((_e308.y * 7.1f), 14f);
-    let _e319 = p_17;
-    let _e324 = crank((_e319.y * 23f), 16f);
-    let _e331 = d_4;
-    h_1 = mix(_e305, ((1.12f + (0.035f * (_e313 - 0.5f))) + (0.014f * (_e324 - 0.5f))), smoothstep(-0.17f, -0.03f, _e331));
-    let _e334 = h_1;
-    let _e338 = d_4;
-    h_1 = mix(_e334, 0.93f, smoothstep(0f, 0.17f, _e338));
-    let _e341 = p_17;
-    let _e346 = past(_e341, 3.92f, 0.4f, 2.237f, 35f);
-    d_4 = _e346;
-    let _e347 = h_1;
-    let _e350 = p_17;
-    let _e355 = crank((_e350.y * 7.1f), 15f);
-    let _e361 = p_17;
-    let _e366 = crank((_e361.y * 23f), 17f);
+    let _e267 = d_4;
+    h_1 = mix(_e263, 1.28f, smoothstep(0f, 0.09f, _e267));
+    let _e270 = p_17;
+    let _e276 = past(_e270, 3.02f, -0.35f, 2.349f, 23f, 0f);
+    d_4 = _e276;
+    let _e277 = h_1;
+    let _e280 = p_17;
+    let _e290 = p_17;
+    let _e295 = crank((_e290.y * 7.1f), 12f);
+    let _e301 = p_17;
+    let _e306 = crank((_e301.y * 23f), 14f);
+    let _e313 = d_4;
+    h_1 = mix(_e277, (((1.29f + (0.16f * clamp((_e280.y - 2.349f), -0.3f, 0.3f))) + (0.035f * (_e295 - 0.5f))) + (0.014f * (_e306 - 0.5f))), smoothstep(-0.08f, -0.03f, _e313));
+    let _e316 = h_1;
+    let _e320 = d_4;
+    h_1 = mix(_e316, 1.14f, smoothstep(0f, 0.16f, _e320));
+    let _e323 = p_17;
+    let _e329 = past(_e323, 3.3f, 0.5f, 2.405f, 27f, 0.14f);
+    d_4 = _e329;
+    let _e330 = h_1;
+    let _e333 = p_17;
+    let _e343 = p_17;
+    let _e348 = crank((_e343.y * 7.1f), 13f);
+    let _e354 = p_17;
+    let _e359 = crank((_e354.y * 23f), 15f);
+    let _e366 = d_4;
+    h_1 = mix(_e330, (((1.15f + (-0.16f * clamp((_e333.y - 2.405f), -0.3f, 0.3f))) + (0.035f * (_e348 - 0.5f))) + (0.014f * (_e359 - 0.5f))), smoothstep(-0.07f, -0.03f, _e366));
+    let _e369 = h_1;
     let _e373 = d_4;
-    h_1 = mix(_e347, ((0.99f + (0.035f * (_e355 - 0.5f))) + (0.014f * (_e366 - 0.5f))), smoothstep(-0.15f, -0.03f, _e373));
-    let _e376 = h_1;
-    let _e380 = d_4;
-    h_1 = mix(_e376, 0.72f, smoothstep(0f, 0.2f, _e380));
-    let _e383 = p_17;
-    let _e388 = past(_e383, 4.42f, 0.35f, 2.019f, 39f);
-    d_4 = _e388;
-    let _e389 = h_1;
-    let _e392 = p_17;
-    let _e397 = crank((_e392.y * 7.1f), 16f);
-    let _e403 = p_17;
-    let _e408 = crank((_e403.y * 23f), 18f);
-    let _e415 = d_4;
-    h_1 = mix(_e389, ((0.79f + (0.035f * (_e397 - 0.5f))) + (0.014f * (_e408 - 0.5f))), smoothstep(-0.19f, -0.03f, _e415));
-    let _e418 = h_1;
-    let _e422 = d_4;
-    h_1 = mix(_e418, 0.59f, smoothstep(0f, 0.2f, _e422));
-    let _e425 = p_17;
-    let _e430 = past(_e425, 4.88f, 0.55f, 1.823f, 43f);
-    d_4 = _e430;
-    let _e431 = h_1;
-    let _e434 = p_17;
-    let _e439 = crank((_e434.y * 7.1f), 17f);
-    let _e445 = p_17;
-    let _e450 = crank((_e445.y * 23f), 19f);
-    let _e457 = d_4;
-    h_1 = mix(_e431, ((0.65f + (0.035f * (_e439 - 0.5f))) + (0.014f * (_e450 - 0.5f))), smoothstep(-0.16f, -0.03f, _e457));
-    let _e460 = h_1;
-    let _e464 = d_4;
-    h_1 = mix(_e460, 0.46f, smoothstep(0f, 0.18f, _e464));
-    let _e467 = p_17;
-    let _e472 = past(_e467, 5.32f, 0.35f, 1.608f, 47f);
-    d_4 = _e472;
-    let _e473 = h_1;
-    let _e476 = p_17;
-    let _e481 = crank((_e476.y * 7.1f), 18f);
-    let _e487 = p_17;
-    let _e492 = crank((_e487.y * 23f), 20f);
-    let _e499 = d_4;
-    h_1 = mix(_e473, ((0.52f + (0.035f * (_e481 - 0.5f))) + (0.014f * (_e492 - 0.5f))), smoothstep(-0.16f, -0.03f, _e499));
-    let _e502 = h_1;
-    let _e506 = d_4;
-    h_1 = mix(_e502, 0.34f, smoothstep(0f, 0.2f, _e506));
-    let _e509 = p_17;
-    let _e514 = past(_e509, 5.86f, 0.5f, 1.34f, 51f);
-    d_4 = _e514;
-    let _e515 = h_1;
-    let _e518 = p_17;
-    let _e523 = crank((_e518.y * 7.1f), 19f);
-    let _e529 = p_17;
-    let _e534 = crank((_e529.y * 23f), 21f);
-    let _e541 = d_4;
-    h_1 = mix(_e515, ((0.4f + (0.035f * (_e523 - 0.5f))) + (0.014f * (_e534 - 0.5f))), smoothstep(-0.21f, -0.03f, _e541));
-    let _e544 = h_1;
-    let _e548 = d_4;
-    h_1 = mix(_e544, 0.27f, smoothstep(0f, 0.26f, _e548));
-    let _e551 = h_1;
-    return _e551;
+    h_1 = mix(_e369, 1.08f, smoothstep(0f, 0.1f, _e373));
+    let _e376 = p_17;
+    let _e382 = past(_e376, 4.08f, 0.35f, 2.288f, 31f, 0f);
+    d_4 = _e382;
+    let _e383 = h_1;
+    let _e386 = p_17;
+    let _e396 = p_17;
+    let _e401 = crank((_e396.y * 7.1f), 14f);
+    let _e407 = p_17;
+    let _e412 = crank((_e407.y * 23f), 16f);
+    let _e419 = d_4;
+    h_1 = mix(_e383, (((0.98f + (0.08f * clamp((_e386.y - 2.288f), -0.3f, 0.3f))) + (0.035f * (_e401 - 0.5f))) + (0.014f * (_e412 - 0.5f))), smoothstep(-0.65f, -0.03f, _e419));
+    let _e422 = h_1;
+    let _e426 = d_4;
+    h_1 = mix(_e422, 0.73f, smoothstep(0f, 0.18f, _e426));
+    let _e429 = p_17;
+    let _e435 = past(_e429, 4.72f, 1.4f, 1.832f, 35f, 0.12f);
+    d_4 = _e435;
+    let _e436 = h_1;
+    let _e439 = p_17;
+    let _e449 = p_17;
+    let _e454 = crank((_e449.y * 7.1f), 15f);
+    let _e460 = p_17;
+    let _e465 = crank((_e460.y * 23f), 17f);
+    let _e472 = d_4;
+    h_1 = mix(_e436, (((0.78f + (-0.22f * clamp((_e439.y - 1.832f), -0.3f, 0.3f))) + (0.035f * (_e454 - 0.5f))) + (0.014f * (_e465 - 0.5f))), smoothstep(-0.29f, -0.03f, _e472));
+    let _e475 = h_1;
+    let _e479 = d_4;
+    h_1 = mix(_e475, 0.67f, smoothstep(0f, 0.13f, _e479));
+    let _e482 = p_17;
+    let _e488 = past(_e482, 4.98f, 0.6f, 1.707f, 39f, -0.16f);
+    d_4 = _e488;
+    let _e489 = h_1;
+    let _e492 = p_17;
+    let _e502 = p_17;
+    let _e507 = crank((_e502.y * 7.1f), 16f);
+    let _e513 = p_17;
+    let _e518 = crank((_e513.y * 23f), 18f);
+    let _e525 = d_4;
+    h_1 = mix(_e489, (((0.69f + (0.18f * clamp((_e492.y - 1.707f), -0.3f, 0.3f))) + (0.035f * (_e507 - 0.5f))) + (0.014f * (_e518 - 0.5f))), smoothstep(-0.08f, -0.03f, _e525));
+    let _e528 = h_1;
+    let _e532 = d_4;
+    h_1 = mix(_e528, 0.52f, smoothstep(0f, 0.16f, _e532));
+    let _e535 = p_17;
+    let _e541 = past(_e535, 5.78f, 0.2f, 1.508f, 43f, 0.22f);
+    d_4 = _e541;
+    let _e542 = h_1;
+    let _e545 = p_17;
+    let _e555 = p_17;
+    let _e560 = crank((_e555.y * 7.1f), 17f);
+    let _e566 = p_17;
+    let _e571 = crank((_e566.y * 23f), 19f);
+    let _e578 = d_4;
+    h_1 = mix(_e542, (((0.48f + (0.18f * clamp((_e545.y - 1.508f), -0.3f, 0.3f))) + (0.035f * (_e560 - 0.5f))) + (0.014f * (_e571 - 0.5f))), smoothstep(-0.61f, -0.03f, _e578));
+    let _e581 = h_1;
+    let _e585 = d_4;
+    h_1 = mix(_e581, 0.38f, smoothstep(0f, 0.12f, _e585));
+    let _e588 = p_17;
+    let _e594 = past(_e588, 6.08f, 0.9f, 1.395f, 47f, -0.14f);
+    d_4 = _e594;
+    let _e595 = h_1;
+    let _e598 = p_17;
+    let _e608 = p_17;
+    let _e613 = crank((_e608.y * 7.1f), 18f);
+    let _e619 = p_17;
+    let _e624 = crank((_e619.y * 23f), 20f);
+    let _e631 = d_4;
+    h_1 = mix(_e595, (((0.39f + (-0.14f * clamp((_e598.y - 1.395f), -0.3f, 0.3f))) + (0.035f * (_e613 - 0.5f))) + (0.014f * (_e624 - 0.5f))), smoothstep(-0.11f, -0.03f, _e631));
+    let _e634 = h_1;
+    let _e638 = d_4;
+    h_1 = mix(_e634, 0.29f, smoothstep(0f, 0.12f, _e638));
+    let _e641 = h_1;
+    return _e641;
 }
 
-fn vale(x_16: f32) -> f32 {
-    var x_17: f32;
+fn vale(x_20: f32) -> f32 {
+    var x_21: f32;
 
-    x_17 = x_16;
-    let _e4 = x_17;
+    x_21 = x_20;
+    let _e4 = x_21;
     return mix(2.14f, 0.44f, clamp(((_e4 - 0.3f) / 5.9f), 0f, 1f));
 }
 
@@ -860,12 +912,12 @@ fn worn(q_3: vec2<f32>, ab: vec2<f32>, tall: f32, s_5: f32) -> f32 {
     var an: f32;
     var e: vec2<f32>;
     var g_2: vec2<f32>;
-    var r_3: f32;
+    var r_4: f32;
     var h_2: f32;
     var i_6: i32 = 0i;
     var b_2: f32;
     var pl_1: f32;
-    var k_1: f32;
+    var k_2: f32;
 
     q_4 = q_3;
     ab_1 = ab;
@@ -890,12 +942,12 @@ fn worn(q_3: vec2<f32>, ab: vec2<f32>, tall: f32, s_5: f32) -> f32 {
     g_2 = (_e59 * _e60);
     let _e63 = g_2;
     let _e67 = g_2;
-    r_3 = pow((pow(_e63.x, 1.15f) + pow(_e67.y, 1.15f)), 0.4348f);
-    let _e75 = r_3;
+    r_4 = pow((pow(_e63.x, 1.15f) + pow(_e67.y, 1.15f)), 0.4348f);
+    let _e75 = r_4;
     if (_e75 >= 1f) {
         return 0f;
     }
-    let _e80 = r_3;
+    let _e80 = r_4;
     h_2 = pow((1f - pow(_e80, 2.3f)), 0.62f);
     loop {
         let _e89 = i_6;
@@ -917,11 +969,11 @@ fn worn(q_3: vec2<f32>, ab: vec2<f32>, tall: f32, s_5: f32) -> f32 {
             pl_1 = ((0.8f + (0.22f * fract((_e115 * (13.7f + (5.3f * f32(_e118))))))) - ((0.18f + (0.45f * fract((_e128 * (29.1f + (7.7f * f32(_e131))))))) * dot(_e139, vec2<f32>(cos(_e140), sin(_e142)))));
             let _e150 = h_2;
             let _e151 = pl_1;
-            k_1 = (max((0.16f - abs((_e150 - _e151))), 0f) / 0.16f);
+            k_2 = (max((0.16f - abs((_e150 - _e151))), 0f) / 0.16f);
             let _e160 = h_2;
             let _e161 = pl_1;
-            let _e163 = k_1;
-            let _e164 = k_1;
+            let _e163 = k_2;
+            let _e164 = k_2;
             h_2 = (min(_e160, _e161) - ((_e163 * _e164) * 0.04f));
         }
         continuing {
@@ -960,8 +1012,8 @@ fn one_3(p_20: vec2<f32>, A: vec4<f32>, C: vec4<f32>, kd: f32, s_7: f32, o_2: pt
     var kd_1: f32;
     var s_8: f32;
     var q_6: vec2<f32>;
-    var r_4: f32;
-    var k_2: f32;
+    var r_5: f32;
+    var k_3: f32;
     var b_3: f32;
     var m: f32 = 0f;
 
@@ -974,11 +1026,11 @@ fn one_3(p_20: vec2<f32>, A: vec4<f32>, C: vec4<f32>, kd: f32, s_7: f32, o_2: pt
     let _e12 = A_1;
     q_6 = (_e11 - _e12.xy);
     let _e17 = A_1;
-    r_4 = (1.2f * _e17.z);
+    r_5 = (1.2f * _e17.z);
     let _e21 = q_6;
     let _e22 = q_6;
-    let _e24 = r_4;
-    let _e25 = r_4;
+    let _e24 = r_5;
+    let _e25 = r_5;
     if (dot(_e21, _e22) > (_e24 * _e25)) {
         return;
     }
@@ -995,20 +1047,20 @@ fn one_3(p_20: vec2<f32>, A: vec4<f32>, C: vec4<f32>, kd: f32, s_7: f32, o_2: pt
     let _e53 = A_1;
     let _e56 = s_8;
     let _e57 = worn(_e52, _e53.zw, 1f, _e56);
-    k_2 = _e57;
-    let _e59 = k_2;
+    k_3 = _e57;
+    let _e59 = k_3;
     if (_e59 <= 0f) {
         return;
     }
     let _e62 = C_1;
     let _e64 = C_1;
     let _e67 = C_1;
-    let _e69 = k_2;
+    let _e69 = k_3;
     b_3 = ((_e62.z - _e64.w) + (_e67.w * _e69));
     let _e75 = kd_1;
     if (_e75 > 2.5f) {
         {
-            let _e80 = k_2;
+            let _e80 = k_3;
             let _e82 = p_21;
             let _e85 = s_8;
             let _e91 = fbm(((_e82 * 9f) + vec2((_e85 * 30f))), 3i);
@@ -1049,13 +1101,13 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
     C_2 = _e14;
     loop {
         let _e22 = j_2;
-        if !((_e22 < 9i)) {
+        if !((_e22 < 14i)) {
             break;
         }
         {
             n_2 = 0i;
             let _e31 = p_23;
-            q_7 = (_e31 - vec2<f32>(4.02f, 2.62f));
+            q_7 = (_e31 - vec2<f32>(4.02f, 2.717f));
             let _e36 = q_7;
             let _e37 = q_7;
             if (dot(_e36, _e37) < 0.090012f) {
@@ -1064,8 +1116,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e42 = j_2;
                     if (_e41 == _e42) {
                         {
-                            A_2 = vec4<f32>(4.02f, 2.62f, 0.25f, 0.19f);
-                            C_2 = vec4<f32>(0.878f, 0.479f, 1.306f, 0.34f);
+                            A_2 = vec4<f32>(4.02f, 2.717f, 0.25f, 0.19f);
+                            C_2 = vec4<f32>(0.878f, 0.479f, 1.31f, 0.34f);
                             T = vec2<f32>(3f, 0.21f);
                         }
                     }
@@ -1074,7 +1126,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e60 = p_23;
-            q_7 = (_e60 - vec2<f32>(4.4f, 2.5f));
+            q_7 = (_e60 - vec2<f32>(4.4f, 2.664f));
             let _e65 = q_7;
             let _e66 = q_7;
             if (dot(_e65, _e66) < 0.032404f) {
@@ -1083,8 +1135,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e71 = j_2;
                     if (_e70 == _e71) {
                         {
-                            A_2 = vec4<f32>(4.4f, 2.5f, 0.15f, 0.12f);
-                            C_2 = vec4<f32>(0.955f, -0.296f, 0.948f, 0.22f);
+                            A_2 = vec4<f32>(4.4f, 2.664f, 0.15f, 0.12f);
+                            C_2 = vec4<f32>(0.955f, -0.296f, 0.958f, 0.22f);
                             T = vec2<f32>(3f, 0.828f);
                         }
                     }
@@ -1093,7 +1145,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e89 = p_23;
-            q_7 = (_e89 - vec2<f32>(4.7f, 1.28f));
+            q_7 = (_e89 - vec2<f32>(4.7f, 1.186f));
             let _e94 = q_7;
             let _e95 = q_7;
             if (dot(_e94, _e95) < 0.051991f) {
@@ -1102,8 +1154,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e100 = j_2;
                     if (_e99 == _e100) {
                         {
-                            A_2 = vec4<f32>(4.7f, 1.28f, 0.19f, 0.15f);
-                            C_2 = vec4<f32>(0.955f, 0.296f, 0.861f, 0.24f);
+                            A_2 = vec4<f32>(4.7f, 1.186f, 0.19f, 0.15f);
+                            C_2 = vec4<f32>(0.955f, 0.296f, 0.996f, 0.24f);
                             T = vec2<f32>(3f, 0.4461f);
                         }
                     }
@@ -1112,7 +1164,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e118 = p_23;
-            q_7 = (_e118 - vec2<f32>(4.3f, 1.42f));
+            q_7 = (_e118 - vec2<f32>(4.3f, 1.426f));
             let _e123 = q_7;
             let _e124 = q_7;
             if (dot(_e123, _e124) < 0.036869f) {
@@ -1121,8 +1173,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e129 = j_2;
                     if (_e128 == _e129) {
                         {
-                            A_2 = vec4<f32>(4.3f, 1.42f, 0.16f, 0.13f);
-                            C_2 = vec4<f32>(0.825f, 0.565f, 1.048f, 0.22f);
+                            A_2 = vec4<f32>(4.3f, 1.426f, 0.16f, 0.13f);
+                            C_2 = vec4<f32>(0.825f, 0.565f, 1.012f, 0.22f);
                             T = vec2<f32>(3f, 0.0641f);
                         }
                     }
@@ -1131,7 +1183,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e147 = p_23;
-            q_7 = (_e147 - vec2<f32>(3.46f, 1.86f));
+            q_7 = (_e147 - vec2<f32>(3.46f, 1.92f));
             let _e152 = q_7;
             let _e153 = q_7;
             if (dot(_e152, _e153) < 0.082956f) {
@@ -1140,8 +1192,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e158 = j_2;
                     if (_e157 == _e158) {
                         {
-                            A_2 = vec4<f32>(3.46f, 1.86f, 0.24f, 0.19f);
-                            C_2 = vec4<f32>(0.54f, 0.841f, 1.283f, 0.3f);
+                            A_2 = vec4<f32>(3.46f, 1.92f, 0.24f, 0.19f);
+                            C_2 = vec4<f32>(0.54f, 0.841f, 1.413f, 0.3f);
                             T = vec2<f32>(3f, 0.6821f);
                         }
                     }
@@ -1150,7 +1202,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e176 = p_23;
-            q_7 = (_e176 - vec2<f32>(5.34f, 0.96f));
+            q_7 = (_e176 - vec2<f32>(5.34f, 1.185f));
             let _e181 = q_7;
             let _e182 = q_7;
             if (dot(_e181, _e182) < 0.041622f) {
@@ -1159,8 +1211,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e187 = j_2;
                     if (_e186 == _e187) {
                         {
-                            A_2 = vec4<f32>(5.34f, 0.96f, 0.17f, 0.13f);
-                            C_2 = vec4<f32>(0.98f, 0.199f, 0.64f, 0.24f);
+                            A_2 = vec4<f32>(5.34f, 1.185f, 0.17f, 0.13f);
+                            C_2 = vec4<f32>(0.98f, 0.199f, 0.759f, 0.24f);
                             T = vec2<f32>(3f, 0.3002f);
                         }
                     }
@@ -1169,7 +1221,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e205 = p_23;
-            q_7 = (_e205 - vec2<f32>(2.06f, 2.56f));
+            q_7 = (_e205 - vec2<f32>(2.06f, 1.809f));
             let _e210 = q_7;
             let _e211 = q_7;
             if (dot(_e210, _e211) < 0.097358f) {
@@ -1178,8 +1230,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e216 = j_2;
                     if (_e215 == _e216) {
                         {
-                            A_2 = vec4<f32>(2.06f, 2.56f, 0.26f, 0.2f);
-                            C_2 = vec4<f32>(0.921f, 0.389f, 1.806f, 0.32f);
+                            A_2 = vec4<f32>(2.06f, 1.809f, 0.26f, 0.2f);
+                            C_2 = vec4<f32>(0.921f, 0.389f, 1.72f, 0.32f);
                             T = vec2<f32>(3f, 0.9182f);
                         }
                     }
@@ -1188,7 +1240,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e234 = p_23;
-            q_7 = (_e234 - vec2<f32>(1.06f, 2.94f));
+            q_7 = (_e234 - vec2<f32>(1.06f, 3.06f));
             let _e239 = q_7;
             let _e240 = q_7;
             if (dot(_e239, _e240) < 0.057608f) {
@@ -1197,8 +1249,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e245 = j_2;
                     if (_e244 == _e245) {
                         {
-                            A_2 = vec4<f32>(1.06f, 2.94f, 0.2f, 0.15f);
-                            C_2 = vec4<f32>(0.995f, 0.1f, 1.936f, 0.26f);
+                            A_2 = vec4<f32>(1.06f, 3.06f, 0.2f, 0.15f);
+                            C_2 = vec4<f32>(0.995f, 0.1f, 1.965f, 0.26f);
                             T = vec2<f32>(3f, 0.5362f);
                         }
                     }
@@ -1207,7 +1259,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e263 = p_23;
-            q_7 = (_e263 - vec2<f32>(0.42f, 4.06f));
+            q_7 = (_e263 - vec2<f32>(0.42f, 3.954f));
             let _e268 = q_7;
             let _e269 = q_7;
             if (dot(_e268, _e269) < 0.082956f) {
@@ -1216,7 +1268,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e274 = j_2;
                     if (_e273 == _e274) {
                         {
-                            A_2 = vec4<f32>(0.42f, 4.06f, 0.24f, 0.19f);
+                            A_2 = vec4<f32>(0.42f, 3.954f, 0.24f, 0.19f);
                             C_2 = vec4<f32>(0.765f, 0.644f, 2.403f, 0.3f);
                             T = vec2<f32>(3f, 0.1543f);
                         }
@@ -1226,7 +1278,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e292 = p_23;
-            q_7 = (_e292 - vec2<f32>(1.62f, 3.66f));
+            q_7 = (_e292 - vec2<f32>(1.62f, 3.512f));
             let _e297 = q_7;
             let _e298 = q_7;
             if (dot(_e297, _e298) < 0.041622f) {
@@ -1235,8 +1287,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e303 = j_2;
                     if (_e302 == _e303) {
                         {
-                            A_2 = vec4<f32>(1.62f, 3.66f, 0.17f, 0.13f);
-                            C_2 = vec4<f32>(0.98f, 0.199f, 1.971f, 0.24f);
+                            A_2 = vec4<f32>(1.62f, 3.512f, 0.17f, 0.13f);
+                            C_2 = vec4<f32>(0.98f, 0.199f, 1.982f, 0.24f);
                             T = vec2<f32>(3f, 0.7723f);
                         }
                     }
@@ -1245,7 +1297,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e321 = p_23;
-            q_7 = (_e321 - vec2<f32>(0.3f, 3.08f));
+            q_7 = (_e321 - vec2<f32>(0.3f, 3.041f));
             let _e326 = q_7;
             let _e327 = q_7;
             if (dot(_e326, _e327) < 0.057608f) {
@@ -1254,8 +1306,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e332 = j_2;
                     if (_e331 == _e332) {
                         {
-                            A_2 = vec4<f32>(0.3f, 3.08f, 0.2f, 0.16f);
-                            C_2 = vec4<f32>(0.622f, 0.783f, 2.302f, 0.28f);
+                            A_2 = vec4<f32>(0.3f, 3.041f, 0.2f, 0.16f);
+                            C_2 = vec4<f32>(0.622f, 0.783f, 2.274f, 0.28f);
                             T = vec2<f32>(3f, 0.3903f);
                         }
                     }
@@ -1264,7 +1316,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e350 = p_23;
-            q_7 = (_e350 - vec2<f32>(2.66f, 3.22f));
+            q_7 = (_e350 - vec2<f32>(2.66f, 2.594f));
             let _e355 = q_7;
             let _e356 = q_7;
             if (dot(_e355, _e356) < 0.032404f) {
@@ -1273,8 +1325,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e361 = j_2;
                     if (_e360 == _e361) {
                         {
-                            A_2 = vec4<f32>(2.66f, 3.22f, 0.15f, 0.12f);
-                            C_2 = vec4<f32>(0.955f, 0.296f, 1.616f, 0.22f);
+                            A_2 = vec4<f32>(2.66f, 2.594f, 0.15f, 0.12f);
+                            C_2 = vec4<f32>(0.955f, 0.296f, 1.627f, 0.22f);
                             T = vec2<f32>(2f, 0.0084f);
                         }
                     }
@@ -1283,7 +1335,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e379 = p_23;
-            q_7 = (_e379 - vec2<f32>(5.92f, 2.5f));
+            q_7 = (_e379 - vec2<f32>(5.92f, 2.595f));
             let _e384 = q_7;
             let _e385 = q_7;
             if (dot(_e384, _e385) < 0.304746f) {
@@ -1292,8 +1344,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e390 = j_2;
                     if (_e389 == _e390) {
                         {
-                            A_2 = vec4<f32>(5.92f, 2.5f, 0.46f, 0.24f);
-                            C_2 = vec4<f32>(0.878f, 0.479f, 1.163f, 0.42f);
+                            A_2 = vec4<f32>(5.92f, 2.595f, 0.46f, 0.24f);
+                            C_2 = vec4<f32>(0.878f, 0.479f, 1.412f, 0.42f);
                             T = vec2<f32>(0.3f, 0.6264f);
                         }
                     }
@@ -1312,7 +1364,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     if (_e418 == _e419) {
                         {
                             A_2 = vec4<f32>(6.24f, 3.36f, 0.16f, 0.12f);
-                            C_2 = vec4<f32>(0.54f, 0.841f, 1.47f, 0.22f);
+                            C_2 = vec4<f32>(0.54f, 0.841f, 1.456f, 0.22f);
                             T = vec2<f32>(0.3f, 0.2444f);
                         }
                     }
@@ -1321,7 +1373,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e437 = p_23;
-            q_7 = (_e437 - vec2<f32>(4.86f, 2.34f));
+            q_7 = (_e437 - vec2<f32>(4.86f, 2.211f));
             let _e442 = q_7;
             let _e443 = q_7;
             if (dot(_e442, _e443) < 0.014402f) {
@@ -1330,8 +1382,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e448 = j_2;
                     if (_e447 == _e448) {
                         {
-                            A_2 = vec4<f32>(4.86f, 2.34f, 0.1f, 0.08f);
-                            C_2 = vec4<f32>(0.878f, 0.479f, 0.881f, 0.16f);
+                            A_2 = vec4<f32>(4.86f, 2.211f, 0.1f, 0.08f);
+                            C_2 = vec4<f32>(0.878f, 0.479f, 0.975f, 0.16f);
                             T = vec2<f32>(1f, 0.8625f);
                         }
                     }
@@ -1340,7 +1392,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e466 = p_23;
-            q_7 = (_e466 - vec2<f32>(5.02f, 2.22f));
+            q_7 = (_e466 - vec2<f32>(5.02f, 1.983f));
             let _e471 = q_7;
             let _e472 = q_7;
             if (dot(_e471, _e472) < 0.011666f) {
@@ -1349,8 +1401,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e477 = j_2;
                     if (_e476 == _e477) {
                         {
-                            A_2 = vec4<f32>(5.02f, 2.22f, 0.09f, 0.07f);
-                            C_2 = vec4<f32>(0.362f, 0.932f, 0.832f, 0.15f);
+                            A_2 = vec4<f32>(5.02f, 1.983f, 0.09f, 0.07f);
+                            C_2 = vec4<f32>(0.362f, 0.932f, 0.864f, 0.15f);
                             T = vec2<f32>(1f, 0.4805f);
                         }
                     }
@@ -1359,7 +1411,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e495 = p_23;
-            q_7 = (_e495 - vec2<f32>(5.14f, 2.42f));
+            q_7 = (_e495 - vec2<f32>(5.14f, 2.134f));
             let _e500 = q_7;
             let _e501 = q_7;
             if (dot(_e500, _e501) < 0.024339f) {
@@ -1368,7 +1420,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e506 = j_2;
                     if (_e505 == _e506) {
                         {
-                            A_2 = vec4<f32>(5.14f, 2.42f, 0.13f, 0.1f);
+                            A_2 = vec4<f32>(5.14f, 2.134f, 0.13f, 0.1f);
                             C_2 = vec4<f32>(0.98f, 0.199f, 1.002f, 0.2f);
                             T = vec2<f32>(0f, 0.0985f);
                         }
@@ -1378,7 +1430,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e524 = p_23;
-            q_7 = (_e524 - vec2<f32>(5.24f, 2.12f));
+            q_7 = (_e524 - vec2<f32>(5.24f, 1.894f));
             let _e529 = q_7;
             let _e530 = q_7;
             if (dot(_e529, _e530) < 0.009217f) {
@@ -1387,8 +1439,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e535 = j_2;
                     if (_e534 == _e535) {
                         {
-                            A_2 = vec4<f32>(5.24f, 2.12f, 0.08f, 0.065f);
-                            C_2 = vec4<f32>(0.697f, 0.717f, 0.584f, 0.14f);
+                            A_2 = vec4<f32>(5.24f, 1.894f, 0.08f, 0.065f);
+                            C_2 = vec4<f32>(0.697f, 0.717f, 0.644f, 0.14f);
                             T = vec2<f32>(0f, 0.7166f);
                         }
                     }
@@ -1397,7 +1449,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e553 = p_23;
-            q_7 = (_e553 - vec2<f32>(5.36f, 2.22f));
+            q_7 = (_e553 - vec2<f32>(5.36f, 2.163f));
             let _e558 = q_7;
             let _e559 = q_7;
             if (dot(_e558, _e559) < 0.008101f) {
@@ -1406,8 +1458,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e564 = j_2;
                     if (_e563 == _e564) {
                         {
-                            A_2 = vec4<f32>(5.36f, 2.22f, 0.075f, 0.06f);
-                            C_2 = vec4<f32>(0.995f, 0.1f, 0.808f, 0.13f);
+                            A_2 = vec4<f32>(5.36f, 2.163f, 0.075f, 0.06f);
+                            C_2 = vec4<f32>(0.995f, 0.1f, 0.869f, 0.13f);
                             T = vec2<f32>(0f, 0.3346f);
                         }
                     }
@@ -1416,7 +1468,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e582 = p_23;
-            q_7 = (_e582 - vec2<f32>(5.04f, 2.04f));
+            q_7 = (_e582 - vec2<f32>(5.04f, 1.843f));
             let _e587 = q_7;
             let _e588 = q_7;
             if (dot(_e587, _e588) < 0.009217f) {
@@ -1425,8 +1477,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e593 = j_2;
                     if (_e592 == _e593) {
                         {
-                            A_2 = vec4<f32>(5.04f, 2.04f, 0.08f, 0.06f);
-                            C_2 = vec4<f32>(0.921f, 0.389f, 0.655f, 0.14f);
+                            A_2 = vec4<f32>(5.04f, 1.843f, 0.08f, 0.06f);
+                            C_2 = vec4<f32>(0.921f, 0.389f, 0.686f, 0.14f);
                             T = vec2<f32>(1f, 0.9526f);
                         }
                     }
@@ -1435,7 +1487,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e611 = p_23;
-            q_7 = (_e611 - vec2<f32>(5.62f, 1.98f));
+            q_7 = (_e611 - vec2<f32>(5.62f, 2.134f));
             let _e616 = q_7;
             let _e617 = q_7;
             if (dot(_e616, _e617) < 0.014402f) {
@@ -1444,8 +1496,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e622 = j_2;
                     if (_e621 == _e622) {
                         {
-                            A_2 = vec4<f32>(5.62f, 1.98f, 0.1f, 0.08f);
-                            C_2 = vec4<f32>(0.17f, 0.985f, 0.62f, 0.16f);
+                            A_2 = vec4<f32>(5.62f, 2.134f, 0.1f, 0.08f);
+                            C_2 = vec4<f32>(0.17f, 0.985f, 0.762f, 0.16f);
                             T = vec2<f32>(0.3f, 0.5707f);
                         }
                     }
@@ -1454,7 +1506,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e640 = p_23;
-            q_7 = (_e640 - vec2<f32>(3.44f, 2.86f));
+            q_7 = (_e640 - vec2<f32>(3.44f, 2.793f));
             let _e645 = q_7;
             let _e646 = q_7;
             if (dot(_e645, _e646) < 0.020739f) {
@@ -1463,8 +1515,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e651 = j_2;
                     if (_e650 == _e651) {
                         {
-                            A_2 = vec4<f32>(3.44f, 2.86f, 0.12f, 0.09f);
-                            C_2 = vec4<f32>(0.825f, 0.565f, 1.248f, 0.18f);
+                            A_2 = vec4<f32>(3.44f, 2.793f, 0.12f, 0.09f);
+                            C_2 = vec4<f32>(0.825f, 0.565f, 1.321f, 0.18f);
                             T = vec2<f32>(2f, 0.1887f);
                         }
                     }
@@ -1473,7 +1525,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e669 = p_23;
-            q_7 = (_e669 - vec2<f32>(3.02f, 2.98f));
+            q_7 = (_e669 - vec2<f32>(3.02f, 2.615f));
             let _e674 = q_7;
             let _e675 = q_7;
             if (dot(_e674, _e675) < 0.011666f) {
@@ -1482,8 +1534,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e680 = j_2;
                     if (_e679 == _e680) {
                         {
-                            A_2 = vec4<f32>(3.02f, 2.98f, 0.09f, 0.07f);
-                            C_2 = vec4<f32>(0.98f, 0.199f, 1.344f, 0.15f);
+                            A_2 = vec4<f32>(3.02f, 2.615f, 0.09f, 0.07f);
+                            C_2 = vec4<f32>(0.98f, 0.199f, 1.337f, 0.15f);
                             T = vec2<f32>(0f, 0.8067f);
                         }
                     }
@@ -1492,7 +1544,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e698 = p_23;
-            q_7 = (_e698 - vec2<f32>(2.3f, 3.32f));
+            q_7 = (_e698 - vec2<f32>(2.3f, 2.717f));
             let _e703 = q_7;
             let _e704 = q_7;
             if (dot(_e703, _e704) < 0.009217f) {
@@ -1501,8 +1553,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e709 = j_2;
                     if (_e708 == _e709) {
                         {
-                            A_2 = vec4<f32>(2.3f, 3.32f, 0.08f, 0.065f);
-                            C_2 = vec4<f32>(0.622f, 0.783f, 1.631f, 0.14f);
+                            A_2 = vec4<f32>(2.3f, 2.717f, 0.08f, 0.065f);
+                            C_2 = vec4<f32>(0.622f, 0.783f, 1.575f, 0.14f);
                             T = vec2<f32>(0.3f, 0.4248f);
                         }
                     }
@@ -1511,7 +1563,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e727 = p_23;
-            q_7 = (_e727 - vec2<f32>(2.98f, 2.24f));
+            q_7 = (_e727 - vec2<f32>(2.98f, 2.02f));
             let _e732 = q_7;
             let _e733 = q_7;
             if (dot(_e732, _e733) < 0.017426f) {
@@ -1520,8 +1572,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e738 = j_2;
                     if (_e737 == _e738) {
                         {
-                            A_2 = vec4<f32>(2.98f, 2.24f, 0.11f, 0.09f);
-                            C_2 = vec4<f32>(0.955f, 0.296f, 1.362f, 0.17f);
+                            A_2 = vec4<f32>(2.98f, 2.02f, 0.11f, 0.09f);
+                            C_2 = vec4<f32>(0.955f, 0.296f, 1.416f, 0.17f);
                             T = vec2<f32>(2f, 0.0428f);
                         }
                     }
@@ -1530,7 +1582,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e756 = p_23;
-            q_7 = (_e756 - vec2<f32>(2.56f, 2.44f));
+            q_7 = (_e756 - vec2<f32>(2.56f, 2.021f));
             let _e761 = q_7;
             let _e762 = q_7;
             if (dot(_e761, _e762) < 0.014402f) {
@@ -1539,8 +1591,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e767 = j_2;
                     if (_e766 == _e767) {
                         {
-                            A_2 = vec4<f32>(2.56f, 2.44f, 0.1f, 0.08f);
-                            C_2 = vec4<f32>(0.697f, 0.717f, 1.396f, 0.16f);
+                            A_2 = vec4<f32>(2.56f, 2.021f, 0.1f, 0.08f);
+                            C_2 = vec4<f32>(0.697f, 0.717f, 1.532f, 0.16f);
                             T = vec2<f32>(0f, 0.6608f);
                         }
                     }
@@ -1549,7 +1601,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e785 = p_23;
-            q_7 = (_e785 - vec2<f32>(1.28f, 2.96f));
+            q_7 = (_e785 - vec2<f32>(1.28f, 3.02f));
             let _e790 = q_7;
             let _e791 = q_7;
             if (dot(_e790, _e791) < 0.009217f) {
@@ -1558,8 +1610,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e796 = j_2;
                     if (_e795 == _e796) {
                         {
-                            A_2 = vec4<f32>(1.28f, 2.96f, 0.08f, 0.06f);
-                            C_2 = vec4<f32>(0.98f, 0.199f, 1.88f, 0.14f);
+                            A_2 = vec4<f32>(1.28f, 3.02f, 0.08f, 0.06f);
+                            C_2 = vec4<f32>(0.98f, 0.199f, 1.841f, 0.14f);
                             T = vec2<f32>(1f, 0.2789f);
                         }
                     }
@@ -1568,7 +1620,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e814 = p_23;
-            q_7 = (_e814 - vec2<f32>(5.92f, 0.58f));
+            q_7 = (_e814 - vec2<f32>(5.92f, 0.79f));
             let _e819 = q_7;
             let _e820 = q_7;
             if (dot(_e819, _e820) < 0.032404f) {
@@ -1577,8 +1629,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e825 = j_2;
                     if (_e824 == _e825) {
                         {
-                            A_2 = vec4<f32>(5.92f, 0.58f, 0.15f, 0.12f);
-                            C_2 = vec4<f32>(0.955f, 0.296f, 0.62f, 0.22f);
+                            A_2 = vec4<f32>(5.92f, 0.79f, 0.15f, 0.12f);
+                            C_2 = vec4<f32>(0.955f, 0.296f, 0.639f, 0.22f);
                             T = vec2<f32>(1f, 0.8969f);
                         }
                     }
@@ -1587,7 +1639,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e843 = p_23;
-            q_7 = (_e843 - vec2<f32>(6.02f, 1.86f));
+            q_7 = (_e843 - vec2<f32>(6.02f, 1.97f));
             let _e848 = q_7;
             let _e849 = q_7;
             if (dot(_e848, _e849) < 0.014402f) {
@@ -1596,8 +1648,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e854 = j_2;
                     if (_e853 == _e854) {
                         {
-                            A_2 = vec4<f32>(6.02f, 1.86f, 0.1f, 0.08f);
-                            C_2 = vec4<f32>(0.825f, 0.565f, 0.642f, 0.16f);
+                            A_2 = vec4<f32>(6.02f, 1.97f, 0.1f, 0.08f);
+                            C_2 = vec4<f32>(0.825f, 0.565f, 0.661f, 0.16f);
                             T = vec2<f32>(0f, 0.515f);
                         }
                     }
@@ -1606,7 +1658,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e872 = p_23;
-            q_7 = (_e872 - vec2<f32>(4.44f, 2.12f));
+            q_7 = (_e872 - vec2<f32>(4.44f, 2.151f));
             let _e877 = q_7;
             let _e878 = q_7;
             if (dot(_e877, _e878) < 0.020739f) {
@@ -1615,8 +1667,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e883 = j_2;
                     if (_e882 == _e883) {
                         {
-                            A_2 = vec4<f32>(4.44f, 2.12f, 0.12f, 0.09f);
-                            C_2 = vec4<f32>(0.98f, 0.199f, 0.93f, 0.16f);
+                            A_2 = vec4<f32>(4.44f, 2.151f, 0.12f, 0.09f);
+                            C_2 = vec4<f32>(0.98f, 0.199f, 0.87f, 0.16f);
                             T = vec2<f32>(1f, 0.133f);
                         }
                     }
@@ -1625,7 +1677,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e901 = p_23;
-            q_7 = (_e901 - vec2<f32>(4.62f, 1.86f));
+            q_7 = (_e901 - vec2<f32>(4.62f, 1.837f));
             let _e906 = q_7;
             let _e907 = q_7;
             if (dot(_e906, _e907) < 0.011666f) {
@@ -1634,8 +1686,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e912 = j_2;
                     if (_e911 == _e912) {
                         {
-                            A_2 = vec4<f32>(4.62f, 1.86f, 0.09f, 0.07f);
-                            C_2 = vec4<f32>(0.622f, 0.783f, 0.68f, 0.12f);
+                            A_2 = vec4<f32>(4.62f, 1.837f, 0.09f, 0.07f);
+                            C_2 = vec4<f32>(0.622f, 0.783f, 0.856f, 0.12f);
                             T = vec2<f32>(2f, 0.751f);
                         }
                     }
@@ -1644,7 +1696,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e930 = p_23;
-            q_7 = (_e930 - vec2<f32>(5.2f, 1.84f));
+            q_7 = (_e930 - vec2<f32>(5.2f, 1.751f));
             let _e935 = q_7;
             let _e936 = q_7;
             if (dot(_e935, _e936) < 0.024339f) {
@@ -1653,8 +1705,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e941 = j_2;
                     if (_e940 == _e941) {
                         {
-                            A_2 = vec4<f32>(5.2f, 1.84f, 0.13f, 0.1f);
-                            C_2 = vec4<f32>(0.955f, 0.296f, 0.61f, 0.18f);
+                            A_2 = vec4<f32>(5.2f, 1.751f, 0.13f, 0.1f);
+                            C_2 = vec4<f32>(0.955f, 0.296f, 0.67f, 0.18f);
                             T = vec2<f32>(1f, 0.3691f);
                         }
                     }
@@ -1663,7 +1715,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e959 = p_23;
-            q_7 = (_e959 - vec2<f32>(5.14f, 1.46f));
+            q_7 = (_e959 - vec2<f32>(5.14f, 1.6f));
             let _e964 = q_7;
             let _e965 = q_7;
             if (dot(_e964, _e965) < 0.014402f) {
@@ -1672,8 +1724,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e970 = j_2;
                     if (_e969 == _e970) {
                         {
-                            A_2 = vec4<f32>(5.14f, 1.46f, 0.1f, 0.08f);
-                            C_2 = vec4<f32>(0.995f, 0.1f, 0.579f, 0.14f);
+                            A_2 = vec4<f32>(5.14f, 1.6f, 0.1f, 0.08f);
+                            C_2 = vec4<f32>(0.995f, 0.1f, 0.634f, 0.14f);
                             T = vec2<f32>(2f, 0.9871f);
                         }
                     }
@@ -1682,7 +1734,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e988 = p_23;
-            q_7 = (_e988 - vec2<f32>(5.98f, 1.38f));
+            q_7 = (_e988 - vec2<f32>(5.98f, 1.534f));
             let _e993 = q_7;
             let _e994 = q_7;
             if (dot(_e993, _e994) < 0.020739f) {
@@ -1691,8 +1743,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e999 = j_2;
                     if (_e998 == _e999) {
                         {
-                            A_2 = vec4<f32>(5.98f, 1.38f, 0.12f, 0.09f);
-                            C_2 = vec4<f32>(0.98f, 0.199f, 0.487f, 0.16f);
+                            A_2 = vec4<f32>(5.98f, 1.534f, 0.12f, 0.09f);
+                            C_2 = vec4<f32>(0.98f, 0.199f, 0.51f, 0.16f);
                             T = vec2<f32>(0f, 0.6051f);
                         }
                     }
@@ -1701,7 +1753,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1017 = p_23;
-            q_7 = (_e1017 - vec2<f32>(6.12f, 0.98f));
+            q_7 = (_e1017 - vec2<f32>(6.12f, 1.23f));
             let _e1022 = q_7;
             let _e1023 = q_7;
             if (dot(_e1022, _e1023) < 0.028228f) {
@@ -1710,8 +1762,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e1028 = j_2;
                     if (_e1027 == _e1028) {
                         {
-                            A_2 = vec4<f32>(6.12f, 0.98f, 0.14f, 0.11f);
-                            C_2 = vec4<f32>(0.878f, 0.479f, 0.41f, 0.18f);
+                            A_2 = vec4<f32>(6.12f, 1.23f, 0.14f, 0.11f);
+                            C_2 = vec4<f32>(0.878f, 0.479f, 0.43f, 0.18f);
                             T = vec2<f32>(1f, 0.2232f);
                         }
                     }
@@ -1720,7 +1772,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1046 = p_23;
-            q_7 = (_e1046 - vec2<f32>(3.72f, 2.4f));
+            q_7 = (_e1046 - vec2<f32>(3.72f, 2.454f));
             let _e1051 = q_7;
             let _e1052 = q_7;
             if (dot(_e1051, _e1052) < 0.017426f) {
@@ -1729,8 +1781,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e1057 = j_2;
                     if (_e1056 == _e1057) {
                         {
-                            A_2 = vec4<f32>(3.72f, 2.4f, 0.11f, 0.08f);
-                            C_2 = vec4<f32>(0.98f, 0.199f, 1.08f, 0.18f);
+                            A_2 = vec4<f32>(3.72f, 2.454f, 0.11f, 0.08f);
+                            C_2 = vec4<f32>(0.98f, 0.199f, 1.203f, 0.18f);
                             T = vec2<f32>(3f, 0.8412f);
                         }
                     }
@@ -1739,7 +1791,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1075 = p_23;
-            q_7 = (_e1075 - vec2<f32>(2.98f, 2.74f));
+            q_7 = (_e1075 - vec2<f32>(2.98f, 2.418f));
             let _e1080 = q_7;
             let _e1081 = q_7;
             if (dot(_e1080, _e1081) < 0.011666f) {
@@ -1748,8 +1800,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e1086 = j_2;
                     if (_e1085 == _e1086) {
                         {
-                            A_2 = vec4<f32>(2.98f, 2.74f, 0.09f, 0.07f);
-                            C_2 = vec4<f32>(0.825f, 0.565f, 1.365f, 0.16f);
+                            A_2 = vec4<f32>(2.98f, 2.418f, 0.09f, 0.07f);
+                            C_2 = vec4<f32>(0.825f, 0.565f, 1.431f, 0.16f);
                             T = vec2<f32>(0f, 0.4592f);
                         }
                     }
@@ -1758,7 +1810,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1104 = p_23;
-            q_7 = (_e1104 - vec2<f32>(2.34f, 2.98f));
+            q_7 = (_e1104 - vec2<f32>(2.34f, 2.363f));
             let _e1109 = q_7;
             let _e1110 = q_7;
             if (dot(_e1109, _e1110) < 0.009217f) {
@@ -1767,8 +1819,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e1115 = j_2;
                     if (_e1114 == _e1115) {
                         {
-                            A_2 = vec4<f32>(2.34f, 2.98f, 0.08f, 0.06f);
-                            C_2 = vec4<f32>(0.955f, 0.296f, 1.41f, 0.12f);
+                            A_2 = vec4<f32>(2.34f, 2.363f, 0.08f, 0.06f);
+                            C_2 = vec4<f32>(0.955f, 0.296f, 1.497f, 0.12f);
                             T = vec2<f32>(1f, 0.0773f);
                         }
                     }
@@ -1777,7 +1829,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1133 = p_23;
-            q_7 = (_e1133 - vec2<f32>(1.2f, 3.36f));
+            q_7 = (_e1133 - vec2<f32>(1.2f, 3.389f));
             let _e1138 = q_7;
             let _e1139 = q_7;
             if (dot(_e1138, _e1139) < 0.009217f) {
@@ -1786,8 +1838,8 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e1144 = j_2;
                     if (_e1143 == _e1144) {
                         {
-                            A_2 = vec4<f32>(1.2f, 3.36f, 0.08f, 0.06f);
-                            C_2 = vec4<f32>(0.98f, 0.199f, 1.84f, 0.14f);
+                            A_2 = vec4<f32>(1.2f, 3.389f, 0.08f, 0.06f);
+                            C_2 = vec4<f32>(0.98f, 0.199f, 1.87f, 0.14f);
                             T = vec2<f32>(2f, 0.6953f);
                         }
                     }
@@ -1796,18 +1848,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1162 = p_23;
-            q_7 = (_e1162 - vec2<f32>(0.402f, 3.23f));
+            q_7 = (_e1162 - vec2<f32>(0.98f, 3.44f));
             let _e1167 = q_7;
             let _e1168 = q_7;
-            if (dot(_e1167, _e1168) < 0.019047f) {
+            if (dot(_e1167, _e1168) < 0.014402f) {
                 {
                     let _e1172 = n_2;
                     let _e1173 = j_2;
                     if (_e1172 == _e1173) {
                         {
-                            A_2 = vec4<f32>(0.402f, 3.23f, 0.115f, 0.089f);
-                            C_2 = vec4<f32>(-0.572f, 0.82f, 2.025f, 0.14f);
-                            T = vec2<f32>(0f, 0.3133f);
+                            A_2 = vec4<f32>(0.98f, 3.44f, 0.1f, 0.08f);
+                            C_2 = vec4<f32>(0.765f, 0.644f, 1.88f, 0.17f);
+                            T = vec2<f32>(2f, 0.3133f);
                         }
                     }
                     let _e1188 = n_2;
@@ -1815,18 +1867,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1191 = p_23;
-            q_7 = (_e1191 - vec2<f32>(0.43f, 3.309f));
+            q_7 = (_e1191 - vec2<f32>(2.16f, 2.4f));
             let _e1196 = q_7;
             let _e1197 = q_7;
-            if (dot(_e1196, _e1197) < 0.015878f) {
+            if (dot(_e1196, _e1197) < 0.032404f) {
                 {
                     let _e1201 = n_2;
                     let _e1202 = j_2;
                     if (_e1201 == _e1202) {
                         {
-                            A_2 = vec4<f32>(0.43f, 3.309f, 0.105f, 0.081f);
-                            C_2 = vec4<f32>(-0.895f, 0.445f, 2.011f, 0.138f);
-                            T = vec2<f32>(0f, 0.9314f);
+                            A_2 = vec4<f32>(2.16f, 2.4f, 0.15f, 0.11f);
+                            C_2 = vec4<f32>(0.622f, 0.783f, 1.57f, 0.2f);
+                            T = vec2<f32>(3f, 0.9314f);
                         }
                     }
                     let _e1217 = n_2;
@@ -1834,18 +1886,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1220 = p_23;
-            q_7 = (_e1220 - vec2<f32>(0.439f, 3.421f));
+            q_7 = (_e1220 - vec2<f32>(3.22f, 2.36f));
             let _e1225 = q_7;
             let _e1226 = q_7;
-            if (dot(_e1225, _e1226) < 0.013551f) {
+            if (dot(_e1225, _e1226) < 0.024339f) {
                 {
                     let _e1230 = n_2;
                     let _e1231 = j_2;
                     if (_e1230 == _e1231) {
                         {
-                            A_2 = vec4<f32>(0.439f, 3.421f, 0.097f, 0.074f);
-                            C_2 = vec4<f32>(0.011f, 1f, 2.034f, 0.127f);
-                            T = vec2<f32>(2f, 0.5494f);
+                            A_2 = vec4<f32>(3.22f, 2.36f, 0.13f, 0.1f);
+                            C_2 = vec4<f32>(0.98f, 0.199f, 1.304f, 0.19f);
+                            T = vec2<f32>(1f, 0.5494f);
                         }
                     }
                     let _e1246 = n_2;
@@ -1853,18 +1905,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1249 = p_23;
-            q_7 = (_e1249 - vec2<f32>(0.461f, 3.503f));
+            q_7 = (_e1249 - vec2<f32>(3.42f, 2.24f));
             let _e1254 = q_7;
             let _e1255 = q_7;
-            if (dot(_e1254, _e1255) < 0.014115f) {
+            if (dot(_e1254, _e1255) < 0.009217f) {
                 {
                     let _e1259 = n_2;
                     let _e1260 = j_2;
                     if (_e1259 == _e1260) {
                         {
-                            A_2 = vec4<f32>(0.461f, 3.503f, 0.099f, 0.076f);
-                            C_2 = vec4<f32>(-0.059f, 0.998f, 2.024f, 0.132f);
-                            T = vec2<f32>(2f, 0.1674f);
+                            A_2 = vec4<f32>(3.42f, 2.24f, 0.08f, 0.06f);
+                            C_2 = vec4<f32>(0.454f, 0.891f, 1.18f, 0.13f);
+                            T = vec2<f32>(0f, 0.1674f);
                         }
                     }
                     let _e1275 = n_2;
@@ -1872,18 +1924,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1278 = p_23;
-            q_7 = (_e1278 - vec2<f32>(0.477f, 3.601f));
+            q_7 = (_e1278 - vec2<f32>(4.52f, 1.96f));
             let _e1283 = q_7;
             let _e1284 = q_7;
-            if (dot(_e1283, _e1284) < 0.012456f) {
+            if (dot(_e1283, _e1284) < 0.032404f) {
                 {
                     let _e1288 = n_2;
                     let _e1289 = j_2;
                     if (_e1288 == _e1289) {
                         {
-                            A_2 = vec4<f32>(0.477f, 3.601f, 0.093f, 0.072f);
-                            C_2 = vec4<f32>(0.418f, 0.909f, 2.032f, 0.125f);
-                            T = vec2<f32>(2f, 0.7855f);
+                            A_2 = vec4<f32>(4.52f, 1.96f, 0.15f, 0.12f);
+                            C_2 = vec4<f32>(0.825f, 0.565f, 0.91f, 0.21f);
+                            T = vec2<f32>(3f, 0.7855f);
                         }
                     }
                     let _e1304 = n_2;
@@ -1891,18 +1943,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1307 = p_23;
-            q_7 = (_e1307 - vec2<f32>(0.488f, 3.679f));
+            q_7 = (_e1307 - vec2<f32>(5.5f, 1.6f));
             let _e1312 = q_7;
             let _e1313 = q_7;
-            if (dot(_e1312, _e1313) < 0.010405f) {
+            if (dot(_e1312, _e1313) < 0.036869f) {
                 {
                     let _e1317 = n_2;
                     let _e1318 = j_2;
                     if (_e1317 == _e1318) {
                         {
-                            A_2 = vec4<f32>(0.488f, 3.679f, 0.085f, 0.065f);
-                            C_2 = vec4<f32>(0.814f, 0.581f, 2.017f, 0.123f);
-                            T = vec2<f32>(2f, 0.4035f);
+                            A_2 = vec4<f32>(5.5f, 1.6f, 0.16f, 0.11f);
+                            C_2 = vec4<f32>(0.697f, 0.717f, 0.683f, 0.2f);
+                            T = vec2<f32>(0.3f, 0.4035f);
                         }
                     }
                     let _e1333 = n_2;
@@ -1910,17 +1962,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1336 = p_23;
-            q_7 = (_e1336 - vec2<f32>(0.531f, 3.302f));
+            q_7 = (_e1336 - vec2<f32>(5.7f, 1.4f));
             let _e1341 = q_7;
             let _e1342 = q_7;
-            if (dot(_e1341, _e1342) < 0.018066f) {
+            if (dot(_e1341, _e1342) < 0.011666f) {
                 {
                     let _e1346 = n_2;
                     let _e1347 = j_2;
                     if (_e1346 == _e1347) {
                         {
-                            A_2 = vec4<f32>(0.531f, 3.302f, 0.112f, 0.086f);
-                            C_2 = vec4<f32>(-0.237f, 0.972f, 1.978f, 0.131f);
+                            A_2 = vec4<f32>(5.7f, 1.4f, 0.09f, 0.07f);
+                            C_2 = vec4<f32>(0.98f, 0.199f, 0.549f, 0.14f);
                             T = vec2<f32>(2f, 0.0215f);
                         }
                     }
@@ -1929,18 +1981,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1365 = p_23;
-            q_7 = (_e1365 - vec2<f32>(0.524f, 3.389f));
+            q_7 = (_e1365 - vec2<f32>(6.02f, 1.44f));
             let _e1370 = q_7;
             let _e1371 = q_7;
-            if (dot(_e1370, _e1371) < 0.014691f) {
+            if (dot(_e1370, _e1371) < 0.020739f) {
                 {
                     let _e1375 = n_2;
                     let _e1376 = j_2;
                     if (_e1375 == _e1376) {
                         {
-                            A_2 = vec4<f32>(0.524f, 3.389f, 0.101f, 0.078f);
-                            C_2 = vec4<f32>(0.998f, 0.07f, 1.975f, 0.125f);
-                            T = vec2<f32>(2f, 0.6396f);
+                            A_2 = vec4<f32>(6.02f, 1.44f, 0.12f, 0.09f);
+                            C_2 = vec4<f32>(0.362f, 0.932f, 0.524f, 0.17f);
+                            T = vec2<f32>(1f, 0.6396f);
                         }
                     }
                     let _e1391 = n_2;
@@ -1948,18 +2000,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1394 = p_23;
-            q_7 = (_e1394 - vec2<f32>(0.546f, 3.464f));
+            q_7 = (_e1394 - vec2<f32>(0.35f, 3.259f));
             let _e1399 = q_7;
             let _e1400 = q_7;
-            if (dot(_e1399, _e1400) < 0.014402f) {
+            if (dot(_e1399, _e1400) < 0.020739f) {
                 {
                     let _e1404 = n_2;
                     let _e1405 = j_2;
                     if (_e1404 == _e1405) {
                         {
-                            A_2 = vec4<f32>(0.546f, 3.464f, 0.1f, 0.077f);
-                            C_2 = vec4<f32>(0.952f, 0.305f, 1.962f, 0.13f);
-                            T = vec2<f32>(2f, 0.2576f);
+                            A_2 = vec4<f32>(0.35f, 3.259f, 0.12f, 0.092f);
+                            C_2 = vec4<f32>(-0.572f, 0.82f, 2.004f, 0.14f);
+                            T = vec2<f32>(0f, 0.2576f);
                         }
                     }
                     let _e1420 = n_2;
@@ -1967,18 +2019,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1423 = p_23;
-            q_7 = (_e1423 - vec2<f32>(0.568f, 3.557f));
+            q_7 = (_e1423 - vec2<f32>(0.379f, 3.327f));
             let _e1428 = q_7;
             let _e1429 = q_7;
-            if (dot(_e1428, _e1429) < 0.010901f) {
+            if (dot(_e1428, _e1429) < 0.017111f) {
                 {
                     let _e1433 = n_2;
                     let _e1434 = j_2;
                     if (_e1433 == _e1434) {
                         {
-                            A_2 = vec4<f32>(0.568f, 3.557f, 0.087f, 0.067f);
-                            C_2 = vec4<f32>(0.986f, 0.169f, 1.964f, 0.119f);
-                            T = vec2<f32>(2f, 0.8756f);
+                            A_2 = vec4<f32>(0.379f, 3.327f, 0.109f, 0.084f);
+                            C_2 = vec4<f32>(-0.895f, 0.445f, 1.998f, 0.138f);
+                            T = vec2<f32>(0f, 0.8756f);
                         }
                     }
                     let _e1449 = n_2;
@@ -1986,17 +2038,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1452 = p_23;
-            q_7 = (_e1452 - vec2<f32>(0.595f, 3.642f));
+            q_7 = (_e1452 - vec2<f32>(0.389f, 3.424f));
             let _e1457 = q_7;
             let _e1458 = q_7;
-            if (dot(_e1457, _e1458) < 0.008319f) {
+            if (dot(_e1457, _e1458) < 0.014402f) {
                 {
                     let _e1462 = n_2;
                     let _e1463 = j_2;
                     if (_e1462 == _e1463) {
                         {
-                            A_2 = vec4<f32>(0.595f, 3.642f, 0.076f, 0.059f);
-                            C_2 = vec4<f32>(0.858f, 0.514f, 1.959f, 0.108f);
+                            A_2 = vec4<f32>(0.389f, 3.424f, 0.1f, 0.077f);
+                            C_2 = vec4<f32>(0.011f, 1f, 2.03f, 0.127f);
                             T = vec2<f32>(2f, 0.4937f);
                         }
                     }
@@ -2005,18 +2057,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1481 = p_23;
-            q_7 = (_e1481 - vec2<f32>(0.655f, 3.734f));
+            q_7 = (_e1481 - vec2<f32>(0.412f, 3.495f));
             let _e1486 = q_7;
             let _e1487 = q_7;
-            if (dot(_e1486, _e1487) < 0.025476f) {
+            if (dot(_e1486, _e1487) < 0.015279f) {
                 {
                     let _e1491 = n_2;
                     let _e1492 = j_2;
                     if (_e1491 == _e1492) {
                         {
-                            A_2 = vec4<f32>(0.655f, 3.734f, 0.133f, 0.102f);
-                            C_2 = vec4<f32>(-0.92f, 0.391f, 1.96f, 0.147f);
-                            T = vec2<f32>(0f, 0.1117f);
+                            A_2 = vec4<f32>(0.412f, 3.495f, 0.103f, 0.079f);
+                            C_2 = vec4<f32>(-0.059f, 0.998f, 2.027f, 0.132f);
+                            T = vec2<f32>(2f, 0.1117f);
                         }
                     }
                     let _e1507 = n_2;
@@ -2024,18 +2076,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1510 = p_23;
-            q_7 = (_e1510 - vec2<f32>(0.655f, 3.236f));
+            q_7 = (_e1510 - vec2<f32>(0.429f, 3.579f));
             let _e1515 = q_7;
             let _e1516 = q_7;
-            if (dot(_e1515, _e1516) < 0.019379f) {
+            if (dot(_e1515, _e1516) < 0.013551f) {
                 {
                     let _e1520 = n_2;
                     let _e1521 = j_2;
                     if (_e1520 == _e1521) {
                         {
-                            A_2 = vec4<f32>(0.655f, 3.236f, 0.116f, 0.089f);
-                            C_2 = vec4<f32>(-0.966f, 0.259f, 1.926f, 0.139f);
-                            T = vec2<f32>(0f, 0.7297f);
+                            A_2 = vec4<f32>(0.429f, 3.579f, 0.097f, 0.074f);
+                            C_2 = vec4<f32>(0.418f, 0.909f, 2.043f, 0.125f);
+                            T = vec2<f32>(2f, 0.7297f);
                         }
                     }
                     let _e1536 = n_2;
@@ -2043,17 +2095,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1539 = p_23;
-            q_7 = (_e1539 - vec2<f32>(0.681f, 3.505f));
+            q_7 = (_e1539 - vec2<f32>(0.44f, 3.647f));
             let _e1544 = q_7;
             let _e1545 = q_7;
-            if (dot(_e1544, _e1545) < 0.027826f) {
+            if (dot(_e1544, _e1545) < 0.011153f) {
                 {
                     let _e1549 = n_2;
                     let _e1550 = j_2;
                     if (_e1549 == _e1550) {
                         {
-                            A_2 = vec4<f32>(0.681f, 3.505f, 0.139f, 0.107f);
-                            C_2 = vec4<f32>(0.921f, 0.389f, 1.922f, 0.15f);
+                            A_2 = vec4<f32>(0.44f, 3.647f, 0.088f, 0.068f);
+                            C_2 = vec4<f32>(0.814f, 0.581f, 2.036f, 0.123f);
                             T = vec2<f32>(2f, 0.3478f);
                         }
                     }
@@ -2062,17 +2114,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1568 = p_23;
-            q_7 = (_e1568 - vec2<f32>(0.706f, 3.609f));
+            q_7 = (_e1568 - vec2<f32>(0.463f, 3.321f));
             let _e1573 = q_7;
             let _e1574 = q_7;
-            if (dot(_e1573, _e1574) < 0.014691f) {
+            if (dot(_e1573, _e1574) < 0.019379f) {
                 {
                     let _e1578 = n_2;
                     let _e1579 = j_2;
                     if (_e1578 == _e1579) {
                         {
-                            A_2 = vec4<f32>(0.706f, 3.609f, 0.101f, 0.077f);
-                            C_2 = vec4<f32>(0.943f, 0.333f, 1.935f, 0.128f);
+                            A_2 = vec4<f32>(0.463f, 3.321f, 0.116f, 0.089f);
+                            C_2 = vec4<f32>(-0.237f, 0.972f, 1.984f, 0.131f);
                             T = vec2<f32>(2f, 0.9658f);
                         }
                     }
@@ -2081,17 +2133,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1597 = p_23;
-            q_7 = (_e1597 - vec2<f32>(0.717f, 3.67f));
+            q_7 = (_e1597 - vec2<f32>(0.456f, 3.397f));
             let _e1602 = q_7;
             let _e1603 = q_7;
-            if (dot(_e1602, _e1603) < 0.007675f) {
+            if (dot(_e1602, _e1603) < 0.015878f) {
                 {
                     let _e1607 = n_2;
                     let _e1608 = j_2;
                     if (_e1607 == _e1608) {
                         {
-                            A_2 = vec4<f32>(0.717f, 3.67f, 0.073f, 0.056f);
-                            C_2 = vec4<f32>(0.998f, 0.06f, 1.903f, 0.116f);
+                            A_2 = vec4<f32>(0.456f, 3.397f, 0.105f, 0.081f);
+                            C_2 = vec4<f32>(0.998f, 0.07f, 1.989f, 0.125f);
                             T = vec2<f32>(2f, 0.5838f);
                         }
                     }
@@ -2100,17 +2152,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1626 = p_23;
-            q_7 = (_e1626 - vec2<f32>(0.784f, 3.152f));
+            q_7 = (_e1626 - vec2<f32>(0.48f, 3.461f));
             let _e1631 = q_7;
             let _e1632 = q_7;
-            if (dot(_e1631, _e1632) < 0.016489f) {
+            if (dot(_e1631, _e1632) < 0.015577f) {
                 {
                     let _e1636 = n_2;
                     let _e1637 = j_2;
                     if (_e1636 == _e1637) {
                         {
-                            A_2 = vec4<f32>(0.784f, 3.152f, 0.107f, 0.082f);
-                            C_2 = vec4<f32>(-0.314f, 0.949f, 1.944f, 0.128f);
+                            A_2 = vec4<f32>(0.48f, 3.461f, 0.104f, 0.08f);
+                            C_2 = vec4<f32>(0.952f, 0.305f, 1.986f, 0.13f);
                             T = vec2<f32>(2f, 0.2019f);
                         }
                     }
@@ -2119,18 +2171,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1655 = p_23;
-            q_7 = (_e1655 - vec2<f32>(0.92f, 3.447f));
+            q_7 = (_e1655 - vec2<f32>(0.502f, 3.542f));
             let _e1660 = q_7;
             let _e1661 = q_7;
-            if (dot(_e1660, _e1661) < 0.031121f) {
+            if (dot(_e1660, _e1661) < 0.011666f) {
                 {
                     let _e1665 = n_2;
                     let _e1666 = j_2;
                     if (_e1665 == _e1666) {
                         {
-                            A_2 = vec4<f32>(0.92f, 3.447f, 0.147f, 0.113f);
-                            C_2 = vec4<f32>(-0.982f, 0.19f, 1.94f, 0.149f);
-                            T = vec2<f32>(0f, 0.8199f);
+                            A_2 = vec4<f32>(0.502f, 3.542f, 0.09f, 0.069f);
+                            C_2 = vec4<f32>(0.986f, 0.169f, 1.992f, 0.119f);
+                            T = vec2<f32>(2f, 0.8199f);
                         }
                     }
                     let _e1681 = n_2;
@@ -2138,18 +2190,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1684 = p_23;
-            q_7 = (_e1684 - vec2<f32>(0.941f, 3.508f));
+            q_7 = (_e1684 - vec2<f32>(0.53f, 3.615f));
             let _e1689 = q_7;
             let _e1690 = q_7;
-            if (dot(_e1689, _e1690) < 0.010162f) {
+            if (dot(_e1689, _e1690) < 0.008988f) {
                 {
                     let _e1694 = n_2;
                     let _e1695 = j_2;
                     if (_e1694 == _e1695) {
                         {
-                            A_2 = vec4<f32>(0.941f, 3.508f, 0.084f, 0.065f);
-                            C_2 = vec4<f32>(-0.924f, 0.382f, 1.902f, 0.125f);
-                            T = vec2<f32>(0f, 0.4379f);
+                            A_2 = vec4<f32>(0.53f, 3.615f, 0.079f, 0.061f);
+                            C_2 = vec4<f32>(0.858f, 0.514f, 1.994f, 0.108f);
+                            T = vec2<f32>(2f, 0.4379f);
                         }
                     }
                     let _e1710 = n_2;
@@ -2157,17 +2209,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1713 = p_23;
-            q_7 = (_e1713 - vec2<f32>(0.987f, 3.633f));
+            q_7 = (_e1713 - vec2<f32>(0.59f, 3.695f));
             let _e1718 = q_7;
             let _e1719 = q_7;
-            if (dot(_e1718, _e1719) < 0.013832f) {
+            if (dot(_e1718, _e1719) < 0.027427f) {
                 {
                     let _e1723 = n_2;
                     let _e1724 = j_2;
                     if (_e1723 == _e1724) {
                         {
-                            A_2 = vec4<f32>(0.987f, 3.633f, 0.098f, 0.075f);
-                            C_2 = vec4<f32>(-0.783f, 0.622f, 1.927f, 0.127f);
+                            A_2 = vec4<f32>(0.59f, 3.695f, 0.138f, 0.106f);
+                            C_2 = vec4<f32>(-0.92f, 0.391f, 2f, 0.147f);
                             T = vec2<f32>(0f, 0.056f);
                         }
                     }
@@ -2176,18 +2228,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1742 = p_23;
-            q_7 = (_e1742 - vec2<f32>(0.904f, 3.191f));
+            q_7 = (_e1742 - vec2<f32>(0.563f, 3.265f));
             let _e1747 = q_7;
             let _e1748 = q_7;
-            if (dot(_e1747, _e1748) < 0.029864f) {
+            if (dot(_e1747, _e1748) < 0.020739f) {
                 {
                     let _e1752 = n_2;
                     let _e1753 = j_2;
                     if (_e1752 == _e1753) {
                         {
-                            A_2 = vec4<f32>(0.904f, 3.191f, 0.144f, 0.111f);
-                            C_2 = vec4<f32>(0.831f, 0.556f, 1.855f, 0.149f);
-                            T = vec2<f32>(2f, 0.674f);
+                            A_2 = vec4<f32>(0.563f, 3.265f, 0.12f, 0.093f);
+                            C_2 = vec4<f32>(-0.966f, 0.259f, 1.996f, 0.139f);
+                            T = vec2<f32>(0f, 0.674f);
                         }
                     }
                     let _e1768 = n_2;
@@ -2195,17 +2247,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1771 = p_23;
-            q_7 = (_e1771 - vec2<f32>(0.961f, 3.285f));
+            q_7 = (_e1771 - vec2<f32>(0.592f, 3.497f));
             let _e1776 = q_7;
             let _e1777 = q_7;
-            if (dot(_e1776, _e1777) < 0.016798f) {
+            if (dot(_e1776, _e1777) < 0.029864f) {
                 {
                     let _e1781 = n_2;
                     let _e1782 = j_2;
                     if (_e1781 == _e1782) {
                         {
-                            A_2 = vec4<f32>(0.961f, 3.285f, 0.108f, 0.083f);
-                            C_2 = vec4<f32>(-0.159f, 0.987f, 1.85f, 0.133f);
+                            A_2 = vec4<f32>(0.592f, 3.497f, 0.144f, 0.111f);
+                            C_2 = vec4<f32>(0.921f, 0.389f, 1.992f, 0.15f);
                             T = vec2<f32>(2f, 0.292f);
                         }
                     }
@@ -2214,17 +2266,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1800 = p_23;
-            q_7 = (_e1800 - vec2<f32>(1.022f, 3.485f));
+            q_7 = (_e1800 - vec2<f32>(0.617f, 3.586f));
             let _e1805 = q_7;
             let _e1806 = q_7;
-            if (dot(_e1805, _e1806) < 0.017745f) {
+            if (dot(_e1805, _e1806) < 0.015878f) {
                 {
                     let _e1810 = n_2;
                     let _e1811 = j_2;
                     if (_e1810 == _e1811) {
                         {
-                            A_2 = vec4<f32>(1.022f, 3.485f, 0.111f, 0.085f);
-                            C_2 = vec4<f32>(0.814f, 0.581f, 1.851f, 0.135f);
+                            A_2 = vec4<f32>(0.617f, 3.586f, 0.105f, 0.08f);
+                            C_2 = vec4<f32>(0.943f, 0.333f, 2.005f, 0.128f);
                             T = vec2<f32>(2f, 0.9101f);
                         }
                     }
@@ -2233,18 +2285,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1829 = p_23;
-            q_7 = (_e1829 - vec2<f32>(1.059f, 3.15f));
+            q_7 = (_e1829 - vec2<f32>(0.629f, 3.639f));
             let _e1834 = q_7;
             let _e1835 = q_7;
-            if (dot(_e1834, _e1835) < 0.028228f) {
+            if (dot(_e1834, _e1835) < 0.008319f) {
                 {
                     let _e1839 = n_2;
                     let _e1840 = j_2;
                     if (_e1839 == _e1840) {
                         {
-                            A_2 = vec4<f32>(1.059f, 3.15f, 0.14f, 0.108f);
-                            C_2 = vec4<f32>(-0.952f, 0.307f, 1.816f, 0.146f);
-                            T = vec2<f32>(0f, 0.5281f);
+                            A_2 = vec4<f32>(0.629f, 3.639f, 0.076f, 0.058f);
+                            C_2 = vec4<f32>(0.998f, 0.06f, 1.973f, 0.116f);
+                            T = vec2<f32>(2f, 0.5281f);
                         }
                     }
                     let _e1855 = n_2;
@@ -2252,18 +2304,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1858 = p_23;
-            q_7 = (_e1858 - vec2<f32>(1.07f, 3.256f));
+            q_7 = (_e1858 - vec2<f32>(0.443f, 3.282f));
             let _e1863 = q_7;
             let _e1864 = q_7;
-            if (dot(_e1863, _e1864) < 0.012726f) {
+            if (dot(_e1863, _e1864) < 0.02586f) {
                 {
                     let _e1868 = n_2;
                     let _e1869 = j_2;
                     if (_e1868 == _e1869) {
                         {
-                            A_2 = vec4<f32>(1.07f, 3.256f, 0.094f, 0.072f);
-                            C_2 = vec4<f32>(0.582f, 0.813f, 1.823f, 0.115f);
-                            T = vec2<f32>(1f, 0.1461f);
+                            A_2 = vec4<f32>(0.443f, 3.282f, 0.134f, 0.103f);
+                            C_2 = vec4<f32>(-0.314f, 0.949f, 2.008f, 0.128f);
+                            T = vec2<f32>(2f, 0.1461f);
                         }
                     }
                     let _e1884 = n_2;
@@ -2271,18 +2323,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1887 = p_23;
-            q_7 = (_e1887 - vec2<f32>(1.108f, 3.321f));
+            q_7 = (_e1887 - vec2<f32>(0.849f, 3.558f));
             let _e1892 = q_7;
             let _e1893 = q_7;
-            if (dot(_e1892, _e1893) < 0.008101f) {
+            if (dot(_e1892, _e1893) < 0.048759f) {
                 {
                     let _e1897 = n_2;
                     let _e1898 = j_2;
                     if (_e1897 == _e1898) {
                         {
-                            A_2 = vec4<f32>(1.108f, 3.321f, 0.075f, 0.058f);
-                            C_2 = vec4<f32>(-0.049f, 0.999f, 1.789f, 0.109f);
-                            T = vec2<f32>(2f, 0.7642f);
+                            A_2 = vec4<f32>(0.849f, 3.558f, 0.184f, 0.142f);
+                            C_2 = vec4<f32>(-0.982f, 0.19f, 1.961f, 0.149f);
+                            T = vec2<f32>(0f, 0.7642f);
                         }
                     }
                     let _e1913 = n_2;
@@ -2290,18 +2342,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1916 = p_23;
-            q_7 = (_e1916 - vec2<f32>(1.132f, 3.447f));
+            q_7 = (_e1916 - vec2<f32>(0.897f, 3.615f));
             let _e1921 = q_7;
             let _e1922 = q_7;
-            if (dot(_e1921, _e1922) < 0.010901f) {
+            if (dot(_e1921, _e1922) < 0.016182f) {
                 {
                     let _e1926 = n_2;
                     let _e1927 = j_2;
                     if (_e1926 == _e1927) {
                         {
-                            A_2 = vec4<f32>(1.132f, 3.447f, 0.087f, 0.067f);
-                            C_2 = vec4<f32>(0.997f, 0.08f, 1.816f, 0.109f);
-                            T = vec2<f32>(2f, 0.3822f);
+                            A_2 = vec4<f32>(0.897f, 3.615f, 0.106f, 0.081f);
+                            C_2 = vec4<f32>(-0.924f, 0.382f, 1.913f, 0.125f);
+                            T = vec2<f32>(0f, 0.3822f);
                         }
                     }
                     let _e1942 = n_2;
@@ -2309,18 +2361,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1945 = p_23;
-            q_7 = (_e1945 - vec2<f32>(1.199f, 3.554f));
+            q_7 = (_e1945 - vec2<f32>(0.997f, 3.731f));
             let _e1950 = q_7;
             let _e1951 = q_7;
-            if (dot(_e1950, _e1951) < 0.015577f) {
+            if (dot(_e1950, _e1951) < 0.021789f) {
                 {
                     let _e1955 = n_2;
                     let _e1956 = j_2;
                     if (_e1955 == _e1956) {
                         {
-                            A_2 = vec4<f32>(1.199f, 3.554f, 0.104f, 0.08f);
-                            C_2 = vec4<f32>(0.021f, 1f, 1.822f, 0.125f);
-                            T = vec2<f32>(1f, 0.0002f);
+                            A_2 = vec4<f32>(0.997f, 3.731f, 0.123f, 0.095f);
+                            C_2 = vec4<f32>(-0.783f, 0.622f, 1.92f, 0.127f);
+                            T = vec2<f32>(0f, 0.0002f);
                         }
                     }
                     let _e1971 = n_2;
@@ -2328,18 +2380,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e1974 = p_23;
-            q_7 = (_e1974 - vec2<f32>(1.243f, 3.625f));
+            q_7 = (_e1974 - vec2<f32>(0.572f, 3.319f));
             let _e1979 = q_7;
             let _e1980 = q_7;
-            if (dot(_e1979, _e1980) < 0.012456f) {
+            if (dot(_e1979, _e1980) < 0.047182f) {
                 {
                     let _e1984 = n_2;
                     let _e1985 = j_2;
                     if (_e1984 == _e1985) {
                         {
-                            A_2 = vec4<f32>(1.243f, 3.625f, 0.093f, 0.071f);
-                            C_2 = vec4<f32>(-0.77f, 0.638f, 1.794f, 0.126f);
-                            T = vec2<f32>(0f, 0.6183f);
+                            A_2 = vec4<f32>(0.572f, 3.319f, 0.181f, 0.139f);
+                            C_2 = vec4<f32>(0.831f, 0.556f, 1.905f, 0.149f);
+                            T = vec2<f32>(2f, 0.6183f);
                         }
                     }
                     let _e2000 = n_2;
@@ -2347,18 +2399,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2003 = p_23;
-            q_7 = (_e2003 - vec2<f32>(1.225f, 3.036f));
+            q_7 = (_e2003 - vec2<f32>(0.67f, 3.407f));
             let _e2008 = q_7;
             let _e2009 = q_7;
-            if (dot(_e2008, _e2009) < 0.023596f) {
+            if (dot(_e2008, _e2009) < 0.026248f) {
                 {
                     let _e2013 = n_2;
                     let _e2014 = j_2;
                     if (_e2013 == _e2014) {
                         {
-                            A_2 = vec4<f32>(1.225f, 3.036f, 0.128f, 0.098f);
-                            C_2 = vec4<f32>(-0.605f, 0.797f, 1.819f, 0.141f);
-                            T = vec2<f32>(0f, 0.2363f);
+                            A_2 = vec4<f32>(0.67f, 3.407f, 0.135f, 0.104f);
+                            C_2 = vec4<f32>(-0.159f, 0.987f, 1.89f, 0.133f);
+                            T = vec2<f32>(2f, 0.2363f);
                         }
                     }
                     let _e2029 = n_2;
@@ -2366,17 +2418,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2032 = p_23;
-            q_7 = (_e2032 - vec2<f32>(1.238f, 3.127f));
+            q_7 = (_e2032 - vec2<f32>(0.959f, 3.593f));
             let _e2037 = q_7;
             let _e2038 = q_7;
-            if (dot(_e2037, _e2038) < 0.012456f) {
+            if (dot(_e2037, _e2038) < 0.027826f) {
                 {
                     let _e2042 = n_2;
                     let _e2043 = j_2;
                     if (_e2042 == _e2043) {
                         {
-                            A_2 = vec4<f32>(1.238f, 3.127f, 0.093f, 0.071f);
-                            C_2 = vec4<f32>(-0.029f, 1f, 1.813f, 0.121f);
+                            A_2 = vec4<f32>(0.959f, 3.593f, 0.139f, 0.107f);
+                            C_2 = vec4<f32>(0.814f, 0.581f, 1.871f, 0.135f);
                             T = vec2<f32>(2f, 0.8543f);
                         }
                     }
@@ -2385,17 +2437,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2061 = p_23;
-            q_7 = (_e2061 - vec2<f32>(1.279f, 3.229f));
+            q_7 = (_e2061 - vec2<f32>(0.697f, 3.28f));
             let _e2066 = q_7;
             let _e2067 = q_7;
-            if (dot(_e2066, _e2067) < 0.027826f) {
+            if (dot(_e2066, _e2067) < 0.044612f) {
                 {
                     let _e2071 = n_2;
                     let _e2072 = j_2;
                     if (_e2071 == _e2072) {
                         {
-                            A_2 = vec4<f32>(1.279f, 3.229f, 0.139f, 0.107f);
-                            C_2 = vec4<f32>(-0.841f, 0.541f, 1.819f, 0.146f);
+                            A_2 = vec4<f32>(0.697f, 3.28f, 0.176f, 0.135f);
+                            C_2 = vec4<f32>(-0.952f, 0.307f, 1.846f, 0.146f);
                             T = vec2<f32>(0f, 0.4724f);
                         }
                     }
@@ -2404,18 +2456,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2090 = p_23;
-            q_7 = (_e2090 - vec2<f32>(1.289f, 3.312f));
+            q_7 = (_e2090 - vec2<f32>(0.755f, 3.38f));
             let _e2095 = q_7;
             let _e2096 = q_7;
-            if (dot(_e2095, _e2096) < 0.02586f) {
+            if (dot(_e2095, _e2096) < 0.020053f) {
                 {
                     let _e2100 = n_2;
                     let _e2101 = j_2;
                     if (_e2100 == _e2101) {
                         {
-                            A_2 = vec4<f32>(1.289f, 3.312f, 0.134f, 0.103f);
-                            C_2 = vec4<f32>(-0.323f, 0.946f, 1.806f, 0.146f);
-                            T = vec2<f32>(2f, 0.0904f);
+                            A_2 = vec4<f32>(0.755f, 3.38f, 0.118f, 0.091f);
+                            C_2 = vec4<f32>(0.582f, 0.813f, 1.853f, 0.115f);
+                            T = vec2<f32>(1f, 0.0904f);
                         }
                     }
                     let _e2116 = n_2;
@@ -2423,18 +2475,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2119 = p_23;
-            q_7 = (_e2119 - vec2<f32>(1.316f, 3.402f));
+            q_7 = (_e2119 - vec2<f32>(0.821f, 3.44f));
             let _e2124 = q_7;
             let _e2125 = q_7;
-            if (dot(_e2124, _e2125) < 0.010405f) {
+            if (dot(_e2124, _e2125) < 0.012998f) {
                 {
                     let _e2129 = n_2;
                     let _e2130 = j_2;
                     if (_e2129 == _e2130) {
                         {
-                            A_2 = vec4<f32>(1.316f, 3.402f, 0.085f, 0.066f);
-                            C_2 = vec4<f32>(-0.58f, 0.814f, 1.8f, 0.119f);
-                            T = vec2<f32>(0f, 0.7084f);
+                            A_2 = vec4<f32>(0.821f, 3.44f, 0.095f, 0.073f);
+                            C_2 = vec4<f32>(-0.049f, 0.999f, 1.819f, 0.109f);
+                            T = vec2<f32>(2f, 0.7084f);
                         }
                     }
                     let _e2145 = n_2;
@@ -2442,17 +2494,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2148 = p_23;
-            q_7 = (_e2148 - vec2<f32>(1.336f, 3.509f));
+            q_7 = (_e2148 - vec2<f32>(1.041f, 3.558f));
             let _e2153 = q_7;
             let _e2154 = q_7;
-            if (dot(_e2153, _e2154) < 0.022145f) {
+            if (dot(_e2153, _e2154) < 0.017111f) {
                 {
                     let _e2158 = n_2;
                     let _e2159 = j_2;
                     if (_e2158 == _e2159) {
                         {
-                            A_2 = vec4<f32>(1.336f, 3.509f, 0.124f, 0.095f);
-                            C_2 = vec4<f32>(-0.217f, 0.976f, 1.811f, 0.141f);
+                            A_2 = vec4<f32>(1.041f, 3.558f, 0.109f, 0.084f);
+                            C_2 = vec4<f32>(0.997f, 0.08f, 1.846f, 0.109f);
                             T = vec2<f32>(2f, 0.3265f);
                         }
                     }
@@ -2461,18 +2513,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2177 = p_23;
-            q_7 = (_e2177 - vec2<f32>(1.339f, 3.064f));
+            q_7 = (_e2177 - vec2<f32>(1.155f, 3.657f));
             let _e2182 = q_7;
             let _e2183 = q_7;
-            if (dot(_e2182, _e2183) < 0.025476f) {
+            if (dot(_e2182, _e2183) < 0.024715f) {
                 {
                     let _e2187 = n_2;
                     let _e2188 = j_2;
                     if (_e2187 == _e2188) {
                         {
-                            A_2 = vec4<f32>(1.339f, 3.064f, 0.133f, 0.102f);
-                            C_2 = vec4<f32>(0.436f, 0.9f, 1.719f, 0.147f);
-                            T = vec2<f32>(2f, 0.9445f);
+                            A_2 = vec4<f32>(1.155f, 3.657f, 0.131f, 0.101f);
+                            C_2 = vec4<f32>(0.021f, 1f, 1.852f, 0.125f);
+                            T = vec2<f32>(1f, 0.9445f);
                         }
                     }
                     let _e2203 = n_2;
@@ -2480,17 +2532,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2206 = p_23;
-            q_7 = (_e2206 - vec2<f32>(1.401f, 3.187f));
+            q_7 = (_e2206 - vec2<f32>(1.229f, 3.723f));
             let _e2211 = q_7;
             let _e2212 = q_7;
-            if (dot(_e2211, _e2212) < 0.018066f) {
+            if (dot(_e2211, _e2212) < 0.019379f) {
                 {
                     let _e2216 = n_2;
                     let _e2217 = j_2;
                     if (_e2216 == _e2217) {
                         {
-                            A_2 = vec4<f32>(1.401f, 3.187f, 0.112f, 0.086f);
-                            C_2 = vec4<f32>(-0.989f, 0.151f, 1.743f, 0.131f);
+                            A_2 = vec4<f32>(1.229f, 3.723f, 0.116f, 0.09f);
+                            C_2 = vec4<f32>(-0.77f, 0.638f, 1.824f, 0.126f);
                             T = vec2<f32>(0f, 0.5626f);
                         }
                     }
@@ -2499,17 +2551,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2235 = p_23;
-            q_7 = (_e2235 - vec2<f32>(1.415f, 3.244f));
+            q_7 = (_e2235 - vec2<f32>(1.508f, 2.787f));
             let _e2240 = q_7;
             let _e2241 = q_7;
-            if (dot(_e2240, _e2241) < 0.008762f) {
+            if (dot(_e2240, _e2241) < 0.024339f) {
                 {
                     let _e2245 = n_2;
                     let _e2246 = j_2;
                     if (_e2245 == _e2246) {
                         {
-                            A_2 = vec4<f32>(1.415f, 3.244f, 0.078f, 0.06f);
-                            C_2 = vec4<f32>(-0.978f, 0.21f, 1.708f, 0.118f);
+                            A_2 = vec4<f32>(1.508f, 2.787f, 0.13f, 0.1f);
+                            C_2 = vec4<f32>(-0.605f, 0.797f, 1.682f, 0.141f);
                             T = vec2<f32>(0f, 0.1806f);
                         }
                     }
@@ -2518,18 +2570,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2264 = p_23;
-            q_7 = (_e2264 - vec2<f32>(1.436f, 3.385f));
+            q_7 = (_e2264 - vec2<f32>(1.527f, 2.852f));
             let _e2269 = q_7;
             let _e2270 = q_7;
-            if (dot(_e2269, _e2270) < 0.018066f) {
+            if (dot(_e2269, _e2270) < 0.012726f) {
                 {
                     let _e2274 = n_2;
                     let _e2275 = j_2;
                     if (_e2274 == _e2275) {
                         {
-                            A_2 = vec4<f32>(1.436f, 3.385f, 0.112f, 0.086f);
-                            C_2 = vec4<f32>(-0.479f, 0.878f, 1.748f, 0.129f);
-                            T = vec2<f32>(1f, 0.7986f);
+                            A_2 = vec4<f32>(1.527f, 2.852f, 0.094f, 0.072f);
+                            C_2 = vec4<f32>(-0.029f, 1f, 1.691f, 0.121f);
+                            T = vec2<f32>(2f, 0.7986f);
                         }
                     }
                     let _e2290 = n_2;
@@ -2537,18 +2589,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2293 = p_23;
-            q_7 = (_e2293 - vec2<f32>(1.434f, 3.48f));
+            q_7 = (_e2293 - vec2<f32>(1.577f, 2.926f));
             let _e2298 = q_7;
             let _e2299 = q_7;
-            if (dot(_e2298, _e2299) < 0.017111f) {
+            if (dot(_e2298, _e2299) < 0.028633f) {
                 {
                     let _e2303 = n_2;
                     let _e2304 = j_2;
                     if (_e2303 == _e2304) {
                         {
-                            A_2 = vec4<f32>(1.434f, 3.48f, 0.109f, 0.084f);
-                            C_2 = vec4<f32>(0.868f, 0.497f, 1.747f, 0.127f);
-                            T = vec2<f32>(1f, 0.4167f);
+                            A_2 = vec4<f32>(1.577f, 2.926f, 0.141f, 0.108f);
+                            C_2 = vec4<f32>(-0.841f, 0.541f, 1.714f, 0.146f);
+                            T = vec2<f32>(0f, 0.4167f);
                         }
                     }
                     let _e2319 = n_2;
@@ -2556,18 +2608,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2322 = p_23;
-            q_7 = (_e2322 - vec2<f32>(1.49f, 3.553f));
+            q_7 = (_e2322 - vec2<f32>(1.592f, 2.986f));
             let _e2327 = q_7;
             let _e2328 = q_7;
-            if (dot(_e2327, _e2328) < 0.014115f) {
+            if (dot(_e2327, _e2328) < 0.026638f) {
                 {
                     let _e2332 = n_2;
                     let _e2333 = j_2;
                     if (_e2332 == _e2333) {
                         {
-                            A_2 = vec4<f32>(1.49f, 3.553f, 0.099f, 0.076f);
-                            C_2 = vec4<f32>(-0.935f, 0.354f, 1.727f, 0.127f);
-                            T = vec2<f32>(0f, 0.0347f);
+                            A_2 = vec4<f32>(1.592f, 2.986f, 0.136f, 0.105f);
+                            C_2 = vec4<f32>(-0.323f, 0.946f, 1.713f, 0.146f);
+                            T = vec2<f32>(2f, 0.0347f);
                         }
                     }
                     let _e2348 = n_2;
@@ -2575,18 +2627,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2351 = p_23;
-            q_7 = (_e2351 - vec2<f32>(1.479f, 3.05f));
+            q_7 = (_e2351 - vec2<f32>(1.627f, 3.051f));
             let _e2356 = q_7;
             let _e2357 = q_7;
-            if (dot(_e2356, _e2357) < 0.022865f) {
+            if (dot(_e2356, _e2357) < 0.010901f) {
                 {
                     let _e2361 = n_2;
                     let _e2362 = j_2;
                     if (_e2361 == _e2362) {
                         {
-                            A_2 = vec4<f32>(1.479f, 3.05f, 0.126f, 0.097f);
-                            C_2 = vec4<f32>(-0.059f, 0.998f, 1.698f, 0.137f);
-                            T = vec2<f32>(1f, 0.6527f);
+                            A_2 = vec4<f32>(1.627f, 3.051f, 0.087f, 0.067f);
+                            C_2 = vec4<f32>(-0.58f, 0.814f, 1.722f, 0.119f);
+                            T = vec2<f32>(0f, 0.6527f);
                         }
                     }
                     let _e2377 = n_2;
@@ -2594,17 +2646,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2380 = p_23;
-            q_7 = (_e2380 - vec2<f32>(1.499f, 3.117f));
+            q_7 = (_e2380 - vec2<f32>(1.655f, 3.129f));
             let _e2385 = q_7;
             let _e2386 = q_7;
-            if (dot(_e2385, _e2386) < 0.01219f) {
+            if (dot(_e2385, _e2386) < 0.022865f) {
                 {
                     let _e2390 = n_2;
                     let _e2391 = j_2;
                     if (_e2390 == _e2391) {
                         {
-                            A_2 = vec4<f32>(1.499f, 3.117f, 0.092f, 0.071f);
-                            C_2 = vec4<f32>(-0.237f, 0.972f, 1.668f, 0.124f);
+                            A_2 = vec4<f32>(1.655f, 3.129f, 0.126f, 0.097f);
+                            C_2 = vec4<f32>(-0.217f, 0.976f, 1.75f, 0.141f);
                             T = vec2<f32>(2f, 0.2708f);
                         }
                     }
@@ -2613,18 +2665,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2409 = p_23;
-            q_7 = (_e2409 - vec2<f32>(1.529f, 3.207f));
+            q_7 = (_e2409 - vec2<f32>(1.599f, 2.807f));
             let _e2414 = q_7;
             let _e2415 = q_7;
-            if (dot(_e2414, _e2415) < 0.008539f) {
+            if (dot(_e2414, _e2415) < 0.026248f) {
                 {
                     let _e2419 = n_2;
                     let _e2420 = j_2;
                     if (_e2419 == _e2420) {
                         {
-                            A_2 = vec4<f32>(1.529f, 3.207f, 0.077f, 0.059f);
-                            C_2 = vec4<f32>(-0.644f, 0.765f, 1.662f, 0.109f);
-                            T = vec2<f32>(0f, 0.8888f);
+                            A_2 = vec4<f32>(1.599f, 2.807f, 0.135f, 0.104f);
+                            C_2 = vec4<f32>(0.436f, 0.9f, 1.637f, 0.147f);
+                            T = vec2<f32>(2f, 0.8888f);
                         }
                     }
                     let _e2435 = n_2;
@@ -2632,7 +2684,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2438 = p_23;
-            q_7 = (_e2438 - vec2<f32>(1.526f, 3.292f));
+            q_7 = (_e2438 - vec2<f32>(1.671f, 2.896f));
             let _e2443 = q_7;
             let _e2444 = q_7;
             if (dot(_e2443, _e2444) < 0.018717f) {
@@ -2641,9 +2693,9 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e2449 = j_2;
                     if (_e2448 == _e2449) {
                         {
-                            A_2 = vec4<f32>(1.526f, 3.292f, 0.114f, 0.088f);
-                            C_2 = vec4<f32>(0.689f, 0.724f, 1.65f, 0.141f);
-                            T = vec2<f32>(2f, 0.5068f);
+                            A_2 = vec4<f32>(1.671f, 2.896f, 0.114f, 0.088f);
+                            C_2 = vec4<f32>(-0.989f, 0.151f, 1.66f, 0.131f);
+                            T = vec2<f32>(0f, 0.5068f);
                         }
                     }
                     let _e2464 = n_2;
@@ -2651,18 +2703,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2467 = p_23;
-            q_7 = (_e2467 - vec2<f32>(1.572f, 3.523f));
+            q_7 = (_e2467 - vec2<f32>(1.688f, 2.937f));
             let _e2472 = q_7;
             let _e2473 = q_7;
-            if (dot(_e2472, _e2473) < 0.011666f) {
+            if (dot(_e2472, _e2473) < 0.008988f) {
                 {
                     let _e2477 = n_2;
                     let _e2478 = j_2;
                     if (_e2477 == _e2478) {
                         {
-                            A_2 = vec4<f32>(1.572f, 3.523f, 0.09f, 0.069f);
-                            C_2 = vec4<f32>(0.989f, 0.149f, 1.691f, 0.11f);
-                            T = vec2<f32>(2f, 0.1249f);
+                            A_2 = vec4<f32>(1.688f, 2.937f, 0.079f, 0.061f);
+                            C_2 = vec4<f32>(-0.978f, 0.21f, 1.651f, 0.118f);
+                            T = vec2<f32>(0f, 0.1249f);
                         }
                     }
                     let _e2493 = n_2;
@@ -2670,17 +2722,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2496 = p_23;
-            q_7 = (_e2496 - vec2<f32>(1.613f, 2.898f));
+            q_7 = (_e2496 - vec2<f32>(1.72f, 3.04f));
             let _e2501 = q_7;
             let _e2502 = q_7;
-            if (dot(_e2501, _e2502) < 0.019379f) {
+            if (dot(_e2501, _e2502) < 0.018717f) {
                 {
                     let _e2506 = n_2;
                     let _e2507 = j_2;
                     if (_e2506 == _e2507) {
                         {
-                            A_2 = vec4<f32>(1.613f, 2.898f, 0.116f, 0.089f);
-                            C_2 = vec4<f32>(0.041f, 0.999f, 1.689f, 0.132f);
+                            A_2 = vec4<f32>(1.72f, 3.04f, 0.114f, 0.087f);
+                            C_2 = vec4<f32>(-0.479f, 0.878f, 1.686f, 0.129f);
                             T = vec2<f32>(1f, 0.7429f);
                         }
                     }
@@ -2689,18 +2741,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2525 = p_23;
-            q_7 = (_e2525 - vec2<f32>(1.631f, 2.987f));
+            q_7 = (_e2525 - vec2<f32>(1.725f, 3.108f));
             let _e2530 = q_7;
             let _e2531 = q_7;
-            if (dot(_e2530, _e2531) < 0.012456f) {
+            if (dot(_e2530, _e2531) < 0.017745f) {
                 {
                     let _e2535 = n_2;
                     let _e2536 = j_2;
                     if (_e2535 == _e2536) {
                         {
-                            A_2 = vec4<f32>(1.631f, 2.987f, 0.093f, 0.072f);
-                            C_2 = vec4<f32>(0.986f, 0.169f, 1.682f, 0.117f);
-                            T = vec2<f32>(2f, 0.3609f);
+                            A_2 = vec4<f32>(1.725f, 3.108f, 0.111f, 0.085f);
+                            C_2 = vec4<f32>(0.868f, 0.497f, 1.698f, 0.127f);
+                            T = vec2<f32>(1f, 0.3609f);
                         }
                     }
                     let _e2551 = n_2;
@@ -2708,18 +2760,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2554 = p_23;
-            q_7 = (_e2554 - vec2<f32>(1.67f, 3.068f));
+            q_7 = (_e2554 - vec2<f32>(1.786f, 3.161f));
             let _e2559 = q_7;
             let _e2560 = q_7;
-            if (dot(_e2559, _e2560) < 0.009684f) {
+            if (dot(_e2559, _e2560) < 0.014402f) {
                 {
                     let _e2564 = n_2;
                     let _e2565 = j_2;
                     if (_e2564 == _e2565) {
                         {
-                            A_2 = vec4<f32>(1.67f, 3.068f, 0.082f, 0.063f);
-                            C_2 = vec4<f32>(0.949f, 0.315f, 1.667f, 0.112f);
-                            T = vec2<f32>(2f, 0.979f);
+                            A_2 = vec4<f32>(1.786f, 3.161f, 0.1f, 0.077f);
+                            C_2 = vec4<f32>(-0.935f, 0.354f, 1.693f, 0.127f);
+                            T = vec2<f32>(0f, 0.979f);
                         }
                     }
                     let _e2580 = n_2;
@@ -2727,18 +2779,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2583 = p_23;
-            q_7 = (_e2583 - vec2<f32>(1.728f, 3.136f));
+            q_7 = (_e2583 - vec2<f32>(1.703f, 2.797f));
             let _e2588 = q_7;
             let _e2589 = q_7;
-            if (dot(_e2588, _e2589) < 0.006857f) {
+            if (dot(_e2588, _e2589) < 0.023966f) {
                 {
                     let _e2593 = n_2;
                     let _e2594 = j_2;
                     if (_e2593 == _e2594) {
                         {
-                            A_2 = vec4<f32>(1.728f, 3.136f, 0.069f, 0.053f);
-                            C_2 = vec4<f32>(-0.407f, 0.913f, 1.638f, 0.111f);
-                            T = vec2<f32>(2f, 0.597f);
+                            A_2 = vec4<f32>(1.703f, 2.797f, 0.129f, 0.099f);
+                            C_2 = vec4<f32>(-0.059f, 0.998f, 1.708f, 0.137f);
+                            T = vec2<f32>(1f, 0.597f);
                         }
                     }
                     let _e2609 = n_2;
@@ -2746,17 +2798,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2612 = p_23;
-            q_7 = (_e2612 - vec2<f32>(1.76f, 3.248f));
+            q_7 = (_e2612 - vec2<f32>(1.728f, 2.846f));
             let _e2617 = q_7;
             let _e2618 = q_7;
-            if (dot(_e2617, _e2618) < 0.012998f) {
+            if (dot(_e2617, _e2618) < 0.012726f) {
                 {
                     let _e2622 = n_2;
                     let _e2623 = j_2;
                     if (_e2622 == _e2623) {
                         {
-                            A_2 = vec4<f32>(1.76f, 3.248f, 0.095f, 0.073f);
-                            C_2 = vec4<f32>(0.614f, 0.79f, 1.656f, 0.129f);
+                            A_2 = vec4<f32>(1.728f, 2.846f, 0.094f, 0.072f);
+                            C_2 = vec4<f32>(-0.237f, 0.972f, 1.678f, 0.124f);
                             T = vec2<f32>(2f, 0.215f);
                         }
                     }
@@ -2765,18 +2817,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2641 = p_23;
-            q_7 = (_e2641 - vec2<f32>(1.772f, 2.952f));
+            q_7 = (_e2641 - vec2<f32>(1.765f, 2.911f));
             let _e2646 = q_7;
             let _e2647 = q_7;
-            if (dot(_e2646, _e2647) < 0.012726f) {
+            if (dot(_e2646, _e2647) < 0.008762f) {
                 {
                     let _e2651 = n_2;
                     let _e2652 = j_2;
                     if (_e2651 == _e2652) {
                         {
-                            A_2 = vec4<f32>(1.772f, 2.952f, 0.094f, 0.072f);
-                            C_2 = vec4<f32>(-0.836f, 0.549f, 1.614f, 0.11f);
-                            T = vec2<f32>(1f, 0.8331f);
+                            A_2 = vec4<f32>(1.765f, 2.911f, 0.078f, 0.06f);
+                            C_2 = vec4<f32>(-0.644f, 0.765f, 1.672f, 0.109f);
+                            T = vec2<f32>(0f, 0.8331f);
                         }
                     }
                     let _e2667 = n_2;
@@ -2784,17 +2836,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2670 = p_23;
-            q_7 = (_e2670 - vec2<f32>(1.793f, 3.025f));
+            q_7 = (_e2670 - vec2<f32>(1.768f, 2.972f));
             let _e2675 = q_7;
             let _e2676 = q_7;
-            if (dot(_e2675, _e2676) < 0.03028f) {
+            if (dot(_e2675, _e2676) < 0.019379f) {
                 {
                     let _e2680 = n_2;
                     let _e2681 = j_2;
                     if (_e2680 == _e2681) {
                         {
-                            A_2 = vec4<f32>(1.793f, 3.025f, 0.145f, 0.112f);
-                            C_2 = vec4<f32>(-0.276f, 0.961f, 1.597f, 0.15f);
+                            A_2 = vec4<f32>(1.768f, 2.972f, 0.116f, 0.089f);
+                            C_2 = vec4<f32>(0.689f, 0.724f, 1.66f, 0.141f);
                             T = vec2<f32>(2f, 0.4511f);
                         }
                     }
@@ -2803,18 +2855,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2699 = p_23;
-            q_7 = (_e2699 - vec2<f32>(1.845f, 3.117f));
+            q_7 = (_e2699 - vec2<f32>(1.832f, 3.139f));
             let _e2704 = q_7;
             let _e2705 = q_7;
-            if (dot(_e2704, _e2705) < 0.009449f) {
+            if (dot(_e2704, _e2705) < 0.011926f) {
                 {
                     let _e2709 = n_2;
                     let _e2710 = j_2;
                     if (_e2709 == _e2710) {
                         {
-                            A_2 = vec4<f32>(1.845f, 3.117f, 0.081f, 0.063f);
-                            C_2 = vec4<f32>(-0.795f, 0.606f, 1.594f, 0.109f);
-                            T = vec2<f32>(0f, 0.0691f);
+                            A_2 = vec4<f32>(1.832f, 3.139f, 0.091f, 0.07f);
+                            C_2 = vec4<f32>(0.989f, 0.149f, 1.701f, 0.11f);
+                            T = vec2<f32>(2f, 0.0691f);
                         }
                     }
                     let _e2725 = n_2;
@@ -2822,17 +2874,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2728 = p_23;
-            q_7 = (_e2728 - vec2<f32>(1.892f, 3.233f));
+            q_7 = (_e2728 - vec2<f32>(1.657f, 2.437f));
             let _e2733 = q_7;
             let _e2734 = q_7;
-            if (dot(_e2733, _e2734) < 0.013832f) {
+            if (dot(_e2733, _e2734) < 0.032838f) {
                 {
                     let _e2738 = n_2;
                     let _e2739 = j_2;
                     if (_e2738 == _e2739) {
                         {
-                            A_2 = vec4<f32>(1.892f, 3.233f, 0.098f, 0.075f);
-                            C_2 = vec4<f32>(-0.58f, 0.814f, 1.61f, 0.119f);
+                            A_2 = vec4<f32>(1.657f, 2.437f, 0.151f, 0.116f);
+                            C_2 = vec4<f32>(0.041f, 0.999f, 1.619f, 0.132f);
                             T = vec2<f32>(1f, 0.6872f);
                         }
                     }
@@ -2841,17 +2893,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2757 = p_23;
-            q_7 = (_e2757 - vec2<f32>(1.963f, 3.406f));
+            q_7 = (_e2757 - vec2<f32>(1.747f, 2.523f));
             let _e2762 = q_7;
             let _e2763 = q_7;
-            if (dot(_e2762, _e2763) < 0.022503f) {
+            if (dot(_e2762, _e2763) < 0.021086f) {
                 {
                     let _e2767 = n_2;
                     let _e2768 = j_2;
                     if (_e2767 == _e2768) {
                         {
-                            A_2 = vec4<f32>(1.963f, 3.406f, 0.125f, 0.096f);
-                            C_2 = vec4<f32>(-0.208f, 0.978f, 1.596f, 0.141f);
+                            A_2 = vec4<f32>(1.747f, 2.523f, 0.121f, 0.093f);
+                            C_2 = vec4<f32>(0.986f, 0.169f, 1.624f, 0.117f);
                             T = vec2<f32>(2f, 0.3052f);
                         }
                     }
@@ -2860,17 +2912,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2786 = p_23;
-            q_7 = (_e2786 - vec2<f32>(1.829f, 2.894f));
+            q_7 = (_e2786 - vec2<f32>(1.851f, 2.602f));
             let _e2791 = q_7;
             let _e2792 = q_7;
-            if (dot(_e2791, _e2792) < 0.029451f) {
+            if (dot(_e2791, _e2792) < 0.016798f) {
                 {
                     let _e2796 = n_2;
                     let _e2797 = j_2;
                     if (_e2796 == _e2797) {
                         {
-                            A_2 = vec4<f32>(1.829f, 2.894f, 0.143f, 0.11f);
-                            C_2 = vec4<f32>(0.989f, 0.149f, 1.569f, 0.147f);
+                            A_2 = vec4<f32>(1.851f, 2.602f, 0.108f, 0.083f);
+                            C_2 = vec4<f32>(0.949f, 0.315f, 1.621f, 0.112f);
                             T = vec2<f32>(2f, 0.9232f);
                         }
                     }
@@ -2879,17 +2931,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2815 = p_23;
-            q_7 = (_e2815 - vec2<f32>(1.872f, 2.955f));
+            q_7 = (_e2815 - vec2<f32>(1.838f, 2.669f));
             let _e2820 = q_7;
             let _e2821 = q_7;
-            if (dot(_e2820, _e2821) < 0.020739f) {
+            if (dot(_e2820, _e2821) < 0.011666f) {
                 {
                     let _e2825 = n_2;
                     let _e2826 = j_2;
                     if (_e2825 == _e2826) {
                         {
-                            A_2 = vec4<f32>(1.872f, 2.955f, 0.12f, 0.092f);
-                            C_2 = vec4<f32>(0.48f, 0.877f, 1.534f, 0.143f);
+                            A_2 = vec4<f32>(1.838f, 2.669f, 0.09f, 0.07f);
+                            C_2 = vec4<f32>(-0.407f, 0.913f, 1.601f, 0.111f);
                             T = vec2<f32>(2f, 0.5413f);
                         }
                     }
@@ -2898,18 +2950,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2844 = p_23;
-            q_7 = (_e2844 - vec2<f32>(1.944f, 3.051f));
+            q_7 = (_e2844 - vec2<f32>(1.93f, 2.778f));
             let _e2849 = q_7;
             let _e2850 = q_7;
-            if (dot(_e2849, _e2850) < 0.011408f) {
+            if (dot(_e2849, _e2850) < 0.022145f) {
                 {
                     let _e2854 = n_2;
                     let _e2855 = j_2;
                     if (_e2854 == _e2855) {
                         {
-                            A_2 = vec4<f32>(1.944f, 3.051f, 0.089f, 0.069f);
-                            C_2 = vec4<f32>(-0.961f, 0.278f, 1.534f, 0.127f);
-                            T = vec2<f32>(0f, 0.1593f);
+                            A_2 = vec4<f32>(1.93f, 2.778f, 0.124f, 0.095f);
+                            C_2 = vec4<f32>(0.614f, 0.79f, 1.634f, 0.129f);
+                            T = vec2<f32>(2f, 0.1593f);
                         }
                     }
                     let _e2870 = n_2;
@@ -2917,18 +2969,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2873 = p_23;
-            q_7 = (_e2873 - vec2<f32>(1.99f, 3.152f));
+            q_7 = (_e2873 - vec2<f32>(1.867f, 2.489f));
             let _e2878 = q_7;
             let _e2879 = q_7;
-            if (dot(_e2878, _e2879) < 0.009449f) {
+            if (dot(_e2878, _e2879) < 0.021436f) {
                 {
                     let _e2883 = n_2;
                     let _e2884 = j_2;
                     if (_e2883 == _e2884) {
                         {
-                            A_2 = vec4<f32>(1.99f, 3.152f, 0.081f, 0.062f);
-                            C_2 = vec4<f32>(-0.969f, 0.249f, 1.54f, 0.117f);
-                            T = vec2<f32>(0f, 0.7773f);
+                            A_2 = vec4<f32>(1.867f, 2.489f, 0.122f, 0.094f);
+                            C_2 = vec4<f32>(-0.836f, 0.549f, 1.55f, 0.11f);
+                            T = vec2<f32>(1f, 0.7773f);
                         }
                     }
                     let _e2899 = n_2;
@@ -2936,18 +2988,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2902 = p_23;
-            q_7 = (_e2902 - vec2<f32>(2.042f, 3.28f));
+            q_7 = (_e2902 - vec2<f32>(1.949f, 2.56f));
             let _e2907 = q_7;
             let _e2908 = q_7;
-            if (dot(_e2907, _e2908) < 0.031546f) {
+            if (dot(_e2907, _e2908) < 0.051445f) {
                 {
                     let _e2912 = n_2;
                     let _e2913 = j_2;
                     if (_e2912 == _e2913) {
                         {
-                            A_2 = vec4<f32>(2.042f, 3.28f, 0.148f, 0.114f);
-                            C_2 = vec4<f32>(-0.807f, 0.59f, 1.575f, 0.148f);
-                            T = vec2<f32>(1f, 0.3954f);
+                            A_2 = vec4<f32>(1.949f, 2.56f, 0.189f, 0.146f);
+                            C_2 = vec4<f32>(-0.276f, 0.961f, 1.539f, 0.15f);
+                            T = vec2<f32>(2f, 0.3954f);
                         }
                     }
                     let _e2928 = n_2;
@@ -2955,18 +3007,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2931 = p_23;
-            q_7 = (_e2931 - vec2<f32>(2.052f, 3.336f));
+            q_7 = (_e2931 - vec2<f32>(1.989f, 2.65f));
             let _e2936 = q_7;
             let _e2937 = q_7;
-            if (dot(_e2936, _e2937) < 0.007887f) {
+            if (dot(_e2936, _e2937) < 0.016182f) {
                 {
                     let _e2941 = n_2;
                     let _e2942 = j_2;
                     if (_e2941 == _e2942) {
                         {
-                            A_2 = vec4<f32>(2.052f, 3.336f, 0.074f, 0.057f);
-                            C_2 = vec4<f32>(-0.029f, 1f, 1.533f, 0.11f);
-                            T = vec2<f32>(2f, 0.0134f);
+                            A_2 = vec4<f32>(1.989f, 2.65f, 0.106f, 0.082f);
+                            C_2 = vec4<f32>(-0.795f, 0.606f, 1.545f, 0.109f);
+                            T = vec2<f32>(0f, 0.0134f);
                         }
                     }
                     let _e2957 = n_2;
@@ -2974,18 +3026,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2960 = p_23;
-            q_7 = (_e2960 - vec2<f32>(2.09f, 2.967f));
+            q_7 = (_e2960 - vec2<f32>(2.058f, 2.763f));
             let _e2965 = q_7;
             let _e2966 = q_7;
-            if (dot(_e2965, _e2966) < 0.017745f) {
+            if (dot(_e2965, _e2966) < 0.023596f) {
                 {
                     let _e2970 = n_2;
                     let _e2971 = j_2;
                     if (_e2970 == _e2971) {
                         {
-                            A_2 = vec4<f32>(2.09f, 2.967f, 0.111f, 0.085f);
-                            C_2 = vec4<f32>(-0.452f, 0.892f, 1.566f, 0.13f);
-                            T = vec2<f32>(2f, 0.6314f);
+                            A_2 = vec4<f32>(2.058f, 2.763f, 0.128f, 0.098f);
+                            C_2 = vec4<f32>(-0.58f, 0.814f, 1.576f, 0.119f);
+                            T = vec2<f32>(1f, 0.6314f);
                         }
                     }
                     let _e2986 = n_2;
@@ -2993,18 +3045,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e2989 = p_23;
-            q_7 = (_e2989 - vec2<f32>(2.12f, 3.025f));
+            q_7 = (_e2989 - vec2<f32>(2.27f, 2.932f));
             let _e2994 = q_7;
             let _e2995 = q_7;
-            if (dot(_e2994, _e2995) < 0.009922f) {
+            if (dot(_e2994, _e2995) < 0.037797f) {
                 {
                     let _e2999 = n_2;
                     let _e3000 = j_2;
                     if (_e2999 == _e3000) {
                         {
-                            A_2 = vec4<f32>(2.12f, 3.025f, 0.083f, 0.064f);
-                            C_2 = vec4<f32>(-0.949f, 0.316f, 1.521f, 0.124f);
-                            T = vec2<f32>(0f, 0.2495f);
+                            A_2 = vec4<f32>(2.27f, 2.932f, 0.162f, 0.125f);
+                            C_2 = vec4<f32>(-0.208f, 0.978f, 1.575f, 0.141f);
+                            T = vec2<f32>(2f, 0.2495f);
                         }
                     }
                     let _e3015 = n_2;
@@ -3012,17 +3064,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3018 = p_23;
-            q_7 = (_e3018 - vec2<f32>(2.119f, 3.165f));
+            q_7 = (_e3018 - vec2<f32>(1.888f, 2.432f));
             let _e3023 = q_7;
             let _e3024 = q_7;
-            if (dot(_e3023, _e3024) < 0.01219f) {
+            if (dot(_e3023, _e3024) < 0.050362f) {
                 {
                     let _e3028 = n_2;
                     let _e3029 = j_2;
                     if (_e3028 == _e3029) {
                         {
-                            A_2 = vec4<f32>(2.119f, 3.165f, 0.092f, 0.07f);
-                            C_2 = vec4<f32>(0.98f, 0.199f, 1.556f, 0.118f);
+                            A_2 = vec4<f32>(1.888f, 2.432f, 0.187f, 0.144f);
+                            C_2 = vec4<f32>(0.989f, 0.149f, 1.499f, 0.147f);
                             T = vec2<f32>(2f, 0.8675f);
                         }
                     }
@@ -3031,18 +3083,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3047 = p_23;
-            q_7 = (_e3047 - vec2<f32>(2.173f, 3.234f));
+            q_7 = (_e3047 - vec2<f32>(1.982f, 2.492f));
             let _e3052 = q_7;
             let _e3053 = q_7;
-            if (dot(_e3052, _e3053) < 0.009922f) {
+            if (dot(_e3052, _e3053) < 0.035049f) {
                 {
                     let _e3057 = n_2;
                     let _e3058 = j_2;
                     if (_e3057 == _e3058) {
                         {
-                            A_2 = vec4<f32>(2.173f, 3.234f, 0.083f, 0.064f);
-                            C_2 = vec4<f32>(-0.605f, 0.797f, 1.521f, 0.124f);
-                            T = vec2<f32>(0f, 0.4855f);
+                            A_2 = vec4<f32>(1.982f, 2.492f, 0.156f, 0.12f);
+                            C_2 = vec4<f32>(0.48f, 0.877f, 1.464f, 0.143f);
+                            T = vec2<f32>(2f, 0.4855f);
                         }
                     }
                     let _e3073 = n_2;
@@ -3050,18 +3102,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3076 = p_23;
-            q_7 = (_e3076 - vec2<f32>(2.154f, 2.818f));
+            q_7 = (_e3076 - vec2<f32>(2.133f, 2.586f));
             let _e3081 = q_7;
             let _e3082 = q_7;
-            if (dot(_e3081, _e3082) < 0.026248f) {
+            if (dot(_e3081, _e3082) < 0.019715f) {
                 {
                     let _e3086 = n_2;
                     let _e3087 = j_2;
                     if (_e3086 == _e3087) {
                         {
-                            A_2 = vec4<f32>(2.154f, 2.818f, 0.135f, 0.104f);
-                            C_2 = vec4<f32>(0.873f, 0.488f, 1.485f, 0.142f);
-                            T = vec2<f32>(1f, 0.1036f);
+                            A_2 = vec4<f32>(2.133f, 2.586f, 0.117f, 0.09f);
+                            C_2 = vec4<f32>(-0.961f, 0.278f, 1.464f, 0.127f);
+                            T = vec2<f32>(0f, 0.1036f);
                         }
                     }
                     let _e3102 = n_2;
@@ -3069,18 +3121,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3105 = p_23;
-            q_7 = (_e3105 - vec2<f32>(2.202f, 2.913f));
+            q_7 = (_e3105 - vec2<f32>(2.109f, 2.684f));
             let _e3110 = q_7;
             let _e3111 = q_7;
-            if (dot(_e3110, _e3111) < 0.016798f) {
+            if (dot(_e3110, _e3111) < 0.016182f) {
                 {
                     let _e3115 = n_2;
                     let _e3116 = j_2;
                     if (_e3115 == _e3116) {
                         {
-                            A_2 = vec4<f32>(2.202f, 2.913f, 0.108f, 0.083f);
-                            C_2 = vec4<f32>(-0.099f, 0.995f, 1.477f, 0.129f);
-                            T = vec2<f32>(2f, 0.7216f);
+                            A_2 = vec4<f32>(2.109f, 2.684f, 0.106f, 0.081f);
+                            C_2 = vec4<f32>(-0.969f, 0.249f, 1.47f, 0.117f);
+                            T = vec2<f32>(0f, 0.7216f);
                         }
                     }
                     let _e3131 = n_2;
@@ -3088,18 +3140,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3134 = p_23;
-            q_7 = (_e3134 - vec2<f32>(2.224f, 2.997f));
+            q_7 = (_e3134 - vec2<f32>(2.258f, 2.809f));
             let _e3139 = q_7;
             let _e3140 = q_7;
-            if (dot(_e3139, _e3140) < 0.021789f) {
+            if (dot(_e3139, _e3140) < 0.053646f) {
                 {
                     let _e3144 = n_2;
                     let _e3145 = j_2;
                     if (_e3144 == _e3145) {
                         {
-                            A_2 = vec4<f32>(2.224f, 2.997f, 0.123f, 0.094f);
-                            C_2 = vec4<f32>(0.071f, 0.997f, 1.459f, 0.141f);
-                            T = vec2<f32>(2f, 0.3396f);
+                            A_2 = vec4<f32>(2.258f, 2.809f, 0.193f, 0.148f);
+                            C_2 = vec4<f32>(-0.807f, 0.59f, 1.505f, 0.148f);
+                            T = vec2<f32>(1f, 0.3396f);
                         }
                     }
                     let _e3160 = n_2;
@@ -3107,17 +3159,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3163 = p_23;
-            q_7 = (_e3163 - vec2<f32>(2.234f, 3.097f));
+            q_7 = (_e3163 - vec2<f32>(2.313f, 2.864f));
             let _e3168 = q_7;
             let _e3169 = q_7;
-            if (dot(_e3168, _e3169) < 0.008988f) {
+            if (dot(_e3168, _e3169) < 0.013273f) {
                 {
                     let _e3173 = n_2;
                     let _e3174 = j_2;
                     if (_e3173 == _e3174) {
                         {
-                            A_2 = vec4<f32>(2.234f, 3.097f, 0.079f, 0.061f);
-                            C_2 = vec4<f32>(0.949f, 0.315f, 1.454f, 0.111f);
+                            A_2 = vec4<f32>(2.313f, 2.864f, 0.096f, 0.074f);
+                            C_2 = vec4<f32>(-0.029f, 1f, 1.463f, 0.11f);
                             T = vec2<f32>(2f, 0.9577f);
                         }
                     }
@@ -3126,17 +3178,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3192 = p_23;
-            q_7 = (_e3192 - vec2<f32>(2.288f, 3.209f));
+            q_7 = (_e3192 - vec2<f32>(2.683f, 2.285f));
             let _e3197 = q_7;
             let _e3198 = q_7;
-            if (dot(_e3197, _e3198) < 0.013832f) {
+            if (dot(_e3197, _e3198) < 0.015577f) {
                 {
                     let _e3202 = n_2;
                     let _e3203 = j_2;
                     if (_e3202 == _e3203) {
                         {
-                            A_2 = vec4<f32>(2.288f, 3.209f, 0.098f, 0.075f);
-                            C_2 = vec4<f32>(0.051f, 0.999f, 1.461f, 0.127f);
+                            A_2 = vec4<f32>(2.683f, 2.285f, 0.104f, 0.08f);
+                            C_2 = vec4<f32>(-0.452f, 0.892f, 1.381f, 0.13f);
                             T = vec2<f32>(2f, 0.5757f);
                         }
                     }
@@ -3145,18 +3197,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3221 = p_23;
-            q_7 = (_e3221 - vec2<f32>(2.317f, 3.327f));
+            q_7 = (_e3221 - vec2<f32>(2.843f, 2.328f));
             let _e3226 = q_7;
             let _e3227 = q_7;
-            if (dot(_e3226, _e3227) < 0.017426f) {
+            if (dot(_e3226, _e3227) < 0.008762f) {
                 {
                     let _e3231 = n_2;
                     let _e3232 = j_2;
                     if (_e3231 == _e3232) {
                         {
-                            A_2 = vec4<f32>(2.317f, 3.327f, 0.11f, 0.085f);
-                            C_2 = vec4<f32>(0.399f, 0.917f, 1.473f, 0.131f);
-                            T = vec2<f32>(2f, 0.1937f);
+                            A_2 = vec4<f32>(2.843f, 2.328f, 0.078f, 0.06f);
+                            C_2 = vec4<f32>(-0.949f, 0.316f, 1.327f, 0.124f);
+                            T = vec2<f32>(0f, 0.1937f);
                         }
                     }
                     let _e3247 = n_2;
@@ -3164,18 +3216,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3250 = p_23;
-            q_7 = (_e3250 - vec2<f32>(2.31f, 2.72f));
+            q_7 = (_e3250 - vec2<f32>(2.904f, 2.433f));
             let _e3255 = q_7;
             let _e3256 = q_7;
-            if (dot(_e3255, _e3256) < 0.007887f) {
+            if (dot(_e3255, _e3256) < 0.010652f) {
                 {
                     let _e3260 = n_2;
                     let _e3261 = j_2;
                     if (_e3260 == _e3261) {
                         {
-                            A_2 = vec4<f32>(2.31f, 2.72f, 0.074f, 0.057f);
-                            C_2 = vec4<f32>(-0.966f, 0.259f, 1.375f, 0.109f);
-                            T = vec2<f32>(0f, 0.8118f);
+                            A_2 = vec4<f32>(2.904f, 2.433f, 0.086f, 0.066f);
+                            C_2 = vec4<f32>(0.98f, 0.199f, 1.341f, 0.118f);
+                            T = vec2<f32>(2f, 0.8118f);
                         }
                     }
                     let _e3276 = n_2;
@@ -3183,17 +3235,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3279 = p_23;
-            q_7 = (_e3279 - vec2<f32>(2.345f, 2.86f));
+            q_7 = (_e3279 - vec2<f32>(2.968f, 2.484f));
             let _e3284 = q_7;
             let _e3285 = q_7;
-            if (dot(_e3284, _e3285) < 0.020739f) {
+            if (dot(_e3284, _e3285) < 0.008762f) {
                 {
                     let _e3289 = n_2;
                     let _e3290 = j_2;
                     if (_e3289 == _e3290) {
                         {
-                            A_2 = vec4<f32>(2.345f, 2.86f, 0.12f, 0.092f);
-                            C_2 = vec4<f32>(-0.777f, 0.63f, 1.41f, 0.136f);
+                            A_2 = vec4<f32>(2.968f, 2.484f, 0.078f, 0.06f);
+                            C_2 = vec4<f32>(-0.605f, 0.797f, 1.296f, 0.124f);
                             T = vec2<f32>(0f, 0.4298f);
                         }
                     }
@@ -3202,18 +3254,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3308 = p_23;
-            q_7 = (_e3308 - vec2<f32>(2.338f, 2.931f));
+            q_7 = (_e3308 - vec2<f32>(2.641f, 2.173f));
             let _e3313 = q_7;
             let _e3314 = q_7;
-            if (dot(_e3313, _e3314) < 0.008762f) {
+            if (dot(_e3313, _e3314) < 0.023596f) {
                 {
                     let _e3318 = n_2;
                     let _e3319 = j_2;
                     if (_e3318 == _e3319) {
                         {
-                            A_2 = vec4<f32>(2.338f, 2.931f, 0.078f, 0.06f);
-                            C_2 = vec4<f32>(0.718f, 0.696f, 1.377f, 0.115f);
-                            T = vec2<f32>(2f, 0.0478f);
+                            A_2 = vec4<f32>(2.641f, 2.173f, 0.128f, 0.098f);
+                            C_2 = vec4<f32>(0.873f, 0.488f, 1.349f, 0.142f);
+                            T = vec2<f32>(1f, 0.0478f);
                         }
                     }
                     let _e3334 = n_2;
@@ -3221,18 +3273,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3337 = p_23;
-            q_7 = (_e3337 - vec2<f32>(2.393f, 3.025f));
+            q_7 = (_e3337 - vec2<f32>(2.703f, 2.244f));
             let _e3342 = q_7;
             let _e3343 = q_7;
-            if (dot(_e3342, _e3343) < 0.007675f) {
+            if (dot(_e3342, _e3343) < 0.014984f) {
                 {
                     let _e3347 = n_2;
                     let _e3348 = j_2;
                     if (_e3347 == _e3348) {
                         {
-                            A_2 = vec4<f32>(2.393f, 3.025f, 0.073f, 0.056f);
-                            C_2 = vec4<f32>(-0.731f, 0.683f, 1.366f, 0.115f);
-                            T = vec2<f32>(0f, 0.6659f);
+                            A_2 = vec4<f32>(2.703f, 2.244f, 0.102f, 0.079f);
+                            C_2 = vec4<f32>(-0.099f, 0.995f, 1.335f, 0.129f);
+                            T = vec2<f32>(2f, 0.6659f);
                         }
                     }
                     let _e3363 = n_2;
@@ -3240,17 +3292,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3366 = p_23;
-            q_7 = (_e3366 - vec2<f32>(2.413f, 3.131f));
+            q_7 = (_e3366 - vec2<f32>(2.838f, 2.307f));
             let _e3371 = q_7;
             let _e3372 = q_7;
-            if (dot(_e3371, _e3372) < 0.007466f) {
+            if (dot(_e3371, _e3372) < 0.019379f) {
                 {
                     let _e3376 = n_2;
                     let _e3377 = j_2;
                     if (_e3376 == _e3377) {
                         {
-                            A_2 = vec4<f32>(2.413f, 3.131f, 0.072f, 0.055f);
-                            C_2 = vec4<f32>(-0.099f, 0.995f, 1.368f, 0.112f);
+                            A_2 = vec4<f32>(2.838f, 2.307f, 0.116f, 0.089f);
+                            C_2 = vec4<f32>(0.071f, 0.997f, 1.321f, 0.141f);
                             T = vec2<f32>(2f, 0.2839f);
                         }
                     }
@@ -3259,17 +3311,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3395 = p_23;
-            q_7 = (_e3395 - vec2<f32>(2.447f, 3.271f));
+            q_7 = (_e3395 - vec2<f32>(2.963f, 2.382f));
             let _e3400 = q_7;
             let _e3401 = q_7;
-            if (dot(_e3400, _e3401) < 0.026248f) {
+            if (dot(_e3400, _e3401) < 0.008101f) {
                 {
                     let _e3405 = n_2;
                     let _e3406 = j_2;
                     if (_e3405 == _e3406) {
                         {
-                            A_2 = vec4<f32>(2.447f, 3.271f, 0.135f, 0.104f);
-                            C_2 = vec4<f32>(0.353f, 0.936f, 1.401f, 0.145f);
+                            A_2 = vec4<f32>(2.963f, 2.382f, 0.075f, 0.058f);
+                            C_2 = vec4<f32>(0.949f, 0.315f, 1.31f, 0.111f);
                             T = vec2<f32>(2f, 0.9019f);
                         }
                     }
@@ -3278,17 +3330,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3424 = p_23;
-            q_7 = (_e3424 - vec2<f32>(2.576f, 2.859f));
+            q_7 = (_e3424 - vec2<f32>(3.033f, 2.465f));
             let _e3429 = q_7;
             let _e3430 = q_7;
-            if (dot(_e3429, _e3430) < 0.015878f) {
+            if (dot(_e3429, _e3430) < 0.01219f) {
                 {
                     let _e3434 = n_2;
                     let _e3435 = j_2;
                     if (_e3434 == _e3435) {
                         {
-                            A_2 = vec4<f32>(2.576f, 2.859f, 0.105f, 0.081f);
-                            C_2 = vec4<f32>(0.986f, 0.169f, 1.405f, 0.129f);
+                            A_2 = vec4<f32>(3.033f, 2.465f, 0.092f, 0.071f);
+                            C_2 = vec4<f32>(0.051f, 0.999f, 1.299f, 0.127f);
                             T = vec2<f32>(2f, 0.52f);
                         }
                     }
@@ -3297,18 +3349,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3453 = p_23;
-            q_7 = (_e3453 - vec2<f32>(2.638f, 2.969f));
+            q_7 = (_e3453 - vec2<f32>(3.08f, 2.554f));
             let _e3458 = q_7;
             let _e3459 = q_7;
-            if (dot(_e3458, _e3459) < 0.016182f) {
+            if (dot(_e3458, _e3459) < 0.015577f) {
                 {
                     let _e3463 = n_2;
                     let _e3464 = j_2;
                     if (_e3463 == _e3464) {
                         {
-                            A_2 = vec4<f32>(2.638f, 2.969f, 0.106f, 0.081f);
-                            C_2 = vec4<f32>(0.858f, 0.514f, 1.421f, 0.125f);
-                            T = vec2<f32>(1f, 0.138f);
+                            A_2 = vec4<f32>(3.08f, 2.554f, 0.104f, 0.08f);
+                            C_2 = vec4<f32>(0.399f, 0.917f, 1.288f, 0.131f);
+                            T = vec2<f32>(2f, 0.138f);
                         }
                     }
                     let _e3479 = n_2;
@@ -3316,17 +3368,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3482 = p_23;
-            q_7 = (_e3482 - vec2<f32>(2.697f, 3.014f));
+            q_7 = (_e3482 - vec2<f32>(2.719f, 2.1f));
             let _e3487 = q_7;
             let _e3488 = q_7;
-            if (dot(_e3487, _e3488) < 0.008319f) {
+            if (dot(_e3487, _e3488) < 0.006857f) {
                 {
                     let _e3492 = n_2;
                     let _e3493 = j_2;
                     if (_e3492 == _e3493) {
                         {
-                            A_2 = vec4<f32>(2.697f, 3.014f, 0.076f, 0.059f);
-                            C_2 = vec4<f32>(-0.92f, 0.391f, 1.368f, 0.12f);
+                            A_2 = vec4<f32>(2.719f, 2.1f, 0.069f, 0.053f);
+                            C_2 = vec4<f32>(-0.966f, 0.259f, 1.345f, 0.109f);
                             T = vec2<f32>(0f, 0.756f);
                         }
                     }
@@ -3335,17 +3387,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3511 = p_23;
-            q_7 = (_e3511 - vec2<f32>(2.625f, 2.623f));
+            q_7 = (_e3511 - vec2<f32>(2.775f, 2.205f));
             let _e3516 = q_7;
             let _e3517 = q_7;
-            if (dot(_e3516, _e3517) < 0.028633f) {
+            if (dot(_e3516, _e3517) < 0.01839f) {
                 {
                     let _e3521 = n_2;
                     let _e3522 = j_2;
                     if (_e3521 == _e3522) {
                         {
-                            A_2 = vec4<f32>(2.625f, 2.623f, 0.141f, 0.108f);
-                            C_2 = vec4<f32>(-0.966f, 0.259f, 1.327f, 0.147f);
+                            A_2 = vec4<f32>(2.775f, 2.205f, 0.113f, 0.087f);
+                            C_2 = vec4<f32>(-0.777f, 0.63f, 1.38f, 0.136f);
                             T = vec2<f32>(0f, 0.3741f);
                         }
                     }
@@ -3354,18 +3406,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3540 = p_23;
-            q_7 = (_e3540 - vec2<f32>(2.671f, 2.72f));
+            q_7 = (_e3540 - vec2<f32>(2.778f, 2.257f));
             let _e3545 = q_7;
             let _e3546 = q_7;
-            if (dot(_e3545, _e3546) < 0.017111f) {
+            if (dot(_e3545, _e3546) < 0.007887f) {
                 {
                     let _e3550 = n_2;
                     let _e3551 = j_2;
                     if (_e3550 == _e3551) {
                         {
-                            A_2 = vec4<f32>(2.671f, 2.72f, 0.109f, 0.084f);
-                            C_2 = vec4<f32>(-0.928f, 0.372f, 1.329f, 0.131f);
-                            T = vec2<f32>(0f, 0.9921f);
+                            A_2 = vec4<f32>(2.778f, 2.257f, 0.074f, 0.057f);
+                            C_2 = vec4<f32>(0.718f, 0.696f, 1.347f, 0.115f);
+                            T = vec2<f32>(2f, 0.9921f);
                         }
                     }
                     let _e3566 = n_2;
@@ -3373,18 +3425,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3569 = p_23;
-            q_7 = (_e3569 - vec2<f32>(2.676f, 2.78f));
+            q_7 = (_e3569 - vec2<f32>(3.005f, 2.328f));
             let _e3574 = q_7;
             let _e3575 = q_7;
-            if (dot(_e3574, _e3575) < 0.009922f) {
+            if (dot(_e3574, _e3575) < 0.006857f) {
                 {
                     let _e3579 = n_2;
                     let _e3580 = j_2;
                     if (_e3579 == _e3580) {
                         {
-                            A_2 = vec4<f32>(2.676f, 2.78f, 0.083f, 0.064f);
-                            C_2 = vec4<f32>(0.296f, 0.955f, 1.3f, 0.124f);
-                            T = vec2<f32>(2f, 0.6101f);
+                            A_2 = vec4<f32>(3.005f, 2.328f, 0.069f, 0.053f);
+                            C_2 = vec4<f32>(-0.731f, 0.683f, 1.336f, 0.115f);
+                            T = vec2<f32>(0f, 0.6101f);
                         }
                     }
                     let _e3595 = n_2;
@@ -3392,17 +3444,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3598 = p_23;
-            q_7 = (_e3598 - vec2<f32>(2.71f, 2.876f));
+            q_7 = (_e3598 - vec2<f32>(3.083f, 2.407f));
             let _e3603 = q_7;
             let _e3604 = q_7;
-            if (dot(_e3603, _e3604) < 0.007887f) {
+            if (dot(_e3603, _e3604) < 0.006659f) {
                 {
                     let _e3608 = n_2;
                     let _e3609 = j_2;
                     if (_e3608 == _e3609) {
                         {
-                            A_2 = vec4<f32>(2.71f, 2.876f, 0.074f, 0.057f);
-                            C_2 = vec4<f32>(0.921f, 0.389f, 1.301f, 0.114f);
+                            A_2 = vec4<f32>(3.083f, 2.407f, 0.068f, 0.052f);
+                            C_2 = vec4<f32>(-0.099f, 0.995f, 1.338f, 0.112f);
                             T = vec2<f32>(2f, 0.2282f);
                         }
                     }
@@ -3411,17 +3463,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3627 = p_23;
-            q_7 = (_e3627 - vec2<f32>(2.753f, 2.965f));
+            q_7 = (_e3627 - vec2<f32>(3.138f, 2.511f));
             let _e3632 = q_7;
             let _e3633 = q_7;
-            if (dot(_e3632, _e3633) < 0.006857f) {
+            if (dot(_e3632, _e3633) < 0.023596f) {
                 {
                     let _e3637 = n_2;
                     let _e3638 = j_2;
                     if (_e3637 == _e3638) {
                         {
-                            A_2 = vec4<f32>(2.753f, 2.965f, 0.069f, 0.053f);
-                            C_2 = vec4<f32>(0.943f, 0.333f, 1.296f, 0.111f);
+                            A_2 = vec4<f32>(3.138f, 2.511f, 0.128f, 0.098f);
+                            C_2 = vec4<f32>(0.353f, 0.936f, 1.371f, 0.145f);
                             T = vec2<f32>(2f, 0.8462f);
                         }
                     }
@@ -3430,17 +3482,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3656 = p_23;
-            q_7 = (_e3656 - vec2<f32>(2.708f, 2.582f));
+            q_7 = (_e3656 - vec2<f32>(2.928f, 2.406f));
             let _e3661 = q_7;
             let _e3662 = q_7;
-            if (dot(_e3661, _e3662) < 0.011153f) {
+            if (dot(_e3661, _e3662) < 0.021086f) {
                 {
                     let _e3666 = n_2;
                     let _e3667 = j_2;
                     if (_e3666 == _e3667) {
                         {
-                            A_2 = vec4<f32>(2.708f, 2.582f, 0.088f, 0.068f);
-                            C_2 = vec4<f32>(0.16f, 0.987f, 1.288f, 0.11f);
+                            A_2 = vec4<f32>(2.928f, 2.406f, 0.121f, 0.093f);
+                            C_2 = vec4<f32>(0.986f, 0.169f, 1.324f, 0.129f);
                             T = vec2<f32>(2f, 0.4642f);
                         }
                     }
@@ -3449,18 +3501,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3685 = p_23;
-            q_7 = (_e3685 - vec2<f32>(2.739f, 2.667f));
+            q_7 = (_e3685 - vec2<f32>(2.895f, 2.518f));
             let _e3690 = q_7;
             let _e3691 = q_7;
-            if (dot(_e3690, _e3691) < 0.016798f) {
+            if (dot(_e3690, _e3691) < 0.021789f) {
                 {
                     let _e3695 = n_2;
                     let _e3696 = j_2;
                     if (_e3695 == _e3696) {
                         {
-                            A_2 = vec4<f32>(2.739f, 2.667f, 0.108f, 0.083f);
-                            C_2 = vec4<f32>(0.778f, 0.629f, 1.277f, 0.132f);
-                            T = vec2<f32>(2f, 0.0823f);
+                            A_2 = vec4<f32>(2.895f, 2.518f, 0.123f, 0.094f);
+                            C_2 = vec4<f32>(0.858f, 0.514f, 1.358f, 0.125f);
+                            T = vec2<f32>(1f, 0.0823f);
                         }
                     }
                     let _e3711 = n_2;
@@ -3468,18 +3520,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3714 = p_23;
-            q_7 = (_e3714 - vec2<f32>(2.824f, 2.777f));
+            q_7 = (_e3714 - vec2<f32>(2.916f, 2.563f));
             let _e3719 = q_7;
             let _e3720 = q_7;
-            if (dot(_e3719, _e3720) < 0.011666f) {
+            if (dot(_e3719, _e3720) < 0.011408f) {
                 {
                     let _e3724 = n_2;
                     let _e3725 = j_2;
                     if (_e3724 == _e3725) {
                         {
-                            A_2 = vec4<f32>(2.824f, 2.777f, 0.09f, 0.069f);
-                            C_2 = vec4<f32>(-0.789f, 0.614f, 1.293f, 0.109f);
-                            T = vec2<f32>(1f, 0.7003f);
+                            A_2 = vec4<f32>(2.916f, 2.563f, 0.089f, 0.068f);
+                            C_2 = vec4<f32>(-0.92f, 0.391f, 1.313f, 0.12f);
+                            T = vec2<f32>(0f, 0.7003f);
                         }
                     }
                     let _e3740 = n_2;
@@ -3487,18 +3539,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3743 = p_23;
-            q_7 = (_e3743 - vec2<f32>(2.841f, 2.833f));
+            q_7 = (_e3743 - vec2<f32>(3.174f, 2.168f));
             let _e3748 = q_7;
             let _e3749 = q_7;
-            if (dot(_e3748, _e3749) < 0.016182f) {
+            if (dot(_e3748, _e3749) < 0.038736f) {
                 {
                     let _e3753 = n_2;
                     let _e3754 = j_2;
                     if (_e3753 == _e3754) {
                         {
-                            A_2 = vec4<f32>(2.841f, 2.833f, 0.106f, 0.082f);
-                            C_2 = vec4<f32>(-0.285f, 0.958f, 1.252f, 0.137f);
-                            T = vec2<f32>(2f, 0.3184f);
+                            A_2 = vec4<f32>(3.174f, 2.168f, 0.164f, 0.126f);
+                            C_2 = vec4<f32>(-0.966f, 0.259f, 1.227f, 0.147f);
+                            T = vec2<f32>(0f, 0.3184f);
                         }
                     }
                     let _e3769 = n_2;
@@ -3506,18 +3558,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3772 = p_23;
-            q_7 = (_e3772 - vec2<f32>(2.902f, 2.956f));
+            q_7 = (_e3772 - vec2<f32>(3.137f, 2.266f));
             let _e3777 = q_7;
             let _e3778 = q_7;
-            if (dot(_e3777, _e3778) < 0.016489f) {
+            if (dot(_e3777, _e3778) < 0.023229f) {
                 {
                     let _e3782 = n_2;
                     let _e3783 = j_2;
                     if (_e3782 == _e3783) {
                         {
-                            A_2 = vec4<f32>(2.902f, 2.956f, 0.107f, 0.083f);
-                            C_2 = vec4<f32>(-0.217f, 0.976f, 1.282f, 0.13f);
-                            T = vec2<f32>(2f, 0.9364f);
+                            A_2 = vec4<f32>(3.137f, 2.266f, 0.127f, 0.097f);
+                            C_2 = vec4<f32>(-0.928f, 0.372f, 1.24f, 0.131f);
+                            T = vec2<f32>(0f, 0.9364f);
                         }
                     }
                     let _e3798 = n_2;
@@ -3525,18 +3577,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3801 = p_23;
-            q_7 = (_e3801 - vec2<f32>(2.96f, 3.061f));
+            q_7 = (_e3801 - vec2<f32>(3.091f, 2.326f));
             let _e3806 = q_7;
             let _e3807 = q_7;
-            if (dot(_e3806, _e3807) < 0.011926f) {
+            if (dot(_e3806, _e3807) < 0.013551f) {
                 {
                     let _e3811 = n_2;
                     let _e3812 = j_2;
                     if (_e3811 == _e3812) {
                         {
-                            A_2 = vec4<f32>(2.96f, 3.061f, 0.091f, 0.07f);
-                            C_2 = vec4<f32>(-0.564f, 0.826f, 1.293f, 0.111f);
-                            T = vec2<f32>(1f, 0.5544f);
+                            A_2 = vec4<f32>(3.091f, 2.326f, 0.097f, 0.074f);
+                            C_2 = vec4<f32>(0.296f, 0.955f, 1.224f, 0.124f);
+                            T = vec2<f32>(2f, 0.5544f);
                         }
                     }
                     let _e3827 = n_2;
@@ -3544,17 +3596,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3830 = p_23;
-            q_7 = (_e3830 - vec2<f32>(2.88f, 2.34f));
+            q_7 = (_e3830 - vec2<f32>(3.043f, 2.424f));
             let _e3835 = q_7;
             let _e3836 = q_7;
-            if (dot(_e3835, _e3836) < 0.017111f) {
+            if (dot(_e3835, _e3836) < 0.010405f) {
                 {
                     let _e3840 = n_2;
                     let _e3841 = j_2;
                     if (_e3840 == _e3841) {
                         {
-                            A_2 = vec4<f32>(2.88f, 2.34f, 0.109f, 0.084f);
-                            C_2 = vec4<f32>(0.831f, 0.556f, 1.258f, 0.136f);
+                            A_2 = vec4<f32>(3.043f, 2.424f, 0.085f, 0.066f);
+                            C_2 = vec4<f32>(0.921f, 0.389f, 1.235f, 0.114f);
                             T = vec2<f32>(2f, 0.1725f);
                         }
                     }
@@ -3563,18 +3615,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3859 = p_23;
-            q_7 = (_e3859 - vec2<f32>(2.938f, 2.494f));
+            q_7 = (_e3859 - vec2<f32>(3.01f, 2.514f));
             let _e3864 = q_7;
             let _e3865 = q_7;
-            if (dot(_e3864, _e3865) < 0.031121f) {
+            if (dot(_e3864, _e3865) < 0.009217f) {
                 {
                     let _e3869 = n_2;
                     let _e3870 = j_2;
                     if (_e3869 == _e3870) {
                         {
-                            A_2 = vec4<f32>(2.938f, 2.494f, 0.147f, 0.113f);
-                            C_2 = vec4<f32>(-0.159f, 0.987f, 1.29f, 0.147f);
-                            T = vec2<f32>(1f, 0.7905f);
+                            A_2 = vec4<f32>(3.01f, 2.514f, 0.08f, 0.061f);
+                            C_2 = vec4<f32>(0.943f, 0.333f, 1.238f, 0.111f);
+                            T = vec2<f32>(2f, 0.7905f);
                         }
                     }
                     let _e3885 = n_2;
@@ -3582,17 +3634,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3888 = p_23;
-            q_7 = (_e3888 - vec2<f32>(2.966f, 2.683f));
+            q_7 = (_e3888 - vec2<f32>(3.286f, 2.126f));
             let _e3893 = q_7;
             let _e3894 = q_7;
-            if (dot(_e3893, _e3894) < 0.021086f) {
+            if (dot(_e3893, _e3894) < 0.014984f) {
                 {
                     let _e3898 = n_2;
                     let _e3899 = j_2;
                     if (_e3898 == _e3899) {
                         {
-                            A_2 = vec4<f32>(2.966f, 2.683f, 0.121f, 0.093f);
-                            C_2 = vec4<f32>(0.814f, 0.581f, 1.253f, 0.143f);
+                            A_2 = vec4<f32>(3.286f, 2.126f, 0.102f, 0.079f);
+                            C_2 = vec4<f32>(0.16f, 0.987f, 1.238f, 0.11f);
                             T = vec2<f32>(2f, 0.4085f);
                         }
                     }
@@ -3601,18 +3653,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3917 = p_23;
-            q_7 = (_e3917 - vec2<f32>(3.029f, 2.783f));
+            q_7 = (_e3917 - vec2<f32>(3.244f, 2.212f));
             let _e3922 = q_7;
             let _e3923 = q_7;
-            if (dot(_e3922, _e3923) < 0.020395f) {
+            if (dot(_e3922, _e3923) < 0.022503f) {
                 {
                     let _e3927 = n_2;
                     let _e3928 = j_2;
                     if (_e3927 == _e3928) {
                         {
-                            A_2 = vec4<f32>(3.029f, 2.783f, 0.119f, 0.092f);
-                            C_2 = vec4<f32>(-0.971f, 0.239f, 1.239f, 0.145f);
-                            T = vec2<f32>(0f, 0.0266f);
+                            A_2 = vec4<f32>(3.244f, 2.212f, 0.125f, 0.096f);
+                            C_2 = vec4<f32>(0.778f, 0.629f, 1.227f, 0.132f);
+                            T = vec2<f32>(2f, 0.0266f);
                         }
                     }
                     let _e3943 = n_2;
@@ -3620,18 +3672,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3946 = p_23;
-            q_7 = (_e3946 - vec2<f32>(3.058f, 2.908f));
+            q_7 = (_e3946 - vec2<f32>(3.235f, 2.324f));
             let _e3951 = q_7;
             let _e3952 = q_7;
-            if (dot(_e3951, _e3952) < 0.021789f) {
+            if (dot(_e3951, _e3952) < 0.015878f) {
                 {
                     let _e3956 = n_2;
                     let _e3957 = j_2;
                     if (_e3956 == _e3957) {
                         {
-                            A_2 = vec4<f32>(3.058f, 2.908f, 0.123f, 0.095f);
-                            C_2 = vec4<f32>(-0.912f, 0.409f, 1.246f, 0.145f);
-                            T = vec2<f32>(0f, 0.6446f);
+                            A_2 = vec4<f32>(3.235f, 2.324f, 0.105f, 0.08f);
+                            C_2 = vec4<f32>(-0.789f, 0.614f, 1.243f, 0.109f);
+                            T = vec2<f32>(1f, 0.6446f);
                         }
                     }
                     let _e3972 = n_2;
@@ -3639,17 +3691,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e3975 = p_23;
-            q_7 = (_e3975 - vec2<f32>(3.062f, 2.509f));
+            q_7 = (_e3975 - vec2<f32>(3.205f, 2.38f));
             let _e3980 = q_7;
             let _e3981 = q_7;
-            if (dot(_e3980, _e3981) < 0.017745f) {
+            if (dot(_e3980, _e3981) < 0.021789f) {
                 {
                     let _e3985 = n_2;
                     let _e3986 = j_2;
                     if (_e3985 == _e3986) {
                         {
-                            A_2 = vec4<f32>(3.062f, 2.509f, 0.111f, 0.085f);
-                            C_2 = vec4<f32>(0.582f, 0.813f, 1.175f, 0.138f);
+                            A_2 = vec4<f32>(3.205f, 2.38f, 0.123f, 0.095f);
+                            C_2 = vec4<f32>(-0.285f, 0.958f, 1.202f, 0.137f);
                             T = vec2<f32>(2f, 0.2626f);
                         }
                     }
@@ -3658,17 +3710,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4004 = p_23;
-            q_7 = (_e4004 - vec2<f32>(3.106f, 2.639f));
+            q_7 = (_e4004 - vec2<f32>(3.16f, 2.504f));
             let _e4009 = q_7;
             let _e4010 = q_7;
-            if (dot(_e4009, _e4010) < 0.011666f) {
+            if (dot(_e4009, _e4010) < 0.022145f) {
                 {
                     let _e4014 = n_2;
                     let _e4015 = j_2;
                     if (_e4014 == _e4015) {
                         {
-                            A_2 = vec4<f32>(3.106f, 2.639f, 0.09f, 0.069f);
-                            C_2 = vec4<f32>(-0.049f, 0.999f, 1.185f, 0.121f);
+                            A_2 = vec4<f32>(3.16f, 2.504f, 0.124f, 0.096f);
+                            C_2 = vec4<f32>(-0.217f, 0.976f, 1.232f, 0.13f);
                             T = vec2<f32>(2f, 0.8807f);
                         }
                     }
@@ -3677,18 +3729,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4033 = p_23;
-            q_7 = (_e4033 - vec2<f32>(3.103f, 2.728f));
+            q_7 = (_e4033 - vec2<f32>(3.13f, 2.611f));
             let _e4038 = q_7;
             let _e4039 = q_7;
-            if (dot(_e4038, _e4039) < 0.007466f) {
+            if (dot(_e4038, _e4039) < 0.015878f) {
                 {
                     let _e4043 = n_2;
                     let _e4044 = j_2;
                     if (_e4043 == _e4044) {
                         {
-                            A_2 = vec4<f32>(3.103f, 2.728f, 0.072f, 0.055f);
-                            C_2 = vec4<f32>(0.997f, 0.08f, 1.166f, 0.112f);
-                            T = vec2<f32>(2f, 0.4987f);
+                            A_2 = vec4<f32>(3.13f, 2.611f, 0.105f, 0.081f);
+                            C_2 = vec4<f32>(-0.564f, 0.826f, 1.243f, 0.111f);
+                            T = vec2<f32>(1f, 0.4987f);
                         }
                     }
                     let _e4059 = n_2;
@@ -3696,17 +3748,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4062 = p_23;
-            q_7 = (_e4062 - vec2<f32>(3.163f, 2.873f));
+            q_7 = (_e4062 - vec2<f32>(3.001f, 2.078f));
             let _e4067 = q_7;
             let _e4068 = q_7;
-            if (dot(_e4067, _e4068) < 0.018066f) {
+            if (dot(_e4067, _e4068) < 0.016182f) {
                 {
                     let _e4072 = n_2;
                     let _e4073 = j_2;
                     if (_e4072 == _e4073) {
                         {
-                            A_2 = vec4<f32>(3.163f, 2.873f, 0.112f, 0.086f);
-                            C_2 = vec4<f32>(0.021f, 1f, 1.186f, 0.136f);
+                            A_2 = vec4<f32>(3.001f, 2.078f, 0.106f, 0.081f);
+                            C_2 = vec4<f32>(0.831f, 0.556f, 1.21f, 0.136f);
                             T = vec2<f32>(2f, 0.1167f);
                         }
                     }
@@ -3715,18 +3767,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4091 = p_23;
-            q_7 = (_e4091 - vec2<f32>(3.204f, 2.976f));
+            q_7 = (_e4091 - vec2<f32>(3.104f, 2.246f));
             let _e4096 = q_7;
             let _e4097 = q_7;
-            if (dot(_e4096, _e4097) < 0.008319f) {
+            if (dot(_e4096, _e4097) < 0.02904f) {
                 {
                     let _e4101 = n_2;
                     let _e4102 = j_2;
                     if (_e4101 == _e4102) {
                         {
-                            A_2 = vec4<f32>(3.204f, 2.976f, 0.076f, 0.059f);
-                            C_2 = vec4<f32>(-0.77f, 0.638f, 1.177f, 0.11f);
-                            T = vec2<f32>(0f, 0.7348f);
+                            A_2 = vec4<f32>(3.104f, 2.246f, 0.142f, 0.11f);
+                            C_2 = vec4<f32>(-0.159f, 0.987f, 1.216f, 0.147f);
+                            T = vec2<f32>(1f, 0.7348f);
                         }
                     }
                     let _e4117 = n_2;
@@ -3734,17 +3786,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4120 = p_23;
-            q_7 = (_e4120 - vec2<f32>(3.171f, 2.352f));
+            q_7 = (_e4120 - vec2<f32>(3.329f, 2.454f));
             let _e4125 = q_7;
             let _e4126 = q_7;
-            if (dot(_e4125, _e4126) < 0.011666f) {
+            if (dot(_e4125, _e4126) < 0.019715f) {
                 {
                     let _e4130 = n_2;
                     let _e4131 = j_2;
                     if (_e4130 == _e4131) {
                         {
-                            A_2 = vec4<f32>(3.171f, 2.352f, 0.09f, 0.069f);
-                            C_2 = vec4<f32>(0.471f, 0.882f, 1.133f, 0.12f);
+                            A_2 = vec4<f32>(3.329f, 2.454f, 0.117f, 0.09f);
+                            C_2 = vec4<f32>(0.814f, 0.581f, 1.145f, 0.143f);
                             T = vec2<f32>(2f, 0.3528f);
                         }
                     }
@@ -3753,18 +3805,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4149 = p_23;
-            q_7 = (_e4149 - vec2<f32>(3.195f, 2.471f));
+            q_7 = (_e4149 - vec2<f32>(3.422f, 2.563f));
             let _e4154 = q_7;
             let _e4155 = q_7;
-            if (dot(_e4154, _e4155) < 0.024715f) {
+            if (dot(_e4154, _e4155) < 0.019047f) {
                 {
                     let _e4159 = n_2;
                     let _e4160 = j_2;
                     if (_e4159 == _e4160) {
                         {
-                            A_2 = vec4<f32>(3.195f, 2.471f, 0.131f, 0.101f);
-                            C_2 = vec4<f32>(0.765f, 0.644f, 1.136f, 0.144f);
-                            T = vec2<f32>(2f, 0.9708f);
+                            A_2 = vec4<f32>(3.422f, 2.563f, 0.115f, 0.089f);
+                            C_2 = vec4<f32>(-0.971f, 0.239f, 1.114f, 0.145f);
+                            T = vec2<f32>(0f, 0.9708f);
                         }
                     }
                     let _e4175 = n_2;
@@ -3772,17 +3824,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4178 = p_23;
-            q_7 = (_e4178 - vec2<f32>(3.278f, 2.671f));
+            q_7 = (_e4178 - vec2<f32>(3.487f, 2.699f));
             let _e4183 = q_7;
             let _e4184 = q_7;
-            if (dot(_e4183, _e4184) < 0.009922f) {
+            if (dot(_e4183, _e4184) < 0.020395f) {
                 {
                     let _e4188 = n_2;
                     let _e4189 = j_2;
                     if (_e4188 == _e4189) {
                         {
-                            A_2 = vec4<f32>(3.278f, 2.671f, 0.083f, 0.063f);
-                            C_2 = vec4<f32>(-0.891f, 0.454f, 1.108f, 0.123f);
+                            A_2 = vec4<f32>(3.487f, 2.699f, 0.119f, 0.091f);
+                            C_2 = vec4<f32>(-0.912f, 0.409f, 1.099f, 0.145f);
                             T = vec2<f32>(0f, 0.5889f);
                         }
                     }
@@ -3791,17 +3843,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4207 = p_23;
-            q_7 = (_e4207 - vec2<f32>(3.313f, 2.915f));
+            q_7 = (_e4207 - vec2<f32>(3.192f, 2.263f));
             let _e4212 = q_7;
             let _e4213 = q_7;
-            if (dot(_e4212, _e4213) < 0.020053f) {
+            if (dot(_e4212, _e4213) < 0.016798f) {
                 {
                     let _e4217 = n_2;
                     let _e4218 = j_2;
                     if (_e4217 == _e4218) {
                         {
-                            A_2 = vec4<f32>(3.313f, 2.915f, 0.118f, 0.091f);
-                            C_2 = vec4<f32>(0.39f, 0.921f, 1.117f, 0.142f);
+                            A_2 = vec4<f32>(3.192f, 2.263f, 0.108f, 0.083f);
+                            C_2 = vec4<f32>(0.582f, 0.813f, 1.138f, 0.138f);
                             T = vec2<f32>(2f, 0.2069f);
                         }
                     }
@@ -3810,17 +3862,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4236 = p_23;
-            q_7 = (_e4236 - vec2<f32>(3.296f, 2.089f));
+            q_7 = (_e4236 - vec2<f32>(3.345f, 2.405f));
             let _e4241 = q_7;
             let _e4242 = q_7;
-            if (dot(_e4241, _e4242) < 0.019715f) {
+            if (dot(_e4241, _e4242) < 0.010901f) {
                 {
                     let _e4246 = n_2;
                     let _e4247 = j_2;
                     if (_e4246 == _e4247) {
                         {
-                            A_2 = vec4<f32>(3.296f, 2.089f, 0.117f, 0.09f);
-                            C_2 = vec4<f32>(0.436f, 0.9f, 1.117f, 0.143f);
+                            A_2 = vec4<f32>(3.345f, 2.405f, 0.087f, 0.067f);
+                            C_2 = vec4<f32>(-0.049f, 0.999f, 1.127f, 0.121f);
                             T = vec2<f32>(2f, 0.8249f);
                         }
                     }
@@ -3829,18 +3881,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4265 = p_23;
-            q_7 = (_e4265 - vec2<f32>(3.403f, 2.256f));
+            q_7 = (_e4265 - vec2<f32>(3.437f, 2.503f));
             let _e4270 = q_7;
             let _e4271 = q_7;
-            if (dot(_e4270, _e4271) < 0.026248f) {
+            if (dot(_e4270, _e4271) < 0.007057f) {
                 {
                     let _e4275 = n_2;
                     let _e4276 = j_2;
                     if (_e4275 == _e4276) {
                         {
-                            A_2 = vec4<f32>(3.403f, 2.256f, 0.135f, 0.104f);
-                            C_2 = vec4<f32>(-0.989f, 0.151f, 1.154f, 0.143f);
-                            T = vec2<f32>(0f, 0.443f);
+                            A_2 = vec4<f32>(3.437f, 2.503f, 0.07f, 0.054f);
+                            C_2 = vec4<f32>(0.997f, 0.08f, 1.111f, 0.112f);
+                            T = vec2<f32>(2f, 0.443f);
                         }
                     }
                     let _e4291 = n_2;
@@ -3848,18 +3900,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4294 = p_23;
-            q_7 = (_e4294 - vec2<f32>(3.45f, 2.362f));
+            q_7 = (_e4294 - vec2<f32>(3.541f, 2.661f));
             let _e4299 = q_7;
             let _e4300 = q_7;
-            if (dot(_e4299, _e4300) < 0.013832f) {
+            if (dot(_e4299, _e4300) < 0.016798f) {
                 {
                     let _e4304 = n_2;
                     let _e4305 = j_2;
                     if (_e4304 == _e4305) {
                         {
-                            A_2 = vec4<f32>(3.45f, 2.362f, 0.098f, 0.075f);
-                            C_2 = vec4<f32>(-0.978f, 0.21f, 1.141f, 0.126f);
-                            T = vec2<f32>(0f, 0.061f);
+                            A_2 = vec4<f32>(3.541f, 2.661f, 0.108f, 0.083f);
+                            C_2 = vec4<f32>(0.021f, 1f, 1.1f, 0.136f);
+                            T = vec2<f32>(2f, 0.061f);
                         }
                     }
                     let _e4320 = n_2;
@@ -3867,18 +3919,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4323 = p_23;
-            q_7 = (_e4323 - vec2<f32>(3.484f, 2.471f));
+            q_7 = (_e4323 - vec2<f32>(3.612f, 2.774f));
             let _e4328 = q_7;
             let _e4329 = q_7;
-            if (dot(_e4328, _e4329) < 0.027826f) {
+            if (dot(_e4328, _e4329) < 0.007887f) {
                 {
                     let _e4333 = n_2;
                     let _e4334 = j_2;
                     if (_e4333 == _e4334) {
                         {
-                            A_2 = vec4<f32>(3.484f, 2.471f, 0.139f, 0.107f);
-                            C_2 = vec4<f32>(-0.479f, 0.878f, 1.13f, 0.149f);
-                            T = vec2<f32>(2f, 0.679f);
+                            A_2 = vec4<f32>(3.612f, 2.774f, 0.074f, 0.057f);
+                            C_2 = vec4<f32>(-0.77f, 0.638f, 1.087f, 0.11f);
+                            T = vec2<f32>(0f, 0.679f);
                         }
                     }
                     let _e4349 = n_2;
@@ -3886,17 +3938,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4352 = p_23;
-            q_7 = (_e4352 - vec2<f32>(3.524f, 2.617f));
+            q_7 = (_e4352 - vec2<f32>(3.196f, 2.091f));
             let _e4357 = q_7;
             let _e4358 = q_7;
-            if (dot(_e4357, _e4358) < 0.014115f) {
+            if (dot(_e4357, _e4358) < 0.010901f) {
                 {
                     let _e4362 = n_2;
                     let _e4363 = j_2;
                     if (_e4362 == _e4363) {
                         {
-                            A_2 = vec4<f32>(3.524f, 2.617f, 0.099f, 0.076f);
-                            C_2 = vec4<f32>(0.868f, 0.497f, 1.149f, 0.124f);
+                            A_2 = vec4<f32>(3.196f, 2.091f, 0.087f, 0.067f);
+                            C_2 = vec4<f32>(0.471f, 0.882f, 1.163f, 0.12f);
                             T = vec2<f32>(2f, 0.2971f);
                         }
                     }
@@ -3905,18 +3957,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4381 = p_23;
-            q_7 = (_e4381 - vec2<f32>(3.478f, 2.203f));
+            q_7 = (_e4381 - vec2<f32>(3.255f, 2.221f));
             let _e4386 = q_7;
             let _e4387 = q_7;
-            if (dot(_e4386, _e4387) < 0.01219f) {
+            if (dot(_e4386, _e4387) < 0.023229f) {
                 {
                     let _e4391 = n_2;
                     let _e4392 = j_2;
                     if (_e4391 == _e4392) {
                         {
-                            A_2 = vec4<f32>(3.478f, 2.203f, 0.092f, 0.071f);
-                            C_2 = vec4<f32>(-0.059f, 0.998f, 1.078f, 0.111f);
-                            T = vec2<f32>(1f, 0.9151f);
+                            A_2 = vec4<f32>(3.255f, 2.221f, 0.127f, 0.097f);
+                            C_2 = vec4<f32>(0.765f, 0.644f, 1.166f, 0.144f);
+                            T = vec2<f32>(2f, 0.9151f);
                         }
                     }
                     let _e4407 = n_2;
@@ -3924,18 +3976,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4410 = p_23;
-            q_7 = (_e4410 - vec2<f32>(3.525f, 2.301f));
+            q_7 = (_e4410 - vec2<f32>(3.529f, 2.44f));
             let _e4415 = q_7;
             let _e4416 = q_7;
-            if (dot(_e4415, _e4416) < 0.011153f) {
+            if (dot(_e4415, _e4416) < 0.009217f) {
                 {
                     let _e4420 = n_2;
                     let _e4421 = j_2;
                     if (_e4420 == _e4421) {
                         {
-                            A_2 = vec4<f32>(3.525f, 2.301f, 0.088f, 0.068f);
-                            C_2 = vec4<f32>(-0.237f, 0.972f, 1.063f, 0.117f);
-                            T = vec2<f32>(2f, 0.5331f);
+                            A_2 = vec4<f32>(3.529f, 2.44f, 0.08f, 0.061f);
+                            C_2 = vec4<f32>(-0.891f, 0.454f, 1.138f, 0.123f);
+                            T = vec2<f32>(0f, 0.5331f);
                         }
                     }
                     let _e4436 = n_2;
@@ -3943,18 +3995,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4439 = p_23;
-            q_7 = (_e4439 - vec2<f32>(3.58f, 2.408f));
+            q_7 = (_e4439 - vec2<f32>(3.645f, 2.706f));
             let _e4444 = q_7;
             let _e4445 = q_7;
-            if (dot(_e4444, _e4445) < 0.027031f) {
+            if (dot(_e4444, _e4445) < 0.019047f) {
                 {
                     let _e4449 = n_2;
                     let _e4450 = j_2;
                     if (_e4449 == _e4450) {
                         {
-                            A_2 = vec4<f32>(3.58f, 2.408f, 0.137f, 0.105f);
-                            C_2 = vec4<f32>(-0.644f, 0.765f, 1.053f, 0.149f);
-                            T = vec2<f32>(0f, 0.1512f);
+                            A_2 = vec4<f32>(3.645f, 2.706f, 0.115f, 0.088f);
+                            C_2 = vec4<f32>(0.39f, 0.921f, 1.147f, 0.142f);
+                            T = vec2<f32>(2f, 0.1512f);
                         }
                     }
                     let _e4465 = n_2;
@@ -3962,17 +4014,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4468 = p_23;
-            q_7 = (_e4468 - vec2<f32>(3.599f, 2.503f));
+            q_7 = (_e4468 - vec2<f32>(3.943f, 2.058f));
             let _e4473 = q_7;
             let _e4474 = q_7;
-            if (dot(_e4473, _e4474) < 0.011153f) {
+            if (dot(_e4473, _e4474) < 0.038736f) {
                 {
                     let _e4478 = n_2;
                     let _e4479 = j_2;
                     if (_e4478 == _e4479) {
                         {
-                            A_2 = vec4<f32>(3.599f, 2.503f, 0.088f, 0.068f);
-                            C_2 = vec4<f32>(0.689f, 0.724f, 1.035f, 0.13f);
+                            A_2 = vec4<f32>(3.943f, 2.058f, 0.164f, 0.126f);
+                            C_2 = vec4<f32>(0.436f, 0.9f, 0.959f, 0.143f);
                             T = vec2<f32>(2f, 0.7692f);
                         }
                     }
@@ -3981,18 +4033,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4497 = p_23;
-            q_7 = (_e4497 - vec2<f32>(3.684f, 2.684f));
+            q_7 = (_e4497 - vec2<f32>(4.015f, 2.176f));
             let _e4502 = q_7;
             let _e4503 = q_7;
-            if (dot(_e4502, _e4503) < 0.011153f) {
+            if (dot(_e4502, _e4503) < 0.051445f) {
                 {
                     let _e4507 = n_2;
                     let _e4508 = j_2;
                     if (_e4507 == _e4508) {
                         {
-                            A_2 = vec4<f32>(3.684f, 2.684f, 0.088f, 0.068f);
-                            C_2 = vec4<f32>(0.54f, 0.841f, 1.073f, 0.108f);
-                            T = vec2<f32>(2f, 0.3872f);
+                            A_2 = vec4<f32>(4.015f, 2.176f, 0.189f, 0.145f);
+                            C_2 = vec4<f32>(-0.989f, 0.151f, 1.005f, 0.143f);
+                            T = vec2<f32>(0f, 0.3872f);
                         }
                     }
                     let _e4523 = n_2;
@@ -4000,18 +4052,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4526 = p_23;
-            q_7 = (_e4526 - vec2<f32>(3.543f, 2.103f));
+            q_7 = (_e4526 - vec2<f32>(4.041f, 2.25f));
             let _e4531 = q_7;
             let _e4532 = q_7;
-            if (dot(_e4531, _e4532) < 0.012726f) {
+            if (dot(_e4531, _e4532) < 0.027031f) {
                 {
                     let _e4536 = n_2;
                     let _e4537 = j_2;
                     if (_e4536 == _e4537) {
                         {
-                            A_2 = vec4<f32>(3.543f, 2.103f, 0.094f, 0.072f);
-                            C_2 = vec4<f32>(0.882f, 0.471f, 1.004f, 0.127f);
-                            T = vec2<f32>(2f, 0.0053f);
+                            A_2 = vec4<f32>(4.041f, 2.25f, 0.137f, 0.106f);
+                            C_2 = vec4<f32>(-0.978f, 0.21f, 0.998f, 0.126f);
+                            T = vec2<f32>(0f, 0.0053f);
                         }
                     }
                     let _e4552 = n_2;
@@ -4019,17 +4071,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4555 = p_23;
-            q_7 = (_e4555 - vec2<f32>(3.616f, 2.249f));
+            q_7 = (_e4555 - vec2<f32>(4.053f, 2.327f));
             let _e4560 = q_7;
             let _e4561 = q_7;
-            if (dot(_e4560, _e4561) < 0.02904f) {
+            if (dot(_e4560, _e4561) < 0.054203f) {
                 {
                     let _e4565 = n_2;
                     let _e4566 = j_2;
                     if (_e4565 == _e4566) {
                         {
-                            A_2 = vec4<f32>(3.616f, 2.249f, 0.142f, 0.109f);
-                            C_2 = vec4<f32>(0.54f, 0.841f, 1.023f, 0.147f);
+                            A_2 = vec4<f32>(4.053f, 2.327f, 0.194f, 0.149f);
+                            C_2 = vec4<f32>(-0.479f, 0.878f, 0.993f, 0.149f);
                             T = vec2<f32>(2f, 0.6233f);
                         }
                     }
@@ -4038,17 +4090,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4584 = p_23;
-            q_7 = (_e4584 - vec2<f32>(3.71f, 2.471f));
+            q_7 = (_e4584 - vec2<f32>(4.063f, 2.429f));
             let _e4589 = q_7;
             let _e4590 = q_7;
-            if (dot(_e4589, _e4590) < 0.008988f) {
+            if (dot(_e4589, _e4590) < 0.027427f) {
                 {
                     let _e4594 = n_2;
                     let _e4595 = j_2;
                     if (_e4594 == _e4595) {
                         {
-                            A_2 = vec4<f32>(3.71f, 2.471f, 0.079f, 0.06f);
-                            C_2 = vec4<f32>(0.814f, 0.581f, 1.005f, 0.11f);
+                            A_2 = vec4<f32>(4.063f, 2.429f, 0.138f, 0.107f);
+                            C_2 = vec4<f32>(0.868f, 0.497f, 1.021f, 0.124f);
                             T = vec2<f32>(2f, 0.2413f);
                         }
                     }
@@ -4057,18 +4109,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4613 = p_23;
-            q_7 = (_e4613 - vec2<f32>(3.764f, 2.6f));
+            q_7 = (_e4613 - vec2<f32>(4.105f, 2.138f));
             let _e4618 = q_7;
             let _e4619 = q_7;
-            if (dot(_e4618, _e4619) < 0.021086f) {
+            if (dot(_e4618, _e4619) < 0.023966f) {
                 {
                     let _e4623 = n_2;
                     let _e4624 = j_2;
                     if (_e4623 == _e4624) {
                         {
-                            A_2 = vec4<f32>(3.764f, 2.6f, 0.121f, 0.093f);
-                            C_2 = vec4<f32>(0.925f, 0.38f, 1.01f, 0.14f);
-                            T = vec2<f32>(2f, 0.8594f);
+                            A_2 = vec4<f32>(4.105f, 2.138f, 0.129f, 0.1f);
+                            C_2 = vec4<f32>(-0.059f, 0.998f, 0.916f, 0.111f);
+                            T = vec2<f32>(1f, 0.8594f);
                         }
                     }
                     let _e4639 = n_2;
@@ -4076,17 +4128,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4642 = p_23;
-            q_7 = (_e4642 - vec2<f32>(3.844f, 2.745f));
+            q_7 = (_e4642 - vec2<f32>(4.132f, 2.207f));
             let _e4647 = q_7;
             let _e4648 = q_7;
-            if (dot(_e4647, _e4648) < 0.016798f) {
+            if (dot(_e4647, _e4648) < 0.022145f) {
                 {
                     let _e4652 = n_2;
                     let _e4653 = j_2;
                     if (_e4652 == _e4653) {
                         {
-                            A_2 = vec4<f32>(3.844f, 2.745f, 0.108f, 0.083f);
-                            C_2 = vec4<f32>(0.306f, 0.952f, 1.029f, 0.129f);
+                            A_2 = vec4<f32>(4.132f, 2.207f, 0.124f, 0.095f);
+                            C_2 = vec4<f32>(-0.237f, 0.972f, 0.9f, 0.117f);
                             T = vec2<f32>(2f, 0.4774f);
                         }
                     }
@@ -4095,17 +4147,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4671 = p_23;
-            q_7 = (_e4671 - vec2<f32>(3.777f, 1.96f));
+            q_7 = (_e4671 - vec2<f32>(4.166f, 2.282f));
             let _e4676 = q_7;
             let _e4677 = q_7;
-            if (dot(_e4676, _e4677) < 0.012456f) {
+            if (dot(_e4676, _e4677) < 0.05254f) {
                 {
                     let _e4681 = n_2;
                     let _e4682 = j_2;
                     if (_e4681 == _e4682) {
                         {
-                            A_2 = vec4<f32>(3.777f, 1.96f, 0.093f, 0.072f);
-                            C_2 = vec4<f32>(-0.836f, 0.549f, 0.989f, 0.129f);
+                            A_2 = vec4<f32>(4.166f, 2.282f, 0.191f, 0.147f);
+                            C_2 = vec4<f32>(-0.644f, 0.765f, 0.891f, 0.149f);
                             T = vec2<f32>(0f, 0.0954f);
                         }
                     }
@@ -4114,18 +4166,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4700 = p_23;
-            q_7 = (_e4700 - vec2<f32>(3.825f, 2.109f));
+            q_7 = (_e4700 - vec2<f32>(4.166f, 2.349f));
             let _e4705 = q_7;
             let _e4706 = q_7;
-            if (dot(_e4705, _e4706) < 0.028633f) {
+            if (dot(_e4705, _e4706) < 0.022145f) {
                 {
                     let _e4710 = n_2;
                     let _e4711 = j_2;
                     if (_e4710 == _e4711) {
                         {
-                            A_2 = vec4<f32>(3.825f, 2.109f, 0.141f, 0.109f);
-                            C_2 = vec4<f32>(-0.276f, 0.961f, 1.032f, 0.144f);
-                            T = vec2<f32>(1f, 0.7135f);
+                            A_2 = vec4<f32>(4.166f, 2.349f, 0.124f, 0.095f);
+                            C_2 = vec4<f32>(0.689f, 0.724f, 0.871f, 0.13f);
+                            T = vec2<f32>(2f, 0.7135f);
                         }
                     }
                     let _e4726 = n_2;
@@ -4133,18 +4185,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4729 = p_23;
-            q_7 = (_e4729 - vec2<f32>(3.873f, 2.203f));
+            q_7 = (_e4729 - vec2<f32>(4.213f, 2.476f));
             let _e4734 = q_7;
             let _e4735 = q_7;
-            if (dot(_e4734, _e4735) < 0.012726f) {
+            if (dot(_e4734, _e4735) < 0.021789f) {
                 {
                     let _e4739 = n_2;
                     let _e4740 = j_2;
                     if (_e4739 == _e4740) {
                         {
-                            A_2 = vec4<f32>(3.873f, 2.203f, 0.094f, 0.072f);
-                            C_2 = vec4<f32>(-0.795f, 0.606f, 1.023f, 0.118f);
-                            T = vec2<f32>(0f, 0.3315f);
+                            A_2 = vec4<f32>(4.213f, 2.476f, 0.123f, 0.095f);
+                            C_2 = vec4<f32>(0.54f, 0.841f, 0.93f, 0.108f);
+                            T = vec2<f32>(2f, 0.3315f);
                         }
                     }
                     let _e4755 = n_2;
@@ -4152,18 +4204,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4758 = p_23;
-            q_7 = (_e4758 - vec2<f32>(3.905f, 2.297f));
+            q_7 = (_e4758 - vec2<f32>(4.196f, 2.068f));
             let _e4763 = q_7;
             let _e4764 = q_7;
-            if (dot(_e4763, _e4764) < 0.017426f) {
+            if (dot(_e4763, _e4764) < 0.025094f) {
                 {
                     let _e4768 = n_2;
                     let _e4769 = j_2;
                     if (_e4768 == _e4769) {
                         {
-                            A_2 = vec4<f32>(3.905f, 2.297f, 0.11f, 0.085f);
-                            C_2 = vec4<f32>(-0.58f, 0.814f, 1.012f, 0.133f);
-                            T = vec2<f32>(0f, 0.9495f);
+                            A_2 = vec4<f32>(4.196f, 2.068f, 0.132f, 0.101f);
+                            C_2 = vec4<f32>(0.882f, 0.471f, 0.804f, 0.127f);
+                            T = vec2<f32>(2f, 0.9495f);
                         }
                     }
                     let _e4784 = n_2;
@@ -4171,17 +4223,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4787 = p_23;
-            q_7 = (_e4787 - vec2<f32>(3.975f, 2.488f));
+            q_7 = (_e4787 - vec2<f32>(4.24f, 2.17f));
             let _e4792 = q_7;
             let _e4793 = q_7;
-            if (dot(_e4792, _e4793) < 0.011408f) {
+            if (dot(_e4792, _e4793) < 0.056462f) {
                 {
                     let _e4797 = n_2;
                     let _e4798 = j_2;
                     if (_e4797 == _e4798) {
                         {
-                            A_2 = vec4<f32>(3.975f, 2.488f, 0.089f, 0.069f);
-                            C_2 = vec4<f32>(-0.208f, 0.978f, 0.996f, 0.124f);
+                            A_2 = vec4<f32>(4.24f, 2.17f, 0.198f, 0.152f);
+                            C_2 = vec4<f32>(0.54f, 0.841f, 0.823f, 0.147f);
                             T = vec2<f32>(2f, 0.5676f);
                         }
                     }
@@ -4190,17 +4242,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4816 = p_23;
-            q_7 = (_e4816 - vec2<f32>(3.9f, 2.034f));
+            q_7 = (_e4816 - vec2<f32>(4.289f, 2.327f));
             let _e4821 = q_7;
             let _e4822 = q_7;
-            if (dot(_e4821, _e4822) < 0.013273f) {
+            if (dot(_e4821, _e4822) < 0.017426f) {
                 {
                     let _e4826 = n_2;
                     let _e4827 = j_2;
                     if (_e4826 == _e4827) {
                         {
-                            A_2 = vec4<f32>(3.9f, 2.034f, 0.096f, 0.074f);
-                            C_2 = vec4<f32>(0.989f, 0.149f, 0.908f, 0.124f);
+                            A_2 = vec4<f32>(4.289f, 2.327f, 0.11f, 0.085f);
+                            C_2 = vec4<f32>(0.814f, 0.581f, 0.805f, 0.11f);
                             T = vec2<f32>(2f, 0.1856f);
                         }
                     }
@@ -4209,17 +4261,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4845 = p_23;
-            q_7 = (_e4845 - vec2<f32>(3.951f, 2.123f));
+            q_7 = (_e4845 - vec2<f32>(4.317f, 2.417f));
             let _e4850 = q_7;
             let _e4851 = q_7;
-            if (dot(_e4850, _e4851) < 0.014984f) {
+            if (dot(_e4850, _e4851) < 0.041134f) {
                 {
                     let _e4855 = n_2;
                     let _e4856 = j_2;
                     if (_e4855 == _e4856) {
                         {
-                            A_2 = vec4<f32>(3.951f, 2.123f, 0.102f, 0.078f);
-                            C_2 = vec4<f32>(0.48f, 0.877f, 0.891f, 0.133f);
+                            A_2 = vec4<f32>(4.317f, 2.417f, 0.169f, 0.13f);
+                            C_2 = vec4<f32>(0.925f, 0.38f, 0.81f, 0.14f);
                             T = vec2<f32>(2f, 0.8036f);
                         }
                     }
@@ -4228,18 +4280,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4874 = p_23;
-            q_7 = (_e4874 - vec2<f32>(4.028f, 2.24f));
+            q_7 = (_e4874 - vec2<f32>(4.367f, 2.519f));
             let _e4879 = q_7;
             let _e4880 = q_7;
-            if (dot(_e4879, _e4880) < 0.013551f) {
+            if (dot(_e4879, _e4880) < 0.032838f) {
                 {
                     let _e4884 = n_2;
                     let _e4885 = j_2;
                     if (_e4884 == _e4885) {
                         {
-                            A_2 = vec4<f32>(4.028f, 2.24f, 0.097f, 0.074f);
-                            C_2 = vec4<f32>(-0.961f, 0.278f, 0.905f, 0.126f);
-                            T = vec2<f32>(0f, 0.4217f);
+                            A_2 = vec4<f32>(4.367f, 2.519f, 0.151f, 0.116f);
+                            C_2 = vec4<f32>(0.306f, 0.952f, 0.829f, 0.129f);
+                            T = vec2<f32>(2f, 0.4217f);
                         }
                     }
                     let _e4900 = n_2;
@@ -4247,17 +4299,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4903 = p_23;
-            q_7 = (_e4903 - vec2<f32>(4.058f, 2.315f));
+            q_7 = (_e4903 - vec2<f32>(4.211f, 1.534f));
             let _e4908 = q_7;
             let _e4909 = q_7;
-            if (dot(_e4908, _e4909) < 0.007466f) {
+            if (dot(_e4908, _e4909) < 0.014115f) {
                 {
                     let _e4913 = n_2;
                     let _e4914 = j_2;
                     if (_e4913 == _e4914) {
                         {
-                            A_2 = vec4<f32>(4.058f, 2.315f, 0.072f, 0.056f);
-                            C_2 = vec4<f32>(-0.969f, 0.249f, 0.874f, 0.114f);
+                            A_2 = vec4<f32>(4.211f, 1.534f, 0.099f, 0.076f);
+                            C_2 = vec4<f32>(-0.836f, 0.549f, 0.844f, 0.129f);
                             T = vec2<f32>(0f, 0.0397f);
                         }
                     }
@@ -4266,18 +4318,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4932 = p_23;
-            q_7 = (_e4932 - vec2<f32>(4.137f, 2.565f));
+            q_7 = (_e4932 - vec2<f32>(4.423f, 1.694f));
             let _e4937 = q_7;
             let _e4938 = q_7;
-            if (dot(_e4937, _e4938) < 0.016182f) {
+            if (dot(_e4937, _e4938) < 0.032404f) {
                 {
                     let _e4942 = n_2;
                     let _e4943 = j_2;
                     if (_e4942 == _e4943) {
                         {
-                            A_2 = vec4<f32>(4.137f, 2.565f, 0.106f, 0.082f);
-                            C_2 = vec4<f32>(-0.029f, 1f, 0.92f, 0.129f);
-                            T = vec2<f32>(2f, 0.6577f);
+                            A_2 = vec4<f32>(4.423f, 1.694f, 0.15f, 0.115f);
+                            C_2 = vec4<f32>(-0.276f, 0.961f, 0.852f, 0.144f);
+                            T = vec2<f32>(1f, 0.6577f);
                         }
                     }
                     let _e4958 = n_2;
@@ -4285,17 +4337,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4961 = p_23;
-            q_7 = (_e4961 - vec2<f32>(4.111f, 2.089f));
+            q_7 = (_e4961 - vec2<f32>(4.582f, 1.796f));
             let _e4966 = q_7;
             let _e4967 = q_7;
-            if (dot(_e4966, _e4967) < 0.010901f) {
+            if (dot(_e4966, _e4967) < 0.014402f) {
                 {
                     let _e4971 = n_2;
                     let _e4972 = j_2;
                     if (_e4971 == _e4972) {
                         {
-                            A_2 = vec4<f32>(4.111f, 2.089f, 0.087f, 0.067f);
-                            C_2 = vec4<f32>(-0.916f, 0.4f, 0.808f, 0.115f);
+                            A_2 = vec4<f32>(4.582f, 1.796f, 0.1f, 0.077f);
+                            C_2 = vec4<f32>(-0.795f, 0.606f, 0.821f, 0.118f);
                             T = vec2<f32>(0f, 0.2758f);
                         }
                     }
@@ -4304,18 +4356,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e4990 = p_23;
-            q_7 = (_e4990 - vec2<f32>(4.101f, 2.161f));
+            q_7 = (_e4990 - vec2<f32>(4.831f, 1.896f));
             let _e4995 = q_7;
             let _e4996 = q_7;
-            if (dot(_e4995, _e4996) < 0.016182f) {
+            if (dot(_e4995, _e4996) < 0.019715f) {
                 {
                     let _e5000 = n_2;
                     let _e5001 = j_2;
                     if (_e5000 == _e5001) {
                         {
-                            A_2 = vec4<f32>(4.101f, 2.161f, 0.106f, 0.082f);
-                            C_2 = vec4<f32>(0.929f, 0.371f, 0.777f, 0.138f);
-                            T = vec2<f32>(2f, 0.8938f);
+                            A_2 = vec4<f32>(4.831f, 1.896f, 0.117f, 0.09f);
+                            C_2 = vec4<f32>(-0.58f, 0.814f, 0.788f, 0.133f);
+                            T = vec2<f32>(0f, 0.8938f);
                         }
                     }
                     let _e5016 = n_2;
@@ -4323,17 +4375,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5019 = p_23;
-            q_7 = (_e5019 - vec2<f32>(4.176f, 2.278f));
+            q_7 = (_e5019 - vec2<f32>(5.113f, 2.102f));
             let _e5024 = q_7;
             let _e5025 = q_7;
-            if (dot(_e5024, _e5025) < 0.016182f) {
+            if (dot(_e5024, _e5025) < 0.012998f) {
                 {
                     let _e5029 = n_2;
                     let _e5030 = j_2;
                     if (_e5029 == _e5030) {
                         {
-                            A_2 = vec4<f32>(4.176f, 2.278f, 0.106f, 0.082f);
-                            C_2 = vec4<f32>(-0.505f, 0.863f, 0.79f, 0.135f);
+                            A_2 = vec4<f32>(5.113f, 2.102f, 0.095f, 0.073f);
+                            C_2 = vec4<f32>(-0.208f, 0.978f, 0.727f, 0.124f);
                             T = vec2<f32>(2f, 0.5118f);
                         }
                     }
@@ -4342,17 +4394,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5048 = p_23;
-            q_7 = (_e5048 - vec2<f32>(4.2f, 2.393f));
+            q_7 = (_e5048 - vec2<f32>(4.386f, 1.614f));
             let _e5053 = q_7;
             let _e5054 = q_7;
-            if (dot(_e5053, _e5054) < 0.01219f) {
+            if (dot(_e5053, _e5054) < 0.014984f) {
                 {
                     let _e5058 = n_2;
                     let _e5059 = j_2;
                     if (_e5058 == _e5059) {
                         {
-                            A_2 = vec4<f32>(4.2f, 2.393f, 0.092f, 0.07f);
-                            C_2 = vec4<f32>(0.725f, 0.689f, 0.8f, 0.123f);
+                            A_2 = vec4<f32>(4.386f, 1.614f, 0.102f, 0.078f);
+                            C_2 = vec4<f32>(0.989f, 0.149f, 0.78f, 0.124f);
                             T = vec2<f32>(2f, 0.1299f);
                         }
                     }
@@ -4361,17 +4413,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5077 = p_23;
-            q_7 = (_e5077 - vec2<f32>(4.252f, 2.492f));
+            q_7 = (_e5077 - vec2<f32>(4.535f, 1.709f));
             let _e5082 = q_7;
             let _e5083 = q_7;
-            if (dot(_e5082, _e5083) < 0.011153f) {
+            if (dot(_e5082, _e5083) < 0.016798f) {
                 {
                     let _e5087 = n_2;
                     let _e5088 = j_2;
                     if (_e5087 == _e5088) {
                         {
-                            A_2 = vec4<f32>(4.252f, 2.492f, 0.088f, 0.067f);
-                            C_2 = vec4<f32>(0.061f, 0.998f, 0.795f, 0.121f);
+                            A_2 = vec4<f32>(4.535f, 1.709f, 0.108f, 0.083f);
+                            C_2 = vec4<f32>(0.48f, 0.877f, 0.757f, 0.133f);
                             T = vec2<f32>(2f, 0.7479f);
                         }
                     }
@@ -4380,18 +4432,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5106 = p_23;
-            q_7 = (_e5106 - vec2<f32>(4.308f, 1.833f));
+            q_7 = (_e5106 - vec2<f32>(4.807f, 1.835f));
             let _e5111 = q_7;
             let _e5112 = q_7;
-            if (dot(_e5111, _e5112) < 0.01219f) {
+            if (dot(_e5111, _e5112) < 0.015279f) {
                 {
                     let _e5116 = n_2;
                     let _e5117 = j_2;
                     if (_e5116 == _e5117) {
                         {
-                            A_2 = vec4<f32>(4.308f, 1.833f, 0.092f, 0.071f);
-                            C_2 = vec4<f32>(-0.099f, 0.995f, 0.82f, 0.117f);
-                            T = vec2<f32>(2f, 0.3659f);
+                            A_2 = vec4<f32>(4.807f, 1.835f, 0.103f, 0.079f);
+                            C_2 = vec4<f32>(-0.961f, 0.278f, 0.745f, 0.126f);
+                            T = vec2<f32>(0f, 0.3659f);
                         }
                     }
                     let _e5132 = n_2;
@@ -4399,18 +4451,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5135 = p_23;
-            q_7 = (_e5135 - vec2<f32>(4.334f, 1.915f));
+            q_7 = (_e5135 - vec2<f32>(4.975f, 1.916f));
             let _e5140 = q_7;
             let _e5141 = q_7;
-            if (dot(_e5140, _e5141) < 0.009922f) {
+            if (dot(_e5140, _e5141) < 0.008539f) {
                 {
                     let _e5145 = n_2;
                     let _e5146 = j_2;
                     if (_e5145 == _e5146) {
                         {
-                            A_2 = vec4<f32>(4.334f, 1.915f, 0.083f, 0.064f);
-                            C_2 = vec4<f32>(0.071f, 0.997f, 0.78f, 0.125f);
-                            T = vec2<f32>(2f, 0.984f);
+                            A_2 = vec4<f32>(4.975f, 1.916f, 0.077f, 0.059f);
+                            C_2 = vec4<f32>(-0.969f, 0.249f, 0.722f, 0.114f);
+                            T = vec2<f32>(0f, 0.984f);
                         }
                     }
                     let _e5161 = n_2;
@@ -4418,17 +4470,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5164 = p_23;
-            q_7 = (_e5164 - vec2<f32>(4.439f, 2.214f));
+            q_7 = (_e5164 - vec2<f32>(5.331f, 2.185f));
             let _e5169 = q_7;
             let _e5170 = q_7;
-            if (dot(_e5169, _e5170) < 0.02586f) {
+            if (dot(_e5169, _e5170) < 0.01839f) {
                 {
                     let _e5174 = n_2;
                     let _e5175 = j_2;
                     if (_e5174 == _e5175) {
                         {
-                            A_2 = vec4<f32>(4.439f, 2.214f, 0.134f, 0.103f);
-                            C_2 = vec4<f32>(0.051f, 0.999f, 0.796f, 0.148f);
+                            A_2 = vec4<f32>(5.331f, 2.185f, 0.113f, 0.087f);
+                            C_2 = vec4<f32>(-0.029f, 1f, 0.694f, 0.129f);
                             T = vec2<f32>(2f, 0.602f);
                         }
                     }
@@ -4437,18 +4489,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5193 = p_23;
-            q_7 = (_e5193 - vec2<f32>(4.476f, 2.338f));
+            q_7 = (_e5193 - vec2<f32>(4.617f, 1.673f));
             let _e5198 = q_7;
             let _e5199 = q_7;
-            if (dot(_e5198, _e5199) < 0.025094f) {
+            if (dot(_e5198, _e5199) < 0.012456f) {
                 {
                     let _e5203 = n_2;
                     let _e5204 = j_2;
                     if (_e5203 == _e5204) {
                         {
-                            A_2 = vec4<f32>(4.476f, 2.338f, 0.132f, 0.101f);
-                            C_2 = vec4<f32>(0.399f, 0.917f, 0.786f, 0.149f);
-                            T = vec2<f32>(2f, 0.2201f);
+                            A_2 = vec4<f32>(4.617f, 1.673f, 0.093f, 0.071f);
+                            C_2 = vec4<f32>(-0.916f, 0.4f, 0.758f, 0.115f);
+                            T = vec2<f32>(0f, 0.2201f);
                         }
                     }
                     let _e5219 = n_2;
@@ -4456,18 +4508,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5222 = p_23;
-            q_7 = (_e5222 - vec2<f32>(4.44f, 1.77f));
+            q_7 = (_e5222 - vec2<f32>(4.686f, 1.75f));
             let _e5227 = q_7;
             let _e5228 = q_7;
-            if (dot(_e5227, _e5228) < 0.01219f) {
+            if (dot(_e5227, _e5228) < 0.01839f) {
                 {
                     let _e5232 = n_2;
                     let _e5233 = j_2;
                     if (_e5232 == _e5233) {
                         {
-                            A_2 = vec4<f32>(4.44f, 1.77f, 0.092f, 0.071f);
-                            C_2 = vec4<f32>(-0.966f, 0.259f, 0.741f, 0.115f);
-                            T = vec2<f32>(0f, 0.8381f);
+                            A_2 = vec4<f32>(4.686f, 1.75f, 0.113f, 0.087f);
+                            C_2 = vec4<f32>(0.929f, 0.371f, 0.727f, 0.138f);
+                            T = vec2<f32>(2f, 0.8381f);
                         }
                     }
                     let _e5248 = n_2;
@@ -4475,18 +4527,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5251 = p_23;
-            q_7 = (_e5251 - vec2<f32>(4.464f, 1.858f));
+            q_7 = (_e5251 - vec2<f32>(5.011f, 1.876f));
             let _e5256 = q_7;
             let _e5257 = q_7;
-            if (dot(_e5256, _e5257) < 0.010162f) {
+            if (dot(_e5256, _e5257) < 0.01839f) {
                 {
                     let _e5261 = n_2;
                     let _e5262 = j_2;
                     if (_e5261 == _e5262) {
                         {
-                            A_2 = vec4<f32>(4.464f, 1.858f, 0.084f, 0.065f);
-                            C_2 = vec4<f32>(-0.777f, 0.63f, 0.711f, 0.123f);
-                            T = vec2<f32>(0f, 0.4561f);
+                            A_2 = vec4<f32>(5.011f, 1.876f, 0.113f, 0.087f);
+                            C_2 = vec4<f32>(-0.505f, 0.863f, 0.74f, 0.135f);
+                            T = vec2<f32>(2f, 0.4561f);
                         }
                     }
                     let _e5277 = n_2;
@@ -4494,17 +4546,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5280 = p_23;
-            q_7 = (_e5280 - vec2<f32>(4.478f, 1.98f));
+            q_7 = (_e5280 - vec2<f32>(5.162f, 2f));
             let _e5285 = q_7;
             let _e5286 = q_7;
-            if (dot(_e5285, _e5286) < 0.009217f) {
+            if (dot(_e5285, _e5286) < 0.013551f) {
                 {
                     let _e5290 = n_2;
                     let _e5291 = j_2;
                     if (_e5290 == _e5291) {
                         {
-                            A_2 = vec4<f32>(4.478f, 1.98f, 0.08f, 0.062f);
-                            C_2 = vec4<f32>(0.718f, 0.696f, 0.702f, 0.123f);
+                            A_2 = vec4<f32>(5.162f, 2f, 0.097f, 0.075f);
+                            C_2 = vec4<f32>(0.725f, 0.689f, 0.75f, 0.123f);
                             T = vec2<f32>(2f, 0.0742f);
                         }
                     }
@@ -4513,18 +4565,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5309 = p_23;
-            q_7 = (_e5309 - vec2<f32>(4.57f, 2.165f));
+            q_7 = (_e5309 - vec2<f32>(5.324f, 2.106f));
             let _e5314 = q_7;
             let _e5315 = q_7;
-            if (dot(_e5314, _e5315) < 0.009684f) {
+            if (dot(_e5314, _e5315) < 0.012456f) {
                 {
                     let _e5319 = n_2;
                     let _e5320 = j_2;
                     if (_e5319 == _e5320) {
                         {
-                            A_2 = vec4<f32>(4.57f, 2.165f, 0.082f, 0.063f);
-                            C_2 = vec4<f32>(-0.731f, 0.683f, 0.73f, 0.108f);
-                            T = vec2<f32>(0f, 0.6922f);
+                            A_2 = vec4<f32>(5.324f, 2.106f, 0.093f, 0.072f);
+                            C_2 = vec4<f32>(0.061f, 0.998f, 0.745f, 0.121f);
+                            T = vec2<f32>(2f, 0.6922f);
                         }
                     }
                     let _e5335 = n_2;
@@ -4532,17 +4584,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5338 = p_23;
-            q_7 = (_e5338 - vec2<f32>(4.595f, 2.271f));
+            q_7 = (_e5338 - vec2<f32>(4.944f, 1.592f));
             let _e5343 = q_7;
             let _e5344 = q_7;
-            if (dot(_e5343, _e5344) < 0.009684f) {
+            if (dot(_e5343, _e5344) < 0.018066f) {
                 {
                     let _e5348 = n_2;
                     let _e5349 = j_2;
                     if (_e5348 == _e5349) {
                         {
-                            A_2 = vec4<f32>(4.595f, 2.271f, 0.082f, 0.063f);
-                            C_2 = vec4<f32>(-0.099f, 0.995f, 0.71f, 0.121f);
+                            A_2 = vec4<f32>(4.944f, 1.592f, 0.112f, 0.086f);
+                            C_2 = vec4<f32>(-0.099f, 0.995f, 0.699f, 0.117f);
                             T = vec2<f32>(2f, 0.3102f);
                         }
                     }
@@ -4551,17 +4603,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5367 = p_23;
-            q_7 = (_e5367 - vec2<f32>(4.645f, 2.436f));
+            q_7 = (_e5367 - vec2<f32>(4.972f, 1.643f));
             let _e5372 = q_7;
             let _e5373 = q_7;
-            if (dot(_e5372, _e5373) < 0.013273f) {
+            if (dot(_e5372, _e5373) < 0.014402f) {
                 {
                     let _e5377 = n_2;
                     let _e5378 = j_2;
                     if (_e5377 == _e5378) {
                         {
-                            A_2 = vec4<f32>(4.645f, 2.436f, 0.096f, 0.074f);
-                            C_2 = vec4<f32>(0.353f, 0.936f, 0.727f, 0.125f);
+                            A_2 = vec4<f32>(4.972f, 1.643f, 0.1f, 0.077f);
+                            C_2 = vec4<f32>(0.071f, 0.997f, 0.668f, 0.125f);
                             T = vec2<f32>(2f, 0.9283f);
                         }
                     }
@@ -4570,18 +4622,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5396 = p_23;
-            q_7 = (_e5396 - vec2<f32>(4.542f, 1.66f));
+            q_7 = (_e5396 - vec2<f32>(4.923f, 1.827f));
             let _e5401 = q_7;
             let _e5402 = q_7;
-            if (dot(_e5401, _e5402) < 0.014402f) {
+            if (dot(_e5401, _e5402) < 0.037797f) {
                 {
                     let _e5406 = n_2;
                     let _e5407 = j_2;
                     if (_e5406 == _e5407) {
                         {
-                            A_2 = vec4<f32>(4.542f, 1.66f, 0.1f, 0.077f);
-                            C_2 = vec4<f32>(-0.819f, 0.574f, 0.66f, 0.132f);
-                            T = vec2<f32>(0f, 0.5463f);
+                            A_2 = vec4<f32>(4.923f, 1.827f, 0.162f, 0.124f);
+                            C_2 = vec4<f32>(0.051f, 0.999f, 0.718f, 0.148f);
+                            T = vec2<f32>(2f, 0.5463f);
                         }
                     }
                     let _e5422 = n_2;
@@ -4589,18 +4641,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5425 = p_23;
-            q_7 = (_e5425 - vec2<f32>(4.575f, 1.844f));
+            q_7 = (_e5425 - vec2<f32>(4.962f, 1.904f));
             let _e5430 = q_7;
             let _e5431 = q_7;
-            if (dot(_e5430, _e5431) < 0.02904f) {
+            if (dot(_e5430, _e5431) < 0.03641f) {
                 {
                     let _e5435 = n_2;
                     let _e5436 = j_2;
                     if (_e5435 == _e5436) {
                         {
-                            A_2 = vec4<f32>(4.575f, 1.844f, 0.142f, 0.11f);
-                            C_2 = vec4<f32>(0.79f, 0.613f, 0.693f, 0.146f);
-                            T = vec2<f32>(1f, 0.1643f);
+                            A_2 = vec4<f32>(4.962f, 1.904f, 0.159f, 0.122f);
+                            C_2 = vec4<f32>(0.399f, 0.917f, 0.722f, 0.149f);
+                            T = vec2<f32>(2f, 0.1643f);
                         }
                     }
                     let _e5451 = n_2;
@@ -4608,7 +4660,7 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5454 = p_23;
-            q_7 = (_e5454 - vec2<f32>(4.625f, 1.921f));
+            q_7 = (_e5454 - vec2<f32>(5.058f, 1.554f));
             let _e5459 = q_7;
             let _e5460 = q_7;
             if (dot(_e5459, _e5460) < 0.017745f) {
@@ -4617,9 +4669,9 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                     let _e5465 = j_2;
                     if (_e5464 == _e5465) {
                         {
-                            A_2 = vec4<f32>(4.625f, 1.921f, 0.111f, 0.085f);
-                            C_2 = vec4<f32>(-0.47f, 0.883f, 0.649f, 0.14f);
-                            T = vec2<f32>(2f, 0.7824f);
+                            A_2 = vec4<f32>(5.058f, 1.554f, 0.111f, 0.086f);
+                            C_2 = vec4<f32>(-0.966f, 0.259f, 0.628f, 0.115f);
+                            T = vec2<f32>(0f, 0.7824f);
                         }
                     }
                     let _e5480 = n_2;
@@ -4627,17 +4679,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5483 = p_23;
-            q_7 = (_e5483 - vec2<f32>(4.686f, 2.067f));
+            q_7 = (_e5483 - vec2<f32>(5.084f, 1.608f));
             let _e5488 = q_7;
             let _e5489 = q_7;
-            if (dot(_e5488, _e5489) < 0.017426f) {
+            if (dot(_e5488, _e5489) < 0.014984f) {
                 {
                     let _e5493 = n_2;
                     let _e5494 = j_2;
                     if (_e5493 == _e5494) {
                         {
-                            A_2 = vec4<f32>(4.686f, 2.067f, 0.11f, 0.085f);
-                            C_2 = vec4<f32>(-0.872f, 0.49f, 0.655f, 0.139f);
+                            A_2 = vec4<f32>(5.084f, 1.608f, 0.102f, 0.078f);
+                            C_2 = vec4<f32>(-0.777f, 0.63f, 0.612f, 0.123f);
                             T = vec2<f32>(0f, 0.4004f);
                         }
                     }
@@ -4646,17 +4698,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5512 = p_23;
-            q_7 = (_e5512 - vec2<f32>(4.702f, 2.198f));
+            q_7 = (_e5512 - vec2<f32>(5.074f, 1.683f));
             let _e5517 = q_7;
             let _e5518 = q_7;
-            if (dot(_e5517, _e5518) < 0.011153f) {
+            if (dot(_e5517, _e5518) < 0.013551f) {
                 {
                     let _e5522 = n_2;
                     let _e5523 = j_2;
                     if (_e5522 == _e5523) {
                         {
-                            A_2 = vec4<f32>(4.702f, 2.198f, 0.088f, 0.068f);
-                            C_2 = vec4<f32>(0.667f, 0.745f, 0.649f, 0.127f);
+                            A_2 = vec4<f32>(5.074f, 1.683f, 0.097f, 0.074f);
+                            C_2 = vec4<f32>(0.718f, 0.696f, 0.612f, 0.123f);
                             T = vec2<f32>(2f, 0.0184f);
                         }
                     }
@@ -4665,17 +4717,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5541 = p_23;
-            q_7 = (_e5541 - vec2<f32>(4.776f, 2.333f));
+            q_7 = (_e5541 - vec2<f32>(5.036f, 1.797f));
             let _e5546 = q_7;
             let _e5547 = q_7;
-            if (dot(_e5546, _e5547) < 0.023966f) {
+            if (dot(_e5546, _e5547) < 0.014115f) {
                 {
                     let _e5551 = n_2;
                     let _e5552 = j_2;
                     if (_e5551 == _e5552) {
                         {
-                            A_2 = vec4<f32>(4.776f, 2.333f, 0.129f, 0.099f);
-                            C_2 = vec4<f32>(-0.77f, 0.638f, 0.648f, 0.148f);
+                            A_2 = vec4<f32>(5.036f, 1.797f, 0.099f, 0.076f);
+                            C_2 = vec4<f32>(-0.731f, 0.683f, 0.65f, 0.108f);
                             T = vec2<f32>(0f, 0.6365f);
                         }
                     }
@@ -4684,18 +4736,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5570 = p_23;
-            q_7 = (_e5570 - vec2<f32>(4.757f, 1.652f));
+            q_7 = (_e5570 - vec2<f32>(5.063f, 1.862f));
             let _e5575 = q_7;
             let _e5576 = q_7;
-            if (dot(_e5575, _e5576) < 0.012456f) {
+            if (dot(_e5575, _e5576) < 0.014115f) {
                 {
                     let _e5580 = n_2;
                     let _e5581 = j_2;
                     if (_e5580 == _e5581) {
                         {
-                            A_2 = vec4<f32>(4.757f, 1.652f, 0.093f, 0.071f);
-                            C_2 = vec4<f32>(-0.928f, 0.372f, 0.674f, 0.12f);
-                            T = vec2<f32>(0f, 0.2545f);
+                            A_2 = vec4<f32>(5.063f, 1.862f, 0.099f, 0.076f);
+                            C_2 = vec4<f32>(-0.099f, 0.995f, 0.639f, 0.121f);
+                            T = vec2<f32>(2f, 0.2545f);
                         }
                     }
                     let _e5596 = n_2;
@@ -4703,17 +4755,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5599 = p_23;
-            q_7 = (_e5599 - vec2<f32>(4.807f, 1.788f));
+            q_7 = (_e5599 - vec2<f32>(5.117f, 1.964f));
             let _e5604 = q_7;
             let _e5605 = q_7;
-            if (dot(_e5604, _e5605) < 0.020395f) {
+            if (dot(_e5604, _e5605) < 0.019379f) {
                 {
                     let _e5609 = n_2;
                     let _e5610 = j_2;
                     if (_e5609 == _e5610) {
                         {
-                            A_2 = vec4<f32>(4.807f, 1.788f, 0.119f, 0.092f);
-                            C_2 = vec4<f32>(0.296f, 0.955f, 0.686f, 0.135f);
+                            A_2 = vec4<f32>(5.117f, 1.964f, 0.116f, 0.089f);
+                            C_2 = vec4<f32>(0.353f, 0.936f, 0.668f, 0.125f);
                             T = vec2<f32>(2f, 0.8725f);
                         }
                     }
@@ -4722,18 +4774,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5628 = p_23;
-            q_7 = (_e5628 - vec2<f32>(4.927f, 2.034f));
+            q_7 = (_e5628 - vec2<f32>(5.134f, 1.486f));
             let _e5633 = q_7;
             let _e5634 = q_7;
-            if (dot(_e5633, _e5634) < 0.01219f) {
+            if (dot(_e5633, _e5634) < 0.020739f) {
                 {
                     let _e5638 = n_2;
                     let _e5639 = j_2;
                     if (_e5638 == _e5639) {
                         {
-                            A_2 = vec4<f32>(4.927f, 2.034f, 0.092f, 0.071f);
-                            C_2 = vec4<f32>(0.943f, 0.333f, 0.689f, 0.112f);
-                            T = vec2<f32>(1f, 0.4906f);
+                            A_2 = vec4<f32>(5.134f, 1.486f, 0.12f, 0.093f);
+                            C_2 = vec4<f32>(-0.819f, 0.574f, 0.59f, 0.132f);
+                            T = vec2<f32>(0f, 0.4906f);
                         }
                     }
                     let _e5654 = n_2;
@@ -4741,18 +4793,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5657 = p_23;
-            q_7 = (_e5657 - vec2<f32>(4.962f, 2.107f));
+            q_7 = (_e5657 - vec2<f32>(5.171f, 1.599f));
             let _e5662 = q_7;
             let _e5663 = q_7;
-            if (dot(_e5662, _e5663) < 0.018717f) {
+            if (dot(_e5662, _e5663) < 0.042607f) {
                 {
                     let _e5667 = n_2;
                     let _e5668 = j_2;
                     if (_e5667 == _e5668) {
                         {
-                            A_2 = vec4<f32>(4.962f, 2.107f, 0.114f, 0.088f);
-                            C_2 = vec4<f32>(0.998f, 0.06f, 0.649f, 0.141f);
-                            T = vec2<f32>(2f, 0.1086f);
+                            A_2 = vec4<f32>(5.171f, 1.599f, 0.172f, 0.132f);
+                            C_2 = vec4<f32>(0.79f, 0.613f, 0.623f, 0.146f);
+                            T = vec2<f32>(1f, 0.1086f);
                         }
                     }
                     let _e5683 = n_2;
@@ -4760,17 +4812,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5686 = p_23;
-            q_7 = (_e5686 - vec2<f32>(4.809f, 1.559f));
+            q_7 = (_e5686 - vec2<f32>(5.223f, 1.647f));
             let _e5691 = q_7;
             let _e5692 = q_7;
-            if (dot(_e5691, _e5692) < 0.008988f) {
+            if (dot(_e5691, _e5692) < 0.02586f) {
                 {
                     let _e5696 = n_2;
                     let _e5697 = j_2;
                     if (_e5696 == _e5697) {
                         {
-                            A_2 = vec4<f32>(4.809f, 1.559f, 0.079f, 0.061f);
-                            C_2 = vec4<f32>(0.16f, 0.987f, 0.574f, 0.118f);
+                            A_2 = vec4<f32>(5.223f, 1.647f, 0.134f, 0.103f);
+                            C_2 = vec4<f32>(-0.47f, 0.883f, 0.579f, 0.14f);
                             T = vec2<f32>(2f, 0.7266f);
                         }
                     }
@@ -4779,18 +4831,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5715 = p_23;
-            q_7 = (_e5715 - vec2<f32>(4.88f, 1.71f));
+            q_7 = (_e5715 - vec2<f32>(5.144f, 1.737f));
             let _e5720 = q_7;
             let _e5721 = q_7;
-            if (dot(_e5720, _e5721) < 0.023596f) {
+            if (dot(_e5720, _e5721) < 0.025476f) {
                 {
                     let _e5725 = n_2;
                     let _e5726 = j_2;
                     if (_e5725 == _e5726) {
                         {
-                            A_2 = vec4<f32>(4.88f, 1.71f, 0.128f, 0.098f);
-                            C_2 = vec4<f32>(0.778f, 0.629f, 0.594f, 0.142f);
-                            T = vec2<f32>(2f, 0.3447f);
+                            A_2 = vec4<f32>(5.144f, 1.737f, 0.133f, 0.102f);
+                            C_2 = vec4<f32>(-0.872f, 0.49f, 0.585f, 0.139f);
+                            T = vec2<f32>(0f, 0.3447f);
                         }
                     }
                     let _e5741 = n_2;
@@ -4798,18 +4850,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5744 = p_23;
-            q_7 = (_e5744 - vec2<f32>(4.975f, 1.828f));
+            q_7 = (_e5744 - vec2<f32>(5.145f, 1.817f));
             let _e5749 = q_7;
             let _e5750 = q_7;
-            if (dot(_e5749, _e5750) < 0.020395f) {
+            if (dot(_e5749, _e5750) < 0.016182f) {
                 {
                     let _e5754 = n_2;
                     let _e5755 = j_2;
                     if (_e5754 == _e5755) {
                         {
-                            A_2 = vec4<f32>(4.975f, 1.828f, 0.119f, 0.092f);
-                            C_2 = vec4<f32>(-0.789f, 0.614f, 0.592f, 0.139f);
-                            T = vec2<f32>(0f, 0.9627f);
+                            A_2 = vec4<f32>(5.145f, 1.817f, 0.106f, 0.082f);
+                            C_2 = vec4<f32>(0.667f, 0.745f, 0.579f, 0.127f);
+                            T = vec2<f32>(2f, 0.9627f);
                         }
                     }
                     let _e5770 = n_2;
@@ -4817,18 +4869,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5773 = p_23;
-            q_7 = (_e5773 - vec2<f32>(5.079f, 2.039f));
+            q_7 = (_e5773 - vec2<f32>(5.222f, 1.901f));
             let _e5778 = q_7;
             let _e5779 = q_7;
-            if (dot(_e5778, _e5779) < 0.012456f) {
+            if (dot(_e5778, _e5779) < 0.034601f) {
                 {
                     let _e5783 = n_2;
                     let _e5784 = j_2;
                     if (_e5783 == _e5784) {
                         {
-                            A_2 = vec4<f32>(5.079f, 2.039f, 0.093f, 0.072f);
-                            C_2 = vec4<f32>(-0.217f, 0.976f, 0.571f, 0.131f);
-                            T = vec2<f32>(2f, 0.5807f);
+                            A_2 = vec4<f32>(5.222f, 1.901f, 0.155f, 0.12f);
+                            C_2 = vec4<f32>(-0.77f, 0.638f, 0.578f, 0.148f);
+                            T = vec2<f32>(0f, 0.5807f);
                         }
                     }
                     let _e5799 = n_2;
@@ -4836,17 +4888,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5802 = p_23;
-            q_7 = (_e5802 - vec2<f32>(5.153f, 2.162f));
+            q_7 = (_e5802 - vec2<f32>(5.601f, 1.31f));
             let _e5807 = q_7;
             let _e5808 = q_7;
-            if (dot(_e5807, _e5808) < 0.022503f) {
+            if (dot(_e5807, _e5808) < 0.013273f) {
                 {
                     let _e5812 = n_2;
                     let _e5813 = j_2;
                     if (_e5812 == _e5813) {
                         {
-                            A_2 = vec4<f32>(5.153f, 2.162f, 0.125f, 0.096f);
-                            C_2 = vec4<f32>(-0.564f, 0.826f, 0.572f, 0.146f);
+                            A_2 = vec4<f32>(5.601f, 1.31f, 0.096f, 0.074f);
+                            C_2 = vec4<f32>(-0.928f, 0.372f, 0.468f, 0.12f);
                             T = vec2<f32>(0f, 0.1988f);
                         }
                     }
@@ -4855,17 +4907,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5831 = p_23;
-            q_7 = (_e5831 - vec2<f32>(4.914f, 1.544f));
+            q_7 = (_e5831 - vec2<f32>(5.613f, 1.467f));
             let _e5836 = q_7;
             let _e5837 = q_7;
-            if (dot(_e5836, _e5837) < 0.021789f) {
+            if (dot(_e5836, _e5837) < 0.022145f) {
                 {
                     let _e5841 = n_2;
                     let _e5842 = j_2;
                     if (_e5841 == _e5842) {
                         {
-                            A_2 = vec4<f32>(4.914f, 1.544f, 0.123f, 0.094f);
-                            C_2 = vec4<f32>(0.987f, 0.159f, 0.56f, 0.137f);
+                            A_2 = vec4<f32>(5.613f, 1.467f, 0.124f, 0.095f);
+                            C_2 = vec4<f32>(0.296f, 0.955f, 0.509f, 0.135f);
                             T = vec2<f32>(2f, 0.8168f);
                         }
                     }
@@ -4874,18 +4926,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5860 = p_23;
-            q_7 = (_e5860 - vec2<f32>(4.976f, 1.655f));
+            q_7 = (_e5860 - vec2<f32>(5.87f, 1.752f));
             let _e5865 = q_7;
             let _e5866 = q_7;
-            if (dot(_e5865, _e5866) < 0.016489f) {
+            if (dot(_e5865, _e5866) < 0.013273f) {
                 {
                     let _e5870 = n_2;
                     let _e5871 = j_2;
                     if (_e5870 == _e5871) {
                         {
-                            A_2 = vec4<f32>(4.976f, 1.655f, 0.107f, 0.082f);
-                            C_2 = vec4<f32>(0.982f, 0.189f, 0.551f, 0.13f);
-                            T = vec2<f32>(2f, 0.4348f);
+                            A_2 = vec4<f32>(5.87f, 1.752f, 0.096f, 0.074f);
+                            C_2 = vec4<f32>(0.943f, 0.333f, 0.563f, 0.112f);
+                            T = vec2<f32>(1f, 0.4348f);
                         }
                     }
                     let _e5886 = n_2;
@@ -4893,18 +4945,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5889 = p_23;
-            q_7 = (_e5889 - vec2<f32>(5.074f, 1.79f));
+            q_7 = (_e5889 - vec2<f32>(5.882f, 1.837f));
             let _e5894 = q_7;
             let _e5895 = q_7;
-            if (dot(_e5894, _e5895) < 0.023229f) {
+            if (dot(_e5894, _e5895) < 0.020395f) {
                 {
                     let _e5899 = n_2;
                     let _e5900 = j_2;
                     if (_e5899 == _e5900) {
                         {
-                            A_2 = vec4<f32>(5.074f, 1.79f, 0.127f, 0.098f);
-                            C_2 = vec4<f32>(-0.009f, 1f, 0.563f, 0.139f);
-                            T = vec2<f32>(1f, 0.0529f);
+                            A_2 = vec4<f32>(5.882f, 1.837f, 0.119f, 0.092f);
+                            C_2 = vec4<f32>(0.998f, 0.06f, 0.538f, 0.141f);
+                            T = vec2<f32>(2f, 0.0529f);
                         }
                     }
                     let _e5915 = n_2;
@@ -4912,18 +4964,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5918 = p_23;
-            q_7 = (_e5918 - vec2<f32>(5.142f, 1.872f));
+            q_7 = (_e5918 - vec2<f32>(5.658f, 1.203f));
             let _e5923 = q_7;
             let _e5924 = q_7;
-            if (dot(_e5923, _e5924) < 0.026638f) {
+            if (dot(_e5923, _e5924) < 0.009684f) {
                 {
                     let _e5928 = n_2;
                     let _e5929 = j_2;
                     if (_e5928 == _e5929) {
                         {
-                            A_2 = vec4<f32>(5.142f, 1.872f, 0.136f, 0.104f);
-                            C_2 = vec4<f32>(-0.987f, 0.161f, 0.531f, 0.149f);
-                            T = vec2<f32>(0f, 0.6709f);
+                            A_2 = vec4<f32>(5.658f, 1.203f, 0.082f, 0.063f);
+                            C_2 = vec4<f32>(0.16f, 0.987f, 0.407f, 0.118f);
+                            T = vec2<f32>(2f, 0.6709f);
                         }
                     }
                     let _e5944 = n_2;
@@ -4931,17 +4983,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5947 = p_23;
-            q_7 = (_e5947 - vec2<f32>(5.17f, 1.975f));
+            q_7 = (_e5947 - vec2<f32>(5.681f, 1.378f));
             let _e5952 = q_7;
             let _e5953 = q_7;
-            if (dot(_e5952, _e5953) < 0.008319f) {
+            if (dot(_e5952, _e5953) < 0.025476f) {
                 {
                     let _e5957 = n_2;
                     let _e5958 = j_2;
                     if (_e5957 == _e5958) {
                         {
-                            A_2 = vec4<f32>(5.17f, 1.975f, 0.076f, 0.058f);
-                            C_2 = vec4<f32>(0.267f, 0.964f, 0.516f, 0.118f);
+                            A_2 = vec4<f32>(5.681f, 1.378f, 0.133f, 0.102f);
+                            C_2 = vec4<f32>(0.778f, 0.629f, 0.434f, 0.142f);
                             T = vec2<f32>(2f, 0.2889f);
                         }
                     }
@@ -4950,17 +5002,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e5976 = p_23;
-            q_7 = (_e5976 - vec2<f32>(5.286f, 2.149f));
+            q_7 = (_e5976 - vec2<f32>(5.867f, 1.514f));
             let _e5981 = q_7;
             let _e5982 = q_7;
-            if (dot(_e5981, _e5982) < 0.012998f) {
+            if (dot(_e5981, _e5982) < 0.022145f) {
                 {
                     let _e5986 = n_2;
                     let _e5987 = j_2;
                     if (_e5986 == _e5987) {
                         {
-                            A_2 = vec4<f32>(5.286f, 2.149f, 0.095f, 0.073f);
-                            C_2 = vec4<f32>(-0.813f, 0.582f, 0.559f, 0.119f);
+                            A_2 = vec4<f32>(5.867f, 1.514f, 0.124f, 0.095f);
+                            C_2 = vec4<f32>(-0.789f, 0.614f, 0.45f, 0.139f);
                             T = vec2<f32>(0f, 0.907f);
                         }
                     }
@@ -4969,17 +5021,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6005 = p_23;
-            q_7 = (_e6005 - vec2<f32>(5.171f, 1.351f));
+            q_7 = (_e6005 - vec2<f32>(5.995f, 1.758f));
             let _e6010 = q_7;
             let _e6011 = q_7;
-            if (dot(_e6010, _e6011) < 0.009217f) {
+            if (dot(_e6010, _e6011) < 0.013551f) {
                 {
                     let _e6015 = n_2;
                     let _e6016 = j_2;
                     if (_e6015 == _e6016) {
                         {
-                            A_2 = vec4<f32>(5.171f, 1.351f, 0.08f, 0.061f);
-                            C_2 = vec4<f32>(0.582f, 0.813f, 0.517f, 0.119f);
+                            A_2 = vec4<f32>(5.995f, 1.758f, 0.097f, 0.075f);
+                            C_2 = vec4<f32>(-0.217f, 0.976f, 0.464f, 0.131f);
                             T = vec2<f32>(2f, 0.525f);
                         }
                     }
@@ -4988,18 +5040,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6034 = p_23;
-            q_7 = (_e6034 - vec2<f32>(5.289f, 1.73f));
+            q_7 = (_e6034 - vec2<f32>(6.03f, 1.9f));
             let _e6039 = q_7;
             let _e6040 = q_7;
-            if (dot(_e6039, _e6040) < 0.013551f) {
+            if (dot(_e6039, _e6040) < 0.024339f) {
                 {
                     let _e6044 = n_2;
                     let _e6045 = j_2;
                     if (_e6044 == _e6045) {
                         {
-                            A_2 = vec4<f32>(5.289f, 1.73f, 0.097f, 0.075f);
-                            C_2 = vec4<f32>(0.997f, 0.08f, 0.565f, 0.115f);
-                            T = vec2<f32>(1f, 0.143f);
+                            A_2 = vec4<f32>(6.03f, 1.9f, 0.13f, 0.1f);
+                            C_2 = vec4<f32>(-0.564f, 0.826f, 0.48f, 0.146f);
+                            T = vec2<f32>(0f, 0.143f);
                         }
                     }
                     let _e6060 = n_2;
@@ -5007,18 +5059,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6063 = p_23;
-            q_7 = (_e6063 - vec2<f32>(5.41f, 1.961f));
+            q_7 = (_e6063 - vec2<f32>(5.733f, 1.185f));
             let _e6068 = q_7;
             let _e6069 = q_7;
-            if (dot(_e6068, _e6069) < 0.022145f) {
+            if (dot(_e6068, _e6069) < 0.023596f) {
                 {
                     let _e6073 = n_2;
                     let _e6074 = j_2;
                     if (_e6073 == _e6074) {
                         {
-                            A_2 = vec4<f32>(5.41f, 1.961f, 0.124f, 0.096f);
-                            C_2 = vec4<f32>(-0.77f, 0.638f, 0.515f, 0.146f);
-                            T = vec2<f32>(0f, 0.7611f);
+                            A_2 = vec4<f32>(5.733f, 1.185f, 0.128f, 0.098f);
+                            C_2 = vec4<f32>(0.987f, 0.159f, 0.48f, 0.137f);
+                            T = vec2<f32>(2f, 0.7611f);
                         }
                     }
                     let _e6089 = n_2;
@@ -5026,17 +5078,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6092 = p_23;
-            q_7 = (_e6092 - vec2<f32>(5.286f, 1.289f));
+            q_7 = (_e6092 - vec2<f32>(5.759f, 1.313f));
             let _e6097 = q_7;
             let _e6098 = q_7;
-            if (dot(_e6097, _e6098) < 0.027427f) {
+            if (dot(_e6097, _e6098) < 0.017745f) {
                 {
                     let _e6102 = n_2;
                     let _e6103 = j_2;
                     if (_e6102 == _e6103) {
                         {
-                            A_2 = vec4<f32>(5.286f, 1.289f, 0.138f, 0.106f);
-                            C_2 = vec4<f32>(0.471f, 0.882f, 0.456f, 0.149f);
+                            A_2 = vec4<f32>(5.759f, 1.313f, 0.111f, 0.085f);
+                            C_2 = vec4<f32>(0.982f, 0.189f, 0.471f, 0.13f);
                             T = vec2<f32>(2f, 0.3791f);
                         }
                     }
@@ -5045,18 +5097,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6121 = p_23;
-            q_7 = (_e6121 - vec2<f32>(5.347f, 1.484f));
+            q_7 = (_e6121 - vec2<f32>(5.823f, 1.47f));
             let _e6126 = q_7;
             let _e6127 = q_7;
-            if (dot(_e6126, _e6127) < 0.011153f) {
+            if (dot(_e6126, _e6127) < 0.025094f) {
                 {
                     let _e6131 = n_2;
                     let _e6132 = j_2;
                     if (_e6131 == _e6132) {
                         {
-                            A_2 = vec4<f32>(5.347f, 1.484f, 0.088f, 0.068f);
-                            C_2 = vec4<f32>(0.765f, 0.644f, 0.476f, 0.108f);
-                            T = vec2<f32>(2f, 0.9971f);
+                            A_2 = vec4<f32>(5.823f, 1.47f, 0.132f, 0.102f);
+                            C_2 = vec4<f32>(-0.009f, 1f, 0.483f, 0.139f);
+                            T = vec2<f32>(1f, 0.9971f);
                         }
                     }
                     let _e6147 = n_2;
@@ -5064,18 +5116,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6150 = p_23;
-            q_7 = (_e6150 - vec2<f32>(5.378f, 1.566f));
+            q_7 = (_e6150 - vec2<f32>(6.076f, 1.565f));
             let _e6155 = q_7;
             let _e6156 = q_7;
-            if (dot(_e6155, _e6156) < 0.007466f) {
+            if (dot(_e6155, _e6156) < 0.028633f) {
                 {
                     let _e6160 = n_2;
                     let _e6161 = j_2;
                     if (_e6160 == _e6161) {
                         {
-                            A_2 = vec4<f32>(5.378f, 1.566f, 0.072f, 0.056f);
-                            C_2 = vec4<f32>(0.675f, 0.738f, 0.441f, 0.115f);
-                            T = vec2<f32>(2f, 0.6152f);
+                            A_2 = vec4<f32>(6.076f, 1.565f, 0.141f, 0.109f);
+                            C_2 = vec4<f32>(-0.987f, 0.161f, 0.451f, 0.149f);
+                            T = vec2<f32>(0f, 0.6152f);
                         }
                     }
                     let _e6176 = n_2;
@@ -5083,18 +5135,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6179 = p_23;
-            q_7 = (_e6179 - vec2<f32>(5.476f, 1.758f));
+            q_7 = (_e6179 - vec2<f32>(6.072f, 1.684f));
             let _e6184 = q_7;
             let _e6185 = q_7;
-            if (dot(_e6184, _e6185) < 0.008762f) {
+            if (dot(_e6184, _e6185) < 0.008988f) {
                 {
                     let _e6189 = n_2;
                     let _e6190 = j_2;
                     if (_e6189 == _e6190) {
                         {
-                            A_2 = vec4<f32>(5.476f, 1.758f, 0.078f, 0.06f);
-                            C_2 = vec4<f32>(-0.891f, 0.454f, 0.46f, 0.107f);
-                            T = vec2<f32>(0f, 0.2332f);
+                            A_2 = vec4<f32>(6.072f, 1.684f, 0.079f, 0.061f);
+                            C_2 = vec4<f32>(0.267f, 0.964f, 0.436f, 0.118f);
+                            T = vec2<f32>(2f, 0.2332f);
                         }
                     }
                     let _e6205 = n_2;
@@ -5102,18 +5154,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6208 = p_23;
-            q_7 = (_e6208 - vec2<f32>(5.531f, 1.944f));
+            q_7 = (_e6208 - vec2<f32>(6.132f, 1.885f));
             let _e6213 = q_7;
             let _e6214 = q_7;
-            if (dot(_e6213, _e6214) < 0.015279f) {
+            if (dot(_e6213, _e6214) < 0.014115f) {
                 {
                     let _e6218 = n_2;
                     let _e6219 = j_2;
                     if (_e6218 == _e6219) {
                         {
-                            A_2 = vec4<f32>(5.531f, 1.944f, 0.103f, 0.079f);
-                            C_2 = vec4<f32>(-0.461f, 0.887f, 0.476f, 0.125f);
-                            T = vec2<f32>(2f, 0.8512f);
+                            A_2 = vec4<f32>(6.132f, 1.885f, 0.099f, 0.076f);
+                            C_2 = vec4<f32>(-0.813f, 0.582f, 0.479f, 0.119f);
+                            T = vec2<f32>(0f, 0.8512f);
                         }
                     }
                     let _e6234 = n_2;
@@ -5121,17 +5173,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6237 = p_23;
-            q_7 = (_e6237 - vec2<f32>(5.567f, 2.089f));
+            q_7 = (_e6237 - vec2<f32>(5.873f, 1.153f));
             let _e6242 = q_7;
             let _e6243 = q_7;
-            if (dot(_e6242, _e6243) < 0.020053f) {
+            if (dot(_e6242, _e6243) < 0.009922f) {
                 {
                     let _e6247 = n_2;
                     let _e6248 = j_2;
                     if (_e6247 == _e6248) {
                         {
-                            A_2 = vec4<f32>(5.567f, 2.089f, 0.118f, 0.091f);
-                            C_2 = vec4<f32>(0.39f, 0.921f, 0.472f, 0.136f);
+                            A_2 = vec4<f32>(5.873f, 1.153f, 0.083f, 0.064f);
+                            C_2 = vec4<f32>(0.582f, 0.813f, 0.421f, 0.119f);
                             T = vec2<f32>(2f, 0.4693f);
                         }
                     }
@@ -5140,18 +5192,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6266 = p_23;
-            q_7 = (_e6266 - vec2<f32>(5.55f, 1.547f));
+            q_7 = (_e6266 - vec2<f32>(6.04f, 1.51f));
             let _e6271 = q_7;
             let _e6272 = q_7;
-            if (dot(_e6271, _e6272) < 0.01219f) {
+            if (dot(_e6271, _e6272) < 0.014691f) {
                 {
                     let _e6276 = n_2;
                     let _e6277 = j_2;
                     if (_e6276 == _e6277) {
                         {
-                            A_2 = vec4<f32>(5.55f, 1.547f, 0.092f, 0.071f);
-                            C_2 = vec4<f32>(-0.942f, 0.335f, 0.43f, 0.12f);
-                            T = vec2<f32>(0f, 0.0873f);
+                            A_2 = vec4<f32>(6.04f, 1.51f, 0.101f, 0.078f);
+                            C_2 = vec4<f32>(0.997f, 0.08f, 0.419f, 0.115f);
+                            T = vec2<f32>(1f, 0.0873f);
                         }
                     }
                     let _e6292 = n_2;
@@ -5159,18 +5211,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6295 = p_23;
-            q_7 = (_e6295 - vec2<f32>(5.568f, 1.728f));
+            q_7 = (_e6295 - vec2<f32>(6.275f, 1.727f));
             let _e6300 = q_7;
             let _e6301 = q_7;
-            if (dot(_e6300, _e6301) < 0.013551f) {
+            if (dot(_e6300, _e6301) < 0.023966f) {
                 {
                     let _e6305 = n_2;
                     let _e6306 = j_2;
                     if (_e6305 == _e6306) {
                         {
-                            A_2 = vec4<f32>(5.568f, 1.728f, 0.097f, 0.075f);
-                            C_2 = vec4<f32>(0.997f, 0.08f, 0.448f, 0.116f);
-                            T = vec2<f32>(1f, 0.7053f);
+                            A_2 = vec4<f32>(6.275f, 1.727f, 0.129f, 0.099f);
+                            C_2 = vec4<f32>(-0.77f, 0.638f, 0.339f, 0.146f);
+                            T = vec2<f32>(0f, 0.7053f);
                         }
                     }
                     let _e6321 = n_2;
@@ -5178,17 +5230,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6324 = p_23;
-            q_7 = (_e6324 - vec2<f32>(5.621f, 1.814f));
+            q_7 = (_e6324 - vec2<f32>(5.924f, 1.096f));
             let _e6329 = q_7;
             let _e6330 = q_7;
-            if (dot(_e6329, _e6330) < 0.008762f) {
+            if (dot(_e6329, _e6330) < 0.029864f) {
                 {
                     let _e6334 = n_2;
                     let _e6335 = j_2;
                     if (_e6334 == _e6335) {
                         {
-                            A_2 = vec4<f32>(5.621f, 1.814f, 0.078f, 0.06f);
-                            C_2 = vec4<f32>(0.16f, 0.987f, 0.404f, 0.117f);
+                            A_2 = vec4<f32>(5.924f, 1.096f, 0.144f, 0.111f);
+                            C_2 = vec4<f32>(0.471f, 0.882f, 0.381f, 0.149f);
                             T = vec2<f32>(2f, 0.3234f);
                         }
                     }
@@ -5197,18 +5249,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6353 = p_23;
-            q_7 = (_e6353 - vec2<f32>(5.719f, 2.029f));
+            q_7 = (_e6353 - vec2<f32>(6.083f, 1.279f));
             let _e6358 = q_7;
             let _e6359 = q_7;
-            if (dot(_e6358, _e6359) < 0.021436f) {
+            if (dot(_e6358, _e6359) < 0.01219f) {
                 {
                     let _e6363 = n_2;
                     let _e6364 = j_2;
                     if (_e6363 == _e6364) {
                         {
-                            A_2 = vec4<f32>(5.719f, 2.029f, 0.122f, 0.094f);
-                            C_2 = vec4<f32>(-0.939f, 0.344f, 0.444f, 0.136f);
-                            T = vec2<f32>(1f, 0.9414f);
+                            A_2 = vec4<f32>(6.083f, 1.279f, 0.092f, 0.07f);
+                            C_2 = vec4<f32>(0.765f, 0.644f, 0.378f, 0.108f);
+                            T = vec2<f32>(2f, 0.9414f);
                         }
                     }
                     let _e6379 = n_2;
@@ -5216,17 +5268,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6382 = p_23;
-            q_7 = (_e6382 - vec2<f32>(5.623f, 0.962f));
+            q_7 = (_e6382 - vec2<f32>(6.149f, 1.356f));
             let _e6387 = q_7;
             let _e6388 = q_7;
-            if (dot(_e6387, _e6388) < 0.009684f) {
+            if (dot(_e6387, _e6388) < 0.008101f) {
                 {
                     let _e6392 = n_2;
                     let _e6393 = j_2;
                     if (_e6392 == _e6393) {
                         {
-                            A_2 = vec4<f32>(5.623f, 0.962f, 0.082f, 0.063f);
-                            C_2 = vec4<f32>(-0.059f, 0.998f, 0.41f, 0.115f);
+                            A_2 = vec4<f32>(6.149f, 1.356f, 0.075f, 0.058f);
+                            C_2 = vec4<f32>(0.675f, 0.738f, 0.349f, 0.115f);
                             T = vec2<f32>(2f, 0.5594f);
                         }
                     }
@@ -5235,18 +5287,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6411 = p_23;
-            q_7 = (_e6411 - vec2<f32>(5.723f, 1.156f));
+            q_7 = (_e6411 - vec2<f32>(6.207f, 1.536f));
             let _e6416 = q_7;
             let _e6417 = q_7;
-            if (dot(_e6416, _e6417) < 0.031546f) {
+            if (dot(_e6416, _e6417) < 0.009449f) {
                 {
                     let _e6421 = n_2;
                     let _e6422 = j_2;
                     if (_e6421 == _e6422) {
                         {
-                            A_2 = vec4<f32>(5.723f, 1.156f, 0.148f, 0.114f);
-                            C_2 = vec4<f32>(-0.237f, 0.972f, 0.441f, 0.148f);
-                            T = vec2<f32>(1f, 0.1775f);
+                            A_2 = vec4<f32>(6.207f, 1.536f, 0.081f, 0.063f);
+                            C_2 = vec4<f32>(-0.891f, 0.454f, 0.343f, 0.107f);
+                            T = vec2<f32>(0f, 0.1775f);
                         }
                     }
                     let _e6437 = n_2;
@@ -5254,18 +5306,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6440 = p_23;
-            q_7 = (_e6440 - vec2<f32>(5.852f, 1.447f));
+            q_7 = (_e6440 - vec2<f32>(6.354f, 1.711f));
             let _e6445 = q_7;
             let _e6446 = q_7;
-            if (dot(_e6445, _e6446) < 0.020053f) {
+            if (dot(_e6445, _e6446) < 0.016489f) {
                 {
                     let _e6450 = n_2;
                     let _e6451 = j_2;
                     if (_e6450 == _e6451) {
                         {
-                            A_2 = vec4<f32>(5.852f, 1.447f, 0.118f, 0.091f);
-                            C_2 = vec4<f32>(0.689f, 0.724f, 0.437f, 0.134f);
-                            T = vec2<f32>(1f, 0.7955f);
+                            A_2 = vec4<f32>(6.354f, 1.711f, 0.107f, 0.082f);
+                            C_2 = vec4<f32>(-0.461f, 0.887f, 0.332f, 0.125f);
+                            T = vec2<f32>(2f, 0.7955f);
                         }
                     }
                     let _e6466 = n_2;
@@ -5273,17 +5325,17 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6469 = p_23;
-            q_7 = (_e6469 - vec2<f32>(5.902f, 1.54f));
+            q_7 = (_e6469 - vec2<f32>(6.462f, 1.847f));
             let _e6474 = q_7;
             let _e6475 = q_7;
-            if (dot(_e6474, _e6475) < 0.019047f) {
+            if (dot(_e6474, _e6475) < 0.021789f) {
                 {
                     let _e6479 = n_2;
                     let _e6480 = j_2;
                     if (_e6479 == _e6480) {
                         {
-                            A_2 = vec4<f32>(5.902f, 1.54f, 0.115f, 0.088f);
-                            C_2 = vec4<f32>(0.54f, 0.841f, 0.4f, 0.141f);
+                            A_2 = vec4<f32>(6.462f, 1.847f, 0.123f, 0.094f);
+                            C_2 = vec4<f32>(0.39f, 0.921f, 0.317f, 0.136f);
                             T = vec2<f32>(2f, 0.4135f);
                         }
                     }
@@ -5292,18 +5344,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6498 = p_23;
-            q_7 = (_e6498 - vec2<f32>(5.797f, 1.029f));
+            q_7 = (_e6498 - vec2<f32>(6.27f, 1.338f));
             let _e6503 = q_7;
             let _e6504 = q_7;
-            if (dot(_e6503, _e6504) < 0.022503f) {
+            if (dot(_e6503, _e6504) < 0.013273f) {
                 {
                     let _e6508 = n_2;
                     let _e6509 = j_2;
                     if (_e6508 == _e6509) {
                         {
-                            A_2 = vec4<f32>(5.797f, 1.029f, 0.125f, 0.096f);
-                            C_2 = vec4<f32>(0.882f, 0.471f, 0.352f, 0.144f);
-                            T = vec2<f32>(2f, 0.0316f);
+                            A_2 = vec4<f32>(6.27f, 1.338f, 0.096f, 0.074f);
+                            C_2 = vec4<f32>(-0.942f, 0.335f, 0.38f, 0.12f);
+                            T = vec2<f32>(0f, 0.0316f);
                         }
                     }
                     let _e6524 = n_2;
@@ -5311,18 +5363,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6527 = p_23;
-            q_7 = (_e6527 - vec2<f32>(5.869f, 1.157f));
+            q_7 = (_e6527 - vec2<f32>(6.238f, 1.508f));
             let _e6532 = q_7;
             let _e6533 = q_7;
-            if (dot(_e6532, _e6533) < 0.011408f) {
+            if (dot(_e6532, _e6533) < 0.014691f) {
                 {
                     let _e6537 = n_2;
                     let _e6538 = j_2;
                     if (_e6537 == _e6538) {
                         {
-                            A_2 = vec4<f32>(5.869f, 1.157f, 0.089f, 0.069f);
-                            C_2 = vec4<f32>(0.54f, 0.841f, 0.345f, 0.129f);
-                            T = vec2<f32>(2f, 0.6496f);
+                            A_2 = vec4<f32>(6.238f, 1.508f, 0.101f, 0.078f);
+                            C_2 = vec4<f32>(0.997f, 0.08f, 0.398f, 0.116f);
+                            T = vec2<f32>(1f, 0.6496f);
                         }
                     }
                     let _e6553 = n_2;
@@ -5330,18 +5382,18 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6556 = p_23;
-            q_7 = (_e6556 - vec2<f32>(5.97f, 1.381f));
+            q_7 = (_e6556 - vec2<f32>(6.333f, 1.588f));
             let _e6561 = q_7;
             let _e6562 = q_7;
-            if (dot(_e6561, _e6562) < 0.025094f) {
+            if (dot(_e6561, _e6562) < 0.009449f) {
                 {
                     let _e6566 = n_2;
                     let _e6567 = j_2;
                     if (_e6566 == _e6567) {
                         {
-                            A_2 = vec4<f32>(5.97f, 1.381f, 0.132f, 0.102f);
-                            C_2 = vec4<f32>(0.952f, 0.305f, 0.373f, 0.14f);
-                            T = vec2<f32>(1f, 0.2677f);
+                            A_2 = vec4<f32>(6.333f, 1.588f, 0.081f, 0.063f);
+                            C_2 = vec4<f32>(0.16f, 0.987f, 0.354f, 0.117f);
+                            T = vec2<f32>(2f, 0.2677f);
                         }
                     }
                     let _e6582 = n_2;
@@ -5349,171 +5401,38 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e6585 = p_23;
-            q_7 = (_e6585 - vec2<f32>(6.019f, 1.469f));
+            q_7 = (_e6585 - vec2<f32>(6.537f, 1.79f));
             let _e6590 = q_7;
             let _e6591 = q_7;
-            if (dot(_e6590, _e6591) < 0.011153f) {
+            if (dot(_e6590, _e6591) < 0.023229f) {
                 {
                     let _e6595 = n_2;
                     let _e6596 = j_2;
                     if (_e6595 == _e6596) {
                         {
-                            A_2 = vec4<f32>(6.019f, 1.469f, 0.088f, 0.068f);
-                            C_2 = vec4<f32>(0.814f, 0.581f, 0.351f, 0.124f);
-                            T = vec2<f32>(2f, 0.8857f);
+                            A_2 = vec4<f32>(6.537f, 1.79f, 0.127f, 0.097f);
+                            C_2 = vec4<f32>(-0.939f, 0.344f, 0.394f, 0.136f);
+                            T = vec2<f32>(1f, 0.8857f);
                         }
                     }
                     let _e6611 = n_2;
                     n_2 = (_e6611 + 1i);
                 }
             }
-            let _e6614 = p_23;
-            q_7 = (_e6614 - vec2<f32>(6.086f, 1.611f));
-            let _e6619 = q_7;
-            let _e6620 = q_7;
-            if (dot(_e6619, _e6620) < 0.020395f) {
-                {
-                    let _e6624 = n_2;
-                    let _e6625 = j_2;
-                    if (_e6624 == _e6625) {
-                        {
-                            A_2 = vec4<f32>(6.086f, 1.611f, 0.119f, 0.092f);
-                            C_2 = vec4<f32>(0.925f, 0.38f, 0.348f, 0.143f);
-                            T = vec2<f32>(2f, 0.5037f);
-                        }
-                    }
-                    let _e6640 = n_2;
-                    n_2 = (_e6640 + 1i);
-                }
-            }
-            let _e6643 = p_23;
-            q_7 = (_e6643 - vec2<f32>(6.198f, 1.806f));
-            let _e6648 = q_7;
-            let _e6649 = q_7;
-            if (dot(_e6648, _e6649) < 0.023229f) {
-                {
-                    let _e6653 = n_2;
-                    let _e6654 = j_2;
-                    if (_e6653 == _e6654) {
-                        {
-                            A_2 = vec4<f32>(6.198f, 1.806f, 0.127f, 0.098f);
-                            C_2 = vec4<f32>(0.306f, 0.952f, 0.366f, 0.141f);
-                            T = vec2<f32>(2f, 0.1218f);
-                        }
-                    }
-                    let _e6669 = n_2;
-                    n_2 = (_e6669 + 1i);
-                }
-            }
-            let _e6672 = p_23;
-            q_7 = (_e6672 - vec2<f32>(6.039f, 1.14f));
-            let _e6677 = q_7;
-            let _e6678 = q_7;
-            if (dot(_e6677, _e6678) < 0.011926f) {
-                {
-                    let _e6682 = n_2;
-                    let _e6683 = j_2;
-                    if (_e6682 == _e6683) {
-                        {
-                            A_2 = vec4<f32>(6.039f, 1.14f, 0.091f, 0.07f);
-                            C_2 = vec4<f32>(0.682f, 0.731f, 0.365f, 0.116f);
-                            T = vec2<f32>(2f, 0.7398f);
-                        }
-                    }
-                    let _e6698 = n_2;
-                    n_2 = (_e6698 + 1i);
-                }
-            }
-            let _e6701 = p_23;
-            q_7 = (_e6701 - vec2<f32>(6.095f, 1.251f));
-            let _e6706 = q_7;
-            let _e6707 = q_7;
-            if (dot(_e6706, _e6707) < 0.025476f) {
-                {
-                    let _e6711 = n_2;
-                    let _e6712 = j_2;
-                    if (_e6711 == _e6712) {
-                        {
-                            A_2 = vec4<f32>(6.095f, 1.251f, 0.133f, 0.102f);
-                            C_2 = vec4<f32>(0.645f, 0.764f, 0.34f, 0.148f);
-                            T = vec2<f32>(2f, 0.3578f);
-                        }
-                    }
-                    let _e6727 = n_2;
-                    n_2 = (_e6727 + 1i);
-                }
-            }
-            let _e6730 = p_23;
-            q_7 = (_e6730 - vec2<f32>(6.178f, 1.376f));
-            let _e6735 = q_7;
-            let _e6736 = q_7;
-            if (dot(_e6735, _e6736) < 0.007466f) {
-                {
-                    let _e6740 = n_2;
-                    let _e6741 = j_2;
-                    if (_e6740 == _e6741) {
-                        {
-                            A_2 = vec4<f32>(6.178f, 1.376f, 0.072f, 0.055f);
-                            C_2 = vec4<f32>(-0.479f, 0.878f, 0.324f, 0.114f);
-                            T = vec2<f32>(2f, 0.9759f);
-                        }
-                    }
-                    let _e6756 = n_2;
-                    n_2 = (_e6756 + 1i);
-                }
-            }
-            let _e6759 = p_23;
-            q_7 = (_e6759 - vec2<f32>(6.256f, 1.578f));
-            let _e6764 = q_7;
-            let _e6765 = q_7;
-            if (dot(_e6764, _e6765) < 0.028633f) {
-                {
-                    let _e6769 = n_2;
-                    let _e6770 = j_2;
-                    if (_e6769 == _e6770) {
-                        {
-                            A_2 = vec4<f32>(6.256f, 1.578f, 0.141f, 0.109f);
-                            C_2 = vec4<f32>(0.732f, 0.682f, 0.36f, 0.148f);
-                            T = vec2<f32>(2f, 0.5939f);
-                        }
-                    }
-                    let _e6785 = n_2;
-                    n_2 = (_e6785 + 1i);
-                }
-            }
-            let _e6788 = p_23;
-            q_7 = (_e6788 - vec2<f32>(6.37f, 1.737f));
-            let _e6793 = q_7;
-            let _e6794 = q_7;
-            if (dot(_e6793, _e6794) < 0.023229f) {
-                {
-                    let _e6798 = n_2;
-                    let _e6799 = j_2;
-                    if (_e6798 == _e6799) {
-                        {
-                            A_2 = vec4<f32>(6.37f, 1.737f, 0.127f, 0.098f);
-                            C_2 = vec4<f32>(-0.946f, 0.326f, 0.368f, 0.14f);
-                            T = vec2<f32>(0f, 0.2119f);
-                        }
-                    }
-                    let _e6814 = n_2;
-                    n_2 = (_e6814 + 1i);
-                }
-            }
-            let _e6817 = n_2;
-            let _e6818 = j_2;
-            if (_e6817 <= _e6818) {
+            let _e6614 = n_2;
+            let _e6615 = j_2;
+            if (_e6614 <= _e6615) {
                 break;
             }
-            let _e6820 = p_23;
-            let _e6821 = A_2;
-            let _e6822 = C_2;
-            let _e6823 = T;
-            let _e6825 = T;
-            one_3(_e6820, _e6821, _e6822, _e6823.x, _e6825.y, (&o_3));
-            let _e6827 = n_2;
-            let _e6828 = j_2;
-            if (_e6827 == (_e6828 + 1i)) {
+            let _e6617 = p_23;
+            let _e6618 = A_2;
+            let _e6619 = C_2;
+            let _e6620 = T;
+            let _e6622 = T;
+            one_3(_e6617, _e6618, _e6619, _e6620.x, _e6622.y, (&o_3));
+            let _e6624 = n_2;
+            let _e6625 = j_2;
+            if (_e6624 == (_e6625 + 1i)) {
                 break;
             }
         }
@@ -5522,14 +5441,14 @@ fn stones(p_22: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
             j_2 = (_e26 + 1i);
         }
     }
-    let _e6832 = o_3;
-    (*id_1) = _e6832.y;
-    let _e6834 = o_3;
-    (*kind) = _e6834.z;
-    let _e6836 = o_3;
-    (*mo) = _e6836.w;
-    let _e6838 = o_3;
-    return _e6838.x;
+    let _e6629 = o_3;
+    (*id_1) = _e6629.y;
+    let _e6631 = o_3;
+    (*kind) = _e6631.z;
+    let _e6633 = o_3;
+    (*mo) = _e6633.w;
+    let _e6635 = o_3;
+    return _e6635.x;
 }
 
 fn strewn(p_24: vec2<f32>, id_2: ptr<function, f32>, core_1: ptr<function, f32>) -> f32 {
@@ -5537,7 +5456,7 @@ fn strewn(p_24: vec2<f32>, id_2: ptr<function, f32>, core_1: ptr<function, f32>)
     var q_8: vec2<f32>;
     var n0_: vec2<f32>;
     var best: f32 = 0f;
-    var k_3: i32 = 0i;
+    var k_4: i32 = 0i;
     var n_3: vec2<f32>;
     var e_1: f32;
     var c_2: vec2<f32>;
@@ -5564,15 +5483,15 @@ fn strewn(p_24: vec2<f32>, id_2: ptr<function, f32>, core_1: ptr<function, f32>)
     let _e15 = q_8;
     n0_ = floor(_e15);
     loop {
-        let _e22 = k_3;
+        let _e22 = k_4;
         if !((_e22 < 9i)) {
             break;
         }
         {
             let _e29 = n0_;
-            let _e30 = k_3;
-            let _e31 = k_3;
-            let _e40 = k_3;
+            let _e30 = k_4;
+            let _e31 = k_4;
+            let _e40 = k_4;
             n_3 = (_e29 + vec2<f32>((f32((_e30 - ((_e31 / 3i) * 3i))) - 1f), (f32((_e40 / 3i)) - 1f)));
             let _e49 = n_3;
             let _e54 = hash12_((_e49 + vec2<f32>(5.3f, 2.7f)));
@@ -5675,8 +5594,8 @@ fn strewn(p_24: vec2<f32>, id_2: ptr<function, f32>, core_1: ptr<function, f32>)
             }
         }
         continuing {
-            let _e26 = k_3;
-            k_3 = (_e26 + 1i);
+            let _e26 = k_4;
+            k_4 = (_e26 + 1i);
         }
     }
     let _e256 = best;
@@ -5728,6 +5647,7 @@ fn paved(p_26: vec2<f32>, id_3: ptr<function, f32>, ed: ptr<function, f32>) -> f
 fn genTerrain(p_28: vec2<f32>) -> f32 {
     var p_29: vec2<f32>;
     var up: f32;
+    var far: f32;
     var L_1: f32;
     var id_4: f32;
     var ed_1: f32;
@@ -5743,79 +5663,82 @@ fn genTerrain(p_28: vec2<f32>) -> f32 {
     let _e2 = p_29;
     let _e3 = outW(_e2);
     up = _e3;
-    let _e5 = p_29;
-    let _e6 = leftB(_e5);
-    L_1 = _e6;
-    let _e13 = p_29;
-    let _e15 = vale(_e13.x);
-    v_5 = _e15;
-    let _e17 = p_29;
-    let _e18 = bed(_e17);
-    let _e22 = up;
-    h_5 = (_e18 + (0.03f * smoothstep(-0.16f, 0f, _e22)));
-    let _e27 = v_5;
-    let _e33 = up;
+    let _e6 = p_29;
+    let _e11 = p_29;
+    far = ((0.93f * abs(((_e6.y - 3.6f) + (0.4f * _e11.x)))) - 0.28f);
+    let _e20 = p_29;
+    let _e21 = leftB(_e20);
+    L_1 = _e21;
+    let _e28 = p_29;
+    let _e30 = vale(_e28.x);
+    v_5 = _e30;
+    let _e32 = p_29;
+    let _e33 = bed(_e32);
     let _e37 = up;
-    let _e45 = up;
-    let _e47 = p_29;
-    let _e53 = noise(((_e47 * 0.9f) + vec2(2f)));
-    let _e64 = up;
-    let _e70 = up;
-    let _e72 = p_29;
-    let _e78 = noise(((_e72 * 0.9f) + vec2(2f)));
-    let _e87 = up;
-    let _e92 = L_1;
-    side = ((_e27 - 0.02f) + mix((((0.07f * smoothstep(0f, 0.35f, _e33)) + (0.1f * max(_e37, 0f))) + (0.55f * smoothstep(0.9f, 2f, (_e45 + (0.3f * (_e53 - 0.5f)))))), (((0.16f * smoothstep(0f, 0.3f, _e64)) + (0.62f * smoothstep(0.35f, 1.25f, (_e70 + (0.3f * (_e78 - 0.5f)))))) + (0.12f * max(_e87, 0f))), _e92));
-    let _e96 = side;
-    let _e98 = p_29;
-    let _e105 = fbm(((_e98 * 1.9f) + vec2(2f)), 4i);
-    let _e110 = p_29;
-    let _e117 = fbm(((_e110 * 6f) + vec2(7f)), 3i);
-    let _e124 = up;
-    side = (_e96 + (((0.16f * (_e105 - 0.45f)) + (0.05f * (_e117 - 0.45f))) * smoothstep(0.02f, 0.45f, _e124)));
-    let _e128 = side;
-    let _e132 = p_29;
-    let _e138 = up;
-    side = (_e128 + ((0.62f * smoothstep(1.3f, 0f, _e132.x)) * smoothstep(0.1f, 0.75f, _e138)));
-    let _e142 = side;
+    h_5 = (_e33 + (0.03f * smoothstep(-0.16f, 0f, _e37)));
+    let _e42 = v_5;
+    let _e48 = up;
+    let _e52 = up;
+    let _e60 = far;
+    let _e62 = p_29;
+    let _e68 = noise(((_e62 * 0.9f) + vec2(2f)));
+    let _e79 = up;
+    let _e85 = far;
+    let _e87 = p_29;
+    let _e93 = noise(((_e87 * 0.9f) + vec2(2f)));
+    let _e102 = up;
+    let _e107 = L_1;
+    side = ((_e42 - 0.02f) + mix((((0.07f * smoothstep(0f, 0.35f, _e48)) + (0.1f * max(_e52, 0f))) + (0.55f * smoothstep(0.9f, 2f, (_e60 + (0.3f * (_e68 - 0.5f)))))), (((0.16f * smoothstep(0f, 0.3f, _e79)) + (0.62f * smoothstep(0.35f, 1.25f, (_e85 + (0.3f * (_e93 - 0.5f)))))) + (0.12f * max(_e102, 0f))), _e107));
+    let _e111 = side;
+    let _e113 = p_29;
+    let _e120 = fbm(((_e113 * 1.9f) + vec2(2f)), 4i);
+    let _e125 = p_29;
+    let _e132 = fbm(((_e125 * 6f) + vec2(7f)), 3i);
+    let _e139 = up;
+    side = (_e111 + (((0.16f * (_e120 - 0.45f)) + (0.05f * (_e132 - 0.45f))) * smoothstep(0.02f, 0.45f, _e139)));
     let _e143 = side;
-    let _e144 = v_5;
-    let _e148 = up;
-    let _e154 = p_29;
-    let _e161 = fbm(((_e154 * 3f) + vec2(7f)), 3i);
+    let _e147 = p_29;
+    let _e153 = up;
+    side = (_e143 + ((0.62f * smoothstep(1.3f, 0f, _e147.x)) * smoothstep(0.1f, 0.75f, _e153)));
+    let _e157 = side;
+    let _e158 = side;
+    let _e159 = v_5;
+    let _e163 = up;
     let _e169 = p_29;
-    let _e174 = up;
-    side = mix(_e142, min(_e143, (((_e144 + 0.03f) + (0.1f * max(_e148, 0f))) + (0.05f * (_e161 - 0.45f)))), (smoothstep(4.4f, 5.2f, _e169.x) * smoothstep(1.1f, 0.6f, _e174)));
-    let _e178 = h_5;
-    let _e179 = h_5;
-    let _e180 = side;
-    let _e182 = h_5;
-    let _e187 = L_1;
-    let _e189 = up;
-    let _e197 = up;
-    h_5 = mix(_e178, min(max(_e179, _e180), ((_e182 + 0.03f) + (mix(0.8f, 1.2f, _e187) * max(_e189, 0f)))), smoothstep(-0.03f, 0.05f, _e197));
-    let _e200 = h_5;
-    let _e201 = p_29;
-    let _e202 = paved(_e201, (&id_4), (&ed_1));
-    let _e205 = up;
-    h_5 = (_e200 + (_e202 * smoothstep(0.45f, 0.15f, _e205)));
-    let _e209 = p_29;
-    let _e210 = stones(_e209, (&id_4), (&kd_2), (&mo_1));
-    big = _e210;
-    let _e212 = big;
-    let _e213 = h_5;
-    if (_e212 < _e213) {
-        let _e215 = h_5;
-        let _e216 = p_29;
-        let _e217 = strewn(_e216, (&id_4), (&cr));
-        let _e219 = big;
-        h_5 = max((_e215 + _e217), _e219);
+    let _e176 = fbm(((_e169 * 3f) + vec2(7f)), 3i);
+    let _e184 = p_29;
+    let _e189 = far;
+    side = mix(_e157, min(_e158, (((_e159 + 0.03f) + (0.1f * max(_e163, 0f))) + (0.05f * (_e176 - 0.45f)))), (smoothstep(4.4f, 5.2f, _e184.x) * smoothstep(1.1f, 0.6f, _e189)));
+    let _e193 = h_5;
+    let _e194 = h_5;
+    let _e195 = side;
+    let _e197 = h_5;
+    let _e202 = L_1;
+    let _e204 = up;
+    let _e212 = up;
+    h_5 = mix(_e193, min(max(_e194, _e195), ((_e197 + 0.03f) + (mix(0.8f, 1.2f, _e202) * max(_e204, 0f)))), smoothstep(-0.03f, 0.05f, _e212));
+    let _e215 = h_5;
+    let _e216 = p_29;
+    let _e217 = paved(_e216, (&id_4), (&ed_1));
+    let _e220 = up;
+    h_5 = (_e215 + (_e217 * smoothstep(0.45f, 0.15f, _e220)));
+    let _e224 = p_29;
+    let _e225 = stones(_e224, (&id_4), (&kd_2), (&mo_1));
+    big = _e225;
+    let _e227 = big;
+    let _e228 = h_5;
+    if (_e227 < _e228) {
+        let _e230 = h_5;
+        let _e231 = p_29;
+        let _e232 = strewn(_e231, (&id_4), (&cr));
+        let _e234 = big;
+        h_5 = max((_e230 + _e232), _e234);
     } else {
-        let _e221 = big;
-        h_5 = _e221;
+        let _e236 = big;
+        h_5 = _e236;
     }
-    let _e222 = h_5;
-    return _e222;
+    let _e237 = h_5;
+    return _e237;
 }
 
 fn main_1() {
