@@ -317,6 +317,14 @@ of 5 to 20 cm, between stones under thick moss, ferns, driftwood and bare soil w
   mean 118, 117, 99 and 116, 112, 88; saturation 0.29 and 0.32. A strip of open sky over the bed (`SKY_LANE`) is what the shaded water mirrors.
 - **White, grey and clear in our picture** (at 15 litres a second, one moment, in percent; the film's in brackets): steep run in the middle 36, 33, 29 (32, 39, 29); run in front 36, 29, 34 (16, 45, 39); tallest step with its foot 74, 15, 10 (13, 27, 60). The tall steps are too white still: in the film a sheet tears into threads with grey between them.
 
+## What stands behind small falls (v128)
+In the owner's photographs of small water ([leafy-creek, gorge-ledge, creek-through-ferns](../films/our-own/README.md)) no bare trunk reaches the ground behind it. A thicket a metre or two high stands there: sword ferns in front, salal and
+huckleberry behind them, hemlock and cedar saplings, now and then a bigger bush, and the trunks begin above it, in shade. Our four scenes with big trees (Garden falls, Ledge falls, Small creek, Rock shoals) had trunks up to a metre thick four to
+eight metres behind the falls and bare ground between them, which read as a row of brown boards.
+
+- About sixty plants stand there now, half of them ferns (110 triangles each); salal has the most triangles for its size (800), so there are eight. All together 14,000 to 22,000 triangles more, drawn only while the view turns.
+- They keep out of the water at the scene's normal flow, and of each other by about half their width. Where the ground behind the rocks is lower than the rocks (Ledge falls) they have to be taller, up to 3 m, to be seen at all.
+
 ## Rocks that are laid by hand (v126)
 
 A rock the player drops is raised out of the height map, and the ground's shader then coloured it as it colours whatever is steep there. In Dribbly stream that is mud, and on the old log in the gap it was worn wood: a heap of
