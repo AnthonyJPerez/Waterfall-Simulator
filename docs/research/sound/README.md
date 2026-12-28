@@ -14,7 +14,7 @@
   - **Which recording:** five kinds. Little falling into water (*pool*); little onto rock or running over it (*drip*); much running, onto rock or down low steps (*trickle*, a creek); much from high up into water (*plunge*, a
     waterfall); and spray (*hiss*), a fixed 10% wherever there is much. Little is under 0.2 W for the whole scene, much is over 20 W; a low step is 10 cm, high up is half a metre. Between them one fades into the other. Ten times the
     power sounds a tenth lower.
-  - **How loud it is played** (`level`): Ledge falls (79 dB(A) at the ear) is really 35 dB louder than Desk fountain (43). What lasts is squeezed to a quarter of that round 70 dB(A), or a phone could not play both. What changes is heard in full
+  - **How loud it is played** (`level`): Ledge falls (79 dB(A) at the ear) is really 41 dB louder than Spring pool (38). What lasts is squeezed to a quarter of that round 70 dB(A), or a phone could not play both. What changes is heard in full
     at first, and the ear gets used to it over 40 seconds, as real ears do.
   - **So that nothing is heard to come round:** each kind but *hiss* is two recordings of different places, one after the other, and plays twice, half a round apart, once to the left and once to the right.
 - **Stones, pebbles and logs:** each blow and each plunge into the water is one recording, picked by chance from nine stones, nine woods, five plops and three splashes. The speed comes from the physics: what changed a
@@ -66,9 +66,11 @@ was written.**
 | Forest creek | 2.1 | 2.2 | 1.6 | a creek, creek through ferns | 42, 138 | 71 | -24 |
 | Small creek | 5.8 | 2.0 | 2.2 | a creek, creek through ferns | 262, 105 | 78 | -23 |
 | Gravel stream | 11.2 | 2.6 | 1.4 | a creek, creek through ferns | 0, 856 | 58 | -28 |
-| Garden falls, Rock slide, Rock shoals, Spring pool | | | | | not measured yet; `PLAY.ears` in the running page shows it | | |
+| Rock slide | 5.8 | 1.9 | 2.2 | garden fall, ledge between logs, gorge ledge | 558, 49 | 78 | -23 |
+| Spring pool | | | | none with sound | 0, 1.0 | 38 | -30 |
+| Garden falls, Rock shoals | | | | | not measured yet; `PLAY.ears` in the running page shows it | | |
 
-From the lowest flow to the highest, and with the flow made four times as large at once, no peak goes over 0.83 of full scale. Turned round, a scene moves about 10 dB from one ear to the other.
+From the lowest flow to the highest, and with the flow made four times as large at once, no peak goes over 0.83 of full scale. The power fits the drop: Rock slide's 40 L/s come down 1.7 m, which is 660 W, and 607 are found. Turned round, a scene moves about 10 dB from one ear to the other.
 
 Under water (the Dive view), up to version 130 two loops ran slowed down through the filter for what comes from above, so that nothing over 1 kHz was heard, and where there is air as loud in every scene. With the hydrophone's recording most of the sound lies at 1 to 2 kHz in
 quiet scenes and at 500 Hz to 1 kHz under falls, single bubbles can be told apart (burble 4.6 to 6, it was 2.4 to 4), and Spring pool is 11 to 14 dB quieter than Ledge falls. It is a tap that fills a wash basin, and the basin rings a little
