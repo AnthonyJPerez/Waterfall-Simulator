@@ -1,5 +1,5 @@
 // Live, playable build: orbit the camera, pour water, drop rocks, dig channels, change the flow.
-import { SCENES } from './09-scene-forest-creek.js';
+import { SCENES, FERNS } from './09-scene-forest-creek.js';
 import { STEPS } from './12b-scene-small-creek.js';
 import { RIFFLE } from './15-scene-cobble-riffle.js';
 import { SMALLW } from './13-scene-dribbly-stream.js';
@@ -13,8 +13,6 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   const O = window.PLAY_OPTS || {};
   const $ = id => document.getElementById(id);
   const canvas = $('view'), stat = $('stat'), hint = $('hint'), veil = $('veil'), veilmsg = $('veilmsg'), bar = $('bar'), hud = document.querySelector('.hud');
-  const zc = x => 6 + 1.5 * Math.sin(x * 0.42) + 0.55 * Math.sin(x * 1.07 + 1);
-  const el = x => 3.0 - 0.32 * (x / 1.5);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const DEFS = {
     desk: {
@@ -40,12 +38,11 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       sound: { trickle: 0.2, plunge: 0.75, hiss: 0.3, pitch: 0.85 }
     },
     creek: {
-      label: 'Forest creek', sl: { matK: 1, mud: 1.5, mudC: [0.06, 0.044, 0.028], lipN: 0, foamV: 0.35, exposure: 1, con: 0.5, ambK: 3.4, canK: 0.8, canS: 0.6, canC: 0.46, canW: 0.1, milkL: 0.9, milkS: 0.05, moss: 0.8, gnd: [1.45,1.45,1.42] /* ((v121) it was 0.9, and rock in the shade stood at 17 to 33 of 255; 44 to 80 in films 5301229 and 41600391 */, watS: [1,2.5,2.6], watC: [1.3,0.67,0.47], sun: [-0.34,0.71,0.62], sunT: [1,0.93,0.8], ambT: [0.85,1,0.95], sunK: 0.8, hz: [0.62,0.7,0.72], bmX: [4, 0], hzA: 0.42, hz0: 4, hzL: 9, hzS: 1.2, hzY: 0.4, hzB: 2.5, hzH: 8, shaft: 0.4, shaftL: 6, glow: 0.2, glowT: 1, foc: 0.6, focN: 0.5, focR: 0.8, back: 0.5, glint: 0.2, rimK: 0.3, mirK: 1, gSh: [0.92,1.02,1], gHi: [1.04,1,0.94], sat: 1, vig: 0.5 }, plants: 'creek', blurb: 'A cascade between mossy boulders', setup: tok => SCENES.cascadeWide.setup(tok), release: () => SCENES.cascadeWide.release(), simDt: 0.0045, warm: 10, fov: 0.8,
-      tall: { eye: [10.6, 1.85, 4.15], target: [7, 1.3, 6.3] }, eye: [10.6, 1.85, 4.15], target: [7, 1.4, 6.3],
+      label: 'Forest creek', sl: { mud: 1.2, mudC: [0.06, 0.044, 0.028], seam: [0, 1], sunSoft: 0.08, exposure: 1.08, con: 0.65, matK: 0.6, matL: 2, stC: 1, rokC: 0.5, plM: [1.4, 1.45, 1.4, 0.4], ambK: 4.6, canK: 0.8, canS: 0.8, canC: 0.53, canW: 0.08, canX: 8.32, canZ: 4.73, moss: 0.12, mosF: 1, bank: 2.6, bmS: 0.25, gnd: [0.95,0.95,0.95], sigK: 1, watS: [0.62,0.6,0.84], watC: [0.8,0.8,0.7], sun: [0.36,0.88,0.28], sunT: [1,1,1.02], ambT: [0.86,1,1.3], sunK: 1.12, hz: [0.68,0.75,0.75], hzA: 0.07, hz0: 4, hzL: 9, hzS: 0.9, hzY: 0.4, hzB: 1.5, hzH: 6, shaft: 0.15, shaftL: 5, glow: 0.2, glowT: 0.95, foc: 0.3, focN: 0.5, focR: 0.8, back: 0.4, glint: 6, rimK: 0.3, mirK: 1.3, gSh: [0.97,1,1.03], gHi: [1,1,1], sat: 1.12, vig: 0.4 }, plants: 'creek', blurb: 'A small creek stepping down a bank of ferns, logs and mossy stones', setup: () => SCENES.cascadeWide.setup(), release: () => SCENES.cascadeWide.release(), simDt: 0.0015, warm: 6, fov: 0.84,
+      tall: { eye: [7.55, 2.75, 2.15], target: [3.6, 0.95, 2.3] }, eye: [7.3, 2.4, 2.15], target: [3.6, 0.9, 2.3], lps: FERNS.lps, wood: FERNS.wood,
       post: { exposure: 0.85 },
-      fix(t) { t[0] = clamp(t[0], 2.5, 13.8); t[2] = clamp(t[2], zc(t[0]) - 2.6, zc(t[0]) + 2.6); t[1] = el(t[0]) + 0.1; },
-      box(P, t) { P.box[0] = clamp(t[0] - 4.5, 0.4, 16); P.box[2] = clamp(t[0] + 5.0, 0.4, 16); },
-      dist: [1.6, 8], lps: f => 74 * f, rock: 0.3,
+      fix(t) { t[0] = clamp(t[0], 0.4, 6.1); t[2] = clamp(t[2], 0.9, 4.2); t[1] = clamp(t[1], 0.2, 2.3); },
+      box() { }, dist: [0.35, 7], rock: 0.1, sheetTu: 0.1,
       sound: { trickle: 0.4, plunge: 0.5, hiss: 0.22, pitch: 0.95 }
     },
     garden: {
@@ -97,7 +94,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       sound: { trickle: 0.35, plunge: 0.02, hiss: 0.02, pitch: 1.3 }
     },
     slide: {
-      label: 'Rock slide', sl: { mud: 0.4, foamTau: 1.2, mirF: 0, exposure: 0.46, con: 0.6, stC: 1, ambK: 4.4, canK: 0.1, canS: 1.2, canC: 0.35, canW: 0.12, matC: 0.8, matV: 1, matB: 2, matK: 1, matL: 2, matU: 0, moss: 0.08, sun: [0.30,0.90,-0.32], sunT: [1,0.985,0.95], ambT: [0.98,0.98,1], sunK: 1.25, hz: [0.75,0.78,0.8], hzA: 0.08, hz0: 4, hzL: 12, hzS: 0.3, glow: 0.22, glowT: 1.1, foc: 0.3, focN: 0.4, focR: 1.2, back: 0.9, glint: 1, rimK: 0.1, mirK: 1.2, gSh: [0.95,0.98,1.05], gHi: [1,1,1], sat: 0.95, vig: 0.4 , chopS: 0.4, chopF: 12,  }, plants: 'slide', blurb: 'A pool spilling through a notch in worn bedrock into an amber pool', setup: () => SCENES.slideWide.setup(), release: () => SCENES.slideWide.release(), simDt: 0.002, warm: 8, fov: 0.78,
+      label: 'Rock slide', sl: { mud: 0.4, foamTau: 1.2, mirF: 0, exposure: 0.46, con: 0.6, stC: 1, ambK: 4.9, canK: 0.1, canS: 1.2, canC: 0.35, canW: 0.12, matC: 0.8, matV: 1, matB: 2, matK: 1, matL: 2, matU: 0, moss: 0.08, sun: [0.30,0.90,-0.32], sunT: [1,0.985,0.95], ambT: [0.98,0.98,1], sunK: 0.98, hz: [0.75,0.78,0.8], hzA: 0.08, hz0: 4, hzL: 12, hzS: 0.3, glow: 0.22, glowT: 1.1, foc: 0.3, focN: 0.4, focR: 1.2, back: 0.9, glint: 1, rimK: 0.1, mirK: 1.2, gSh: [0.95,0.98,1.05], gHi: [1,1,1], sat: 0.95, vig: 0.4 , chopS: 0.4, chopF: 12,  }, plants: 'slide', blurb: 'A pool spilling through a notch in worn bedrock into an amber pool', setup: () => SCENES.slideWide.setup(), release: () => SCENES.slideWide.release(), simDt: 0.002, warm: 8, fov: 0.78,
       tall: { eye: [8.34, 1.98, 2.11], target: [3.5, 1.0, 2.4] }, eye: [8.34, 1.9, 1.93], target: [3.9, 0.9, 2.6],
       post: { exposure: 0.65 },
       fix(t) { t[0] = clamp(t[0], 0.8, 7.4); t[2] = clamp(t[2], 1.2, 3.8); t[1] = t[0] < 3 ? 1.6 : t[0] > 4 ? 0.55 : 1.6 - 1.05 * (t[0] - 3); },

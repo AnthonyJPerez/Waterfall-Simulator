@@ -1,710 +1,244 @@
-// A mountain creek that cascades between mossy boulders: many small broken drops beside one another, pockets and side strands.
+// Forest creek: a creek half a metre wide that steps down a bank between sword ferns, logs and round mossy stones, after the owner's photo and film
+// our-own/creek-through-ferns (docs/research/look/light-and-materials.md). Open plot of 6.4 x 4.8 m, real metres and seconds.
 import { CK } from './07-creek-kit.js';
-import { E } from './03-engine.js';
 import { Landscape } from './04-landscape.js';
 import { Pour } from './08-particles.js';
 export const SCENES = window.SCENES || {}; window.SCENES = SCENES;
-(function () {
-  // ((v60b) a function: the kit's and the ground set's descriptions are read into it only when the creek is first built,
-  // after they are checked, CK.sets; v60 built it at page load)
-  const glslOf = () => `
-#define MAXSTEP 0.18
+export const FERNS = (function () {
+  const Q = 15; // litres a second at the slider's 1
+  // The channel: x, z of its middle, half its width
+  // The channel winds: x and z of the places where its middle turns, then x and half its width there, from 20 cm between two stones to 90 in a pool
+  const BEND = [[0, 3.42], [0.85, 3.50], [2.50, 2.28], [3.65, 2.44], [5.15, 1.68], [6.4, 1.34]];
+  const WIDE = [[0, 0.24], [0.55, 0.17], [0.95, 0.26], [1.40, 0.12], [1.78, 0.17], [2.12, 0.33], [2.62, 0.13], [2.98, 0.22], [3.30, 0.31], [3.80, 0.12], [4.12, 0.20], [4.46, 0.39], [4.84, 0.23], [5.14, 0.15], [5.56, 0.37], [5.95, 0.33], [6.4, 0.46]];
+  const step = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+  const chain = (T, x) => T.slice(1).reduce((r, w, i) => r + (w[1] - r) * step(T[i][0], w[0], x), T[0][1]), way = x => [chain(BEND, x), chain(WIDE, x)]; // (as in the shader)
+  const skew = x => { const k = (chain(BEND, x + 0.01) - chain(BEND, x - 0.01)) / 0.02; return 1 / Math.sqrt(1 + k * k); }; // the cosine of the creek's turn against x
+  // The steps, from the hill down to the viewer, 0.2 to 0.9 m apart and 6 to 25 cm high as in the film, with sloping runs between: x of the edge, how much further on it lies for each metre of z, level of the edge, length of the drop,
+  // level of the bed at its foot, how much further on the edge lies on its left half (a step in two halves), how much higher it is for each metre of z (the water takes the low side)
+  const FALLS = [
+    [0.45, 0.30, 2.02, 0.12, 1.92, 0.00, 0.10],
+    [0.75, 0.90, 1.94, 0.16, 1.75, 0.14, -0.16],
+    [1.62, 0.45, 1.69, 0.12, 1.60, 0.00, 0.22],
+    [1.90, 1.30, 1.61, 0.18, 1.40, -0.16, 0.14],
+    [2.80, 0.60, 1.34, 0.09, 1.28, 0.20, -0.20],
+    [3.02, -0.35, 1.29, 0.16, 1.14, 0.00, 0.16],
+    [3.30, 0.50, 1.15, 0.10, 1.08, 0.14, -0.16],
+    [4.08, 0.35, 0.98, 0.18, 0.73, 0.00, 0.08],
+    [4.72, 1.40, 0.78, 0.13, 0.67, 0.12, -0.22],
+    [4.98, 0.60, 0.69, 0.16, 0.52, -0.16, 0.18],
+    [5.78, 0.20, 0.48, 0.12, 0.38, 0.22, 0.18],
+    [6.08, 0.90, 0.39, 0.12, 0.29, -0.14, -0.14]
+  ].map((s, i, T) => { const z = +way(s[0])[0].toFixed(3), gap = i ? s[0] - T[i - 1][0] - T[i - 1][3] : 0; return [...s.slice(0, 5), z, i ? +Math.max((s[2] < T[i - 1][4] ? 0.95 : 0.62) * gap, 0.06).toFixed(2) : 0.4, s[5], s[6]]; }); // (a run slopes all the way, a pool rises only towards its edge)
+  // The stones: x, z, half length and half width, turn, how far the top stands above the slope the creek has cut into, how tall the stone is, its kind (0 grey, 0.3 pale, 1 buff, 2 dark, 3 under thick moss)
+  const STONES = [
+    // the great mossy one on the left of the creek's narrowest place, and those on the right bank
+    [4.02, 2.62, 0.25, 0.19, 0.5, 0.15, 0.34, 3], [4.40, 2.50, 0.15, 0.12, -0.3, 0.07, 0.22, 3], [4.70, 1.28, 0.19, 0.15, 0.3, 0.10, 0.24, 3], [4.30, 1.42, 0.16, 0.13, 0.6, 0.10, 0.22, 3], [3.46, 1.86, 0.24, 0.19, 1.0, 0.13, 0.30, 3], [5.34, 0.96, 0.17, 0.13, 0.2, 0.10, 0.24, 3],
+    // further up
+    [2.06, 2.56, 0.26, 0.20, 0.4, 0.13, 0.32, 3], [1.06, 2.94, 0.20, 0.15, 0.1, 0.10, 0.26, 3], [0.42, 4.06, 0.24, 0.19, 0.7, 0.12, 0.30, 3], [1.62, 3.66, 0.17, 0.13, 0.2, 0.08, 0.24, 3], [0.30, 3.08, 0.20, 0.16, 0.9, 0.12, 0.28, 3], [2.66, 3.22, 0.15, 0.12, 0.3, 0.07, 0.22, 2],
+    // the great pale one in front, half in the soil, and bare ones at the water's edge
+    [5.92, 2.50, 0.46, 0.24, 0.5, 0.17, 0.42, 0.3], [6.24, 3.36, 0.16, 0.12, 1.0, 0.07, 0.22, 0.3],
+    [4.86, 2.34, 0.10, 0.08, 0.5, 0.04, 0.16, 1], [5.02, 2.22, 0.09, 0.07, 1.2, 0.05, 0.15, 1], [5.14, 2.42, 0.13, 0.10, 0.2, 0.08, 0.2, 0], [5.24, 2.12, 0.08, 0.065, 0.8, 0.05, 0.14, 0], [5.36, 2.22, 0.075, 0.06, 0.1, 0.045, 0.13, 0], [5.04, 2.04, 0.08, 0.06, 0.4, 0.03, 0.14, 1], [5.62, 1.98, 0.10, 0.08, 1.4, 0.05, 0.16, 0.3],
+    [3.44, 2.86, 0.12, 0.09, 0.6, 0.06, 0.18, 2], [3.02, 2.98, 0.09, 0.07, 0.2, 0.05, 0.15, 0], [2.30, 3.32, 0.08, 0.065, 0.9, 0.05, 0.14, 0.3], [2.98, 2.24, 0.11, 0.09, 0.3, 0.05, 0.17, 2], [2.56, 2.44, 0.10, 0.08, 0.8, 0.04, 0.16, 0], [1.28, 2.96, 0.08, 0.06, 0.2, 0.03, 0.14, 1], [5.92, 0.58, 0.15, 0.12, 0.3, 0.09, 0.22, 1], [6.02, 1.86, 0.10, 0.08, 0.6, 0.04, 0.16, 0],
+    // in the pools and at their sides (top above the bed there)
+    [4.44, 2.12, 0.12, 0.09, 0.2, 0.14, 0.16, 1, 1], [4.62, 1.86, 0.09, 0.07, 0.9, 0.09, 0.12, 2, 1], [5.20, 1.84, 0.13, 0.10, 0.3, 0.15, 0.18, 1, 1], [5.14, 1.46, 0.10, 0.08, 0.1, 0.11, 0.14, 2, 1], [5.98, 1.38, 0.12, 0.09, 0.2, 0.13, 0.16, 0, 1], [6.12, 0.98, 0.14, 0.11, 0.5, 0.14, 0.18, 1, 1],
+    [3.72, 2.40, 0.11, 0.08, 0.2, 0.15, 0.18, 3, 1], [2.98, 2.74, 0.09, 0.07, 0.6, 0.13, 0.16, 0, 1], [2.34, 2.98, 0.08, 0.06, 0.3, 0.10, 0.12, 1, 1], [1.20, 3.36, 0.08, 0.06, 0.2, 0.12, 0.14, 2, 1]
+  ];
+  // (they were set beside a creek that ran straighter, WAS. Each keeps its distance from the water's edge; the far ones stay)
+  const WAS = [[0, 3.60, 0.24], [0.75, 3.42, 0.20], [1.10, 3.34, 0.27], [1.42, 3.24, 0.21], [2.02, 3.03, 0.23], [2.35, 2.92, 0.29], [2.64, 2.80, 0.22], [3.00, 2.64, 0.28], [3.70, 2.36, 0.30], [4.02, 2.20, 0.23], [4.40, 2.02, 0.34], [4.76, 1.86, 0.27], [5.20, 1.66, 0.40], [5.56, 1.46, 0.33], [6.4, 1.05, 0.46]];
+  const beside = (x, z) => { const a = chain(WAS, x), b = chain(WAS.map(q => [q[0], q[2]]), x), w = way(x), t = z - a, u = 0.93 * Math.abs(t) - b, k = u > 0 ? (u + w[1]) / skew(x) : Math.abs(t) * w[1] / b; return +(z + (w[0] + Math.sign(t) * k - z) * (1 - step(0.7, 1.7, u))).toFixed(3); };
+  for (const s of STONES) s[1] = beside(s[0], s[1]);
+  // stones that part the water, in the pools and runs
+  STONES.push([0.98, 3.44, 0.10, 0.08, 0.7, 0.13, 0.17, 2, 1], [2.16, 2.40, 0.15, 0.11, 0.9, 0.17, 0.20, 3, 1], [3.22, 2.36, 0.13, 0.10, 0.2, 0.15, 0.19, 1, 1], [3.42, 2.24, 0.08, 0.06, 1.1, 0.10, 0.13, 0, 1], [4.52, 1.96, 0.15, 0.12, 0.6, 0.18, 0.21, 3, 1],
+    [5.50, 1.60, 0.16, 0.11, 0.8, 0.17, 0.20, 0.3, 1], [5.70, 1.40, 0.09, 0.07, 0.2, 0.12, 0.14, 2, 1], [6.02, 1.44, 0.12, 0.09, 1.2, 0.14, 0.17, 1, 1]);
+  const num = v => Number.isInteger(v) ? v + '.' : '' + v, frac = v => v - Math.floor(v), hash = (a, b) => frac(Math.sin(a * 127.1 + b * 311.7) * 43758.5453);
+  const vale = x => 2.14 - 1.70 * Math.min(1, Math.max(0, (x - 0.3) / 5.9)); // (as in the shader)
+  // the ground's level at x, z, without its breaks and lumps
+  const level = (x, z) => { let h = 1.90; for (const s of FALLS) { const t = z - s[5], d = x - s[0] - s[1] * t - s[7] * (step(-0.05, 0.05, t) - 0.5); h += (s[2] + s[8] * Math.min(0.3, Math.max(-0.3, t)) - h) * step(-s[6], -0.03, d); h += (s[4] - h) * step(0, s[3], d); }
+    const w = way(x), up = skew(x) * Math.abs(z - w[0]) - w[1], u = Math.max(up, 0), far = 0.93 * Math.abs(z - 3.60 + 0.40 * x) - 0.28, side = vale(x) - 0.02 + (z > w[0] ? 0.16 * step(0, 0.3, up) + 0.62 * step(0.35, 1.25, far) + 0.12 * u : 0.07 * step(0, 0.35, up) + 0.55 * step(0.9, 2.0, far) + 0.10 * u);
+    return up > 0 ? Math.min(Math.max(h, side), h + 0.03 + (z > w[0] ? 1.2 : 0.8) * u) : h; };
+  // each step is a heap of stones the floods wedged together: a row along its edge with gaps where the water runs, one half way down and one at its foot
+  FALLS.forEach((s, i) => { for (let row = 0; row < 3; row++) for (let k = 0; k < 6; k++) { const a = hash(i + 1, k + 7 * row), b = hash(k + 3, i + 5 * row), c = hash(i * 3 + 2 + row, k * 2 + 1); if (c < 0.14) continue;
+    const z = s[5] + (k - 2.5 + 0.5 * (row & 1) + 0.6 * (a - 0.5)) * (2 * way(s[0])[1] + 0.08) / 5.5, x = s[0] + s[1] * (z - s[5]) + s[7] * (step(-0.05, 0.05, z - s[5]) - 0.5) + [-0.05, 0.42 * s[3], s[3] + 0.03][row] + 0.05 * (b - 0.5), rr = (0.05 + 0.05 * c * c + 0.02 * a) * (0.8 + 2.4 * (s[2] - s[4])), lip = s[2] + s[8] * (z - s[5]), ft = s[4];
+    STONES.push([+x.toFixed(3), +z.toFixed(3), +(rr * 1.3).toFixed(3), +rr.toFixed(3), +(3 * b).toFixed(2), +[lip - 0.015 + 0.06 * a, ft + (lip - ft) * (0.55 + 0.25 * a), ft + 0.05 + 0.06 * a][row].toFixed(3), +(0.10 + 0.05 * c).toFixed(3), a > 0.86 ? 1 : b > 0.7 ? 0 : 2, 2]); } });
+  for (const s of STONES) s[5] = +(s[8] === 2 ? s[5] : s[5] + level(s[0], s[1])).toFixed(3);
+  const glsl = `
+#define MAXSTEP 0.06
+#define MARCH_MIN(t) (0.0015+0.0012*(t))
 #define TEX_LOD -0.5
 #define PRIMARY_STEPS ${window.LIVE_STEPS || 280}
-#define TMAX 40.
+#define TMAX 30.
 #define SHADOW_STEPS 22
 #define REFL_STEPS 40
-#define CAUSTIC_SCALE 9.
-#define CAUSTIC_STR 0.85
-#define WATER_SIGMA vec3(0.3,0.2,0.42)
-#define WATER_SCATTER vec3(0.03,0.045,0.03)
-#define SKY_NOTCH vec2(1.,0.)
-#define CAUSTIC_FLOW 0.7
-#define CAUSTIC_VMAX 1.6
-#define DETAIL_ADV 2.2
-#define DETAIL_SHUTTER 0.03
-#define CAUSTIC_D1 0.045
-#define CANOPY_GLOW 1.
-#define REFR_DAMP 0.4
-#define WW_DOWNHILL
-#define PILLOW_V0 0.55
+#define CAUSTIC_SCALE 14.
+#define CAUSTIC_STR 0.6
+#define WATER_SIGMA vec3(0.5,0.25,0.45)
+#define WATER_SCATTER vec3(0.02,0.03,0.022)
+#define DETAIL_FREQ 14.
+#define DETAIL_AMP 0.012
 #define FOAM_CAP 1.0
-#define SURF_SMOOTH_D0 0.04
-#define SURF_SMOOTH_D1 0.12
+#define SURF_SMOOTH_D0 0.03
+#define SURF_SMOOTH_D1 0.1
 #define SURF_SMOOTH_AMT 0.9
-#define FOAM_STREAK 3.5
-#define FOAM_SHALLOW0 0.1
-#define FOAM_SHALLOW1 0.02
-#define FOAM_PEBBLE 0.12
-#define FOAM_BUBBLES 34.
+#define FOAM_STREAK 3.
+#define FOAM_SHALLOW0 0.04
+#define FOAM_SHALLOW1 0.008
+#define FOAM_BUBBLES 90.
 #define FOAM_POP 0.5
 #define FOAM_DRIFT 0.3
 #define FOAM_LOBE 2.6
 #define MILK_GAIN 0.4
 #define SPLASH_RIPPLE 0.8
 #define BOIL
-#define BOILN 7.
-#define BOIL_GAIN 0.9
+#define BOILN 5.
+#define BOIL_GAIN 0.8
 #define WHITEWATER
 #define WW_FROUDE 1.
-#define DETAIL_BINS
-#define TONGUE 0.14
-#define TONGUE_C0 0.0
-#define TONGUE_C1 0.1
-// round 56: fast water is rough, not chrome; water over boulders tears into lace; foam margins are bubbles, not blocks
 #define RIFFLE_FLAT 0.7
 #define ROUGH_REFL 0.85
-// (v59b) a riffle's wavelets are steeper than turb alone makes them (shadeWater): their slope x RIFFLE_SLOPE where the
-// water runs fast and shallow, so their facets reach the canopy's gaps and mirror them as streaks (README v59b)
-#define RIFFLE_SLOPE 1.6
-#define WW_LACE 9.
-#define WW_LACE_T 1.6
-#define WW_LACE_ADV 0.35
-#define FOAM_EDGE 34.
-#define WW_DEPTH0 0.012
-#define WW_DEPTH1 0.035
-#define DROP_DENS 70.
-#define DROP_THICK 0.9
-#define DROP_D1 0.025
-#define DROP_W0 0.0
-#define DROP_W1 0.13
-#define SUN_DIR normalize(vec3(0.45,0.75,0.5))
+#define WW_DEPTH0 0.006
+#define WW_DEPTH1 0.02
+#define SUN_DIR normalize(vec3(0.36,0.88,0.28))
 #define SUN_COL vec3(4.3,3.9,3.1)
-#define AMB_COL vec3(0.26,0.33,0.4)
-#define ALGAE vec3(0.15,0.15,0.08)
+#define AMB_COL vec3(0.30,0.36,0.42)
+#define ALGAE vec3(0.13,0.15,0.08)
 #define CANOPY_H 9.
-#define CANOPY_RANGE vec4(-30.,-30.,80.,80.)
-#define MAXH 6.5
+#define CANOPY_RANGE vec4(-30.,-30.,60.,60.)
+#define MAXH 4.2
 #define FOREST_H 0.02
 #define CANOPY_SKY 1.
+#define BANK_RISE 0.42
+#define WOOD_DARK 0.38
+// a gap in the crowns over the creek: its waves mirror that strip of sky, and it makes shaded water blue-grey
+#define SKY_NOTCH vec2(1.,0.)
+#define SKY_LANE 0.40
 #define NDROPS 1
-#define SRC0 ${window.SRC0 ?? 0.06}
-#define SRC1 ${window.SRC1 ?? 0.12}
 #define NO_FACE_WATER
-#define PILLOW
 #define FACE_DETAIL
 #define SW_FINE
-#define SURF_LEVEL 0.03
-#define SURF_TOL 0.02
-#define SURF_SMOOTH 0.08
-#define SURF_RIM 0.16
-#define BOULDER_SOFT 0.35
-#define BLOCK_EDGE 0.12
-// the bedrock steps and the headwall are layered rock; boulders and the mossy banks are not
-#define WALL_ROCK 11.
-#define WALL_JOINT 0.22
-#define WALL_MASK(p) wallMask(p)
-#define PLANT_MASK
-#define PLANT_LEAF 90.
-#define OUT_GROUND
-#define FACE_BUMP 22.
-#define FACE_BUMP_MASK(p) ((1.-wallMask(p))*(1.-plantM)*step(outDist((p).xz),0.))
-#ifdef ROCK_KIT
-// v57: the stones are scanned rocks from the kit (CK.kitGlsl; ROCK_KIT is defined only in the programs that make the
-// ground). Which stamps each layer draws from (CK.KIT_SETS), by the layer's scale: 1 the stream set (the boulders
-// standing in the stream and those lodged on the lips), 4 the bank set (bankStones says so with gKitBank: its small
-// boulders share the lip stones' scale), 2 the bed set (the largest bed cobbles), 0 the formula's stone (the two finest
-// bed layers: 4 to 13 cm across, 5 to 16 terrain texels, too few to show a scan's shape, and finer than the kit's mips
-// can follow without blurring it). The formula's looseStones is renamed so the kit's takes its place
-int gKitBank=0;
-#define KIT_SET(scale) ((scale)<3. ? (gKitBank>0 ? 4 : 1) : ((scale)<5. ? 2 : 0))
-#define looseStones looseStonesF
-// (v57b) where a mask keeps a stone of the kit out (maskStone), KIT_MASK_SINK of the cut sinks the stone into the ground
-// by its own height and the rest squashes it, as v56 squashed the formula's stones (v57c: to m of its top, so to
-// nothing where the mask is 0)
-#define KIT_MASK_SINK 0.5
-// (v57b) how high (m) a boulder rises before the bed's cobbles under it stop showing through it (genTerrain)
-#define KIT_ON_BED 0.1
-// (v57b) moss on the stream and lip stones: the bank boulders' moss cap (the same rule and colours) on stone facing up
-// (n.y from KIT_MOSS_NY0), on the stone's top (its height there as a fraction of its top, less KIT_MOSS_REL0, times
-// KIT_MOSS_REL, takes the place of the cap rule's core), KIT_MOSS_WL0 to KIT_MOSS_WL1 m above the bed's step (clear of
-// the water), on all but KIT_MOSS_SKIP of the stones (KIT_MOSS_SKIP_BIG of the big ones), and thicker the bigger the
-// stone: its patches spread by KIT_MOSS_BIG on a stone whose tile is KIT_MOSS_SIZE1 m wide over one of KIT_MOSS_SIZE0
-// m. KIT_MOSS_ROUGH: the moss's roughness (under the 0.93 that marks a plant)
-#define KIT_MOSS_NY0 0.45
-#define KIT_MOSS_REL 0.9
-#define KIT_MOSS_REL0 0.45
-#define KIT_MOSS_WL0 0.13
-#define KIT_MOSS_WL1 0.22
-#define KIT_MOSS_SKIP 0.6
-#define KIT_MOSS_SKIP_BIG 0.15
-#define KIT_MOSS_BIG 0.25
-#define KIT_MOSS_SIZE0 0.35
-#define KIT_MOSS_SIZE1 0.85
-#define KIT_MOSS_ROUGH 0.85
-#endif
+#define SURF_LEVEL 0.01
+#define SURF_TOL 0.008
+#define SURF_SMOOTH 0.04
+#define SURF_RIM 0.08
+#define WTHR 0.002
+#define FACE_DMAX 0.06
 ${CK.ROCK_GLSL}
-${CK.kitGlsl(CK.KIT)}
-${CK.groundGlsl(CK.GROUND)}
-#define GRADE 0.2133
-float zc(float x){ return 6.+1.5*sin(x*0.42)+0.55*sin(x*1.07+1.); }
-// the creek's fall without its blocks: 21 cm a metre, by turns a steep reach (37) and a nearly level one (5), as cascades run,
-// and never in a straight line across the stream
-float fallAt(vec2 p){ float x=p.x+0.35*sin(p.y*0.9+p.x*0.5); return 3.0-GRADE*x+0.13*sin(x*1.25-0.3); }
-// the bed of a cascade (films nps-hermit-small-cascade, 5301229): blocks of every height wedged beside one another, so
-// the water drops 10 to 40 cm here and there across the stream, and nowhere all along one line. Each block's top lies
-// nearly level while the creek falls; its edges are worn round (sm: how sharp). size: blocks to a metre
-float blocksAt(vec2 p, float size, float rise, float sm, float seed){
-  vec2 x=p*size+seed, n=floor(x), f=fract(x); float hs=0., ws=0.;
-  for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){
-    vec2 g=vec2(i,j), o=hash22(n+g), c=(n+g+o-seed)/size, r=hash22(n+g+17.3), q=p-c;
-    float d=length(g+o-f), t=fallAt(c)+rise*(2.*r.x-1.)-0.05*q.x+0.16*(r.y-0.5)*q.y, w=exp(-sm*d);
-    hs+=t*w; ws+=w; }
-  return hs/ws;
-}
-float elev(vec2 p){
-  vec2 q=p+0.2*(vec2(fbm(p*2.1+3.7,3),fbm(p*2.1+11.2,3))-0.5); // no straight edges
-  return blocksAt(q,1.3,0.11,24.,0.)+0.5*(blocksAt(q,2.9,0.05,26.,31.)-fallAt(q))-0.03;
-}
-// a stone where a mask (m, 0 to 1) keeps stones out; h is what the last looseStones call returned. The formula's stone
-// is squashed by it. A stone of the kit (v57b) is partly sunk into the ground by its own top (gKitTop), so where it is
-// cut its edge follows the stone's own shape rather than a slice through it, and partly squashed as v56's stones were,
-// so it stands in the water as they did (KIT_MASK_SINK). (v57c) The squash then sets the stone's top to m of its own,
-// as v56's: what stands above the sinking, stretched back to the stone's top, times m. Where m is 0 nothing is left, as
-// in v56 (v57b squashed by only 1-KIT_MASK_SINK there, which left a quarter of the stone where the masks keep it out).
-// A formula stone (gKitTop = h) comes out as h*m. (v57d) The divisor is kept off 0, so that KIT_MASK_SINK may be
-// anything from 0 to 1 (at 1 and m = 0 it was 0/0); below 1 it is 1-s itself (at 0.5, 0.5 or more), so nothing changes
-float maskStone(float h, float m){
-#ifdef ROCK_KIT
-  float s=(1.-m)*KIT_MASK_SINK;
-  return max(h-s*gKitTop,0.)*m/max(1.-s,1e-6);
-#else
-  return h*m;
-#endif
-}
-// ((v120) creek rock is broken, not worn to an egg: a tilted top, five or six steep flat sides, a corner or two knocked off and thin ledges along the
-// bedding, as in films nps-hermit-boulder-cascade and 5301229 and in the owner's forest-cascade. In units of the stone: 1 at its top, 0 about one radius out.
-// The same rock as Small creek's crRock)
-float crMin(float a, float b, float k){ float h=clamp(0.5+0.5*(b-a)/k,0.,1.); return mix(b,a,h)-k*h*(1.-h); }
-float crRock(vec2 q, float s){
-  float a0=6.2832*hash12(vec2(s,1.7)), b=6.2832*hash12(vec2(s,3.1)); vec2 w=q+0.12*(vec2(noise(q*1.9+s),noise(q*1.9+s+31.))-0.5);
-  float h=0.95+(0.1+0.22*hash12(vec2(s,4.3)))*dot(w,vec2(cos(b),sin(b)));
-  for(int i=0;i<6;i++){ float fi=float(i), a=a0+1.0472*(fi+0.7*(hash12(vec2(s+fi,7.3))-0.5)), d=0.8+0.24*hash12(vec2(s+fi,9.1)), k=2.2+2.6*hash12(vec2(s+fi,11.9));
-    h=crMin(h,0.42+k*(d-dot(w,vec2(cos(a),sin(a)))),0.03); }
-  for(int i=0;i<2;i++){ float fi=float(i), a=6.2832*hash12(vec2(s+fi,13.7)), d=0.3+0.4*hash12(vec2(s+fi,15.1)), k=0.35+0.7*hash12(vec2(s+fi,17.3));
-    h=crMin(h,0.78+k*(d-dot(w,vec2(cos(a),sin(a)))),0.025); }
-  float c=0.22*dot(w,vec2(cos(b+1.2),sin(b+1.2)))+0.12*noise(w*1.3+s), y=(h+c)*2.8+s, fl=floor(y), fr=y-fl;
-  h=mix(h,(fl+smoothstep(0.55,1.,fr)-s)/2.8-c,0.35+0.5*hash12(vec2(fl,s)));
-  return h+0.05*(noise(w*4.+s)-0.5)+0.02*(noise(w*13.+s)-0.5); }
-// the stone the last looseStones call found, broken: on the scanned stone's own footprint and as tall as it was, so the water finds its way as before.
-// h its height (m); grow: how much of the footprint the broken sides use. BROKEN 0: the worn stones of before
-#ifndef BROKEN
-#define BROKEN 1.
-#endif
-float broken(float h, inout float core){
-#ifdef ROCK_KIT
-  if(gKit.x<0.||h<=0.||BROKEN<0.5) return h;
-  int si=int(gKit.z); float cid=fract(gKit.z)/0.99;
-  float w=min(crRock((gKit.xy-0.5)/(1.12*kitHalfW(si)),floor(cid*97.)+3.),4.*gKitRel); w=max(w,0.);
-  gKitRel=w; core=smoothstep(0.,0.3,w); return gKitTop*w;
-#else
-  return h;
-#endif
-}
-// the creek bed: river cobbles of three sizes lying in gravel. id picks each stone's colour, core is 1 well inside a stone
-float bedStones(vec2 p, out float id, out float core){
-  float i1,c1,i2,c2,i3,c3;
-  float a=looseStones(p+vec2(1.3,7.1),3.3,0.05,0.13,0.55,i1,c1);
-#ifdef ROCK_KIT
-  vec4 ka=gKit; vec2 ta=vec2(gKitTop,gKitRel);
-#endif
-  float b=looseStones(p+vec2(5.1,2.7),7.,0.025,0.06,0.8,i2,c2);
-  float c=looseStones(p+vec2(8.3,4.9),15.,0.01,0.028,0.9,i3,c3);
-  float h=a; id=i1; core=c1;
-  if(b>h){ h=b; id=fract(i2+0.31); core=c2; }
-  if(c>h){ h=c; id=fract(i3+0.63); core=c3; }
-#ifdef ROCK_KIT
-  gKit= h>a ? vec4(-1.) : ka; // (where a pebble of the finer layers stands highest, no stone of the kit)
-  gKitTop=ta.x; gKitRel=ta.y;
-#endif
-  return h;
-}
-// (v120) a stone wedged between the boulder right of the front drop and the drop's last block. Without it a thin arm of the stream slipped through that gap and hung beside the drop like a loose strand.
-// A broken block that leans on the boulder: its top falls away from it, with one crack across. k: how far inside its outline p lies (m)
-float wedgeStone(vec2 p, out float k){ vec2 q=p-vec2(8.66,5.43); q=vec2(0.88*q.x-0.475*q.y,0.475*q.x+0.88*q.y);
-  vec2 a=vec2(0.27,0.15)-abs(q+0.05*(vec2(noise(p*13.),noise(p*13.+7.))-0.5)); k=min(a.x,a.y);
-  return 1.2-0.5*q.x+0.2*q.y-0.05*step(0.06,q.x+0.3*q.y)+0.03*fbm(p*12.,2); }
-// boulders standing in the stream: rounded by the water, a few to each reach, big enough to split the current
-float midStones(vec2 p, out float id, out float core){
-  float h=looseStones(p+vec2(2.2,9.4),0.95,0.28,0.60,0.72,id,core); return broken(h,core);
-}
 void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-49.); h=0.1; }
-// how far a point lies beyond the two long sides of the modelled reach (the creek itself runs on past the ends)
-float chanW(vec2 p){ return 1.0+0.3*sin(p.x*0.7+0.4)+0.2*noise(p*0.6); }
-// where a boulder may stand in the stream: off the banks
-float midMask(vec2 p){ float w=chanW(p); return smoothstep(w+0.3,w-0.2,abs(p.y-zc(p.x))); }
-// how far a point lies outside the modelled reach. Past the two ends the channel itself runs on as it is; only the
-// banks beside it count as outside there
-float outDist(vec2 p){
-  vec2 od=max(max(-p,p-uDomain),0.);
-  if(od.x<=0.) return od.y;
-  vec2 c=vec2(clamp(p.x,0.,uDomain.x),p.y);
-  return max(od.y,od.x*smoothstep(0.5,1.3,abs(c.y-zc(c.x))-chanW(c)));
-}
-// the ground of the banks without stones or plants
-float bankBase(vec2 p){
-  float dz=abs(p.y-zc(p.x)); float w=chanW(p);
-  float es=3.064-GRADE*p.x-0.0576*sin(p.y*0.8+p.x*0.5);
-  return es+0.22+0.4*smoothstep(w,w+1.6,dz)+0.3*max(dz-w-1.4,0.)+0.25*fbm(p*0.5,4);
-}
-// half-buried boulders on the banks: wider than tall, more of them near the water
-float bankStones(vec2 p, out float id, out float core){
-  float dz=abs(p.y-zc(p.x)); float near=smoothstep(4.5,1.2,dz);
-  float i1,c1,i2,c2;
-  float rim=smoothstep(0.45,0.95,dz-chanW(p)); // a boulder on the very lip of the channel would stand as a pillar over the drop
-#ifdef ROCK_KIT
-  gKitBank=1; // (the bank set of stamps, KIT_SET)
-#endif
-  float a=looseStones(p+4.5,1.05,0.16,0.4,0.2+0.3*near,i1,c1); a=maskStone(broken(a,c1),rim);
-#ifdef ROCK_KIT
-  vec4 ka=gKit;
-#endif
-  float b=maskStone(looseStones(p+11.,2.3,0.06,0.17,0.22+0.3*near,i2,c2),smoothstep(0.4,0.75,dz-chanW(p)));
-#ifdef ROCK_KIT
-  gKitBank=0;
-  if(a>=b) gKit=ka;
-#endif
-  if(a>=b){ id=i1; core=c1; return a; }
-  id=fract(i2+0.41); core=c2; return b;
-}
-// smaller boulders wedged among the blocks: they split the water into pours
-float lipStones(vec2 p, out float id, out float core){
-  float w=chanW(p);
-  float h=looseStones(p+vec2(6.7,3.9),1.9,0.16,0.36,0.52,id,core); h=broken(h,core);
-  return maskStone(h,smoothstep(w+0.3,w-0.1,abs(p.y-zc(p.x))));
-}
-// ferns and low undergrowth on the forest floor, in clumps, back from the water's edge. gb is the ground they stand on
-float fernsAt(vec2 p, out float id, out float m, out float gb){
-  id=0.; m=0.; gb=0.;
-  float dz=abs(p.y-zc(p.x)); float w=chanW(p);
-  if(dz<w+0.62) return 0.;
-  float i1,m1,i2,m2; vec2 c1,c2;
-  float a=shrubs(p+7.,1.25,0.22,0.46,0.5,i1,m1,c1); c1-=7.;
-  float b=shrubs(p+vec2(3.3,9.1),2.5,0.1,0.22,0.5,i2,m2,c2); c2-=vec2(3.3,9.1);
-  // whole clumps only, kept by where their middle stands; they thin out towards the water and avoid the boulders
-  float r1=step(chanW(c1)+1.1,abs(c1.y-zc(c1.x)))*step(0.5,min(c1.y,uDomain.y-c1.y))*step(2.2,c1.x)*step(0.35,fbm(c1*0.45+3.,3));
-  float r2=step(chanW(c2)+0.8,abs(c2.y-zc(c2.x)))*step(0.3,min(c2.y,uDomain.y-c2.y))*step(2.2,c2.x)*step(0.3,fbm(c2*0.45+3.,3));
-  a*=r1; m1*=r1; b*=r2; m2*=r2;
-  // where a boulder stands higher than the leaves it shows through them; the returned height is what the plant adds
-  float ids, cs; float sh=bankStones(p,ids,cs);
-  gb=bankBase(p);
-  float f; if(a>=b){ id=i1; m=m1; f=a; } else { id=fract(i2+0.37); m=m2; f=b; }
-  if(f<=sh){ m=0.; return 0.; }
-  return f-sh;
-}
-#ifdef ROCK_KIT
-// (v57c) a boulder on the bed: rocks is the taller of a stone standing in the stream and one lodged on a lip, bed the
-// bed's cobbles (bedStones less 0.02). The cobbles under a boulder fade out as it rises (KIT_ON_BED), and the stones
-// stand to the higher of the cobbles and the boulder with what is left of them under it (kitOnBed); the boulder is the
-// stone on top where it is the higher (kitBoulderOnTop). genTerrain makes the ground with these and terrainMaterial
-// colours the stone on top with them, so the two agree (v57b's colour compared the boulder with the cobbles alone)
-float kitOnBed(float bed, float rocks){ return rocks+bed*(1.-smoothstep(0.,KIT_ON_BED,rocks)); }
-bool kitBoulderOnTop(float bed, float rocks){ return kitOnBed(bed,rocks)>bed; }
-#endif
+// a line that goes in straight breaks, not waves (as in CK.BLOCK_GLSL)
+float crank(float v, float s){ float i=floor(v), f=v-i; return mix(hash12(vec2(i,s)),hash12(vec2(i+1.,s)),f); }
+// the channel's middle and half its width at x
+${[['bend', BEND], ['wide', WIDE]].map(([n, T]) => `float ${n}(float x){ float r=${num(T[0][1])}; ${T.slice(1).map((w, i) => `r=mix(r,${num(w[1])},smoothstep(${num(T[i][0])},${num(w[0])},x));`).join(' ')} return r; }`).join('\n')}
+vec2 way(float x){ return vec2(bend(x),wide(x)); }
+// metres from the edge of the water, outward (the creek runs askew to x: times the cosine of its turn)
+float outW(vec2 p){ vec2 w=way(p.x); float k=(bend(p.x+0.02)-w.x)/0.02; return inversesqrt(1.+k*k)*abs(p.y-w.x+0.07*(crank(p.x*4.3,3.)-0.5)+0.05*(noise(vec2(p.x*9.,5.))-0.5))-w.y; }
+// 1 on the left bank as the viewer sees it, 0 on the right
+float leftB(vec2 p){ return smoothstep(-0.05,0.05,p.y-way(p.x).x); }
+// metres past a step's edge, which runs across the creek in broken pieces
+float past(vec2 p, float x0, float sl, float z0, float s, float two){ return p.x-x0-sl*(p.y-z0)-two*(smoothstep(-0.05,0.05,p.y-z0)-0.5)-0.11*(crank(p.y*5.3,s)-0.5)-0.03*(crank(p.y*17.,s+2.)-0.5); }
+// the bed along the creek: a pool that rises to an edge, a drop, and the next pool, deepest just past the foot
+float bed(vec2 p){
+  float h=1.90, d;
+${FALLS.map((s, i) => { const nx = `past(p,${num(s[0])},${num(s[1])},${num(s[5])},${num(3 + i * 4)},${num(s[7])})`, lip = `${num(s[2])}+${num(s[8])}*clamp(p.y-${num(s[5])},-0.3,0.3)+0.035*(crank(p.y*7.1,${num(7 + i)})-0.5)+0.014*(crank(p.y*23.,${num(9 + i)})-0.5)`;
+    return `  d=${nx}; h=mix(h,${lip},smoothstep(${num(-s[6])},-0.03,d)); h=mix(h,${num(s[4])},smoothstep(0.,${num(s[3])},d));`; }).join('\n')}
+  return h; }
+// the smooth slope the creek has cut into, a hand above the water
+float vale(float x){ return mix(2.14,0.44,clamp((x-0.3)/5.9,0.,1.)); }
+// a stone the stream has rolled round: its height above its own foot at q (metres from its middle), or 0
+float worn(vec2 q, vec2 ab, float tall, float s){ float an=atan(q.y/ab.y,q.x/ab.x); vec2 e=q/(ab*(1.+0.08*sin(an*2.+s*9.)+0.05*sin(an*3.+s*23.)+0.02*sin(an*5.+s*61.))); vec2 g=e*e; float r=pow(pow(g.x,1.15)+pow(g.y,1.15),0.4348); if(r>=1.) return 0.;
+  float h=pow(1.-pow(r,2.3),0.62); // (then three broad flats, their edges rubbed round, as on a stone that was broken once and has rolled since)
+  for(int i=0;i<3;i++){ float b=6.2832*fract(s*(7.3+3.1*float(i))+0.37*float(i)), pl=0.80+0.22*fract(s*(13.7+5.3*float(i)))-(0.18+0.45*fract(s*(29.1+7.7*float(i))))*dot(e,vec2(cos(b),sin(b))), k=max(0.16-abs(h-pl),0.)/0.16; h=min(h,pl)-k*k*0.04; }
+  return tall*max(h,0.); }
+// how thick the moss lies: cushions two to four centimetres across, with tufts between (0 to 1)
+float cushion(vec2 p){ vec3 v=voronoi(p*31.); float q=clamp(1.-v.x*1.25,0.,1.); return 0.45*sqrt(q)+0.30*noise(p*95.)+0.25*noise(p*230.); }
+// one stone: A its middle and its half length and half width, C the cosine and sine of its turn, the level of its top, how tall it is; k its kind, s its number as 0 to 1. o: the highest so far, its number, its kind, how much moss lies on it there
+void one(vec2 p, vec4 A, vec4 C, float kd, float s, inout vec4 o){ vec2 q=p-A.xy; float r=1.2*A.z; if(dot(q,q)>r*r) return; q=vec2(C.x*q.x+C.y*q.y,-C.y*q.x+C.x*q.y); float k=worn(q,A.zw,1.,s); if(k<=0.) return; float b=C.z-C.w+C.w*k, m=0.;
+  if(kd>2.5){ m=smoothstep(0.10,0.45,k+0.35*(fbm(p*9.+s*30.,3)-0.5)); b+=m*0.030*cushion(p); }
+  if(b>o.x) o=vec4(b,s,kd,m); }
+float stones(vec2 p, out float id, out float kind, out float mo){ vec4 o=vec4(-9.,0.,0.,0.), A=vec4(0.), C=A; vec2 T=vec2(0.), q;
+  // (one place lies on twelve of them at most. Each round looks for the next stone that reaches p, so that the stone itself is written once: a call for each of them made this shader four times as long as any other for a PC's compiler)
+  for(int j=0;j<14;j++){ int n=0;
+${STONES.map((b, i) => `  q=p-vec2(${num(b[0])},${num(b[1])}); if(dot(q,q)<${num(+(1.4402 * b[2] * b[2]).toFixed(6))}){ if(n==j){ A=vec4(${b.slice(0, 4).map(num)}); C=vec4(${[+Math.cos(b[4]).toFixed(3), +Math.sin(b[4]).toFixed(3), b[5], b[6]].map(num)}); T=vec2(${num(b[7])},${num(+frac(i * 0.618034 + 0.21).toFixed(4))}); } n++; }`).join('\n')}
+  if(n<=j) break; one(p,A,C,T.x,T.y,o); if(n==j+1) break; }
+  id=o.y; kind=o.z; mo=o.w; return o.x; }
+// loose stones, from a fist to a head, one to a square of 17 cm: heaped at the water's edge, in a patch on the right bank and strewn in the bed. up: metres from the water
+float strewn(vec2 p, out float id, out float core){
+  id=0.; core=0.; vec2 q=p/0.17+vec2(3.7,9.2), n0=floor(q); float best=0.;
+  for(int k=0;k<9;k++){ vec2 n=n0+vec2(float(k-(k/3)*3)-1.,float(k/3)-1.); float e=hash12(n+vec2(5.3,2.7)); vec2 c=(n+0.5+0.6*(hash22(n+vec2(8.1,4.4))-0.5)-vec2(3.7,9.2))*0.17, d=p-c; if(dot(d,d)>0.022) continue;
+    float w=outW(c), L=leftB(c), bar=smoothstep(0.55,0.2,length((c-vec2(2.9,1.35))*vec2(0.7,1.))), dn= w>0. ? 0.75*smoothstep(0.32+0.1*L,0.02,w)+0.8*bar+0.06 : 0.40+0.35*smoothstep(-0.12,0.,w); dn=max(dn,0.8*smoothstep(4.5,4.9,c.x)*smoothstep(0.75,0.45,w));
+    if(e>dn) continue;
+    float f=hash12(n+vec2(1.9,7.7)), R=mix(0.028,0.095,f*f)*(w<-0.05 ? 0.8 : 1.), a=e*41., ca=cos(a), sa=sin(a); d=vec2(ca*d.x+sa*d.y,-sa*d.x+ca*d.y); vec2 ab=vec2(R,R*mix(0.62,0.95,hash12(vec2(e*31.,3.7))));
+    float h=worn(d,ab,R*mix(0.55,0.95,fract(e*17.3)),fract(e*7.9+f)); if(h>best){ best=h; id=fract(e*7.9+f); core=smoothstep(0.,0.35,h/R); } }
+  return best; }
+// the bed's own gravel, 1 to 5 cm
+float paved(vec2 p, out float id, out float ed){ vec3 v=voronoi(p*24.); float q=clamp(v.z/0.36,0.,1.), h=0.009*(0.5+0.9*fract(v.y*5.7))*sqrt(q*(2.-q)); id=v.y; ed=1.-q; float i2,c2,b=looseStones(p+vec2(8.9,3.4),9.3,0.008,0.027,0.7,i2,c2); if(b>h){ h=b; id=fract(i2+0.41); ed=1.-c2; } return h; }
 float genTerrain(vec2 p){
-  float x=p.x, z=p.y; float c=zc(x); float dz=abs(z-c);
-  float w=chanW(p);
-  float e=elev(p);
-  float id, rcore; float rk=midStones(p,id,rcore);
-  // boulders keep clear of the foot of each drop, where the falling water lands
-  float rocks=maskStone(rk,midMask(p));
-  float id2, bcore; float bed=bedStones(p,id2,bcore)-0.02;
-  // rocks sitting on each lip split the spill into separate pours
-  float li, lc; float lip=lipStones(p,li,lc);
-  float rocksM=rocks;
-#ifdef ROCK_KIT
-  // (v57b) a boulder stands on the bed, it is not draped over it: the cobbles under it no longer show through its top
-  // (they fade out as it rises, KIT_ON_BED), and where a lip stone meets a boulder standing in the stream the taller
-  // stands, not one on top of the other. Stacked, both read as a crown of knobs on the boulder
-  rocks=max(rocks,lip); lip=0.;
-  bed=max(bed,kitOnBed(bed,rocks))-rocks;
-#endif
-  float h=e+bed+rocks+lip+0.03*fbm(p*2.3,3)+0.006*fbm(p*24.,2);
-  { float k, w=wedgeStone(p,k); if(k>0.) h=max(h,mix(0.86,w,smoothstep(0.,0.06,k))); }
-  // banks: the forest floor rising away from the creek, with half-buried boulders and clumps of fern
-  float bk=smoothstep(w-0.1,w+0.5,dz+0.2*fbm(p*1.1,3));
-  float idb, cb; float bb=bankStones(p,idb,cb);
-  float bank=bankBase(p)+bb+0.03*(fbm(p*9.,3)-0.5)*cb;
-  h=mix(h,max(h,bank),bk);
-  { float pid, pm, gb; float ph=fernsAt(p,pid,pm,gb); h+=ph+pm*(0.06*(noise(p*13.)-0.5)+0.025*(fbm(p*29.,2)-0.5)); }
-  h+=0.035*(fbm(p*9.,3)-0.5)*smoothstep(0.03,0.12,rocksM);
-  // headwall upstream so the view upstream always lands on hillside
-  float hw=smoothstep(1.8,0.,x); h=mix(h,max(h,3.3+1.6*smoothstep(0.7,2.,dz)+0.3*fbm(p,3)),hw*smoothstep(0.6,1.2,dz));
-  return h;
-}
-float wallMask(vec3 q){
-  if(outDist(q.xz)>0.) return 0.;
-  vec2 p=q.xz; float dz=abs(p.y-zc(p.x));
-  // bare rock shows in the faces between the blocks; what lies on them is loose stone
-  float m=smoothstep(0.08,0.02,elev(p+vec2(0.12,0.))-elev(p-vec2(0.04,0.))+0.12)*smoothstep(chanW(p)+0.5,chanW(p)+0.1,dz);
-  m*=1.-smoothstep(0.04,0.09,q.y-elev(p)); // a boulder lodged on a block is a boulder, not a ledge
-  float hw=smoothstep(1.8,0.,p.x)*smoothstep(0.6,1.2,dz);
-  return max(m,smoothstep(0.2,0.6,hw));
-}
-// beyond the long sides the forest floor carries on up the valley side
-float outGround(vec2 p, float edgeH, float a){
-  float ay=max(max(-p.y,p.y-uDomain.y),0.); // the valley side climbs away from the creek, not along it
-  return edgeH+0.28*ay/(1.+0.16*ay)+0.45*(noise(p*0.4)-0.5)*smoothstep(0.,2.,a)+0.12*(noise(p*1.7)-0.5)*smoothstep(0.,1.,a);
-}
+  float up=outW(p), far=0.93*abs(p.y-3.60+0.40*p.x)-0.28 /* (the valley runs straighter than the creek in it) */, L=leftB(p), id, ed, cr, kd, mo, v=vale(p.x), h=bed(p)+0.03*smoothstep(-0.16,0.,up);
+  // the banks: soil that climbs away from the water, steep on the left, washed out at its foot; on the right a low shelf of stones and then the hill
+  float side=v-0.02+mix(0.07*smoothstep(0.,0.35,up)+0.10*max(up,0.)+0.55*smoothstep(0.9,2.0,far+0.3*(noise(p*0.9+2.)-0.5)),0.16*smoothstep(0.,0.30,up)+0.62*smoothstep(0.35,1.25,far+0.3*(noise(p*0.9+2.)-0.5))+0.12*max(up,0.),L);
+  side+=(0.16*(fbm(p*1.9+2.,4)-0.45)+0.05*(fbm(p*6.+7.,3)-0.45))*smoothstep(0.02,0.45,up);
+  side+=0.62*smoothstep(1.3,0.,p.x)*smoothstep(0.10,0.75,up); // (the hill the creek comes out of)
+  // (in front the ground flattens into the bar of stones the creek has laid down)
+  side=mix(side,min(side,v+0.03+0.10*max(up,0.)+0.05*(fbm(p*3.+7.,3)-0.45)),smoothstep(4.4,5.2,p.x)*smoothstep(1.1,0.6,far));
+  // (no bank stands steeper than loose stones and soil hold)
+  h=mix(h,min(max(h,side),h+0.03+mix(0.8,1.2,L)*max(up,0.)),smoothstep(-0.03,0.05,up));
+  h+=paved(p,id,ed)*smoothstep(0.45,0.15,up);
+  float big=stones(p,id,kd,mo); if(big<h) h=max(h+strewn(p,id,cr),big); else h=big; return h; }
 void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam, float dt, float t){
-  float c=zc(p.x);
-  // it starts as full as it runs: 3.2 m3, pools and all. From a film of 5 cm everywhere it took a minute to fill, and its falls were thin till then
-  if(t<0.001 && abs(p.y-c)<1.3 && p.x>0.3){ d=max(d,fallAt(p)+0.13-B); if(d>0.) vel=vec2(0.4,0.); }
-  if(p.x<0.375 && p.y>5.90625 && p.y<7.21875 && uFlow>0.01) d+=0.074*uFlow/(0.375*1.3125)*dt; // ((v104) see patch104wh.js)
-  if(p.x>uDomain.x-0.3) d*=0.85;
+  if(t<0.001 && outW(p)<0.03){
+    ${FALLS.map((s, i) => { const n = FALLS[i + 1]; const lv = n ? n[2] + 0.02 : -9; return n ? `if(past(p,${num(s[0])},${num(s[1])},${num(s[5])},${num(3 + i * 4)},${num(s[7])})>${num(s[3])} && past(p,${num(n[0])},${num(n[1])},${num(n[5])},${num(7 + i * 4)},${num(n[7])})<-0.02) d=max(d,${lv.toFixed(3)}-B);` : ''; }).join('\n    ')}
+    if(p.x<0.7) d=max(d,${num(+(FALLS[0][2] + 0.02).toFixed(3))}-B);
+  }
+  // the inflow: a discharge spread over the upper pool's first cells, with no speed of its own
+  if(p.x<0.15 && p.y>3.27 && p.y<3.57 && uFlow>0.01) d+=${(Q / 1000).toFixed(3)}*uFlow/(0.15*0.30)*dt;
+  if(p.x>uDomain.x-0.05) d*=0.85;
 }
 ${CK.FOREST_SKY}
-${CK.SKY_GLSL}
-// (v59b) the light through the canopy (baked into the cookie that canopy() reads for the sun on the ground and the
-// water): where the leaves are thickest CANOPY_FLOOR of the sun still gets through (v59: 0.15), as light scattered and
-// let through by the leaves and the small gaps the cookie does not resolve, and the dapples' edges are softer: the canopy
-// noise from CANOPY_E0 to CANOPY_E1 (v59: 0.42 to 0.62; the pattern itself is v59's). The shaded moss got 61 to 82 % of
-// its light from that floor (after/v59/exp/lightsplit-final.txt), so this is what lifts the shade toward the clips'
-#ifndef CANOPY_FLOOR
-#define CANOPY_FLOOR 0.5
-#endif
-#ifndef CANOPY_E0
-#define CANOPY_E0 0.38
-#endif
-#ifndef CANOPY_E1
-#define CANOPY_E1 0.7
-#endif
-float canopyQ(vec2 q){ float l=fbm(q*0.35,5); return smoothstep(CANOPY_E0,CANOPY_E1,l)*(1.-CANOPY_FLOOR)+CANOPY_FLOOR; }
-// v59's canopy, for where the moss grows deep in the shade (terrainMaterial): the ground's colours stay as they were
-float canopyQ59(vec2 q){ float l=fbm(q*0.35,5); return smoothstep(0.42,0.62,l)*0.85+0.15; }
-// (v58b) the haze: v58's (2 % a metre toward a grey-green), but it starts FOG_NEAR0 m from the eye and is all there by
-// FOG_NEAR1 m, so the far backdrop keeps it and the ground and water within about 10 m have none. In v58, at the 2 to
-// 7 m of the banks and stones in the stills, it added 4 to 12 % of a grey far brighter than the moss there and took
-// the moss's saturation from about 0.55 to 0.35 (after/v58b/exp: the stills with the creek's fog off)
-#ifndef FOG_NEAR0
-#define FOG_NEAR0 9.
-#define FOG_NEAR1 15.
-#endif
-vec3 applyFog(vec3 c, vec3 rd, float t){ return mix(c, vec3(0.42,0.5,0.45), (1.-exp(-t*0.02))*smoothstep(FOG_NEAR0,FOG_NEAR1,t)); }
-// the forest floor: fallen leaves, with moss and low green growth in patches
-vec3 forestFloor(vec2 x){
-  vec3 lv=voronoi(x*38.+fbm(x*7.,2)*2.); float lt=fract(lv.y*9.1);
-  vec3 lit= lt<0.45?vec3(0.1,0.068,0.038): lt<0.75?vec3(0.065,0.047,0.03): lt<0.92?vec3(0.13,0.093,0.048): vec3(0.14,0.12,0.055);
-  lit*=0.7+0.3*smoothstep(0.,0.2,lv.z); lit*=0.75+0.5*fbm(x*3.,3);
-  float mn=fbm(x*1.5,5);
-  vec3 moss=mix(vec3(0.03,0.062,0.016),vec3(0.085,0.135,0.036),fbm(x*6.,4));
-  vec3 c=mix(lit,moss,smoothstep(0.45,0.62,mn));
-  vec3 herb=mix(vec3(0.025,0.06,0.014),vec3(0.08,0.145,0.035),noise(x*40.));
-  return mix(c,herb,0.8*smoothstep(0.55,0.68,fbm(x*2.,4)));
-}
-vec4 outAlbedo(vec3 p, float a){
-  // undergrowth carries on beyond the reach, in patches (roughness 1 marks plants for the renderer)
-  float ug=smoothstep(0.45,0.6,fbm(p.xz*1.3,3))*smoothstep(0.2,1.2,a);
-  return vec4(mix(forestFloor(p.xz),vec3(0.03,0.07,0.018),ug),mix(0.85,1.,ug));
-}
-#ifdef GROUND_TILES
-// (v58) the ground materials (CK.groundGlsl) in the creek's ground. terrainMaterial keeps v57d's rules for where moss,
-// forest floor and gravel go, and takes their colour, roughness, AO and relief from the tiles. What the tiles give a
-// point is tracked as one surface laid over another: tW, how much of the point a tile surface covers (a stone or a plant
-// is not one); tP, its roughness, AO and slope (dh/dx, dh/dz); tH, its height (0 to 1 of its relief). The next material
-// goes over it grain by grain (grBlend): where its mask is part way, the higher of the two surfaces wins, by
-// GROUND_HBLEND, and the change is made over the middle 1-2*GROUND_EDGE of the mask, so moss creeps over gravel and leaf
-// litter round its own clumps instead of fading into them. The relief is in the baked detail normal, not in the ground's
-// height: the tile's slope takes the place of the procedural grain where a tile covers the point (GROUND_BUMP of it), and
-// its AO dims the sky light there (gGrAO, multiplied into the normal bake's AO by Landscape cfg.bake nrmTail). (Put into
-// the height, the clumps tilted the normal that the moss rule reads, and the moss broke up into patches.)
-// The moss: moss_cushion in the open; moss_deep where it is damp (from GROUND_DAMP1 down to GROUND_DAMP0 m above the
-// waterline level wlv; on a stone's cap, which stands clear of the water, GROUND_DAMP_STONE of that), in the canopy's
-// shade (the leaf cookie the renderer shades the ground with, projected along the sun; GROUND_SHADE of it), and in broad
-// patches. Round the bank's moss, away from the water, a fringe of moss_litter (moss under fallen leaves), GROUND_FRINGE
-// wider in the moss rule's noise
-#ifndef GROUND_HBLEND
-#define GROUND_HBLEND 1.2
-#define GROUND_BUMP 1.
-#define GROUND_DAMP0 0.15
-#define GROUND_DAMP1 0.55
-#define GROUND_DAMP_STONE 0.35
-#define GROUND_EDGE 0.2
-#define GROUND_SHADE 0.6
-#define GROUND_FRINGE 0.07
-#endif
-float gGrAO=1.;
-float grBlend(float m, float hn, float ho){ m=clamp(m,0.,1.); return smoothstep(GROUND_EDGE,1.-GROUND_EDGE,m+(hn-ho)*GROUND_HBLEND*4.*m*(1.-m)); }
-// lays a surface (colour c, height h, properties P) over what is here by w; cw of it is a tile surface
-void grLay(inout vec3 a, inout float tW, inout vec4 tP, inout float tH, float w, vec3 c, float h, vec4 P, float cw){
-  a=mix(a,c,w); tH=mix(tH,h,w); float w0=tW*(1.-w), w1=w*cw; tW=w0+w1; tP=(tP*w0+P*w1)/max(tW,1e-6); }
-// a surface that is not a tile (a stone) covering w of the point; moss may still grow over it
-void grCover(inout float tW, inout float tH, float w){ tW*=1.-w; tH=mix(tH,0.5,w); }
-// (v58b) The banks are moss, as in the reference creeks: v57d's bank moss and, further from the water, all of the level
-// ground that v57d gave its forest floor (v58 had put the forest_floor tile there, with moss only in v57d's floor
-// patches, and the banks read as dry brown litter). The bank's own ground shows through the moss in minority patches
-// (bare, below): where large-scale noise, ragged at its edges, together with how high the ground stands above the
-// waterline level (GROUND_DRY0 to GROUND_DRY1 m: the driest), how steep it is and how near a clump of ferns
-// (fernNear) passes GROUND_BARE0; there the forest_floor tile, with a fringe of moss_litter GROUND_FRINGE2 wide round
-// it. The bank's moss changes colour patch to patch: moss_deep where it is damp (as v58) and, more than on the stones'
-// caps, in the canopy's shade (GROUND_SHADE_BANK of it); and in the open, over patches of about 1 / GROUND_TINT_F m, a
-// factor on the linear albedo (GROUND_TINT_*): golden olive, the tiles' own olive, a brighter yellow-green; all of it
-// GROUND_MOSS_K lighter than the tiles (whose mean luminance, 0.028 to 0.037, is at the dark end of moss). Lit by the
-// creek's sun they span about 50 to 80 degrees of hue, as the clips' moss does. (The stones' caps keep v58's colours.)
-#ifndef GROUND_BARE0
-#define GROUND_BARE0 0.13
-#define GROUND_FRINGE2 0.06
-#define GROUND_DRY0 0.5
-#define GROUND_DRY1 1.3
-#define GROUND_BARE_DRY 0.12
-#define GROUND_BARE_STEEP 0.14
-#define GROUND_BARE_FERN 0.16
-#define GROUND_SHADE_BANK 1.
-#define GROUND_MOSS_K 1.12
-#define GROUND_TINT_F 0.45
-#define GROUND_TINT_GOLD vec3(1.25,1.1,0.8)
-#define GROUND_TINT_YG vec3(1.2,1.5,0.88)
-#endif
-// how near p is to a clump of ferns: 1 under its middle, 0 a little beyond its leaves. Each of fernsAt's two layers,
-// its nearest cell's clump, kept by fernsAt's own rules
-float fernNear(vec2 p){
-  float r=0.;
-  { vec2 c; vec4 v=voronoiC((p+7.)*1.25,c); vec2 q=c/1.25-7.;
-    float k=step(hash12(vec2(v.y*23.1,5.7)),0.5)*step(chanW(q)+1.1,abs(q.y-zc(q.x)))*step(0.5,min(q.y,uDomain.y-q.y))*step(2.2,q.x)*step(0.35,fbm(q*0.45+3.,3));
-    r=max(r,k*smoothstep(0.85,0.35,v.x)); }
-  { vec2 c; vec4 v=voronoiC((p+vec2(3.3,9.1))*2.5,c); vec2 q=c/2.5-vec2(3.3,9.1);
-    float k=step(hash12(vec2(v.y*23.1,5.7)),0.5)*step(chanW(q)+0.8,abs(q.y-zc(q.x)))*step(0.3,min(q.y,uDomain.y-q.y))*step(2.2,q.x)*step(0.3,fbm(q*0.45+3.,3));
-    r=max(r,k*smoothstep(0.85,0.35,v.x)); }
-  return r;
-}
-// the bank moss's colour for this patch: a factor on its linear albedo (shd: how far it is in the canopy's shade, where
-// moss does not bleach golden)
-vec3 grTint(vec2 x, float shd){
-  float t=fbm(x*GROUND_TINT_F+vec2(4.1,9.7),3);
-  return GROUND_MOSS_K*(t<0.36 ? mix(mix(GROUND_TINT_GOLD,vec3(1.),shd),vec3(1.),smoothstep(0.22,0.34,t)) : mix(vec3(1.),GROUND_TINT_YG,smoothstep(0.38,0.52,t)));
-}
-#endif
+float canopyQ(vec2 q){ return 1.; }
+vec3 applyFog(vec3 c, vec3 rd, float t){ return mix(c, vec3(0.5,0.58,0.6), 1.-exp(-t*0.02)); }
+// worn stones of many kinds, as the ice left them: grey granite, buff, brown, dark and greenish
+vec3 stoneCol(float t, float u){ vec3 c= t<0.44 ? vec3(1.02,1.,1.03) : t<0.62 ? vec3(1.14,1.,0.84) : t<0.74 ? vec3(1.27,1.,0.76) : t<0.84 ? vec3(0.96,1.,0.96) : vec3(1.02,1.,1.04); return c*(t<0.84 ? mix(0.13,0.27,u) : mix(0.06,0.11,u)); }
 void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd){
-  vec2 x=p.xz;
-#ifdef GROUND_TILES
-  // the five materials here: moss_cushion (Mc), moss_deep (Md), moss_litter (Ml), forest_floor (Ff), creek_gravel (Gr):
-  // colour c, height h, AO o, roughness r, slope g
-  vec3 cMc, cMd, cMl, cFf, cGr; float hMc, hMd, hMl, hFf, hGr, oMc, oMd, oMl, oFf, oGr, rMc, rMd, rMl, rFf, rGr; vec2 gMc, gMd, gMl, gFf, gGr;
-  grMat0(x,cMc,hMc,oMc,rMc,gMc); grMat1(x,cMd,hMd,oMd,rMd,gMd); grMat2(x,cMl,hMl,oMl,rMl,gMl);
-  grMat3(x,cFf,hFf,oFf,rFf,gFf); grMat4(x,cGr,hGr,oGr,rGr,gGr);
-  // the bed and the creek's margins: the gravel tile, with the palette's broad light and dark patches; on it cobbles and
-  // boulders, each stone its own colour
-  vec3 bas=cGr*(0.75+0.5*fbm(x*2.1,3));
-  float tW=1., tH=hGr; vec4 tP=vec4(rGr,oGr,gGr);
-#else
-  // the bed: gravel of mixed grains, and on it cobbles and boulders, each stone its own colour
-  vec3 gv=voronoi(x*46.+fbm(x*9.,2)*1.5); float gt=fract(gv.y*9.7);
-  vec3 bas= gt<0.35?vec3(0.25,0.215,0.165): gt<0.6?vec3(0.15,0.14,0.13): gt<0.82?vec3(0.24,0.165,0.105): vec3(0.34,0.32,0.28);
-  bas*=(0.5+0.5*smoothstep(0.62,0.3,gv.x))*(0.75+0.5*fbm(x*2.1,3));
-#endif
-#ifdef ROCK_KIT
-  // the kit's stone on top here (kS, as gKit), how much of this spot it covers, its roughness, the height here as a
-  // fraction of its top (as gKitRel) and how much moss it carries. (v57b) Its colour goes on before the waterline band
-  // below, which darkens it as it did v56's stones; the renderer wets it as it does all ground (v57 put it on after)
-  vec4 kS=vec4(-1.); float kCov=0., kRough=0., kRel=0., kMoss=0.;
-#endif
-  { float id, core, idm, corem; float hb=bedStones(x,id,core);
-#ifdef ROCK_KIT
-    // the stone on top, as genTerrain stacks them: a bed cobble, a boulder standing in the stream, or one on a lip
-    // (v57c: decided by genTerrain's own test, kitBoulderOnTop, with the bed as genTerrain has it, 0.02 lower)
-    kS=gKit; kRel=gKitRel;
-    float hm=maskStone(midStones(x,idm,corem),midMask(x)); vec4 km=gKit; float rm=gKitRel;
-    float idl, corel; float hl=lipStones(x,idl,corel); vec4 kl=gKit; float rl=gKitRel;
-    if(kitBoulderOnTop(hb-0.02,max(hm,hl))){
-      if(hm>=hl){ id=fract(idm+0.17); core=corem; hb=hm; kS=km; kRel=rm; }
-      else { id=fract(idl+0.53); core=corel; hb=hl; kS=kl; kRel=rl; } }
-    if(kS.x>=0.) hb=0.; // (a stone of the kit takes no palette colour)
-#else
-    float hm=midStones(x,idm,corem);
-    if(hm>hb){ id=fract(idm+0.17); core=corem; hb=hm; }
-#endif
-    float t=fract(id*7.3);
-    vec3 st= t<0.26?vec3(0.36,0.32,0.26): t<0.48?vec3(0.2,0.2,0.2): t<0.66?vec3(0.33,0.215,0.14): t<0.8?vec3(0.11,0.115,0.125): t<0.93?vec3(0.27,0.27,0.25): vec3(0.5,0.48,0.43);
-    st*=0.7+0.55*fbm(x*8.+id*9.,4); st*=0.88+0.24*noise(x*130.);
-    st=mix(st,vec3(0.36,0.37,0.31),0.3*smoothstep(0.62,0.76,fbm(x*13.+id*5.,3))); // pale flecks and veins
-    bas=mix(bas,st,smoothstep(0.0,0.25,core)*step(0.002,hb));
-#ifdef GROUND_TILES
-    grCover(tW,tH,smoothstep(0.0,0.25,core)*step(0.002,hb));
-#endif
-  }
-#ifdef ROCK_KIT
-  if(kS.x>=0.){ vec3 kc=kitSurface(kS,kRough,kCov); bas=mix(bas,kc,kCov);
-#ifdef GROUND_TILES
-    grCover(tW,tH,kCov);
-#endif
-  }
-#endif
-  float wlv=fallAt(x)+0.17;
-  bas*=1.-0.3*smoothstep(wlv+0.25,wlv,p.y);
-#ifdef GROUND_TILES
-  // the moss here (Mo): cushion or deep, by damp, shade and broad patches (see GROUND_DAMP0 above)
-  float damp=smoothstep(GROUND_DAMP1,GROUND_DAMP0,p.y-wlv);
-  float shd=smoothstep(0.75,0.3,canopyQ59(x+SUN_DIR.xz*(CANOPY_H-p.y)/SUN_DIR.y));
-  float dmN=(fbm(x*0.45+5.3,3)-0.5)*1.4, dm=grBlend(max(damp,GROUND_SHADE*shd)+dmN,hMd,hMc);
-  vec3 cMo=mix(cMc,cMd,dm); float hMo=mix(hMc,hMd,dm); vec4 pMo=mix(vec4(rMc,oMc,gMc),vec4(rMd,oMd,gMd),dm);
-#endif
-#ifdef ROCK_KIT
-  // (v57b) moss on a stream or lip stone: the bank boulders' cap (below), with the height up the stone in place of its
-  // core, so it sits on the stone's top: on up-facing stone clear of the water, patchy, on most stones, thicker on the
-  // bigger ones (KIT_MOSS_WL0 and on, in the scene's defines)
-  if(kS.x>=0. && kCov>0.){
-    float cid=fract(kS.z)/0.99, sz=smoothstep(KIT_MOSS_SIZE0,KIT_MOSS_SIZE1,kitTileW(kS));
-    float cap=smoothstep(KIT_MOSS_NY0,0.9,n.y)*smoothstep(0.42,0.62,KIT_MOSS_REL*(kRel-KIT_MOSS_REL0)+fbm(x*3.3+cid*3.,3)+KIT_MOSS_BIG*(2.*sz-1.))
-             *step(mix(KIT_MOSS_SKIP,KIT_MOSS_SKIP_BIG,sz),fract(cid*3.1))*smoothstep(KIT_MOSS_WL0,KIT_MOSS_WL1,p.y-fallAt(x));
-    kMoss=0.9*cap*kCov;
-#ifdef GROUND_TILES
-    // (a stone's cap stands clear of the water: only GROUND_DAMP_STONE of the bank's damp counts there. The tiles' moss
-    // is far darker than the stone under it, so it covers all of the cap, not 0.9 of it: a tenth of the stone showing
-    // through turned it grey-brown)
-    kMoss=cap*kCov;
-    { float ds=grBlend(max(GROUND_DAMP_STONE*damp,GROUND_SHADE*shd)+dmN,hMd,hMc);
-      float w=grBlend(kMoss,mix(hMc,hMd,ds),tH); grLay(bas,tW,tP,tH,w,mix(cMc,cMd,ds),mix(hMc,hMd,ds),mix(vec4(rMc,oMc,gMc),vec4(rMd,oMd,gMd),ds),1.); kMoss=w; }
-#else
-    bas=mix(bas,mix(vec3(0.03,0.065,0.016),vec3(0.085,0.14,0.034),fbm(x*17.,3)),kMoss);
-#endif
-  }
-#endif
-  float mn=fbm(x*1.5,5);
-#ifdef GROUND_TILES
-  float mN=mn+0.2*fbm(x*9.,2), mB=smoothstep(0.55,0.85,n.y)*smoothstep(wlv+0.1,wlv+0.3,p.y);
-  float mossy=mB*smoothstep(0.35,0.55,mN);
-#else
-  float mossy=smoothstep(0.55,0.85,n.y)*smoothstep(wlv+0.1,wlv+0.3,p.y)*smoothstep(0.35,0.55,mn+0.2*fbm(x*9.,2));
-#endif
-  float dz=abs(x.y-zc(x.x));
-  float fl=smoothstep(2.0,2.8,dz+0.6*fbm(x*0.7,3));
-#ifdef GROUND_TILES
-  // (v58b) the bank's moss (see GROUND_BARE0 above): where v57d had its bank moss (mossy) and, beyond it, on all of the
-  // level ground that v57d gave its forest floor (fG), in its patch's colour. Round the moss next to the water, away
-  // from it, a fringe of moss_litter (moss under fallen leaves) GROUND_FRINGE wider in the mask's noise, as v58
-  vec3 a=bas;
-  float fG=fl*smoothstep(0.5,0.8,n.y), cov=max(mossy,fG);
-  float dmB=grBlend(max(damp,GROUND_SHADE_BANK*shd)+dmN,hMd,hMc); float hMoB=mix(hMc,hMd,dmB);
-  grLay(a,tW,tP,tH,grBlend(mB*smoothstep(0.35-GROUND_FRINGE,0.55-GROUND_FRINGE,mN)*(1.-0.8*damp),hMl,tH),cMl,hMl,vec4(rMl,oMl,gMl),1.);
-  grLay(a,tW,tP,tH,grBlend(cov,hMoB,tH),mix(cMc,cMd,dmB)*grTint(x,shd),hMoB,mix(vec4(rMc,oMc,gMc),vec4(rMd,oMd,gMd),dmB),1.);
-  // the bank's own ground through the moss, in minority patches: forest_floor (fallen leaves, needle drifts, bare soil)
-  // with moss_litter round it
-  { float bare=fbm(x*0.55+vec2(17.3,4.1),4)-0.5+0.35*(fbm(x*4.5+3.1,3)-0.5)+GROUND_BARE_DRY*smoothstep(GROUND_DRY0,GROUND_DRY1,p.y-wlv)
-              +GROUND_BARE_STEEP*smoothstep(0.92,0.7,n.y)+GROUND_BARE_FERN*fernNear(x);
-    float bL=smoothstep(GROUND_BARE0-GROUND_FRINGE2,GROUND_BARE0,bare), bF=smoothstep(GROUND_BARE0,GROUND_BARE0+0.05,bare);
-    grLay(a,tW,tP,tH,grBlend(cov*bL,hMl,tH),cMl,hMl,vec4(rMl,oMl,gMl),1.);
-    grLay(a,tW,tP,tH,grBlend(cov*bF,hFf,tH),cFf*(0.85+0.3*fbm(x*3.,3)),hFf,vec4(rFf,oFf,gFf),1.); }
-  // the low green growth of v57d's forest floor (not a tile: kept as it was, where it was)
-  { vec3 herb=mix(vec3(0.025,0.06,0.014),vec3(0.08,0.145,0.035),noise(x*40.)); float hw=0.8*smoothstep(0.55,0.68,fbm(x*2.,4))*fG;
-    a=mix(a,herb,hw); tW*=1.-hw; }
-#else
-  vec3 moss=mix(vec3(0.05,0.1,0.02),vec3(0.13,0.21,0.045),fbm(x*6.,4));
-  vec3 a=mix(bas,moss,mossy);
-  a=mix(a,forestFloor(x),fl*smoothstep(0.5,0.8,n.y));
-#endif
-  // boulders on the banks: grey stone, lichen, and a cap of moss on top
-  float sid, sc; float sh=bankStones(x,sid,sc);
-#ifdef ROCK_KIT
-  vec4 kB=gKit;
-#endif
-  if(sh>0.01 && p.y>bankBase(x)-0.02){
-    float t=fract(sid*7.3);
-    vec3 st= t<0.4?vec3(0.15,0.145,0.135): t<0.7?vec3(0.1,0.1,0.1): t<0.9?vec3(0.19,0.17,0.14): vec3(0.07,0.07,0.075);
-    st*=0.65+0.6*fbm(x*6.+sid*9.,4); st*=0.88+0.24*noise(x*110.);
-    st=mix(st,vec3(0.3,0.31,0.26),0.45*smoothstep(0.6,0.75,fbm(x*10.+sid*5.,3)));
-#ifdef ROCK_KIT
-    if(kB.x>=0.){ float bc; st=kitSurface(kB,kRough,bc); kCov=1.; kMoss=0.; } // (the graded scan; the moss cap below stays)
-#endif
-    float cap=smoothstep(0.55,0.9,n.y)*smoothstep(0.42,0.62,0.45*sc+fbm(x*3.3+sid*3.,3))*step(0.25,fract(sid*3.1));
-#ifdef GROUND_TILES
-    tW=0.; tH=0.5; { float w=grBlend(cap,hMo,tH); grLay(st,tW,tP,tH,w,cMo,hMo,pMo,1.); cap=w/0.9; } // (all of the cap: see the stream stones above)
-#else
-    st=mix(st,mix(vec3(0.03,0.065,0.016),vec3(0.085,0.14,0.034),fbm(x*17.,3)),0.9*cap);
-#endif
-#ifdef ROCK_KIT
-    if(kB.x>=0.) kMoss=0.9*cap;
-#endif
-    a=st;
-  }
-  // ferns: one base colour for each clump, the fronds themselves are drawn where they are seen
-  float pid, pm, pgb; fernsAt(x,pid,pm,pgb);
-  if(pm>0.5){
-    float t=fract(pid*5.7);
-    vec3 pc= t<0.45?vec3(0.022,0.055,0.014): t<0.8?vec3(0.035,0.08,0.02): vec3(0.06,0.105,0.028);
-    a=pc*(0.8+0.4*fbm(x*3.,3));
-#ifdef GROUND_TILES
-    tW=0.;
-#endif
-  }
-  { float k; wedgeStone(x,k); if(k>-0.03){ float g=0.6+0.6*fbm(x*6.,4); a=mix(a,vec3(0.1,0.099,0.094)*g,smoothstep(-0.03,0.01,k)); pm=0.; } } // (rock, not the bank's moss and litter, which fell on it in square patches)
-  alb=a; rough= pm>0.5 ? 1. : mix(0.55,0.9,fl); // roughness 1 marks a plant for the renderer
-  vec3 g=fbmd(x*18.,3);
-  vec3 g2=fbmd(x*55.,2);
-#ifdef ROCK_KIT
-  if(pm<=0.5) rough=mix(mix(rough,kRough,kCov),KIT_MOSS_ROUGH,kMoss); // (on a stone of the kit, its own roughness, and the moss's)
-#endif
-#ifdef GROUND_TILES
-  // (the tiles' roughness where they cover the point, all under the 0.93 that marks a plant; their AO; their slope as
-  // the detail normal in place of the procedural grain)
-  if(pm<=0.5) rough=mix(rough,min(tP.x,0.9),tW);
-  gGrAO=mix(1.,tP.y,tW);
-  nd=normalize(n+mix(vec3(-g.y,0.,-g.z)*mix(0.10,0.03,fl)+vec3(-g2.y,0.,-g2.z)*mix(0.05,0.,fl),vec3(-tP.z,0.,-tP.w)*GROUND_BUMP,tW));
-#else
-  nd=normalize(n+vec3(-g.y,0.,-g.z)*mix(0.10,0.03,fl)+vec3(-g2.y,0.,-g2.z)*mix(0.05,0.,fl));
-#endif
+  vec2 x=p.xz; float up=outW(x), id, sid, pid, pe, cr, kd, mo; float hb=stones(x,id,kd,mo), hs=strewn(x,sid,cr), hp=paved(x,pid,pe), onB=step(p.y,hb+0.010);
+  // the bed: gravel and brown silt
+  vec3 a=stoneCol(fract(pid*7.3),fract(pid*31.7))*vec3(1.02,0.92,0.76)*(0.75+0.4*fbm(x*21.+pid*9.,3))*(0.5+0.5*smoothstep(1.,0.72,pe)); a=mix(a,vec3(0.150,0.108,0.068)*(0.7+0.6*fbm(x*9.,4)),0.45*smoothstep(0.4,0.6,fbm(x*3.1+5.,3))); rough=0.6;
+  a=mix(a,vec3(0.088,0.074,0.058)*(0.55+0.9*fbm(vec2(x.x+x.y,p.y*1.6)*11.,4)),smoothstep(0.86,0.66,n.y)); // (the steps' faces: dark wet rock and packed gravel, not pebbles drawn out)
+  // the banks: dark soil and needles, where leaves lie
+  float soil=smoothstep(0.02,0.16,up+0.10*(fbm(x*6.,3)-0.5)); a=mix(a,mix(vec3(0.138,0.098,0.066),vec3(0.076,0.054,0.038),noise(x*38.))*(0.7+0.6*fbm(x*4.3,3)),soil); rough=mix(rough,n.y>0.72 ? 0.8 : 0.25,step(0.5,soil)); // (leaves slide off a steep bank: bare soil there)
+  if(cr>0.01){ vec3 st=stoneCol(fract(sid*7.3),fract(sid*31.7))*(0.74+0.5*fbm(x*13.+sid*9.,4))*(0.9+0.2*noise(x*170.)); float k=smoothstep(0.,0.25,cr); a=mix(a,st,k); rough=mix(rough,0.3,step(0.5,k)); }
+  if(onB>0.5){ float u=fract(id*13.7); a= kd<0.1 ? vec3(0.225,0.230,0.220)*(0.8+0.4*u) : kd<0.5 ? vec3(0.255,0.236,0.190)*(0.9+0.2*u) : kd<1.5 ? vec3(0.225,0.172,0.108)*(0.8+0.4*u) : kd<2.5 ? vec3(0.092,0.088,0.090)*(0.8+0.5*u) : vec3(0.125,0.128,0.120);
+    a*=0.62+0.76*fbm(x*9.+id*40.,4); a*=0.86+0.28*noise(x*130.); rough=0.2; }
+  // thick moss: yellow-green on the cushions, brown and dark between them; a thin one on the shady side of logs and soil
+  float cu=cushion(x), th=smoothstep(0.62,0.72,fbm(x*2.3+9.,4))*smoothstep(0.12,0.4,up)*(1.-onB)*step(cr,0.01), m=max(onB*mo,0.75*th);
+  vec3 g0=mix(vec3(0.034,0.036,0.010),vec3(0.150,0.180,0.036),smoothstep(0.15,0.80,cu)); g0=mix(g0,vec3(0.235,0.262,0.082),0.55*smoothstep(0.62,0.95,cu)*noise(x*60.)); g0*=0.72+0.56*fbm(x*5.+id*11.,3);
+  a=mix(a,g0,m); if(m>0.5) rough=onB>0.5 ? 0.7 : 0.62;
+  alb=a; vec3 g=fbmd(x*30.,3); nd=normalize(n+vec3(-g.y,0.,-g.z)*0.02);
 }
 `;
-  const EMIT = `
-vec2 emitPos(vec3 h, vec3 h2){
-  float x=mix(uBox.x,uBox.z,h.x);
-  return vec2(x,6.+1.5*sin(x*0.42)+0.55*sin(x*1.07+1.)+(h.y-0.5)*3.4);
-}`;
   let L = null, P = null, POURCFG = null;
-  // (v63) tok.cancelled: another scene was chosen while the sets loaded (the playable's build)
-  async function setup(tok) {
+  // the playable unloads the scene (its Landscape destroyed, with its particles): the module lets go of them, so that a later visit builds the scene again
+  function release() { L = null; P = null; POURCFG = null; }
+  const lps = fl => fl > 0.01 ? Q * fl : 0;
+  function setup() {
     if (L) return;
-    // (v57) the stones come from the rock kit: its textures go to the programs that make the ground, with ROCK_KIT
-    // defined in those only. Without them the creek is not built at all. (v57c) The creek loads it here, awaited, the
-    // first time it is built (CK.loadKit runs once and keeps it), so no other scene decodes it, holds it or needs it
-    // (v58) and its ground materials (CK.loadGround), loaded alongside the kit, the same way: both decodes run at once,
-    // and the creek is built only when both are in. If both fail, the kit's failure is the one reported
-    // (v59) and its sky panorama (CK.loadSky), the same way: what its water mirrors and its ground's sky light.
-    // Failures are reported in the order kit, ground, sky
-    const [rk, rg, rs] = await Promise.allSettled([CK.loadKit(), CK.loadGround(), CK.loadSky()]); if (L) return;
-    // (v60b) a refused creek lets go of every set that did load (CK.dropSets): v60 kept them for the rest of the visit
-    const no = [rk, rg, rs].find(r => r.status === 'rejected');
-    if (no) { CK.dropSets(no.reason); throw no.reason; }
-    // (v63) chosen away from while its sets loaded: they are let go again and nothing more is made; the playable builds
-    // the scene chosen since (a later visit loads the sets again)
-    if (tok && tok.cancelled) { CK.unload(); throw Object.assign(new Error('the forest creek was left before it was built'), { cancelled: true }); }
-    const kit = rk.value, ground = rg.value, sky = rs.value;
-    // (v60b) anything that throws while the creek is built from its sets (the GLSL made from their descriptions, a
-    // program the page's bundle lacks because a define changed with them) refuses the creek, as a damaged set does; and
-    // what was made so far is freed (E.track). A device that has failed (lost, or no WebGPU) is still the end (fail)
-    E.track = [];
-    try {
-    if (!kit || !kit.D || !kit.C) throw Object.assign(new Error('its rock textures were not loaded'), { assets: 'page' });
-    if (!ground || ground.C.length !== 5 || ground.A.length !== 5) throw Object.assign(new Error('its ground textures were not loaded'), { assets: 'page', part: 'ground textures' });
-    if (!sky || !sky.S0 || !sky.SB) throw Object.assign(new Error('its sky textures were not loaded'), { assets: 'page', part: 'sky textures' });
-    const terrRes = window.LOWRES && !window.SHARP2K && !window.SHARP ? [1024, 768] : [2048, 1536];
-    const U = { uKitD: kit.D, uKitC: kit.C, uKitTexel: 16 / terrRes[0] };
-    ground.C.forEach((t, i) => { U['uGrC' + i] = t; U['uGrA' + i] = ground.A[i]; });
-    L = Landscape({ fluxDamp: 0.996, mann: 0.025, momN: 2, domain: [16, 12], terrRes, simRes: [512, 384], dt: 0.0045, glsl: glslOf(),
-      bake: { defs: '#define ROCK_KIT\n#define GROUND_TILES\n', U, nrmTail: '#ifdef GROUND_TILES\n      ao*=gGrAO;\n#endif\n' } });
-    L.simulate(window.WARM ?? 60, 0.0045);
-    POURCFG = () => ({ impactV: [1.0, 3.0, 1.5], res: window.LOWRES ? [256, 256] : [512, 512], emitGlsl: EMIT, defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.5 }, look: { dropA: 0.3, dropShutter: 1 / 110, fluidR: 0.010 }, emitBox: [0.4, 2.0, 16, 10.5] });
+    const low = window.LOWRES && !window.SHARP2K && !window.SHARP;
+    L = Landscape({ fluxDamp: 0.996, mann: 0.045, momN: 2, domain: [6.4, 4.8], terrRes: low ? [1536, 1152] : [2048, 1536], simRes: [384, 288], dt: 0.0015, glsl });
+    L.unit = 1; L.lps = lps;
+    L.simulate(window.WARM ?? 6, 0.0015);
+    POURCFG = () => ({ impactV: [0.7, 2.2, 1.2], res: window.LOWRES ? [256, 256] : [512, 512], emitBox: [0.4, 0.6, 6.2, 3.9],
+      defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.0 }, look: { dropA: 0.3, dropShutter: 1 / 110, fluidR: 0.006 } });
     P = window.NOPART ? null : Pour(L, POURCFG());
-    window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.__P = P; window.LIVE_SCENE.P = P; P.simulate(1.2, 1 / 120); return P; };
-    window.__P = P; window.LIVE_SCENE = { L, P, zc, el };
-    if (P) P.simulate(1.0, 1 / 120);
-    } catch (err) {
-      const made = E.track || []; E.track = null;
-      if ((err && err.noGPU) || E.gpuLost) throw err;
-      if (L && L.destroy) L.destroy(); // ((v63) its particles, then its own textures and programs)
-      for (const t of made) E.free(t);
-      L = null; P = null; POURCFG = null; window.__P = null; window.REPOUR = null; window.LIVE_SCENE = null;
-      const why = err && err.assets ? err : Object.assign(new Error('its textures do not fit this copy of the page (' + String(err && err.message || err).slice(0, 120) + ')'), { assets: 'page', part: 'textures', cause: err });
-      CK.dropSets(why); throw why;
-    }
-    E.track = null;
-    // ((v60b) the sets are on the GPU and the programs made: the assets JSON is let go. (v63) The parsed JSON only: its
-    // text stays in the page, to load the sets again when the creek is next built: CK.unload)
-    CK.releaseParsed();
+    window.LIVE_SCENE = { L, P };
+    window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(0.6, 1 / 120); return 'ok'; };
+    if (P) P.simulate(0.6, 1 / 120);
   }
-  // (v63) the playable unloads the creek (its Landscape and particles destroyed first): the module lets go of them, and
-  // of the three sets, so that a later visit builds it all again
-  function release() { L = null; P = null; POURCFG = null; CK.unload(); }
-  const zc = x => 6 + 1.5 * Math.sin(x * 0.42) + 0.55 * Math.sin(x * 1.07 + 1);
-  const el = x => 3.0 - 0.2133 * x;
+  // an old branch under moss that leans across the creek, as in the film, and roots that hang out of the washed bank at the left
+  // (x, z, height, half its thickness; the branch's and its fork's height is the scene's own, a root's is metres over the ground)
+  const wood = [
+    [[5.30, 3.02, 1.47, 0.024], [5.24, 2.74, 1.30, 0.028], [5.14, 2.42, 1.20, 0.030], [5.00, 2.06, 1.17, 0.028], [4.86, 1.70, 1.19, 0.026], [4.68, 1.28, 1.17, 0.024], [4.50, 0.84, 1.10, 0.021], [4.30, 0.36, 1.27, 0.017]],
+    [[5.16, 2.48, 1.21, 0.021], [5.36, 2.30, 1.14, 0.017], [5.52, 2.06, 1.13, 0.012], [5.60, 1.84, 1.16, 0.007]],
+    [[4.60, 3.62, 0.02, 0.022], [4.86, 3.46, 0.06, 0.020], [5.10, 3.40, 0.03, 0.017], [5.36, 3.24, 0.05, 0.015], [5.58, 3.22, 0.01, 0.010]],
+    [[4.72, 3.72, 0.02, 0.016], [5.00, 3.66, 0.07, 0.015], [5.22, 3.52, 0.03, 0.013], [5.52, 3.50, 0.05, 0.010], [5.78, 3.36, 0.00, 0.007]],
+    [[4.98, 3.44, 0.03, 0.012], [5.12, 3.24, 0.05, 0.011], [5.34, 3.08, 0.02, 0.009], [5.44, 2.90, 0.02, 0.006]]
+  ].map((q, i) => { const p = q.map(([x, z, h, r]) => [x, +(i < 2 ? h : level(x, z) + h).toFixed(3), z, r]); return ['root', p[0][0], p[0][2], 1, 0, { p, air: 1, dry: 1, c: i < 2 ? [0.75, 0.68, 0.58] : [0.58, 0.46, 0.38] }, 0, 1e-6]; });
   SCENES.cascadeWide = { setup, release };
+  return { lps, wood, way };
 })();

@@ -132,15 +132,8 @@ ${cfg.glsl}
 `;
 
   // ---------- terrain generation ----------
-  // (cfg.bake: what a scene adds to the programs that make its ground, the generator, the colour and normal bakes and
-  // the rock drop, and to no other: defs, GLSL lines put before the scene's own; U, the uniforms and textures they read.
-  // The Forest creek's rock kit is given this way, so its textures are bound where the stones are made and nowhere else.
-  // v58: nrmTail, GLSL put into the normal bake just before it writes its texel (the creek multiplies its ground
-  // materials' AO into the baked AO there); a scene without it gets the normal bake exactly as before)
-  const BAKE = cfg.bake || {}, BU = BAKE.U || {};
-  const BHDR = BAKE.defs ? HDR.replace('precision highp float;', BAKE.defs + 'precision highp float;') : HDR;
   const GEN_SRC = `void main(){ vec2 p=vUV*uDomain; o=vec4(genTerrain(p),0,0,1); }`;
-  let pGen = E.program(BHDR + GEN_SRC);
+  let pGen = E.program(HDR + GEN_SRC);
   L.terr = E.tex(TW, TH, { fmt: 'r32f' });
   L.terr2 = null;
   // cliffs sampled straight from the generator come out as stair-steps: soften them over a few texels
@@ -152,9 +145,9 @@ ${cfg.glsl}
       o=vec4(mix(c,s/w,smoothstep(1.2,3.,slope)*CLIFF_SMOOTH),0,0,1); }`) : null;
   let terrRaw = null;
   const genTerr = function () {
-    if (!cliffSmooth) { E.pass(pGen, Object.assign({ uDomain: cfg.domain, uTime: 0 }, BU), L.terr); return; }
+    if (!cliffSmooth) { E.pass(pGen, { uDomain: cfg.domain, uTime: 0 }, L.terr); return; }
     if (!terrRaw) terrRaw = E.tex(TW, TH, { fmt: 'r32f' });
-    E.pass(pGen, Object.assign({ uDomain: cfg.domain, uTime: 0 }, BU), terrRaw);
+    E.pass(pGen, { uDomain: cfg.domain, uTime: 0 }, terrRaw);
     E.pass(pSmooth, { uFine: terrRaw, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, L.terr);
   };
   genTerr();
@@ -164,11 +157,7 @@ ${cfg.glsl}
   L.simB = E.tex(SW, SH, { fmt: 'r32f' });
   E.pass(pDown, { uFine: L.terr, uSimTexel: [1 / SW, 1 / SH], uDomain: cfg.domain }, L.simB);
   // ---------- live terrain editing: drop an angular rock or dig a hollow, then re-bake ----------
-  const ROCK_SHAPE = `#ifdef ROCK_KIT
-          // (a scene with a rock kit drops one of its scanned boulders: kitRock, CK.kitGlsl)
-          k=kitRock(p-uBrush.xy,uBrush.z,uSeed);
-#else
-          // faceted boulder: intersection of random steep planes under a tilted flat top
+  const ROCK_SHAPE = `          // faceted boulder: intersection of random steep planes under a tilted flat top
           float m=-1e3, m1=-1e3;
           for(int i=0;i<7;i++){ float fi=float(i); float a=uSeed*6.283+fi*0.898+(hash12(vec2(uSeed*37.+fi,1.7))-0.5)*0.8;
             float rr=0.55+0.4*hash12(vec2(uSeed*53.+fi,4.1)); float sl=2.5+3.5*hash12(vec2(uSeed*71.+fi,8.3));
@@ -177,27 +166,26 @@ ${cfg.glsl}
           float top=1.+dot(rel,g)*0.35;
           k=max(min(min(top,-m),0.55-m1*0.9),0.);
           k*=1.+0.12*(fbm(p*9.+uSeed*13.,3)-0.5);
-#endif
 `;
   // ((v103) see patch103wa.js) the shape of the rock ['d', x, z, r, amt, seed] would leave, over 2 r x 2 r: its height over amt
   L.rockT = E.tex(128, 128, { fmt: 'rgba16f' }); L.rockT.lazy = true; L.rockU = E.tex(128, 128, { fmt: 'rgba16f' }); L.rockU.lazy = true;
-  const pRockS = window.SPLASH === 0 ? null : E.program(BHDR + `uniform vec4 uBrush; uniform float uSeed;
+  const pRockS = window.SPLASH === 0 ? null : E.program(HDR + `uniform vec4 uBrush; uniform float uSeed;
       void main(){ vec2 rel=vUV*2.-1., p=uBrush.xy+rel*uBrush.z; float k=0.;
 ${ROCK_SHAPE}
         o=vec4(max(k,0.),0,0,1); }`);
   // (r: its height without the thin apron it lies on the ground with; g: how far down its underside goes, rounded in from its own outline)
-  const pRockU = window.SPLASH === 0 ? null : E.program(BHDR + `uniform sampler2D uRkT;
+  const pRockU = window.SPLASH === 0 ? null : E.program(HDR + `uniform sampler2D uRkT;
       float at(vec2 u){ return any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.))) ? 0. : max(textureLod(uRkT,u,0.).r-0.14,0.)/0.86; }
       float ab(vec2 u){ float m=0.; for(int i=0;i<16;i++){ float a=2.39996*float(i), r=0.022*sqrt((float(i)+0.5)/16.); m+=at(u+r*vec2(cos(a),sin(a))); } return m/16.; } // (softened, or its steep sides have teeth)
       void main(){ float m=0.; for(int i=0;i<48;i++){ float a=2.39996*float(i), r=0.32*sqrt((float(i)+0.5)/48.); m+=smoothstep(0.02,0.3,at(vUV+r*vec2(cos(a),sin(a)))); } o=vec4(ab(vUV),0.8*sqrt(clamp((m/48.-0.4)/0.6,0.,1.)),0,1.); }`);
-  L.rockShape = (x, z, r, sd) => { E.pass(pRockS, Object.assign({ uBrush: [x, z, r, 1], uSeed: sd, uDomain: cfg.domain, uTime: 0, uFlow: 1 }, BU), L.rockT); E.pass(pRockU, Object.assign({ uRkT: L.rockT, uDomain: cfg.domain, uTime: 0, uFlow: 1 }, BU), L.rockU); };
+  L.rockShape = (x, z, r, sd) => { E.pass(pRockS, { uBrush: [x, z, r, 1], uSeed: sd, uDomain: cfg.domain, uTime: 0, uFlow: 1 }, L.rockT); E.pass(pRockU, { uRkT: L.rockT, uDomain: cfg.domain, uTime: 0, uFlow: 1 }, L.rockU); };
   const SEAT = `          float z0=texture(uFine,uBrush.xy/uDomain).r, sw=1., sz=0., k=0.; vec2 sg=vec2(0.);
           for(int i=0;i<16;i++){ float an=0.7854*float(i)+(i<8?0.:0.3927); vec2 e=vec2(cos(an),sin(an)); float rr=(i<8?0.3:0.6)*uBrush.z;
             float dz=texture(uFine,clamp((uBrush.xy+e*rr)/uDomain,vec2(0.),vec2(1.))).r-z0, w=exp(-dz*dz/(0.1*uBrush.z*uBrush.z)); sw+=w; sz+=w*dz; sg+=w*e*dz/rr; }
 `;
   let pEdit = null;
   const mkEdit = () => {
-    if (!pEdit) pEdit = E.program(BHDR + `uniform sampler2D uFine; uniform vec4 uBrush; uniform float uSeed;
+    if (!pEdit) pEdit = E.program(HDR + `uniform sampler2D uFine; uniform vec4 uBrush; uniform float uSeed;
       void main(){ vec2 p=vUV*uDomain; float h=texture(uFine,vUV).r; vec2 rel=(p-uBrush.xy)/uBrush.z;
         if(uBrush.w>0.){
           // ((v99wd) the ground it sits on: height and lean from two rings of points about its middle, those far above or below the middle, a cliff, left out)
@@ -310,7 +298,7 @@ ${SEAT}    o=vec4(uBrush.x,z0+sz/sw+0.3*uBrush.w,uBrush.y,uBrush.z); } }`);
   L.op = function (op, onBase) {
     mkEdit(); const src = onBase ? L.base : L.terr;
     if (op[0] === 'd' && op[4] > 0) layRock(op, onBase, src);
-    if (op[0] === 'd') E.pass(pEdit, Object.assign({ uFine: src, uBrush: [op[1], op[2], op[3], op[4]], uSeed: op[5] || 0, uDomain: cfg.domain, uTime: 0, uFlow: 1 }, BU), L.terr2);
+    if (op[0] === 'd') E.pass(pEdit, { uFine: src, uBrush: [op[1], op[2], op[3], op[4]], uSeed: op[5] || 0, uDomain: cfg.domain, uTime: 0, uFlow: 1 }, L.terr2);
     else E.pass(pTool, { uFine: src, uBrush: [op[1], op[2], op[3], op[4]], uTool: [TOOLN[op[0]], op[5] || 0, op[6] || 0, 0], uDomain: cfg.domain }, L.terr2);
     let t = L.terr2, old = src;
     if (op[0] === 'd' && op[4] > 0 && window.CHINK !== 0) { // ((v104) see patch104wc.js)
@@ -343,8 +331,8 @@ ${SEAT}    o=vec4(uBrush.x,z0+sz/sw+0.3*uBrush.w,uBrush.y,uBrush.z); } }`);
   L.readTerr = function () { return new Promise((res, rej) => E.read(L.terr, TW, TH, b => { const h = new Float32Array(TW * TH); for (let i = 0; i < h.length; i++) h[i] = b[i * 4]; res({ h, TW, TH }); }, rej)); };
   L.rebake = function () {
     E.pass(pDown, { uFine: L.terr, uSimTexel: [1 / SW, 1 / SH], uDomain: cfg.domain }, L.simB);
-    E.pass(pBakeAlb, Object.assign({ uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, BU), L.alb);
-    E.pass(pBakeN, Object.assign({ uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, BU), L.nrm);
+    E.pass(pBakeAlb, { uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, L.alb);
+    E.pass(pBakeN, { uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, L.nrm);
     if (/#define TEX_LOD/.test(cfg.glsl)) { E.genMips(L.alb); E.genMips(L.nrm); }
     readRocks();
   };
@@ -358,7 +346,7 @@ ${SEAT}    o=vec4(uBrush.x,z0+sz/sw+0.3*uBrush.w,uBrush.y,uBrush.z); } }`);
       vec3 n=normalize(vec3(-hx/(2.*e.x),1.,-hz/(2.*e.y)));
       vec3 alb; float rough; vec3 nd; terrainMaterial(vec3(p.x,Bf(p),p.y), n, alb, rough, nd);
       o=vec4(sqrt(clamp(alb,0.,1.)), rough); }`;
-  let pBakeAlb = E.program(BHDR + ALB_SRC);
+  let pBakeAlb = E.program(HDR + ALB_SRC);
   const NRM_SRC = `uniform sampler2D uTerr; uniform vec2 uTT;
     float Bf(vec2 p){ return texture(uTerr, p/uDomain).r; }
     void main(){ vec2 p=vUV*uDomain; vec2 e=uTT*uDomain*1.2;
@@ -383,13 +371,13 @@ ${SEAT}    o=vec4(uBrush.x,z0+sz/sw+0.3*uBrush.w,uBrush.y,uBrush.z); } }`);
           occ+=hm; }
         ao=max(ao*pow(clamp(1.-occ/8.,0.,1.),AO_FINE),0.1); }
 #endif
-${BAKE.nrmTail || ''}      o=vec4(nd.x, nd.z, sh, ao); }`;
-  let pBakeN = E.program(BHDR + NRM_SRC);
+      o=vec4(nd.x, nd.z, sh, ao); }`;
+  let pBakeN = E.program(HDR + NRM_SRC);
   const texLod = /#define TEX_LOD/.test(cfg.glsl);
   L.alb = E.tex(TW, TH, { fmt: 'rgba8', mips: texLod });
   L.nrm = E.tex(TW, TH, { fmt: 'rgba16f', mips: texLod });
-  E.pass(pBakeAlb, Object.assign({ uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, BU), L.alb);
-  E.pass(pBakeN, Object.assign({ uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, BU), L.nrm);
+  E.pass(pBakeAlb, { uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, L.alb);
+  E.pass(pBakeN, { uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, L.nrm);
   if (texLod) { E.genMips(L.alb); E.genMips(L.nrm); }
   // canopy light cookie over projected plane
   L.cookie = E.tex(1024, 1024, { fmt: 'rgba8' });
@@ -1980,7 +1968,7 @@ var<workgroup> wn: atomic<u32>;
     if (!impOn()) E.clear(L.impB); return 'ok'; };
   // recompile the terrain generator and the baked colour/normal maps with new #define values, then re-bake:
   // changes to genTerrain or terrainMaterial take effect without restarting
-  L.rebuildBake = function (defs) { L.hotDefs = Object.assign(L.hotDefs || {}, defs || {}); const H = withDefs(BHDR, L.hotDefs);
+  L.rebuildBake = function (defs) { L.hotDefs = Object.assign(L.hotDefs || {}, defs || {}); const H = withDefs(HDR, L.hotDefs);
     pGen = E.program(H + GEN_SRC); pBakeAlb = E.program(H + ALB_SRC); pBakeN = E.program(H + NRM_SRC); L.regen(); return 'ok'; };
   // world position under a screen point (ndc in the same units as the render: (px-0.5*res)/res.y)
   let pickT = null, pickRes = null;
@@ -2025,7 +2013,7 @@ void main(){ vec3 a=vec3(0.); vec2 N=vec2(textureSize(uState,0)), k=floor(vUV*ve
   // Nothing visible is touched: the edit writes only its own scratch copy of the ground, the pick answer is dropped
   L.warmTools = function (cam) {
     mkEdit();
-    E.pass(pEdit, Object.assign({ uFine: L.terr, uBrush: [0, 0, 1, 0], uSeed: 0, uDomain: cfg.domain, uTime: 0, uFlow: 1 }, BU), L.terr2);
+    E.pass(pEdit, { uFine: L.terr, uBrush: [0, 0, 1, 0], uSeed: 0, uDomain: cfg.domain, uTime: 0, uFlow: 1 }, L.terr2);
     if (window.CHINK !== 0) { mkChink(); if (!L.terr3) L.terr3 = E.tex(TW, TH, { fmt: 'r32f' }); const U = { uFine: L.terr, uOldG: L.terr, uBrush: [0, 0, 1, 1], uDomain: cfg.domain, uCk: [0, 0, 2, 0] }; E.pass(pCkD, U, ckA); E.pass(pCkE, Object.assign({ uHi: ckA }, U), ckB); E.pass(pCkF, Object.assign({ uHi: ckB }, U), L.terr3); } // ((v104))
     pickPass(cam, [0, 0]); E.read(pickT, 1, 1, () => { });
   };

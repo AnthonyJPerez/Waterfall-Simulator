@@ -295,6 +295,41 @@ The gravel stream was three threads of water a hand deep that split round low ba
 - Low ribs of stones lie across the riffle about a pace apart and askew, as floods leave them, and each lets the water down a little.
 - 330 litres a second at the normal setting: 2.4 m wide, about 14 cm deep, near 1 m/s, close to the speed of its own waves. That is where a riffle's water stands in steep little waves and shows white only at the stones.
 
+## A mossy creek half a metre wide (v128)
+
+Forest creek was a stream three metres wide at 74 litres a second, seen from ten metres away: its stones, leaves and white water were all too small in the picture to be looked at. The owner's film
+[creek-through-ferns](../films/our-own/README.md) stands at the edge of a creek one can step across. The scene is that kind of place now: 6.4 x 4.8 m, 15 litres a second, a winding bed 0.24 to 0.9 m wide that comes down 1.7 m in twelve steps
+of 6 to 25 cm, between stones under thick moss, ferns, driftwood and bare soil with leaves.
+
+- **Many small steps, not a few falls, and no two alike.** In the film no step is higher than a hand is long, and the water hardly comes to rest between them. Our first bed had that and still looked wrong: thirteen steps 0.47 m apart (give or take
+  0.05), each lip straight across a bed of one width, on a line that strayed 6 cm from straight. That is a staircase. In the film the water winds, narrows to a thread between a log and a stone, parts round stones and widens again, and hardly
+  any lip crosses the whole creek. The bed now has two bends (`BEND`) inside a valley that runs straighter, a width that goes from 0.24 to 0.9 m (`WIDE`), and steps 0.2 to 0.9 m apart (`FALLS`): each lies at its own angle, many come in two
+  halves with one further on than the other, each lip is tilted by up to 5 cm so that the water takes one side, and between some of them the bed slopes instead of rising to the next lip.
+- **Medians as shown (of 255) in the film:** moss in the light 118, 134, 68, in shade 53, 59, 31, on a branch 105, 113, 56; white water 165, 177, 200, the clear run 124, 122, 136; fern in the light 102, 119, 90; driftwood 111, 100, 84; pale
+  stone 170, 175, 167; soil under leaves 103, 94, 85.
+- **White, grey and clear** (lighter than 170, 105 to 170, darker or coloured; eleven moments of the film): the steep run in the middle 32, 39, 29%, the flatter run in front 16, 45, 39, the foot of one drop of 15 cm 13, 27, 60. White turns to grey within
+  about one width of the creek below a drop, and there is no clear pool anywhere.
+- **Moss is a carpet, not a coat of paint on what lies flat.** It wraps a stone down its steep sides. Ground marked as thick moss (roughness 0.7 in the baked colour) keeps it there (`mosF`, 0: only on what lies fairly flat, as in the other scenes).
+- **Bare stone must say so.** The look lays photographed leaves on brown ground, and on a steep stone they are drawn out into stripes. Here only ground marked rough gets them (`matL` 2).
+- The ground past the plot's edge climbs as a bank there (`BANK_RISE`), or the far side ends in a level field.
+- **Wood that lies in a creek is broken.** A log with worn, rounded ends reads as a bone. Old fallen wood here has a ragged grey skin, splinters of brown heartwood at its ends, slabs split off beside it and moss in patches (`old` in the plant
+  list).
+- **The light in the film is cool, and lies on both banks but not on the steps.** With the scene's first light (low sun from one side, a sky hardly blue) every thing in our picture had a third to a half too little blue beside red, and the left
+  bank, which faces away from the sun, was black. The sun stands higher now, the sky's light is stronger and bluer, and the leaf shade (`canX`, `canZ`) is put where it covers the steps and leaves dapples on the banks. Whole picture, film and ours:
+  mean 118, 117, 99 and 116, 114, 89; saturation 0.29 and 0.32. A strip of open sky over the bed (`SKY_LANE`) is what the shaded water mirrors.
+- **White, grey and clear in our picture** (at 15 litres a second, one moment, in percent; the film's in brackets): steep run in the middle 20, 42, 37 (32, 39, 29), run in front 36, 29, 33 (16, 45, 39), tallest step with its foot 47, 31, 20
+  (13, 27, 60). On the first, even bed the tallest step had 74, 15, 10: half the cure for too much white was the bed. A lip in two halves with a tilt lets most of the water down one side, and what is thin there stays clear.
+- **How wide the water is:** nine tenths of the flow pass within 20 to 77 cm at 15 litres a second and 40 to 95 cm at 60. It runs at 0.6 to 1.2 m a second on the steps and 0.4 to 0.6 in the wide places,
+  at 60 litres 1.1 to 1.5 and 0.7.
+
+## What stands behind small falls (v128)
+In the owner's photographs of small water ([leafy-creek, gorge-ledge, creek-through-ferns](../films/our-own/README.md)) no bare trunk reaches the ground behind it. A thicket a metre or two high stands there: sword ferns in front, salal and
+huckleberry behind them, hemlock and cedar saplings, now and then a bigger bush, and the trunks begin above it, in shade. Our four scenes with big trees (Garden falls, Ledge falls, Small creek, Rock shoals) had trunks up to a metre thick four to
+eight metres behind the falls and bare ground between them, which read as a row of brown boards.
+
+- About sixty plants stand there now, half of them ferns (110 triangles each); salal has the most triangles for its size (800), so there are eight. All together 14,000 to 22,000 triangles more, drawn only while the view turns.
+- They keep out of the water at the scene's normal flow, and of each other by about half their width. Where the ground behind the rocks is lower than the rocks (Ledge falls) they have to be taller, up to 3 m, to be seen at all.
+
 ## Rocks that are laid by hand (v126)
 
 A rock the player drops is raised out of the height map, and the ground's shader then coloured it as it colours whatever is steep there. In Dribbly stream that is mud, and on the old log in the gap it was worn wood: a heap of
@@ -327,7 +362,8 @@ Rock slide after film [128640](https://www.pexels.com/video/128640/): a pool on 
   right 106, 99, 89. The first version had 213, 211, 207, one tone over a whole slab, and streaks eleven times as long as wide, which read as brush strokes from 2.5 m and as
   fur on the walls of the cracks. Now 170, 166, 147 (121 to 198): the tone goes from slab to slab (`bas`) and within each, no streak is more than three times as long as wide,
   and the relief of the dry banks is as coarse. Rock in the shade beside the fall: 36, 31, 26 before, 71, 58, 47 now, half from the paint, half from the sky's light (`ambK` 4.4,
-  before 3.2).
+  before 3.2). On a real card the slabs still came out a little pale (178, 173, 165 and 170, 163, 149; the clip's 166, 156, 143 and 159, 148, 136), so since v128 the sun gives a
+  fifth less and the sky a tenth more (`sunK` 0.98, `ambK` 4.9): same boxes in the container 164, 159, 151 to 158, 153, 146 and 147, 144, 120 to 135, 133, 111.
 
 ## Rock in the shade gives back what lies across from it (v125)
 
@@ -491,3 +527,16 @@ White dots one picture dot wide lay evenly strewn over the gravel stream's still
 - **Sunlit leaves in the photo** are 80, 86, 56 at the median and 178, 188, 111 at the bright end: yellow-green, but far from lime. Ours were 43, 63, 35 and 114, 140, 69. Light that comes
   through a leaf is now tinted 1.35, 1.15, 0.75 (it was 1.35, 1.2, 0.5, which took out nearly all blue).
 - **Driftwood is grey.** Ours used the whole picture of alder bark, which has lichen along its sides, and read as yellow-green. It takes the clean middle of that bark now.
+
+### Bushes made of single leaves (v128)
+
+- **A flat picture of a spray, seen from its side, is one long stroke.** A bush of 48 such pictures looked brushed on: seen from the front a spray has twenty leaves, from the side it has none.
+  In the photo cobble-riffle-sharp the far bank is a wall of single leaves, each hanging its own way, dark blue-green where they mirror the sky and yellow-green where light comes through.
+  So a twig now carries leaves one by one (`twig`, `leaf1` in the plant kit), each a small piece cut out of the photographed sprays, tilted by chance. Vine maples get bunches of two to five
+  leaves (`BUNCH`), huckleberries small pieces of their spray (`shred`).
+- **A young alder is not a young conifer.** The middle trees were a conifer's shape hung with alder sprays two metres long. A red alder of 3 to 7 m has a thin stem that leans to the light and
+  limbs that rise at 20 to 50 degrees all round, with leaves of 8 to 10 cm (`alder`).
+- **Trunks in a thicket are dark.** In the photo's shade alder bark is 42, 41, 38 of 255, the one trunk in the sun about 90, 85, 75. The scan of alder bark is white with lichen, a tree in the open;
+  on the gravel stream it stood out like birch (`trunk` with `alder*brown`).
+- **What it costs.** A leaf of 9 cm is 21 dots long at 7 m in the phone's upright picture and 7 at 22 m. A plant farther than 8 m from the first view (13 m on computers) gets fewer and larger
+  leaves, about as many dots each. The gravel stream has 138,000 triangles of plants on phones that way, 199,000 without it, 56,000 before; the other scenes 4,000 to 35,000.

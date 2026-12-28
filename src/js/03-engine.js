@@ -299,7 +299,7 @@ E.init = async function (W, H, opts) {
   E.wrap = function (g, o = {}) { const fmt = o.fmt || 'rgba32f', f32 = fmt === 'rgba32f' || fmt === 'r32f';
     return { g, w: o.w || g.width, h: o.h || g.height, id: ++E._tid, fmt, format: FMT[fmt], f32, unfilt: f32 && !E.f32filter, lin: false, nearest: true, repeat: false, mips: 1, view: g.createView(), rt: g.createView(), wrapped: true }; };
   E.free = function (t) { if (!t || !t.g) return; if (t.wrapped) { E.flush(); for (const p of progs) p.bg.clear(); t.g = null; return; } E.flush(); for (const p of progs) p.bg.clear(); gGone(t.g); gGone(t.dg); t.g = null; if (t.own) { t.own.tex.delete(t); t.own = null; } };
-  // (v63) texture t moved to owner o (the creek's sets, made while their decodes were awaited, to CK.own)
+  // (v63) texture t moved to owner o (the sky, made while its decodes were awaited, to an owner of its own)
   E.claim = function (t, o) { if (!t || !t.g) return; if (t.own) t.own.tex.delete(t); t.own = o; o.tex.add(t);
     for (const g of [t.g, t.dg]) { const e = g && liveT.get(g); if (e) { e.who = o.name; g.label = o.name; } } };
   // (v63) everything owner o made, let go at once: the work already recorded is submitted first (a destroyed texture may

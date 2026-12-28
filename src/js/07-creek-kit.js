@@ -159,49 +159,20 @@ void faceDetail(vec3 p, vec3 n, inout vec3 alb){
 #endif
 }
 `;
-// ---------------- v57: the rock kit ----------------
-// The Forest creek's stones are photo-scanned rocks: a kit of 16 top-down "stamps" (CC0 Poly Haven scans, made by the
-// creek-lab-assets project) in 4 x 4 atlases of 256 px tiles: per stamp a height map (1 = its top), its footprint and
-// AO, and its unlit dry colour and roughness. The page carries the kit itself in <script id="assets">, written in by the
-// build (tools/kit.js): the manifest fields used here and the three WebP atlases. CK.loadKit decodes and uploads them
-// when the creek is first built (v57c; v57 did it before any scene, so a missing kit stopped all of them). Nothing falls
-// back to a blank texture: a missing or broken kit stops the creek, and no other scene needs it.
-// (v58) the creek's ground materials ride in the same JSON as its `ground` field (CK.loadGround, below) and (v59) its sky
-// panorama as its `sky` field (CK.loadSky).
-// (v60b) The JSON is parsed only when the creek is first built (CK.sets; v60 parsed its 10.8 MB at every page load, for
-// any scene), and let go once the creek's sets are on the GPU or the creek is refused (CK.releaseAssets). Each set's
-// description is checked first, every field the page reads from it (present, of its type, finite, in range, and what
-// the page's shaders assume): a damaged one refuses the creek with the set and the field named (CK.setBad). v60 read
-// the fields blindly, and a missing one either broke the page at load or built a program its bundle lacks; both ended
-// the visit. CK.KIT is the whole JSON (the kit's fields are at its top), the others its fields
-CK.KIT = CK.GROUND = CK.SKY = null; CK.setBad = {};
-CK.SET_SAYS = { kit: 'its rock textures ', ground: 'its ground textures ', sky: 'its sky textures ' };
-CK.SET_PART = { kit: 'rock kit', ground: 'ground textures', sky: 'sky textures' };
+// ---------------- the page's pictures ----------------
+// The page carries its pictures in <script id="assets">, one JSON text written by the build from assets/ (tools/lib/page.js): the
+// sky panorama (CK.loadSky, below), the scans of rock, moss, leaves and gravel and the plants' pictures (18-look.js). Each file is
+// checked against its length and sha256 before it is decoded, and a damaged or missing one is refused by name.
+CK.SKY = null; CK.setBad = {};
 // an error of set k, saying whose fault it is (assets: 'page' when this copy of the page lacks a sound set, 'device'
 // when the browser could not decode one)
-CK.bad = (k, m, dev) => Object.assign(new Error(CK.SET_SAYS[k] + m), { assets: dev ? 'device' : 'page', part: CK.SET_PART[k], set: k });
+CK.bad = (k, m, dev) => Object.assign(new Error('its ' + (k === 'sky' ? 'sky ' : '') + 'textures ' + m), { assets: dev ? 'device' : 'page', set: k });
 // field path (an array, or dotted) of object o of set k must pass test, else the set is refused naming it
 CK.need = (k, o, path, test, notMine) => { const ps = Array.isArray(path) ? path : path.split('.'); let x = o; for (const s of ps) x = x == null ? undefined : x[s];
   if (!test(x)) throw CK.bad(k, (notMine ? 'are not the set this page was made for (' : 'have a damaged description (') + ps.join('.') + ')'); return x; };
 CK.T = { num: (lo, hi) => x => typeof x === 'number' && isFinite(x) && x >= lo && x <= hi, int: (lo, hi) => x => Number.isInteger(x) && x >= lo && x <= hi,
   str: x => typeof x === 'string' && x.length > 0 && x.length < 200, arr: (n, t) => x => Array.isArray(x) && x.length === n && x.every(y => t(y)), is: v => x => x === v,
   file: x => !!x && typeof x.b64 === 'string' && x.b64.length > 0 && Number.isInteger(x.bytes) && x.bytes > 0 && typeof x.sha256 === 'string' && /^[0-9a-f]{64}$/.test(x.sha256) };
-CK.KIT_FILES = ['rocks_data.webp', 'rocks_data_hlo.webp', 'rocks_color.webp'];
-CK.checkKit = a => { if (!a || !a.kit) return null; const T = CK.T, n = (p, t, nm) => CK.need('kit', a, p, t, nm);
-  n('kit', T.str); n('atlas_px', T.int(64, 8192)); const G = n('grid', x => T.arr(2, T.int(1, 16))(x) && x[0] === x[1])[0], seen = new Set();
-  n('stamps', x => Array.isArray(x) && x.length > 0 && x.length <= G * G).forEach((s, i) => {
-    seen.add(n(['stamps', i, 'index'], x => T.int(0, G * G - 1)(x) && !seen.has(x))); n(['stamps', i, 'class'], T.str);
-    n(['stamps', i, 'footprint_short_m'], T.num(0.001, n(['stamps', i, 'footprint_m'], T.num(0.01, 100)))); });
-  for (const f of CK.KIT_FILES) n(['files', f], T.file);
-  return a; };
-CK.GROUND_NAMES = ['moss_cushion', 'moss_deep', 'moss_litter', 'forest_floor', 'creek_gravel'];
-CK.checkGround = a => { const G = a && a.ground; if (!G) return null; const T = CK.T, n = (p, t, nm) => CK.need('ground', G, p, t, nm);
-  n('tile_px', T.is(1024), true); n('half_px', T.is(512), true);
-  n('layers', x => Array.isArray(x) && x.length === 5, true).forEach((l, i) => {
-    n(['layers', i, 'name'], T.is(CK.GROUND_NAMES[i]), true); n(['layers', i, 'world_size_m'], T.num(0.05, 100)); n(['layers', i, 'relief_m'], T.num(0, 1));
-    n(['layers', i, 'mean_albedo_linear'], T.arr(3, T.num(0, 1)));
-    for (const k of CK.GROUND_KINDS) n(['files', l.name + '_' + k + '.webp'], T.file); });
-  return G; };
 CK.checkSky = a => { const S = a && a.sky; if (!S) return null; const T = CK.T, n = (p, t, nm) => CK.need('sky', S, p, t, nm);
   n('l0_px', T.is(2048), true); n('atlas_px', x => T.arr(2, T.num(0, 1e4))(x) && x[0] === 768 && x[1] === 512, true); n('bias_k', T.is(0.2), true);
   n('encoding.B', T.is(0.015625), true); n('encoding.K', T.is(10.323054760341646), true); // (CK.SKY_UNPACK_FS's B and K)
@@ -210,11 +181,8 @@ CK.checkSky = a => { const S = a && a.sky; if (!S) return null; const T = CK.T, 
 CK.sets = function () {
   if (CK.setsRead) return; CK.setsRead = true;
   let a = null; try { const el = document.getElementById('assets'); a = el && el.textContent.trim() ? JSON.parse(el.textContent) : null; } catch (e) { a = null; }
-  const chk = (k, f) => { try { return f(a); } catch (e) { CK.setBad[k] = e; return null; } };
-  CK.KIT = chk('kit', CK.checkKit); CK.GROUND = chk('ground', CK.checkGround); CK.SKY = chk('sky', CK.checkSky);
+  try { CK.SKY = CK.checkSky(a); } catch (e) { CK.setBad.sky = e; CK.SKY = null; }
 };
-// the JSON let go: its text in the page and the parsed sets (each loader drops its files once they are on the GPU)
-CK.releaseAssets = function () { CK.setsRead = true; const el = document.getElementById('assets'); if (el) el.textContent = ''; CK.KIT = CK.GROUND = CK.SKY = null; };
 // a file of set k from description F: its bytes, checked against their length and (v60b) their sha256, then decoded
 // with no colour conversion and no premultiplied alpha, and checked to be w x h (no bitmap is left open on a failure)
 CK.decodeFile = async function (k, F, name, w, h) {
@@ -235,175 +203,22 @@ CK.decodeAll = async function (k, F, list) {
   const no = got.find(r => r.status === 'rejected');
   if (no) { for (const r of got) if (r.status === 'fulfilled') r.value.close(); throw no.reason; }
   return got.map(r => r.value); };
-// (v60b) the creek refused (its setup, below): every texture its sets made is freed, their loads are marked failed (a
-// later load throws why at once, decoding nothing) and the JSON let go, so a refused creek holds nothing of them for the
-// rest of the visit (v60 kept the sets that did load: 178.5 MB with the sky's field removed)
-CK.dropSets = function (why) {
-  CK.freeSets(); // ((v63) every texture of the sets that did load, and the kept raw uploads: CK.own)
-  CK.dropped = why || new Error('the creek was refused');
-  CK.releaseAssets(); };
-// (v63) The creek is unloaded when another scene is chosen, and loads its sets again, cleanly, the next time it is built.
-// What the sets keep on the GPU (each loader's results, and with KIT_CHECK its raw uploads) is listed under CK.own as the
-// loader finishes (CK.mine): CK.freeSets destroys it and forgets the loads, so the next load decodes again. The parsed
-// JSON is let go once the creek is built (CK.releaseParsed) and read again from the page's text when it is next built,
-// so that text now stays in the page (v60b cleared it once the creek was built; a refused creek still clears it:
-// CK.dropSets). CK.unload: both, for the creek's module when the playable unloads it
-CK.own = null;
-CK.mine = function (...ts) { if (!CK.own || CK.own.dead) CK.own = E.owner('creek sets'); for (const t of ts) if (t) E.claim(t, CK.own); };
-CK.freeSets = function () { if (CK.own) E.release(CK.own); CK.own = null;
-  CK.kit = CK.ground = CK.sky = CK.kitRaw = CK.groundRaw = CK.skyRaw = null; CK.kitLoad = CK.groundLoad = CK.skyLoad = null; };
-CK.releaseParsed = function () { CK.setsRead = false; CK.KIT = CK.GROUND = CK.SKY = null; };
-CK.unload = function () { CK.freeSets(); CK.releaseParsed(); };
-// (v63) the loaders' programs, made once and shared (every uniform and texture they read is given in each pass), so a
-// creek loaded again makes no new program objects; made with no owner, whichever owner is running
+// the parsed text let go (it stays in the page, and is read again if it is asked for)
+CK.releaseParsed = function () { CK.setsRead = false; CK.SKY = null; };
+// (v63) the loaders' programs, made once and shared (every uniform and texture they read is given in each pass);
+// made with no owner, whichever owner is running
 CK.prog = function (fs) { const c = CK.progs || (CK.progs = new Map()); let p = c.get(fs);
   if (!p) { const was = E.own; E.own = null; try { p = E.program(fs); } finally { E.own = was; } c.set(fs, p); } return p; };
-// unpacks the decoded atlases into the two textures the shaders read. Mode 0, the data atlases: the 12-bit height from
-// its top 8 bits (uA.r) and low 4 bits (uB.r, stored x17), the footprint mask and the AO. Mode 1, the colour atlas:
-// sRGB to linear, roughness as it is. uHalf (phones): each texel the mean of four
-CK.KIT_UNPACK_FS = `#version 300 es
-precision highp float; precision highp sampler2D;
-in vec2 vUV; out vec4 o;
-uniform sampler2D uA, uB; uniform float uMode, uHalf;
-vec4 kitTexel(ivec2 c){
-  vec4 a=texelFetch(uA,c,0);
-  if(uMode<0.5){ float hi=floor(a.r*255.+0.5), lo=floor(texelFetch(uB,c,0).r*255./17.+0.5); return vec4((hi*16.+lo)/4095.,a.g,a.b,1.); }
-  vec3 s=a.rgb; return vec4(mix(s/12.92,pow((s+0.055)/1.055,vec3(2.4)),step(vec3(0.04045),s)),a.a);
-}
-void main(){ ivec2 c=ivec2(gl_FragCoord.xy);
-  if(uHalf>0.5){ c*=2; o=0.25*(kitTexel(c)+kitTexel(c+ivec2(1,0))+kitTexel(c+ivec2(0,1))+kitTexel(c+ivec2(1,1))); }
-  else o=kitTexel(c); }`;
-// the distance from each texel of a stamp's footprint to its outline, in atlas texels up to uCap, by repeated 3x3
-// minimums (a chamfer distance): mode 0 starts it from the footprint mask (uA = D), mode 1 is one step (uA = the last
-// step), mode 2 writes D again with it in alpha, as a fraction of a tile's width (uA = D, uB = the distance)
-CK.KIT_DIST_FS = `#version 300 es
-precision highp float; precision highp sampler2D;
-in vec2 vUV; out vec4 o;
-uniform sampler2D uA, uB; uniform float uMode, uCap;
-void main(){ ivec2 c=ivec2(gl_FragCoord.xy), N=textureSize(uA,0);
-  if(uMode<0.5){ o=vec4(texelFetch(uA,c,0).g>0.5 ? uCap : 0.,0.,0.,1.); return; }
-  if(uMode<1.5){ float d=texelFetch(uA,c,0).r;
-    for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ ivec2 n=clamp(c+ivec2(i,j),ivec2(0),N-1); d=min(d,texelFetch(uA,n,0).r+((i!=0&&j!=0)?1.4142:1.)); }
-    o=vec4(d,0.,0.,1.); return; }
-  o=vec4(texelFetch(uA,c,0).rgb,texelFetch(uB,c,0).r*4./float(N.x)); }`;
-// (v57b) how far in from a stamp's outline the distance in D's alpha is measured, in tiles (v57: 1/8). It must be at
-// least the widest dome under a worn stone (KIT_DOME_K of a stamp's half width, kitGlsl: 0.38 of a tile in kit_a)
-CK.KIT_DIST_CAP = 0.4;
-// -> CK.kit = { D: height, mask, AO, distance to the outline; C: linear albedo, roughness } (rgba16f, mip-mapped; half size on a phone), and
-// how long it took (ms: decode, and in all with the upload and unpacking finished on the GPU). (v57c) Only the creek's
-// setup calls it, the first time the creek is built: it runs once (the promise is kept) and a later visit reuses it.
-// Its errors say whose fault they are (assets: 'page' when this copy of the page lacks a sound kit, 'device' when the
-// browser could not decode one)
-CK.loadKit = function () { return CK.kitLoad || (CK.kitLoad = CK.loadKitOnce()); };
-CK.loadKitOnce = async function () {
-  if (CK.kit) return CK.kit;
-  if (CK.dropped) throw CK.dropped; // (v60b: the creek was refused, and its sets let go)
-  CK.sets(); if (CK.setBad.kit) throw CK.setBad.kit;
-  const t0 = performance.now(), A = CK.KIT;
-  if (!A) throw CK.bad('kit', 'are missing from this copy of the page');
-  const N0 = A.atlas_px;
-  // ((v60b) CK.decodeAll: each file's sha256 checked, and no bitmap left open on a failure, as the other sets' loads)
-  const bm = await CK.decodeAll('kit', A, CK.KIT_FILES.map(f => [f, N0, N0]));
-  const tDec = performance.now();
-  // (straight copies of the decoded bytes: no colour conversion, no premultiplied alpha)
-  const raw = bm.map(b => { const t = E.tex(N0, N0, { fmt: 'rgba8' }); E.gpu.queue.copyExternalImageToTexture({ source: b }, { texture: t.g, premultipliedAlpha: false }, [N0, N0]); b.close(); return t; });
-  const half = window.LOWRES ? 1 : 0, N = half ? N0 / 2 : N0;
-  const p = CK.prog(CK.KIT_UNPACK_FS);
-  const D0 = E.tex(N, N, { fmt: 'rgba16f' }), D = E.tex(N, N, { fmt: 'rgba16f', mips: true }), C = E.tex(N, N, { fmt: 'rgba16f', mips: true });
-  E.pass(p, { uA: raw[0], uB: raw[1], uMode: 0, uHalf: half }, D0);
-  E.pass(p, { uA: raw[2], uB: raw[2], uMode: 1, uHalf: half }, C);
-  // (each stamp's distance to its outline, up to CK.KIT_DIST_CAP of a tile: the shaders round the stone's shoulder with
-  // it, and build the smooth dome a water-worn stone is blended toward, kitWorn)
-  const pd = CK.prog(CK.KIT_DIST_FS), cap = Math.round(N / 4 * CK.KIT_DIST_CAP), dd = [E.tex(N, N, { fmt: 'r16f' }), E.tex(N, N, { fmt: 'r16f' })];
-  E.pass(pd, { uA: D0, uB: D0, uMode: 0, uCap: cap }, dd[0]);
-  for (let i = 0; i < cap; i++) E.pass(pd, { uA: dd[i & 1], uB: dd[i & 1], uMode: 1, uCap: cap }, dd[(i + 1) & 1]);
-  E.pass(pd, { uA: D0, uB: dd[cap & 1], uMode: 2, uCap: cap }, D);
-  // (the atlases' mips are plain 2x2 means, so a level never mixes two tiles; the shaders stop at the level where the
-  // tiles' margin still keeps a bilinear tap off the next stamp)
-  E.genMips(D); E.genMips(C);
-  await E.sync();
-  for (const t of [D0, dd[0], dd[1]]) E.free(t);
-  if (window.KIT_CHECK) CK.kitRaw = raw; else for (const t of raw) E.free(t); // (KIT_CHECK: kept for tools/kitcheck.js)
-  CK.mine(D, C, ...(CK.kitRaw || [])); // ((v63) freed when the creek is unloaded)
-  A.files = null;
-  CK.kit = { D, C, N, half: !!half, msDecode: tDec - t0, ms: performance.now() - t0 };
-  return CK.kit;
-};
-// ---------------- v58: the ground materials ----------------
-// The Forest creek's moss, forest floor and gravel are tileable materials made to match the reference clips (the
-// creek-lab-assets project's ground_a set: moss_cushion, moss_deep, moss_litter, forest_floor, creek_gravel; CC0). Each
-// is a 1024 px colour tile (dry unlit albedo, sRGB) and height tile (height / relief_m), and 512 px AO and roughness
-// tiles, all periodic. The build writes them into the page's assets JSON beside the rock kit (tools/ground.js).
-// CK.loadGround decodes them when the creek is first built, as CK.loadKit does the kit, and unpacks each material into
-// two repeating, mip-mapped rgba16f textures: C = linear albedo, height (0 to 1 of relief_m); A = AO, roughness, and the
-// slope of the height (dh/dx, dh/dz in m per m, the mean of the full-size slope over each texel, so a mip level holds the
-// slope of that level's height). A phone (window.LOWRES) gets them at half size. Only the programs that make the
-// creek's ground read them (Landscape cfg.bake, #define GROUND_TILES); no other scene decodes or holds them. A missing or
-// undecodable set stops the creek as the kit does (its error's assets says whose fault it is), and nothing falls back.
-// Unpack: mode 0, C (uA colour, uB height); mode 1, A (uA AO, uB roughness, uC the full-size height, uK the slope of one
-// height step over two texels). uHalf (phones): each texel the mean of four
-CK.GROUND_UNPACK_FS = `#version 300 es
-precision highp float; precision highp sampler2D;
-in vec2 vUV; out vec4 o;
-uniform sampler2D uA, uB, uC; uniform float uMode, uHalf, uK;
-vec3 lin(vec3 s){ return mix(s/12.92,pow((s+0.055)/1.055,vec3(2.4)),step(vec3(0.04045),s)); }
-float hAt(ivec2 c, ivec2 N){ return texelFetch(uC,(c+N)%N,0).r; }
-void main(){ ivec2 c=ivec2(gl_FragCoord.xy); int k=uHalf>0.5 ? 2 : 1;
-  if(uMode<0.5){ vec4 s=vec4(0.);
-    for(int j=0;j<k;j++) for(int i=0;i<k;i++){ ivec2 q=c*k+ivec2(i,j); s+=vec4(lin(texelFetch(uA,q,0).rgb),texelFetch(uB,q,0).r); }
-    o=s/float(k*k); return; }
-  vec2 ar=vec2(0.); for(int j=0;j<k;j++) for(int i=0;i<k;i++){ ivec2 q=c*k+ivec2(i,j); ar+=vec2(texelFetch(uA,q,0).r,texelFetch(uB,q,0).r); }
-  ivec2 N=textureSize(uC,0); int f=N.x/textureSize(uA,0).x*k; vec2 g=vec2(0.);
-  for(int j=0;j<f;j++) for(int i=0;i<f;i++){ ivec2 q=c*f+ivec2(i,j);
-    g+=vec2(hAt(q+ivec2(1,0),N)-hAt(q-ivec2(1,0),N),hAt(q+ivec2(0,1),N)-hAt(q-ivec2(0,1),N)); }
-  o=vec4(ar/float(k*k),g*uK/float(f*f)); }`;
-CK.GROUND_KINDS = ['color', 'height', 'ao', 'rough'];
-// -> CK.ground = { C: [5 textures], A: [5 textures], N (C's size), half, layers (the manifest's), msDecode, ms }.
-// (v58) Only the creek's setup calls it, the first time the creek is built: it runs once (the promise is kept, a failure
-// too) and a later visit reuses it. Its errors say whose fault they are, as the kit's do (assets: 'page' or 'device')
-CK.loadGround = function () { return CK.groundLoad || (CK.groundLoad = CK.loadGroundOnce()); };
-CK.loadGroundOnce = async function () {
-  if (CK.ground) return CK.ground;
-  if (CK.dropped) throw CK.dropped; // (v60b: the creek was refused, and its sets let go)
-  CK.sets(); if (CK.setBad.ground) throw CK.setBad.ground; // ((v60b) the description checked: CK.checkGround)
-  const t0 = performance.now(), G = CK.GROUND;
-  if (!G) throw CK.bad('ground', 'are missing from this copy of the page');
-  const N0 = G.tile_px, H0 = G.half_px;
-  const names = []; for (const l of G.layers) for (const k of CK.GROUND_KINDS) names.push(l.name + '_' + k + '.webp');
-  // (every decode is let finish before a failure is reported, so no bitmap is left open; the first failure in file
-  // order is the one reported: CK.decodeAll)
-  const bm = await CK.decodeAll('ground', G, names.map((f, i) => [f, (i & 3) < 2 ? N0 : H0, (i & 3) < 2 ? N0 : H0])), tDec = performance.now();
-  // (straight copies of the decoded bytes: no colour conversion, no premultiplied alpha)
-  const raw = bm.map(b => { const n = b.width, t = E.tex(n, n, { fmt: 'rgba8' }); E.gpu.queue.copyExternalImageToTexture({ source: b }, { texture: t.g, premultipliedAlpha: false }, [n, n]); b.close(); return t; });
-  const half = window.LOWRES ? 1 : 0, N = half ? N0 / 2 : N0, M = N / 2;
-  const p = CK.prog(CK.GROUND_UNPACK_FS), C = [], A = [];
-  G.layers.forEach((l, i) => {
-    const r = raw.slice(4 * i, 4 * i + 4);
-    const c = E.tex(N, N, { fmt: 'rgba16f', mips: true, repeat: true }), a = E.tex(M, M, { fmt: 'rgba16f', mips: true, repeat: true });
-    E.pass(p, { uA: r[0], uB: r[1], uC: r[1], uMode: 0, uHalf: half, uK: 0 }, c);
-    E.pass(p, { uA: r[2], uB: r[3], uC: r[1], uMode: 1, uHalf: half, uK: l.relief_m * N0 / (2 * l.world_size_m) }, a);
-    CK.mips2(c); CK.mips2(a); C.push(c); A.push(a); // ((v60b) exact 2 x 2 means: CK.mips2)
-  });
-  await E.sync();
-  if (window.KIT_CHECK) CK.groundRaw = raw; else for (const t of raw) E.free(t); // (KIT_CHECK: kept for tools/groundcheck.js)
-  CK.mine(...C, ...A, ...(CK.groundRaw || [])); // ((v63) freed when the creek is unloaded)
-  G.files = null;
-  CK.ground = { C, A, N, half: !!half, layers: G.layers, msDecode: tDec - t0, ms: performance.now() - t0 };
-  return CK.ground;
-};
 // ---------------- v59: the sky panorama ----------------
-// What the Forest creek's water mirrors, and its sky light, come from a real forest HDRI made for this engine (the
-// creek-lab-assets project's sky_a, from Poly Haven's epping_forest_01, CC0): a sharp level (2048 px, lossy WebP) and
-// an atlas (768 x 512, lossless) of six levels blurred with Beckmann lobes of roughness 0.02 to 0.64 and one tile of
-// irradiance / pi for a normal, all in a hemi-octahedral layout with a horizon bias (CK.SKY_GLSL) and an 8-bit log
-// encoding of the engine's HDR units, turned so that its bright gap in the leaves is at the creek's sun azimuth. The
-// build writes both files into the page's assets JSON beside the kit and the ground set (tools/sky.js). CK.loadSky
-// decodes them when the creek is first built, as CK.loadKit does the kit, and unpacks them to linear rgba16f: S0 the
-// sharp level with its own mips (2x2 means, for a reflection's footprint narrower than the first blurred level), SB the
-// atlas (no mips: each tile is a level). A phone (window.LOWRES) gets S0 at half size (each texel the mean of four, in
-// linear); the atlas stays whole (its smallest tiles are 32 px). No other scene decodes or holds them. A missing or undecodable sky stops the creek as the
-// kit does (its error's assets says whose fault it is), and nothing falls back to the procedural sky.
-// Unpack: linear = B * (exp2(c * K) - 1), c = byte / 255 (B, K: tools/sky.js checks the manifest's); uHalf (phones):
+// What the water under trees mirrors, and its sky light, come from a real forest HDRI (Poly Haven's epping_forest_01, CC0): a
+// sharp level (2048 px, lossy WebP) and an atlas (768 x 512, lossless) of six levels blurred with Beckmann lobes of roughness 0.02
+// to 0.64 and one tile of irradiance / pi for a normal, all in a hemi-octahedral layout with a horizon bias (CK.SKY_GLSL) and an
+// 8-bit log encoding of the engine's HDR units, turned so that its bright gap in the leaves is at the sun's azimuth. CK.loadSky
+// decodes them once, when the first scene outdoors is made, and unpacks them to linear rgba16f: S0 the sharp level with its own
+// mips (2x2 means, for a reflection's footprint narrower than the first blurred level), SB the atlas (no mips: each tile is a
+// level). A phone (window.LOWRES) gets S0 at half size (each texel the mean of four, in linear); the atlas stays whole (its
+// smallest tiles are 32 px). Without them the look draws its own sky (18-look.js).
+// Unpack: linear = B * (exp2(c * K) - 1), c = byte / 255 (B, K: CK.checkSky); uHalf (phones):
 // each texel the mean of four decoded texels
 CK.SKY_UNPACK_FS = `#version 300 es
 precision highp float; precision highp sampler2D;
@@ -419,12 +234,11 @@ void main(){ ivec2 c=ivec2(gl_FragCoord.xy);
   if(uHalf>0.5){ c*=2; o=vec4(near16(0.25*(skyDec(c)+skyDec(c+ivec2(1,0))+skyDec(c+ivec2(0,1))+skyDec(c+ivec2(1,1)))),1.); }
   else o=vec4(near16(skyDec(c)),1.); }`;
 // -> CK.sky = { S0: the sharp level (rgba16f, N x N, mip-mapped), SB: the atlas (rgba16f, 768 x 512), N, half, msDecode, ms }.
-// Only the creek's setup calls it, the first time the creek is built: it runs once (the promise is kept, a failure too)
-// and a later visit reuses it. Its errors say whose fault they are, as the kit's do (assets: 'page' or 'device')
+// It runs once (the promise is kept, a failure too), and every scene shares what it made. Its errors say whose fault they are
+// (assets: 'page' or 'device')
 CK.loadSky = function () { return CK.skyLoad || (CK.skyLoad = CK.loadSkyOnce()); };
 CK.loadSkyOnce = async function () {
   if (CK.sky) return CK.sky;
-  if (CK.dropped) throw CK.dropped; // (v60b: the creek was refused, and its sets let go)
   CK.sets(); if (CK.setBad.sky) throw CK.setBad.sky; // ((v60b) the description checked: CK.checkSky)
   const t0 = performance.now(), S = CK.SKY;
   if (!S) throw CK.bad('sky', 'are missing from this copy of the page');
@@ -438,36 +252,11 @@ CK.loadSkyOnce = async function () {
   E.pass(p, { uA: raw[0], uHalf: half }, S0); E.genMips(S0);
   E.pass(p, { uA: raw[1], uHalf: 0 }, SB);
   await E.sync();
-  if (window.KIT_CHECK) CK.skyRaw = raw; else for (const t of raw) E.free(t); // (KIT_CHECK: kept for tools/skycheck.js)
-  CK.mine(S0, SB, ...(CK.skyRaw || [])); // ((v63) freed when the creek is unloaded)
+  for (const t of raw) E.free(t);
+  const own = E.owner('sky'); E.claim(S0, own); E.claim(SB, own); // (theirs, not the scene's that is being made: it would take them along when it goes)
   S.files = null;
   CK.sky = { S0, SB, N, half: !!half, msDecode: tDec - t0, ms: performance.now() - t0 };
   return CK.sky;
-};
-// (the nearest float16 to a value of either sign, as CK.SKY_UNPACK_FS's near16: the GPU truncates a float32 it stores in
-// rgba16f, so every unpacked texel is rounded here first)
-CK.FX_NEAR16 = `float near16(float x){ float a=abs(x); if(a<6.103515625e-05) return x; float u=uintBitsToFloat(((floatBitsToUint(a)>>23u)-10u)<<23u); float t=floor(a/u)*u; return sign(x)*(a-t>=0.5*u ? t+u : t); }
-vec4 near16(vec4 v){ return vec4(near16(v.x),near16(v.y),near16(v.z),near16(v.w)); }`;
-// (v60b) a mip level as the exact 2 x 2 mean of the level above it (uA, that level alone), rounded once to the nearest
-// float16: the sum of four float16 values is exact in float32. For the ground set (CK.mips2): E.genMips's filtered
-// read of the four texels is not exact where they nearly cancel (its slopes' mip 1 was up to 96 float16 steps off a
-// near-zero mean, 1e-5 m per m, in 115 of 1.3 million values), which tools/groundcheck.py now gates
-CK.MIP2_FS = () => `#version 300 es
-precision highp float; precision highp sampler2D;
-in vec2 vUV; out vec4 o;
-uniform sampler2D uA;
-${CK.FX_NEAR16}
-void main(){ ivec2 c=ivec2(gl_FragCoord.xy)*2;
-  o=near16(0.25*(texelFetch(uA,c,0)+texelFetch(uA,c+ivec2(1,0),0)+texelFetch(uA,c+ivec2(0,1),0)+texelFetch(uA,c+ivec2(1,1),0))); }`;
-// every mip level of square, power-of-two texture t from the one above it by CK.MIP2_FS (each level read as a texture
-// of its own and drawn into the next: different levels of one texture, which a pass may read and write)
-CK.mips2 = function (t) {
-  const p = CK.prog(CK.MIP2_FS());
-  for (let l = 1; l < t.mips; l++) {
-    const src = { g: t.g, id: ++E._tid, view: t.g.createView({ baseMipLevel: l - 1, mipLevelCount: 1 }), fmt: t.fmt, format: t.format, f32: false, unfilt: false, lin: false, nearest: true, repeat: false, mips: 1, w: Math.max(1, t.w >> (l - 1)), h: Math.max(1, t.h >> (l - 1)) };
-    const dst = { g: t.g, w: Math.max(1, t.w >> l), h: Math.max(1, t.h >> l), fmt: t.fmt, format: t.format, rt: t.g.createView({ baseMipLevel: l, mipLevelCount: 1 }) };
-    E.pass(p, { uA: src }, dst);
-  }
 };
 // float64 values to float16 bits (round to nearest even), for a table written with writeTexture
 export const WAVE_TAB = [[0.0,0.0,0.0,0.0,0.0,0.129,0.0,0.0,0.0137,0.0,0.0,0.0,0.0,0,0,0],[0.0,0.0,0.0,0.0,0.0,0.1532,0.0,0.0,0.0193,0.0,0.0,0.0,0.0,0,0,0],[0.0,0.0,0.0,0.0,0.0,0.1819,0.0,0.0,0.0271,0.0,0.0,0.0,0.0,0,0,0],[0.0,0.0,0.0,0.0,0.0,0.2158,0.0,0.0,0.0381,0.0,0.0,0.0,0.0,0,0,0],[0.0,0.0,0.0,0.0,0.0,0.2558,0.0,0.0,0.0534,0.0,0.0,0.0,0.0,0,0,0],[0.0,0.0,0.0,0.0,0.0,0.3029,0.0,0.0,0.0746,0.0,0.0,0.0,0.0,0,0,0],[0.0,0.0,0.0,0.0,0.0,0.358,0.0,0.0,0.104,0.0,0.0,0.0,0.0,0,0,0],[0.0382,0.0,0.0,0.0,0.0,0.3965,0.0,0.0,0.1445,0.0,0.0,0.0,0.0,0,0,0],[0.1124,0.0,0.0,0.0,0.0,0.4216,0.0,0.0,0.2,0.0,0.0,0.0,0.0,0,0,0],[0.2243,0.0,0.0,0.0,0.0,0.4329,0.0,0.0,0.2757,0.0,0.0,0.0,0.0,0,0,0],[0.3785,0.0,0.0,0.0,0.0,0.4278,0.0,0.0,0.3782,0.0,0.0,0.0,0.0,0,0,0],[0.5693,0.0,0.0007,0.0,0.0,0.4075,0.0,0.0,0.5156,0.0,0.0,0.0,0.0,0,0,0],[0.7607,0.0235,0.0005,0.0,0.0,0.3666,0.0,0.0,0.6977,0.0,0.0,0.0,0.0,0,0,0],[0.9218,0.0699,0.0,0.0,0.0,0.3245,0.0,0.0,0.9345,0.0,0.0,0.0002,0.0,0,0,0],[1.0164,0.1416,0.0,0.0,0.0,0.2983,0.0,0.0,1.1372,0.0275,0.0035,0.0,0.0,0,0,0],[1.0265,0.2311,0.0037,0.0,0.0,0.2988,0.0,0.0,1.2663,0.1021,0.0062,0.0,0.0,0,0,0],[0.9678,0.3253,0.0144,0.0,0.0,0.3228,0.0,0.0,1.3447,0.2083,0.0154,0.0,0.0,0,0,0],[0.8844,0.4051,0.0359,0.0,0.0,0.3547,0.0,0.0,1.3756,0.3356,0.0382,0.0,0.0,0,0,0],[0.827,0.4522,0.0713,0.0,0.0,0.3764,0.0,0.0,1.3883,0.46,0.0847,0.0,0.0,0,0,0],[0.8254,0.4566,0.1211,0.0,0.0001,0.3777,0.0,0.0,1.4311,0.5491,0.1661,0.0,0.0002,0,0,0],[0.8747,0.4395,0.1675,0.0053,0.0,0.3574,0.0,0.0,1.497,0.6076,0.2703,0.0094,0.0,0,0,0],[0.9431,0.4124,0.2059,0.0161,0.0,0.3296,0.0,0.0,1.5964,0.6305,0.3911,0.0331,0.0,0,0,0],[0.9934,0.3928,0.2287,0.0338,0.0,0.3091,0.0,0.0,1.6992,0.6378,0.5089,0.0806,0.0,0,0,0],[1.0034,0.3909,0.2331,0.0573,0.0004,0.3044,0.0,0.0,1.7515,0.6635,0.599,0.1624,0.0,0,0,0],[0.9769,0.4001,0.229,0.0791,0.0033,0.3155,0.0,0.0,1.7673,0.7006,0.6667,0.2646,0.0094,0,0,0],[0.936,0.4147,0.2206,0.0967,0.0091,0.3325,0.0,0.0,1.7488,0.7499,0.712,0.3783,0.0347,0,0,0],[0.9077,0.4248,0.2145,0.1071,0.0182,0.3442,0.0,0.0,1.7231,0.7974,0.7454,0.4875,0.0842,0,0,0],[0.9103,0.424,0.2146,0.1092,0.0301,0.3431,0.0,0.0,1.7247,0.8242,0.7813,0.5758,0.1655,0,0,0],[0.9474,0.411,0.2217,0.1043,0.0437,0.3276,0.0,0.0,1.7759,0.8183,0.8294,0.6328,0.2816,0,0,0],[1.0098,0.3891,0.2339,0.095,0.0575,0.3017,0.0,0.0,1.8798,0.7785,0.8922,0.6568,0.4294,0,0,0],[1.0824,0.3636,0.248,0.0839,0.07,0.2715,0.0,0.0,2.0226,0.7131,0.9657,0.6537,0.599,0,0,0],[1.1507,0.3397,0.2613,0.0737,0.0802,0.2431,0.0,0.0,2.1819,0.6355,1.0425,0.6336,0.7761,0,0,0],[1.2054,0.3205,0.2719,0.0655,0.0877,0.2203,0.0,0.0,2.3363,0.5584,1.1151,0.6066,0.9466,0,0,0]]; // ((v98a) the small waves' weights: 33 depths (h / cell from 1/8 to 32, four a doubling), 16 numbers each)
@@ -479,243 +268,6 @@ CK.f16 = a => { const f = new Float32Array(1), u = new Uint32Array(f.buffer), o 
     else { let r = (E << 10) | (m >>> 13); const rem = m & 0x1fff; if (rem > 0x1000 || (rem === 0x1000 && (r & 1))) r++; h = s | r; }
     o[i] = h; }
   return o; };
-// The GLSL that reads the ground materials in the programs that make the creek's ground (inside #ifdef GROUND_TILES):
-// grMatK(x, ...) gives material K at ground point x (m): its albedo (linear), height (0 to 1), AO, roughness and slope
-// (m per m), read at the mip level of one terrain texel (uKitTexel) and without visible repetition: hex-grid stochastic
-// sampling, three taps from the tile at random offsets, one for each of the three hex cells around x (cells
-// GROUND_CELL of a tile across), weighted by the barycentric weights to the power GROUND_SHARP (6). Blending
-// three taps would flatten the tile's contrast, so the colour and the slope keep their deviation from the tile's mean
-// (the manifest's mean_albedo_linear; 0 for the slope) divided by the length of the weights; height, AO and roughness
-// are plain blends. Material K's tile is world_size_m wide (the manifest's).
-CK.groundGlsl = function (G) {
-  const L = (G && G.layers) || [], f5 = v => (+v).toFixed(5), v3 = a => 'vec3(' + a.map(f5).join(',') + ')';
-  const mats = L.map((l, k) => `
-void grMat${k}(vec2 x, out vec3 c, out float h, out float ao, out float r, out vec2 g){
-  vec2 o1, o2, o3; vec3 w; grHex(x, GROUND_CELL*${f5(l.world_size_m)}, ${f5(13.7 * k + 3.1)}, o1, o2, o3, w);
-  vec2 u=x/${f5(l.world_size_m)}; float lc=log2(uKitTexel*float(textureSize(uGrC${k},0).x)/${f5(l.world_size_m)}), la=lc-1.;
-  vec4 c1=textureLod(uGrC${k},u+o1,lc), c2=textureLod(uGrC${k},u+o2,lc), c3=textureLod(uGrC${k},u+o3,lc);
-  vec4 a1=textureLod(uGrA${k},u+o1,la), a2=textureLod(uGrA${k},u+o2,la), a3=textureLod(uGrA${k},u+o3,la);
-  float lw=length(w); vec3 m=${v3(l.mean_albedo_linear)};
-  c=max(m+(c1.rgb*w.x+c2.rgb*w.y+c3.rgb*w.z-m)/lw,0.); h=dot(w,vec3(c1.a,c2.a,c3.a));
-  vec4 a=a1*w.x+a2*w.y+a3*w.z; ao=a.x; r=a.y; g=a.zw/lw;
-}`).join('');
-  return `
-#ifdef GROUND_TILES
-uniform sampler2D uGrC0, uGrC1, uGrC2, uGrC3, uGrC4; // per material: linear dry albedo, height (0 to 1 of its relief)
-uniform sampler2D uGrA0, uGrA1, uGrA2, uGrA3, uGrA4; // AO, roughness, slope dh/dx, dh/dz (m per m)
-#ifndef GROUND_CELL
-#define GROUND_CELL 0.7
-#define GROUND_SHARP 6.
-#endif
-// the three hex cells around x (cells cs m across): a random offset (in tiles) for each, and their weights
-void grHex(vec2 x, float cs, float seed, out vec2 o1, out vec2 o2, out vec2 o3, out vec3 w){
-  vec2 q=x/cs; vec2 s=vec2(q.x-q.y*0.57735027,q.y*1.15470054);
-  vec2 b=floor(s), f=fract(s); float t=1.-f.x-f.y; vec2 v1, v2, v3;
-  if(t>0.){ w=vec3(t,f.y,f.x); v1=b; v2=b+vec2(0.,1.); v3=b+vec2(1.,0.); }
-  else { w=vec3(-t,1.-f.y,1.-f.x); v1=b+1.; v2=b+vec2(1.,0.); v3=b+vec2(0.,1.); }
-  w=pow(max(w,vec3(0.)),vec3(GROUND_SHARP)); w/=max(w.x+w.y+w.z,1e-6);
-  o1=hash22(v1+seed); o2=hash22(v2+seed); o3=hash22(v3+seed);
-}${mats}
-#endif
-`;
-};
-// The GLSL that draws stones from the kit (the stamp table comes from the kit's manifest). All of it is inside
-// #ifdef ROCK_KIT, which a scene defines only in the programs that make its ground (Landscape cfg.bake), and it takes
-// the place of looseStones: the scene renames the formula's looseStones (CK.ROCK_GLSL) to looseStonesF before it, and
-// says with KIT_SET(scale) which layers come from the kit (CK.KIT_SETS; 0 the formula's stone)
-// (v57b) The sets of stamps, by the manifest's class, less the stamps a set leaves out. The stream sets (1, the boulders
-// standing in the stream and lodged on the lips; 2, the bed cobbles) leave out the four that read badly at stream scale
-// however they are graded: #08 a perched block, #09 pink quartz, #10 a glossy dark blade, #14 a shale flake
-CK.KIT_STREAM_DROP = [8, 9, 10, 14];
-CK.KIT_SETS = {
-  1: { classes: ['boulder', 'slab'], drop: CK.KIT_STREAM_DROP },  // stream and lip boulders
-  2: { classes: ['cobble', 'boulder'], drop: CK.KIT_STREAM_DROP }, // the largest bed cobbles
-  3: { classes: ['boulder'], drop: [] },                           // a rock the player drops (kitRock)
-  4: { classes: ['boulder', 'slab'], drop: [] },                   // bank boulders
-};
-CK.kitGlsl = function (A) {
-  const S = (A && A.stamps) || [], G = (A && A.grid && A.grid[0]) || 4, f5 = v => (+v).toFixed(5);
-  const SETS = CK.KIT_SETS;
-  const halfW = S.map(s => `  if(i==${s.index}) return ${f5(s.footprint_short_m / s.footprint_m / 2)};`).join('\n');
-  const pick = Object.keys(SETS).map(n => { const L = S.filter(s => SETS[n].classes.includes(s.class) && !SETS[n].drop.includes(s.index)).map(s => s.index); if (!L.length) return '';
-    return `  if(s==${n}){ int k=min(int(r*${L.length}.),${L.length - 1});\n` + L.map((x, k) => `    if(k==${k}) return ${x};`).join('\n') + '\n  }'; }).join('\n');
-  return `
-#ifdef ROCK_KIT
-#undef looseStones
-uniform sampler2D uKitD, uKitC; // D: height (1 = the stamp's top), footprint mask, AO, distance to the outline (in tiles).
-                                // C: linear dry albedo, roughness
-uniform float uKitTexel;        // ground size of one terrain texel (m)
-#ifndef KIT_AO
-#define KIT_AO 0.5
-#endif
-#ifndef KIT_SHOULDER
-#define KIT_SHOULDER 0.1
-#endif
-// a scan seen from above stands up at its outline as a wall of half its height (its widest point is well up its side),
-// which a height map draws as a vertical cliff: a box. Its outer KIT_SHOULDER of a tile is rounded over instead, as a
-// boulder's side curves in under it (x: the distance to the outline, in tiles)
-float kitShoulder(float x){ return sin(1.5708*clamp(x/KIT_SHOULDER,0.,1.)); }
-// (v57b) a stone of the stream is worn by the water: its height is the scan's blended toward a smooth version of itself
-// (kitWorn), all of it on a stone whose tile is KIT_WORN_SMALL m wide or less, down to KIT_WORN_MIN of it on one of
-// KIT_WORN_BIG m or more (the big bank boulders keep their scanned relief). The smooth version is a dome under the
-// stamp's own outline with the formula stone's profile, 1-(1-x)^KIT_DOME_E1 to the power KIT_DOME_E2, x the distance in
-// from the outline over KIT_DOME_K of the stamp's half width (kitHalfW): steep at the foot, round on top. Both the
-// distance and the scan are read blurred, KIT_WORN_LOD mip levels coarser than kitMaxLod (2: a tile is 8 texels), so
-// the outline's own lobes do not raise a crown of knobs; the exact distance takes over within KIT_DOME_EDGE of a tile of
-// the outline, which stays sharp. The dome carries KIT_WORN_RELIEF of the blurred scan: its broad swells. That blurred
-// level takes in some of the next tile's stamp: the v57b review measured up to 0.0049 of the stone's top (about 2 mm),
-// around 0.4 of its top
-#ifndef KIT_WORN_MAX
-#define KIT_WORN_MAX 1.
-#define KIT_WORN_MIN 0.4
-#define KIT_WORN_SMALL 0.9
-#define KIT_WORN_BIG 1.5
-#define KIT_DOME_K 0.9
-#define KIT_DOME_E1 2.6
-#define KIT_DOME_E2 0.6
-#define KIT_WORN_RELIEF 0.25
-#define KIT_WORN_LOD 2.
-#define KIT_DOME_EDGE 0.08
-#endif
-// (v57b) the colour grade toward wet-country granite: the scan's own luminance (its grain, veins and crevices) is kept,
-// KIT_GRADE of its chroma is pulled to the stone's tint, one of three greys of about unit luminance (KIT_COOL,
-// KIT_NEUTRAL, KIT_WARM, for KIT_COOL_SHARE, KIT_WARM_SHARE and the rest of the stones), and the stone's mean is set to
-// KIT_LUM (linear dry albedo) +- KIT_LUM_VAR, KIT_LIGHT_SHARE of the stones KIT_LIGHT_K times lighter. Dry it is matte:
-// roughness KIT_ROUGH, with KIT_ROUGH_SCAN of the scan's roughness map showing through; the renderer wets it
-#ifndef KIT_GRADE
-#define KIT_GRADE 0.85
-#define KIT_LUM 0.11
-#define KIT_LUM_VAR 0.3
-#define KIT_LIGHT_SHARE 0.12
-#define KIT_LIGHT_K 1.6
-#define KIT_COOL vec3(0.92,0.99,1.09)
-#define KIT_NEUTRAL vec3(1.,1.,0.97)
-#define KIT_WARM vec3(1.13,0.99,0.82)
-#define KIT_COOL_SHARE 0.4
-#define KIT_WARM_SHARE 0.25
-#define KIT_ROUGH 0.8
-#define KIT_ROUGH_SCAN 0.25
-#endif
-// the kit's stone the last looseStones call found: (u, v on its stamp's tile, stamp + 0.99 x its cell's id, mip level
-// of one terrain texel on the atlas); x<0 where that was no stone of the kit. gKitTop: its top (m); gKitRel: the
-// height there as a fraction of its top, before any mask
-vec4 gKit=vec4(-1.);
-float gKitTop=0., gKitRel=0.;
-// half the width of stamp i's footprint across its short side, in tiles (the manifest's footprint_short_m)
-float kitHalfW(int i){
-${halfW}
-  return 0.3;
-}
-// the stamp a stone of set s gets, from r in [0,1)
-int kitPick(int s, float r){
-${pick}
-  return 0;
-}
-vec2 kitUV(int i, vec2 q){ return (vec2(float(i-${G}*(i/${G})),float(i/${G}))+clamp(q,0.,1.))/${G}.; }
-// the coarsest mip level that keeps a bilinear tap on its own stamp: every tile has at least 14 px of empty margin at
-// full size (tools/kit.js requires it: the sampling was verified with kit_a's 14), so level 3 there and level 2 at half size
-float kitMaxLod(){ return log2(float(textureSize(uKitD,0).x)/128.); }
-vec4 kitLod(int w, vec2 uv, float lod){ if(w==0) return textureLod(uKitD,uv,lod); return textureLod(uKitC,uv,lod); }
-// atlas w (0 data, 1 colour) on stamp i at q on its tile, over one terrain texel (lodI, its size as a mip level):
-// bilinear from that level, and where even the coarsest safe level is finer, the mean of four taps across the texel
-vec4 kitTap(int w, int i, vec2 q, float lodI){
-  float mx=kitMaxLod(), lod=clamp(lodI,0.,mx);
-  if(lodI<=mx) return kitLod(w,kitUV(i,q),lod);
-  vec2 e=vec2(0.25*exp2(lodI)*${G}./float(textureSize(uKitD,0).x)); // a quarter of a terrain texel, in tile units
-  return 0.25*(kitLod(w,kitUV(i,q-e),lod)+kitLod(w,kitUV(i,q+vec2(e.x,-e.y)),lod)+kitLod(w,kitUV(i,q+vec2(-e.x,e.y)),lod)+kitLod(w,kitUV(i,q+e),lod));
-}
-// how much of stamp i's tile its footprint covers: the mean of its mask, which is the tile's one texel at the mip level
-// where a tile is one texel (the mips are plain means and the tiles line up with them)
-float kitFill(int i){ return textureLod(uKitD,kitUV(i,vec2(0.5)),log2(float(textureSize(uKitD,0).x)/${G}.)).g; }
-// the width (m) of the tile of the kit's stone k (as gKit), from the mip level of a terrain texel on it
-float kitTileW(vec4 k){ return uKitTexel*float(textureSize(uKitD,0).x)/${G}./exp2(k.w); }
-// stamp i's mean colour (linear), the same way: its tile's one texel (its margin is filled with the stone's own colours)
-vec3 kitMean(int i){ return textureLod(uKitC,kitUV(i,vec2(0.5)),log2(float(textureSize(uKitD,0).x)/${G}.)).rgb; }
-// a water-worn stone's height (0 to 1 of its top) at q on stamp si's tile, a tile tw m wide: s is the data atlas there
-// (kitTap), so the scan's own height rounded over at its outline; the blend toward the smooth dome under the same
-// outline (see KIT_WORN_MAX above)
-float kitWorn(int si, vec2 q, vec4 s, float tw){
-  float fine=s.r*kitShoulder(s.a);
-  float w=mix(KIT_WORN_MAX,KIT_WORN_MIN,smoothstep(KIT_WORN_SMALL,KIT_WORN_BIG,tw));
-  if(w<=0.) return fine;
-  // the scan and its distance to the outline blurred: four bilinear taps half a texel apart, KIT_WORN_LOD levels
-  // coarser than kitMaxLod. That level reaches into the next tile. Its distance does so only from the empty margin and
-  // the stone's own foot, where the exact distance takes over (KIT_DOME_EDGE); its blurred scan (b.r) does pick up the
-  // next stamp a little: measured in the v57b review, up to 0.0049 of the stone's top (about 2 mm), around 0.4 of it
-  float lc=kitMaxLod()+KIT_WORN_LOD, e=0.5*exp2(lc)/float(textureSize(uKitD,0).x)*${G}.; // (half a texel there, in tiles)
-  vec4 b=0.25*(kitLod(0,kitUV(si,q+vec2(e,e)),lc)+kitLod(0,kitUV(si,q+vec2(-e,e)),lc)+kitLod(0,kitUV(si,q-vec2(e,e)),lc)+kitLod(0,kitUV(si,q+vec2(e,-e)),lc));
-  float dS=mix(s.a,b.a,smoothstep(0.,KIT_DOME_EDGE,s.a));
-  float dome=pow(1.-pow(1.-clamp(dS/(KIT_DOME_K*kitHalfW(si)),0.,1.),KIT_DOME_E1),KIT_DOME_E2);
-  return mix(fine,dome*mix(1.,b.r,KIT_WORN_RELIEF),w);
-}
-// The stones of one layer at p, drawn from the kit. The layer is the formula's (looseStonesF): one stone per kept cell
-// of a jittered grid of 1/scale m, with the same keep. Each stone is a scanned stamp covering the same ground as the
-// formula's stone there (an ellipse of R by R s), turned and mirrored at random, worn by the water (kitWorn), and as tall
-// as the formula's stone there: mix(hmin, hmax) by the cell, the caller's own range (v57b; v57 used the scan's
-// proportion, which left the stones lower than v56's and the water faster). Neighbouring stones may overlap and the
-// tallest wins: all 3x3 cells around p are looked at, so no stone is cut off at a cell border (a tile is kept under 1.5
-// cells wide, so no stone reaches past them). Returns the height above the ground; id and core as looseStones (id the
-// cell's; core 0 at the foot, 1 well inside); k where p is on the kit (as gKit), tr its top (m) and the height here as a
-// fraction of it
-float kitStone(vec2 p, float scale, float hmin, float hmax, float keep, int set, out float id, out float core, out vec4 k, out vec2 tr){
-  vec2 x=p*scale, n=floor(x), f=fract(x);
-  float best=0., md=8.; id=0.; core=0.; k=vec4(-1.); tr=vec2(0.);
-  float T=float(textureSize(uKitD,0).x)/${G}.; // atlas texels across a tile
-  for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){
-    vec2 g=vec2(i,j); vec2 r=g+hash22(n+g)-f; float cid=hash12(n+g);
-    float d=dot(r,r); if(d<md){ md=d; if(best<=0.) id=cid; }
-    if(hash12(vec2(cid*17.3,2.9))>keep) continue;
-    float R=mix(0.3,0.45,hash12(vec2(cid*53.,4.1))), sq=mix(0.6,1.,hash12(vec2(cid*37.,1.7))); // (the formula's size)
-    int si=kitPick(set,hash12(vec2(cid*61.,7.7)));
-    float tw=min(sqrt(3.14159*R*R*sq/max(kitFill(si),0.05)),1.5)/scale; // its tile's width (m)
-    vec2 rel=-r/scale; if(dot(rel,rel)>0.5*tw*tw) continue;
-    float a=cid*19., ca=cos(a), sa=sin(a);
-    vec2 q=vec2(ca*rel.x+sa*rel.y,-sa*rel.x+ca*rel.y)/tw;
-    if(hash12(vec2(cid*83.,5.3))<0.5) q.x=-q.x;
-    q+=0.5; if(q.x<0.||q.y<0.||q.x>1.||q.y>1.) continue;
-    float lodI=log2(uKitTexel*T/tw);
-    vec4 s=kitTap(0,si,q,lodI);
-    if(s.a<=0.) continue; // (off its footprint)
-    float H=mix(hmin,hmax,fract(cid*13.7)); // (the formula's height for this cell)
-    float w01=kitWorn(si,q,s,tw), h=H*w01;
-    if(h>best){ best=h; id=cid; core=smoothstep(0.,0.3,w01)*s.g; k=vec4(q,float(si)+0.99*cid,lodI); tr=vec2(H,w01); }
-  }
-  return best;
-}
-// looseStones as the scenes call it: a layer the scene gives a set of stamps (KIT_SET) comes from the kit, any other is
-// the formula's. Leaves the stone it found in gKit, its top in gKitTop and the height here as a fraction of it in gKitRel
-float looseStones(vec2 p, float scale, float hmin, float hmax, float keep, out float id, out float core){
-  int set=KIT_SET(scale); vec4 k=vec4(-1.); float h; vec2 tr=vec2(0.);
-  if(set>0) h=kitStone(p,scale,hmin,hmax,keep,set,id,core,k,tr);
-  else { h=looseStonesF(p,scale,hmin,hmax,keep,id,core); tr=vec2(h,1.); }
-  gKit=k; gKitTop=tr.x; gKitRel=tr.y; return h;
-}
-// the colour of the kit's stone k (as gKit), graded toward wet-country granite (see KIT_GRADE above), a little darker in
-// its crevices (the scan's AO); its dry roughness (kept under the 0.93 that marks a plant for the renderer); and how
-// much of this spot the stone covers (its footprint)
-vec3 kitSurface(vec4 k, out float rough, out float cover){
-  int si=int(k.z); float cid=fract(k.z)/0.99;
-  vec4 c=kitTap(1,si,k.xy,k.w), d=kitTap(0,si,k.xy,k.w);
-  vec3 LW=vec3(0.2126,0.7152,0.0722);
-  float Y=dot(c.rgb,LW), Ym=max(dot(kitMean(si),LW),0.01);
-  float t=hash12(vec2(cid*23.,9.9)), vb=hash12(vec2(cid*97.,1.1)), lt=hash12(vec2(cid*41.,3.7));
-  vec3 tint= t<KIT_COOL_SHARE ? KIT_COOL : (t<1.-KIT_WARM_SHARE ? KIT_NEUTRAL : KIT_WARM);
-  float lum=KIT_LUM*(1.+KIT_LUM_VAR*(2.*vb-1.))*(lt<KIT_LIGHT_SHARE ? KIT_LIGHT_K : 1.);
-  rough=min(mix(KIT_ROUGH,c.a,KIT_ROUGH_SCAN),0.9); cover=d.g;
-  return mix(c.rgb,tint*Y,KIT_GRADE)*(lum/Ym)*mix(1.,d.b,KIT_AO);
-}
-// the shape (0 to 1) of a rock the player drops (Landscape L.edit), d from its middle: one of the kit's boulders, picked
-// and turned by seed, covering what the faceted rock it replaces did (a circle of 0.75 r); the brush sets its height
-float kitRock(vec2 d, float r, float seed){
-  int si=kitPick(3,hash12(vec2(seed*41.3,2.7)));
-  float tw=sqrt(3.14159*0.5625*r*r/max(kitFill(si),0.05)), a=seed*43.98, ca=cos(a), sa=sin(a);
-  vec2 q=vec2(ca*d.x+sa*d.y,-sa*d.x+ca*d.y)/tw+0.5;
-  if(q.x<0.||q.y<0.||q.x>1.||q.y>1.) return 0.;
-  vec4 s=kitTap(0,si,q,log2(uKitTexel*float(textureSize(uKitD,0).x)/${G}./tw)); return s.r*kitShoulder(s.a);
-}
-#endif
-`;
-};
 CK.FOREST_SKY = `
 // treeline height along the horizon (d = unit direction on the ground plane, so it joins up all the way round):
 // broad swells with smaller crowns on top
