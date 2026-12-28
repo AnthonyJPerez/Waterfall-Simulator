@@ -1034,10 +1034,12 @@ void main(){ vec4 b=texture(uSrc,vUV); float al=b.a;
     let SY = null; // ((v88) { m, d: the two notes; key: the view they are of; n: frames since; mix: 0 to 1 as the wind comes up })
     let PL = null; const plant = list => { if (PL) { E.freeBuf(PL.index.buf); PL = null; } if (!list) return;
       const b = PlantKit.build(list, !!window.LOWRES, cur.def.tall && cur.def.tall.eye), vh = Math.ceil(b.V.length / 4 / 1024), V = new Float32Array(1024 * vh * 4); V.set(b.V);
-      PL = { n: b.n, tris: b.tris, v: E.tex(1024, vh, { fmt: 'rgba32f', nearest: true }), a: E.tex(2 * b.n, 1, { fmt: 'rgba32f', nearest: true }), h: E.tex(b.n, 1, { fmt: 'rgba32f', nearest: true }), index: { buf: E.buf(b.I.byteLength, 'INDEX COPY_DST'), n: b.I.length }, src: null, ver: -1, at: (window.PNW_AT = (window.PNW_AT || 0) + 1) };
+      PL = { list, n: b.n, tris: b.tris, v: E.tex(1024, vh, { fmt: 'rgba32f', nearest: true }), a: E.tex(2 * b.n, 1, { fmt: 'rgba32f', nearest: true }), h: E.tex(b.n, 1, { fmt: 'rgba32f', nearest: true }), index: { buf: E.buf(b.I.byteLength, 'INDEX COPY_DST'), n: b.I.length }, src: null, ver: -1, at: (window.PNW_AT = (window.PNW_AT || 0) + 1) };
       E.put({ texture: PL.v.g }, V, { bytesPerRow: 1024 * 16, rowsPerImage: vh }, [1024, vh]); E.put({ texture: PL.a.g }, b.A, { bytesPerRow: 2 * b.n * 16, rowsPerImage: 1 }, [2 * b.n, 1]); const ib = PL.index.buf; E.inOrder(() => E.gpu.queue.writeBuffer(ib, 0, b.I)); };
     if (window.PLANTS !== 0) plant(cur.def.wood ? [...((window.PNW_SCENES || {})[cur.def.plants] || []), ...cur.def.wood] : (window.PNW_SCENES || {})[cur.def.plants]); S.plant = plant; // (S.plant(list): plants changed while the page runs, for tuning)
-    S.plants = () => PL; S.windNote = () => SY;
+    S.plants = () => PL; // the trunks that stand there, [x, z, how thick, ...] in scene units, for the echo of the place (14b-echo.js). A tree that is a picture gives its height: it is 50 times as tall as thick
+    S.trunks = () => !PL ? [] : PL.list.flatMap(([kind, x, z, size]) => kind === 'trunk' ? [x, z, size] : kind === 'tree' || kind === 'sapling' ? [x, z, size / 50] : []);
+    S.windNote = () => SY;
     // the gusts that the plants sway in, 0.24 to 1. How far they sway goes with the push of the wind, that is with its speed squared: S.wind is that speed, for 14-sound.js. At its strongest 2.5 m/s, a light breeze that only just moves leaves; 0 where no plants stand
     const gust = t => 0.62 + 0.25 * Math.sin(0.43 * t) + 0.13 * Math.sin(1.13 * t + 1); S.wind = () => PL && K.plants > 0 && K.wind > 0 ? 2.5 * Math.sqrt(K.wind * gust(window.WIND_T ?? L.clock())) : 0;
     // the plants drawn, as the ground is (colour, distance in alpha, depth), right after it and into the same picture

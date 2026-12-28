@@ -1,7 +1,7 @@
 # python3 make-sounds.py <folder with the clips> [out folder, assets/sound if not given]
 # Cuts, levels and packs the recordings that the page plays (assets/sound/) from the clips that fetch-clips.py brings:
 #   python3 fetch-clips.py clips 405137 271145 352903 348818 369981 406270 406271 406272 406273 406274 406275 406276 406277 406278 164593 164594 164595 164596 325331 381155 404829 364700 389630 386007 \
-#     403047 399137 276279 98454
+#     403047 399137 276279 98454 162208 371830
 # and from these eleven, which only freesound.org has (https://freesound.org/s/<id>/, it asks for a login), as <id>.wav in the same folder, each as it comes:
 #   567701 179341 269717 577453 503672 699479 705058 737644 583348 202989 349074 (459412, a small river, is not used: README.md says why)
 # It prints where each hit stands in hits.ogg: HITS in src/js/14-sound.js has to say the same. Needs numpy, scipy, and ffmpeg with libopus.
@@ -77,6 +77,9 @@ hits += [('splash', 737644, 10.755, 1.9, 60, 0.4, 0.35)]
 hits += [('thud', c, t, n, 50, 0.12, 0.15) for c, t, n in ((389630, 0.17, 0.45), (386007, 0.645, 0.3), (386007, 3.87, 0.3))]
 hits += [('spade', 503672, t, 0.45, 150, 0.15, 0.25) for t in (0.07, 1.485, 2.86, 4.035, 5.23, 6.315, 7.415, 8.56, 9.445)]
 hits += [('heap', 179341, t, n, 100, 0.4, 0.25) for t, n in ((0.45, 1.1), (2.36, 1.2), (5.0, 1.3), (7.1, 1.3), (9.3, 1.35), (11.34, 1.2))]
+# single drops: into a lake, and from a ceiling onto a wet floor
+hits += [('drop', 162208, t - 0.004, 0.25, 1500, 0.12, 0.005) for t in (0.135, 0.57, 0.99, 1.317, 2.053, 2.643, 3.354, 5.006)]
+hits += [('tap', 371830, t - 0.004, 0.09, 700, 0.04, 0.005) for t in (0.655, 1.214, 1.77, 2.326, 2.883, 3.437, 3.993)]
 
 
 def whole(x):

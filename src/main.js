@@ -13,6 +13,7 @@ import './js/11-scene-ledge-falls.js';
 import './js/12-scene-desk-fountain.js';
 import './js/12b-scene-small-creek.js';
 import './js/13-scene-dribbly-stream.js';
+import './js/14b-echo.js';
 import './js/14-sound.js';
 import './js/15-scene-cobble-riffle.js';
 import './js/16-scene-spring-pool.js';
