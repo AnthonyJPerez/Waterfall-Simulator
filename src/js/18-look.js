@@ -466,7 +466,7 @@ vec3 rkHash(vec2 c){ return vec3(hash12(c*917.),hash12(c.yx*611.+3.1),hash12(c*3
 vec3 rkTone(vec3 h, vec3 p, float rd, vec3 bed){ float v=h.x*h.x*(3.-2.*h.x); vec3 hue=mix(vec3(1.05,1.02,0.91),h.y>0.72 ? vec3(1.18,1.,0.78) : vec3(1.10,1.03,0.84),smoothstep(0.30,0.70,h.y)); return mix(uRkC.x*mix(0.5,1.6,v)*hue,bed*mix(0.7,1.35,v),uRkC.w)*(0.8+0.4*fbm3(p*3./rd+h*9.,3)); }
 vec3 rkScan(vec3 h, vec3 p, float rd, float un){ return p*un*clamp(0.25/(rd*un),1.,5.)+h*7.; } // (a small rock shows a small piece of the scan, larger, and each another one)
 `;
-    const RKM = 32, RK_MATS = Array.from({ length: RKM }, (_, i) => 'uRk' + i).join(', '), RK_CALLS = Array.from({ length: RKM }, (_, i) => `if(uRkN>${i * 4}.5) rkFour(uRk${i},pj);`).join(' '); // ((v126) laid rocks)
+    const RKM = 32, RK_MATS = [...Array.from({ length: RKM }, (_, i) => 'uRk' + i), ...Array.from({ length: RKM / 4 }, (_, i) => 'uRq' + i)].join(', '), RK_CALLS = Array.from({ length: RKM }, (_, i) => `if(uRkN>${i * 4}.5 && rkNear(uRq${i >> 2}[${i & 3}],P.xz)) rkFour(uRk${i},P);`).join(' '); // ((v126) laid rocks)
     const GROUND_FS = LHEAD + `
 ${window.WETM === 0 ? '' : '#define WET_MAP'}
 uniform sampler2D uAlb, uNrm, uState, uSimB, uHit; uniform float uWetR, uHitOn, uHitK, uRockS, uDbgG, uFace, uStC; uniform vec2 uGridN, uTerrN;
@@ -516,7 +516,9 @@ void rkIn(vec4 k, vec3 p){ vec3 q=(p-k.xyz)/k.w; q*=vec3(1.3,q.y>0. ? 1.7 : 1.1,
 // ((v127) a map of heights has one height at a place: under a rock that lies on others, or hangs over an edge, it draws a wall straight down. That wall was the bare ground's, cut off in a level line
 // under the rock. It is another stone now, a little to one side, and another below that)
 void rkOne(vec4 k, vec3 p){ if(k.w<=0.) return; rkIn(k,p); vec3 w=(p-k.xyz)/k.w; if(w.y>-0.9 || dot(w.xz,w.xz)>2.) return; for(int i=0;i<2;i++){ k.xyz+=k.w*vec3(0.42*sin(k.x*917.+k.y*77.),-1.9,0.42*sin(k.z*611.+k.y*53.)); rkIn(k,p); } }
-void rkFour(mat4 m, vec3 p){ rkOne(m[0],p); rkOne(m[1],p); rkOne(m[2],p); rkOne(m[3],p); }
+// ((v127) four neighbours to a matrix, and uRq0 to uRq7 hold the box round each four (middle, half its size), as far as they reach (1.85 radii, where d0 below is 2.4, and the wobble of gPj): a dot asks only the rocks near it. It asked all 128)
+bool rkNear(vec4 q, vec2 p){ return all(lessThan(abs(p-q.xy),q.zw)); } bool gPjD=false; vec3 gPj=vec3(0.);
+void rkFour(mat4 m, vec3 p){ if(!gPjD){ gPjD=true; vec3 q=p*2.6/uRkC.z; gPj=p+0.10*uRkC.z*(vec3(noise3(q),noise3(q+13.7),noise3(q+31.1))-0.5); } rkOne(m[0],gPj); rkOne(m[1],gPj); rkOne(m[2],gPj); rkOne(m[3],gPj); }
 float gShine=0., gFilm=1., gRun=1., gPol=0.; vec3 gDn=vec3(0.); // (gRun, v122: how much of the wet came falling or splashing; the rest crept up from the water)
 #ifdef WET_MAP
 uniform vec4 uWmK; // creep above the water (units), units a stain, a pixel's width at distance 1, 0
@@ -642,8 +644,8 @@ void main(){
     alb=mix(alb,rock,stp); }
   // ((v126) a rock laid by the player is a stone of its own: its own tone, the scan at its own size, a rounded broken shape, and a dark gap where it meets the next)
   float rkW=0., rkU=0.; vec3 rkH=vec3(0.);
-  if(uRkN>0.5 && all(greaterThan(P.xz,uRkB.xy)) && all(lessThan(P.xz,uRkB.zw))){ vec3 pj=P+0.10*uRkC.z*(vec3(noise3(P*2.6/uRkC.z),noise3(P*2.6/uRkC.z+13.7),noise3(P*2.6/uRkC.z+31.1))-0.5);
-    ${RK_CALLS}
+  if(uRkN>0.5 && all(greaterThan(P.xz,uRkB.xy)) && all(lessThan(P.xz,uRkB.zw))){ ${RK_CALLS} }
+  if(gR0<5.8){
     float d0=sqrt(gR0), d1=sqrt(gR1), dh=length(P.xz-gRk.xz)*1.3/max(gRk.w,1e-4);
     float ry=(P.y-gRk.y)/max(gRk.w,1e-4), rl=dot(P.xz-gRk.xz,vec2(-nb.z,nb.x))/max(gRk.w*length(nb.xz),1e-4), rb=-1.05+0.62*min(rl*rl,1.3)+0.3*(noise3(P*3.1/max(gRk.w,1e-4))-0.5); // (rb: how low its underside reaches: round, not a level cut)
     rkW=smoothstep(2.0,1.65,d0)*(1.-smoothstep(1.0,1.25,dh)*smoothstep(0.7,0.9,nb.y))*smoothstep(rb,rb+0.12,ry)*(1.-smoothstep(0.55,0.8,n.y)*smoothstep(-0.08,-0.22,(P.y-gRk.y)/max(gRk.w,1e-4))); // (its sides down to a little below the ground it stands on, but not the flat ground round it, nor the flat foot some shapes have)
@@ -780,9 +782,14 @@ void main(){
     // (as bright in every scene as stone looks there: a scene in deep shade is shown with more light, and there the same stone would be white)
     const rockC = m => [Math.min(0.3, K.rkC[0] / (K.exposure * (K.sunK + 0.3 * K.ambK) * (1 - 0.6 * K.canK))), K.rkC[1], m, K.rkB];
     let rkU = null, rkV = -1; const laidRocks = () => {
-      const v = (L.rocksVer || 0) + ':' + K.rkOn; if (!rkU || rkV !== v) { rkV = v; const n = K.rkOn === 0 ? 0 : L.rocksN || 0, a = L.rocks, b = [1e6, 1e6, -1e6, -1e6]; let m = 0; rkU = { uRkN: n };
-        for (let i = 0; i < n; i++) { const x = a[4 * i], z = a[4 * i + 2], r = 1.1 * a[4 * i + 3]; m += a[4 * i + 3] / n; b[0] = Math.min(b[0], x - r); b[1] = Math.min(b[1], z - r); b[2] = Math.max(b[2], x + r); b[3] = Math.max(b[3], z + r); }
-        rkU.uRkB = b; rkU.m = m || 1; for (let i = 0; i < RKM; i++) rkU['uRk' + i] = n > 4 * i ? a.subarray(16 * i, 16 * i + 16) : new Float32Array(16); }
+      const v = (L.rocksVer || 0) + ':' + K.rkOn; if (!rkU || rkV !== v) { rkV = v; const n = K.rkOn === 0 ? 0 : L.rocksN || 0, a = L.rocks, b = [1e6, 1e6, -1e6, -1e6]; let m = 0; rkU = { uRkN: n }; for (let i = 0; i < n; i++) m += a[4 * i + 3] / n;
+        // ((v127) neighbours into one matrix: strips along x, each in order along z)
+        const o = Array.from({ length: n }, (_, i) => i).sort((i, j) => a[4 * i] - a[4 * j]), w = 4 * Math.ceil(Math.ceil(n / 4) / Math.max(1, Math.round(Math.sqrt(n / 4)))), s = new Float32Array(16 * RKM), q = new Float32Array(4 * RKM);
+        for (let k = 0; k < n; k += w) o.slice(k, k + w).sort((i, j) => a[4 * i + 2] - a[4 * j + 2]).forEach((i, j) => s.set(a.subarray(4 * i, 4 * i + 4), 4 * (k + j)));
+        for (let g = 0; 4 * g < n; g++) { const c = [1e6, 1e6, -1e6, -1e6]; for (let i = 4 * g; i < Math.min(n, 4 * g + 4); i++) for (let k = 0; k < 2; k++) { const v = s[4 * i + 2 * k], r = 1.9 * s[4 * i + 3] + 0.06 * m; c[k] = Math.min(c[k], v - r); c[2 + k] = Math.max(c[2 + k], v + r); }
+          q.set([(c[0] + c[2]) / 2, (c[1] + c[3]) / 2, (c[2] - c[0]) / 2, (c[3] - c[1]) / 2], 4 * g); }
+        for (let i = 0; i < n; i++) { const x = a[4 * i], z = a[4 * i + 2], r = 1.1 * a[4 * i + 3]; b[0] = Math.min(b[0], x - r); b[1] = Math.min(b[1], z - r); b[2] = Math.max(b[2], x + r); b[3] = Math.max(b[3], z + r); }
+        rkU.uRkB = b; rkU.m = m || 1; for (let i = 0; i < RKM; i++) rkU['uRk' + i] = s.subarray(16 * i, 16 * i + 16); for (let i = 0; i < RKM / 4; i++) rkU['uRq' + i] = q.subarray(16 * i, 16 * i + 16); }
       rkU.uRkC = rockC(rkU.m); return rkU; };
     // (v67, three.js move phase 3) three.js draws the plot's ground as a mesh displaced from the height map, writing
     // each pixel's world point and eye distance (rgba32f) instead of a colour; this pass lights those points with the
