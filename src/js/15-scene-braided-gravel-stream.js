@@ -217,6 +217,10 @@ vec3 skyColor(vec3 rd){
 
 float canopyQ(vec2 q){ return 1.; }
 vec3 applyFog(vec3 c, vec3 rd, float t){ return mix(c, vec3(0.55,0.62,0.68), 1.-exp(-t*0.025)); }
+// ((v125) every cobble its own stone, as in the photo our-own/cobble-riffle-sharp: buff, grey, mauve, rosy and brown ones of about the same brightness, and one in six dark and greenish.
+// They were all the same cream, and a bank of them looked like plaster)
+vec3 cobbleCol(float t, float u){ vec3 c= t<0.26 ? vec3(1.10,1.,0.86) : t<0.46 ? vec3(1.,1.,0.99) : t<0.60 ? vec3(1.09,1.,1.) : t<0.72 ? vec3(1.27,1.,0.84) : t<0.84 ? vec3(1.24,1.,0.76) : vec3(1.03,1.,0.90);
+  return c*(t<0.84 ? mix(0.16,0.29,u) : mix(0.065,0.12,u)); }
 void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd){
   vec2 x=p.xz; float core2; float inc=incision(x,core2); float ck=coarseK(x,inc,core2);
   // gravel: pale limestone and quartz with grey, buff and rust grains; sand and silt, smooth and pale, on the bars' tails
@@ -231,10 +235,10 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   float idb, cb2; float bb=boulders(x,idb,cb2); if(bb>cb){ id=fract(idb+0.31); core=cb2; cb=bb; }
   float idr, cr, rb=roundCobbles(x,inc,idr,cr); if(rb>cb){ id=idr; core=cr; cb=rb; }
   if(cb>0.002){ float t=fract(id*7.3);
-    vec3 st= t<0.3?vec3(0.22,0.205,0.185): t<0.55?vec3(0.13,0.13,0.135): t<0.72?vec3(0.2,0.155,0.115): t<0.9?vec3(0.32,0.31,0.29): vec3(0.08,0.08,0.085);
+    vec3 st=cobbleCol(t,fract(id*31.7));
     st*=0.75+0.4*fbm(x*9.+id*9.,4); st*=0.9+0.2*noise(x*140.);
     float k=smoothstep(0.,0.2,core); bas=mix(bas,st,k); rough=mix(rough,0.6,k); }
-  { float kb=smoothstep(0.004,0.02,max(bb,rb))*(1.-terraceK(x)), t=fract((rb>bb ? idr : idb)*7.3); vec3 sb=mix(vec3(0.20,0.198,0.19),vec3(0.31,0.30,0.28),t)*(0.7+0.6*fbm(x*7.+id*9.,4)); if(rb>bb) sb*=mix(vec3(0.42,0.43,0.45),vec3(1.05,0.98,0.88),fract(idr*13.1)); bas=mix(bas,sb,kb); rough=mix(rough,0.3,kb); } // ((v86))
+  { float kb=smoothstep(0.004,0.02,max(bb,rb))*(1.-terraceK(x)), w=rb>bb ? idr : idb; vec3 sb=cobbleCol(fract(w*7.3),fract(w*13.1))*(0.72+0.56*fbm(x*7.+id*9.,4)); bas=mix(bas,sb,kb); rough=mix(rough,0.3,kb); } // ((v86))
   // under water: a thin olive film on the stones, and silt settled in the slack edges
   bas=mix(bas,bas*vec3(0.74,0.78,0.58),0.45*smoothstep(0.02,0.06,inc));
   // the damp margin beside a thread, darker the lower it lies
