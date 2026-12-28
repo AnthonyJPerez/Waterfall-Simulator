@@ -178,7 +178,7 @@ E.init = async function (W, H, opts) {
   E.held = () => line.length > 0;
   E.inOrder = f => { if (line.length) line.push({ run: f }); else f(); }; // (f now, or once everything before it has gone out)
   E.sent = () => { E.flush(); return line.length ? new Promise(r => sentQ.push(r)) : Promise.resolve(); };
-  E.put = (to, a, lay, size) => { newer(to.texture); const c = line.length ? a.slice() : a; E.inOrder(() => dev.queue.writeTexture(to, c, lay, size)); };
+  E.put = (to, a, lay, size) => { newer(to.texture); if (turn === 'water') to.texture.sim = true; const c = line.length ? a.slice() : a; E.inOrder(() => dev.queue.writeTexture(to, c, lay, size)); };
   // ((v130) how often a texture's contents have changed: a copy of it that the picture is drawn from is made again only then, see E.turn)
   const newer = g => { g.ver = (g.ver || 0) + 1; };
   const BPPX = { rgba32float: 16, r32float: 4, rgba16float: 8, r16float: 2, rgba8unorm: 4, bgra8unorm: 4, depth24plus: 4 };
@@ -315,7 +315,12 @@ E.init = async function (W, H, opts) {
   E.pingpong = function (w, h, o) { const r = { a: E.tex(w, h, o), b: E.tex(w, h, o), swap() { const t = this.a; this.a = this.b; this.b = t; } };
     if (r.a.own) { r.k = r.a.key; r.a.own.pps.push(r); } return r; }; // ((v75b) each pair listed with its owner, named by its first texture's key: which is `a` now can be read and set)
   // uniforms of all draws since the last submit live side by side in one buffer, each draw at its own offset
-  const RING = 1 << 22, ALIGN = 256; const ring = gBuf({ size: RING, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }, 'uniforms'); const stage = new Uint8Array(RING); let ringAt = 0;
+  // ((v130) The numbers of the shaders. Each batch that is sent takes a buffer the chip is done with. Written while the chip still reads it, as the one buffer for all was, it is
+  // filled by a copy that waits for all drawing sent before, and the whole batch waits behind that copy. The water's turn (E.turn) has buffers of its own, which nothing drawn reads)
+  const RING = 1 << 18, ALIGN = 256, rings = { water: [], '': [] }, stage = new Uint8Array(RING); let ringAt = 0, ring = null;
+  const numbers = () => { if (ring) return ring; const l = rings[turn === 'water' ? turn : '']; ring = l.find(r => !r.busy);
+    if (!ring) l.push(ring = { id: ++E._tid, b: gBuf({ size: RING, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }, 'uniforms'), busy: 0, bgs: new Map() }); return ring; };
+  const numGroup = l => { const r = numbers(); let g = r.bgs.get(l); if (!g) r.bgs.set(l, g = dev.createBindGroup({ layout: l.bgl, entries: [{ binding: 0, resource: { buffer: r.b, size: l.size } }] })); return g; };
   let enc = null, sched = false;
   let batch = 0;
   // ((v130) The water moves while the picture is drawn. A phone's chip can compute and draw at the same time, but it did one after the other: the next picture's water
@@ -356,9 +361,9 @@ E.init = async function (W, H, opts) {
       let span = 0, last = ms(0), i0 = 0; for (const c of T.cuts) { let a = Infinity, b = 0; for (let i = i0; i < c; i += 2) { a = Math.min(a, ms(i)); b = Math.max(b, ms(i + 1)); } if (c > i0) { span += Math.max(0, b - Math.max(a, last)); last = Math.max(last, b); } i0 = c; }
       return { all: all / frames, span: span / frames, passes: T.who.length / frames, by: [...sum].map(([w, r]) => [w, r[0] / frames, r[1] / frames]).sort((x, y) => y[1] - x[1]) };
     } catch (e) { E.tm = null; return { err: String(e && e.message || e).slice(0, 80) }; } finally { for (const x of own) x.destroy(); } };
-  const send = (list, u, n) => { if (n) dev.queue.writeBuffer(ring, 0, u, 0, n); dev.queue.submit(list.map(e => { if (!e.tape) return e.finish(); const r = dev.createCommandEncoder(); play(e.tape, r); return r.finish(); })); };
-  E.flush = function () { endPass(); batch = 0; dW.clear(); dR.clear(); const l = [pre, enc].filter(Boolean); if (!l.length) return; if (E.tm) E.tm.cuts.push(E.tm.n); const n = ringAt; enc = pre = null; ringAt = 0; taping = false;
-    if (l.some(e => e.tape)) { const u = n ? stage.slice(0, n) : null; line.push({ needs: new Set(l.flatMap(e => e.tape ? [...e.needs] : [])), run() { send(l, u, n); } }); pump(); } else send(l, stage, n); };
+  const send = (list, u, n, r) => { if (n) dev.queue.writeBuffer(r.b, 0, u, 0, n); dev.queue.submit(list.map(e => { if (!e.tape) return e.finish(); const r = dev.createCommandEncoder(); play(e.tape, r); return r.finish(); })); if (r) { const f = () => { r.busy--; }; dev.queue.onSubmittedWorkDone().then(f, f); } };
+  E.flush = function () { endPass(); batch = 0; dW.clear(); dR.clear(); const l = [pre, enc].filter(Boolean); if (!l.length) return; if (E.tm) E.tm.cuts.push(E.tm.n); const n = ringAt, r = ring; if (r) r.busy++; enc = pre = ring = null; ringAt = 0; taping = false;
+    if (l.some(e => e.tape)) { const u = n ? stage.slice(0, n) : null; line.push({ needs: new Set(l.flatMap(e => e.tape ? [...e.needs] : [])), run() { send(l, u, n, r); } }); pump(); } else send(l, stage, n, r); };
   const onTape = () => { if (enc && !enc.tape || pre && !pre.tape) E.flush(); taping = true; }; // (called before the first use of a shader that is still to come)
   // a page can queue work faster than a slow GPU finishes it: count frames still in flight so the loop can wait instead of piling up
   let inflight = 0; E.endFrame = function () { E.flush(); inflight++; const show = () => { E.present(); dev.queue.onSubmittedWorkDone().then(() => { inflight--; }, () => { inflight--; }); }; E.inOrder(show); };
@@ -413,8 +418,8 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
     p.buf = new ArrayBuffer(Math.max(p.ubSize, 16)); p.f = new Float32Array(p.buf); p.i = new Int32Array(p.buf); p.b = new Uint8Array(p.buf);
     if (p.ubSize) { let l0 = lay0.get(p.ubSize);
       if (!l0) { const bgl = dev.createBindGroupLayout({ entries: [{ binding: 0, visibility: 3, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: p.ubSize } }] });
-        l0 = { bgl, bg: dev.createBindGroup({ layout: bgl, entries: [{ binding: 0, resource: { buffer: ring, size: p.ubSize } }] }) }; lay0.set(p.ubSize, l0); }
-      p.bgl0 = l0.bgl; p.bg0 = l0.bg; }
+        l0 = { bgl, size: p.ubSize }; lay0.set(p.ubSize, l0); }
+      p.bgl0 = l0.bgl; p.num = l0; }
     if (e.fs.length > 12000 && e.uniforms.length > 4) E.fix(p); progs.add(p); if (E.own) { p.own = E.own; E.own.progs.add(p); } return p;
   };
   // ((v97) a program made at its first draw, for the scene that asked for it; one that is never drawn costs nothing)
@@ -501,7 +506,7 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
         let l1 = layC.get(lk); if (!l1) { const en = []; tex.forEach((t, i) => { if (!use[i]) return; en.push({ binding: 2 * i, visibility: 4, texture: { sampleType: t.unfilt ? 'unfilterable-float' : 'float' } }); en.push({ binding: 2 * i + 1, visibility: 4, sampler: { type: t.unfilt ? 'non-filtering' : 'filtering' } }); }); l1 = dev.createBindGroupLayout({ entries: en }); layC.set(lk, l1); }
         let l2 = layO.get(fm); if (!l2) { l2 = dev.createBindGroupLayout({ entries: tg.map((t, i) => ({ binding: i, visibility: 4, storageTexture: { access: 'write-only', format: t.format } })).concat(br ? [{ binding: tg.length, visibility: 4, texture: { sampleType: 'unfilterable-float' } }] : []) }); layO.set(fm, l2); }
         let l0 = null; if (p.ubSize) { l0 = layCU.get(p.ubSize); if (!l0) { const bgl = dev.createBindGroupLayout({ entries: [{ binding: 0, visibility: 4, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: p.ubSize } }] });
-          l0 = { bgl, bg: dev.createBindGroup({ layout: bgl, entries: [{ binding: 0, resource: { buffer: ring, size: p.ubSize } }] }) }; layCU.set(p.ubSize, l0); } }
+          l0 = { bgl, size: p.ubSize }; layCU.set(p.ubSize, l0); } }
         const lay = dev.createPipelineLayout({ bindGroupLayouts: [l0 ? l0.bgl : emptyBGL, l1, l2] }); E.lastPipe = performance.now(); const cd = { layout: lay, compute: { module: dev.createShaderModule({ code }), entryPoint: 'main' } }; c = { use, l0, l1, l2, lay, pipe: soon(() => dev.createComputePipelineAsync(cd), () => dev.createComputePipeline(cd)) }; pipeCache.set(gk, c); }
       p.pipes.set(pk, c); }
     const bk = 'c' + sig + ids + '>' + tg.map(t => t.id).join(',') + (br ? '/' + o.blkT.id : ''); let g = p.bg.get(bk);
@@ -513,7 +518,7 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
     for (const t of tg) newer(t.g); touch(tg); touch(tex.filter((t, i) => c.use[i]));
     tmk(p); if (!cpass) { const en = needC(); cpass = en.beginComputePass({ timestampWrites: tmw(p, turn === 'picture') }); E._np = (E._np || 0) + 1; }
     let cp = c.pipe; if (p.fx) { const m = fixed(p, sig); if (m) { const q = fixPipe(m, pk, () => { const code = compText({ e: { fs: m.code } }, [], tg, br); return code ? dev.createComputePipelineAsync({ layout: c.lay, compute: { module: dev.createShaderModule({ code }), entryPoint: 'main' } }) : Promise.reject(new Error('no compute text')); }); if (q) cp = q; } }
-    cpass.setPipeline(cp); if (c.l0) cpass.setBindGroup(0, c.l0.bg, [at]); else cpass.setBindGroup(0, emptyBG); cpass.setBindGroup(1, g.g1); cpass.setBindGroup(2, g.g2);
+    cpass.setPipeline(cp); if (c.l0) cpass.setBindGroup(0, numGroup(c.l0), [at]); else cpass.setBindGroup(0, emptyBG); cpass.setBindGroup(1, g.g1); cpass.setBindGroup(2, g.g2);
     cpass.dispatchWorkgroups(Math.ceil(tg[0].w / 8), Math.ceil(tg[0].h / 8)); E._nd = (E._nd || 0) + 1; E._ncd = (E._ncd || 0) + 1; if (++batch >= 256) E.flush(); return true; };
   // ((v130) points that add up (o.pts: what each stores in the targets, in the words of its vertex shader), as compute: the same vertex shader run for each point (of the list, if there is one), the sums
   // held in a buffer as numbers that many can add to at once, then written into the targets. Blocks of 8 x 8 cells that nothing fell into, now or the time before, are left alone.
@@ -540,7 +545,7 @@ var<workgroup> wf: u32;
       const l0 = dev.createBindGroupLayout({ entries: p.ubSize ? [{ binding: 0, visibility: 4, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: p.ubSize } }] : [] }), en = []; tex.forEach((t, i) => { if (!use[i]) return; en.push({ binding: 2 * i, visibility: 4, texture: { sampleType: t.unfilt ? 'unfilterable-float' : 'float' } }); en.push({ binding: 2 * i + 1, visibility: 4, sampler: { type: t.unfilt ? 'non-filtering' : 'filtering' } }); });
       const l1 = dev.createBindGroupLayout({ entries: en }), l2 = dev.createBindGroupLayout({ entries: [st(0, 'storage')].concat(li ? [st(1, 'read-only-storage'), st(2, 'read-only-storage')] : []) }), l3 = dev.createBindGroupLayout({ entries: [st(0, 'storage')].concat(tg.map((t, i) => ({ binding: i + 1, visibility: 4, storageTexture: { access: 'write-only', format: t.format } }))) });
       const pipe = (code, l) => { const cd = { layout: dev.createPipelineLayout({ bindGroupLayouts: l }), compute: { module: dev.createShaderModule({ code }), entryPoint: 'main' } }; return soon(() => dev.createComputePipelineAsync(cd), () => dev.createComputePipeline(cd)); };
-      splatC.set(ck, c = { use, l1, l2, l3, add: pipe(add, [l0, l1, l2]), put: pipe(put, [l3]), g0: dev.createBindGroup({ layout: l0, entries: p.ubSize ? [{ binding: 0, resource: { buffer: ring, size: p.ubSize } }] : [] }) }); }
+      splatC.set(ck, c = { use, l1, l2, l3, add: pipe(add, [l0, l1, l2]), put: pipe(put, [l3]), l0: p.ubSize ? { bgl: l0, size: p.ubSize } : null }); }
     // (the sums belong to the first target, as long as it lives. Contents that came from somewhere else are wiped once)
     let S = tg[0].sum; if (!S || S.n !== n || S.of !== tg[0].g) { S = tg[0].sum = { n, of: tg[0].g, b: E.kbuf(4 * (FL + bx * by), 'landings, added up').b, ver: '' }; }
     const ver = () => tg.map(t => t.g.ver || 0).join(); if (S.ver !== ver()) for (const t of tg) E.clear(t);
@@ -551,7 +556,7 @@ var<workgroup> wf: u32;
     if (ringAt + p.slot > RING) E.flush(); const at = ringAt; if (p.ubSize) { stage.set(p.b, at); ringAt += p.slot; }
     for (const t of tg) newer(t.g); S.ver = ver(); touch(tg); touch(tex.filter((t, i) => c.use[i]));
     tmk(p); if (!cpass) { cpass = needC().beginComputePass({ timestampWrites: tmw(p) }); E._np = (E._np || 0) + 1; }
-    cpass.setPipeline(c.add); cpass.setBindGroup(0, c.g0, p.ubSize ? [at] : []); cpass.setBindGroup(1, g.g1); cpass.setBindGroup(2, g.g2); cpass.dispatchWorkgroups(Math.ceil(o.count / 256));
+    cpass.setPipeline(c.add); if (c.l0) cpass.setBindGroup(0, numGroup(c.l0), [at]); else cpass.setBindGroup(0, emptyBG); cpass.setBindGroup(1, g.g1); cpass.setBindGroup(2, g.g2); cpass.dispatchWorkgroups(Math.ceil(o.count / 256));
     cpass.setPipeline(c.put); cpass.setBindGroup(0, g.g3); cpass.dispatchWorkgroups(bx, by); E._nd = (E._nd || 0) + 1; E._ncd = (E._ncd || 0) + 2; if (++batch >= 256) E.flush(); return true; };
   E.draw = function (o) {
     if (o.p.mk) o.p = o.p.mk();
@@ -562,7 +567,7 @@ var<workgroup> wf: u32;
     // (sig: per sampler f filterable, u a float32 texture read as it is (made `nearest`), b one blended in the shader, a one with layers)
     for (const nm of e.samplers) { const t = U[nm] || p.last[nm] || dummy; p.last[nm] = t; tex.push(t); sig += t.arr ? 'a' : t.unfilt ? (t.lin ? 'b' : 'u') : 'f'; ids += t.id + (t.nearest ? 'n' : '') + ','; if (E.audit) E.audit.add(p.key + ' ' + nm + ' ' + t.format + ' ' + sig[sig.length - 1]); }
     const mods = p.m || modsFor(p, sig);
-    if (tg && (turn === 'water' || turn === 'picture' && o.early || E.comp || E.small && tg[0].w * tg[0].h <= 16384) && !(turn === 'picture' && clash(tex.map(t => t.g), tg.map(t => t.g))) && compute(o, p, e, tg, tex, sig, ids)) return; // ((v83), (v129) early)
+    if (tg && (turn === 'water' || turn === 'picture' && o.early || E.comp || E.small && tg[0].w * tg[0].h <= 16384) && !(turn === 'picture' && clash(tex.map(t => t.g), tg.map(t => t.g))) && compute(o, p, e, tg, tex, sig, ids)) return; // ((v83), (v130) early)
     if (turn === 'water' && tg && splat(o, p, e, tg, tex, sig, ids)) return;
     if (turn === 'picture') { ids = ''; tex.forEach((t, i) => { const c = tex[i] = shown(t); ids += c.id + (c.nearest ? 'n' : '') + ','; dR.add(c.g); }); if (o.index) { dR.add(o.index.buf); if (o.index.ind) dR.add(o.index.ind); } if (tg) for (const t of tg) dW.add(t.g); }
     if (tg) for (const t of tg) newer(t.g); if (E.drawn && turn === 'water') E.drawn.add(p);
@@ -609,7 +614,7 @@ var<workgroup> wf: u32;
     const en = joins ? null : need();
     const pass = joins ? open.pass : en.beginRenderPass({ colorAttachments: views.map((v, i) => { const t = !fresh && o.ft && o.ft[i]; return { view: v, loadOp: fresh || t ? 'clear' : 'load', clearValue: fresh ? fc : t ? { r: t[0], g: t[1], b: t[2], a: t[3] } : undefined, storeOp: 'store' }; }), timestampWrites: tmw(p), // ((v85) ft: this target starts as this colour)
       depthStencilAttachment: wantDepth ? (ownDepth ? { view: tg[0].depthView, depthLoadOp: o.clearDepth || (fresh && dwr && dcmp === 'always') ? 'clear' : 'load', depthClearValue: 1, depthStoreOp: 'store' } : { view: scratchDepth(w, h), depthLoadOp: 'clear', depthClearValue: 1, depthStoreOp: 'discard' }) : undefined });
-    pass.setPipeline(pipe); if (p.ubSize) pass.setBindGroup(0, p.bg0, [at]); else pass.setBindGroup(0, emptyBG); pass.setBindGroup(1, bg1);
+    pass.setPipeline(pipe); if (p.ubSize) pass.setBindGroup(0, numGroup(p.num), [at]); else pass.setBindGroup(0, emptyBG); pass.setBindGroup(1, bg1);
     if (o.sc) pass.setScissorRect(...o.sc); else if (joins && open.sc) pass.setScissorRect(0, 0, w, h); if (joins) open.sc = !!o.sc; // ((v83))
     if (o.index) { pass.setIndexBuffer(o.index.buf, 'uint32'); if (o.index.ind) pass.drawIndexedIndirect(o.index.ind, o.index.at || 0); else pass.drawIndexed(o.index.n); } // ((v81))
     else pass.draw(o.count || 3, o.instances || 1);
@@ -658,8 +663,8 @@ var<workgroup> wf: u32;
     if (ringAt + ALIGN > RING) E.flush();
     const all = o.tex.concat(o.tex2 || []); touch(all); apart(all.map(t => t.g), o.buf);
     const en = needC(), at = ringAt; stage.set(new Uint8Array(new Uint32Array(o.u).buffer), at); ringAt += ALIGN;
-    const k = all.map(t => t.id).join(',') + '|' + (o.key || ''); let bg = c.bgs.get(k); // (key: names the buffers)
-    if (!bg || bg.b !== o.buf[0]) { bg = { b: o.buf[0], g: dev.createBindGroup({ layout: c.bgl, entries: o.tex.map((t, i) => ({ binding: i, resource: t.view })).concat(o.buf.map((b, i) => ({ binding: o.tex.length + i, resource: { buffer: b } })), [{ binding: o.tex.length + o.buf.length, resource: { buffer: ring, size: 4 * o.u.length } }], (o.tex2 || []).map((t, i) => ({ binding: o.tex.length + o.buf.length + 1 + i, resource: t.view }))) }) }; if (c.bgs.size > 16) c.bgs.clear(); c.bgs.set(k, bg); }
+    const r = numbers(), k = all.map(t => t.id).join(',') + '|' + (o.key || '') + '|' + r.id; let bg = c.bgs.get(k); // (key: names the buffers)
+    if (!bg || bg.b !== o.buf[0]) { bg = { b: o.buf[0], g: dev.createBindGroup({ layout: c.bgl, entries: o.tex.map((t, i) => ({ binding: i, resource: t.view })).concat(o.buf.map((b, i) => ({ binding: o.tex.length + i, resource: { buffer: b } })), [{ binding: o.tex.length + o.buf.length, resource: { buffer: r.b, size: 4 * o.u.length } }], (o.tex2 || []).map((t, i) => ({ binding: o.tex.length + o.buf.length + 1 + i, resource: t.view }))) }) }; if (c.bgs.size > 64) c.bgs.clear(); c.bgs.set(k, bg); }
     for (const [b, a] of o.reset || []) en.copyBufferToBuffer(a, 0, b, 0, 20);
     const ps = en.beginComputePass({ timestampWrites: tmw({ nm: o.nm || 'lists' }, turn === 'picture') }); ps.setPipeline(c.pipe); ps.setBindGroup(0, bg.g, [at]); ps.dispatchWorkgroups(...o.n); ps.end(); E._nc = (E._nc || 0) + 1;
   };
@@ -672,7 +677,7 @@ var<workgroup> wf: u32;
     const l0 = dev.createBindGroupLayout({ entries: [{ binding: 0, visibility: 4, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: bytes } }] });
     const l1 = dev.createBindGroupLayout({ entries: [...binds].map((c, i) => Object.assign({ binding: i, visibility: 4 }, c === 't' ? { texture: { sampleType: 'unfilterable-float' } } : c === 'o' ? { storageTexture: { access: 'write-only', format: 'rgba32float' } } : c === 'h' || c === 's' ? { storageTexture: { access: 'write-only', format: c === 'h' ? 'rgba16float' : 'r32float' } } : { buffer: { type: c === 'r' ? 'read-only-storage' : 'storage' } })) });
     const cd = { layout: dev.createPipelineLayout({ bindGroupLayouts: [l0, l1] }), compute: { module: dev.createShaderModule({ code }), entryPoint: 'main' } };
-    return { l1, binds, slot: Math.ceil(bytes / ALIGN) * ALIGN, bgs: new Map(), bg0: dev.createBindGroup({ layout: l0, entries: [{ binding: 0, resource: { buffer: ring, size: bytes } }] }),
+    return { l1, binds, slot: Math.ceil(bytes / ALIGN) * ALIGN, bgs: new Map(), num: { bgl: l0, size: bytes },
       pipe: soon(() => dev.createComputePipelineAsync(cd), () => dev.createComputePipeline(cd)) }; };
   E.runKernel = function (k, u8, res, nx, ny = 1) {
     const id = res.map(r => r.id).join(','), R = [], O = []; res.forEach((r, i) => { const b = k.binds[i]; (b === 't' || b === 'r' ? R : O).push(r.g || r.b); if ('ohs'.includes(b)) newer(r.g); if (r.g) touch([r]); }); apart(R, O); let g = k.bgs.get(id);
@@ -681,7 +686,7 @@ var<workgroup> wf: u32;
     if (ringAt + k.slot > RING) E.flush();
     const at = ringAt; stage.set(u8, at); ringAt += k.slot;
     tmk(k); if (!cpass) { const en = needC(); cpass = en.beginComputePass({ timestampWrites: tmw(k, turn === 'picture') }); E._np = (E._np || 0) + 1; }
-    cpass.setPipeline(k.pipe); cpass.setBindGroup(0, k.bg0, [at]); cpass.setBindGroup(1, g); cpass.dispatchWorkgroups(nx, ny); E._nd = (E._nd || 0) + 1; E._ncd = (E._ncd || 0) + 1; if (++batch >= 256) E.flush(); };
+    cpass.setPipeline(k.pipe); cpass.setBindGroup(0, numGroup(k.num), [at]); cpass.setBindGroup(1, g); cpass.dispatchWorkgroups(nx, ny); E._nd = (E._nd || 0) + 1; E._ncd = (E._ncd || 0) + 1; if (++batch >= 256) E.flush(); };
   E.kbuf = (bytes, who) => { const r = { id: 'k' + (++E._tid), b: gBuf({ size: bytes, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST }, who) }; if (E.own) (E.own.bufs || (E.own.bufs = [])).push(r); return r; }; // (freed with its scene)
   // ((v83) Measure: the graphics chip's own prices, in microseconds a pass, smallest of three runs. Raw WGSL, so nothing to translate)
   E.chipTest = async function () { if (!E.compCan) return ''; await E.sent(); const W = 384, H = 256, out = [], us = x => x < 100 ? x.toFixed(1) : x.toFixed(0), made = [];

@@ -203,6 +203,8 @@ So the page takes turns (`E.turn` in `03-engine.js`; the loop is in `19-play.js`
   needs to be told what the fragment shader stores, in `pts`. What can't be computed is drawn in its place, which is right but makes the chip wait: today only what loose stones and logs do to the water.
 - **The picture is drawn from copies** of what the water's turn touches. They are found and made by themselves (`g.sim`, `shown`), and made again only when the original has changed (`g.ver`). So whatever writes into a texture past `E.draw`,
   `E.put`, `E.copy`, `E.clear` and the kernels has to count `ver` up, or the picture shows old water.
+- **What the page uploads counts too.** A buffer or texture that is written while the chip still reads it is filled by a copy, and that copy waits for all drawing sent before it. The shaders' numbers once went through one buffer for
+  everything, which alone was enough to put each water turn behind the picture. Now every batch takes a buffer the chip is done with, and the water's turn has its own (`numbers`).
 - What the picture itself computes (lists, the drawn surface: `early`) goes out ahead of all its drawing, if it needs nothing that is drawn in it (`clash`).
 
 `window.OVERLAP = 0` before the page loads, or `E.lap = false` while it runs, goes back to one after the other. Desktops always do that, since they don't compute the water. To see whether a new step fits in, set `E.drawn = new Set()`: it collects the
