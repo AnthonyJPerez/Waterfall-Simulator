@@ -47,6 +47,16 @@
   halfway, near 0: a thin black line without air. Where fast water less than 25 cm deep is white, the four cells are now read one by one (`lipS`).
 - **How to find such a leak:** run the same kept water twice with only the length of the steps changed, add up grid, waiting and flying water, and see whether the totals part.
 
+### A falling sheet tears from below (`und`, for version 129)
+
+- **What was wrong:** under Ledge falls' lip hung a clear green block with a flat top, hardly white until more than halfway down. In 358693 the sheet is torn into white and green strands within a hand's
+  width.
+- **Rule:** over the edge gravity no longer holds the water flat, so only surface tension stands against the eddies that the bed made in its lowest layer. Their speed follows from the friction over the bed:
+  u* = √g n V / D^(1/6), at a critical lip 2.43 √(g n²) q^(2/9). An eddy l wide wins from l = 6.3·10⁻⁵ / u*² m on, and needs l / (1.35 u*) seconds for it: 0.05 to 0.1 s over natural rock, 3 to 10 cm of
+  fall; about 0.35 s over smooth steel. The sheet has to be thick enough at the edge to hold such an eddy, and fast enough for its width to tear at all: none below a Weber number of 100, all of it from 500 on.
+  So Dribbly stream at 0.5 L/s and Desk fountain stay glassy, and at 2 L/s (300) about half of its little fall is torn.
+- **Failed:** to ask for the thickness of the sheet where it is drawn. It gets thinner as it falls, and the left half of Ledge falls stayed glass; what counts is its thickness at the edge.
+
 ## Water in the air
 
 - **Froth at the foot of a low step:** a piece of falling water is drawn 1.75 shutters back along its way, 6 cm in a fall of 8. So froth set once for the whole piece stood as a hard white block
@@ -214,6 +224,16 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   with hard edges lay on the stones in front of Rock shoals at 480 L/s, like paint. Rafts cut out of the pattern of cells, or the net gathered in patches (both look like fishing nets); flecks of one tone with a clean outline (scraps of paper); foam that jumps
   from none to all within a cell.
 - Judge foam over several moments and at the size it is drawn on a phone: at half that size it looks like confetti that isn't there.
+
+### What a falling piece really carries (`flR`, for version 129)
+
+- **What was wrong:** Dribbly stream's fall at 2 L/s was white one moment and clear brown glass the next, less than 3% white for 12 of 24 seconds, in 25 spells. In 57400 it stays white. The water itself was steady: 1.4 to 1.6 L/s over
+  the lip.
+- **Cause:** each falling piece's thickness is multiplied by a random strand pattern (0.06 to 2.16 times, patches 5 cm wide, new about every 0.45 s) before it is drawn, and the flow was worked back out of the drawn thickness to choose
+  between white threads (little water) and a clear sheet (much). The pieces carry 6 to 22 L/s for each metre of width; the page believed 0 to 45. The fall is only 11 cm wide, so one patch switched half of it.
+- **Now** the piece hands on its thickness without the pattern as well, and the choice goes by that. The pattern stays for the streaks. By itself this would leave the fall clear nearly all the time; the tearing from below makes it white.
+- **Lightness of the fall,** darkest twentieth, quarter, middle, brightest quarter of 255: film 57, 113 to 130, 173 to 187, 210 to 231; ours 39 to 47, 91 to 111, 169 to 183, 219 to 228 at four moments; before, at a clear moment, 34, 53, 65, 87.
+  Brighter than 150: film 62 to 68%, ours 57 to 61%. With all of the sheet torn from a Weber number of 250 on it was 84%, like cloth.
 
 ### The bubbles under white water are torn too (`mot`, for version 129)
 
