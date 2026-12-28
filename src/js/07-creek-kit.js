@@ -291,6 +291,10 @@ vec3 skyColor(vec3 rd){
     // between its shadows. This is most of what a forest stream mirrors
     leaf+=CANOPY_GLOW*vec3(0.3,0.5,0.1)*smoothstep(0.25,0.75,0.6*n3+0.4*n2)*(0.4+0.6*smoothstep(0.1,0.6,rd.y))*(0.6+0.4*n1);
 #endif
+#ifdef CANOPY_AUTUMN
+    // ((v129) a wood in autumn: whole crowns have turned, others are still green. CANOPY_AUTUMN: the colour of the turned ones, over their light)
+    leaf=mix(leaf,dot(leaf,vec3(0.3,0.6,0.1))*CANOPY_AUTUMN,smoothstep(0.38,0.58,n2));
+#endif
     base=mix(leaf,sky,open); haze=vec3(0.2,0.3,0.22); tall=2.4;
   }
   // a wood behind the scene, seen out of focus and through haze: a pale far ridge, a band of mixed crowns and a few
@@ -334,6 +338,9 @@ vec3 skyColor(vec3 rd){
   vec3 c3=mix(vec3(0.02,0.05,0.025),vec3(0.15,0.25,0.08),lit)*1.4*sunSide*(0.65+0.7*smoothstep(h3-0.14*tall,h3,y));
   c=mix(c,mix(c3,haze,0.12),m3);
   float tree=max(m1,max(m2,m3));
+#ifdef CANOPY_AUTUMN
+  c=mix(c,dot(c,vec3(0.3,0.6,0.1))*CANOPY_AUTUMN,0.8*tree*(1.-0.5*m1)*smoothstep(0.35,0.6,noise(d*5.+4.)));
+#endif
 #ifdef WOOD_DARK
   // ((v127) the wood round a sunny opening, seen from the sun's glare: how much of its light is left. Only the trees, not the sky over them)
   c*=mix(1.,WOOD_DARK,tree*(1.-open*(1.-tree)));

@@ -241,6 +241,14 @@ float hollow(vec2 p){ vec2 q=(p-vec2(1.13,1.09))/vec2(0.24,0.23); return smooths
 #define MAXH ${f(Y.lips[0][4] + B + 0.9)}
 #define FOREST_H 0.02
 #define CANOPY_SKY 1.
+#define CANOPY_GLOW 0.7
+#define CANOPY_AUTUMN vec3(2.0,0.92,0.22)
+// ((v129) what the water mirrors is a photograph of a green wood with blue sky in it: over a brown bed the upper pool was a green mirror. Here it keeps
+// its light and takes the turned wood's brown. Film 57400: 85, 61, 42)
+#define MIRROR_TURNED vec4(1.55,1.08,0.78,0.88)
+#define SKY_NOTCH vec2(1.,0.)
+#define SKY_LANE 0.30
+#define OUT_SHADE vec4(0.88,0.62,0.85,0.10)
 #define NDROPS 1
 #define NO_FACE_WATER
 #define FACE_DETAIL
@@ -311,7 +319,7 @@ ${G ? `  { // (a slack pool under trees: brown silt over the gravel, with sunken
 ` : ''}  vec3 a=mix(soil,grav,inC);
   ${RT.length ? 'rock=mix(vec3(0.050,0.038,0.029),rock,gStone); /* (what is steep here is earth and wood) */ ' : ''}a=mix(a,rock,max(gStone,steep*0.8));
 ${G ? `  if(gLog>0.5){ float fu=noise(vec2(gLogUV.x*9.,gLogUV.y*13.+4.)); vec3 bk=mix(vec3(0.05,0.040,0.033),vec3(0.13,0.105,0.086),noise(vec2(gLogUV.x*14.,gLogUV.y*22.)))*(0.7+0.6*fbm(vec2(gLogUV.x*40.,gLogUV.y*30.),3));
-    a=bk*mix(0.45,1.,smoothstep(0.05,0.25,abs(fu-0.5)*2.))*mix(vec3(1.),vec3(0.42,0.33,0.25),smoothstep(0.35,0.85,abs(gLogUV.y))); }
+    a=bk*mix(0.45,1.,smoothstep(0.05,0.25,abs(fu-0.5)*2.))*mix(vec3(1.),vec3(0.42,0.33,0.25),smoothstep(0.35,0.85,abs(gLogUV.y)))${G.bare ? '*vec3(1.75,1.02,0.55)' : ''}; }
 ` : ''}  // moss on tops that stay dry, thick on the banks and the big stones
   vec3 moss=mix(vec3(0.08,0.16,0.03),vec3(0.25,0.36,0.07),fbm(x*${f(10 / TX)},4));
   float dry=smoothstep(wl+${f(B * 0.12)},wl+${f(B * 0.4)},p.y);
@@ -322,7 +330,14 @@ ${G ? `  if(gLog>0.5){ float fu=noise(vec2(gLogUV.x*9.,gLogUV.y*13.+4.)); vec3 b
   a*=1.-0.55*wet; a=mix(a,a*vec3(0.8,0.95,0.65),0.4*wet);
 ${G ? `  if(gLog>0.5){ float tn=abs(gLogUV.x-${f(gl.u0)}); // (moss along the trunk's top, none where the water runs over it)
     ${G.bare ? 'mossy=0.' : `mossy=smoothstep(0.42,0.6,fbm(vec2(gLogUV.x*7.,gLogUV.y*2.5)+2.,4)+0.22*(1.-abs(gLogUV.y))-0.06)*smoothstep(${f(G.w * 1.3)},${f(G.w * 2.6)},tn)`}; wet=max(wet,smoothstep(${f(G.w * 2.2)},${f(G.w)},tn)); a*=1.-0.4*smoothstep(${f(G.w * 2.2)},${f(G.w)},tn); }
-` : ''}${RT.length ? '  { float tmp=roots(x); a=mix(a,vec3(0.050,0.037,0.027)*(0.6+0.8*fbm(x*34.,3)),smoothstep(0.075,0.045,gRd)); a=mix(a,vec3(0.035,0.027,0.021),gRoot); mossy*=(1.-gRoot)*(1.-behind(x)); }\n' : ''}  alb=mix(a,moss,mossy*0.85); rough=mix(0.65,0.9,mossy)-0.3*wet;
+` : ''}${RT.length ? '  { float tmp=roots(x); a=mix(a,vec3(0.050,0.037,0.027)*(0.6+0.8*fbm(x*34.,3)),smoothstep(0.075,0.045,gRd)); a=mix(a,vec3(0.035,0.027,0.021),gRoot); mossy*=(1.-gRoot)*(1.-behind(x)); }\n' : ''}
+  { // (in the upper pool and behind it, under the trees: a carpet of fallen maple leaves, red, orange and brown, as in the film)
+    float far=smoothstep(0.86,0.66,x.x+0.10*noise(x*7.))*(1.-0.45*inC*smoothstep(0.35,0.6,noise(x*9.+4.))); float h=hash12(floor(x*vec2(19.,17.)+0.9*vec2(noise(x*31.),noise(x*27.+7.))));
+    vec3 car=h<0.40 ? vec3(0.150,0.078,0.046) : h<0.68 ? vec3(0.260,0.092,0.045) : h<0.90 ? vec3(0.330,0.155,0.058) : vec3(0.420,0.270,0.095);
+    a=mix(a,car*(0.65+0.6*noise(x*60.)),0.9*far); mossy*=1.-0.75*far;
+    float cut=max(far,smoothstep(0.32,0.22,x.y)*smoothstep(1.55,1.25,x.x))*(1.-gRoot)*smoothstep(0.86,0.66,n.y);
+    a=mix(a,mix(vec3(0.034,0.0200,0.0068),vec3(0.098,0.0565,0.0180),fbm(x*vec2(13.,29.)+p.y*17.,4)),cut); mossy*=1.-0.6*cut; } // (where the bank is too steep for leaves: bare brown earth. A red-brown there turned mauve, see light-and-materials.md)
+  alb=mix(a,moss,mossy*0.85); rough=mix(0.65,0.9,mossy)-0.3*wet;
   vec3 g=fbmd(x*${f(18 / TX)},3), g2=fbmd(x*${f(55 / TX)},2);
   nd=normalize(n+vec3(-g.y,0.,-g.z)*0.08+vec3(-g2.y,0.,-g2.z)*0.04);
 }

@@ -1,5 +1,47 @@
 # Versions
 
+## v129 (28 December 2026)
+
+Small water, fifteenth part: two small pools seen from their banks. `dist/creek-lab.html` sha256 `d9621b0b3f57aeb2fd6a6946fdde4a61c90bafda17fdf1da055e0ca32c0fcf90`
+
+Water, in every scene (pull requests 189, 192 and 193)
+- Riffles sparkle: water torn by its own eddies carries a thin layer of foam's light in grains (`K.fct = [0, 0.3, 1, 0.6]`: off).
+- Slow pools under a fall stay clear of white grains (`window.TEAR_K = 1e4`: off).
+- White feet of big falls are torn, with dark water between, in place of cotton wool (`K.mot = [0, 1, 0.6]`: off).
+- Ledge falls tears white from its lip (`K.und = [0, 0.5, 1.5]`: off), Dribbly stream's small fall stays white (`K.flR = 0`: off).
+- White on a falling sheet hangs in strings from the lip on, not in round clouds (`K.veilD = [0, 1]`: off), and water that heaps up before a lip is torn, not a smooth grey hump (`K.torP = [0.25, 1]`: as before).
+- Foam goes sooner in stirred water: the runs between Forest creek's drops are clear and dark again (`window.AIR_MEET = 0`: off).
+- White water is less bright, so it keeps its shape: foam sends back 76 % of the sky's light, as thick foam does, not 130 % (`K.wht` 0.65; 1.1: as before), the bubbles under it 58 % (`K.cldL`).
+- White water in the shade shows the sky's blue, as in our photos (`K.whtS` 0.2; 0.85: as before).
+- Stones under deep pools keep their outline (`K.wvF = 0`: off).
+
+Dribbly stream
+- It is seen from its bank, 19 degrees up, as in film 57400. The ground behind the lip is a carpet of red, brown and gold leaves in the wood's own shade (`OUT_SHADE`), and the pools mirror a wood that has turned as a whole, brown in place of green and blue.
+- The haze over the far pool is gone and the background is less out of focus, as in the film. A mossy log lies at the upper pool's end, vine maples in orange stand behind it.
+- A thousand leaves drift on the water (48 before, `leafN`), most of them before the fall. Some show a pale underside. They are folded like little boats and laid over the water by how much of each dot they cover: seen from the bank, flat ones were strokes with stepped edges.
+- The steep far bank is dark brown earth with small ferns hanging over it, no longer a pale mauve band (bright 121, 85, 68; the film has 90, 62, 45).
+- Its foam keeps the light it had in v128: bright and nearly neutral beside the shade, as in the film (its own `wht` and `whtS`).
+- Its moss is green, not olive (`mosG` 1; 0: as before). The leaves in the water no longer glow, and the old wood under the lip is warm brown.
+
+Spring pool
+- It is seen from its edge, beside the fluted foot of an old redcedar, with a third of the haze. Turned to the left, no fern stands before the eye. A hedge of ferns, salal and huckleberry closes the wood behind the bank, where far ground showed as level green stripes.
+
+Plants, in every scene
+- Ferns and leaves are less blue-green, measured on the owner's film and photos.
+- Lady ferns arch over; they stood like green lumps.
+- Redcedars more than half a metre thick have a fluted foot.
+- No bare corners when Forest creek is seen in a wide window or Rock shoals turned to the right.
+
+Rock
+- Rock slide's rock beside the fall is brown and bright: 115, 96, 71 of 255 on the screen, 116, 97, 75 in film 128640 (76, 62, 47 before).
+- Desk fountain's slates lie the same on every phone and computer (`SLAB_CUT`, `SLAB_LEAF`, `PEBBLE`).
+
+Views
+- Turned to the side, Ledge falls no longer puts the eye inside a bush on the bank.
+
+Speed
+- The thin water on wet stones works out only what a dot can show: 15 microseconds less in Desk fountain on a desktop card. Level with v128 in all six scenes measured, but for Dribbly stream, whose new surroundings cost 6 to 9 % more while the view turns.
+
 ## v128 (28 December 2026)
 
 Small water, fourteenth part: a creek one can step across, under ferns and moss. `dist/creek-lab.html` sha256 `640cf0cb2801b0c50a9c7659a7433938df354d87752747a52fd0aca1c785878f`
