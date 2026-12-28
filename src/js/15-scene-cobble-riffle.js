@@ -93,6 +93,8 @@ export const RIFFLE = (function () {
 #define WOOD_DARK 0.38
 // the stream keeps a lane of open sky through the trees, and that is what its waves mirror
 #define SKY_NOTCH vec2(1.,0.)
+// (and a strip of open sky over it: the crowns stand back 6 metres on both sides and are 12 to 15 metres up)
+#define SKY_LANE 0.45
 ${CK.ROCK_GLSL}
 void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-49.); h=0.1; }
 ${rows(STONES, 'vec4', 'stA', 0)}
@@ -149,7 +151,7 @@ vec3 stoneCol(float t, float u){ vec3 c= t<0.46 ? vec3(1.02,1.,1.05) : t<0.62 ? 
 void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd){
   vec2 x=p.xz; vec4 w=way(x); float up=w.x, id, sid, pid, pe, cr, kd;
   float hb=stones(x,id,kd), hs=strewn(x,sid,cr), hp=paved(x,pid,pe), onB=step(p.y,hb+0.012), sl=silt(x,w);
-  vec3 sand=mix(vec3(0.090,0.070,0.045),vec3(0.150,0.122,0.082),smoothstep(0.25,0.75,fbm(x*vec2(1.2,3.)+3.,4)))*(0.86+0.28*noise(x*220.));
+  vec3 sand=mix(vec3(0.205,0.154,0.106),vec3(0.310,0.238,0.168),smoothstep(0.25,0.75,fbm(x*vec2(1.2,3.)+3.,4)))*(0.86+0.28*noise(x*220.));
   vec3 a=stoneCol(fract(pid*7.3),fract(pid*31.7))*(0.75+0.4*fbm(x*13.+pid*9.,3))*(0.5+0.5*smoothstep(1.,0.72,pe)); a=mix(a,sand,sl); rough=mix(0.6,1.,sl);
   // the banks: silt and soil between the cobbles, then leaves and wood
   float soil=smoothstep(0.25,0.9,up+0.5*(fbm(x*2.3,3)-0.5))*mix(0.55,1.,w.w); a=mix(a,mix(vec3(0.092,0.074,0.056),vec3(0.052,0.041,0.031),noise(x*30.)),soil); rough=mix(rough,0.8,step(0.5,soil));
@@ -157,7 +159,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   if(onB>0.5){ float u=fract(id*13.7); a= kd<0.5 ? stoneCol(0.1,0.35+0.6*u) : kd<1.5 ? vec3(0.215,0.165,0.112)*(0.85+0.3*u) : kd<2.5 ? vec3(0.092,0.090,0.095)*(0.8+0.5*u) : vec3(0.150,0.098,0.066);
     a*=0.62+0.76*fbm(x*6.+id*40.,4); a*=0.88+0.24*noise(x*90.); rough=0.2; }
   // a thin brown film (algae; olive would be taken for moss) on what lies under water, a dark wet rim just above it
-  float below=w.z-p.y; a=mix(a,a*vec3(0.80,0.71,0.54),0.55*smoothstep(0.0,0.06,below)*smoothstep(0.1,-0.05,up)); a*=1.-0.35*smoothstep(-0.07,-0.02,below)*(1.-smoothstep(0.0,0.03,below));
+  float below=w.z-p.y; a=mix(a,a*vec3(0.80,0.71,0.54),(0.55-0.45*sl)*smoothstep(0.0,0.06,below)*smoothstep(0.1,-0.05,up)); a*=1.-0.35*smoothstep(-0.07,-0.02,below)*(1.-smoothstep(0.0,0.03,below));
   // moss only high on the right bank
   float mo=w.w*smoothstep(0.6,0.85,n.y)*smoothstep(0.52,0.62,fbm(x*2.7+3.,4))*smoothstep(0.5,1.1,up); a=mix(a,mix(vec3(0.060,0.095,0.026),vec3(0.130,0.170,0.050),fbm(x*17.,3)),0.8*mo);
   alb=a; vec3 g=fbmd(x*26.,3); nd=normalize(n+vec3(-g.y,0.,-g.z)*0.03);

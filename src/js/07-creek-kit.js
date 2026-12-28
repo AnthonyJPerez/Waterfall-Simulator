@@ -756,6 +756,12 @@ vec3 skyColor(vec3 rd){
     lo=max(lo,smoothstep(0.5,0.78,rd.y+0.3*(n2s-0.5))*smoothstep(0.3,0.5,n2s+0.25));
     open=max(open,lo); base=mix(base,sky,lo); }
 #endif
+#ifdef SKY_LANE
+  // ((v127) a stream as wide as its trees are high keeps a strip of open sky above it, from bank to bank. SKY_LANE: how far
+  // out of the plumb line it reaches (the tangent of the angle). It is what rough water mirrors: blue, not leaves)
+  { vec2 ln=normalize(SKY_NOTCH); float ac=abs(dot(rd.xz,vec2(-ln.y,ln.x)))/max(rd.y,0.04), lo=1.-smoothstep(0.75*SKY_LANE,1.25*SKY_LANE,ac+SKY_LANE*(0.7*(n2s-0.5)+0.5*(n1s-0.5)));
+    lo*=smoothstep(0.06,0.2,rd.y); open=max(open,lo); base=mix(base,sky,lo); }
+#endif
   float h1=(0.06+0.09*fTop(d,2.5,1.))*tall+FOREST_H;
   float h2=(0.1+0.17*fTop(d,5.5,11.))*tall+FOREST_H;
   // 26 trees round the horizon, some of them standing above the band

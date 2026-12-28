@@ -461,6 +461,19 @@ rocks lie on), and a rock's grey ended in a straight level line, as if cut off.
 - **The gaps** between rocks read as drawn outlines: a quarter of the light, up to a fifth of a radius wide. Now nearly half the light, and narrower. Judged by eye.
 - **Log and rock:** the wood of a log under them is kept to where no rock covers it.
 
+### Why a riffle is blue-grey (v127)
+
+After the owner's photo cobble-riffle-sharp. Its riffle is blue-grey although the bed is brown. Medians as shown (of 255): 107, 120, 137 in the middle of the riffle, 179, 175, 173 in its
+white front; ours were 115, 113, 102 and 156, 153, 145. Blue over red is 1.35 where trees shade the photo's riffle and 1.00 where the sun lies on it.
+
+- **Silt lays a brown veil over everything it is in.** The pool in the photo (176, 162, 135) looks silty, so ours was given silt, and it made the riffle beige. What makes that pool brown is pale
+  sand (albedo about 0.31, 0.24, 0.17) under nearly clear water. With a third of the silt the riffle's dark tenth went from 93 to 61 (photo 33 in the shade, 88 in the sun).
+- **Half the riffle lies in tree shade.** Only the blue sky lights the water there. Ours lay in the sun from bank to bank. The leaf shade (`canK`, `canC`, `canS`) is shifted (`canX`, `canZ`) so
+  that the right half and the far end lie in it and the boulders and the pool in front in the sun, as in the photo.
+- **A wide stream lies under open sky.** The mirrored sky was a closed forest with one opening where the stream leaves. A stream 5 m wide has a lane of open sky along its whole length, right
+  overhead as well. `SKY_LANE` in a scene's own file opens one along that direction (07-creek-kit.js); its number is the half width over the height, 0.45 here.
+- **Fine structure was not what was missing.** The differences between dots 1, 2, 4 and 8 dots apart were already as large as in the photo (16, 8, 8, 9 against 16 to 19, 9, 9, 9).
+
 ### A still pool has no sparkle of its own (v127)
 
 White dots one picture dot wide lay evenly strewn over the gravel stream's still pool. With the sun flashes off (`spk: 0`) they were gone; without bubbles they stayed.
