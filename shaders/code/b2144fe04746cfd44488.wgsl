@@ -932,7 +932,7 @@ fn sShade(P_2: vec3<f32>) -> f32 {
         local_8 = _e17;
     }
     let _e19 = local_8;
-    return _e19;
+    return (_e19 * 1f);
 }
 
 fn sMapUV(p_4: vec2<f32>) -> vec2<f32> {
@@ -970,7 +970,7 @@ fn sVis2_(p_6: vec2<f32>) -> vec2<f32> {
     let _e11 = textureSampleLevel(uSunH, uSunH_s, _e9, 0f);
     let _e13 = u_4;
     let _e14 = sMapIn(_e13);
-    return mix(vec2(1f), _e11.zw, vec2(_e14));
+    return (mix(vec2(1f), _e11.zw, vec2(_e14)) * 1f);
 }
 
 fn sAmb(n_4: vec3<f32>) -> vec3<f32> {

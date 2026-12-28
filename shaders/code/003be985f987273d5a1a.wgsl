@@ -80,11 +80,16 @@ struct FragmentOutput {
 }
 
 const ROT: mat2x2<f32> = mat2x2<f32>(vec2<f32>(0.8f, 0.6f), vec2<f32>(-0.6f, 0.8f));
-const NB: i32 = 54i;
-const SUN0_: vec3<f32> = vec3<f32>(5f, 4.6f, 3.9f);
+const X0_: f32 = 3f;
+const X1_: f32 = 3.45f;
+const TOP: f32 = 1.55f;
+const CZ: f32 = 2.38f;
+const PLV: f32 = 0.5f;
+const SZ: f32 = 2f;
+const SUN0_: vec3<f32> = vec3<f32>(4f, 3.7f, 3.2f);
 const AMB0_: vec3<f32> = vec3<f32>(0.3f, 0.38f, 0.48f);
-const WSG0_: vec3<f32> = vec3<f32>(0.9f, 0.42f, 0.8f);
-const WSC0_: vec3<f32> = vec3<f32>(0.05f, 0.062f, 0.032f);
+const WSG0_: vec3<f32> = vec3<f32>(0.36f, 0.48f, 0.9f);
+const WSC0_: vec3<f32> = vec3<f32>(0.03f, 0.027f, 0.013f);
 
 @group(0) @binding(0) 
 var<uniform> global: UB;
@@ -626,7 +631,7 @@ fn skyColor(rd: vec3<f32>) -> vec3<f32> {
     let _e553 = sd;
     let _e561 = tree;
     let _e564 = open;
-    c_3 = (_e540 + ((((vec3<f32>(0.75f, 0.69f, 0.58500004f) * pow(_e545, 200f)) + ((vec3<f32>(1f, 0.9f, 0.7f) * pow(_e553, 5f)) * 0.25f)) * (1f - _e561)) * _e564));
+    c_3 = (_e540 + ((((vec3<f32>(0.6f, 0.555f, 0.48000002f) * pow(_e545, 200f)) + ((vec3<f32>(1f, 0.9f, 0.7f) * pow(_e553, 5f)) * 0.25f)) * (1f - _e561)) * _e564));
     let _e567 = c_3;
     return _e567;
 }
@@ -930,7 +935,7 @@ fn sShade(P_2: vec3<f32>) -> f32 {
         local_8 = _e17;
     }
     let _e19 = local_8;
-    return _e19;
+    return (_e19 * 1f);
 }
 
 fn sMapUV(p_4: vec2<f32>) -> vec2<f32> {
@@ -968,7 +973,7 @@ fn sVis2_(p_6: vec2<f32>) -> vec2<f32> {
     let _e11 = textureSampleLevel(uSunH, uSunH_s, _e9, 0f);
     let _e13 = u_4;
     let _e14 = sMapIn(_e13);
-    return mix(vec2(1f), _e11.zw, vec2(_e14));
+    return (mix(vec2(1f), _e11.zw, vec2(_e14)) * 1f);
 }
 
 fn sAmb(n_4: vec3<f32>) -> vec3<f32> {
