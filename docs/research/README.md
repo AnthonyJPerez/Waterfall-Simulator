@@ -51,7 +51,7 @@ page counts, and `CHANGELOG.md` and the code count above both.
 
 | Page | What it is | Date |
 |---|---|---|
-| [sound/](sound/README.md) | What real water and stones sound like, the recordings in the page, what is still to do | current, 27 Dec 2026 |
+| [sound/](sound/README.md) | What real water and stones sound like, the rule that mixes the water, the recordings in the page, what is still to do | current, 28 Dec 2026 |
 
 ## Engines and libraries
 

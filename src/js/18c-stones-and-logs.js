@@ -199,6 +199,8 @@ export const Things = function (L, cfg, SPL) {
   // let go, once the ground and the water under it are known: from the height above the higher of the two
   const begin = o => { const { d, s } = o; if (!o.W || !gr.need(s.p[0], s.p[2], d.r + d.hl, 0, d.lv)) return; if (o.from) { let y = -1e3; for (let i = 0; i < d.ns; i++) { const a = at(d, i), g = gr.bed(s.p[0] + s.ax[0] * a, s.p[2] + s.ax[2] * a), dp = o.W[4 * i]; y = Math.max(y, Math.max(g, dp > 1e-4 / u ? o.W[4 * i + 3] + dp : g) - s.ax[1] * a); } s.p[1] = s.m[1] = y + o.from; if (o.splash) o.splash.y = y; }
     o.b = d.wood ? W.log(d, s.m, s.q) : W.stone(d, s.m, s.q); W.made(o); if (o.from) { W.wake(o.b); W.vel(o.b, s.v, s.w); o.sl = false; } else { W.fix(o.b); o.fix = o.old = o.sl = true; } }; // (put back: fixed where it lay)
+  // what o has just knocked against: the nearest thing that it touches or has only now left, or null, the ground
+  const met = o => { let m = null, g = 0.3 * o.d.r; for (const q of list) if (q && q !== o && q.b) { const e = gap(o, q, 0); if (e < Math.min(g, 0.3 * q.d.r)) { g = e; m = q; } } return m; };
   // the water at each thing, asked for now
   const gather = () => { const P = passes(), S = { pic, time, who: list.slice() }; E.pass(P.g, { uB: T.tex, uState: L.state.a, uSimB: L.simB, uDomain: D, uGk: [lead, u, gr.cx, T.n] }, P.G); E.read(P.G, 14, T.n, a => { S.a = a; answers.push(S); }, () => {}); };
   T.step = dt => { if (!T.n) return; if (!W) { if (!failed) load().catch(() => {}); return; } if (mine !== T) take(); const t0 = now(); pic++;
@@ -230,8 +232,12 @@ export const Things = function (L, cfg, SPL) {
       for (const o of logs) if (!o.sl) rolling(o, h);
       for (const o of goes) if (!o.sl) give(o); for (const o of logs) o.C.n = 0; W.step(h); ran = k + 1;
       if (now() - t0 > most) break; } // (dearer by far than was to be expected)
-    // what can be heard of them (14-sound.js, by way of 19-play.js, which takes them out): [what, metres across, metres a second, where, the share of it under water], the four strongest of this picture. A thing speaks 12 times a second at most
-    T.heard.length = 0; for (const o of goes) { const f = Math.sqrt(u), { r, hl, wood } = o.d, d = 2 * u * (wood ? Math.sqrt(r * (r + hl)) : r); if (own - o.said > 0.08) for (const [w, v] of [['in', o.dip * f], [wood ? 'wood' : 'stone', o.knock * f]]) if (v > (w === 'in' ? 0.4 : 0.12)) { T.heard.push([w, d, v, o.s.p.slice(), o.sunk]); o.said = own; } o.dip = o.knock = 0; }
+    // what can be heard of them (14-sound.js, by way of 19-play.js, which takes them out): [what, metres across, metres a second, where, the share of it under water, what it met ('stone', 'wood' or 'ground'), how many metres across that is], the four strongest of this
+    // picture. A thing speaks 12 times a second at most, and of two that knocked together only the lighter one speaks, whose speed changed most
+    T.heard.length = 0; const f = Math.sqrt(u), across = ({ r, hl, wood }) => 2 * u * (wood ? Math.sqrt(r * (r + hl)) : r);
+    for (const o of goes) if (own - o.said > 0.08) { const v = o.knock * f, w = o.dip * f, q = v > 0.12 ? met(o) : null; if (w > 0.4) { T.heard.push(['in', across(o.d), w, o.s.p.slice(), o.sunk]); o.said = own; }
+      if (v > 0.12 && !(q && q.knock * f > 0.12 && (q.d.m < o.d.m || q.d.m === o.d.m && q.i < o.i))) { T.heard.push([o.d.wood ? 'wood' : 'stone', across(o.d), v, o.s.p.slice(), o.sunk, q ? q.d.wood ? 'wood' : 'stone' : 'ground', q ? across(q.d) : 0]); o.said = own; } }
+    for (const o of goes) o.dip = o.knock = 0;
     if (T.heard.length > 4) { T.heard.sort((a, b) => b[1] * b[2] - a[1] * a[2]); T.heard.length = 4; }
     if (live) { const e = (now() - t1) / (ran * live); each += (each ? 0.2 : 1) * (e - each); }
     for (const o of logs) { const f = !o.sl && o.in && !o.C.n && (Math.hypot(...o.s.v) > 0.002 / u || Math.max(...o.sp) > 0.002 / u); if (f !== o.drifts) W.drifts(o.b, o.drifts = f); } // (Jolt lays to rest what is slow: not a log that drifts in a slow current and touches nothing)
