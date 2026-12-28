@@ -752,3 +752,8 @@ What the film has and ours had not:
   the span of the foam's own patterns: [exponent on clumps and grain, scale, exponent on relief, on or off].
 - **The limit goes by the sun that reaches a spot, not by the scene's sun.** For a whole scene it was wrong: Dribbly stream's foam lies in a patch of sun and fell from 186 to 154 (now 163; film 57400 about 175), and Forest creek's water turned bluer,
   because less of its light was the sun's. Light from the sky is not touched.
+
+### A falling sheet has the pool's own colour (v131)
+
+- A sheet tinted what lies behind it ten times as strongly as the same water does in a pool. Nobody saw it in clear water. In Rock shoals' amber water the thick foot of a fall, 10 cm on a slanting look, became a yellow block with hard corners
+  before white foam (195, 174, 124 of 255). With the pool's own strength (`sheetK` 1) it is 204, 196, 180 there. Ledge falls and its green pool don't change to the eye.
