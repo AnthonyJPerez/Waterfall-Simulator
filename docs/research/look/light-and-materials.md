@@ -386,7 +386,17 @@ Dribbly stream after film [57400](https://www.pexels.com/video/57400/): two moss
 - **The sill is a shallow V.** Flat, half a litre a second ran over it 9 mm deep and came down in five separate strands; the film's water gathers into one sheet with streaks in it.
 - **Earth slopes into water.** The pool ended at a bare upright wall under the roots, grey and flat, with a thin blue line along its foot: the last cell of water, tipped up against the wall, mirrored the sky. A foot of dark mud with an uneven shore takes both away. Thick wet roots laid in front of the wall instead looked like potatoes.
 - **Leaves:** a quarter red, a quarter orange, a third brown and gone dark, a tenth gold; most of them in the still pool above, where they come to rest against the roots. All orange and lit alike they looked like stickers.
+- **Look at it from low down (v129).** The first view looked down at 31 degrees; there one sees through still water to its bed, and the front pool read as dry ground with leaves on it. The film's camera looks down at
+  about 15 to 20. From 19 the pool has a surface, the gap stands above the eye's line to the far pool, and what lies behind goes out of focus.
+- **Red leaves are dark (v129).** Ours shone at 189, 56, 26 as shown, the film's red ones at 126, 55, 39 (a tenth of them 166, 77, 59). A red leaf sends back about a fifth of the red light and little else.
+- **The wood behind stands in its own shade (v129, `OUT_SHADE`).** The bank behind the far pool lay in full sun, a pale beige band across the top of the picture, 154, 130, 79 as shown. In the film it is 90, 62, 45.
+  Shade on the ground alone left 152, 127, 78: half of that light came from the still water that is drawn past the plot's edge, which mirrors an open sky at a grazing angle. It takes the same shade now. How it was found: the band
+  stayed when the water's surface was left out (`dbg` 71) and went when the ground's colour or its light was drawn alone (`dbgG` 1, 2), so it was something added after both.
+- **A tint for the soil browns the moss (v129, `mosG`).** `gnd` takes the green out of the mud (1.22, 0.95, 0.92) and did so with the moss, too. The film's moss has as much green as red (69, 69, 40 to 101, 101, 54).
+- **Old wood under water is brown, not grey (v129).** The sill the water goes over had 0.13, 0.105, 0.086 at its brightest, grey under a warm sun's shade. In the film the wood and leaves under the lip are dim but warm: red 1.75 times that, blue half.
 - **The light is warm, the shade is not.** The film's pool bed is 71, 48, 42; ours was 59, 41, 18, because sun, ground and water each took blue away.
+- **What lies behind the pool sets the mood.** In the film the water above the fall is full of red, orange and brown maple leaves, 90, 62, 45 on the whole; ours was pale sand and moss, 145, 124, 77, and out of focus
+  it read as a beige wall. The bed of the upper pool and the ground behind it carry a carpet of leaves now, and past the plot's edge the sun and most of the sky's light are gone (`OUT_SHADE`), as under closed trees.
 
 ## Every cobble its own stone (v125)
 
