@@ -19,8 +19,9 @@ import { SCENES } from './09-scene-forest-creek.js';
 #define CAUSTIC_STR 0.7
 #define CAUSTIC_FLOW 0.7
 #define CAUSTIC_VMAX 2.5
-#define WATER_SIGMA vec3(0.36,0.48,0.90)
-#define WATER_SCATTER vec3(0.030,0.027,0.013)
+// (v130) the water is stained by leaves and peat: film 5580682, see light-and-materials.md. It was 0.36, 0.48, 0.90 and 0.030, 0.027, 0.013
+#define WATER_SIGMA vec3(0.40,0.95,2.20)
+#define WATER_SCATTER vec3(0.030,0.021,0.008)
 #define FOAM_CAP 1.0
 #define PLANT_MASK
 #define NDROPS 1
@@ -64,7 +65,7 @@ float beds(vec2 p){
     float y=B.x+DIP*z+0.07*w.y+(B.y*2.*(r.y-0.5)+B.w*2.*t.y*(along-b.z))*at+B.w*(2.*t.x*at+0.5)*clamp(dx,-1.1,0.);
     if(i==3) y+=(0.03-0.075*cos(5.03*(b.z+1.25)))*at;  // every other block of the main ledge has lost its top: the water leaves in separate bundles, as in the film, with bare rock between
     if(i==0) y-=0.10*smoothstep(0.85,0.5,p.x);                                                       // the run above the first ledge is a shallow pool
-    if(i==5) y=mix(0.285-0.022*(p.x-4.)+DIP*z+0.13*w.y-0.055*smoothstep(4.45,3.95,p.x),y,smoothstep(4.9,6.2,p.x)); // no pool under the main ledge: worn rock that falls 2 cm a metre, a hand of water on it, scoured a little where the water strikes
+    if(i==5) y=mix(0.27+DIP*z+0.10*w.y-0.24*smoothstep(3.55,4.15,p.x)*smoothstep(0.,1.,(5.75+1.3*w.x+0.28*sin(p.y*1.7+0.6)-p.x)/0.95),y,smoothstep(5.7,6.5,p.x)); // (v130) an amber pool two hands deep that the falls have scoured, with a bar at its end, as in film 5580682; until v129 worn rock with a hand of water on it
     y-=(0.01+0.035*r.x)*smoothstep(0.02,0.004,b.y)*at*step(i==5 ? 5.4 : 0.,p.x);                      // the open joint beside it
     h= i==0 ? y : mix(h,min(y,h+0.01),f);                                                            // (where the bed above has thinned out, the next one simply carries on)
     // the edge: blocks stand out or back, corners at the joints are knocked off. The main ledge breaks in two: where the lower bed stands out there is a tread half way down
@@ -82,15 +83,21 @@ void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-
 float rockAt(vec2 p, vec2 c, vec2 r, float a, float H, float sd){
   vec2 q=p-c; float ca=cos(a), sa=sin(a); q=vec2(ca*q.x+sa*q.y,-sa*q.x+ca*q.y)/r;
   float an=atan(q.y,q.x), rr=length(q)/(1.+0.10*sin(an*3.+sd)+0.06*sin(an*5.+sd*2.)); if(rr>=1.) return 0.;
-  float h=pow(1.-pow(rr,2.8),0.55);
-  for(int i=0;i<2;i++){ float b=sd*2.4+float(i)*2.3; float pl=0.72+0.12*float(i)+dot(q,vec2(cos(b),sin(b)))*0.42; float k=0.1, w=max(k-abs(h-pl),0.)/k; h=min(h,pl)-w*w*k*0.25; }
+  float h=pow(1.-pow(rr,3.4),0.6)*(0.94+0.12*noise(p*9.+sd*7.));
+  for(int i=0;i<4;i++){ float b=sd*2.4+float(i)*(2.05+0.25*sin(sd*3.)); float pl= i==0 ? 0.80+0.14*dot(q,vec2(cos(b),sin(b))) : 0.94+0.05*float(i)+dot(q,vec2(cos(b),sin(b)))*(0.55+0.13*float(i)); float k=0.08, /* ((v130) a top that is nearly level and three breaks at its shoulders; four slopes at right angles met in a point, and a boulder was a witch's hat) */ w=max(k-abs(h-pl),0.)/k; h=min(h,pl)-w*w*k*0.25; }
   return H*max(h,0.); }
-// stones by hand: middle and radii; turn, height, number, and the level of the rock they lie on. Two blocks fallen from the main ledge, cobbles on the shoal in front, a slab left by a flood
-vec4 stA(int i){ if(i==0) return vec4(4.36,1.88,0.24,0.18); if(i==1) return vec4(4.55,1.30,0.20,0.15); if(i==2) return vec4(5.75,4.15,0.13,0.10); if(i==3) return vec4(5.98,4.02,0.10,0.08);
-  if(i==4) return vec4(5.70,4.42,0.16,0.12); if(i==5) return vec4(6.05,4.38,0.08,0.07); if(i==6) return vec4(5.30,3.55,0.10,0.09); if(i==7) return vec4(1.55,4.95,0.62,0.26); if(i==8) return vec4(6.55,1.55,0.26,0.20); return vec4(4.75,4.55,0.12,0.09); }
-vec4 stB(int i){ if(i==0) return vec4(0.5,0.38,1.3,0.150); if(i==1) return vec4(2.0,0.30,4.1,0.147); if(i==2) return vec4(1.2,0.17,2.2,0.217); if(i==3) return vec4(0.3,0.13,5.7,0.225);
-  if(i==4) return vec4(-0.6,0.15,3.4,0.212); if(i==5) return vec4(0.9,0.08,0.6,0.227); if(i==6) return vec4(1.7,0.09,2.9,0.202); if(i==7) return vec4(1.45,0.22,1.9,0.916); if(i==8) return vec4(0.4,0.16,3.1,0.122); return vec4(0.2,0.10,5.1,0.191); }
-float stones(vec2 p){ float h=-9.; for(int i=0;i<10;i++){ vec4 a=stA(i), b=stB(i); if(distance(p,a.xy)<1.2*max(a.z,a.w)) { float r=rockAt(p,a.xy,a.zw,b.x,b.y,b.z); if(r>0.) h=max(h,b.w-0.02+r); } } return h; }
+// stones by hand: middle and radii; turn, height, number, and the level of the rock they lie on. Blocks fallen from the main ledge, the broken bar at the end of the pool, a slab left by a flood
+const int NST=30;
+const vec4 STA[30]=vec4[30](vec4(4.36,1.98,0.26,0.20),vec4(4.3,4.05,0.22,0.17),vec4(1.55,4.95,0.62,0.26),vec4(5.62,3.5,0.30,0.22),vec4(5.95,3.14,0.19,0.15),vec4(5.52,4,0.24,0.18),vec4(6.02,3.68,0.17,0.13),vec4(5.74,4.34,0.21,0.17),
+  vec4(5.36,3.02,0.13,0.10),vec4(6.22,3.32,0.11,0.09),vec4(5.88,2.78,0.12,0.10),vec4(6.3,4,0.23,0.16),vec4(5.6,1.62,0.27,0.20),vec4(5.93,1.26,0.20,0.16),vec4(5.34,1.32,0.17,0.14),vec4(6.1,1.76,0.13,0.10),
+  vec4(5.78,2.14,0.10,0.08),vec4(6.62,2.62,0.24,0.18),vec4(6.8,2.88,0.14,0.11),vec4(6.55,1.3,0.24,0.19),vec4(5.1,4.2,0.14,0.11),vec4(5.2,3.56,0.10,0.08),vec4(6.45,2.82,0.09,0.07),vec4(4.72,1.42,0.14,0.11),
+  vec4(0.62,1.25,0.40,0.30),vec4(0.80,2.12,0.30,0.22),vec4(0.66,3.82,0.46,0.34),vec4(0.84,4.62,0.30,0.24),vec4(0.98,3.02,0.14,0.11),vec4(0.60,5.30,0.36,0.28)); // (the last six: boulders at the head of the plot, the stream comes in between them)
+const vec4 STB[30]=vec4[30](vec4(0.5,0.40,1.3,0.10),vec4(2.0,0.34,4.1,0.10),vec4(1.45,0.22,1.9,0.916),vec4(1.2,0.36,2.2,0.12),vec4(0.3,0.25,5.7,0.18),vec4(-0.6,0.31,3.4,0.11),vec4(0.9,0.20,0.6,0.19),vec4(1.7,0.28,2.9,0.14),
+  vec4(0.4,0.21,3.1,0.10),vec4(0.2,0.14,5.1,0.19),vec4(1.1,0.13,0.9,0.18),vec4(2.4,0.20,2.6,0.18),vec4(0.8,0.33,4.6,0.13),vec4(-0.4,0.25,1.7,0.17),vec4(1.9,0.27,3.8,0.08),vec4(0.1,0.15,5.4,0.19),
+  vec4(1.3,0.10,0.3,0.17),vec4(0.7,0.15,2.0,0.17),vec4(2.2,0.11,4.9,0.17),vec4(0.4,0.17,3.1,0.15),vec4(1.6,0.22,1.1,0.08),vec4(-0.2,0.17,5.9,0.07),vec4(0.6,0.08,2.4,0.18),vec4(2.7,0.20,3.6,0.06),
+  vec4(0.9,0.44,2.7,0.93),vec4(1.7,0.30,5.0,0.90),vec4(1.3,0.48,0.8,0.94),vec4(0.5,0.27,3.3,0.95),vec4(0.2,0.14,1.9,0.88),vec4(1.1,0.40,4.4,1.00));
+float gSt=-1.; // which stone lies at the last point asked for
+float stones(vec2 p){ float h=-9.; gSt=-1.; for(int i=0;i<NST;i++){ vec4 a=STA[i], b=STB[i]; vec2 d=p-a.xy; if(dot(d,d)<1.44*a.z*a.z){ float r=rockAt(p,a.xy,a.zw,b.x,b.y,b.z); if(r>0. && b.w-0.02+r>h){ h=b.w-0.02+r; gSt=float(i); } } } return h; }
 // metres outside the stream's own rock
 float bankD(vec2 p){ float w=0.5*(fbm(p*0.7+3.,3)-0.45)+0.06*(noise(p*5.)-0.5); return max(0.62+w-p.y,p.y-5.38+w); }
 float genTerrain(vec2 p){
@@ -107,7 +114,7 @@ float genTerrain(vec2 p){
   b=mix(b,(fl+smoothstep(0.25,0.75,n-fl)-jr.x)*th,0.75)-0.05*smoothstep(0.05,0.,jb.y)*smoothstep(0.05,0.3,up)+0.014*(fbm(p*7.,3)-0.5);
   b+=0.17*exp(-pow((p.x-3.32)/0.36,2.))*step(p.y,CZ); // the hard bed that makes the main ledge stands up beside it: no water slips past its end and down along the bank
   h=mix(h,max(b,h),smoothstep(-0.03,0.08,dz));
-  h=max(h,stones(p));
+  h=max(h,stones(p)+0.012*(noise(p*21.)-0.5));
   return h; }
 float wallMask(vec3 q){ return 1.; }
 // the flow: 120 L/s at the normal setting, put in through the bed at the head of the plot
@@ -123,18 +130,21 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   vec2 x=p.xz; float dz=bankD(x), top=smoothstep(0.55,0.85,n.y);
   // layered sandstone: rust brown to plum where it breaks, bed by bed; the level tops keep one bed's tone and weather in blotches (the bands ran over them as
   // wood grain). Film 5580682: red-brown wet and dry, near black in the hollows, a paler buff on what stands dry
-  float bed=(p.y+0.10*x.x+0.012*x.y)*24.+2.*fbm(x*1.3,3), band=fbm(vec2(bed,dot(x,vec2(0.3,0.9))),4), blot=fbm(x*2.1+vec2(4.,9.),4);
-  vec3 face=mix(vec3(0.072,0.029,0.020),vec3(0.212,0.089,0.056),smoothstep(0.28,0.72,band));
+  float bed=(p.y+0.10*x.x+0.012*x.y)*11.+2.*fbm(x*1.3,3), band=fbm(vec2(bed,dot(x,vec2(0.3,0.9))),4), blot=fbm(x*2.1+vec2(4.,9.),4);
+  vec3 face=mix(vec3(0.070,0.0215,0.0125),vec3(0.205,0.0680,0.0350), /* ((v130) redder: in the shade the sky's blue made the broken faces violet; film 5580682 has 64, 35, 25 there) */smoothstep(0.12,0.88,band));
   vec3 lev=mix(vec3(0.076,0.034,0.024),vec3(0.150,0.070,0.047),smoothstep(0.3,0.68,blot)); lev=mix(lev,vec3(0.040,0.032,0.028),0.7*smoothstep(0.52,0.68,fbm(x*3.7+1.,3)));
   vec3 bas=mix(face,lev,top)*(0.72+0.56*fbm(x*5.,4))*(0.86+0.28*noise(x*90.));
   // what the stream seldom reaches: bleached, with grey crusts of lichen
-  float dry=smoothstep(0.02,0.35,dz); bas=mix(bas,mix(vec3(0.125,0.103,0.085),vec3(0.215,0.190,0.165),smoothstep(0.35,0.65,blot))*(0.75+0.5*fbm(x*6.,4)),0.75*dry);
+  float dry=smoothstep(0.02,0.35,dz)*(0.3+0.7*top); /* (v130: the broken faces stay red-brown, only level tops bleach) */ bas=mix(bas,mix(vec3(0.125,0.103,0.085),vec3(0.215,0.190,0.165),smoothstep(0.35,0.65,blot))*(0.75+0.5*fbm(x*6.,4)),0.75*dry);
   float li=smoothstep(0.60,0.66,noise(x*31.)*0.55+0.45*noise(x*13.+3.))*dry; bas=mix(bas,vec3(0.28,0.29,0.25),0.5*li);
   // pebbles of the pool: greyer and paler than the ledges
   float id, core, gr=smoothstep(3.75,4.3,x.x)*smoothstep(0.30,0.20,p.y)*(1.-dry); bas=mix(bas,mix(vec3(0.060,0.044,0.033),vec3(0.130,0.100,0.073),fbm(x*11.,3))*(0.7+0.6*noise(x*23.)),0.7*gr);
+  // (v130) the blocks on the bar are other rock: ochre and tan beside rust and brown grey, as in film 5580682, each in its own tone
+  float rb=0.6, sh=stones(x); if(sh>p.y-0.02 && gSt>=0.){ rb=0.3; float t= gSt==2. ? 0.9 : gSt>23. ? 0.62+0.36*hash12(vec2(gSt,3.1)) : hash12(vec2(gSt,7.7)); vec3 tn= t<0.38 ? vec3(0.108,0.065,0.034) : t<0.60 ? vec3(0.128,0.092,0.064) : t<0.82 ? vec3(0.150,0.062,0.036) : vec3(0.105,0.090,0.075);
+    bas=tn*(0.7+0.6*fbm(x*7.+gSt,4))*(0.88+0.24*noise(x*70.)); bas=mix(bas,vec3(0.135,0.055,0.028),0.6*smoothstep(0.55,0.72,fbm(x*4.+gSt*3.1,3))); }
   // moss and needles on the banks, from a hand above the water up; in the joints first
   float mo=smoothstep(0.10,0.55,dz+0.55*(fbm(x*2.3+7.,4)-0.5))*smoothstep(0.35,0.75,n.y)*smoothstep(0.36,0.5,fbm(x*4.1+2.,3)+0.25*smoothstep(0.3,0.9,dz));
-  alb=mix(bas,mix(vec3(0.07,0.13,0.028),vec3(0.19,0.27,0.06),fbm(x*9.,4)),0.88*mo); rough=mix(0.6,0.9,mo);
+  alb=mix(bas,mix(vec3(0.07,0.13,0.028),vec3(0.19,0.27,0.06),fbm(x*9.,4)),0.88*mo); rough=mix(rb,0.9,mo);
   vec3 g=fbmd(x*18.,3), g2=fbmd(x*55.,2); nd=normalize(n+vec3(-g.y,0.,-g.z)*0.06+vec3(-g2.y,0.,-g2.z)*0.03); }
 `;
   let L = null, P = null, POURCFG = null;

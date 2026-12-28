@@ -283,6 +283,29 @@ Small creek was eleven low steps in a row, all of one width, with small rounded 
 Before water is filled in, two sums on the bare ground tell whether it will stay in its bed: how wide each step is below the level the water will have there, and how large the opening is. For 40 litres a second an
 opening of about 0.07 m² is enough at a lip (Froude 1, 0.6 m/s).
 
+## A ledge in red rock with an amber pool (v130)
+
+Film [5580682](https://www.pexels.com/video/5580682/), a stream a few metres wide over beds of red sandstone. Median colour, 0 to 255, with the darkest and brightest tenth:
+
+| Place | median | darkest tenth | brightest tenth |
+|---|---|---|---|
+| the ledge's wet face, left | 64, 35, 25 | 48, 27, 18 | 83, 45, 32 |
+| the ledge's wet face, right | 57, 36, 25 | 30, 21, 15 | 79, 50, 38 |
+| top of the bed above, under a film of water | 80, 42, 21 | 48, 28, 11 | 108, 64, 33 |
+| pool, a hand or two deep | 89, 61, 28 | 51, 36, 21 | 113, 83, 45 |
+| pool, deep and in shade | 22, 20, 17 | 13, 13, 10 | 31, 27, 24 |
+| shallow run below the pool | 100, 73, 54 | 71, 48, 32 | 144, 119, 104 |
+| broken ochre rock in front, wet, in the sun | 190, 151, 99 | 111, 69, 26 | 239, 207, 170 |
+| broken rust rock beside it | 46, 26, 17 | 24, 12, 6 | 115, 78, 51 |
+| dry slab in the sun | 217, 192, 163 | 118, 93, 68 | 238, 212, 185 |
+
+- **The pool is amber because its water is.** The same ochre stone goes from 190, 151, 99 in the air to 89, 61, 28 under a quarter of a metre: of what red keeps, green keeps 0.7 and blue 0.3. Down and up again is about 0.6 m, so blue is
+  swallowed some 1.9 per metre faster than red and green 0.6 faster. That is water stained by leaves and peat.
+- **Below the ledge lies a pool, not a floor.** Until v129 the scene had worn rock there with a hand of water on it, and the falls' white ran out over it in a fan. In the film the white curls in a pool that a bar of broken rock holds up, and
+  between the curls one looks down to the bottom.
+- **The bar is not the ledge's own rock alone:** ochre, tan, rust and brown grey side by side. It gives the foreground its shapes.
+- **The stream has a head.** It came out of a straight line at the plot's edge, behind a log. It comes in between boulders now.
+
 ## Broken garden rock over a cobbled pool (v130)
 
 Measured on our own photo garden-fall-sharp (docs/research/films/our-own), a fall of about 1.2 m that somebody built. Most of it lies in shade. Median colour, 0 to 255, with the darkest and brightest tenth:

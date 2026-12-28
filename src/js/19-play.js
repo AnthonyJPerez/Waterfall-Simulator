@@ -104,8 +104,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       sound: { trickle: 0.2, plunge: 0.75, hiss: 0.3, pitch: 0.85 } // (Ledge falls' mix: since v125 it is a fall into a pool here too)
     },
     shoal: {
-      label: 'Rock shoals', sl: { mud: 0.5, sigK: 1, exposure: 0.74, con: 0.65, ambK: 2.2, canK: 0.3, canS: 1.2, canC: 0.35, canW: 0.12, matC: 0.8, matV: 1, matB: 2, matK: 2, matL: 0, moss: 0.05, sun: [0.42,0.80,-0.42], sunT: [1,0.97,0.9], ambT: [0.96,0.98,1.02], sunK: 1.5, hz: [0.75,0.78,0.8], hzA: 0.1, hz0: 5, hzL: 14, hzS: 0.3, glow: 0.22, glowT: 1.1, foc: 0.3, focN: 0.4, focR: 1.5, back: 0.8, glint: 4, rimK: 0.1, mirK: 1.2, sat: 0.85, vig: 0.35 }, plants: 'shoal', blurb: 'A wide stream running shallow over broken rock ledges', setup: () => SCENES.shoalWide.setup(), release: () => SCENES.shoalWide.release(), simDt: 0.0025, warm: 10, fov: 0.62,
-      tall: { eye: [7.3, 1.5, 3.7], target: [3.9, 0.55, 2.0] }, eye: [7.7, 1.5, 3.1], target: [3.6, 0.6, 2.7],
+      label: 'Rock shoals', sl: { mud: 0.5, sigK: 1, exposure: 0.74, con: 0.65, ambK: 2.2, canK: 0.3, canS: 1.2, canC: 0.35, canW: 0.12, matC: 0.8, matV: 1, matB: 2, matK: 2, matL: 0, moss: 0.05, sun: [0.42,0.80,-0.42], sunT: [1,0.97,0.9], ambT: [0.96,0.98,1.02], sunK: 1.5, hz: [0.75,0.78,0.8], hzA: 0.1, hz0: 5, hzL: 14, hzS: 0.3, glow: 0.22, glowT: 1.1, foc: 0.3, focN: 0.4, focR: 1.5, back: 0.8, glint: 4, rimK: 0.1, mirK: 1.2, sat: 0.85, vig: 0.35 }, plants: 'shoal', blurb: 'A wide stream running shallow over broken rock ledges', setup: () => SCENES.shoalWide.setup(), release: () => SCENES.shoalWide.release(), simDt: 0.0025, warm: 10, fov: 0.8,
+      tall: { eye: [7.67, 1.53, 3.34], target: [3.3, 0.55, 2.9] }, eye: [7.7, 1.5, 3.1], target: [3.6, 0.6, 2.7],
       post: { exposure: 0.8 },
       fix(t) { t[0] = clamp(t[0], 0.9, 7.2); t[2] = clamp(t[2], 1.0, 5.0); t[1] = t[0] < 3.7 ? 0.95 - 0.1 * (t[0] - 1.1) : 0.56 - 0.05 * (t[0] - 3.7); },
       box() { }, dist: [0.8, 7], rock: 0.18,
