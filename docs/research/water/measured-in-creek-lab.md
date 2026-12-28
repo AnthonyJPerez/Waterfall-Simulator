@@ -296,7 +296,10 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   still edge Rock slide's pool at 80 L/s ended in a clean cut line with small stair steps in front of dark rock, for as long as one looked; in film 128640 the fall fades into the white. Now the shooting water
   whitens over its last stretch, as torn foam that tumbles in place (`AIR_SWAY` 0.5, how far the edge sways in depths of the water behind; `chJ`, how much of it is drawn). Drawn as one tone up to where
   the edge comes half the time, it stood there like cut paper. On a steep slide that stretch starts further up than where the solver's
-  depth jumps: the pool's crest hides the lowest part of the slide, so it is counted from where the crest's level meets the slope.
+  depth jumps: the pool's crest hides the lowest part of the slide, so it is counted from where the crest's level meets the slope. **Only strong jumps do it:** none below a Froude number of 2.5 for the
+  water that shoots in, in full from 4.5 on. At first every jump did, and the gravel stream at 136 L/s, whose riffles are jumps of 1.7 to 2.5, got white puffs a hand and more across, where film 41695293
+  has none. In a flume jumps of 2.1 and 2.4 do take in air, but it is gone four depths past the edge ([Wüthrich, Shi and Chanson 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9363398/)): a few
+  centimetres there. Rock slide's foot has 2.9 to 8.8.
 - **White hills at the foot of a fall** (Rock shoals at 480 L/s, Forest creek at 296) are the wall that water worked out by depth alone makes of every jump, one or two cells wide and 47 to 66 degrees steep,
   where the steepest smooth wave has 30 degrees at its crest. What stands steeper than its bed explains is now drawn at the mean height of the water around it, 8 cells out (`slm`: from a slope of 0.5 on, in
   full from 1). Only the drawing changes, the flow keeps its own height. Cells steeper than 45 degrees in one kept moment: Rock shoals at 480 L/s 2,598 before and 396 after, Forest creek at 74 L/s 1,311 and
