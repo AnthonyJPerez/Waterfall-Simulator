@@ -69,6 +69,18 @@
   fall; about 0.35 s over smooth steel. The sheet has to be thick enough at the edge to hold such an eddy, and fast enough for its width to tear at all: none below a Weber number of 100, all of it from 500 on.
   So Dribbly stream at 0.5 L/s and Desk fountain stay glassy, and at 2 L/s (300) about half of its little fall is torn.
 - **Failed:** to ask for the thickness of the sheet where it is drawn. It gets thinner as it falls, and the left half of Ledge falls stayed glass; what counts is its thickness at the edge.
+- **From the very edge on:** the first setting let the white begin after 0.5 to 1.5 turns of those eddies, and a glassy band hung under the lip. In gorge-ledge a quarter of the sheet is white in the first tenth of
+  the fall. The eddies don't have to grow there, they arrive fully grown; 0.15 to 0.7 turns (`und: [1, 0.15, 0.7]`) looks like the film.
+
+### White on a falling sheet hangs in strings (`veilD`, for version 129)
+
+- **On film:** in 57400 (a fall of a hand's height) and gorge-ledge (a river's low ledge) the white runs in strings along the fall, 1 to 3 cm wide, straight and side by side, from the lip on. How far the marks run one way (0: none,
+  1: all): 0.71 in 57400, 0.49 in ours at 2 L/s, where the sheet looked like smoke behind glass.
+- **Why:** a stream's own swirls are long. Over a rough bed the largest are about two depths wide and 5.7 (width / depth)^0.6 depths long, 20 to 35 in our streams
+  ([Cameron, Nikora and Stewart 2017](https://www.cambridge.org/core/product/1EDFAB52E0CC9BE4B8803B2305169117/core-reader)). Over the edge a mark keeps its width and gets longer with the speed.
+- **How long it lasts:** until the sheet's own swirls, a tenth of its speed, have turned over once and made round marks of it: the small ones first. Where those swirls can't beat surface tension (137 u q below 2.5 to 5.5) it lasts all
+  the way down. So Dribbly stream's fall is strings from lip to pool, and Ledge falls' curtain below its edge, with the round marks of before further down.
+- **Numbers:** `veilD: [4, 1]`: four times longer than wide at the edge, one turn. 8 looks like cloth. First number 0: as before.
 
 ## Water in the air
 
