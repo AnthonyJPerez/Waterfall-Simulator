@@ -120,17 +120,24 @@ float dashes(vec3 q){ vec2 l=layers(q); float a=noise(vec2(l.x*30.,l.y*6.5)), b=
 // hand to a few millimetres, mixed so that no two shreds share an edge, more of them in some patches than in others; and all of it a few millimetres deep, so the sun draws it. In place of most of
 // the rock scan, whose blotches have no direction (LAYERED: what is left of it). px: metres a dot covers; a size finer than a dot fades out. Gives the colour against the mean, w: height; dn:
 // which way the relief leans
-vec4 layerLook(vec3 q, float px, out vec3 dn){ vec2 l=layers(q); l.x+=0.010*(noise(vec2(l.y*19.+3.,l.x*27.))-0.5)+0.004*(noise(vec2(l.y*61.+3.,l.x*80.))-0.5);
-  float m=smoothstep(0.30,0.70,0.55*fbm(vec2(l.x*2.6,l.y*1.1)+7.,2)+0.45*noise(vec2(l.x*9.+2.,l.y*3.1))), fb=clamp(1.7-px*85.,0.,1.), fc=clamp(1.6-px*170.,0.,1.), fd=clamp(1.5-px*330.,0.,1.);
-  vec3 r=noised(vec2(l.x*13.+4.,l.y*4.2)), a=noised(vec2(l.x*37.,l.y*11.)), b=noised(vec2(l.x*92.+3.,l.y*31.)), c=noised(vec2(l.x*215.+9.,l.y*84.)), e=noised(vec2(l.x*470.+5.,l.y*210.));
-  b=mix(vec3(0.5,0.,0.),b,fb); c=mix(vec3(0.5,0.,0.),c,fc); e=mix(vec3(0.5,0.,0.),e,fd);
-  vec2 gc=c.yz*vec2(215.,84.), gh=0.30*a.yz*vec2(37.,11.)+0.29*b.yz*vec2(92.,31.)+0.24*gc+0.17*e.yz*vec2(470.,210.);
+// (each shred is a flat lens in space, as thin across the layers as before and as wide as it is long. Without the third direction it was drawn out like hair on every face that lies along it. n: the way the
+// face looks. A steep face is worn by water: there the layers are fainter and lie nearly flush; what is left are broad tones, as beside the fall in 128640)
+vec4 noised3(vec3 x){ vec3 i=floor(x), f=x-i, u=f*f*(3.-2.*f), d=6.*f*(1.-f); float a=hash13(i), b=hash13(i+vec3(1.,0.,0.)), c=hash13(i+vec3(0.,1.,0.)), e=hash13(i+vec3(1.,1.,0.)), g=hash13(i+vec3(0.,0.,1.)), h=hash13(i+vec3(1.,0.,1.)), k=hash13(i+vec3(0.,1.,1.)), l=hash13(i+vec3(1.,1.,1.));
+  float k1=b-a, k2=c-a, k3=g-a, k4=a-b-c+e, k5=a-c-g+k, k6=a-b-g+h, k7=b+c+g+l-a-e-h-k;
+  return vec4(a+k1*u.x+k2*u.y+k3*u.z+k4*u.x*u.y+k5*u.y*u.z+k6*u.z*u.x+k7*u.x*u.y*u.z, d*vec3(k1+k4*u.y+k6*u.z+k7*u.y*u.z,k2+k5*u.z+k4*u.x+k7*u.z*u.x,k3+k6*u.x+k5*u.y+k7*u.x*u.y)); }
+vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ vec3 l=vec3(layers(q),dot(q,vec3(-0.727,-0.682,-0.076))); l.x+=0.010*(noise(vec2(l.y*19.+3.,l.x*27.+l.z*13.))-0.5)+0.004*(noise(vec2(l.y*61.+3.,l.x*80.+l.z*43.))-0.5);
+  float st=clamp((0.85-n.y)/0.40,0.,1.), lo=l.y+0.7*l.z, m=smoothstep(0.30,0.70,0.55*fbm(vec2(l.x*2.6,lo*1.1)+7.,2)+0.45*noise(vec2(l.x*9.+2.,lo*3.1))), fb=clamp(1.7-px*85.,0.,1.), fc=clamp(1.6-px*170.,0.,1.), fd=clamp(1.5-px*330.,0.,1.);
+  const vec3 Fa=vec3(37.,10.,10.), Fb=vec3(92.,36.,36.), Fc=vec3(200.,120.,120.), Fe=vec3(430.,330.,330.);
+  vec3 r=noised(vec2(l.x*13.+4.,lo*4.2)); vec4 a=noised3(l*Fa), b=noised3(l*Fb+3.), c=noised3(l*Fc+9.), e=noised3(l*Fe+5.);
+  b=mix(vec4(0.5,0.,0.,0.),b,fb); c=mix(vec4(0.5,0.,0.,0.),c,fc); e=mix(vec4(0.5,0.,0.,0.),e,fd);
+  vec3 gc=c.yzw*Fc, gh=0.30*a.yzw*Fa+0.29*b.yzw*Fb+0.24*gc+0.17*e.yzw*Fe;
   float h=0.30*a.x+0.29*b.x+0.24*c.x+0.17*e.x, v=clamp((h-0.47+0.12*m)/0.27,0.,1.), d=pow(max(v,1e-4),1.25)*(0.62+0.38*smoothstep(0.35,0.70,c.x));
-  float g=smoothstep(0.62,0.80,0.40*b.x+0.35*c.x+0.25*e.x)*(0.25+0.75*m), big=noise(vec2(l.x*5.+1.,l.y*1.2))+0.5*noise(vec2(l.x*13.+5.,l.y*2.6))-0.75;
-  d=1.-(1.-0.80*d)*(1.-0.62*g);
-  vec2 gr=gh*(v>0.&&v<1. ? 0.037 : 0.)-0.020*r.yz*vec2(13.,4.2)-0.004*gc; gr*=1./(1.+0.8*length(gr)); // (a shred lies up to a centimetre deep)
-  dn=vec3(-0.649,0.719,-0.250)*gr.x+vec3(0.225,-0.132,-0.965)*gr.y;
-  return vec4(mix(vec3(1.40,1.39,1.37),vec3(0.28,0.250,0.215),d)*max(1.+0.62*big,0.3)*(1.-0.22*m)*max(1.+0.46*(c.x-0.5)+0.42*(e.x-0.5)+0.24*(b.x-0.5),0.3),1.-0.8*d); }
+  float g=smoothstep(0.62,0.80,0.40*b.x+0.35*c.x+0.25*e.x)*(0.25+0.75*m), big=noise(vec2(l.x*5.+1.,lo*1.2))+0.5*noise(vec2(l.x*13.+5.,lo*2.6))-0.75;
+  d=(1.-(1.-0.80*d)*(1.-0.62*g))*(1.-0.55*st);
+  vec3 gr=gh*(v>0.&&v<1. ? 0.037 : 0.)-0.020*vec3(r.y*13.,r.z*4.2,r.z*2.9)-0.004*gc; gr*=(1.-0.65*st)/(1.+0.8*length(gr)); // (a shred lies up to a centimetre deep)
+  dn=vec3(-0.649,0.719,-0.250)*gr.x+vec3(0.225,-0.132,-0.965)*gr.y+vec3(-0.727,-0.682,-0.076)*gr.z;
+  float tone=st>0. ? 1.+0.9*st*(0.6*noise3(q*2.1+3.)+0.4*noise3(q*5.3+vec3(0.,2.,0.))-0.5) : 1.;
+  return vec4(mix(vec3(1.40,1.39,1.37),vec3(0.28,0.250,0.215),d)*max(1.+(0.62-0.2*st)*big,0.3)*(1.-0.22*m)*max(1.+(0.46*(c.x-0.5)+0.42*(e.x-0.5)+0.24*(b.x-0.5))*(1.-0.35*st),0.3)*tone,1.-0.8*d); }
 // the big slab's plane: one that leans toward the viewer, steep beside the fall and gentle near the viewer
 float slabTop(vec2 p){ float x=p.x, z=p.y, sl=mix(0.92,0.34,smoothstep(3.25,4.25,z))-0.10*smoothstep(4.2,5.,z), b=max(2.9-x,0.); return TOP+0.07+0.11*(z-3.)-sl*max(x-2.9,0.)+0.26*b+0.42*max(b-1.2,0.); }
 float slabFoot(float z){ return PLV+0.10+0.10*smoothstep(3.3,4.2,z); } // (its lip's height over the pool, at least)

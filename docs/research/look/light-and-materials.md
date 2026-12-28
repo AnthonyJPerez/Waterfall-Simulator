@@ -719,6 +719,8 @@ What the film has and ours had not:
   3. The same flakes where a face lies along the layers: large flat blotches, like lichen. The layers now lean away from the viewer across every slab, so no face lies along them.
   4. What stayed: shreds of four sizes (2.7, 1.1, 0.5 and 0.2 cm thick, three times as long) added together, so that no two share an edge, with tone that runs through all greys, more shreds in some patches than in others, and a centimetre of
      relief that the sun draws. A size finer than a dot of the picture fades out.
+  5. Seen on the finished page: number 4 was worked out from two directions, across the layers and along their dip. A face that holds the third direction in space sees every shred drawn out over its whole length, as brushed fur. The shreds are now flat
+     lenses with three sizes in space (`noised3`), and on steep faces, which the film shows weathered, the layers are half as strong and broad tones take over.
   A pattern can be judged in two seconds in numpy, drawn at the film's own scale beside a cut from the film. That found 4; five-minute pictures of the whole scene found only what was wrong with 1 to 3.
 - **The light.** The sun stands high and a little to the side, so the slab is lit evenly and only cracks and hollows are black. With the sun behind the rock every face the viewer sees was in shade.
 
