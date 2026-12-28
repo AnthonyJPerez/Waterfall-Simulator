@@ -257,6 +257,11 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
     shoals, 9.5 cm in the gravel stream. Middle values, before and after: Rock shoals' front 0.97 and 0.13, the gravel stream's riffle 0.39 both.
   - Of the push of the jets behind falls and stones half counts at the surface; the rest goes on at the bed. With all of it a patch of the net stayed a metre below Rock shoals' falls (N 0.47, the riffle's 0.52). This half is fitted to those
     two places, not measured.
+  - No more stirring than a current can make itself (`TEAR_K` 0.1: k up to a tenth of its speed squared, eddies of a quarter of its speed; 1e4: any). In still pools under a fall k is 1 to 6 times the speed squared, brought down by the
+    fall, whose own bubbles are the white there. Counted as well, it strewed small hard grains over the pools between Forest creek's steps (9 cm deep, 0.2 m/s) and flecks on Desk fountain's basin (2.5 cm, 0.15 m/s). Share of slow water
+    (under 0.35 m/s) that counts as torn: new Forest creek at 15 L/s 7.3% before, 0.1% now; fast water keeps 87%, the gravel stream's riffle 87% too.
+  - The stirring a moment up the stream. An eddy that is just strong enough needs 0.065 s to lift the surface. Rock shoals at 120 L/s has a small jump on its front slab, from 3 cm at 0.9 m/s to 6 cm at 0.5 (Froude number 2 before it):
+    with the stirring on the spot, and with the gain at a low angle taken by the slope of the water, its whole front was a white feather with a sharp edge. Now it is a thin line of flecks.
   - At the edge of torn water single glints. Where N is low only the highest grains show; all of them faintly looked like a net of dashes with a hard edge.
 - **What failed before: small mirroring facets,** a tilt by chance for every dot or two. In motion it read as confetti: pale blue bits with hard edges, evenly strewn over clear water as well. The change from picture to picture, over the
   spread in time, was 0.98 (real riffles 0.75 and 0.89), and on Rock shoals' clear slab at 120 L/s the facets mirrored the trees as round green spots. Part of the photo's grain is the phone's own sharpening.

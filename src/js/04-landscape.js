@@ -839,7 +839,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   // bubbles are slower, so it thins a little on the way). Only water whose turbulence (ed) outruns the bubbles keeps them stirred
   // through; there the cloud thins by exp(-t w / depth) and never quite ends.
   const AIR_BODY1 = TEAR_LAW + `
-  uniform sampler2D uTk; uniform vec3 uStir;
+  uniform sampler2D uTk; uniform vec4 uStir;
   uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay, uEddy, uDeep, uFine, uSlo, uHide, uRise, uDrown, uToe, uSway; uniform vec2 uMrg; uniform float uKept; uniform vec4 uPourA; uniform float uPath;
   const float FULL=0.09;
   #define RISE uRise
@@ -894,7 +894,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
           if(e>q){ q=e; z=d2*UNIT; } } } }
     // ((v127) water that is stirred hard enough tears its own surface and folds air in, with no jump and no fall: a riffle over cobbles as high as it is deep. uStir.y: metres of air a second for
     // each unit above uStir.z)
-    if(uStir.y>0. && D>0.01 && V*V<28.4*D){ float h=uStir.y*max(tearN(D,V,texelFetch(uTk,c,0).a*UNIT,uStir.x,1.)-uStir.z,0.)*(1.-smoothstep(20.,28.4,V*V/D)); if(h>q){ q=h; z=0.3*D; } }
+    if(uStir.y>0. && D>0.01 && V*V<28.4*D){ float h=uStir.y*max(tearN(D,V,min(texelFetch(uTk,c,0).a*UNIT,uStir.w*V*V),uStir.x,1.)-uStir.z,0.)*(1.-smoothstep(20.,28.4,V*V/D)); if(h>q){ q=h; z=0.3*D; } }
     q*=dT; z*=q;
     // falling water, and poured water
     // ((v125) uPath: what came by here in this step took in air wherever it passed under a fall, and has lost some since. With the landing's own cells alone, water that runs three hands far
@@ -937,6 +937,10 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
     float hA=uHide*FULL*fs*air*cl, r=1.-(1.-g)*exp(C>0.02 ? -max(500.*C*D,uKept*hA) : -hA); air=max(air,1e-4);
     o=vec4(r,C>0.02 ? r : g,cl/D,C>0.02 ? -air : air);
   }`;
+  // ((v129) a current tears its own surface with no more stirring than it can make itself: k up to this many times its speed squared (eddies of a quarter of its speed). In a riffle over cobbles it stays below that.
+  // In a still pool under a fall it is one to six times the speed squared, brought down by the fall, and the fall's own bubbles are what is white there: small hard grains lay on the pools between Forest creek's
+  // steps and on Desk fountain's basin. window.TEAR_K = 1e4: any amount, as before)
+  L.tearK = window.TEAR_K ?? 0.1;
   L.airStir = window.AIR_STIR ?? [0.004, 0.7]; // ((v127) air that stirred water folds in: metres a second, from how torn on; first 0: none, as before. With [0.008, 0.5] the riffle was as white as in our photo, but a flat white patch lay on Rock shoals' front slab)
   L.airLand = window.AIR_LAND ?? 0.85; // (how much air a landing takes in, of the rule above AIR_BODY1)
   L.airLay = window.AIR_LAY ?? 2.5; // (how long foam lasts on the water, seconds; 0: only the bubbles that are still in the water count as white)
@@ -1008,7 +1012,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   const air1 = E.tex(1, 1, { fmt: 'rgba32f', nearest: true }); let still = null; L.surfCur = null; // (the look hands over the current at the surface)
   L.airStep = function (dt) {
     if (!pAir || !(dt > 0)) return;
-    E.pass(pAir, { uTk: L.tkTex(), uStir: [L.gn2, ...L.airStir], uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uToe: L.airToe, uSway: L.airSway, uMrg: [L.airMrg / L.bubW(), L.airTear], uHide: 1500 / L.bubW(), uKept: window.AIR_KEPT ?? 1, uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uPath: window.AIR_PATH === 0 ? 1 : Math.max(1, Math.min(4, Math.round(60 * dt * Math.sqrt(cfg.unit || 1)))) /* ((v125) window.AIR_PATH = 0: as before) */, uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
+    E.pass(pAir, { uTk: L.tkTex(), uStir: [L.gn2, ...L.airStir, L.tearK], uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uToe: L.airToe, uSway: L.airSway, uMrg: [L.airMrg / L.bubW(), L.airTear], uHide: 1500 / L.bubW(), uKept: window.AIR_KEPT ?? 1, uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uPath: window.AIR_PATH === 0 ? 1 : Math.max(1, Math.min(4, Math.round(60 * dt * Math.sqrt(cfg.unit || 1)))) /* ((v125) window.AIR_PATH = 0: as before) */, uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
       uAirBoil: window.AIR_BOIL !== undefined ? window.AIR_BOIL : cfg.airBoil !== undefined ? cfg.airBoil : 1 }, L.air.b); // ((v71) the boil: 0 for v70's air
     L.air.swap(); L.airNew = false;
   };
