@@ -216,7 +216,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   // the sill and all rock the water has run over for long is brown with algae; under the pool it is olive to yellow
   float under=smoothstep(0.02,-0.05,p.y)*step(up,0.35)*step(x.x,9.), sill=(1.-onB)*step(up,0.05)*step(x.x,lipX(x.y)+0.3);
   // ((v124) paler toward the edge, which the wall under it takes its colour from: ochre in the photo, where it was nearly black here)
-  a=mix(a,mix(vec3(0.20,0.165,0.105),vec3(0.46,0.385,0.265),smoothstep(0.32,0.04,lipX(x.y)-x.x))*(0.6+0.8*fbm(x*9.,4)),0.75*sill*step(0.02,p.y));
+  a=mix(a,mix(vec3(0.20,0.165,0.105),vec3(0.62,0.545,0.44),smoothstep(0.32,0.04,lipX(x.y)-x.x))*(0.6+0.8*fbm(x*9.,4)),0.75*sill*step(0.02,p.y));
   a=mix(a,vec3(0.200,0.190,0.100)*(0.65+0.7*fbm(x*7.+id*9.,4)),0.72*under*onB);
   // the pool's stones
   if(up<0.05 && x.x>lipX(x.y) && onB<0.5){ float ph=poolBed(x,pid,pe), pr=fract(pid*13.1); vec3 peb= pr<0.35 ? vec3(0.30,0.285,0.24) : pr<0.65 ? vec3(0.20,0.195,0.175) : pr<0.85 ? vec3(0.27,0.21,0.14) : vec3(0.38,0.36,0.31); a=peb*vec3(0.66,0.66,0.50)*(0.75+0.4*fbm(x*21.+pid*40.,3))*(0.5+0.5*smoothstep(1.,0.7,pe)); a=mix(a,vec3(0.56,0.505,0.425)*(0.7+0.6*fbm(x*9.+4.,4)),smoothstep(0.,0.05,p.y)); }
