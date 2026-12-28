@@ -188,14 +188,16 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   float warm=smoothstep(0.42,0.,dz-0.40*(fbm(x*2.2+3.,3)-0.4))*mix(0.35,1.,nf); bas=mix(bas,bas*vec3(1.12,0.84,0.56),0.8*warm);        // iron where it is often wet
   bas*=1.-0.8*sh.y;
   // the water's own rock: smooth, with a dark amber skin. (In 128640 dry rock is 166, 154, 143 as shown, the slab under a thin sheet 107, 91, 75, the wet strip beside it 48, 33, 14)
-  float wl=p.y-mix(TOP+0.04,PLV,smoothstep(X0,X0+0.12,x.x)), low=max(1.-smoothstep(0.06,0.30,wl+0.10*(fbm(x*4.+21.,3)-0.5)),nf*smoothstep(0.30,0.,dz)); /* (how near the water's level: a slab that stands a metre over the pool is dry and pale to its foot, though its foot is at the water) */
+  float wl=p.y-mix(TOP+0.04,PLV,smoothstep(X0,X0+0.12,x.x)), low=max(1.-smoothstep(0.06,0.30,wl+0.10*(fbm(x*4.+21.,3)-0.5)),nf*smoothstep(0.12,0.02,dz)); /* (how near the water's level: a slab that stands a metre over the pool is dry and pale to its foot, though its foot is at the water) */
   float trough=(1.-smoothstep(-0.05,0.10,dz))*(1.-dry)*low;
   vec3 worn=mix(vec3(0.019,0.015,0.011),vec3(0.054,0.044,0.031),fbm(x*4.,4))*(0.9+0.2*noise(x*60.));
   worn=mix(worn,worn*vec3(1.08,0.74,0.42),0.6*smoothstep(0.42,0.66,fbm(x*3.+5.,3)));
   // the face the water falls over, and its foot: brown algae and iron, much paler than the pool's rock (128640: 107, 91, 75 behind the sheet)
-  float face=exp(-(x.x-3.45)*(x.x-3.45)*5.); worn=mix(worn,mix(vec3(0.26,0.150,0.066),vec3(0.52,0.360,0.200),smoothstep(0.3,0.7,0.6*noise(vec2(x.y*17.,x.x*2.))+0.4*fbm(x*5.+3.,3))),0.9*face);
+  float stp=smoothstep(0.80,0.50,n.y)*smoothstep(PLV-0.10,PLV+0.04,p.y), face=max(exp(-(x.x-3.45)*(x.x-3.45)*5.),stp); worn=mix(worn,mix(vec3(0.26,0.150,0.066),vec3(0.52,0.360,0.200),smoothstep(0.3,0.7,0.6*noise(vec2(x.y*17.,x.x*2.))+0.4*fbm(x*5.+3.,3))),0.9*face);
+  // ((v129) the upright rock on both sides of the fall, dry but for spray: brown and bright in 128640, 130, 119, 109 as shown; ours was 68, 55, 40)
+  bas=mix(bas,mix(vec3(0.190,0.150,0.108),vec3(0.340,0.290,0.222),smoothstep(0.25,0.75,0.5*band+0.5*fbm(vec2(fo*3.,p.y*4.)+13.,4))),0.7*stp*smoothstep(0.75,0.15,dz)*smoothstep(2.6,3.2,x.x));
   bas=mix(bas,worn,0.85*trough);
-  bas*=1.-0.68*(1.-smoothstep(0.0,mix(0.05,0.20,nf)+0.25*nf*fbm(x*3.,3),dz))*(1.-trough)*low;                                 // damp beside it
+  bas*=1.-0.62*(1.-smoothstep(0.0,mix(0.05,0.07,nf)+0.10*nf*fbm(x*3.,3),dz))*(1.-trough)*low; // damp beside it ((v129) a hand's width, not half a metre: in 128640 the rock beside the fall is brown but bright, 130, 119, 109 as shown, and ours was 68, 55, 40)
   // moss where it is flat, damp and away from the current; leaves in the hollows of the banks
   float flat1=smoothstep(0.8,0.96,n.y);
   float mossy=max(flat1*smoothstep(0.60,0.70,fbm(x*1.9+2.,4))*smoothstep(0.7,1.2,dz),0.7*sh.y*smoothstep(0.5,0.65,noise(x*2.3+4.))*smoothstep(0.3,0.6,dz))*smoothstep(PLV+0.04,PLV+0.12,p.y);
