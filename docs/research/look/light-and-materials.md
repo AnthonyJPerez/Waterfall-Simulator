@@ -298,11 +298,13 @@ The gravel stream was three threads of water a hand deep that split round low ba
 ## A mossy creek half a metre wide (v128)
 
 Forest creek was a stream three metres wide at 74 litres a second, seen from ten metres away: its stones, leaves and white water were all too small in the picture to be looked at. The owner's film
-[creek-through-ferns](../films/our-own/README.md) stands at the edge of a creek one can step across. The scene is that kind of place now: 6.4 x 4.8 m, 15 litres a second, a bed about half a metre wide that comes down 1.7 m in thirteen steps
-of 5 to 20 cm, between stones under thick moss, ferns, driftwood and bare soil with leaves.
+[creek-through-ferns](../films/our-own/README.md) stands at the edge of a creek one can step across. The scene is that kind of place now: 6.4 x 4.8 m, 15 litres a second, a winding bed 0.24 to 0.9 m wide that comes down 1.7 m in twelve steps
+of 6 to 25 cm, between stones under thick moss, ferns, driftwood and bare soil with leaves.
 
-- **Many small steps, not a few falls.** In the film no step is higher than a hand, and the water never comes to rest between them. The bed is a line of points (place, half width) with thirteen lips across it, each askew and broken, and two or
-  three stones wedged in each lip. Between them it falls a little, so the pools are short.
+- **Many small steps, not a few falls, and no two alike.** In the film no step is higher than a hand is long, and the water hardly comes to rest between them. Our first bed had that and still looked wrong: thirteen steps 0.47 m apart (give or take
+  0.05), each lip straight across a bed of one width, on a line that strayed 6 cm from straight. That is a staircase. In the film the water winds, narrows to a thread between a log and a stone, parts round stones and widens again, and hardly
+  any lip crosses the whole creek. The bed now has two bends (`BEND`) inside a valley that runs straighter, a width that goes from 0.24 to 0.9 m (`WIDE`), and steps 0.2 to 0.9 m apart (`FALLS`): each lies at its own angle, many come in two
+  halves with one further on than the other, each lip is tilted by up to 5 cm so that the water takes one side, and between some of them the bed slopes instead of rising to the next lip.
 - **Medians as shown (of 255) in the film:** moss in the light 118, 134, 68, in shade 53, 59, 31, on a branch 105, 113, 56; white water 165, 177, 200, the clear run 124, 122, 136; fern in the light 102, 119, 90; driftwood 111, 100, 84; pale
   stone 170, 175, 167; soil under leaves 103, 94, 85.
 - **White, grey and clear** (lighter than 170, 105 to 170, darker or coloured; eleven moments of the film): the steep run in the middle 32, 39, 29%, the flatter run in front 16, 45, 39, the foot of one drop of 15 cm 13, 27, 60. White turns to grey within
@@ -314,8 +316,19 @@ of 5 to 20 cm, between stones under thick moss, ferns, driftwood and bare soil w
   list).
 - **The light in the film is cool, and lies on both banks but not on the steps.** With the scene's first light (low sun from one side, a sky hardly blue) every thing in our picture had a third to a half too little blue beside red, and the left
   bank, which faces away from the sun, was black. The sun stands higher now, the sky's light is stronger and bluer, and the leaf shade (`canX`, `canZ`) is put where it covers the steps and leaves dapples on the banks. Whole picture, film and ours:
-  mean 118, 117, 99 and 116, 112, 88; saturation 0.29 and 0.32. A strip of open sky over the bed (`SKY_LANE`) is what the shaded water mirrors.
-- **White, grey and clear in our picture** (at 15 litres a second, one moment, in percent; the film's in brackets): steep run in the middle 36, 33, 29 (32, 39, 29); run in front 36, 29, 34 (16, 45, 39); tallest step with its foot 74, 15, 10 (13, 27, 60). The tall steps are too white still: in the film a sheet tears into threads with grey between them.
+  mean 118, 117, 99 and 116, 114, 89; saturation 0.29 and 0.32. A strip of open sky over the bed (`SKY_LANE`) is what the shaded water mirrors.
+- **White, grey and clear in our picture** (at 15 litres a second, one moment, in percent; the film's in brackets): steep run in the middle 20, 42, 37 (32, 39, 29), run in front 36, 29, 33 (16, 45, 39), tallest step with its foot 47, 31, 20
+  (13, 27, 60). On the first, even bed the tallest step had 74, 15, 10: half the cure for too much white was the bed. A lip in two halves with a tilt lets most of the water down one side, and what is thin there stays clear.
+- **How wide the water is:** nine tenths of the flow pass within 20 to 77 cm at 15 litres a second and 40 to 95 cm at 60. It runs at 0.6 to 1.2 m a second on the steps and 0.4 to 0.6 in the wide places,
+  at 60 litres 1.1 to 1.5 and 0.7.
+
+## What stands behind small falls (v128)
+In the owner's photographs of small water ([leafy-creek, gorge-ledge, creek-through-ferns](../films/our-own/README.md)) no bare trunk reaches the ground behind it. A thicket a metre or two high stands there: sword ferns in front, salal and
+huckleberry behind them, hemlock and cedar saplings, now and then a bigger bush, and the trunks begin above it, in shade. Our four scenes with big trees (Garden falls, Ledge falls, Small creek, Rock shoals) had trunks up to a metre thick four to
+eight metres behind the falls and bare ground between them, which read as a row of brown boards.
+
+- About sixty plants stand there now, half of them ferns (110 triangles each); salal has the most triangles for its size (800), so there are eight. All together 14,000 to 22,000 triangles more, drawn only while the view turns.
+- They keep out of the water at the scene's normal flow, and of each other by about half their width. Where the ground behind the rocks is lower than the rocks (Ledge falls) they have to be taller, up to 3 m, to be seen at all.
 
 ## Rocks that are laid by hand (v126)
 
@@ -349,7 +362,8 @@ Rock slide after film [128640](https://www.pexels.com/video/128640/): a pool on 
   right 106, 99, 89. The first version had 213, 211, 207, one tone over a whole slab, and streaks eleven times as long as wide, which read as brush strokes from 2.5 m and as
   fur on the walls of the cracks. Now 170, 166, 147 (121 to 198): the tone goes from slab to slab (`bas`) and within each, no streak is more than three times as long as wide,
   and the relief of the dry banks is as coarse. Rock in the shade beside the fall: 36, 31, 26 before, 71, 58, 47 now, half from the paint, half from the sky's light (`ambK` 4.4,
-  before 3.2).
+  before 3.2). On a real card the slabs still came out a little pale (178, 173, 165 and 170, 163, 149; the clip's 166, 156, 143 and 159, 148, 136), so since v128 the sun gives a
+  fifth less and the sky a tenth more (`sunK` 0.98, `ambK` 4.9): same boxes in the container 164, 159, 151 to 158, 153, 146 and 147, 144, 120 to 135, 133, 111.
 
 ## Rock in the shade gives back what lies across from it (v125)
 
