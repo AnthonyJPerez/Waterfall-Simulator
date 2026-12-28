@@ -241,7 +241,80 @@ void main(){ ivec2 b=ivec2(gl_FragCoord.xy)*uK; vec4 a=vec4(0.);
   for(int j=0;j<8;j++) for(int i=0;i<8;i++){ if(i>=uK||j>=uK) continue; ivec2 c=b+ivec2(i,j); vec4 s=texelFetch(uState,c,0);
     a+=vec4(s.x,s.x*s.y,s.x*s.z,texelFetch(uB,c,0).r+s.x); }
   o=a/float(uK*uK); }`);
+    mkEarth();
   };
+  // ((v129) Loose earth: what Pile heaps up is earth, and water carries earth off. A bank or a dam of it held back any water for ever, also when it ran over. Now a map of the
+  // water's cells keeps how thick loose earth lies (eaA, x; y: how much the ground has changed there since the picture's ground last took it over; z: what was washed out in this step; w: what the
+  // water's own bed has yet to take over), and every fifth of a second:
+  // - the water moves the grains at its bed by the shear on them, u*^2 = g n^2 U^2 / h^(1/3) with n = d^(1/6) / 21.1 of the grains alone (Strickler), and past Shields' limit of 0.047, less
+  //   where the bed falls with the flow, it carries 8 (theta - limit)^1.5 sqrt(1.65 g d^3) cubic metres a second for each metre of width (Meyer-Peter and Mueller 1948);
+  // - what more comes into a cell than goes out stays there (Exner), so the earth lies as a bar further down;
+  // - and what stands too steep slides: under water at 40 degrees, as broken grit does, damp above it at 50. (It was 32 under water, and a dam sank by a tenth while its pool filled, long before any water ran over it.)
+  //   The last layer, one grain thick (hc), sticks to any slope, as damp earth does: a pull between the grains of 50 Pa holds 3 mm on an upright wall. Without it the rock under a dam's crest came out, as a dark hole.
+  // What a tool heaps up stands at up to 58 degrees, so new earth comes to rest at once, at the slope it can keep when it gets wet (uM 2: only sliding), and then lies still until water carries it off.
+  // The water's bed follows at once, which costs next to nothing. The picture's ground with its shadows and plants follows when 3 mm have come together, half a second apart at least, for that is a whole
+  // new picture of it. Where earth is washed out the water turns brown (L.earth.mud, S.stir in 18-look.js).
+  // The scene's own ground, dropped rocks and packed earth (Pack) are firm. window.EARTH = [grain in metres, slope it stands at under water, and above]; 0: earth holds for ever, as before)
+  const EAR = window.EARTH === 0 ? null : window.EARTH || [0.003, 0.84, 1.2], eaU = cfg.unit || 1; let pEaO = null, pEaQ = null, pEaM = null, pEaT = null, pEaZ = null, pEaB = null, pEaR = null, eaBd = null, eaA = null, eaB = null, eaQ = null, pEaC = null, eaS = null, eaOn = false, eaT = 0, eaAsk = false, eaDue = false, eaAge = 0, eaNew = 0;
+  const EAH = `#version 300 es
+precision highp float; precision highp sampler2D;
+in vec2 vUV; out vec4 o; uniform sampler2D uE, uS, uB, uQ, uFine; uniform vec4 uBrush, uEa, uEb; uniform vec2 uDomain; uniform int uM;
+`;
+  const mkEarth = () => {
+    if (pEaO || !EAR) return;
+    // what a tool does to it. uM 1 Pile (its very mound), 2 Pack (firm), 3 a hollow dug, 4 a rock (nothing loose is left under it)
+    pEaO = E.program(EAH + `float th(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
+float tn(vec2 x){ vec2 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(th(i),th(i+vec2(1,0)),f.x),mix(th(i+vec2(0,1)),th(i+vec2(1,1)),f.x),f.y); }
+void main(){ vec4 e=texelFetch(uE,ivec2(gl_FragCoord.xy),0); vec2 p=vUV*uDomain, q=p/uBrush.z; float d=length(p-uBrush.xy)/uBrush.z, w=d<1. ? (1.-d*d)*(1.-d*d) : 0.;
+  if(uM==1) e.x+=max(uBrush.w*w*(0.75+0.5*(0.65*tn(q*3.)+0.35*tn(q*7.+5.3))),0.); else if(uM==2) e.x*=1.-clamp(uBrush.w*w,0.,1.);
+  else if(uM==3) e.x=max(e.x+uBrush.w*exp(-2.2*d*d),0.); else if(d<0.95) e.x=0.;
+  o=e; }`);
+    // what the water carries out of a cell to the next in this step, as a height over the cell (scene units), along x and z. uEa: metres in a scene unit, g n^2 of the grains, 1 / (1.65 g d), seconds; uEb: a cell in metres,
+    // the slope loose earth stands at under water, damp, and 8 sqrt(1.65 g d^3) with the gaps between the grains
+    pEaQ = E.program(EAH + `void main(){ ivec2 c=ivec2(gl_FragCoord.xy), N=textureSize(uE,0)-1; o=vec4(0.); float x=texelFetch(uE,c,0).x*uEa.x; vec4 s=texelFetch(uS,c,0); float D=s.x*uEa.x, V=length(s.yz)*sqrt(uEa.x);
+  if(x<1e-5 || D<4e-4 || V<0.02) return; vec2 v=normalize(s.yz);
+  vec2 g=vec2(texelFetch(uB,min(c+ivec2(1,0),N),0).r-texelFetch(uB,max(c-ivec2(1,0),ivec2(0)),0).r,texelFetch(uB,min(c+ivec2(0,1),N),0).r-texelFetch(uB,max(c-ivec2(0,1),ivec2(0)),0).r)*uEa.x/(2.*uEb.x);
+  float t=uEa.y*V*V/pow(max(D,0.003),0.3333)*uEa.z, t0=0.047*clamp(1.+dot(v,g)/uEb.y,0.15,1.6), a=uEb.w*pow(max(t-t0,0.),1.5)*uEa.w/uEb.x; if(a<=0.) return;
+  a=min(a*min(1.,x/0.006),0.4*x/(abs(v.x)+abs(v.y))); o=vec4(a*v/uEa.x,a/uEa.x,0.); }`);
+    // what comes in, goes out and slides
+    pEaM = E.program(EAH + `void main(){ ivec2 c=ivec2(gl_FragCoord.xy), N=textureSize(uE,0)-1; vec4 e=texelFetch(uE,c,0), q=texelFetch(uQ,c,0); float k0=uM==1 ? 0. : 1., k2=uM==2 ? 0. : 1., b=texelFetch(uB,c,0).r+k0*e.w, D=texelFetch(uS,c,0).x, m=-k2*(abs(q.x)+abs(q.y)), dx=uEb.x/uEa.x, hc=1./(16.19*uEa.z*uEa.x);
+  for(int k=0;k<4;k++){ ivec2 i=k==0 ? ivec2(1,0) : k==1 ? ivec2(-1,0) : k==2 ? ivec2(0,1) : ivec2(0,-1), n=c+i; if(any(lessThan(n,ivec2(0)))||any(greaterThan(n,N))) continue;
+    vec4 f=texelFetch(uE,n,0); m+=k2*max(-dot(texelFetch(uQ,n,0).xy,vec2(i)),0.);
+    float d=b-texelFetch(uB,n,0).r-k0*f.w, t=uM==2 || max(D,texelFetch(uS,n,0).x)*uEa.x>0.003 ? uEb.y : uEb.z, y=0.15*max(abs(d)-t*dx,0.); m+=d>0. ? -min(y,0.12*max(e.x-hc,0.)) : min(y,0.12*max(f.x-hc,0.)); }
+  float x=max(e.x+m,0.), g=x-e.x; o=vec4(x,e.y+g,k0*e.z+k2*max(-g,0.),k0*e.w+g); }`); // (uM 1: the first round of a step)
+    pEaB = E.program(EAH + `void main(){ ivec2 c=ivec2(gl_FragCoord.xy); o=vec4(texelFetch(uB,c,0).r+texelFetch(uE,c,0).w,0.,0.,1.); }`);
+    // into the ground itself, smoothly between the cells, and the count begins anew
+    pEaT = E.program(EAH + `void main(){ vec2 M=vec2(textureSize(uE,0)), p=vUV*M-0.5, i=floor(p), f=p-i; ivec2 a=ivec2(i), N=ivec2(M)-1; ivec2 k0=clamp(a,ivec2(0),N), k1=clamp(a+1,ivec2(0),N);
+  o=vec4(texelFetch(uFine,ivec2(gl_FragCoord.xy),0).r+mix(mix(texelFetch(uE,k0,0).y,texelFetch(uE,ivec2(k1.x,k0.y),0).y,f.x),mix(texelFetch(uE,ivec2(k0.x,k1.y),0).y,texelFetch(uE,k1,0).y,f.x),f.y),0.,0.,1.); }`);
+    // ((v130) its colour, over the scene's own: brown crumbs, and no moss, leaves or layers of old clay on fresh earth. In the colour map's fourth number, how rough it is, earth has 1, which tells 18-look.js (uErt))
+    pEaC = E.program(EAH + `float th(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
+float tn(vec2 x){ vec2 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(th(i),th(i+vec2(1,0)),f.x),mix(th(i+vec2(0,1)),th(i+vec2(1,1)),f.x),f.y); }
+void main(){ vec2 M=vec2(textureSize(uE,0)), p=vUV*M-0.5, i=floor(p), f=p-i, m=vUV*uDomain*uEa.x; ivec2 a=ivec2(i), N=ivec2(M)-1; ivec2 k0=clamp(a,ivec2(0),N), k1=clamp(a+1,ivec2(0),N);
+  float x=uEa.x*mix(mix(texelFetch(uE,k0,0).x,texelFetch(uE,ivec2(k1.x,k0.y),0).x,f.x),mix(texelFetch(uE,ivec2(k0.x,k1.y),0).x,texelFetch(uE,k1,0).x,f.x),f.y), w=smoothstep(0.0004,0.0016,x+0.0018*(0.6*tn(m*70.)+0.4*tn(m*190.)-0.5)); /* (one grain thick covers) */
+  float n=0.5*tn(m*9.+3.)+0.3*tn(m*31.)+0.2*tn(m*83.); vec3 c=mix(vec3(0.041,0.0312,0.0195),vec3(0.094,0.0716,0.0448),smoothstep(0.25,0.75,n)); /* (brown forest soil, about Munsell 10YR 3/2 to 4/3) */
+  vec2 t=1./vec2(textureSize(uFine,0)), g=vec2(texture(uFine,vUV+vec2(t.x,0.)).r-texture(uFine,vUV-vec2(t.x,0.)).r,texture(uFine,vUV+vec2(0.,t.y)).r-texture(uFine,vUV-vec2(0.,t.y)).r)/(2.*t*uDomain); float st=smoothstep(0.64,0.5,1./sqrt(1.+dot(g,g)))*(1.-smoothstep(0.004,0.008,x)); // (what sticks to rock steeper than 50 to 60 degrees, up to 4 mm, only sets a mark of its own, uM 1: there the rock keeps its colour, and 18-look.js draws smears on it)
+  if(uM==1 && w*st<0.5) discard; o=uM==1 ? vec4(0.,0.,0.,0.955) : vec4(sqrt(c),1.)*w*(1.-st); }`);
+    pEaZ = E.program(EAH + `void main(){ vec4 e=texelFetch(uE,ivec2(gl_FragCoord.xy),0); o=vec4(e.x,0.,e.zw); }`);
+    // 16 x 16 fields to read back: the most the ground has changed, the most loose earth, the most that is on its way, and how much was washed out on average
+    pEaR = E.program(EAH + `void main(){ vec2 T=vec2(textureSize(uE,0))/16.; vec2 b=floor(gl_FragCoord.xy)*T; vec4 m=vec4(0.); for(int j=0;j<24;j++) for(int i=0;i<24;i++){ ivec2 c=ivec2(b+(vec2(float(i),float(j))+0.5)*T/24.); vec4 e=texelFetch(uE,c,0); m=vec4(max(m.xyz,vec3(abs(e.y),e.x,texelFetch(uQ,c,0).z)),m.w+e.z/576.); }
+  o=m; }`);
+  };
+  const earthOp = op => { if (!EAR) return; const pile = op[0] === 'p'; if (!pile && !eaOn) return; const m = pile ? 1 : op[0] === 'k' ? 2 : op[0] === 'd' ? op[4] < 0 ? 3 : 4 : 0; if (!m) return;
+    if (!eaA) { const t = () => E.tex(SW, SH, { fmt: 'rgba32f', nearest: true }); eaA = t(); eaB = t(); eaQ = t(); eaS = E.tex(16, 16, { fmt: 'rgba32f', nearest: true }); }
+    if (!eaBd) eaBd = E.tex(SW, SH, { fmt: 'r32f' }); if (!eaOn) { E.clear(eaA); eaOn = true; }
+    E.pass(pEaO, { uE: eaA, uBrush: [op[1], op[2], op[3], op[4]], uDomain: cfg.domain, uM: m }, eaB); const t = eaA; eaA = eaB; eaB = t; if (pile) eaNew = 120; };
+  const earthLook = () => { eaDue = false; eaAge = 0; E.pass(pEaT, { uE: eaA, uFine: L.terr }, L.terr2); let t = L.terr; L.terr = L.terr2; L.terr2 = t; E.pass(pEaZ, { uE: eaA }, eaB); t = eaA; eaA = eaB; eaB = t; L.rebake(true); L.terrVer = (L.terrVer || 0) + 1; };
+  // after the water's steps; dt: the solver's time
+  const earthTick = dt => { if (!eaOn) return; eaT += dt * Math.sqrt(eaU); if (eaT < 0.2) return; const n = Math.min(3, Math.ceil(eaT / 0.26)), h = Math.min(eaT, 0.75) / n, d = EAR[0], ns = Math.pow(d, 1 / 6) / 21.1; eaAge += eaT; L.earthLen = eaT; eaT = 0;
+    const U = { uS: L.state.a, uB: L.simB, uEa: [eaU, 9.81 * ns * ns, 1 / (1.65 * 9.81 * d), h], uEb: [cfg.domain[0] * eaU / SW, EAR[1], EAR[2], 8 * Math.sqrt(1.65 * 9.81 * d * d * d) / 0.65], uDomain: cfg.domain };
+    for (let i = 0; i < n; i++) { E.pass(pEaQ, Object.assign({ uE: eaA }, U), eaQ); E.pass(pEaM, Object.assign({ uE: eaA, uQ: eaQ, uM: i ? 0 : 1 }, U), eaB); const t = eaA; eaA = eaB; eaB = t; }
+    if (eaNew > 0) { eaNew -= 15; for (let i = 0; i < 15; i++) { E.pass(pEaM, Object.assign({ uE: eaA, uQ: eaQ, uM: 2 }, U), eaB); const t = eaA; eaA = eaB; eaB = t; } }
+    E.pass(pEaB, { uE: eaA, uB: L.simB }, eaBd); E.copy(eaBd, L.simB);
+    if (eaDue && eaAge > 0.5) earthLook();
+    if (eaAsk) return; eaAsk = true; E.pass(pEaR, { uE: eaA, uQ: eaQ }, eaS);
+    E.read(eaS, 16, 16, b => { eaAsk = false; let top = 0, left = 0; const w = [], mud = []; for (let i = 0; i < 256; i++) { top = Math.max(top, b[4 * i]); left = Math.max(left, b[4 * i + 1]); if (b[4 * i + 2] > 0) w.push([(i % 16 + 0.5) / 16 * cfg.domain[0], ((i >> 4) + 0.5) / 16 * cfg.domain[1], b[4 * i + 2] / h]); if (b[4 * i + 3] > 0) mud.push([(i % 16 + 0.5) / 16 * cfg.domain[0], ((i >> 4) + 0.5) / 16 * cfg.domain[1], b[4 * i + 3]]); }
+      L.earth = { change: top, left, moving: w, mud }; if (L.onEarth) L.onEarth(L.earth); if (top * eaU > 0.003) eaDue = true; if (left * eaU < 1e-4 && top <= 0) eaOn = false; }, () => { eaAsk = false; }); };
+  L.earthMap = () => eaOn ? eaA : null;
   // (v64) one edit of the ground, an op (the ground tools' log entries, see the playable's ED): ['d', x, z, r, amt, seed]
   // is the edit L.edit always made (a dug hollow, amt < 0, or a dropped rock, amt > 0); ['p'|'k'|'m', x, z, r, amt, sx,
   // sz] a dab of Pile, Pack or Smooth. It is drawn from src into the spare copy, and the two swap: onto the ground
@@ -296,7 +369,7 @@ ${SEAT}    o=vec4(uBrush.x,z0+sz/sw+0.3*uBrush.w,uBrush.y,uBrush.z); } }`);
   const readRocks = () => { const ask = ++rkAsk, n = Math.min(rkN, RKN), done = a => { L.rocks = a; L.rocksN = n; L.rocksVer = (L.rocksVer || 0) + 1; };
     if (!n) { if (L.rocksN) done(null); } else E.read(rkA, RKN, 1, b => { if (ask === rkAsk) done(Float32Array.from(b)); }); };
   L.op = function (op, onBase) {
-    mkEdit(); const src = onBase ? L.base : L.terr;
+    mkEdit(); if (!onBase && eaOn) earthLook(); const src = onBase ? L.base : L.terr; if (!onBase) earthOp(op);
     if (op[0] === 'd' && op[4] > 0) layRock(op, onBase, src);
     if (op[0] === 'd') E.pass(pEdit, { uFine: src, uBrush: [op[1], op[2], op[3], op[4]], uSeed: op[5] || 0, uDomain: cfg.domain, uTime: 0, uFlow: 1 }, L.terr2);
     else E.pass(pTool, { uFine: src, uBrush: [op[1], op[2], op[3], op[4]], uTool: [TOOLN[op[0]], op[5] || 0, op[6] || 0, 0], uDomain: cfg.domain }, L.terr2);
@@ -316,7 +389,7 @@ ${SEAT}    o=vec4(uBrush.x,z0+sz/sw+0.3*uBrush.w,uBrush.y,uBrush.z); } }`);
   // copies are exact, so the undo gives back the very same heights
   L.keep = function () { if (!L.base) L.base = E.tex(TW, TH, { fmt: 'r32f' }); E.copy(L.terr, L.base);
     rkKeptN = rkN; if (rkN) { if (!rkKept) rkKept = E.tex(RKN, 1, { fmt: 'rgba32f', nearest: true }); E.copy(rkA, rkKept); } };
-  L.fromBase = function () { E.copy(L.base, L.terr); L.terrVer = (L.terrVer || 0) + 1; rkN = rkKeptN; if (rkN) E.copy(rkKept, rkA); };
+  L.fromBase = function () { eaOn = false; E.copy(L.base, L.terr); L.terrVer = (L.terrVer || 0) + 1; rkN = rkKeptN; if (rkN) E.copy(rkKept, rkA); };
   // (v64) the water's coarse read-out for the goals: GW x GH texels of K x K cells each (K = 4: 6 cm on the Small creek),
   // depth, discharge along x and z (m2/s) and surface height; cb gets them as a Float32Array (4 per texel), fail if the
   // read-back cannot be had. A few times a second, as the sound's read-out is
@@ -329,14 +402,15 @@ ${SEAT}    o=vec4(uBrush.x,z0+sz/sw+0.3*uBrush.w,uBrush.y,uBrush.z); } }`);
   };
   // (v64) the fine ground read back as heights (one float per texel, row 0 at z = 0), for the tests and the harness
   L.readTerr = function () { return new Promise((res, rej) => E.read(L.terr, TW, TH, b => { const h = new Float32Array(TW * TH); for (let i = 0; i < h.length; i++) h[i] = b[i * 4]; res({ h, TW, TH }); }, rej)); };
-  L.rebake = function () {
-    E.pass(pDown, { uFine: L.terr, uSimTexel: [1 / SW, 1 / SH], uDomain: cfg.domain }, L.simB);
+  L.rebake = function (keepBed) { // (keepBed: washed earth has changed the water's bed already)
+    if (!keepBed) E.pass(pDown, { uFine: L.terr, uSimTexel: [1 / SW, 1 / SH], uDomain: cfg.domain }, L.simB);
     E.pass(pBakeAlb, { uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, L.alb);
+    if (eaOn && pEaC) for (const m of [0, 1]) E.draw({ p: pEaC, U: { uE: eaA, uFine: L.terr, uM: m, uEa: [eaU, 0, 0, 0], uDomain: cfg.domain }, target: L.alb, blend: m ? 'dist' : 'cover' });
     E.pass(pBakeN, { uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, L.nrm);
     if (/#define TEX_LOD/.test(cfg.glsl)) { E.genMips(L.alb); E.genMips(L.nrm); }
     readRocks();
   };
-  L.regen = function () { rkN = 0; genTerr(); L.rebake(); L.terrVer = (L.terrVer || 0) + 1; }; // ((v113) and what stands on the ground follows it, as in L.op)
+  L.regen = function () { eaOn = false; rkN = 0; genTerr(); L.rebake(); L.terrVer = (L.terrVer || 0) + 1; }; // ((v113) and what stands on the ground follows it, as in L.op)
 
   // ---------- bakes: material, normal/shadow/AO, tileable detail textures ----------
   const ALB_SRC = `uniform sampler2D uTerr; uniform vec2 uTT;
@@ -1639,7 +1713,7 @@ var<workgroup> wn: atomic<u32>;
   // blocks near water allow) and at most 1/40 s of real time, choosing the number that wastes least of its last substep:
   // the passes that run once a step (the fastest wave, the clock, the sources, the lips) then run a few times a frame)
   L.steps = function (n, dt, fill) {
-    if (L.core !== 'new' || !NC1.on || NC1.merge === 0) { for (let i = 0; i < n; i++) L.step(dt); return; }
+    if (L.core !== 'new' || !NC1.on || NC1.merge === 0) { for (let i = 0; i < n; i++) L.step(dt); earthTick(n * dt); return; }
     const cm = E.comp; E.comp = E.compCan;
     const FL = L.falls && L.falls.on() ? L.falls : null, more = FL ? FL.left : 0, all0 = n; let rounds = 0, first = 0;
     NC1.ck = ''; ncFill = !!fill; // (the scene's first fill: many steps are queued before the wave can be read back, and it is speeding up)
@@ -1651,7 +1725,7 @@ var<workgroup> wn: atomic<u32>;
       stepTk(m[n] * dt, m[n]); n -= m[n];
     }
     if (more > 0) FL.more(); if (FL && rounds) FL.rounds = rounds;
-    E.comp = cm;
+    E.comp = cm; earthTick(all0 * dt);
   };
   // ((v81) one step of the same water both ways; if the one-pass step's depths are not the three-pass step's, the
   // scene is built and filled again with the three-pass step (E.kernOff), and so is every later one. Both with six substeps: the clock shortens a step whose substeps are too long, and the

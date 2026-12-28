@@ -1,5 +1,31 @@
 # Versions
 
+## v130 (28 December 2026)
+
+Small water, sixteenth part: a garden fall over broken rock and an amber stream over red sandstone. `dist/creek-lab.html` sha256 `8cc00d12cfbceb523577895f4555e582ca4376d3d81c733a69fa03be1c54a8a4`
+
+Water, in every scene (pull requests 194 and 197)
+- A fall hangs in thick strings that stay where they are, from the edge down; only the fine marks run (`K.bnd` first number 0: off). Ledge falls' strings stay longest, as on film (`K.bnW = [0.5, 1, 1]` and `K.bnd = [60, 1, 1.5, 0.3]`: as before 197).
+- The gravel stream's riffle is as white as in our photo (`window.AIR_STIR = [0.004, 0.7]`: as before).
+- Rock slide's upper fall has no patch of grains at its lip and no white ball halfway up (`K.frB` first number 0; `window.TUFT_V = 1e4`: as before).
+
+Garden falls
+- Built of leaning, broken rocks after the owner's photo garden-fall-sharp: cream, tan, iron red and slate side by side, each rock one colour, with rust seeping in along its cracks. The pool has a floor of worn cobbles on fine gravel.
+- The mist stays between the trunks behind the falls and no longer lies over the rocks, and the pool is clear enough to show each stone's own colour (`hz0`, `mud`, `watS`, `watC` of the scene).
+
+Rock shoals
+- An amber stream over beds of red sandstone, after film 5580682: beds with level tops whose shoulders have broken off, wet faces of dark rust, a mossy fallen tree and ferns behind. It is seen from the bank.
+
+Dribbly stream
+- Its water takes blue most, as water stained by leaves does. It took green most, and the pool was pink from under water (`watS`, `watC`).
+- Leaf litter lies on the slope behind the upper pool, where the pool's water was drawn on in pale stripes (`outS` 1: as before).
+
+Forest creek
+- Its white water is dimmer and a little blue, as in the shade it lies in (`wht`, `whtS`, `cldL` of the scene).
+
+Rock, in every scene
+- Fine gravel lies between a bed's stones and is no longer painted on them.
+
 ## v129 (28 December 2026)
 
 Small water, fifteenth part: two small pools seen from their banks. `dist/creek-lab.html` sha256 `d9621b0b3f57aeb2fd6a6946fdde4a61c90bafda17fdf1da055e0ca32c0fcf90`
