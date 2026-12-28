@@ -400,8 +400,11 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // off on the bed, g n^2 V^3 / D^(4/3), and what the jets behind stones and steps lose, 0.6 k^1.5 / D (TK_BODY). Gravity and surface tension hold a lump of the size l until u^2 is above
   // 0.13 g l + 1.57 s / (rho l) (Brocchini and Peregrine 2001). Lumps of a centimetre go first; in a film the eddies are no larger than half its depth, so it stays whole.
   // D: metres, V: m/s, k: m2/s2, gn2: g n^2)
+  // ((v128) but over an even bed only little of that rubbing gets up to the surface: 0.49 u*^3 / D there (Nezu and Nakagawa 1993), against V u*^2 / D in the mean, a twentieth to a fortieth. Only where the
+  // bed's grains stand up into the water, half its depth and more, do their wakes stir it through to the top (none from a fifth of it down; Nikora and others 2001). How large the grains are follows from the bed's friction, n = d^(1/6) / 21.1.
+  // Without this the clear water that slides over Rock shoals' red slab was as torn as a riffle over cobbles. gr: how much of the bed's stirring has grown up to the surface yet)
   const TEAR_LAW = L.tearLaw = `
-float tearN(float D, float V, float k, float gn2){ float e=gn2*V*V*V/pow(D,1.3333)+0.6*k*sqrt(k)/D, l=min(0.01,0.5*D); return pow(e*l,0.6667)/(1.275*l+1.146e-4/l); }
+float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, e=gr*mix(0.49*sqrt(gn2)/pow(D,0.1667),1.,smoothstep(0.2,0.5,d*d*d/D))*gn2*V*V*V/pow(D,1.3333)+0.6*k*sqrt(k)/D, l=min(0.01,0.5*D); return pow(e*l,0.6667)/(1.275*l+1.146e-4/l); }
 `; L.gn2 = 9.81 * (cfg.mann || 0.025) ** 2 * Math.cbrt(cfg.unit || 1);
   const SIMHDR = HDR + SIZE_LAW + `
   uniform sampler2D uState, uFlux, uB; uniform float uDt, uDx; uniform ivec2 uN; uniform vec4 uPour, uPourV; uniform sampler2D uImpact; uniform float uImpactK; uniform sampler2D uImpB; uniform float uMomN;
@@ -891,7 +894,7 @@ float tearN(float D, float V, float k, float gn2){ float e=gn2*V*V*V/pow(D,1.333
           if(e>q){ q=e; z=d2*UNIT; } } } }
     // ((v127) water that is stirred hard enough tears its own surface and folds air in, with no jump and no fall: a riffle over cobbles as high as it is deep. uStir.y: metres of air a second for
     // each unit above uStir.z)
-    if(uStir.y>0. && D>0.01 && V*V<28.4*D){ float h=uStir.y*max(tearN(D,V,texelFetch(uTk,c,0).a*UNIT,uStir.x)-uStir.z,0.)*(1.-smoothstep(20.,28.4,V*V/D)); if(h>q){ q=h; z=0.3*D; } }
+    if(uStir.y>0. && D>0.01 && V*V<28.4*D){ float h=uStir.y*max(tearN(D,V,texelFetch(uTk,c,0).a*UNIT,uStir.x,1.)-uStir.z,0.)*(1.-smoothstep(20.,28.4,V*V/D)); if(h>q){ q=h; z=0.3*D; } }
     q*=dT; z*=q;
     // falling water, and poured water
     // ((v125) uPath: what came by here in this step took in air wherever it passed under a fall, and has lost some since. With the landing's own cells alone, water that runs three hands far

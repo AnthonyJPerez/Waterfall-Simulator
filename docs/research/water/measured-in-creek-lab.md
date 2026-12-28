@@ -233,8 +233,8 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
 
   The photo's many tiny glints with dark gaps between them, and its blue-grey in place of our beige, come from the next two points.
 - **A grainy layer of light on torn water** (`fct`, `fcA` to `fcE`; first number of `fct` 0: none). Between the white our water was a smooth pane, because waves finer than the picture's dots were left out. In our photo of a riffle torn
-  water is a body of its own: nothing of the bed shows, it is blue-grey in the shade (111, 124, 137) and white in the sun (181, 180, 183), and it changes from one dot to the next by 0.24 to 0.32 of its light. So where N goes from 0.4
-  to 1.2 a thin layer with the light of foam, sun and sky each with its own shadow, lies on the water in grains 1.2 dots wide, and the same grain breaks up the foam there. In the gravel stream's riffle, sun only:
+  water is a body of its own: nothing of the bed shows, it is blue-grey in the shade (111, 124, 137) and white in the sun (181, 180, 183), and it changes from one dot to the next by 0.24 to 0.32 of its light. So where N goes from 0.3
+  to 1 a thin layer with the light of foam, sun and sky each with its own shadow, lies on the water in grains 1.2 dots wide, and the same grain breaks up the foam there. In the gravel stream's riffle, sun only:
 
   | | light, darkest tenth, middle, brightest tenth | red, green, blue | step to the next dot |
   |---|---|---|---|
@@ -251,6 +251,13 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
     takes 2.5 h^(7/6) / (sqrt(g) n) metres of way to come through: 9 cm for a centimetre of water. The first rule took friction where the water is. So the water that had just left Dribbly stream's still pool and sped up over the
     roots got a grey veil, where clip 57400 shows it clear as glass with the brown wood under it. Now the friction of the way behind counts, two looks half a metre back at most, never more than on the spot. The gravel stream's
     riffle gets a little darker by it (middle 131 of 255 for 144) and as grainy (0.22).
+  - Only over a rough bed. The first rule took all that rubs off on the bed as stirring at the surface, and Rock shoals' front, thin fast water over smooth red slabs, was its most torn water of all (N 0.7 to 1.2): a net of white
+    dashes lay on it, where film 5580682 shows the rock clear with a few glints. But over an even bed the surface gets 0.49 u*^3 / D of it (Nezu and Nakagawa 1993), here about a tenth to a thirtieth of the mean. Only where the grains of the
+    bed stand up through a good part of the water do their wakes stir it to the top: all of it from half the depth on, none below a fifth (after Nikora and others 2001). Their size follows from the friction, d = (21.1 n)^6: 1 cm in Rock
+    shoals, 9.5 cm in the gravel stream. Middle values, before and after: Rock shoals' front 0.97 and 0.13, the gravel stream's riffle 0.39 both.
+  - Of the push of the jets behind falls and stones half counts at the surface; the rest goes on at the bed. With all of it a patch of the net stayed a metre below Rock shoals' falls (N 0.47, the riffle's 0.52). This half is fitted to those
+    two places, not measured.
+  - At the edge of torn water single glints. Where N is low only the highest grains show; all of them faintly looked like a net of dashes with a hard edge.
 - **What failed before: small mirroring facets,** a tilt by chance for every dot or two. In motion it read as confetti: pale blue bits with hard edges, evenly strewn over clear water as well. The change from picture to picture, over the
   spread in time, was 0.98 (real riffles 0.75 and 0.89), and on Rock shoals' clear slab at 120 L/s the facets mirrored the trees as round green spots. Part of the photo's grain is the phone's own sharpening.
 - **A small creek between ferns** (`our-own/creek-through-ferns.mp4`, outlines by eye, 11 pictures; white over 170 of 255, grey 105 to 170): its steep run is 32% white, 39% grey, 29% clear, the flatter run below 16, 45, 39, the foot of a
