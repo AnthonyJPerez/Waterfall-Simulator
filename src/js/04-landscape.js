@@ -840,7 +840,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   // through; there the cloud thins by exp(-t w / depth) and never quite ends.
   const AIR_BODY1 = TEAR_LAW + `
   uniform sampler2D uTk; uniform vec4 uStir;
-  uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay, uEddy, uDeep, uFine, uSlo, uHide, uRise, uDrown, uToe, uSway; uniform vec2 uMrg; uniform float uKept; uniform vec4 uPourA; uniform float uPath;
+  uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay, uEddy, uDeep, uFine, uSlo, uHide, uRise, uDrown, uToe, uSway; uniform vec3 uMrg; uniform float uKept; uniform vec4 uPourA; uniform float uPath;
   const float FULL=0.09;
   #define RISE uRise
   vec3 A3(ivec2 c){ vec4 a=texelFetch(uAir, clamp(c,ivec2(0),uN-1), 0); float m=abs(a.a); return vec3(m, m*a.b, a.a<0. ? 0. : a.g); } // (what lies on water that shoots down rock is not on its way into the pool)
@@ -929,7 +929,12 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
     // 2.5 s. In clip 57400 the white is closed only where the trickle lands, in 358693 torn flecks lie on clear water past it. Without this it stayed closed over the whole cloud, a
     // white sheet with cut edges)
     // (half of what comes up in this step before they merge, half after: else closed foam depends on the frame rate)
-    float up=0.5*RISE*fs*FULL/0.0018*air*dT, G=max(up-log(1.-clamp(a.z,0.,0.995)),1e-6); G*=pow(1.+uMrg.y*uMrg.x*pow(G,uMrg.y)*dT,-1./uMrg.y)*exp(-dT/max(uLay,1e-3));
+    float up=0.5*RISE*fs*FULL/0.0018*air*dT, G=max(up-log(1.-clamp(a.z,0.,0.995)),1e-6);
+    // ((v129) That is a calm pool, where surface tension draws them together. Stirred water throws them against each other: two of width d within reach meet at (e d)^(1/3), so 64 sqrt(k) / D^(1/3) times a
+    // second at d = 3 mm, with e = 0.164 k^1.5 / (0.07 D). That is under one in Dribbly stream's pool, 6 in Garden falls', 50 between Forest creek's steps, whose runs stayed white from one step to the
+    // next; in creek-through-ferns they are clear and dark again within a hand or two. uMrg.z: how much more they lose for each sqrt(k) / D^(1/3). 0: as before)
+    float mt= uMrg.z>0. ? 1.+uMrg.z*sqrt(max(texelFetch(uTk,c,0).a*UNIT,0.))/pow(D,0.3333) : 1.;
+    G*=pow(1.+uMrg.y*uMrg.x*mt*pow(G,uMrg.y)*dT,-1./uMrg.y)*exp(-dT/max(uLay,1e-3));
     float g= uLay>0. ? 1.-exp(-G-up) : 0.; if(C>0.02) g=0.;
     // (water shooting down rock: g = what r says. With 0 there, the strip between it and the pool, where the map is read halfway, had too little foam: a thin dark line)
     // ((v120) That r counted only the air that the chute itself had stirred in. What a fall had just driven into the same water was carried along in the map and drawn nowhere: on a stone under a
@@ -946,6 +951,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   L.airLay = window.AIR_LAY ?? 2.5; // (how long foam lasts on the water, seconds; 0: only the bubbles that are still in the water count as white)
   L.airMrg = window.AIR_MERGE ?? 5.5; // (bubbles that touch on the water merge: this over their width in mm, per second, for the smaller they are the sooner they touch. 2.8 for Dribbly stream's 2 mm, 1.8 for the 3 mm under a high fall. 0: up to v113)
   L.airTear = window.AIR_TEAR ?? 2; // (G layers lose the rate above times G^(1 + this) a second. 1: a net of single bubbles goes nearly as fast as closed foam. 2: thick foam collapses, and what is torn loose drifts on)
+  L.airMeet = window.AIR_MEET ?? 16; // ((v129) how much sooner foam merges where the water is stirred: see mt in the step above. 0: as on a calm pool everywhere, as before)
   L.fineF = () => L.airFine * (1 - Math.exp(-L.airM / 0.6)); L.airM = window.AIR_M ?? 0.3; // (the share of fine bubbles: see slow() above. L.airM: how dense a fresh cloud is here, averaged over the depth. A thin cloud keeps a tenth of itself as fine bubbles; in a dense one they meet and join, so that their share levels off at AIR_FINE. AIR_M holds the density at one number, and AIR_FINE = 0.08 with AIR_M = 99 is the rule up to v116. The look measures it four times a second, as a mean over all bubbles in the water: 0.2 to 0.3 in Rock slide and Dribbly stream, 1.3 in Garden falls, 1.75 in Ledge falls)
   // ((v114) how wide the bubbles of a cloud are on average, mm: 1 below a jet that falls 3 cm, 3 from 30 cm on (Redor and others 2024). The same air in smaller bubbles hides more: 1 / width)
   L.bubW = () => window.AIR_WIDE ?? Math.max(1, Math.min(3, 1 + 2 * Math.log10((L.fallH ? L.fallH() : 1) / 0.03)));
@@ -1012,7 +1018,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   const air1 = E.tex(1, 1, { fmt: 'rgba32f', nearest: true }); let still = null; L.surfCur = null; // (the look hands over the current at the surface)
   L.airStep = function (dt) {
     if (!pAir || !(dt > 0)) return;
-    E.pass(pAir, { uTk: L.tkTex(), uStir: [L.gn2, ...L.airStir, L.tearK], uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uToe: L.airToe, uSway: L.airSway, uMrg: [L.airMrg / L.bubW(), L.airTear], uHide: 1500 / L.bubW(), uKept: window.AIR_KEPT ?? 1, uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uPath: window.AIR_PATH === 0 ? 1 : Math.max(1, Math.min(4, Math.round(60 * dt * Math.sqrt(cfg.unit || 1)))) /* ((v125) window.AIR_PATH = 0: as before) */, uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
+    E.pass(pAir, { uTk: L.tkTex(), uStir: [L.gn2, ...L.airStir, L.tearK], uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uToe: L.airToe, uSway: L.airSway, uMrg: [L.airMrg / L.bubW(), L.airTear, L.airMeet], uHide: 1500 / L.bubW(), uKept: window.AIR_KEPT ?? 1, uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uPath: window.AIR_PATH === 0 ? 1 : Math.max(1, Math.min(4, Math.round(60 * dt * Math.sqrt(cfg.unit || 1)))) /* ((v125) window.AIR_PATH = 0: as before) */, uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
       uAirBoil: window.AIR_BOIL !== undefined ? window.AIR_BOIL : cfg.airBoil !== undefined ? cfg.airBoil : 1 }, L.air.b); // ((v71) the boil: 0 for v70's air
     L.air.swap(); L.airNew = false;
   };
