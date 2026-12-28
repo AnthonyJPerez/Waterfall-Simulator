@@ -36,6 +36,10 @@
 - **The first centimetres of a fall are as clear as the pool behind them** (`veilC`, version 118). In front of a pool deeper than 10 to 17 cm the lip hid 92 % of the rock behind it under one blue-green
   tone, whatever the water. It now lets through exp(-1.5 σ D) for a pool D deep: 85 to 93 % for 30 cm of Small creek's water. Most of the blue-green was the mirror, though: open sky, even in a gorge, and
   small waves that added up to 0.38 of it where still water mirrors 0.05. It now mirrors the rock it faces, and the waves add in step with what the slope mirrors.
+- **A fall mirrors its surroundings blurred** (`mrS`, version 132; [0, 0]: as before). The sky in it was blurred over a cone (rms slope 0.3), the rock beside the lip was not: one ray, as in a pane of glass. With four rocks
+  dropped at Ledge falls' lip the outline of one of them stood in the white fall as a clear patch with stepped edges, 25 x 45 dots, that came and went with the slope of the water. The mirror is now four rays, each tilted by
+  0.2 and by the fall's own running pattern, and a rock that a ray only just passes counts in part. **Not the cause,** though each changed the patch: missing pieces of water, the rule for deep pools behind the lip, the
+  direction the water leaves in. **Failed:** a soft limit for one ray. The outline of a mirrored rock is sharp by itself.
 - **Water keeps its speed along an edge when it falls over it** (`LIP_V`, version 121; 0: as before). No rock stops that part of its motion, only the part across the edge changes with the depth at the
   brink. The launch kept 30% of it, so water that came over a corner aslant fell square to each of the two sides. At the end of Garden falls' front ledge that was two bundles with bare rock between
   them, thrown sideways at 0.4 to 0.8 m/s: the sheet was 55 cm wide just under its edge and 70 cm just above the pool, 40 cm lower. Now it is 44 cm wide at both heights, one curtain, as such sheets are in films 5080650 and 31201866.
