@@ -500,7 +500,7 @@ vec4 stone(vec3 p, float px, vec3 n, vec3 m, out vec3 d){ float b=-9., s=0.; vec
 vec3 tilt(vec2 g, int ax){ return ax==1 ? vec3(g.x,0.,g.y) : ax==0 ? vec3(0.,g.y,g.x) : vec3(g.x,g.y,0.); }
 // how wet the ground here is: water within a short reach of it, at about its height or above; and where the
 // particles' impact map says moving water strikes a stone, up to a few reaches above the water
-float gShine=0., gFilm=1., gRun=1.; vec3 gDn=vec3(0.); // (gRun, v122: how much of the wet came falling or splashing; the rest crept up from the water)
+float gShine=0., gFilm=1., gRun=1., gPol=0.; vec3 gDn=vec3(0.); // (gRun, v122: how much of the wet came falling or splashing; the rest crept up from the water)
 #ifdef WET_MAP
 uniform vec4 uWmK; // creep above the water (units), units a stain, a pixel's width at distance 1, 0
 float sWet(vec3 P){
@@ -594,8 +594,8 @@ void main(){
   float inP=1.; // (v79) 1 on the plot, 0 beyond it where the scene supplies no ground of its own
 #ifdef SKY_ORIGIN
   float deskO=0., deskS=1.; { vec2 c=clamp(P.xz,vec2(0.),uDomain); float oa=max(abs(P.x-c.x),abs(P.z-c.y)); deskO=step(1e-4,oa);
-    if(oa>0.){ gSkyBlur=clamp(pxw*12.,0.,1.); ab=vec4(sqrt(deskTop(P.xz,0.06+pxw*4.)*0.45),0.6); n=vec3(0.,1.,0.); nh=n; nb=n; nn.w=1.;
-      deskS=(1.-deskThings(vec3(P.x,0.002,P.z),uSunD,1.2).a)*mix(0.1,1.,smoothstep(-1.4,0.2,P.x-0.35*(P.z-3.))*smoothstep(8.6,7.4,P.z)*smoothstep(-2.6,-1.4,P.z)); nn.z=deskS; } } /* (the window's sun falls on the tray and just round it) */
+    if(oa>0.){ gSkyBlur=clamp(pxw*12.,0.,1.); vec2 dr=P.xz+ROOM; ab=vec4(sqrt(deskTop(dr,0.06+pxw*4.)*0.45),0.14); n=vec3(0.,1.,0.); nh=n; nb=n; nn.w=1.;
+      deskS=(1.-deskThings(vec3(dr.x,0.002,dr.y),uSunD,1.2).a)*mix(0.1,1.,smoothstep(-1.4,0.2,dr.x-0.35*(dr.y-3.))*smoothstep(8.6,7.4,dr.y)*smoothstep(-2.6,-1.4,dr.y)); nn.z=deskS; } } /* (the window's sun falls on the tray and just round it) */
 #endif
 #if !defined(OUT_GROUND) && !defined(SKY_ORIGIN)
   // (v79) there the colour map would only repeat its last row, in stripes: the colours just inside the edge instead,
@@ -676,11 +676,13 @@ void main(){
       c=mix(c,m,w); gFilm=1.-w; dn=mix(dn,dt*0.014,w); { vec3 mt3=mix(vec3(0.05,0.066,0.014),alb,uMat.z); tone=mix(tone,mix(mt3,vec3(dot(mt3,vec3(0.2126,0.7152,0.0722))),0.22),w); } } // ((v121) moss a little greyer: its saturation as shown was 0.65 to 0.77, 0.40 to 0.50 in the film creek-through-ferns. 0.22 at 0: as before)
     if(uSand>0.){ float kS=uSand*(1.-kM)*(uMat2.z>0.5 ? flat_*smoothstep(0.86,0.95,nb.y) : smoothstep(0.66,0.8,nb.y))*smoothstep(0.86,0.97,ab.a); // ((v80) bare sand: fine-grained, almost without relief; (v112) up to as steep as sand stands, 34 to 40 degrees: Spring pool's mounds of it had the rock's pattern)
       c=mix(c,vec4(vec3(0.92+0.16*noise3(Pm*vec3(110.,1.,110.))),0.5),kS); dn*=1.-0.9*kS; }
+    // ((v125) made things, which a scene marks with its roughness: under 0.16 no scan of rough stone on them (a desk's boards), under 0.06 a clear mirror over their colour, too (glaze, polished pebbles))
+    { float k=smoothstep(0.19,0.16,ab.a); gPol=smoothstep(0.10,0.06,ab.a); if(k>0.){ c=mix(c,vec4(vec3(1.),0.5),k); dn*=1.-k; tone=mix(tone,ab.rgb*ab.rgb,k); } }
     alb=tone*pow(max(c.rgb,1e-3),vec3(uMat.y));
     gDn=dn; n=normalize(n+dn*uMat2.y); mAO=mix(1.,smoothstep(-0.1,0.55,c.a),uMat2.w);
     // ((v121) what a film of water takes from a rough stone's light: some of what the stone sends out is thrown back at the film's upper side and has to pass the stone again. 0.565 of it leaves, so
     // a dark stone keeps 0.57 to 0.6 of its brightness (Angstrom 1925). It kept 0.35 to 0.45, and wet rock was twice too dark beside films 5301229 and 41600391. Under water as before)
-    { vec3 aw=pow(alb,vec3(1.2))*0.62; if(uWgl.x>0.) aw=mix(alb*0.565/(1.-0.435*alb),aw,smoothstep(0.005,0.03,texture(uState,uv).x*inP*UNIT)); alb=mix(alb,aw,wet); }
+    { vec3 aw=pow(alb,vec3(1.2))*0.62; if(uWgl.x>0.) aw=mix(alb*0.565/(1.-0.435*alb),aw,smoothstep(0.005,0.03,texture(uState,uv).x*inP*UNIT)); alb=mix(alb,aw,wet*(1.-gPol)); }
   } else alb*=mix(1.,0.5,wet);
   // ((v97) past the gravel stream's upstream edge the ground is stretched on from the last row, which drew it as striped sand: dry and green grass there, bare gravel left along the old channel)
   if(uMat2.z>0.5 && P.x<0.){ float g1=noise(P.xz*0.9+5.), md=smoothstep(0.3,1.6,-P.x+0.9*(g1-0.5))*smoothstep(0.1,0.7,abs(P.z-3.9)-0.25+0.8*(noise(P.xz*1.7+11.)-0.5));
@@ -712,8 +714,9 @@ void main(){
     float f1=schlick(max(dot(-rd,nf),uWgF.w),0.03)*mix(0.08,1.,smoothstep(wf.y,wf.z,rr.y)), f0=schlick(max(dot(-rd,n),uWgF.w),0.03)*mix(0.08,1.,smoothstep(wf.y,wf.z,reflect(rd,n).y)); /* ((v122) f0: what the stone's plain shape would mirror, a grey veil that lay over all of it. In films 19181145 and 13808002 wet rock is nearly black between a few sharp glints: see K.wglF) */ /* ((v122) the bed under water has no film: it was reckoned there too and then left out, and the gravel stream, nearly all bed, drew its ground half as slow again) */
     rr.y=abs(rr.y); vec3 e=skyColor(rr); e=mix(vec3(dot(e,vec3(0.2126,0.7152,0.0722))),e,0.3); /* (the light between leaves is half haze and cloud, not blue sky: 162, 163, 171 beside rock of 85, 79, 77 in 41600391) */
     col+=uWgl.x*gShine*gFilm*dry*(wf.x*min(f0,f1)+max(f1-f0,0.))*e*(CANOPY_SKY>0.5 ? mix(1.,2.5,smoothstep(0.6,1.2,e.g)) : 1.)*nn.w; } // (an open sky is as bright as it is; grains finer than a dot of the picture would only flash)
-  { vec3 nf=normalize(n+gShine*uGlt.z*gDn); /* (a film lies over the stone's grain and has its shape, only steeper: glints, not a sheet) */ vec3 rr=reflect(rd,nf); float sh=mix(0.25*wet,0.8,gShine); if(uLt2.w>0.5) sh*=mix(1.,0.08+0.92*smoothstep(0.45,0.95,rr.y),wet); /* (a wall seen from in front mirrors the dark woods across from it, not the sky) */ rr.y=abs(rr.y); sh*=1.-min(uWgl.x,1.)*gShine*gFilm;
+  { vec3 nf=normalize(n+gShine*uGlt.z*gDn); /* (a film lies over the stone's grain and has its shape, only steeper: glints, not a sheet) */ vec3 rr=reflect(rd,nf); float sh=mix(0.25*wet,0.8,gShine); if(uLt2.w>0.5) sh*=mix(1.,0.08+0.92*smoothstep(0.45,0.95,rr.y),wet); /* (a wall seen from in front mirrors the dark woods across from it, not the sky) */ rr.y=abs(rr.y); sh*=1.-min(uWgl.x,1.)*gShine*gFilm; sh=mix(sh,1.,gPol);
     sh*=uLt2.w>0.5 ? dry*schlick(max(dot(-rd,nf),0.2),0.03) : schlick(max(dot(-rd,nf),0.),0.03); if(sh>0.) col+=sh*skyColor(rr)*(uMat.x>0.5 ? 1. : 0.6)*nn.w; // ((v79) dry: not on the bed under water)
+    if(gPol*dry>0.01){ vec3 hv=normalize(SUN_DIR-rd); col+=gPol*dry*SUN_COL*nn.z*schlick(max(dot(-rd,hv),0.),0.04)*min(ggx(n,-rd,SUN_DIR,0.16),6.); }
     if(uMat.x>0.5 && gShine*dry>0.01){ vec3 hv=normalize(SUN_DIR-rd); float sc=nn.z*PI*schlick(max(dot(-rd,hv),0.),0.03), sB=ggx(n,-rd,SUN_DIR,min(uGlt.y*2.5,0.6)), sG=ggx(nf,-rd,SUN_DIR,uGlt.y); /* (a soft sheen where the stone's own shape faces the sun, and in it, not elsewhere, single glints of the film: by themselves they lay evenly over the rock, all as white, like grains of rice) */ vec3 sg=SUN_COL*sc*(uGlt.w*sB+uGlt.x*sG*smoothstep(0.05,0.5,sB)); col+=gShine*dry*sg/(1.+max(sg.r,max(sg.g,sg.b))/3.); } } // ((v75d) and the sun)
   // ((v114) water up to a centimetre or so thin that shoots down steep rock is full of bubbles too. Its surface lies in the grain of the ground's mesh there, so the water's own shader
   // doesn't draw it, and the bare wet rock in the shade of the step showed as a black slit between two streams. The bubbles send back t / (2 + t) of the sky's light, as in the veil

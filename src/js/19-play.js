@@ -16,14 +16,14 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const DEFS = {
     desk: {
-      label: 'Desk fountain', sl: { mud: 0, lipD: 0, mirC: 0.3, exposure: 1.1, ambK: 2.4, matL: 0, matU: 0, matM: 0.5, sun: [-0.7,0.5,-0.5], sunT: [1.05,0.88,0.68], ambT: [0.8,0.85,1], sunK: 2.6, canK: 0, hz: [1,0.86,0.68], hzA: 0.14, hz0: 2, hzL: 10, hzS: 0.5, glow: 0.3, glowT: 1.2, foc: 0.9, focN: 0.3, focR: 0.5, back: 1, glint: 8, rimK: 0.1, mirK: 1, gSh: [0.94,0.98,1.08], gHi: [1.08,1,0.88], con: 0.6, sat: 1.1, vig: 0.3 }, blurb: 'A tabletop fountain trickling over stones into its tray', setup: () => SCENES.tabletop.setup(), release: () => SCENES.tabletop.release(), simDt: 0.004, warm: 9, fov: 0.5, speed: 3.16,
+      label: 'Desk fountain', sl: { mud: 0, lipD: 0, mirC: 0.3, exposure: 1.1, ambK: 2.4, matL: 0, matU: 0.6, matK: 2, matR: 0.35, rokC: 0.15, matM: 0.5, sun: [-0.7,0.5,-0.5], sunT: [1.02,0.91,0.76], ambT: [0.8,0.85,1], sunK: 2.1, canK: 0, hz: [1,0.86,0.68], hzA: 0.14, hz0: 2, hzL: 10, hzS: 0.5, glow: 0.3, glowT: 1.2, foc: 0.9, focN: 0.3, focR: 0.5, back: 1, glint: 8, rimK: 0.1, mirK: 1, gSh: [0.94,0.98,1.08], gHi: [1.04,1,0.93], con: 0.6, sat: 1.1, vig: 0.3 }, blurb: 'Water running from slab to slab of slate into a glazed bowl', setup: () => SCENES.tabletop.setup(), release: () => SCENES.tabletop.release(), simDt: 0.0035, warm: 9, fov: 0.5, speed: 3.16,
       // 1 unit is 10 cm here, so for water to move at its real speed it must run sqrt(10) = 3.16 times faster than in
       // the metre-scale scenes, both the falling water (pspeed) and the stream and pool (speed). That is about 26
       // small steps a frame at 60 frames a second, so this scene may take more steps a frame than the others
       pspeed: 3.16, maxSteps: 34,
-      tall: { eye: [11, 3.3, 3.9], target: [3.4, 0.8, 3] }, eye: [8.6, 1.7, 5.2], target: [4, 0.6, 3],
+      tall: { eye: [13.66, 6.34, 3.1], target: [2.75, 0.77, 2] }, eye: [9.99, 4.03, 2.95], target: [2.75, 0.77, 2],
       post: { exposure: 0.85 }, dof: 0.035,
-      fix(t) { t[0] = clamp(t[0], 1.5, 7.5); t[2] = clamp(t[2], 1.2, 4.8); t[1] = clamp(1.3 - 0.4 * (t[0] - 2.2), 0.3, 1.2); },
+      fix(t) { t[0] = clamp(t[0], 0.8, 5.2); t[2] = clamp(t[2], 0.5, 3.5); t[1] = clamp(1.1 - 0.35 * (t[0] - 1.8), 0.3, 1.5); },
       box() { }, dist: [1.6, 12], lps: f => 0.075 * f, rock: 0.2,
       // ((v63b) ref, each scene: its first sound read-out after the fill at the normal flow, at the desktop and the phone
       // tier (after/v63b/scripts/soundref.js); used when a scene is entered with the flow slider away from normal)

@@ -121,7 +121,7 @@ A failed score goes back to a new brief. The reviewer is a fresh one because a r
 | Rock slide | 128640 | Used in the v65 look review |
 | Forest creek rapid | 372408, 271161, 85173 | Used in rounds 38 and 39 |
 | Braided stream | 8347654-braided-stream | Matched by name, not yet compared |
-| Desk fountain | 4163900-tabletop-fountain | Matched by name, not yet compared |
+| Desk fountain | 4163900-tabletop-fountain, 2089448 | Its shape since v125, see *Slate in a glazed bowl* |
 | Spring pool | Schwindebeck sand boils | Matched by name, not yet compared |
 
 ### Rules
@@ -280,6 +280,37 @@ Dribbly stream after film [57400](https://www.pexels.com/video/57400/): two moss
 - **Earth slopes into water.** The pool ended at a bare upright wall under the roots, grey and flat, with a thin blue line along its foot: the last cell of water, tipped up against the wall, mirrored the sky. A foot of dark mud with an uneven shore takes both away. Thick wet roots laid in front of the wall instead looked like potatoes.
 - **Leaves:** a quarter red, a quarter orange, a third brown and gone dark, a tenth gold; most of them in the still pool above, where they come to rest against the roots. All orange and lit alike they looked like stickers.
 - **The light is warm, the shade is not.** The film's pool bed is 71, 48, 42; ours was 59, 41, 18, because sun, ground and water each took blue away.
+
+## Every cobble its own stone (v125)
+
+The gravel stream's stones were one cream colour, and its banks looked like heaped plaster. In the owner's photo [cobble-riffle-sharp](../films/our-own/README.md) neighbours differ in hue more than in brightness.
+Medians as shown (of 255) in full sun, with red and blue against green in linear light:
+
+| Stone | As shown | Red | Blue |
+| --- | --- | --- | --- |
+| buff | 224, 209, 191 | 1.16 | 0.82 |
+| grey | 199, 193, 188 | 1.07 | 0.94 |
+| mauve | 199, 186, 183 | 1.16 | 0.96 |
+| brown | 212, 187, 162 | 1.32 | 0.73 |
+| rosy brown, half shade | 100, 87, 77 | 1.36 | 0.77 |
+| dark greenish grey, shade | 58, 56, 52 | 1.08 | 0.85 |
+
+So each cobble draws one of six hues, the pale ones between 0.16 and 0.29 of the light, one in six dark (`cobbleCol`). A dark stone that is greener than it is red grew moss: the ground shader takes green ground for moss from a margin of 5 % on.
+
+## Slate in a glazed bowl (v125)
+
+Up to v124 Desk fountain was a tray of 74 x 46 cm with a slope of rounded, rust-coloured boulders. Nothing in it said how big it was: the same picture could have been a hillside, and its few
+millimetres of water looked like a failed waterfall. Film [4163900](https://www.pexels.com/video/4163900/) shows what tells the eye "table": things whose size everybody knows.
+
+- **A round bowl with a rim**, 38 cm across, black glaze that runs brown and thin over the edge. It mirrors the window. Its outside has to slope a little (7 mm over 5 cm): the ground is a
+  height for every place, and an upright wall had no slope of its own to mirror anything with, only ragged stripes.
+- **Four slabs of slate**, each about two thirds as wide as the one below and set back, so that every one leaves a tread 3 to 6 cm deep where the water spreads before it falls again. A slab is a
+  polygon of seven unequal breaks, and its edge is six leaves that broke off at their own lines. With every leaf 4 to 5 mm farther out than the one above it, the stack became one stepped
+  mountain; the leaves may only stick out 1 to 2 cm in all.
+- **Pebbles 5 to 8 cm long**, a sixth of the bowl's width as in the film, white, cream, red-brown, grey and black with a vein, a third of them out of the water. At 3 to 4 cm they all lay under it.
+- **Made things carry no rock.** The scanned stone lay over glaze, pebbles and even the desk. A scene now marks them with a roughness no stone has: under 0.16 the scan stays off (wood), under
+  0.06 there is a clear mirror over the colour as well (glaze, polish).
+- The window's light was orange. Slate in it was brown on its shaded side and white on top.
 
 ## Bedrock worn smooth (v122)
 

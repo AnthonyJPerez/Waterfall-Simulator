@@ -1,4 +1,4 @@
-// Desk-level water feature: a slate tray on a desk, a stack of rounded stones with two small ramps, clear water over pebbles.
+// Desk-level water feature: slabs of slate stacked in a glazed bowl on a desk, water running from slab to slab, polished pebbles.
 // One scene unit is 10 cm.
 import { CK } from './07-creek-kit.js';
 import { Landscape } from './04-landscape.js';
@@ -75,10 +75,6 @@ import { SCENES } from './09-scene-forest-creek.js';
 #define MILK_GAIN 0.4
 #define SPLASH_RIPPLE 0.8
 #define STEEP_UPHILL 4.
-#define WALL_STONES 3.8
-#define WALL_SPAN0 0.22
-#define WALL_SPAN1 0.4
-#define WALL_MASK(wq) wallZone(wq)
 #define CLIFF_SMOOTH 1.
 #define AO_FINE 1.6
 #define WET_ENV 0.6
@@ -111,120 +107,48 @@ import { SCENES } from './09-scene-forest-creek.js';
 #define LIP_R 0.1
 ${CK.ROCK_GLSL}
 void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-49.); h=0.1; }
-// rounded stones packed edge to edge
-float stones(vec2 p, float sc, float hmin, float hmax, out float id){
-  vec2 wp=p+(vec2(fbm(p*sc*1.6,2),fbm(p*sc*1.6+5.2,2))-0.5)*0.4/sc;
-  vec3 v=voronoi(wp*sc); id=v.y;
-  float H=mix(hmin,hmax,fract(id*13.7));
-  float tq=1.-clamp(v.z/0.5,0.,1.); float prof=sqrt(max(1.-tq*tq,0.));
-  return H*prof*(0.76+0.34*noise(p*sc*2.1+id*7.)+0.12*(fbm(p*sc*6.+id*3.,3)-0.5));
-}
-float stonesC(vec2 p, float sc, float hmin, float hmax, out float id, out vec2 cen){
-  vec2 wp=p+(vec2(fbm(p*sc*1.6,2),fbm(p*sc*1.6+5.2,2))-0.5)*0.4/sc;
-  vec2 c; vec4 v=voronoiC(wp*sc,c); id=v.y; cen=c/sc;
-  float H=mix(hmin,hmax,fract(id*13.7));
-  // a water-worn cobble: domed right up to its crown, a little egg-shaped, lying at its own tilt
-  vec2 rel=wp*sc-c; float a=id*37.; vec2 ax=vec2(cos(a),sin(a));
-  float rr=length(vec2(dot(rel,ax)*mix(0.8,1.25,fract(id*5.1)), dot(rel,vec2(-ax.y,ax.x))))/mix(0.54,0.7,fract(id*23.3));
-  rr*=1.+0.1*(noise(p*sc*3.3+id*11.)-0.5);
-  float te=1.-clamp(v.z/0.3,0.,1.);
-  // the outline is the stone's own rounded oval; a neighbour only trims it where the two would overlap
-  float prof=pow(max(1.-rr*rr-te*te*te*te,0.),0.6);
-  vec2 g=hash22(vec2(id*91.7,3.3))-0.5;
-  return H*prof*(1.+dot(rel,g)*0.9)*(0.86+0.2*noise(p*sc*2.1+id*7.)+0.1*(fbm(p*sc*6.+id*3.,3)-0.5));
-}
-float traySd(vec2 p){ vec2 d=abs(p-vec2(4.5,3.0))-vec2(3.7,2.3)+0.7; return length(max(d,0.))+min(max(d.x,d.y),0.)-0.7; }
+// (v125) a table fountain after film 4163900: four slabs of slate stacked in a round bowl of black glaze, polished pebbles round them. One unit is 10 cm: the bowl is 38 cm across,
+// the stack 22 cm high. (Up to v124 a tray of 74 x 46 cm full of rounded boulders stood here, which could as well have been a hillside)
+#define BOWL vec2(2.9,2.)
+#define BOWL_R 1.9
+float hash1(float n){ return fract(sin(n*12.9898)*43758.5453); }
+float traySd(vec2 p){ return length(p-BOWL)-BOWL_R; }
 float faceMask(vec2 x){ return step(traySd(x),-0.2); }
-float chanZ(float x){ return 3.0+0.3*sin(x*1.9+0.4); }
-float chanH(float x){ return 1.22-0.40*smoothstep(2.6,3.25,x)-0.11*smoothstep(3.84,4.04,x)-0.44*smoothstep(4.03,4.13,x); }
-// height each bank stone sits at: a mound falling away from the channel
-float pileBase(vec2 q){ float dz=abs(q.y-chanZ(q.x)); return (chanH(q.x)+0.1+0.1*smoothstep(4.3,3.4,q.x))*smoothstep(2.2,0.55,dz)*smoothstep(1.0,1.7,q.x); }
-// the same mound without the channel's steps: stones half follow it, so neighbours do not stand as separate pillars
-float chanS(float x){ return 1.22-0.40*smoothstep(2.4,3.45,x)-0.55*smoothstep(3.6,4.5,x); }
-float pileBaseS(vec2 q){ float dz=abs(q.y-chanZ(q.x)); return (chanS(q.x)+0.1+0.1*smoothstep(4.3,3.4,q.x))*smoothstep(2.2,0.55,dz)*smoothstep(1.0,1.7,q.x); }
-float chanHW(float x){ return 0.42+0.1*sin(x*3.1)+0.12*smoothstep(3.0,3.5,x)*smoothstep(4.0,3.6,x); }
-// x: height, y: which stone set won (0 big, 1 medium), z: its id
-// a stone belongs to the pile, whole, if its centre is inside the pile's footprint: the pile's edge is then made of
-// rounded stones, never of stones sliced through
-float stoneIn(vec2 c){ float dz=abs(c.y-chanZ(c.x)); return step(c.x+0.2*dz,4.55)*step(dz,2.15)*step(0.95,c.x); }
-// a stone counts only where it actually rises: a zero from pow() is exactly zero on some graphics cards and a
-// tiny positive number on others, so the test must not hinge on it
-#define STONE_ON 1e-4
-vec3 pile(vec2 p){
-  float i6,i7,i8; vec2 c6,c7,c8; float bs=pileBaseS(p);
-  float big=stonesC(p+1.7,0.95,0.25,0.5,i6,c6)*stoneIn(c6-1.7), med=stonesC(p+9.1,1.9,0.14,0.34,i7,c7)*stoneIn(c7-9.1);
-  // small stones wedged into the gaps between the big ones
-  float sml=stonesC(p+4.4,3.7,0.07,0.17,i8,c8)*step(0.4,fract(i8*5.3))*stoneIn(c8-4.4);
-  vec3 r=vec3(0.);
-  if(big>STONE_ON){ float h=mix(pileBase(c6-1.7),bs,0.68)+big; if(h>r.x) r=vec3(h,0.,i6); }
-  if(med>STONE_ON){ float h=mix(pileBase(c7-9.1),bs,0.68)+med; if(h>r.x) r=vec3(h,1.,i7+0.5); }
-  if(sml>STONE_ON){ float h=mix(pileBase(c8-4.4),bs,0.68)-0.03+sml; if(h>r.x) r=vec3(h,2.,i8+0.25); }
-  return r;
-}
-// x: stack mask, y: flank (0 in the channel, 1 on the side stones)
-vec2 stackMask(vec2 p){
-  float dz=abs(p.y-chanZ(p.x));
-  float m=smoothstep(4.75,4.4,p.x+0.2*dz+0.12*noise(p*2.))*smoothstep(2.35,2.0,dz);
-  float hw=chanHW(p.x);
-  return vec2(m, smoothstep(hw,hw+0.22,dz+0.06*noise(p*5.)));
-}
-// pool bed: grit and gravel with pebbles of several sizes bedded into it. x: height, y: layer + stone id
-vec2 bedH(vec2 p){
-  float i1,i2,i3,i8,i9;
-  float grit=0.035+0.6*stones(p+3.3,9.,0.01,0.04,i2)+0.3*stones(p+8.8,21.,0.004,0.018,i9)+0.006*fbm(p*14.,3);
-  vec2 r=vec2(grit,3.+i2*0.99);
-  float a=stones(p,3.4,0.05,0.15,i1)*step(0.3,fract(i1*5.3)); if(a>0. && 0.035+a>r.x) r=vec2(0.035+a,fract(i1+0.37)*0.99);
-  float b=stones(p+6.6,6.2,0.04,0.11,i8)*step(0.45,fract(i8*3.1)); if(b>0. && 0.03+b>r.x) r=vec2(0.03+b,1.+i8*0.99);
-  float c=stones(p+11.,1.25,0.16,0.4,i3)*step(0.62,i3); if(c>r.x) r=vec2(c,2.+fract(i3+0.11)*0.99);
-  return r;
-}
-// one stone sitting in the fast water between the two drops, for the flow to pile against and split around
-float flowStone(vec2 p){ vec2 c=vec2(3.56,chanZ(3.56)+0.06); vec2 q=(p-c)/vec2(0.13,0.11); float r=length(q)+0.12*(noise(p*9.)-0.5);
-  return 0.15*sqrt(max(1.-r*r,0.)); }
-// where a tall steep side shows the inside of the pile (smaller stones stacked up): the faces the water falls down,
-// the back and the outer sides. The big stones beside the channel keep their own faces.
-float wallZone(vec2 q){ float dz=abs(q.y-chanZ(q.x)), hw=chanHW(q.x);
-  return step(traySd(q),-0.3)*max(smoothstep(hw+0.14,hw+0.04,dz)*smoothstep(2.5,2.7,q.x),max(smoothstep(1.7,1.5,q.x),smoothstep(1.3,1.55,dz))); }
-// what shows in the gaps between the big stones: the mound itself, packed with gravel
-float pileFill(vec2 p){ float dz=abs(p.y-chanZ(p.x)); float i9;
-  float m=smoothstep(4.62,4.3,p.x+0.2*dz)*smoothstep(2.2,1.9,dz)*smoothstep(0.9,1.2,p.x);
-  return (pileBaseS(p)-0.09+0.7*stones(p+2.9,11.,0.02,0.06,i9))*m; }
-float bankH(vec2 p){ float dz=abs(p.y-chanZ(p.x)), hw=chanHW(p.x); return (chanH(p.x)+0.1+0.12*smoothstep(2.6,2.2,p.x)+0.05*noise(p*7.))*smoothstep(hw+0.6,hw+0.3,dz)*smoothstep(1.45,1.7,p.x); }
-// the lip of the last drop is a broken stone edge, not a ruled line: it steps back in places and has shallow
-// notches worn into it, so the water gathers into ropes of different sizes instead of leaving as an even curtain
-float lipOff(float z){ return LIP_JAG*(0.7*(noise(vec2(z*6.,1.7))-0.5)*2.+0.3*(noise(vec2(z*17.,5.3))-0.5)*2.); }
-float lipNotch(float z){ return smoothstep(0.42,0.78,noise(vec2(z*9.,9.1))); }
-// the lip is a water-worn stone: it rolls over (radius LIP_R) before it drops, so the stream bends with it
-float lipFall(float x){ float t=clamp((x-4.0)/LIP_R,0.,1.); return LIP_R*(1.-sqrt(max(1.-t*t,0.)))+(0.44-LIP_R)*smoothstep(4.0+LIP_R*0.7,4.0+LIP_R*0.7+0.08,x); }
-float genTerrain(vec2 p){
-  float x=p.x, z=p.y; float sd=traySd(p);
-  float tray=0.42*smoothstep(0.05,0.0,sd)-0.36*smoothstep(-0.14,-0.22,sd);
-  // pool bed: gravel, pebbles, a few cobbles
-  float i1,i2,i3,i4,i5;
-  float bed=bedH(p).x;
-  // the stone stack with its channel
-  vec2 sm=stackMask(p);
-  float lo=lipOff(z);
-  float ch=chanH(x)+0.44*smoothstep(4.03,4.13,x)-lipFall(x+lo);
-  ch-=LIP_NOTCH*lipNotch(z)*smoothstep(3.75,4.0,x)*(1.-smoothstep(4.03,4.13,x+lo));
-  float floorH=ch-0.03*smoothstep(0.5,0.,abs(z-chanZ(x)))+0.5*stones(p+5.,4.,0.0,0.07,i4)+0.01*fbm(p*9.,3);
-  float mid=stones(p+7.,2.4,0.1,0.26,i5)*step(0.72,i5)*smoothstep(3.25,3.35,x)*smoothstep(3.7,3.6,x);
-  floorH+=mid; floorH+=flowStone(p);
-  // a gravel bank right beside the channel keeps the water in wherever the stones leave a gap
-  float side=max(max(pile(p).x,bankH(p)*sm.x),pileFill(p));
-  float flank=max(sm.y,smoothstep(2.04,1.92,x));
-  float chan=mix(bed,max(floorH,bed),sm.x);
-  float inside=mix(chan,max(side,bed),flank);
-  return mix(tray,inside,smoothstep(-0.15,-0.25,sd));
-}
+// a slab: seven straight breaks round a middle, none of them parallel (sd: how far outside its outline). Its outline is chipped, and its face is made of leaves of slate that each break off a little farther out
+// than the one above: xy its middle, r its size, a how it is turned, top the height of its top, th how thick it is
+float slabSd(vec2 q, float r, float a, float k){ float d=-9.; for(int i=0;i<7;i++){ float f=float(i), g=a+0.8976*f+0.5*(hash1(k+f)-0.5); d=max(d,dot(q,vec2(cos(g),sin(g)))-r*(0.76+0.36*hash1(k*1.7+f+9.))); } return d; }
+float chipN(vec2 p){ return 0.6*abs(noise(p*3.1)-0.5)*2.+0.3*abs(noise(p*8.3+3.)-0.5)*2.+0.1*noise(p*21.); }
+// x: height (0 beside it), y: how far inside the outline of its top
+vec2 slab(vec2 p, vec2 c, float r, float a, float top, float th, float k, float lean){ vec2 q=p-c; float sd=slabSd(q,r,a,k)+0.10*(chipN(p*0.9+k)-0.35); if(sd>0.30) return vec2(0.,-sd);
+  // the top: split along the leaves, so it lies in a few low flat steps, and leans a little towards the front
+  float y=top-lean*q.x+0.012*(noise(p*1.7+k)-0.5), st=noise(p*vec2(1.1,1.7)+k*3.); y-=0.020*smoothstep(0.55,0.575,st+0.06*(noise(p*9.)-0.5));
+  // the broken edge: six leaves, thick and thin, each broken off at its own line; between them the face slopes
+  float h=-1.; for(int i=0;i<6;i++){ float f=float(i), u=(f+0.55*(hash1(f*3.1+k)-0.5))/5.; u=clamp(u,0.,1.); float o_=0.015+0.13*u+0.075*(noise(p*vec2(1.9,2.3)+f*5.7+k)-0.45)*step(0.5,f)+0.025*(noise(p*8.7+f*3.1+k)-0.5)*step(0.5,f);
+    if(sd<o_){ h=y-th*u*0.98-0.22*max(sd-o_+0.05,0.); break; } }
+  return vec2(max(h,0.),-sd); }
+#define SLABS 4
+vec4 slabAt(int i){ return i==0 ? vec4(2.50,2.02,1.24,0.55) : i==1 ? vec4(2.28,1.90,0.88,0.80) : i==2 ? vec4(2.10,2.09,0.56,0.15) : vec4(2.02,2.,0.34,0.6); }
+vec4 slabUp(int i){ return i==0 ? vec4(0.78,0.72,14.3,0.05) : i==1 ? vec4(1.26,0.46,27.9,0.06) : i==2 ? vec4(1.68,0.40,45.1,0.07) : vec4(2.02,0.32,63.7,0.09); }
+// x: height of the stack, y: which slab, z: how far inside its top's outline
+vec3 stack(vec2 p){ vec3 r=vec3(0.,-1.,-1.); for(int i=0;i<SLABS;i++){ vec4 a=slabAt(i), b=slabUp(i); vec2 h=slab(p,a.xy,a.z,a.w,b.x,b.y,b.z,b.w); if(h.x>r.x) r=vec3(h.x,float(i),h.y); } return r; }
+// the bowl: a flat floor, a side that curves up, a round rim 5 cm above the desk, and steep outside (upright, it had no slope that could mirror anything)
+float bowlH(vec2 p){ float r=length(p-BOWL), k=clamp((r-1.38)/0.40,0.,1.), h=0.06+0.42*(1.-sqrt(max(1.-k*k,0.))); float e=(r-(BOWL_R-0.07))/0.07; h=mix(h,0.47+0.05*sqrt(max(1.-e*e,0.)),smoothstep(1.72,1.80,r)); return r>BOWL_R ? 0.47*max(1.-(r-BOWL_R)/0.075,0.) : h; }
+// polished pebbles, 5 to 8 cm long, lying in the bowl round the stack: egg-shaped, each turned its own way. x: height, y: number
+vec2 pebbles(vec2 p){ vec2 r=vec2(0.,-1.); for(int i=0;i<16;i++){ if(i==3||i==8||i==12) continue; float f=float(i), h1=hash1(f+3.1), h2=hash1(f+17.7), h3=hash1(f+41.3), h4=hash1(f+77.9);
+    float a=-2.2+f*0.30+0.16*(h1-0.5), R=1.47+0.13*(h2-0.5); vec2 c=BOWL+vec2(cos(a),sin(a))*R; float t=a+1.57+0.8*(h3-0.5), la=0.23+0.13*h4, lb=la*(0.60+0.14*h1), hh=0.78*lb;
+    vec2 q=p-c, e=vec2(cos(t),sin(t)); q=vec2(dot(q,e),dot(q,vec2(-e.y,e.x))); q.y*=1.+0.3*q.x/la*(h2-0.5); float d=dot(q/vec2(la,lb),q/vec2(la,lb)); if(d<1.){ float y=bowlH(c)+hh*0.95+hh*sqrt(1.-d)*(1.+0.1*q.x/la*(h1-0.5)); if(y>r.x) r=vec2(y,f); } }
+  return r; }
+float genTerrain(vec2 p){ float sd=traySd(p); if(sd>0.08) return 0.; float b=bowlH(p); if(sd<-0.16){ b=max(b,stack(p).x); b=max(b,pebbles(p).x); } return b; }
+// where the pump's tube ends, under the cap
+#define WELL vec2(2.02,2.0)
 void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam, float dt, float t){
-  float x=p.x; float sd=traySd(p); float dz=abs(p.y-chanZ(x));
-  if(t<0.001){ if(sd<-0.2 && B<0.3 && x>4.2) d=max(d,0.3-B); }
-  if(x>2.05 && x<2.4 && dz<0.3 && uFlow>0.01) d+=0.075*uFlow*0.001*316.23/(0.35*0.6)*dt; // ((v76) L/s to scene units^3/s: 1 / unit^2.5)
-  // the pump takes back what the ramp pours in, holding the pool at its level. It has to do that gently and evenly:
+  float sd=traySd(p);
+  if(t<0.001){ if(sd<-0.1 && B<0.3) d=max(d,0.3-B); }
+  { vec2 q=p-WELL; if(dot(q,q)<0.12*0.12 && uFlow>0.01) d+=0.075*uFlow*0.001*316.23/(3.1416*0.12*0.12)*dt; } // ((v76) L/s to scene units^3/s: 1 / unit^2.5)
+  // the pump takes back what runs into the bowl, holding the pool at its level. It has to do that gently and evenly:
   // cutting every crest above the level on every step flattened each ripple within a few centimetres
 #ifndef POOL_RELAX
-#define POOL_RELAX 0.0018
+#define POOL_RELAX 0.004
 #endif
 #ifndef POOL_SYM
 #define POOL_SYM 1.
@@ -232,14 +156,8 @@ void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam
 #ifndef POOL_LEVEL
 #define POOL_LEVEL 0.28
 #endif
-  float s=B+d; if(sd<-0.2 && x>4.6){ if(s>POOL_LEVEL) d-=min(s-POOL_LEVEL,d)*POOL_RELAX; else if(d>0.005) d+=(POOL_LEVEL-s)*POOL_RELAX*POOL_SYM; }
-  // air drawn under where the second ramp meets the pool
-  float foot=exp(-pow((x-4.3)/0.1,2.))*smoothstep(0.6,0.3,dz);
-  if(foot>0.05 && d>0.01){ float g=smoothstep(0.4,1.2,length(vel))*smoothstep(25.,150.,13736.*dot(vel,vel)*d*0.01); // ((v76) size: its Weber number, 1 unit = 0.1 m)
-    foam=max(foam,0.4*foot*g); }
-  // the falling ribbon keeps the pool surface moving: rings spread out from the foot
-  float ring=exp(-pow((x-4.4)/0.14,2.))*smoothstep(0.55,0.25,dz)*step(0.05,d)*smoothstep(0.,0.3,uFlow);
-  if(ring>0.02){ float ph=noise(p*6.)*6.283; d=max(d+0.*ring*(cos(t*21.+ph)*21.+0.6*cos(t*34.+ph*1.7)*34.)*dt,0.); }
+  float s=B+d; if(sd<-0.05 && B<0.27){ if(s>POOL_LEVEL) d-=min(s-POOL_LEVEL,d)*POOL_RELAX; else if(d>0.005) d+=(POOL_LEVEL-s)*POOL_RELAX*POOL_SYM; }
+  if(sd>0.) d=0.;
 }
 // the room around the desk. Water and wet stone mirror it, so it needs real things in it: a plain even wall
 // mirrored in rippled water is only a grey veil, while a window frame, a shelf of books and a dark doorway break up
@@ -251,7 +169,8 @@ float rboxs(vec2 q, vec2 a, vec2 b, float s){ return smoothstep(a.x-s,a.x+s,q.x)
 // stone mirror (set by the renderer); and how soft the room is drawn (the camera focuses on the fountain, so the
 // room seen past it is out of focus; its mirror image in rippled water is broken up anyway)
 #define SKY_ORIGIN
-vec3 gSkyO=vec3(4.5,0.,3.); float gSkyBlur=0.;
+#define ROOM vec2(1.6,1.) // ((v125) the room was drawn for a scene of 9 x 6 units: its places are this much farther than the scene's)
+vec3 gSkyO=vec3(2.9,0.,2.); float gSkyBlur=0.;
 vec4 gDeskP=vec4(0.);
 /* the desk's boards, 14 cm wide, running along x; q in units of 10 cm */
 vec3 deskTop(vec2 q, float sb){ float b=q.y/1.4, id=floor(b), e=abs(fract(b)-0.5)*1.4; float k=fract(sin(id*12.9898)*43758.5453);
@@ -263,8 +182,8 @@ vec4 deskThings(vec3 o, vec3 rd, float sb){ vec4 r=vec4(0.); float best=1e9;
   { vec2 c=vec2(-1.9,5.1), d=o.xz-c; float a=dot(rd.xz,rd.xz), b=dot(d,rd.xz), rr=0.42, m=length(d-rd.xz*b/a), t=(-b-sqrt(max(b*b-a*(dot(d,d)-rr*rr),0.)))/a, y=o.y+rd.y*t, s2=0.05*sb;
     float in1=smoothstep(rr+s2,rr-s2,m)*smoothstep(-s2,s2,y)*smoothstep(0.98+s2,0.98-s2,y);
     if(t>0.&&in1>0.01){ vec2 n=(d+rd.xz*t)/rr; float l=0.35+0.65*max(dot(n,normalize(vec2(-0.7,-0.5))),0.); vec3 cc=mix(vec3(0.62,0.6,0.55),vec3(0.1,0.2,0.3),smoothstep(0.3-s2,0.3+s2,y)*smoothstep(0.8+s2,0.8-s2,y))*l; r=vec4(cc,in1); best=t; } }
-  { vec3 a=vec3(-3.2,0.,-0.9), b=vec3(-1.1,0.62,1.1), iv=1./rd, t0=(a-o)*iv, t1=(b-o)*iv, lo=min(t0,t1), hi=max(t0,t1); float n=max(max(lo.x,lo.y),lo.z), f=min(min(hi.x,hi.y),hi.z);
-    float in2=smoothstep(-0.03*sb,0.03*sb,f-n); if(n>0.&&in2>0.01&&n<best){ vec3 p=o+rd*n; float top=step(0.6,p.y), up=smoothstep(0.32-0.04*sb,0.32+0.04*sb,p.y); vec3 cv=mix(vec3(0.27,0.085,0.06),vec3(0.085,0.13,0.125),up);
+  { vec3 a=vec3(-3.5,0.,-2.1), b=vec3(-1.4,0.62,0.1), iv=1./rd, t0=(a-o)*iv, t1=(b-o)*iv, lo=min(t0,t1), hi=max(t0,t1); float n=max(max(lo.x,lo.y),lo.z), f=min(min(hi.x,hi.y),hi.z);
+    float in2=smoothstep(-0.03*sb,0.03*sb,f-n); if(n>0.&&in2>0.01&&n<best){ vec3 p=o+rd*n; float top=step(0.6,p.y), up=smoothstep(0.32-0.04*sb,0.32+0.04*sb,p.y); vec3 cv=mix(vec3(0.115,0.045,0.035),vec3(0.05,0.075,0.09),up);
       float pg=(1.-top)*step(lo.x,max(lo.y,lo.z))*smoothstep(0.05,0.09,fract(p.y/0.31)*0.31)*smoothstep(0.27,0.23,fract(p.y/0.31)*0.31); cv=mix(cv,vec3(0.6,0.55,0.44),pg); r=mix(r,vec4(cv*(top>0.5 ? 1. : 0.6),1.),in2); r.a=max(r.a,in2); best=n; } }
   if(rd.y<0.){ vec2 q=o.xz-rd.xz*o.y/rd.y, a=vec2(-0.9,-1.5), b=vec2(0.85,-1.95), ab=b-a; float h=dot(q-a,ab)/dot(ab,ab), w=length(q-a-ab*clamp(h,0.,1.)), in3=smoothstep(0.045+0.03*sb,0.03,w);
     if(in3>0.01&&best>1e8){ vec3 pc=h>0.93 ? vec3(0.55,0.4,0.26) : h<0.05 ? vec3(0.55,0.22,0.2) : vec3(0.75,0.5,0.06); r=vec4(pc,in3); } }
@@ -272,7 +191,7 @@ vec4 deskThings(vec3 o, vec3 rd, float sb){ vec4 r=vec4(0.); float best=1e9;
 vec3 skyRoom(vec3 rd);
 vec3 skyColor(vec3 rd){ gDeskP=vec4(0.); vec3 c=skyRoom(rd); return mix(c,gDeskP.rgb,gDeskP.a); }
 vec3 skyRoom(vec3 rd){
-  vec3 o=gSkyO; float sb=0.06+0.5*gSkyBlur;
+  vec3 o=gSkyO+vec3(ROOM.x,0.,ROOM.y); float sb=0.06+0.5*gSkyBlur;
   // the room: walls x=-22 (books), x=+24, z=-12 (window), z=+26 (door); floor y=-8, ceiling y=21
   vec3 lo=vec3(-22.,-8.,-12.), hi=vec3(24.,21.,26.);
   vec3 tp=(mix(lo,hi,step(0.,rd))-o)/rd;
@@ -361,53 +280,21 @@ vec3 skyRoom(vec3 rd){
 }
 float canopyQ(vec2 q){ return 1.; }
 vec3 applyFog(vec3 c, vec3 rd, float t){ return mix(c, vec3(0.3,0.26,0.22), 1.-exp(-max(t-6.,0.)*0.07)); }
-vec3 stoneCol(float id, vec2 x, float warm){
-  float r=fract(id*7.31);
-  vec3 tan_=vec3(0.36,0.27,0.19), rust=vec3(0.28,0.15,0.09), cream=vec3(0.44,0.41,0.34), grey=vec3(0.25,0.25,0.26), dark=vec3(0.1,0.1,0.115), green=vec3(0.21,0.24,0.18);
-  vec3 c = r<0.2?tan_: r<0.36?rust: r<0.5?cream: r<0.74?grey: r<0.9?dark: green;
-  c=mix(c,mix(grey,green,0.4),(1.-warm)*0.45);
-  // mottling, mineral flecks, a vein now and then
-  float m=fbm(x*7.+id*31.,4); c*=0.6+0.8*m;
-  // grain and flecks are scattered round grains, turned off the texture grid so they never read as square blocks
-  vec2 xr=mat2(0.8,0.6,-0.6,0.8)*x;
-  c*=0.86+0.28*noise(xr*64.+id*5.);
-  { vec3 vf=voronoi(xr*47.+id*13.); c=mix(c,c*0.45,0.5*smoothstep(0.34,0.18,vf.x)*step(0.5,fract(vf.y*7.3))*step(0.35,fract(id*9.7)));
-    vec3 vg=voronoi(xr*58.+id*29.+7.); c=mix(c,vec3(0.6,0.58,0.53),0.3*smoothstep(0.3,0.15,vg.x)*step(0.62,fract(vg.y*5.1))*step(0.5,fract(id*4.3))); }
-  c=mix(c,rust*1.2,0.35*smoothstep(0.55,0.7,fbm(x*3.1+id*17.,3))*warm);
-  float vn=abs(fbm(x*2.3+id*9.,3)-0.5); c=mix(c,vec3(0.7,0.68,0.62),0.3*smoothstep(0.008,0.0,vn)*step(0.75,fract(id*3.7)));
-  return c;
-}
+vec3 pebbleCol(float id, vec2 x){ float r=hash1(id*3.7+1.3); vec3 c=r<0.24 ? vec3(0.62,0.60,0.55) : r<0.52 ? vec3(0.42,0.36,0.27) : r<0.68 ? vec3(0.17,0.075,0.06) : r<0.86 ? vec3(0.24,0.245,0.25) : vec3(0.06,0.06,0.065);
+  float m=fbm(x*5.+id*31.,4); c*=0.72+0.56*m; c=mix(c,c*vec3(1.1,0.92,0.74),0.6*smoothstep(0.45,0.7,fbm(x*2.6+id*17.,3)));
+  float vn=abs(fbm(x*2.1+id*9.,3)-0.5); return mix(c,vec3(0.62,0.58,0.52),0.55*smoothstep(0.014,0.002,vn)*step(0.55,hash1(id+5.5))); }
 void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd){
-  vec2 x=p.xz; float sd=traySd(x);
-  float i1,i2,i3,i4,i5,i6,i7;
-  vec2 bh=bedH(x); float lay=floor(bh.y), bid=fract(bh.y);
-  vec3 bedc=stoneCol(bid,x,lay<0.5?0.55:lay<1.5?0.45:lay<2.5?0.6:0.4);
-  if(lay>2.5){ vec3 sand=vec3(0.27,0.22,0.16)*(0.7+0.6*noise(x*60.)); bedc=mix(sand,bedc*0.85,smoothstep(0.045,0.07,bh.x)); }
-  vec2 sm=stackMask(x);
-  vec3 pl=pile(x); vec3 sidec=stoneCol(pl.z,x,1.);
-  float bk=bankH(x)*sm.x;
-  if(bk>pl.x) sidec=stoneCol(voronoi(x*13.).y,x,0.5)*vec3(0.62,0.58,0.52);
-  float pf=pileFill(x); float i9; stones(x+2.9,11.,0.02,0.06,i9);
-  if(pf>max(pl.x,bk)){ sidec=stoneCol(i9+0.13,x,0.5)*vec3(0.5,0.47,0.42); bk=pf; }
-  if(bh.x>max(pl.x,bk)) sidec=bedc;
-  float s4=stones(x+5.,4.,0.0,0.07,i4); vec3 floorc=stoneCol(i4+0.2,x,0.8)*0.8;
-  float mid=stones(x+7.,2.4,0.1,0.26,i5)*step(0.72,i5); if(mid>0.02) floorc=stoneCol(i5+0.7,x,1.);
-  if(flowStone(x)>0.004) floorc=stoneCol(0.71,x,0.7);
-  vec3 a=mix(mix(bedc,floorc,sm.x),sidec,max(sm.y,smoothstep(2.04,1.92,x.x)));
-  // moss on the damp tops beside the channel
-  float dzc=abs(x.y-chanZ(x.x));
-  float mossM=smoothstep(0.46,0.62,fbm(x*3.3+3.,4)+0.25*fbm(x*17.,3)-0.1)*sm.x*sm.y*smoothstep(0.5,0.85,n.y)*smoothstep(1.25,0.55,dzc);
-  vec3 mossc=mix(vec3(0.07,0.13,0.03),vec3(0.16,0.25,0.05),fbm(x*26.,3))*(0.7+0.6*noise(x*110.));
-  a=mix(a,mossc,mossM*0.9);
-  // slate tray and walnut desk
-  vec3 slate=vec3(0.045,0.05,0.055)*(0.8+0.4*fbm(x*6.,3));
+  vec2 x=p.xz; float sd=traySd(x); vec3 st=sd<-0.16 ? stack(x) : vec3(0.); vec2 pb=sd<-0.16 ? pebbles(x) : vec2(0.); float b=bowlH(x);
   float edge=smoothstep(0.,0.6,min(min(x.x,uDomain.x-x.x),min(x.y,uDomain.y-x.y)));
-  vec3 desk=deskTop(x,0.06)*0.45;
-  float inTray=smoothstep(-0.15,-0.25,sd);
-  a=mix(mix(desk,slate,smoothstep(0.06,0.03,sd)),a,inTray);
-  alb=a; rough=mix(mix(0.6,0.45,smoothstep(0.06,0.03,sd)),mix(0.7,0.95,mossM),inTray);
-  vec3 g=fbmd(x*40.,3), g2=fbmd(x*13.+3.,3);
-  nd=normalize(n+(vec3(-g.y,0.,-g.z)*0.07+vec3(-g2.y,0.,-g2.z)*0.09)*inTray);
+  vec3 a=deskTop(x+ROOM,0.06)*0.45; float ro=0.14; nd=n;
+  if(sd<0.075){ // the bowl's glaze: black, a little brown where it runs thin over the rim
+    a=mix(vec3(0.018,0.018,0.020),vec3(0.075,0.045,0.028),smoothstep(0.42,0.52,p.y)*smoothstep(0.35,0.7,noise(x*6.)+0.2)); a*=0.8+0.4*fbm(x*5.,3); ro=0.03; }
+  if(st.x>max(b,pb.x)){ // slate: blue grey leaves, lighter where they broke last, a rusty bloom along some of them
+    float lv=p.y*26.+st.y*7.+0.8*noise(x*4.), f=floor(lv); float g=0.82+0.30*hash1(f+st.y*13.)+0.16*(fbm(x*17.,3)-0.5)*2.;
+    a=vec3(0.19,0.20,0.215)*g; float steep=smoothstep(0.9,0.6,n.y); a=mix(a,vec3(0.27,0.275,0.28),0.45*steep*smoothstep(0.4,0.7,noise(vec2(x.x*9.+x.y*7.,p.y*30.))));
+    a=mix(a,vec3(0.23,0.165,0.11),0.35*smoothstep(0.60,0.78,fbm(vec2(x.x*1.9+x.y*1.3+st.y*5.,p.y*7.),3))); a*=0.72+0.56*fbm(x*6.3+st.y*3.,4); ro=0.7; vec3 g1=fbmd(x*34.,3); nd=normalize(n+vec3(-g1.y,0.,-g1.z)*0.05); }
+  else if(pb.x>b){ a=pebbleCol(pb.y,x); ro=0.03; }
+  alb=a; rough=ro;
 }
 `;
   let L = null, P = null, POURCFG = null;
@@ -416,9 +303,9 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   function release() { L = null; P = null; POURCFG = null; }
   function setup() {
     if (L) return;
-    L = Landscape({ unit: 0.1, fluxDamp: 0.9988, domain: [9, 6], terrRes: window.LOWRES && !window.SHARP2K && !window.SHARP ? [1152, 768] : [2304, 1536], simRes: [576, 384], dt: 0.003, glsl });
+    L = Landscape({ unit: 0.1, fluxDamp: 0.9988, domain: [6, 4], terrRes: window.LOWRES && !window.SHARP2K && !window.SHARP ? [1152, 768] : [2304, 1536], simRes: [432, 288], dt: 0.003, glsl });
     L.simulate(window.WARM ?? 20, 0.003);
-    POURCFG = () => ({ impactV: [1.0, 3.4, 1.5], impactK: 0.1, res: window.LOWRES ? [192, 192] : [384, 384], emitBox: [3.7, 2.2, 4.5, 3.9], // emission is a steady rate with most of the particle pool left idle: when every free particle was re-used at once,
+    POURCFG = () => ({ impactV: [1.0, 3.4, 1.5], impactK: 0.1, res: window.LOWRES ? [192, 192] : [384, 384], emitBox: [1.6, 0.7, 4.2, 3.3], // emission is a steady rate with most of the particle pool left idle: when every free particle was re-used at once,
       // each clump that landed set off the next one and the ropes pulsed
       defines: { TRIES: 4, POUR_RATE: 0.26, POUR_PER_SEC: 1, PLUNGE_RATE: 0.2, POUR_D0: 0.012, POUR_D1: 0.1, POUR_DROP: 0.3, SPRAY_BOOST: 0.3, JET_H: 2.0, JET_P: 0.02, FILM_LIFT: 0.018 },
       look: { fluidR: 0.015, dropA: 0.1, dropShutter: 1 / 30 } });
