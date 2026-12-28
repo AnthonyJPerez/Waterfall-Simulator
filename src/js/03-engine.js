@@ -447,8 +447,8 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
   E.dropScratch = function () { E.flush(); for (const x of scratch.values()) gGone(x.t); scratch.clear(); };
   const BLEND = { add: { color: { srcFactor: 'one', dstFactor: 'one' }, alpha: { srcFactor: 'one', dstFactor: 'one' } }, premul: { color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'zero', dstFactor: 'one' } }, dist: { color: { srcFactor: 'zero', dstFactor: 'one' }, alpha: { srcFactor: 'one', dstFactor: 'zero' } } };
   // ((v83) a fragment program as compute: its own translated text with a compute entry point in place of the fragment one,
-  // the pixel's place from the invocation's, the outputs stored in the target textures. blk: only the 8 x 8 blocks the
-  // water step's vertex shader (NC_BLKVS) would have drawn)
+  // the pixel's place from the invocation's, the outputs stored in the target textures. blk: only 8 x 8 blocks that have water
+  // in them or beside them)
   const fnEnd = (t, i) => { let d = 0; for (; i < t.length; i++) { if (t[i] === '{') d++; else if (t[i] === '}' && --d === 0) return i; } return -1; };
   const callEnd = (t, i) => { let d = 0; for (; i < t.length; i++) { if (t[i] === '(') d++; else if (t[i] === ')' && --d === 0) return i; } return -1; };
   const compText = (p, names, tg, blk) => { // ((v83d) blk: 0, or the radius in blocks; the map is the group's last texture, one texel for 8 x 8 cells, or for more when the target is finer than the grid)
@@ -467,7 +467,7 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
   let gl_FragCoord = vec4<f32>(vec2<f32>(gid.xy) + 0.5, 0.0, 1.0); let vUV = gl_FragCoord.xy / vec2<f32>(cSize);` + body + '}\n' + t.slice(b1 + 1); };
   const layC = new Map(), layO = new Map(); let layCU = new Map();
   const compute = (o, p, e, tg, tex, sig, ids) => {
-    if (o.blend || o.depth || o.clearDepth || o.index || o.instances || e.depth || p.disc || p.noComp || (e.vs ? !o.blk : !!o.count) || tg.length > 4) return false;
+    if (o.blend || o.depth || o.clearDepth || o.index || o.instances || e.depth || p.disc || p.noComp || e.vs || o.count || tg.length > 4) return false;
     for (const t of tg) if (!t.sto || t.w !== tg[0].w || t.h !== tg[0].h) return false;
     for (let i = 0; i < tex.length; i++) if (p.impl[i] && tex[i].mips > 1) return false;
     const br = o.blkT ? o.blkR | 0 : 0, fm = tg.map(t => t.format).join(',') + (br ? '|b' : ''), pk = 'c' + sig + '|' + fm + br; let c = p.pipes.get(pk);

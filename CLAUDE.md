@@ -39,7 +39,7 @@ says which commit a published page came from. `git log --oneline -- package.json
 - Everything has a real size. Scenes are in metres (`cfg.unit` is metres for one scene unit; Desk fountain's is 0.1), flows in litres a second.
   How water looks follows from its size and flow, and plants and stones fit that size.
 - Judge the look against film of real water of the same size (`docs/research/films/scene-clips.md` says which), after at least 10 seconds of flow, at phone size as well as desktop.
-- The solver's step exists in several copies (desktop passes, the phone's single pass, compute kernels). A change to the physics goes into all.
+- The solver's step exists in several copies (the desktop's three passes, the phone's compute kernels). A change to the physics goes into all.
 - Water is conserved: what leaves the grid at an edge comes back where it lands. Check that at 15 and 30 frames a second as well as 60.
 
 ## Work waits for its shaders
