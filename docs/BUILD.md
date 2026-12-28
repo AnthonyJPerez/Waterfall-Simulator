@@ -124,7 +124,8 @@ shader (`WATER_FS` in `18-look.js`) is marked. Such a shader gets a second text 
 marks, `spirv-opt --convert-relaxed-to-half` carries them out, naga writes the WGSL (`half` in `tools/lib/convert.js`). The page uses it only for the
 trimmed copy of the shader, only where the chip has `shader-f16`, and only if the chip's own clock finds it quicker (`halfTurn` in `03-engine.js`;
 `window.GPU_HALF = 0` never, `1` always). Each such shader is timed and chooses by itself, one after the other, about 72 pictures each (`E.halves`; Measure lists the times). In versions 121 and 122
-there was one choice for all, and the water's passes, once there were two, kept starting each other's timing again, so every chip stayed in full.
+there was one choice for all, and the water's passes, once there were two, kept starting each other's timing again, so every chip stayed in full. Up to version 123 a pass
+was timed from its own start to its end. A phone's chip starts a pass while the ones before it still run, so the water's bed, 1.9 ms by itself, read 17.7, and which copy looked quicker was luck. Now a pass counts from the end of the one before it.
 
 Half holds about three digits, from 0.00006 to 65,504. So don't mark positions, distances along the view, normals, growing time, wave phases, or what
 something small is divided by: 0.001 times 0.001 is 0 in half, and 0 divided by 0 draws black dots. An operation stays in full as soon as one number in

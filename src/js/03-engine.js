@@ -323,7 +323,7 @@ E.init = async function (W, H, opts) {
   // what is drawn first in it; tmk: a compute pass left open is ended when the work in it changes its name; cuts: how many marks
   // had been set each time work was sent)
   E.tm = null; let tmLast = null;
-  const tmw = p => { const T = E.tm; if (!T && race && race.now && race.p === p) return halfMarks(); if (!T || T.n + 2 > T.max) return undefined; const i = T.n; T.n += 2; T.who.push(T.name(p)); return { querySet: T.qs, beginningOfPassWriteIndex: i, endOfPassWriteIndex: i + 1 }; };
+  let passBy = null; const tmw = p => { const T = E.tm, was = passBy; passBy = p; if (!T && race && race.now && race.p === p) { race.before = was; return halfMarks(); } if (!T && race && race.before === p && race.n < HALF_N) return { querySet: race.qs, endOfPassWriteIndex: 2 * HALF_N + race.n }; if (!T || T.n + 2 > T.max) return undefined; const i = T.n; T.n += 2; T.who.push(T.name(p)); return { querySet: T.qs, beginningOfPassWriteIndex: i, endOfPassWriteIndex: i + 1 }; };
   const tmk = p => { if (E.tm && cpass && tmLast !== E.tm.name(p)) endPass(); if (E.tm) tmLast = E.tm.name(p); };
   E.chipTimes = async function (names, run, frames) { if (!dev.features.has('timestamp-query')) return null; await E.sync(); const max = 4096, own = [];
     try { const T = { qs: dev.createQuerySet({ type: 'timestamp', count: max }), n: 0, max, who: [], cuts: [], name: p => names.get(p) || p.nm || String(p.key || 'other').slice(0, 5) }; own.push(T.qs);
@@ -424,20 +424,21 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
   // A phone's chip draws the water up to 15% faster with it, a desktop card can be slower, so each chip decides: once both trimmed copies are there
   // they take turns for 72 pictures (full, half, half, full), the chip's clock times the pass, and the quicker one stays for the visit. ((v123) Each shader by itself, one after
   // the other. It was one choice for all, timed on whichever came first: since the water is drawn in several passes they interrupted each other's timing, and all stayed in full.) The slowest
-  // quarter of each side's times doesn't count, nor do the first eight. Without shader-f16 or a chip clock everything stays in full.
+  // quarter of each side's times doesn't count, nor do the first eight. ((v124) A pass counts from the end of the pass before it, if that is later than its own start: a phone's chip begins the next pass while
+  // the last ones still run, so the water's bed, 1.9 ms by itself, read 17.7 with all that came before it, and which copy looked quicker was luck. race.before: whose pass came before.) Without shader-f16 or a chip clock everything stays in full.
   // window.GPU_HALF: 0 never, 1 always, 2 always and in the untrimmed shader too (to compare pictures: npm run looks). E.halfPick: 'half' or 'full' for all, '' if each decides; E.halves: what each chose (pick: '' until it is known), with its two times
   const HALF_N = 72, halves = E.halves = new Map(), hv = p => { let h = halves.get(p.key); if (!h) halves.set(p.key, h = { pick: '' }); h.p = p; return h; }, picked = p => E.halfPick || hv(p).pick; let race = null; E.halfPick = window.GPU_HALF > 0 ? 'half' : window.GPU_HALF === 0 || !dev.features.has('timestamp-query') ? 'full' : ''; if (!dev.features.has('shader-f16')) E.halfPick = 'full';
   const halfOf = (p, m, sig) => { if (!p.e.half || picked(p) === 'full') return null; if (m.half === undefined) { const code = fixText(p, sig, true); m.half = code ? { code, fs: null, pipes: new Map() } : null; } return m.half; };
   const halfTurn = (p, full, half) => { const k = picked(p), now = performance.now(); if (k) return k === 'half' ? half : full; if (E.tm) return full;
     if (race && race.p !== p) { if (race.read || now - race.at < 2000) return full; const q = race.qs; E.sent().then(() => q.destroy()); race = null; } // (another one's turn; one that is drawn no more, as after a change of scene, gives its turn up)
-    if (!race) race = { p, qs: dev.createQuerySet({ type: 'timestamp', count: 2 * HALF_N }), n: 0, tries: 0, now: false }; race.at = now;
+    if (!race) race = { p, qs: dev.createQuerySet({ type: 'timestamp', count: 3 * HALF_N }), n: 0, tries: 0, now: false }; race.at = now;
     if (race.n >= HALF_N) { if (!race.read) { race.read = true; halfRead(race); } return full; }
     if (++race.tries > (race.n ? 6 * HALF_N : 40)) { const q = race.qs; E.sent().then(() => q.destroy()); race = null; hv(p).pick = 'full'; return full; } // (never a pass of its own to time)
     race.now = true; return [full, half, half, full][race.n & 3]; };
   const halfMarks = () => { const R = race, i = R.n++; R.now = false; return { querySet: R.qs, beginningOfPassWriteIndex: 2 * i, endOfPassWriteIndex: 2 * i + 1 }; };
-  const halfRead = async R => { const own = []; try { await E.sent(); const size = 16 * HALF_N, a = dev.createBuffer({ size, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }), b = dev.createBuffer({ size, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }); own.push(a, b);
-      const en = dev.createCommandEncoder(); en.resolveQuerySet(R.qs, 0, 2 * HALF_N, a, 0); en.copyBufferToBuffer(a, 0, b, 0, size); dev.queue.submit([en.finish()]); await b.mapAsync(GPUMapMode.READ);
-      const t = new BigUint64Array(b.getMappedRange()), ms = [[], []]; for (let i = 8; i < HALF_N; i++) ms[(i + 1 >> 1) & 1].push(Number(t[2 * i + 1] - t[2 * i]) / 1e6);
+  const halfRead = async R => { const own = []; try { await E.sent(); const size = 24 * HALF_N, a = dev.createBuffer({ size, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }), b = dev.createBuffer({ size, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }); own.push(a, b);
+      const en = dev.createCommandEncoder(); en.resolveQuerySet(R.qs, 0, 3 * HALF_N, a, 0); en.copyBufferToBuffer(a, 0, b, 0, size); dev.queue.submit([en.finish()]); await b.mapAsync(GPUMapMode.READ);
+      const t = new BigUint64Array(b.getMappedRange()), ms = [[], []]; for (let i = 8; i < HALF_N; i++) { const e = t[2 * i + 1], b = t[2 * HALF_N + i]; ms[(i + 1 >> 1) & 1].push(Number(e - (b > t[2 * i] && b < e ? b : t[2 * i])) / 1e6); }
       const mean = l => { const k = l.sort((x, y) => x - y).slice(0, Math.ceil(0.75 * l.length)); return k.reduce((x, y) => x + y, 0) / k.length; }, [full, half] = ms.map(mean);
       Object.assign(hv(R.p), { full, half, pick: half > 0 && half < 0.98 * full ? 'half' : 'full' });
     } catch (e) { hv(R.p).pick = 'full'; console.warn('half precision: ' + String(e && e.message || e).slice(0, 200)); } finally { for (const x of own) x.destroy(); R.qs.destroy(); if (race === R) race = null; } };
