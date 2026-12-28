@@ -47,6 +47,29 @@
   halfway, near 0: a thin black line without air. Where fast water less than 25 cm deep is white, the four cells are now read one by one (`lipS`).
 - **How to find such a leak:** run the same kept water twice with only the length of the steps changed, add up grid, waiting and flying water, and see whether the totals part.
 
+### Small waves over deep water, and the bed under them (`wvF`, for version 129)
+
+- **What was wrong:** the stones in the pool in front of Garden falls (30 to 40 cm deep) were crumpled into small closed loops with dark outlines, like stained glass. In our clip of a garden fall stones keep their outline, and long soft
+  bands of reflection lie over them.
+- **Cause,** found by switching off one kind of wave after another on one kept moment: not the solved waves, the held ripples or the rings, but the six small waves (16 to 3 cm long) that stand for a stirred pool's roughness. A wave with slopes up to
+  s and wave number k gathers light 4 / (k s) below it. Together theirs lies about 40 cm down there. Past its focus a wave shows each stone several times over.
+- **Now** each of the six bends the sight of the bed by 1 / (1 + (6 D k s / 4)²) of what it did, s the slope it is drawn with: hardly less in a hand of water, half for the longest over 40 cm and a twentieth for the shortest. With 3 in place of 6 some loops stayed. Their glints on the surface stay as they are. The light nets on the bed
+  have followed the same rule since version 100.
+- **Open:** the slopes themselves. Over fine gravel (depth 4 to 10 cm, 0.17 to 0.57 m/s) the surface is 0.11 to 0.97 mm rough with a period of 7 to 30 cm
+  ([Horoshenkov and others 2013](https://eprints.whiterose.ac.uk/95111/7/Horoshenkov_et_al-2013-Journal_of_Geophysical_Research-_Earth_Surface.pdf), tables 1 and 3). That is a slope of 0.01 to 0.02 at every speed, and the height follows
+  2 u*² / g. Over a stream's cobbles the same rule gives 0.02 to 0.04. Ours are drawn with about 0.08 at 0.5 m/s, because `glitT` was chosen for the width of the sun's glints, which also come from waves too fine to draw. A pool under a fall
+  is rougher than a flume, but we have found no measurement of one.
+
+### A falling sheet tears from below (`und`, for version 129)
+
+- **What was wrong:** under Ledge falls' lip hung a clear green block with a flat top, hardly white until more than halfway down. In 358693 the sheet is torn into white and green strands within a hand's
+  width.
+- **Rule:** over the edge gravity no longer holds the water flat, so only surface tension stands against the eddies that the bed made in its lowest layer. Their speed follows from the friction over the bed:
+  u* = √g n V / D^(1/6), at a critical lip 2.43 √(g n²) q^(2/9). An eddy l wide wins from l = 6.3·10⁻⁵ / u*² m on, and needs l / (1.35 u*) seconds for it: 0.05 to 0.1 s over natural rock, 3 to 10 cm of
+  fall; about 0.35 s over smooth steel. The sheet has to be thick enough at the edge to hold such an eddy, and fast enough for its width to tear at all: none below a Weber number of 100, all of it from 500 on.
+  So Dribbly stream at 0.5 L/s and Desk fountain stay glassy, and at 2 L/s (300) about half of its little fall is torn.
+- **Failed:** to ask for the thickness of the sheet where it is drawn. It gets thinner as it falls, and the left half of Ledge falls stayed glass; what counts is its thickness at the edge.
+
 ## Water in the air
 
 - **Froth at the foot of a low step:** a piece of falling water is drawn 1.75 shutters back along its way, 6 cm in a fall of 8. So froth set once for the whole piece stood as a hard white block
@@ -215,6 +238,30 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   from none to all within a cell.
 - Judge foam over several moments and at the size it is drawn on a phone: at half that size it looks like confetti that isn't there.
 
+### What a falling piece really carries (`flR`, for version 129)
+
+- **What was wrong:** Dribbly stream's fall at 2 L/s was white one moment and clear brown glass the next, less than 3% white for 12 of 24 seconds, in 25 spells. In 57400 it stays white. The water itself was steady: 1.4 to 1.6 L/s over
+  the lip.
+- **Cause:** each falling piece's thickness is multiplied by a random strand pattern (0.06 to 2.16 times, patches 5 cm wide, new about every 0.45 s) before it is drawn, and the flow was worked back out of the drawn thickness to choose
+  between white threads (little water) and a clear sheet (much). The pieces carry 6 to 22 L/s for each metre of width; the page believed 0 to 45. The fall is only 11 cm wide, so one patch switched half of it.
+- **Now** the piece hands on its thickness without the pattern as well, and the choice goes by that. The pattern stays for the streaks. By itself this would leave the fall clear nearly all the time; the tearing from below makes it white.
+- **Lightness of the fall,** darkest twentieth, quarter, middle, brightest quarter of 255: film 57, 113 to 130, 173 to 187, 210 to 231; ours 39 to 47, 91 to 111, 169 to 183, 219 to 228 at four moments; before, at a clear moment, 34, 53, 65, 87.
+  Brighter than 150: film 62 to 68%, ours 57 to 61%. With all of the sheet torn from a Weber number of 250 on it was 84%, like cloth.
+
+### The bubbles under white water are torn too (`mot`, for version 129)
+
+- **What was wrong:** the foot of a big fall was cotton wool with a soft, airbrushed rim. Drawn alone, the torn foam on top looked like film; drawn alone, the cloud of bubbles below it was one even white
+  slab, which closed every gap in that foam.
+- **On film** (159627, 128640) the closed white at a foot is flat as well, but small. A quarter of the foot is grey, torn water: lightness of the darkest twentieth, quarter and half 141, 180, 228 and
+  167, 213, 227 of 255. Ours, Rock slide at 160 L/s: 221, 235, 238.
+- **Rule:** the same eddies fold foam and bubbles. The amount of bubbles follows the foam's stirred pattern, spread evenly in its logarithm by 1.6 away from a landing and by 1 right at it. The mean stays what
+  the solver has. Ours is now 196, 233, 238 (164, 229, 236 without the next point). In a bubble column that is fed evenly the clusters hold about 1.5 times the mean and the voids 0.6 of it
+  ([study](https://arxiv.org/pdf/2210.02264)), a spread of about 0.5; a pool is fed in gusts and at one side, so more is to be expected, but the two numbers here are read off the films.
+- Light strays sideways among the bubbles before it comes back, about as far as the cloud is deep over (1 + the turns it takes on its way down). What is finer than that doesn't show from above. So the cloud has none of the foam's grain,
+  and a small cloud stays one soft glow. Without this Dribbly stream's half-grey cloud broke up into grain. Six tenths of that length (third number of `mot`) keeps both: torn feet, and Dribbly's soft grey.
+- **Failed:** light and shade on lumps of froth (3 to 11 cm, flat patches or true slopes). The curve of the picture is nearly flat at white, so half the light is 10 of 255 less, and what showed was drawn
+  out sideways by the shutter: marble.
+
 ## Riffles: where water tears its own surface
 
 - **The rule** (Brocchini and Peregrine 2001): eddies of size l break a surface when their speed u beats gravity and surface tension, u² > 0.13 g l + 1.57 σ / (ρ l). With eddies of 1 cm (at most half the depth) and
@@ -231,14 +278,43 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   | [0.004, 0.7] | 8, 58, 34 | 34, 51, 16 | 3, torn flecks |
   | [0.008, 0.5] | 14, 65, 21 | 44, 46, 10 | 10, one flat patch with cut edges |
 
-  Still missing: the photo's many tiny glints with dark gaps between them (contrast from dot to dot 0.17 of the mean, ours 0.15), and its blue-grey in place of our beige.
-- **Small mirroring facets.** Between the white our water was a smooth pane, because waves finer than the picture's dots were left out. In the photo every dot or two is a facet of its own: one mirrors the sky, the next the dark bank. So
-  where N goes from 0.15 to 0.8 the surface gets tilts by chance, up to 0.6 steep, 1.5 dots wide and never under 2 cm (`fct`). Contrast from dot to dot across the riffle, as a share of its mean light: 0.10 without,
-  0.15 with them, about 0.17 in the photo; the beige water between the white takes on the sky's blue.
-  **Off in v127, taken out in v128** (the code is in pull request 186). In motion it read as confetti: pale blue bits with hard edges, evenly strewn over the clear water as well, where the photo's sparkle sits inside the broken white. The change from picture to picture,
-  over the spread in time, was 0.98 (real riffles 0.75 and 0.89, without facets 0.83), and on Rock shoals' clear slab at 120 L/s the facets mirrored the trees as round green spots, a few of them even at half the strength. Next to try:
-  facets only as far as there is air in the water. Part of the photo's grain is the phone's own sharpening. It was not what made version 127 dearer than 126:
-  the pass that took longer has the same shader in both.
+  The photo's many tiny glints with dark gaps between them, and its blue-grey in place of our beige, come from the next two points.
+- **A grainy layer of light on torn water** (`fct`, `fcA` to `fcE`; first number of `fct` 0: none). Between the white our water was a smooth pane, because waves finer than the picture's dots were left out. In our photo of a riffle torn
+  water is a body of its own: nothing of the bed shows, it is blue-grey in the shade (111, 124, 137) and white in the sun (181, 180, 183), and it changes from one dot to the next by 0.24 to 0.32 of its light. So where N goes from 0.3
+  to 1 a thin layer with the light of foam, sun and sky each with its own shadow, lies on the water in grains 1.2 dots wide, and the same grain breaks up the foam there. In the gravel stream's riffle, sun only:
+
+  | | light, darkest tenth, middle, brightest tenth | red, green, blue | step to the next dot |
+  |---|---|---|---|
+  | photo, in the sun | 98, 181, 235 | 181, 180, 183 | 0.24 |
+  | with the layer | 78, 146, 217 | 145, 148, 146 | 0.22 |
+  | one tone of foam's light, no grain in the foam | 85, 179, 234 | 179, 181, 179 | 0.13 |
+
+  From picture to picture (1/30 s) the riffle changes by 23 of 255; real riffles by 22 to 24. What it took:
+  - Grains drawn out along the water's way over 0.015 s, like a camera's shutter. As dots they trembled (33 of 255).
+  - The light of foam, not of the sky alone. In the sky's light Forest creek and Rock shoals got a lavender veil.
+  - Patches 8 cm wide with clear gaps between, for eddies come up in bursts. An even cover looked like milk.
+  - Finer grains near the eye (from 2.5 mm) and a fifth of the cover seen from straight above. With 7 mm and three fifths the clear water over Rock shoals' red stones at 480 L/s looked as if wool lay on it.
+  - Only stirring that has reached the surface (`grown`, fourth number of `fcA`: how far back it is looked for, 0: not at all). Friction stirs water at its bed, and that grows upward at about 0.4 of the shear speed, so it
+    takes 2.5 h^(7/6) / (sqrt(g) n) metres of way to come through: 9 cm for a centimetre of water. The first rule took friction where the water is. So the water that had just left Dribbly stream's still pool and sped up over the
+    roots got a grey veil, where clip 57400 shows it clear as glass with the brown wood under it. Now the friction of the way behind counts, two looks half a metre back at most, never more than on the spot. The gravel stream's
+    riffle gets a little darker by it (middle 131 of 255 for 144) and as grainy (0.22).
+  - Only over a rough bed. The first rule took all that rubs off on the bed as stirring at the surface, and Rock shoals' front, thin fast water over smooth red slabs, was its most torn water of all (N 0.7 to 1.2): a net of white
+    dashes lay on it, where film 5580682 shows the rock clear with a few glints. But over an even bed the surface gets 0.49 u*^3 / D of it (Nezu and Nakagawa 1993), here about a tenth to a thirtieth of the mean. Only where the grains of the
+    bed stand up through a good part of the water do their wakes stir it to the top: all of it from half the depth on, none below a fifth (after Nikora and others 2001). Their size follows from the friction, d = (21.1 n)^6: 1 cm in Rock
+    shoals, 9.5 cm in the gravel stream. Middle values, before and after: Rock shoals' front 0.97 and 0.13, the gravel stream's riffle 0.39 both.
+  - Of the push of the jets behind falls and stones half counts at the surface; the rest goes on at the bed. With all of it a patch of the net stayed a metre below Rock shoals' falls (N 0.47, the riffle's 0.52). This half is fitted to those
+    two places, not measured.
+  - No more stirring than a current can make itself (`TEAR_K` 0.1: k up to a tenth of its speed squared, eddies of a quarter of its speed; 1e4: any). In still pools under a fall k is 1 to 6 times the speed squared, brought down by the
+    fall, whose own bubbles are the white there. Counted as well, it strewed small hard grains over the pools between Forest creek's steps (9 cm deep, 0.2 m/s) and flecks on Desk fountain's basin (2.5 cm, 0.15 m/s). Share of slow water
+    (under 0.35 m/s) that counts as torn: new Forest creek at 15 L/s 7.3% before, 0.1% now; fast water keeps 87%, the gravel stream's riffle 87% too.
+  - The stirring a moment up the stream. An eddy that is just strong enough needs 0.065 s to lift the surface. Rock shoals at 120 L/s has a small jump on its front slab, from 3 cm at 0.9 m/s to 6 cm at 0.5 (Froude number 2 before it):
+    with the stirring on the spot, and with the gain at a low angle taken by the slope of the water, its whole front was a white feather with a sharp edge. Now it is a thin line of flecks.
+  - At the edge of torn water single glints. Where N is low only the highest grains show; all of them faintly looked like a net of dashes with a hard edge.
+- **What failed before: small mirroring facets,** a tilt by chance for every dot or two. In motion it read as confetti: pale blue bits with hard edges, evenly strewn over clear water as well. The change from picture to picture, over the
+  spread in time, was 0.98 (real riffles 0.75 and 0.89), and on Rock shoals' clear slab at 120 L/s the facets mirrored the trees as round green spots. Part of the photo's grain is the phone's own sharpening.
+- **A small creek between ferns** (`our-own/creek-through-ferns.mp4`, outlines by eye, 11 pictures; white over 170 of 255, grey 105 to 170): its steep run is 32% white, 39% grey, 29% clear, the flatter run below 16, 45, 39, the foot of a
+  drop of about 15 cm 13, 27, 60 with the stones in it. After a drop it goes from white to grey within one width of the creek, and the next small step feeds it again: there is no clear pool in the whole picture. Its colour is
+  (147, 166, 185) where it is steep and (135, 149, 160) below. From picture to picture it changes by 22 to 27 of 255.
 - **Springs:** water that comes up through loose sand does so equally fast all over the opening. Taken as out of a long pipe, twice as fast in the middle, its heaps in Spring pool at 6 L/s were 8 to 18 mm high and 11 cm wide, so
   steep that each was a lens with its focus above the bed: rings and spirals in place of the sunken leaves. Now 3 to 5 mm.
 
