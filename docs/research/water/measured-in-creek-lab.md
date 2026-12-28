@@ -235,6 +235,9 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
 - **Small mirroring facets.** Between the white our water was a smooth pane, because waves finer than the picture's dots were left out. In the photo every dot or two is a facet of its own: one mirrors the sky, the next the dark bank. So
   where N goes from 0.15 to 0.8 the surface gets tilts by chance, up to 0.6 steep, 1.5 dots wide and never under 2 cm (`fct`; first number 0: none). Contrast from dot to dot across the riffle, as a share of its mean light: 0.10 without,
   0.15 with them, about 0.17 in the photo; the beige water between the white takes on the sky's blue.
+  **Off for now** (first number 0). In motion it read as confetti: pale blue bits with hard edges, evenly strewn over the clear water as well, where the photo's sparkle sits inside the broken white. The change from picture to picture,
+  over the spread in time, was 0.98 (real riffles 0.75 and 0.89, without facets 0.83), and on Rock shoals' clear slab at 120 L/s the facets mirrored the trees as round green spots, a few of them even at half the strength. Next to try:
+  facets only as far as there is air in the water. Part of the photo's grain is the phone's own sharpening.
 - **Springs:** water that comes up through loose sand does so equally fast all over the opening. Taken as out of a long pipe, twice as fast in the middle, its heaps in Spring pool at 6 L/s were 8 to 18 mm high and 11 cm wide, so
   steep that each was a lens with its focus above the bed: rings and spirals in place of the sunken leaves. Now 3 to 5 mm.
 
