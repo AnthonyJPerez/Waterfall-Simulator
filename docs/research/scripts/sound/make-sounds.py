@@ -60,6 +60,8 @@ loop('plunge', join(cut(352903, 0.1, 11.8, 60), cut(699479, 0.1, 16.6, 60)), -22
 loop('hiss', cut(348818, 4, 18, 100), -22)
 loop('under', join(cut(705058, 0.6, 9, 60), cut(705058, 13, 20, 60)), -22)  # (heard by a microphone under water, by rocks that waves run over)
 
+# gravel that trickles, for what scrapes or rolls over the ground
+loop('gravel', join(*(cut(179341, t, t + n, 150) for t, n in ((5.0, 1.3), (7.1, 1.3), (9.3, 1.35), (11.5, 1.1), (0.53, 0.6))), fade=0.15), -22, slower=4)
 
 # kind, clip, where it starts, how long, lowest pitch kept, how long it fades out, and how large in metres the thing was: by its maker's words and its pitch, a guess (0: worked out from its pitch, see size)
 hits = [('stone', 369981, t, 0.3, 150, 0.08, 0.1) for t in (0.475, 4.585, 7.045, 9.525, 13.155, 16.005, 18.795, 21.745, 24.505)]
