@@ -291,6 +291,22 @@ opening of about 0.07 m² is enough at a lip (Froude 1, 0.6 m/s).
 - **The pale stripes on the slope behind the upper pool were water.** Past the plot's edge a stream is carried on as still water wherever the ground is level enough (`outS`), and a gently uneven slope is level enough in stripes. This pool ends at its
   bank, so `outS` is 0 in this scene: the slope is leaf litter.
 
+## White water in open shade (v130)
+
+Forest creek beside creek-through-ferns (docs/research/films/our-own). The white is the sky seen in foam, so in open shade it is dim and blue. Median colour, 0 to 255, and the brightest fifth:
+
+| Place | median | brightest fifth |
+|---|---|---|
+| film, steep run | 120, 140, 126 | 172, 194, 204 |
+| film, front | 124, 130, 134 | 171, 193, 224 |
+| ours, front drop, v129 | 146, 153, 148 | 233, 234, 236 |
+| ours, front drop, v130 | 123, 133, 143 | 216, 224, 233 |
+| ours, front right, partly in the sun, v129 | 157, 155, 149 | 204, 204, 205 |
+| ours, front right, v130 | 143, 144, 145 | 196, 198, 202 |
+
+- Foam that sends back half the light (`wht` 0.42; many layers of bubbles measure about 50 %) and a cloud of bubbles with two thirds of its light (`cldL`) bring the drop's amount of white from 48 to 34 % of the dots. The film's steep run has 36.
+- The scene's sky light is one colour for the whole wood, mixed from leaves and sky. Water in a gap sees more of the blue sky: `whtS` -1.2 gives the white more of the blue than the ground gets.
+
 ## A ledge in red rock with an amber pool (v130)
 
 Film [5580682](https://www.pexels.com/video/5580682/), a stream a few metres wide over beds of red sandstone. Median colour, 0 to 255, with the darkest and brightest tenth:
