@@ -399,6 +399,8 @@ Dribbly stream after film [57400](https://www.pexels.com/video/57400/): two moss
   one shows a green wood. In this scene the photograph keeps its light and takes the leaves' brown (`MIRROR_TURNED`).
 - **Leaves on water need edges by share, and height (v129).** Cut out dot by dot and lying flat, a leaf seen from the bank was a dark stroke one dot high with stairs at its ends. Now each dot is covered by the share the leaf has of it, the leaf
   is folded along its middle like a little boat, and some show their pale underside. Most of them float before the fall, as in the film; a thousand of them, 4 cm each.
+- **A steep bank in a red-brown tint turns mauve (v129).** Slopes over 40 degrees are taken for rock, and the rock's scan under the leaves' red made a mauve wall along the far bank, 105, 74, 67 to 121, 85, 68, brighter than anything round it. Its hue
+  was the film's (red 1, green 0.47, blue 0.28); it was twice as bright as the 90, 62, 45 there. The steep part is bare dark earth now, the leaves lie where they can lie, and small ferns hang over it, because an even band reads as a wall in any colour.
 - **A tint for the soil browns the moss (v129, `mosG`).** `gnd` takes the green out of the mud (1.22, 0.95, 0.92) and did so with the moss, too. The film's moss has as much green as red (69, 69, 40 to 101, 101, 54).
 - **Old wood under water is brown, not grey (v129).** The sill the water goes over had 0.13, 0.105, 0.086 at its brightest, grey under a warm sun's shade. In the film the wood and leaves under the lip are dim but warm: red 1.75 times that, blue half.
 - **The light is warm, the shade is not.** The film's pool bed is 71, 48, 42; ours was 59, 41, 18, because sun, ground and water each took blue away.

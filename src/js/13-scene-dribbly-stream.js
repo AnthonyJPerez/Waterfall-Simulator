@@ -248,7 +248,7 @@ float hollow(vec2 p){ vec2 q=(p-vec2(1.13,1.09))/vec2(0.24,0.23); return smooths
 #define MIRROR_TURNED vec4(1.55,1.08,0.78,0.88)
 #define SKY_NOTCH vec2(1.,0.)
 #define SKY_LANE 0.30
-#define OUT_SHADE vec4(0.92,0.86,0.85,0.10)
+#define OUT_SHADE vec4(0.88,0.62,0.85,0.10)
 #define NDROPS 1
 #define NO_FACE_WATER
 #define FACE_DETAIL
@@ -334,7 +334,9 @@ ${G ? `  if(gLog>0.5){ float tn=abs(gLogUV.x-${f(gl.u0)}); // (moss along the tr
   { // (in the upper pool and behind it, under the trees: a carpet of fallen maple leaves, red, orange and brown, as in the film)
     float far=smoothstep(0.86,0.66,x.x+0.10*noise(x*7.))*(1.-0.45*inC*smoothstep(0.35,0.6,noise(x*9.+4.))); float h=hash12(floor(x*vec2(19.,17.)+0.9*vec2(noise(x*31.),noise(x*27.+7.))));
     vec3 car=h<0.40 ? vec3(0.150,0.078,0.046) : h<0.68 ? vec3(0.260,0.092,0.045) : h<0.90 ? vec3(0.330,0.155,0.058) : vec3(0.420,0.270,0.095);
-    a=mix(a,car*(0.65+0.6*noise(x*60.)),0.9*far); mossy*=1.-0.75*far; }
+    a=mix(a,car*(0.65+0.6*noise(x*60.)),0.9*far); mossy*=1.-0.75*far;
+    float cut=max(far,smoothstep(0.32,0.22,x.y)*smoothstep(1.55,1.25,x.x))*(1.-gRoot)*smoothstep(0.86,0.66,n.y);
+    a=mix(a,mix(vec3(0.034,0.0200,0.0068),vec3(0.098,0.0565,0.0180),fbm(x*vec2(13.,29.)+p.y*17.,4)),cut); mossy*=1.-0.6*cut; } // (where the bank is too steep for leaves: bare brown earth. A red-brown there turned mauve, see light-and-materials.md)
   alb=mix(a,moss,mossy*0.85); rough=mix(0.65,0.9,mossy)-0.3*wet;
   vec3 g=fbmd(x*${f(18 / TX)},3), g2=fbmd(x*${f(55 / TX)},2);
   nd=normalize(n+vec3(-g.y,0.,-g.z)*0.08+vec3(-g2.y,0.,-g2.z)*0.04);
