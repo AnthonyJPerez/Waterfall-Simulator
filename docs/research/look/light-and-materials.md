@@ -394,6 +394,13 @@ Dribbly stream after film [57400](https://www.pexels.com/video/57400/): two moss
 - **The wood behind stands in its own shade (v129, `OUT_SHADE`).** The bank behind the far pool lay in full sun, a pale beige band across the top of the picture, 154, 130, 79 as shown. In the film it is 90, 62, 45.
   Shade on the ground alone left 152, 127, 78: half of that light came from the still water that is drawn past the plot's edge, which mirrors an open sky at a grazing angle. It takes the same shade now. How it was found: the band
   stayed when the water's surface was left out (`dbg` 71) and went when the ground's colour or its light was drawn alone (`dbgG` 1, 2), so it was something added after both.
+- **From the bank, a pool is what it mirrors (v129).** Seen from 19 degrees the upper pool was a green mirror with a patch of blue sky in it, 57, 59, 30 as shown, over a bed that was as brown as the film's. In film 57400 it is
+  85, 61, 42: a beech wood in autumn turns as a whole. Turning the drawn wood's crowns changed nothing there, and neither did two redcedars in place of mossy maples: outside the picture the water mirrors a photographed sky (`uSky0`), and that
+  one shows a green wood. In this scene the photograph keeps its light and takes the leaves' brown (`MIRROR_TURNED`).
+- **Leaves on water need edges by share, and height (v129).** Cut out dot by dot and lying flat, a leaf seen from the bank was a dark stroke one dot high with stairs at its ends. Now each dot is covered by the share the leaf has of it, the leaf
+  is folded along its middle like a little boat, and some show their pale underside. Most of them float before the fall, as in the film; a thousand of them, 4 cm each.
+- **A steep bank in a red-brown tint turns mauve (v129).** Slopes over 40 degrees are taken for rock, and the rock's scan under the leaves' red made a mauve wall along the far bank, 105, 74, 67 to 121, 85, 68, brighter than anything round it. Its hue
+  was the film's (red 1, green 0.47, blue 0.28); it was twice as bright as the 90, 62, 45 there. The steep part is bare dark earth now, the leaves lie where they can lie, and small ferns hang over it, because an even band reads as a wall in any colour.
 - **A tint for the soil browns the moss (v129, `mosG`).** `gnd` takes the green out of the mud (1.22, 0.95, 0.92) and did so with the moss, too. The film's moss has as much green as red (69, 69, 40 to 101, 101, 54).
 - **Old wood under water is brown, not grey (v129).** The sill the water goes over had 0.13, 0.105, 0.086 at its brightest, grey under a warm sun's shade. In the film the wood and leaves under the lip are dim but warm: red 1.75 times that, blue half.
 - **The light is warm, the shade is not.** The film's pool bed is 71, 48, 42; ours was 59, 41, 18, because sun, ground and water each took blue away.
@@ -500,6 +507,8 @@ under a mosaic of round pebbles, with thirteen stones round it like a row of egg
 - **Moss in the clip** 102, 106, 60 in the sun, 72, 71, 48 in the shade; ours 80, 93, 57.
 - **A pool is seen from its bank (v129).** From 33 degrees above, the view was all bed: the pool's edge, the roots and the trees lay outside the picture. From 24 degrees the mossy bank, a stone, the roots and the water share it.
   Horsetails between the eye and the pool are gone, and the white haze over two metres of air as well (`hzA`): mist needs distance.
+- **Flat ground 7 to 20 m away is drawn as level stripes (v129).** One dot covers a metre of it in depth and a hand's breadth across, and no picture of moss survives that. In a real wood nobody sees that ground: ferns, salal and huckleberry stand
+  before it. A hedge of them five to six metres from the eye does the same here.
 
 ### What lies under a dropped rock (v127)
 
