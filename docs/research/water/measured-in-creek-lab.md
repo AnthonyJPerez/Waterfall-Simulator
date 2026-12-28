@@ -655,6 +655,17 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 
 ## Stones and logs
 
+- **Water at loose logs and stones looked clipped** (Ledge falls with logs jammed below the fall): a flat white plane that ended at each log in a hard line, dry wood right above it. The solver's surface knows nothing of a loose body's own shape, and five things were
+  missing; `K.wsh` [1, 1, 1, 1] (run-up by speed, by eddies, whiteness, bubbles only in front; 0 = as before) and `K.edgL` 1 hold the cures, the same in every scene:
+  - *Water climbs what stands in its way.* By its speed against that side, U^2 / 2g, and by its eddies, 1.3 k / g on average and twice that in gusts, never less than the 3 mm that water clings up a wet side. Where that is more than the log stands out, tongues run over the
+    top and down the far side. Below Ledge falls' fall the solver's k is 0 at the logs, because it counts jumps, not falls that land. But bubbles that rise at 0.25 m/s stay under only where eddies are as fast (k = 1.5 w^2 = 0.09 m2/s2): that throws the foam up 1 to 3 cm,
+    on logs 4.4 cm thick that stand out by about 2.
+  - *The cloud of bubbles was as thick over a log a finger under water as over the pool's floor.* Only what lies in front of the log counts now.
+  - *The small waves count.* They are drawn on top of the solver's level; a wash measured without them hung as a white band above a dark one.
+  - *Outlines.* On a phone the edge smoothing left out every dot of water and everything loose in it, to save time, so logs had stair-stepped outlines. Where the distance jumps it now smooths there too; the line where a log stands in the water fades over two dots.
+  - *What the water bends into view.* Beside a log the water's bent look picked up the log's dry side, dots of it in a line along the wood. Only what lies under the surface counts now.
+  - An even rim of foam along a log looks like snow or torn paper. It has to come in patches of about 5 cm that drift, by gusts (a third of the time next to nothing), and thin out upward into lace; what only clings to the wet side brings no foam.
+  - In film (41600391, ledge-between-logs, Pexels 1722698 and 5596921) logs in white water are dark, wet and shining, with foam in lace on them and no straight waterline.
 - **A riffle needs stones that stand out of it** (41695293, nps-rocky-mountain-riffle). 24 round ones, 20 to 27 cm across and 2 to 6 cm out of the water by plan, one in three of every four squares of
   a 55 cm grid, slow the gravel stream from 0.415 to 0.370 m/s (flow over cross-section, 32 L/s) and leave 55% of it over a Froude number of 0.41. 14 stones look scattered and slow it almost
   as much (0.377). Cones with flat cuts looked like thimbles: a stream wears stones round (`RIFFLE_ROCKS`).
