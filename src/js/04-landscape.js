@@ -819,7 +819,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // bubbles are slower, so it thins a little on the way). Only water whose turbulence (ed) outruns the bubbles keeps them stirred
   // through; there the cloud thins by exp(-t w / depth) and never quite ends.
   const AIR_BODY1 = `
-  uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay, uEddy, uDeep, uFine, uSlo, uHide, uRise, uDrown, uToe, uSway; uniform vec2 uMrg; uniform float uKept; uniform vec4 uPourA;
+  uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay, uEddy, uDeep, uFine, uSlo, uHide, uRise, uDrown, uToe, uSway; uniform vec2 uMrg; uniform float uKept; uniform vec4 uPourA; uniform float uPath;
   const float FULL=0.09;
   #define RISE uRise
   vec3 A3(ivec2 c){ vec4 a=texelFetch(uAir, clamp(c,ivec2(0),uN-1), 0); float m=abs(a.a); return vec3(m, m*a.b, a.a<0. ? 0. : a.g); } // (what lies on water that shoots down rock is not on its way into the pool)
@@ -873,7 +873,10 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
           if(e>q){ q=e; z=d2*UNIT; } } } }
     q*=dT; z*=q;
     // falling water, and poured water
-    vec2 l=texelFetch(uImpB,c,0).ba*uLandA; q+=l.x; z+=l.y;
+    // ((v125) uPath: what came by here in this step took in air wherever it passed under a fall, and has lost some since. With the landing's own cells alone, water that runs three hands far
+    // in a step of 1/15 s passed most of them by. As many looks back along its way as the step has sixtieths of a second)
+    vec2 l=vec2(0.); for(int j=0;j<4;j++){ if(float(j)>=uPath) break; float t=float(j)/uPath; vec2 g=texelFetch(uImpB,clamp(ivec2(floor(mix(vec2(c),cb,t)+0.5)),ivec2(0),uN-1),0).ba; if(g.x>0.) l+=g*exp(-t*RISE*dT/max(min(g.y/g.x,D),0.002)); }
+    l*=uLandA/uPath; q+=l.x; z+=l.y;
     if(uLandO>0.){ float h=0.03*dT*min(texture(uImpact,(vec2(c)+0.5)/vec2(uN)).r*uImpactK,1.); q+=h; z+=0.2*h; } // (where the falls don't keep count of their water)
     if(uPourA.w>0.){ float R=max(uPourA.z,0.5*d); vec2 x=((vec2(c)+0.5)*uDx-uPourA.xy)/R; float h=uPourA.w*dT*exp(-dot(x,x))/(3.1416*R*R*UNIT*UNIT); q+=h; z+=0.3*h; }
     // together: as deep as both clouds on average, never denser than 36%, never deeper than the water
@@ -980,7 +983,7 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   const air1 = E.tex(1, 1, { fmt: 'rgba32f', nearest: true }); let still = null; L.surfCur = null; // (the look hands over the current at the surface)
   L.airStep = function (dt) {
     if (!pAir || !(dt > 0)) return;
-    E.pass(pAir, { uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uToe: L.airToe, uSway: L.airSway, uMrg: [L.airMrg / L.bubW(), L.airTear], uHide: 1500 / L.bubW(), uKept: window.AIR_KEPT ?? 1, uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
+    E.pass(pAir, { uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uToe: L.airToe, uSway: L.airSway, uMrg: [L.airMrg / L.bubW(), L.airTear], uHide: 1500 / L.bubW(), uKept: window.AIR_KEPT ?? 1, uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uPath: window.AIR_PATH === 0 ? 1 : Math.max(1, Math.min(4, Math.round(60 * dt * Math.sqrt(cfg.unit || 1)))) /* ((v125) window.AIR_PATH = 0: as before) */, uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
       uAirBoil: window.AIR_BOIL !== undefined ? window.AIR_BOIL : cfg.airBoil !== undefined ? cfg.airBoil : 1 }, L.air.b); // ((v71) the boil: 0 for v70's air
     L.air.swap(); L.airNew = false;
   };
@@ -1770,13 +1773,16 @@ var<workgroup> wn: atomic<u32>;
   L.steps = function (n, dt, fill) {
     if (L.core !== 'new' || !NC1.on || NC1.merge === 0) { for (let i = 0; i < n; i++) L.step(dt); return; }
     const cm = E.comp; E.comp = E.compCan && KN.way !== 'draw';
+    const FL = L.falls && L.falls.on() ? L.falls : null, more = FL ? FL.left : 0, all0 = n; let rounds = 0, first = 0;
     NC1.ck = ''; ncFill = !!fill; // (the scene's first fill: many steps are queued before the wave can be read back, and it is speeding up)
     while (n > 0) { // (the groups are chosen for all n at once: one at a time, by what suits the first best, 11 steps of 1.2 substeps went as 5 + 5 + 1 in place of 6 + 5, a tenth more)
       const kw = KN.listed(), kd = dt * ncAmax * ncRoom() / (NCC.cfl * dx), top = Math.max(1, Math.min(n, Math.floor((kw && NC1.rk > 1 ? 12 : NCC.kmax) / kd + 1e-6), Math.max(1, Math.round(NC1.stepMax * (cfg.unit ? 1 / Math.sqrt(cfg.unit) : 1) / dt))));
       const co = [0], m = [0], all = [0]; for (let i = 1; i <= n; i++) { if (i <= top) { const k = Math.max(1, Math.ceil(i * kd - 1e-6)); co[i] = (kw ? plan(k, NC1.rk).n / 2 : k) + 2; } // (2: the once-a-step passes cost about that many substeps on a phone)
         all[i] = Infinity; for (let j = 1; j <= Math.min(i, top); j++) if (all[i - j] + co[j] <= all[i]) { all[i] = all[i - j] + co[j]; m[i] = j; } }
+      if (more > 0 && rounds) FL.more(more * m[n] / (all0 - first)); if (!rounds++) first = m[n]; // (the first round had its part when the drops landed)
       stepTk(m[n] * dt, m[n]); n -= m[n];
     }
+    if (more > 0) FL.more(); if (FL && rounds) FL.rounds = rounds;
     E.comp = cm;
   };
   // ((v81) one step of the same water both ways; if the one-pass step's depths are not the three-pass step's, the
@@ -1967,13 +1973,15 @@ var<workgroup> wn: atomic<u32>;
   }`;
   // (deposit: dep = (quanta landed, their momentum x, z (quanta m/s), quanta that left in new particles))
   const FL_DEP = `
-  uniform sampler2D uAcc, uDep; uniform float uQv;
+  uniform sampler2D uAcc, uDep; uniform float uQv, uPart;
   void main(){
     ivec2 c=ivec2(gl_FragCoord.xy); vec4 q=Qf(c), a=texelFetch(uAcc,c,0), d=texelFetch(uDep,c,0);
     float k=uQv/(uDx*uDx);
     if(UNIT<0.5 && d.x>0.){ vec2 cl=floor((vec2(c)+0.5)*uDx*UNIT/0.035); float hc=fract(sin(dot(cl,vec2(12.9898,78.233)))*43758.5453);
       d.x*=1.+${window.RINGS === 0 ? '0.85' : '0.'}*sin(6.2832*((9.+5.*hc)*uTime*sqrt(UNIT)+hc*7.)); } // ((v76) mean 1: no water is made or lost)
-    q.x+=d.x*k; q.yz+=d.yz*k; a.x-=d.w; a.w+=d.x;
+    // ((v125) uPart: the part of a picture's landings that goes in now; the rest follows before each later round of the next picture's steps (more, below). Four times as much water
+    // at once, as at 15 pictures a second, stood up as a wave that ran over stones which stay dry at 60)
+    q.x+=d.x*k*uPart; q.yz+=d.yz*k*uPart; a.x-=d.w; a.w+=d.x;
     o0=q; o1=a;
   }`;
   // (a live switch to classic: every account given back to its own cell)
@@ -1996,11 +2004,18 @@ var<workgroup> wn: atomic<u32>;
   // the nappe along the floor, and that turn is what makes the jet past the toe shoot. The pocket fills until its push
   // turns the sheet flat (the back share then nears zero): yp ~ sqrt(2 q (U - u_b) / g).
   const FL_CUR = `
-  uniform sampler2D uCA, uCT; uniform float uCurA;
+  uniform sampler2D uCA, uCT; uniform float uCurA, uCurK;
   void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 a=texelFetch(uCA,c,0), p=texelFetch(uCT,c,0);
-    float s=mix(p.x, a.x>0. ? 1. : 0., uCurA);
-    vec3 m= a.x>0. ? mix(a.yzw/a.x, p.yzw, p.x>0.02 ? 1.-uCurA : 0.) : p.yzw;
+    // ((v125) uCurK: how many sixtieths of a second this picture is long. A share of pictures with a landing is more than a share of sixtieths with one: a cell that a drop hits every
+    // twentieth of a second counted as a third of a curtain at 60 pictures a second and as a whole one at 15, and held the water back more. By pure chance a.x drops would fall into 1 - (1 - 1 / K)^a.x of K
+    // sixtieths. They come in clumps, though: counted in Rock shoals at 480 L/s, two, four and eight drops fall into 0.40, 0.62 and 0.83 of four sixtieths, as if they were a.x^0.85. The curtain's flow is evened out over as many
+    // sixtieths as had a landing)
+    float hit= a.x>0. ? (uCurK>1.01 ? 1.-pow(1.-1./uCurK,pow(a.x,0.85)) : 1.) : 0., s=mix(p.x, hit, uCurA), km= uCurK>1.01 ? pow(1.-uCurA,hit) : 1.-uCurA;
+    vec3 m= a.x>0. ? mix(a.yzw/a.x, p.yzw, p.x>0.02 ? km : 0.) : p.yzw;
     o=s>0.01 ? vec4(s, m) : vec4(0.); }`;
+  const FL_MORE = `
+  uniform sampler2D uDep; uniform float uQv, uPart;
+  void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 q=Qf(c), d=texelFetch(uDep,c,0); float k=uPart*uQv/(uDx*uDx); q.x+=d.x*k; q.yz+=d.yz*k; o=q; }`;
   const FL_DUMP = `
   uniform sampler2D uAcc; uniform float uQv;
   void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 q=Qf(c), a=texelFetch(uAcc,c,0); float t=max(a.x,-q.x*uDx*uDx/uQv);
@@ -2012,13 +2027,13 @@ var<workgroup> wn: atomic<u32>;
     upd: E.program((SIMHDR + NCG + '\n#define NC_FALLS 1\n' + NC_UPD).replace('in vec2 vUV; out vec4 o;', 'in vec2 vUV; layout(location=0) out vec4 o; layout(location=1) out vec4 oAcc;')),
     lip: E.program(flMRT(SIMHDR + NCG + FL_LIP)), ret: E.program(flMRT(SIMHDR + NCG + FL_RET)),
     depC: E.program(MRT3(SIMHDR + NCG + FL_DEP.replace('o0=q; o1=a;', 'o0=q; o1=a; o2=curNow(c);').replace('  void main(){', FL_CUR.replace('void main(){ ivec2 c=ivec2(gl_FragCoord.xy);', 'vec4 curNow(ivec2 c){').replace('o=s>0.01', 'return s>0.01') + '\n  void main(){'))), // ((v87) with the curtain field, below)
-    dep: E.program(flMRT(SIMHDR + NCG + FL_DEP)), dump: E.program(flMRT(SIMHDR + NCG + FL_DUMP)),
+    dep: E.program(flMRT(SIMHDR + NCG + FL_DEP)), more: E.program(SIMHDR + NCG + FL_MORE), dump: E.program(flMRT(SIMHDR + NCG + FL_DUMP)),
     cur: E.program(SIMHDR + NCG + FL_CUR), flux: E.program(MRT3(SIMHDR + NCG + '\n#define NC_CURTAIN 1\n' + NC_CUR + NC_FLUX)) }); // (v70)
   // the falls switch: cfg.falls, else window.FALLS, else ?falls= in the address, else the player's choice
   // (localStorage creeklab-v66-falls), else conserve. Conserving needs the new core and a particle system on this ground
   const fallsPick = () => { let k = cfg.falls || window.FALLS; try { k = k || new URLSearchParams(location.search).get('falls') || localStorage.getItem('creeklab-v66-falls'); } catch (e) { }
     return k === 'classic' ? 'classic' : 'conserve'; };
-  const FLS = { mode: fallsPick(), P: null, acc: null, lipW: null, lipI: null, dep: null, Q: 0, n: 0, stats: { lipPasses: 0, frames: 0, sat: 0, maxM: 0 } };
+  const FLS = { mode: fallsPick(), P: null, acc: null, lipW: null, lipI: null, dep: null, Q: 0, n: 0, k60: 1, left: 0, rounds: 1, stats: { lipPasses: 0, frames: 0, sat: 0, maxM: 0 } };
   const flMake = () => { if (FLS.acc) return;
     FLS.acc = E.pingpong(SW, SH, { fmt: 'rgba32f', nearest: true });
     FLS.lipW = E.tex(SW, SH, { fmt: 'rgba32f', nearest: true }); FLS.lipI = E.tex(SW, SH, { fmt: 'rgba32f', nearest: true });
@@ -2030,7 +2045,8 @@ var<workgroup> wn: atomic<u32>;
     for (const t of [FLS.acc.a, FLS.acc.b, FLS.lipW, FLS.lipI, FLS.curA, FLS.cur.a, FLS.cur.b, FLS.hit]) E.clear(t, [0, 0, 0, 0]); E.clear(FLS.lipI, [-1, 0, 0, 0]); };
   const flUB = () => ({ uDomain: cfg.domain, uTime: L.time, uDx: dx, uN: [SW, SH], uB: L.simB, uEps: NCC.eps, uQv: FLS.Q });
   L.falls = {
-    opts: FLC, get mode() { return FLS.mode; }, get Q() { return FLS.Q; }, get acc() { return FLS.acc && FLS.acc.a; }, get lipW() { return FLS.lipW; }, get lipI() { return FLS.lipI; }, get dep() { return FLS.dep; }, get curA() { return FLS.curA; }, get hit() { return FLS.hit; }, hitN: 0, get cur() { return FLS.cur && FLS.cur.a; },
+    opts: FLC, get mode() { return FLS.mode; }, get Q() { return FLS.Q; }, get k60() { return FLS.k60 || 1; }, set k60(k) { FLS.k60 = window.CUR_K === 0 ? 1 : Math.max(1, k); }, // ((v125) this piece of a picture in sixtieths of a second; window.CUR_K = 0: every picture counts as one, as before)
+    get acc() { return FLS.acc && FLS.acc.a; }, get lipW() { return FLS.lipW; }, get lipI() { return FLS.lipI; }, get dep() { return FLS.dep; }, get curA() { return FLS.curA; }, get hit() { return FLS.hit; }, hitN: 0, get cur() { return FLS.cur && FLS.cur.a; },
     // ((v70) the curtain: on unless window.FALLS_CURTAIN = 0 or cfg.fallsOpts.curtain = 0)
     get curtain() { return window.FALLS_CURTAIN !== 0 && FLC.curtain !== 0; }, fluxProg() { return flProgs().flux; },
     get P() { return FLS.P; }, stats: FLS.stats, dx, SW, SH,
@@ -2053,11 +2069,14 @@ var<workgroup> wn: atomic<u32>;
       E.draw({ p: p.lip, U, target: [FLS.lipW, FLS.lipI], blkT: bT, blkR });
       E.draw({ p: p.ret, U: Object.assign(U, { uLipI: FLS.lipI }), target: [L.q.b, FLS.acc.b], blkT: bT, blkR }); L.q.swap(); FLS.acc.swap(); FLS.stats.lipPasses++; if (L.nc1.kn) L.nc1.kn.dirty = true; },
     // once a frame, after the particles have written FLS.dep: landings into the grid, emissions off the accounts
-    deposit() { const p = flProgs();
-      if (window.DEP1 !== 0) { E.draw({ p: p.depC, U: Object.assign({ uQ: L.q.a, uAcc: FLS.acc.a, uDep: FLS.dep, uCA: FLS.curA, uCT: FLS.cur.a, uCurA: FLC.curA }, flUB()), target: [L.q.b, FLS.acc.b, FLS.cur.b] }); // ((v87) in one pass)
+    more(f = 1) { f = Math.min(f, FLS.left); if (!(f > 0)) return; FLS.left = FLS.left - f < 1e-3 ? 0 : FLS.left - f; // (a further part of the last picture's landings; without a number all that is left)
+      E.pass(flProgs().more, Object.assign({ uQ: L.q.a, uDep: FLS.dep, uPart: f }, flUB()), L.q.b); L.q.swap(); if (L.nc1.kn) L.nc1.kn.dirty = true; },
+    get left() { return FLS.left; }, set rounds(n) { FLS.rounds = n; },
+    deposit() { const p = flProgs(), part = window.DEP_PART === 0 ? 1 : 1 / FLS.rounds; FLS.left = 1 - part < 1e-3 ? 0 : 1 - part; // ((v125) in as many parts as the picture had rounds of steps; window.DEP_PART = 0: all at once, as before)
+      if (window.DEP1 !== 0) { E.draw({ p: p.depC, U: Object.assign({ uQ: L.q.a, uAcc: FLS.acc.a, uDep: FLS.dep, uCA: FLS.curA, uCT: FLS.cur.a, uCurA: 1 - Math.pow(1 - FLC.curA, FLS.k60), uCurK: FLS.k60, uPart: part }, flUB()), target: [L.q.b, FLS.acc.b, FLS.cur.b] }); // ((v87) in one pass)
         L.q.swap(); FLS.acc.swap(); FLS.cur.swap(); FLS.stats.frames++; if (L.nc1.kn) L.nc1.kn.dirty = true; return; }
-      E.draw({ p: p.dep, U: Object.assign({ uQ: L.q.a, uAcc: FLS.acc.a, uDep: FLS.dep }, flUB()), target: [L.q.b, FLS.acc.b] }); L.q.swap(); FLS.acc.swap(); FLS.stats.frames++;
-      E.pass(p.cur, Object.assign({ uCA: FLS.curA, uCT: FLS.cur.a, uCurA: FLC.curA }, flUB()), FLS.cur.b); FLS.cur.swap(); if (L.nc1.kn) L.nc1.kn.dirty = true; }, // (v70) the curtain field
+      E.draw({ p: p.dep, U: Object.assign({ uQ: L.q.a, uAcc: FLS.acc.a, uDep: FLS.dep, uPart: part }, flUB()), target: [L.q.b, FLS.acc.b] }); L.q.swap(); FLS.acc.swap(); FLS.stats.frames++;
+      E.pass(p.cur, Object.assign({ uCA: FLS.curA, uCT: FLS.cur.a, uCurA: 1 - Math.pow(1 - FLC.curA, FLS.k60), uCurK: FLS.k60 }, flUB()), FLS.cur.b); FLS.cur.swap(); if (L.nc1.kn) L.nc1.kn.dirty = true; }, // (v70) the curtain field
     // every account given back to its own cell (a switch to classic, a cleared scene)
     dump() { if (!FLS.acc) return; const p = flProgs(); E.draw({ p: p.dump, U: Object.assign({ uQ: L.q.a, uAcc: FLS.acc.a }, flUB()), target: [L.q.b, FLS.acc.b] }); L.q.swap(); FLS.acc.swap(); E.clear(FLS.lipW, [0, 0, 0, 0]); E.clear(FLS.lipI, [-1, 0, 0, 0]); for (const t of [FLS.cur.a, FLS.cur.b]) E.clear(t, [0, 0, 0, 0]); if (L.nc1.kn) L.nc1.kn.dirty = true; },
     // the switch, live: conserve -> classic gives every account and every particle's water back to the grid

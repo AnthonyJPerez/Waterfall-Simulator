@@ -16,21 +16,21 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const DEFS = {
     desk: {
-      label: 'Desk fountain', sl: { mud: 0, lipD: 0, mirC: 0.3, exposure: 1.1, ambK: 2.4, matL: 0, matU: 0, matM: 0.5, sun: [-0.7,0.5,-0.5], sunT: [1.05,0.88,0.68], ambT: [0.8,0.85,1], sunK: 2.6, canK: 0, hz: [1,0.86,0.68], hzA: 0.14, hz0: 2, hzL: 10, hzS: 0.5, glow: 0.3, glowT: 1.2, foc: 0.9, focN: 0.3, focR: 0.5, back: 1, glint: 8, rimK: 0.1, mirK: 1, gSh: [0.94,0.98,1.08], gHi: [1.08,1,0.88], con: 0.6, sat: 1.1, vig: 0.3 }, blurb: 'A tabletop fountain trickling over stones into its tray', setup: () => SCENES.tabletop.setup(), release: () => SCENES.tabletop.release(), simDt: 0.004, warm: 9, fov: 0.5, speed: 3.16,
+      label: 'Desk fountain', sl: { mud: 0, lipD: 0, mirC: 0.3, exposure: 1.1, gnd: [0.68,0.68,0.68], stC: 1, ambK: 5.5, matL: 0, matU: 0.6, matK: 2, matR: 0.35, rokC: 0.15, matM: 0.5, sun: [-0.7,0.5,-0.5], sunT: [1.02,0.91,0.76], ambT: [0.8,0.85,1], sunK: 1.5, canK: 0, hz: [1,0.86,0.68], hzA: 0.14, hz0: 2, hzL: 10, hzS: 0.5, glow: 0.3, glowT: 1.2, foc: 0.9, focN: 0.3, focR: 0.5, back: 1, glint: 8, rimK: 0.1, mirK: 1, gSh: [0.94,0.98,1.08], gHi: [1.04,1,0.93], con: 0.6, sat: 1.1, vig: 0.3 }, blurb: 'Water running from slab to slab of slate into a glazed bowl', setup: () => SCENES.tabletop.setup(), release: () => SCENES.tabletop.release(), simDt: 0.0035, warm: 9, fov: 0.5, speed: 3.16,
       // 1 unit is 10 cm here, so for water to move at its real speed it must run sqrt(10) = 3.16 times faster than in
       // the metre-scale scenes, both the falling water (pspeed) and the stream and pool (speed). That is about 26
       // small steps a frame at 60 frames a second, so this scene may take more steps a frame than the others
       pspeed: 3.16,
-      tall: { eye: [11, 3.3, 3.9], target: [3.4, 0.8, 3] }, eye: [8.6, 1.7, 5.2], target: [4, 0.6, 3],
+      tall: { eye: [13.66, 6.34, 3.1], target: [2.75, 0.77, 2] }, eye: [9.99, 4.03, 2.95], target: [2.75, 0.77, 2],
       post: { exposure: 0.85 }, dof: 0.035,
-      fix(t) { t[0] = clamp(t[0], 1.5, 7.5); t[2] = clamp(t[2], 1.2, 4.8); t[1] = clamp(1.3 - 0.4 * (t[0] - 2.2), 0.3, 1.2); },
+      fix(t) { t[0] = clamp(t[0], 0.8, 5.2); t[2] = clamp(t[2], 0.5, 3.5); t[1] = clamp(1.1 - 0.35 * (t[0] - 1.8), 0.3, 1.5); },
       box() { }, dist: [1.6, 12], lps: f => 0.075 * f, rock: 0.2,
       // ((v63b) ref, each scene: its first sound read-out after the fill at the normal flow, at the desktop and the phone
       // tier (after/v63b/scripts/soundref.js); used when a scene is entered with the flow slider away from normal)
       sound: { trickle: 0.55, plunge: 0.16, hiss: 0.05, pitch: 1.3 }
     },
     falls: {
-      label: 'Ledge falls', sl: { mud: 0.5, lipN: 0, mwE: 0.1, mirC: 0.35, exposure: 0.87, con: 0.8, sat: 1.15, ambK: 2.4, matK: 1, matL: 2, rokC: 0.3, canK: 0.5, canS: 0.8, canC: 0.33, canW: 0.12, milkS: 0.08, matU: 0, mirK: 1.6, milkL: 0.5, milkT: 0.8, sheetScat: 0.6, strand: 0.6, strandBig: 0.35, swellS: 1.4, chopS: 0.5, moss: 0.3, bank: 0.85, gnd: [0.46,0.46,0.455], watS: [0.6,0.75,0.55], sigK: 2, watC: [1.5,1.6,3.6], sun: [-0.35,0.72,-0.6], sunT: [1,0.98,0.94], ambT: [1,1.02,0.95], sunK: 1.35, hz: [0.72,0.82,0.86], hzA: 0.2, bmS: 0.6, hz0: 3, hzL: 10, hzS: 0.5, hzY: 0.6, hzB: 1, hzH: 2.5, glow: 0.3, glowT: 1, foc: 0.35, focN: 0.4, focR: 1.2, back: 0.8, glint: 4, rimK: 0.2, gSh: [1,1,0.97], gHi: [1,1.01,1.01], vig: 0.3 }, plants: 'falls', blurb: 'A river ledge between a big boulder and broken slabs, over a deep green pool', setup: () => SCENES.fallsWide.setup(), release: () => SCENES.fallsWide.release(), simDt: 0.003, warm: 9, fov: 0.8,
+      label: 'Ledge falls', sl: { mud: 0.5, lipN: 0, mwE: 0.1, mirC: 0.35, exposure: 0.87, con: 0.8, sat: 1.15, stC: 1, ambK: 4.4, matK: 1, matL: 2, rokC: 0.3, canK: 0.5, canS: 0.8, canC: 0.33, canW: 0.12, milkS: 0.08, matU: 0, mirK: 1.6, milkL: 0.5, milkT: 0.8, sheetScat: 0.6, strand: 0.6, strandBig: 0.35, swellS: 1.4, chopS: 0.5, moss: 0.3, bank: 0.85, gnd: [0.46,0.46,0.455], watS: [0.6,0.75,0.55], sigK: 2, watC: [1.5,1.6,3.6], sun: [-0.35,0.72,-0.6], sunT: [1,0.98,0.94], ambT: [1,1.02,0.95], sunK: 1.1, hz: [0.72,0.82,0.86], hzA: 0.2, bmS: 0.6, hz0: 3, hzL: 10, hzS: 0.5, hzY: 0.6, hzB: 1, hzH: 2.5, glow: 0.3, glowT: 1, foc: 0.35, focN: 0.4, focR: 1.2, back: 0.8, glint: 4, rimK: 0.2, gSh: [1,1,0.97], gHi: [1,1.01,1.01], vig: 0.3 }, plants: 'falls', blurb: 'A river ledge between a big boulder and broken slabs, over a deep green pool', setup: () => SCENES.fallsWide.setup(), release: () => SCENES.fallsWide.release(), simDt: 0.003, warm: 9, fov: 0.8,
       tall: { eye: [8.57, 1.41, 2.61], target: [4.2, 0.35, 3.05] }, eye: [8.5, 1.4, 2.9], target: [4.2, 0.35, 3.2],
       post: { exposure: 0.9 },
       fix(t) { t[0] = clamp(t[0], 2.0, 7.6); t[2] = clamp(t[2], 1.5, 4.5); t[1] = t[0] < 4.0 ? 0.55 : 0.05; },
@@ -95,12 +95,12 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       sound: { trickle: 0.35, plunge: 0.02, hiss: 0.02, pitch: 1.3 }
     },
     slide: {
-      label: 'Rock slide', sl: { mud: 0.4, foamTau: 1.2, mirF: 0, exposure: 0.5, con: 0.7, ambK: 2.2, canK: 0.1, canS: 1.2, canC: 0.35, canW: 0.12, matC: 0.8, matV: 1, matB: 2, matK: 1, matL: 2, matU: 0, steep: 99, moss: 0.08, sun: [-0.431,0.902,-0.021], sunT: [1,0.985,0.95], ambT: [0.98,0.98,1], sunK: 1.4, hz: [0.75,0.78,0.8], hzA: 0.08, hz0: 4, hzL: 12, hzS: 0.3, glow: 0.22, glowT: 1.1, foc: 0.3, focN: 0.4, focR: 1.2, back: 0.9, glint: 1, rimK: 0.1, mirK: 1.2, gSh: [0.95,0.98,1.05], gHi: [1,1,1], sat: 0.95, vig: 0.4 , chopS: 0.4, chopF: 12,  }, plants: 'slide', blurb: 'Water sliding down a steep rock slab into a pool', setup: () => SCENES.slideWide.setup(), release: () => SCENES.slideWide.release(), simDt: 0.002, warm: 8, fov: 0.78,
-      tall: { eye: [7.85, 1.7, 2.75], target: [3.8, 1.0, 2.5] }, eye: [7.7, 1.25, 1.7], target: [4.3, 1, 2.5],
+      label: 'Rock slide', sl: { mud: 0.4, foamTau: 1.2, mirF: 0, exposure: 0.5, con: 0.7, stC: 1, ambK: 4.4, canK: 0.1, canS: 1.2, canC: 0.35, canW: 0.12, matC: 0.8, matV: 1, matB: 2, matK: 1, matL: 2, matU: 0, moss: 0.08, sun: [-0.30,0.9535,0.03], sunT: [1,0.985,0.95], ambT: [0.98,0.98,1], sunK: 1.4, hz: [0.75,0.78,0.8], hzA: 0.08, hz0: 4, hzL: 12, hzS: 0.3, glow: 0.22, glowT: 1.1, foc: 0.3, focN: 0.4, focR: 1.2, back: 0.9, glint: 1, rimK: 0.1, mirK: 1.2, gSh: [0.95,0.98,1.05], gHi: [1,1,1], sat: 0.95, vig: 0.4 , chopS: 0.4, chopF: 12,  }, plants: 'slide', blurb: 'A pool spilling through a notch in worn bedrock into an amber pool', setup: () => SCENES.slideWide.setup(), release: () => SCENES.slideWide.release(), simDt: 0.002, warm: 8, fov: 0.78,
+      tall: { eye: [8.34, 1.98, 2.11], target: [3.5, 1.0, 2.4] }, eye: [8.34, 1.9, 1.93], target: [3.9, 0.9, 2.6],
       post: { exposure: 0.65 },
-      fix(t) { t[0] = clamp(t[0], 0.8, 7.4); t[2] = clamp(t[2], 1.2, 3.8); t[1] = t[0] < 1.7 ? 1.95 : t[0] > 5.1 ? 0.55 : 2.0 - 0.4348 * (t[0] - 1.7); },
+      fix(t) { t[0] = clamp(t[0], 0.8, 7.4); t[2] = clamp(t[2], 1.2, 3.8); t[1] = t[0] < 3 ? 1.6 : t[0] > 4 ? 0.55 : 1.6 - 1.05 * (t[0] - 3); },
       box() { }, dist: [0.8, 7], rock: 0.15,
-      lps: f => 20 * f,
+      lps: f => 40 * f,
       sound: { trickle: 0.3, plunge: 0.4, hiss: 0.35, pitch: 1.0 }
     },
     shoal: {

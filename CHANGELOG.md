@@ -1,5 +1,43 @@
 # Versions
 
+## v125 (28 December 2026)
+
+Small water, eleventh part: a table fountain of stacked slate, a pool that spills through a notch in worn bedrock, cobbles of every colour. `dist/creek-lab.html` sha256 `0501456370df8ea727e7f949978838e94f406e8f987841a9c5e6ff88e9fb4758`
+
+Desk fountain
+- It is a new object, after film 4163900: four split slabs of slate stacked in a round glazed bowl with polished pebbles. Water wells up through the top slab and runs down the broken edges. The flow is the same. Its shape has no switch.
+- The table round the bowl is dry, except where drops fall on it.
+- Glaze and polished stone get no scan of rough rock any more: a surface with a roughness under 0.16 stays plain, under 0.06 it mirrors clearly.
+
+Rock slide
+- It is a new place, after film 128640: an upper pool in worn bedrock spills through a notch a metre wide, between one big smooth slab and a stack of broken blocks, and falls a metre into an amber pool. On the left it falls free, on the right it slides down worn rock. The normal flow is twice what it was (40 litres a second), because the film's fall carries about that much.
+- Its water really falls now: drops and torn sheets as in every other scene, so the small upper fall stays at any flow and the main fall has white in it (`window.SLIDE_FALLS = 0` = as before). That costs the passes for falling water, which this scene did without until now.
+- Dry slabs have the granite's greys and browns, darker and lighter from slab to slab.
+
+Falling water, all scenes
+- Falls look nearly the same at 15 pictures a second as at 60: they carry nearly as many drops, hold back the same water behind them and push no waves over dry stones (`window.EMIT_K`, `CUR_K`, `DEP_PART`, 0 = as before).
+- Ledge falls' curtain has no slanted stripes at its right end and no flat grey patch (`shD`, `bndV`, 0 = as before).
+- Thin white strands glint and break up in place of smooth white bars (`thrA`, 0 = as before).
+- Garden falls at high water: no dark slit from lip to pool, and the lower ledge churns white without grey humps.
+- Desk fountain at its highest flow shows clear water with single bubbles where a grey film lay on the pool.
+
+Rock behind falling water
+- It is no longer nearly black. Steep rock keeps the colour of the scene (`stC`, Rock slide, Ledge falls and Desk fountain), the wet dark strip ends a hand above the water, and in every scene sunlit ground lights the shaded rock across from it (`gdL`, 0 = as before).
+- Ledge falls stands in softer light, with paler rock behind the curtain.
+
+Near and far
+- The pale seam and the band of dots round near things in front of a soft background are gone: what lies past the focus is blurred by itself, before the near things are laid over it.
+
+Speed and sound
+- Measured on a desktop card at phone size, per picture with 1/30 s of water: Rock slide 0.98 ms where it took 0.66 (1.65 where it took 1.19 while the view turns), because its water falls and it carries twice the flow. It now costs about what Ledge falls does. Desk fountain, Ledge falls, Small creek and the gravel stream cost what they did in 124, within a few percent. Not measured on a phone.
+- Phones and computers that draw slowly now show the water at its real speed (pull request 176). Each scene's sound sets its own level (174).
+
+Gravel stream
+- Every cobble is its own stone: buff, grey, mauve, rosy, brown or dark, in the shares measured in the owner's photo of a cobble riffle.
+
+Plants
+- Leaves at the edge of the picture are no longer drawn out into streaks when the wind moves them.
+
 ## v124 (27 December 2026)
 
 Small water, tenth part: a new Dribbly stream, grey rock and curled leaves in Ledge falls, foam in soft swirls, real recordings. `dist/creek-lab.html` sha256 `3e17776c08113bb02b81cdcd2cce547aa48fbda51382e1e2d3f59a944291df91`

@@ -121,7 +121,7 @@ A failed score goes back to a new brief. The reviewer is a fresh one because a r
 | Rock slide | 128640 | Used in the v65 look review |
 | Forest creek rapid | 372408, 271161, 85173 | Used in rounds 38 and 39 |
 | Braided stream | 8347654-braided-stream | Matched by name, not yet compared |
-| Desk fountain | 4163900-tabletop-fountain | Matched by name, not yet compared |
+| Desk fountain | 4163900-tabletop-fountain, 2089448 | Its shape since v125, see *Slate in a glazed bowl* |
 | Spring pool | Schwindebeck sand boils | Matched by name, not yet compared |
 
 ### Rules
@@ -270,6 +270,35 @@ Ledge falls after the owner's photo and video [gorge-ledge](../films/our-own/REA
   middle vein, tips up, half of them oval and brown, cut out of the middle of the maple leaf's picture; more in hollows, none on rock or in water. Tried first and taken out: laying the photo from the side instead of from above on slopes over 45 degrees. The stripes stayed, because they come from the view and not from the
   slope, and rows of loose dots stood where the two ways of laying met.
 
+## A notch in worn bedrock (v125)
+
+Rock slide after film [128640](https://www.pexels.com/video/128640/): a pool on worn gneiss spills through a gap a good metre wide, a metre down into an amber pool. The owner twice called the old scene fake.
+
+- **The old one had the film's rock but not its place.** Rock slide was 3.5 m of even slab, 90 cm wide, between two upright banks. However good the rock and the water got, the picture was a strip of water down the middle. The film has no such slide: one very big slab fills its left half and leans back
+  from the pool like a roof, a stack of blocks stands on the right, another slab comes down to the water at the near right, and the fall is a small, bright thing between them, wider than half its height.
+- **Both edges of the pool run toward the viewer's left.** That is what gives the picture its depth. Two banks that run straight away from the eye make a gutter.
+- **Two ways down in one fall.** On the left the water leaves a step and falls free, white. On the right the rock is worn round along the curve that falling water takes at 1 m a second (5 cm down for every 10 cm out, squared), so the water stays on it as a clear sheet with beads, and the brown rock shows through.
+- **40 litres a second, not 20.** At 20 the water came over a lip one metre wide 2 cm deep and broke into four thin grey strands with nothing white in the pool. At 40 it makes two bundles with a clear skin between them and white water along the foot, as in the film.
+- **The sun stands behind the fall, but high.** Falling water leaves this lip at 0.8 m a second and lands 36 cm out. The wall's own shade reaches out by its height times the sun's slant: at 64 degrees that was 48 cm at the foot, so the whole fall stood in it and was grey. At 72 degrees it is 31 cm and the falling water is lit, while the rock behind it stays in the shade and the pool still flashes.
+- **Few cracks, and long ones.** Two or three on the whole slab, each with corners in it, one of them a groove that runs down to the fall.
+- **Medians as shown (of 255) in the film:** slab in the sun 146, 134, 122 to 166, 154, 139, near slab 178, 168, 153, dark skins high up 69, 62, 56, rock within half a metre of the fall 116, 97, 75, face under the thin sheet 106, 88, 74, white half 149, 141, 136, foam 237, 231, 225, pool 121, 96, 53,
+  lip 96, 72, 43, the wet recess beside the fall 50, 34, 13, under the big slab 15, 11, 2, forest shade behind 7, 6, 6.
+- **Dry slabs in the sun.** Medians in the clip, as shown (of 255): left slab 164, 152, 140 (a tenth below 96, a tenth above 210), front slab 162, 150, 136, blocks on the
+  right 106, 99, 89. The first version had 213, 211, 207, one tone over a whole slab, and streaks eleven times as long as wide, which read as brush strokes from 2.5 m and as
+  fur on the walls of the cracks. Now 170, 166, 147 (121 to 198): the tone goes from slab to slab (`bas`) and within each, no streak is more than three times as long as wide,
+  and the relief of the dry banks is as coarse. Rock in the shade beside the fall: 36, 31, 26 before, 71, 58, 47 now, half from the paint, half from the sky's light (`ambK` 4.4,
+  before 3.2).
+
+## Rock in the shade gives back what lies across from it (v125)
+
+The rock behind a fall came out nearly black in every scene: Rock slide's wall 29, 27, 27 of 255 where film 128640 has 106, 88, 74, Ledge falls' 25, 28, 26 where the owner's photo has 158, 151, 139. Three causes, in the order of their size, each found by drawing the colour and the light alone (`SIMPLE_K.dbgG` 1 and 2):
+
+- **The paint.** The strip that is always wet and dark had been painted up the whole height of any steep face near water. In the film it is a hand high. Now it ends 6 to 30 cm above the water's own level on either side of the lip, with an uneven upper edge.
+- **Steep faces lost their colour.** The ground's colours are a map seen from above, so a steep face takes the colour of the ground at its top, and keeps only 45 % of how colourful it is and 70 % of how light, because in most scenes that ground is moss or leaves. Where it is bare rock too, that made a brown wall grey. `stC` is that share, set by the scene: 1 in Rock slide and Ledge falls, 0.45 elsewhere, as before.
+- **The light from across.** A face took the light of its surroundings as if they had its own colour, so a dark wall opposite sunlit pale granite got a tenth of what it should. The strips before a face that already looked for white water (`whL`) now also ask what colour the ground there is and whether the sun is on it (`gdL`, 0 = as before). Under water it goes through the surface twice and counts for less. It adds about a third to the light on Rock slide's wall and next to nothing where a face looks at rock as dark as itself.
+
+More light from the sky alone (`ambK` 3.2 for 2.2) lifted the same wall only from 29 to 42 and flattened the rest.
+
 ## Two roots and a gap (v124)
 
 Dribbly stream after film [57400](https://www.pexels.com/video/57400/): two mossy roots as thick as a forearm dam a still pool full of leaves, and the water runs out through a gap one root wide, 9 cm down into a brown pool.
@@ -282,6 +311,45 @@ Dribbly stream after film [57400](https://www.pexels.com/video/57400/): two moss
 - **Earth slopes into water.** The pool ended at a bare upright wall under the roots, grey and flat, with a thin blue line along its foot: the last cell of water, tipped up against the wall, mirrored the sky. A foot of dark mud with an uneven shore takes both away. Thick wet roots laid in front of the wall instead looked like potatoes.
 - **Leaves:** a quarter red, a quarter orange, a third brown and gone dark, a tenth gold; most of them in the still pool above, where they come to rest against the roots. All orange and lit alike they looked like stickers.
 - **The light is warm, the shade is not.** The film's pool bed is 71, 48, 42; ours was 59, 41, 18, because sun, ground and water each took blue away.
+
+## Every cobble its own stone (v125)
+
+The gravel stream's stones were one cream colour, and its banks looked like heaped plaster. In the owner's photo [cobble-riffle-sharp](../films/our-own/README.md) neighbours differ in hue more than in brightness.
+Medians as shown (of 255) in full sun, with red and blue against green in linear light:
+
+| Stone | As shown | Red | Blue |
+| --- | --- | --- | --- |
+| buff | 224, 209, 191 | 1.16 | 0.82 |
+| grey | 199, 193, 188 | 1.07 | 0.94 |
+| mauve | 199, 186, 183 | 1.16 | 0.96 |
+| brown | 212, 187, 162 | 1.32 | 0.73 |
+| rosy brown, half shade | 100, 87, 77 | 1.36 | 0.77 |
+| dark greenish grey, shade | 58, 56, 52 | 1.08 | 0.85 |
+
+So each cobble draws one of six hues, the pale ones between 0.16 and 0.29 of the light, one in six dark (`cobbleCol`). A dark stone that is greener than it is red grew moss: the ground shader takes green ground for moss from a margin of 5 % on.
+
+## Slate in a glazed bowl (v125)
+
+Up to v124 Desk fountain was a tray of 74 x 46 cm with a slope of rounded, rust-coloured boulders. Nothing in it said how big it was: the same picture could have been a hillside, and its few
+millimetres of water looked like a failed waterfall. Film [4163900](https://www.pexels.com/video/4163900/) shows what tells the eye "table": things whose size everybody knows.
+
+- **A round bowl with a rim**, 38 cm across, black glaze that runs brown and thin over the edge. It mirrors the window. Its outside has to slope a little (7 mm over 5 cm): the ground is a
+  height for every place, and an upright wall had no slope of its own to mirror anything with, only ragged stripes.
+- **Four slabs of slate**, each about two thirds as wide as the one below and set back, so that every one leaves a tread 3 to 6 cm deep where the water spreads before it falls again. A slab is a
+  polygon of seven unequal breaks, and its edge is six leaves that broke off at their own lines. With every leaf 4 to 5 mm farther out than the one above it, the stack became one stepped
+  mountain; the leaves may only stick out 1 to 2 cm in all.
+- **Pebbles 5 to 8 cm long**, a sixth of the bowl's width as in the film, white, cream, red-brown, grey and black with a vein, a third of them out of the water. At 3 to 4 cm they all lay under it.
+- **Made things carry no rock.** The scanned stone lay over glaze, pebbles and even the desk. A scene now marks them with a roughness no stone has: under 0.16 the scan stays off (wood), under
+  0.06 there is a clear mirror over the colour as well (glaze, polish).
+- The window's light was orange. Slate in it was brown on its shaded side and white on top.
+- **A sunny window makes slate black.** With most of the light from one side the tops were white and the wet sides, which are what the eye sees, nearly black. In the film the light is broad and the slate a middle
+  grey. Sky 5.5 against sun 1.5 (it was 2.4 against 2.1), colour of the ground 0.68.
+- **Each lip stands over a wide tread of the slab below, on the side one sees.** Water runs to the lowest place of an edge; with the slabs turned at random it left most of them at the back.
+- **One tone for the boards.** The ground shader gives everything an old stone's tone of 0.62 except made things, and the table goes on past the map: a straight step 1.6 times as bright ran across it.
+- **What is out of focus holds no light of what is near.** The blurred copy of the picture mixes both, so a bright seam lay round the top slab on the dark table. Limiting the blur's light to that of the
+  sharp picture leaves a dark halo, the sharp picture itself a ring, and the mean of six scattered looks at far points a band of fine dots 8 pixels wide. What works is a second small picture in which every
+  point counts by how far out of focus it is, blurred the same way and then divided by its own share.
+- **The table is dry past the water's map.** Read past its edge, a map gives its last cell on and on: a few wet cells became stripes to the edge of the picture.
 
 ## Bedrock worn smooth (v122)
 
