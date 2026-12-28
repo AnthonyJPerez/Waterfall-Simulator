@@ -72,6 +72,19 @@
 - **From the very edge on:** the first setting let the white begin after 0.5 to 1.5 turns of those eddies, and a glassy band hung under the lip. In gorge-ledge a quarter of the sheet is white in the first tenth of
   the fall. The eddies don't have to grow there, they arrive fully grown; 0.15 to 0.7 turns (`und: [1, 0.15, 0.7]`) looks like the film.
 
+### Foam collapses sooner in hard stirred water (`AIR_MEET`, for version 129)
+
+- **What was wrong:** at 15 L/s Forest creek was white from one step to the next, about twice as much as in creek-through-ferns, where the runs between the drops are clear and dark again within a hand or two.
+- **Why:** foam merges and bursts at a rate that was measured on calm pools (57400, 358693), where surface tension draws the bubbles together. Stirred water throws them against each other as well. Two bubbles of
+  width d meet at about (e d)^(1/3), so 64 √k / D^(1/3) times a second for 3 mm, with e = 0.164 k^1.5 / (0.07 D).
+- **How often they meet** in the white of our scenes, times a second (middle value): Forest creek 48 at 15 L/s and 56 at 60, gravel stream 49, Rock shoals 22 at 120, Ledge falls 10 at 312, Small creek 6, Garden falls 6 at 136,
+  Rock slide and Dribbly stream under 1.
+- **Rule:** the loss by merging grows by 16 √k / D^(1/3) times itself: four meetings a second double it. The 16 is chosen by eye beside the film; 6.4 gives nearly the same picture, because thick foam goes with the cube of its layers.
+- **Result:** wet cells closed to more than half by foam in Forest creek at 15 L/s: 45 % before, 23 % with 6.4, 20 % with 16. White in the run above the last drop: 26 to 15 % of the dots.
+  In the gravel stream (330 L/s) the long white sheets behind the stones break up into small torn crests, as in our photo. In Ledge falls at 312 L/s the foot stays closed and white, past it the white is more torn and ends
+  sooner (15 % of the wet cells, 30 before).
+- **Left:** the foot of the front drop is still an even, soft white. That is the cloud of bubbles under the surface, not the foam: with half the bubbles it hardly changes. By our count that drop takes in about a quarter of its water's volume in air.
+
 ### White on a falling sheet hangs in strings (`veilD`, for version 129)
 
 - **On film:** in 57400 (a fall of a hand's height) and gorge-ledge (a river's low ledge) the white runs in strings along the fall, 1 to 3 cm wide, straight and side by side, from the lip on. How far the marks run one way (0: none,
