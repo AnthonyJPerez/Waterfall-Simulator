@@ -565,8 +565,8 @@ ${STONE_AX}
 float stoneW(vec3 n, vec3 m, vec3 a){ return abs(dot(n,a))-uMat4.w*max(0.6-abs(dot(m,a)),0.); }
 // ((v130) loose earth: clods of 2 cm here and there, crumbs of 7 mm and grit of 3 mm, uneven lumps that lean into one another with dark gaps between, each size only as long as a dot of the picture (px metres)
 // can show it. grit: one size of them. q: the place in cells of one lump each; sh: the share of cells that hold one. xyz: the slope of the lumps, w: how high. (Creases of noise in their place were bent worms
-// all of one size, like minced meat from near; round balls looked like bubbles)
-vec4 grit(vec3 q, float sh){ q+=0.16*sin(q.yzx*4.7+1.9*sin(q.zxy*3.1)); vec3 b=floor(q-0.5), g=vec3(0.); float z=0.;
+// all of one size, like minced meat from near; round balls looked like bubbles, and lumps all of one light like wet pebbles: grains of 1.5 and 3 mm, lighter and darker, lie on them)
+vec4 grit(vec3 q, float sh){ q+=0.06*sin(q.yzx*11.+2.3*sin(q.zxy*7.)); q+=0.16*sin(q.yzx*4.7+1.9*sin(q.zxy*3.1)); vec3 b=floor(q-0.5), g=vec3(0.); float z=0.;
   for(int k=0;k<8;k++){ vec3 c=b+vec3(float(k&1),float((k>>1)&1),float(k>>2)), h=fract(c*vec3(0.1031,0.1030,0.0973)); h+=dot(h,h.yxz+33.33); h=fract((h.xxy+h.yxx)*h.zyx);
     float r=fract(dot(h,vec3(7.13,3.71,5.3))), R=0.5+0.25*r; if(fract(9.7*r)>=sh) continue; vec3 d=(q-c-0.25-0.5*h)*(0.85+0.5*h.yzx); float t=R-dot(d,d)/R; if(t>z){ z=t; g=-2.*d/R; } }
   return vec4(g,z); }
@@ -807,10 +807,10 @@ void main(){
     // ((v125) made things, which a scene marks with its roughness: under 0.16 no scan of rough stone on them (a desk's boards), under 0.06 a clear mirror over their colour, too (glaze, polished pebbles))
     { float k=smoothstep(0.19,0.16,ab.a); gPol=smoothstep(0.10,0.06,ab.a); if(k>0.){ c=mix(c,vec4(vec3(1.),0.5),k); dn*=1.-k; tone=mix(tone,mix(alb,ab.rgb*ab.rgb,gPol),k); wet*=1.-k; gShine*=1.-k*(1.-gPol); } } // (boards in the tone they have past the map's edge, or a straight step runs across the table; and no square stains where single drops fell)
     if(uErt>0.){ // ((v130) loose earth that a player has laid (04-landscape.js, pEaC, marks it with a roughness of 1): crumbs, in place of the scene's stone, moss and leaves. Its colour is read half a cell up the slope: on a steep face the usual blur mixed in what lies beside it)
-      vec4 ea=textureLod(uAlb,uv+0.5*up/uDomain,min(lod,1.)); ea.rgb*=ea.rgb; float kE=smoothstep(0.93,0.985,ea.a)*smoothstep(0.32,0.24,max(ea.r,max(ea.g,ea.b)))*(1.-rkW)*step(0.5,inP);
+      vec4 ea=textureLod(uAlb,uv+0.5*up/uDomain,min(lod,1.)); ea.rgb*=ea.rgb; float thE=smoothstep(0.8,0.68,min(nb.y,nt.y))*smoothstep(0.985,0.965,ea.a), kE=smoothstep(0.92,0.95,ea.a)*max(smoothstep(0.32,0.24,max(ea.r,max(ea.g,ea.b))),thE)*(1.-rkW)*step(0.5,inP); ea.rgb=mix(ea.rgb,vec3(0.0675,0.0514,0.0322),thE); /* (thE: a thin coat on steep rock, where the map has the rock's own colour) */
       // (no earth stands steeper than 50 degrees. What sticks to a steeper face are smears, a finger wide. In the maps such a face is one or two cells, so all of it was one brown coat with straight upright sides)
-      if(kE>0.01) kE*=mix(1.,smoothstep(0.44,0.56,0.7*noise3(Pm*vec3(70.,48.,70.))+0.3*noise3(Pm*190.+5.)),smoothstep(0.74,0.60,min(nb.y,nt.y)));
-      if(kE>0.01){ vec4 m=crumb(Pm,px); c=mix(c,vec4(vec3((0.86+0.42*m.w)*(1.+0.3*clamp(1.6-620.*px,0.,1.)*(noise3(Pm*620.)-0.5))*(1.+0.7*smoothstep(0.74,0.80,noise3(Pm.zxy*171.+7.)))),0.36+0.9*m.w),kE); dn=mix(dn,-m.xyz,kE); tone=mix(tone,ea.rgb,kE); gFilm*=1.-0.8*kE; gMos*=1.-kE; } }
+      if(kE>0.01) kE*=mix(1.,smoothstep(0.44,0.56,0.7*noise3(Pm*vec3(70.,48.,70.))+0.3*noise3(Pm*190.+5.)),thE);
+      if(kE>0.01){ vec4 m=crumb(Pm,px); c=mix(c,vec4(vec3((0.86+0.42*m.w)*(1.+clamp(1.6-620.*px,0.,1.)*(noise3(Pm*620.)-0.5)+0.8*clamp(1.6-290.*px,0.,1.)*(noise3(Pm*290.+3.)-0.5))*(1.+0.7*smoothstep(0.74,0.80,noise3(Pm.zxy*171.+7.)))),0.36+0.9*m.w),kE); dn=mix(dn,-m.xyz,kE); tone=mix(tone,ea.rgb,kE); gFilm*=1.-0.8*kE; gMos*=1.-kE; } }
     alb=tone*pow(max(c.rgb,1e-3),vec3(uMat.y));
     gDn=dn; n=normalize(n+dn*uMat2.y); mAO=mix(1.,smoothstep(-0.1,0.55,c.a),uMat2.w);
     // ((v121) what a film of water takes from a rough stone's light: some of what the stone sends out is thrown back at the film's upper side and has to pass the stone again. 0.565 of it leaves, so

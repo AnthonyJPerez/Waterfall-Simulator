@@ -682,8 +682,9 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **The last grain sticks.** A layer 3 mm thick stays on any slope, as damp earth does: a pull of 50 Pa between the grains holds that on an upright wall. Without it a dark hole with sharp edges opened under a dam's crest
   while its pool filled: at 40 degrees the earth doesn't reach up the ledge behind it, and the bare rock came out. The paint has to cover a layer that thin as well (from 1.5 mm on; it began at 1.5 and closed at 5).
 - **On steep rock it sticks as smears.** The map knows how thick the earth lies in a cell, and a steep face of rock is only one or two cells wide in it, so with the rule
-  above all of Desk fountain's upright slate turned brown, with straight sides. Where the rock itself is steeper than 50 degrees the earth is now drawn on half of the face, in
-  smears about 15 mm wide. Fresh earth never stands that steep, so a dam's front keeps its cover.
+  above all of Desk fountain's upright slate turned brown, with straight sides. Where the face is steeper than 50 to 60 degrees and the earth on it thinner than 4 to 8 mm, the
+  map now keeps the rock's colour and gets a mark of its own (a roughness of 0.955 in place of 1), and the earth is drawn on half of the face, in smears about 15 mm wide. **Failed:** going by the slope alone, which tore holes into the front
+  of a thick dam; and smears over a map that was painted brown all the same, where the rock between them stayed brown as well. The rest of the brown on Desk fountain's wet slate is the muddy water that runs down it.
 - **Brown water is silt, not grains.** A twentieth of what is washed out stays in the water as silt. It sends back light like 70 m2 of screen for each kilogram: in field data, transparency in cm times turbidity
   comes to 300 to 1000, about 1 mg of silt to 1 NTU, so a white disc is lost from sight behind about 6 g of silt per square metre; light that goes on forward after each grain is worth a tenth of that.
   **Failed:** stirring silt in at only four places in a picture, mud as dark as the pool ([0.06, 0.044, 0.028]), mud that ended at the lip. Falling drops now carry the pool's mud, and white water is tinted, too
@@ -698,7 +699,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   one another: clods in one cell of six, crumbs in one of two, grit nearly everywhere. That, the colour (red against blue 2.3, against green 1.35) and how far light and dark lie apart come from three scans of real soil
   (Poly Haven's brown mud, 1.3 m wide: 1.6 to 3.6, 1.2 to 1.6; a spread of 0.4 to 0.8 in the logarithm). **Failed:** crumbs along the noise's own axes, which looked like brickwork; dark gaps between the largest clods as well, like folds
   of clay; creases of noise, bent worms all of one size, like minced meat from near; round balls, like bubbles; clods in
-  two cells of five, like granola; soil between the clods as dark as a hole, like terrazzo.
+  two cells of five, like granola; soil between the clods as dark as a hole, like terrazzo; lumps each of one light all over, like wet pebbles. So grains of 1.5 and 3 mm, up to half lighter and darker, lie on the lumps now, and a second,
+  finer bend makes their outlines uneven.
 
 ## Plants beside the water
 
