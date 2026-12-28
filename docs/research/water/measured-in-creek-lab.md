@@ -45,6 +45,9 @@
   the whole lip. Light bent into level water crosses it in at most 1.5 depths, so no more than 3 depths count now (`pthW`; 3 leaves room for sloping beds).
 - **A mark kept in the sign of a number leaves a dark outline.** The bubble map's density is negative where water shoots down rock. Between such a cell and a pool full of bubbles the picture reads it
   halfway, near 0: a thin black line without air. Where fast water less than 25 cm deep is white, the four cells are now read one by one (`lipS`).
+- **A fall mirrors the sky only once it falls** (`veilB`, fourth number: in how many critical depths; 0: as before; for version 131). Water that ran steeply down over dropped rocks into Ledge falls' lip met a falling sheet
+  that was taken to leave the edge level, and level water mirrors open sky at a low look: a hard, round, sky-blue edge, as if the fall began in the air below a dry rock. On film 29030987, a creek through a gap between
+  rocks, the pool's own colour runs on over the edge and the streaks begin little by little. **Failed:** to let the whole sheet fade in over the same way. Bare rock showed under Ledge falls' lip at 312 L/s.
 - **How to find such a leak:** run the same kept water twice with only the length of the steps changed, add up grid, waiting and flying water, and see whether the totals part.
 
 ### Small waves over deep water, and the bed under them (`wvF`, for version 129)
