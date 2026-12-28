@@ -219,7 +219,7 @@ float canopyQ(vec2 q){ return 1.; }
 vec3 applyFog(vec3 c, vec3 rd, float t){ return mix(c, vec3(0.55,0.62,0.68), 1.-exp(-t*0.025)); }
 // ((v125) every cobble its own stone, as in the photo our-own/cobble-riffle-sharp: buff, grey, mauve, rosy and brown ones of about the same brightness, and one in six dark and greenish.
 // They were all the same cream, and a bank of them looked like plaster)
-vec3 cobbleCol(float t, float u){ vec3 c= t<0.26 ? vec3(1.10,1.,0.86) : t<0.46 ? vec3(1.,1.,0.99) : t<0.60 ? vec3(1.09,1.,1.) : t<0.72 ? vec3(1.27,1.,0.84) : t<0.84 ? vec3(1.24,1.,0.76) : vec3(1.03,1.,0.90);
+vec3 cobbleCol(float t, float u){ vec3 c= t<0.16 ? vec3(1.10,1.,0.86) : t<0.50 ? vec3(1.,1.,1.05) : t<0.63 ? vec3(1.09,1.,1.03) : t<0.74 ? vec3(1.27,1.,0.84) : t<0.84 ? vec3(1.24,1.,0.76) : vec3(1.02,1.,0.96);
   return c*(t<0.84 ? mix(0.16,0.29,u) : mix(0.065,0.12,u)); }
 void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd){
   vec2 x=p.xz; float core2; float inc=incision(x,core2); float ck=coarseK(x,inc,core2);

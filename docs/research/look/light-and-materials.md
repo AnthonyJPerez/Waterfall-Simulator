@@ -328,6 +328,8 @@ Medians as shown (of 255) in full sun, with red and blue against green in linear
 
 So each cobble draws one of six hues, the pale ones between 0.16 and 0.29 of the light, one in six dark (`cobbleCol`). A dark stone that is greener than it is red grew moss: the ground shader takes green ground for moss from a margin of 5 % on.
 
+In v126 a third of the cobbles are plain grey, where it was a fifth. The photo's sunlit bank has a median of 104, 101, 101, the page's had 146, 138, 125: the warm sun colours every stone, so a stone that shall look grey has to be a little blue itself (red 1, blue 1.05 against green).
+
 ## Slate in a glazed bowl (v125)
 
 Up to v124 Desk fountain was a tray of 74 x 46 cm with a slope of rounded, rust-coloured boulders. Nothing in it said how big it was: the same picture could have been a hillside, and its few
