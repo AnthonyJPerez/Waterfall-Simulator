@@ -2121,14 +2121,15 @@ void main(){ vec3 rd=normalize(uCam*vec3(uPickNdc*uFov,1.)); float t=0.01*uSize,
     const r = pickRes; if (!r) return null;
     return (Math.hypot(r.ndc[0] - ndc[0], r.ndc[1] - ndc[1]) < 0.02 || (!exact && t0 - r.t < 120)) ? r.hit : null;
   };
-  // coarse read-out of what the water is doing, for sound: x fast thin water, y aerated water, z general motion
+  // read-out of what the water is doing, for sound: x fast thin water, y aerated water, z general motion, each the mean of all cells
+  // (every cell is read. Up to version 124 it was 64 x 48 places, and what is loud in a small stream, one spot of fast water of 60 cells, fell between them)
   const pMet = E.program(`#version 300 es
 precision highp float; precision highp sampler2D;
 in vec2 vUV; out vec4 o; uniform sampler2D uState;
-void main(){ vec3 a=vec3(0.);
-  for(int j=0;j<8;j++) for(int i=0;i<8;i++){ vec2 uv=vUV+(vec2(i,j)+0.5-4.)/8.*vec2(0.125,0.1667); vec4 s=texture(uState,uv); float sp=length(s.yz);
+void main(){ vec3 a=vec3(0.); vec2 N=vec2(textureSize(uState,0)), k=floor(vUV*vec2(8.,6.)); ivec2 p0=ivec2(floor(k*N/vec2(8.,6.))), p1=ivec2(floor((k+1.)*N/vec2(8.,6.)));
+  for(int j=p0.y;j<p1.y;j++) for(int i=p0.x;i<p1.x;i++){ vec4 s=texelFetch(uState,ivec2(i,j),0); float sp=length(s.yz);
     a.x+=smoothstep(0.4,1.4,sp)*step(0.004,s.x)*smoothstep(0.2,0.05,s.x); a.y+=min(s.w,1.2)*step(0.01,s.x); a.z+=sp*step(0.02,s.x); }
-  o=vec4(a/64.,1.); }`);
+  o=vec4(a*48./(N.x*N.y),1.); }`);
   let metT = null, metLast = [0, 0, 0];
   L.metrics = function () {
     if (!metT) metT = E.tex(8, 6, { fmt: 'rgba32f', nearest: true });
