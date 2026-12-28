@@ -288,6 +288,8 @@ opening of about 0.07 m² is enough at a lip (Froude 1, 0.6 m/s).
 - Water that leaves have steeped in takes blue most, green less, red least: the brown matter's absorption falls off evenly from blue to red. Dribbly stream's took green most (0.24, 0.39, 0.34 per metre for red, green, blue), which can't be seen
   through a hand of water from above but dyed everything pink from under it: 124, 53, 58 in the middle of a dive. With 0.30, 0.35, 0.84 the same place is 92, 48, 28.
 - From the bank the front pool came nearer to film 57400 as well (63, 44, 34): 63, 44, 26, before 54, 36, 27.
+- **The pale stripes on the slope behind the upper pool were water.** Past the plot's edge a stream is carried on as still water wherever the ground is level enough (`outS`), and a gently uneven slope is level enough in stripes. This pool ends at its
+  bank, so `outS` is 0 in this scene: the slope is leaf litter.
 
 ## A ledge in red rock with an amber pool (v130)
 
