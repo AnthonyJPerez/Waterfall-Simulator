@@ -29,7 +29,7 @@ To add a script, write the file and name it in `src/main.js`. What other files u
 | Command | What it does | Needs |
 |---|---|---|
 | `npm run build` | the page, in `dist/` | Node 20.19 or 22.12, `npm ci` |
-| `npm run check` | the page builds, no script uses a name that it neither makes nor imports, pictures match `assets/manifest.json`, every shader has its code, nothing private in the source, no hidden place, date or camera in our own photos and videos. CI runs this and the build | as above |
+| `npm run check` | the page builds, no script uses a name that it neither makes nor imports, pictures match `assets/manifest.json`, every shader has its code and stays small once its calls are written out (`tools/lib/spread.js`), nothing private in the source, no hidden place, date or camera in our own photos and videos. CI runs this and the build | as above |
 | `npm run things` | stones and logs against known answers: heaps that come to rest, logs on slopes, afloat and jammed, and that the water loses what they gain. Three seconds; run it after a change to `18c-stones-and-logs.js` and after a new Jolt. CI runs it too | as above |
 | `npm start` | serves the page from `src/` on http://localhost:5173; an edit shows at once | naga, for changed shaders |
 | `npm run shaders` | opens all ten scenes with desktop and phone settings, and translates the shaders that `shaders/` lacks | Chrome, Playwright, naga |
