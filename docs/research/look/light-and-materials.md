@@ -493,7 +493,8 @@ under a mosaic of round pebbles, with thirteen stones round it like a row of egg
 - **Roots come out of the ground.** Laid on top of it with round ends they were sausages. What works: the first point of each lies one and a half times its thickness under the ground,
   the next ones rise until half of it shows, one thick root along the rim and one down the bank, thin ones that leave the thick ones and go into the water.
 - **Moss in the clip** 102, 106, 60 in the sun, 72, 71, 48 in the shade; ours 80, 93, 57.
-
+- **A pool is seen from its bank (v129).** From 33 degrees above, the view was all bed: the pool's edge, the roots and the trees lay outside the picture. From 24 degrees the mossy bank, a stone, the roots and the water share it.
+  Horsetails between the eye and the pool are gone, and the white haze over two metres of air as well (`hzA`): mist needs distance.
 
 ### What lies under a dropped rock (v127)
 
@@ -550,3 +551,32 @@ White dots one picture dot wide lay evenly strewn over the gravel stream's still
   on the gravel stream it stood out like birch (`trunk` with `alder*brown`).
 - **What it costs.** A leaf of 9 cm is 21 dots long at 7 m in the phone's upright picture and 7 at 22 m. A plant farther than 8 m from the first view (13 m on computers) gets fewer and larger
   leaves, about as many dots each. The gravel stream has 138,000 triangles of plants on phones that way, 199,000 without it, 56,000 before; the other scenes 4,000 to 35,000.
+
+### How green a leaf is (v129)
+
+Of the dots of a picture where green is the strongest colour, how much red and blue there is for 1 green (display values, 25th, 50th and 75th of a hundred):
+
+| Picture | red | blue | blue-green dots (red under 0.72, blue over 0.7) |
+|---|---|---|---|
+| creek-through-ferns, film | 0.77, 0.85, 0.92 | 0.60, 0.73, 0.82 | 4.8 % |
+| leafy-creek-sharp, photo | 0.83, 0.89, 0.94 | 0.55, 0.71, 0.83 | 0.4 % |
+| gorge-ledge-sharp, photo | 0.82, 0.86, 0.92 | 0.73, 0.80, 0.87 | 0.3 % |
+| Forest creek's near ferns, v128 | 0.70, 0.80, 0.88 | 0.62, 0.70, 0.76 | 12 % |
+
+- **Our ferns had the right blue and too little red.** That reads as painted tin. The leaves' own red in the plant shader is 0.82 now (it was 0.71); blue and green stay.
+
+### The foot of an old redcedar (v129)
+
+- **A smooth cone under a carpet of moss is a boulder.** Spring pool's big cedar flared out evenly and its foot was moss all round. An old redcedar's foot is fluted: ridges that run out into its roots, with deep
+  folds between them, 5 to 8 round the trunk, a sixth of its radius at the ground and gone at twice its width up. Its bark shows between patches of moss.
+  Built in `trunk` for cedars more than half a metre wide (`flu` in `tube`), with a mark of its own (40) for less moss in the plant shader.
+- **Its bark is grey-brown.** The photographed bark came out pink in warm light; a tint of 0.70, 0.76, 0.74 takes that away. The moss on it is lightened to what moss is elsewhere, since the dark bark under it had darkened it too.
+
+### What the far side does (v129)
+
+- **Out of focus is not a cure for a poor background.** With `foc` at 1, Dribbly stream's far bank was a beige wall. At 0.55 one can tell ferns, litter and trunks apart, as in film 57400, where the wood behind is soft but can be read.
+- **Haze over two metres of air is a dirty lens.** Beams and mist (`shaft` 0.5, `glow` 0.25, `hzA` 0.14) laid a beige veil over the far pool and took the depth out of the picture. Film 57400 has none; at 0.1, 0.1 and 0.05 the dark bank and
+  the mirrored wood came back.
+- **A pool must end at something.** Once it was sharper, the upper pool ended in a straight level line, the plot's edge. A fallen, mossy log lies there now, half in the water.
+- **White water did not turn blue by its own colour.** Forest creek's white in front is 181, 180, 176, the film's 124, 134, 142. Taking most of the neutral rule away (`whtN` 0.85 to 0.2) and a third of the brightness (`wht` 1.1 to 0.75)
+  gave 173, 175, 172. So it is the amount and the smoothness of the white, not its tint: left as it was.
