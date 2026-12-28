@@ -126,7 +126,7 @@ vec4 noised3(vec3 x){ vec3 i=floor(x), f=x-i, u=f*f*(3.-2.*f), d=6.*f*(1.-f); fl
   float k1=b-a, k2=c-a, k3=g-a, k4=a-b-c+e, k5=a-c-g+k, k6=a-b-g+h, k7=b+c+g+l-a-e-h-k;
   return vec4(a+k1*u.x+k2*u.y+k3*u.z+k4*u.x*u.y+k5*u.y*u.z+k6*u.z*u.x+k7*u.x*u.y*u.z, d*vec3(k1+k4*u.y+k6*u.z+k7*u.y*u.z,k2+k5*u.z+k4*u.x+k7*u.z*u.x,k3+k6*u.x+k5*u.y+k7*u.x*u.y)); }
 vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ vec3 l=vec3(layers(q),dot(q,vec3(-0.727,-0.682,-0.076))); l.x+=0.010*(noise(vec2(l.y*19.+3.,l.x*27.+l.z*13.))-0.5)+0.004*(noise(vec2(l.y*61.+3.,l.x*80.+l.z*43.))-0.5);
-  float st=clamp((0.85-n.y)/0.40,0.,1.), lo=l.y+0.7*l.z, m=smoothstep(0.30,0.70,0.55*fbm(vec2(l.x*2.6,lo*1.1)+7.,2)+0.45*noise(vec2(l.x*9.+2.,lo*3.1))), fb=clamp(1.7-px*85.,0.,1.), fc=clamp(1.6-px*170.,0.,1.), fd=clamp(1.5-px*330.,0.,1.);
+  float st=clamp((0.85-n.y)/0.40,0.,1.), lo=l.y+0.7*l.z, m=smoothstep(0.30,0.70,0.55*fbm(vec2(l.x*2.6,lo*1.1)+7.,2)+0.45*noise(vec2(l.x*9.+2.,lo*3.1))), fb=clamp(2.-px*180.,0.,1.), fc=clamp(2.-px*400.,0.,1.), fd=clamp(2.-px*800.,0.,1.); // (a size is there in full where two dots of the picture fit in a cell of it, and gone where one does: finer, it is a pepper of single dots, like sandpaper)
   const vec3 Fa=vec3(37.,10.,10.), Fb=vec3(92.,36.,36.), Fc=vec3(200.,120.,120.), Fe=vec3(430.,330.,330.);
   vec3 r=noised(vec2(l.x*13.+4.,lo*4.2)); vec4 a=noised3(l*Fa), b=noised3(l*Fb+3.), c=noised3(l*Fc+9.), e=noised3(l*Fe+5.);
   b=mix(vec4(0.5,0.,0.,0.),b,fb); c=mix(vec4(0.5,0.,0.,0.),c,fc); e=mix(vec4(0.5,0.,0.,0.),e,fd);

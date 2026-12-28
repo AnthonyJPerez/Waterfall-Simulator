@@ -721,6 +721,7 @@ What the film has and ours had not:
      relief that the sun draws. A size finer than a dot of the picture fades out.
   5. Seen on the finished page: number 4 was worked out from two directions, across the layers and along their dip. A face that holds the third direction in space sees every shred drawn out over its whole length, as brushed fur. The shreds are now flat
      lenses with three sizes in space (`noised3`), and on steep faces, which the film shows weathered, the layers are half as strong and broad tones take over.
+  6. From near it was sandpaper: a grain of 2 mm seen with dots of 3 mm is a pepper of single dots. Each size is there in full where two dots fit in a cell of it and gone where only one does.
   A pattern can be judged in two seconds in numpy, drawn at the film's own scale beside a cut from the film. That found 4; five-minute pictures of the whole scene found only what was wrong with 1 to 3.
 - **The light.** The sun stands high and a little to the side, so the slab is lit evenly and only cracks and hollows are black. With the sun behind the rock every face the viewer sees was in shade.
 
