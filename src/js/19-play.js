@@ -25,6 +25,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       post: { exposure: 0.85 }, dof: 0.035,
       fix(t) { t[0] = clamp(t[0], 0.8, 5.2); t[2] = clamp(t[2], 0.5, 3.5); t[1] = clamp(1.1 - 0.35 * (t[0] - 1.8), 0.3, 1.5); },
       box() { }, dist: [1.6, 12], lps: f => 0.14 * f, rock: 0.2,
+      // the room as skyRoom draws it (12-scene-desk-fountain.js), 4.6 x 3.8 m and 2.9 m high, for its echo: a furnished room, where a sound takes half a second to die away (60 dB). back: what its walls and all in it give back of a sound on average, by Sabine's rule, below and above 1.5 kHz
+      room: { lo: [-23.6, -8, -13], hi: [22.4, 21, 25], back: [0.81, 0.76] },
     },
     falls: {
       label: 'Ledge falls', sl: { mud: 0.5, lipN: 0, mwE: 0.1, mirC: 0.35, exposure: 0.87, con: 0.8, sat: 1.15, stC: 1, ambK: 4.4, matK: 1, matL: 2, rokC: 0.3, canK: 0.5, canS: 0.8, canC: 0.33, canW: 0.12, milkS: 0.08, matU: 0, mirK: 1.6, milkL: 0.5, milkT: 0.8, sheetScat: 0.6, strand: 0.6, strandBig: 0.35, swellS: 1.4, chopS: 0.5, moss: 0.3, bank: 0.85, gnd: [0.46,0.46,0.455], watS: [0.6,0.75,0.55], sigK: 2, watC: [1.5,1.6,3.6], sun: [-0.35,0.72,-0.6], sunT: [1,0.98,0.94], ambT: [1,1.02,0.95], sunK: 1.1, hz: [0.72,0.82,0.86], hzA: 0.2, bmS: 0.6, hz0: 3, hzL: 10, hzS: 0.5, hzY: 0.6, hzB: 1, hzH: 2.5, glow: 0.3, glowT: 1, foc: 0.35, focN: 0.4, focR: 1.2, back: 0.8, glint: 4, rimK: 0.2, gSh: [1,1,0.97], gHi: [1,1.01,1.01], vig: 0.3 }, plants: 'falls', blurb: 'A river ledge between a big boulder and broken slabs, over a deep green pool', setup: () => SCENES.fallsWide.setup(), release: () => SCENES.fallsWide.release(), simDt: 0.003, warm: 9, fov: 0.8,
@@ -1002,6 +1004,8 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
     // sound follows the water itself: every tenth picture reads back the power it loses in each place (L.heard), and every third works out what of that is heard from where the eye is now (WaterSound.mix).
     // ((v63b) nothing is heard of a scene until its first read-out after the fill is back; its first mix is then set at once and faded in)
     { const w = cur.ear || (cur.ear = { t: 0 }); w.t += dt; if (++mTick % 10 === 0) { const m = cur.water.heard(); if (m) { WaterSound.hear(w, m, w.t - (w.at || 0)); w.at = w.t; } }
+      // once, as the scene opens, what stands round it, for its echo
+      const S = cur.S, D = cur.def; if (window.ECHO !== 0 && !w.asked) { w.asked = true; cur.water.lay().then(ground => WaterSound.place(w, { ground, trunks: S && S.trunks ? S.trunks() : [], room: D.room }, view), e => console.warn('no echo: ' + (e && e.message))); }
       if (w.map && mTick % 3 === 0) { const p = L.pour, u = L.cfg.unit || 1, o = L.pourNew && cur.S.por, y = o && o.last ? o.last[1] - o.H : view.target[1]; WaterSound.mix(w, view, p[3] > 0 ? [p[0] * u, y * u, p[1] * u, o ? o.W : 0.5] : null, w.t - (w.was || 0), !heard, cur.S && cur.S.wind ? cur.S.wind() : 0); w.was = w.t; if (!heard) { heard = true; WaterSound.wake(); } } }
     // what knocked or went into the water just now (18c-stones-and-logs.js), as far off and as much to the side as it is from the eye
     // and what scrapes and rolls; the Smooth tool rubs too, with a watt or two, at arm's length (raked: as rub takes it, and until when)

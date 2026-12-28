@@ -2099,6 +2099,13 @@ void main(){ ivec2 N=textureSize(uState,0), c=ivec2(gl_FragCoord.xy), g=ivec2(24
       earLast = { w, h, size: [cfg.domain[0] * u, cfg.domain[1] * u], unit: u, falls, runs }; L.metN++; });
     return earLast;
   };
+  // the lie of the ground for the echo of the place (14b-echo.js), once: its height in metres, the mean of 8 x 8 looks in each of 64 places across and as many down as keep them square
+  const pLay = E.program(`#version 300 es
+precision highp float; precision highp sampler2D;
+in vec2 vUV; out vec4 o; uniform sampler2D uTerr; uniform vec2 uN;
+void main(){ vec2 c=floor(gl_FragCoord.xy), S=vec2(textureSize(uTerr,0)); float h=0.; for(int j=0;j<8;j++) for(int i=0;i<8;i++) h+=texelFetch(uTerr,ivec2((c+(vec2(float(i),float(j))+0.5)/8.)/uN*S),0).r; o=vec4(h/64.,0.,0.,1.); }`);
+  L.lay = function () { const w = 64, n = Math.max(8, Math.round(w * cfg.domain[1] / cfg.domain[0])), u = cfg.unit || 1, T = E.tex(w, n, { fmt: 'rgba32f', nearest: true });
+    E.pass(pLay, { uTerr: L.terr, uN: [w, n] }, T); return new Promise((ok, no) => E.read(T, w, n, b => { E.free(T); ok({ w, n, unit: u, size: [cfg.domain[0] * u, cfg.domain[1] * u], h: Float32Array.from({ length: w * n }, (_, i) => b[4 * i] * u) }); }, no)); };
   L.metN = 0; // ((v63b) read-outs come back so far)
   // the tools' first use builds their graphics programs (WebGPU: the whole scene shader again, for the one-pixel
   // pick target), which can take seconds on a phone: do it once while the scene is still filling, out of sight.
