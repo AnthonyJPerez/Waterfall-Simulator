@@ -83,6 +83,8 @@
 - **A falling sheet's pattern has to go by the sheet's own distance, not by that of the rock behind it.** Where the pattern lies along the lip, how wide a dot is and what the sheet mirrors were all worked out from the
   place of the ground behind each dot. Behind the right end of Ledge falls' curtain that ground is a stone's side, so the pattern slid along with it: slanted stripes. The sheet's drops write their own distance now
   (`shD` 1, 0: as before). Tried before and taken back: the pattern read in the middle of strands 12 mm wide. It left the stripes, and the white stood in upright steps.
+- **Water that bends over a lip faces where it goes.** Its upper side was tilted down the slope of the bed under it, which turns at every stone: next to each other the sheet mirrored the dark forest here and the bright
+  sky there, with an upright edge between them (a flat grey-violet patch in Ledge falls' curtain). `bndV` 0: as before. And what a rough sheet mirrors is blurred by how rough it is (`shCn` 0.25; 0.06: like a pane).
 - **The foot's upper edge** stands up 3 to 8% of the fall's height, and nothing of a tuft is left after 0.1 to 0.2 s (358693). That is what water thrown that high does under gravity.
 - **The foot heaves:** swells wider than 0.3 of the fall's height move 2.0 to 2.4% of it (358693).
 
