@@ -22,9 +22,11 @@
   water is dull and faint. A thing speaks twelve times a second at most, and one picture lets the four strongest speak.
 - **What met what** counts too (`meet`): a stone that hits a log rings the log, and is faintly heard itself; two logs both ring; what is heavy also thuds on dry ground. Of two things that knock together only the lighter one speaks.
 - **A rock dropped with the Rock tool** splashes where the water is at least half as deep as the rock, thuds on dry ground, and does a little of both in between (`splash`).
+- **Under water** (the Dive view): what comes from above is dull (nothing over 600 to 900 Hz) and in the middle. What is made in the water is clear: a hydrophone's recording of water that falls into water, as loud as the scene's water
+  is (`level`) and up to three times stronger where there is air round the lens, lower the more power the water has; and stones that knock on the bed, which are dull from above.
 - **Off switch:** `window.SOUND_REAL = 0` before the page loads gives the sound that the page worked out itself up to version 122. A browser that can't read the recordings gets that one too.
 
-`assets/sound/` holds the recordings, 1.2 MB. [../scripts/sound/](../scripts/sound/) made them: `fetch-clips.py` brings single clips, `make-sounds.py` cuts and levels them, `measure-sound.py` gives the numbers below.
+`assets/sound/` holds the recordings, 1.4 MB. [../scripts/sound/](../scripts/sound/) made them: `fetch-clips.py` brings single clips, `make-sounds.py` cuts and levels them, `measure-sound.py` gives the numbers below.
 Whose they are is in `THIRD-PARTY.md`.
 
 ## What real water sounds like
@@ -68,7 +70,9 @@ was written.**
 
 From the lowest flow to the highest, and with the flow made four times as large at once, no peak goes over 0.83 of full scale. Turned round, a scene moves about 10 dB from one ear to the other.
 
-Under water (the Dive view) the same recordings run slowed down, as the old ones did: 2 to 3 dB quieter than before.
+Under water (the Dive view), up to version 130 two loops ran slowed down through the filter for what comes from above, so that nothing over 1 kHz was heard, and where there is air as loud in every scene. With the hydrophone's recording most of the sound lies at 1 to 2 kHz in
+quiet scenes and at 500 Hz to 1 kHz under falls, single bubbles can be told apart (burble 4.6 to 6, it was 2.4 to 4), and Spring pool is 11 to 14 dB quieter than Ledge falls. It is a tap that fills a wash basin, and the basin rings a little
+at 1.5 to 2 kHz: one from a stream would be better.
 
 **Dribbly stream since version 124** is one curtain, half a litre a second falling 9 cm into a pool, in place of trickles over a log. There is no film with sound of that, so the yardstick is five free recordings of small falls
 and spouts into water (Freesound 98454, 218844, 276279, 399137 and 137749). Their mean, in the octaves from 250 Hz to 8 kHz: -24, -11, -5, -5, -7, -13 dB, with a burble of 2 to 6. The levels made for the trickles were 9.7 dB off
@@ -95,6 +99,7 @@ levels looked at. Since version 131 there are none: the mix follows from the wat
 
 - **One recording for all water that falls into water**, whatever its height: Forest creek and Small creek, where 15 to 30 cm steps make most of the power, came out as waterfalls, 2.3 and 2.6 dB off the films of creeks. With the height
   they are 1.6 and 2.2 dB off, and Ledge falls stays where it was.
+- **Wind in leaves from FSD50K:** of 14 clips marked CC0 none will do. They are 1 to 19 seconds long, most are rumble in the microphone below 300 Hz (209619, 188501, 381154, 424740), 371719 is filtered to one band round 1 kHz, 390849 hums at 250 Hz.
 - **A clip with birds as the second waterfall** (405138): the best by its octaves, but calls at 4 kHz show in its spectrogram, and there are no animals here. Look at a spectrogram before using a clip: 336652 (wind in leaves) has them too.
 
 ## What is still to do
@@ -107,10 +112,10 @@ In this order. Each step can be released by itself.
    for stone on stone still sounds like stone on ground. Then what lasts: logs that scrape and roll, gravel that rattles along the bed in a flood.
 4. **The tools:** Dig, Pile, Pack, Smooth, Pour. (The Rock tool is done, above.)
 5. **The place:** wind in needles and leaves that follows the wind the plants move in, drips from wet rock, the echo of a gorge against that of a meadow. No animals, as in the picture.
-6. **Under water** (the Dive view): recordings from under water in place of slowed-down loops, and stones that click clearly there.
+6. **Under water** (the Dive view): done, above. Left: a recording from a stream in place of the wash basin.
 7. **Take the worked-out sound away** once the recordings have been heard on a desktop and a phone.
 
-**What it costs.** Recordings are 7 to 12 KB a second, and a third more inside the page: 1.2 MB, 1.6 in the page. Unpacked in memory one channel is 0.19 MB a second: 25 MB for all. Each loop plays one channel twice, half a round apart, because two channels
+**What it costs.** Recordings are 7 to 12 KB a second, and a third more inside the page: 1.4 MB, 1.8 in the page. Unpacked in memory one channel is 0.19 MB a second: 28 MB for all. Each loop plays one channel twice, half a round apart, because two channels
 would take double that.
 
 **How to judge it.** `measure-sound.py` on the mix against a film of the same size of water, the loudness of all ten scenes side by side, a minute without hearing a repeat, and then ears. Numbers find a wrong recording, they don't find a good one.

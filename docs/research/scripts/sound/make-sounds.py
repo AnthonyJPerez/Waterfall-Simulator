@@ -1,7 +1,7 @@
 # python3 make-sounds.py <folder with the clips> [out folder, assets/sound if not given]
 # Cuts, levels and packs the recordings that the page plays (assets/sound/) from the clips that fetch-clips.py brings:
 #   python3 fetch-clips.py clips 405137 271145 352903 348818 369981 406270 406271 406272 406273 406274 406275 406276 406277 406278 164593 164594 164595 164596 325331 381155 404829 364700 389630 386007 \
-#     403047 399137 276279 98454 395105
+#     403047 399137 276279 98454 395105 190918
 # It prints where each hit stands in hits.ogg: HITS in src/js/14-sound.js has to say the same. Needs numpy, scipy, and ffmpeg with libopus.
 import importlib, os, subprocess, sys
 import numpy as np
@@ -59,6 +59,7 @@ loop('pool', join(cut(399137, 0.05, 10.5, 80), cut(276279, 0.05, 9.1, 200)), -22
 loop('trickle', join(cut(271145, 0.3, 17.6, 80), cut(98454, 0.5, 17.8, 80)), -22)
 loop('plunge', join(cut(352903, 0.1, 11.8, 60), fuller(cut(395105, 0.5, 16.5, 60), 700, 2.5)), -22)
 loop('hiss', cut(348818, 4, 18, 100), -22)
+loop('under', cut(190918, 0.2, 16.2, 60), -22)  # (heard by a microphone under water)
 
 # kind, clip, where it starts, how long, lowest pitch kept, how long it fades out
 hits = [('stone', 369981, t, 0.3, 150, 0.08) for t in (0.475, 4.585, 7.045, 9.525, 13.155, 16.005, 18.795, 21.745, 24.505)]
