@@ -376,10 +376,12 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **A film is drawn on the rock itself, not by the water's mesh** (`rockFilm` in `18-look.js`, `wfl`: on, up to how thick, the least flow that shows). The mesh goes straight from cell to cell, 7.5 mm
   apart in Dribbly stream, and the finer rock stands out through it by up to three cells. So of the water that ran over a dam of dropped rocks only slivers showed, and water thinner than the depth at
   which drawing starts (0.6 mm there, 2 to 4 mm elsewhere) not at all. Now each dot of the picture where rock is seen asks the solver whether water runs there, down the slope. The film is clear: it
-  darkens the rock and mirrors the sky in ripples drawn out along its way (`wfm`: 1.5 mm wide, more where the camera stands far off, twenty times as long, tilt, white). It moves as fast as a smooth or rough film of
-  its flow runs on that slope, but no faster than it can have become since the edge. Below 0.3 cm²/s it gathers in threads; from 2 to 40 cm²/s it carries more and more thin white streaks; over 30 to 60
-  it is left to the falls. Two things looked wrong in eight of ten scenes: a white with no grain finer than 13 mm (paper with stepped edges; film 2774017 has light and dark streaks a few
-  millimetres wide, and the rock shows through), and white by thresholds (spindles). By eye from 2774017, 31202696 and 8194489.
+  darkens the rock, mirrors the sky in ripples drawn out along its way, and the ripples gather the light that reaches the rock into bright lines with dark ones between, in the rock's own colour (`wfm`: 1.5 mm
+  wide, more where the camera stands far off, twenty times as long, tilt, how strongly they gather). It moves as fast as a smooth or rough film of its flow runs on that slope, but no faster than it can have
+  become since the edge. Below 0.3 cm²/s it gathers in threads; over 30 to 60 it is left to the falls.
+  **It has no white of its own.** Water that clings is 1 to 2 mm deep and takes in no bubbles; what looks white on film 2774017 (light and dark streaks a few millimetres wide, rock between them) is gathered and
+  mirrored light. Two films painted white were tried: with a grain of 13 mm it was paper with stepped edges, in fine streaks still chalk over the moss of Forest creek's standing stone (3.4% white where the wet
+  rock has 0.1) and down Rock shoals' red block (9.8% against 0.7). White by thresholds made spindles.
 - **When water leaves an edge and when it runs down the face** (`EDGE_R`, the edge's radius in metres; 0: the rule before). Water leapt from 3 cm²/s on, a film 1 to 2 mm deep, and a dam that just ran over
   dripped from its edge in short white pieces. [Duez, Ybert, Clanet and Bocquet 2010](https://arxiv.org/abs/0910.3306) measured from which speed on water lets go of an edge: the limit grows with the
   edge's radius r and falls with the square of the sheet's thickness e. Fitted to a wetted edge, We = 200 (r + e/2) r / e². With r = 1 mm, broken rock, water clings up to about 25 cm²/s and leaps clean from
