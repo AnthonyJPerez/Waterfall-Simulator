@@ -329,6 +329,11 @@ Film [5580682](https://www.pexels.com/video/5580682/), a stream a few metres wid
   between the curls one looks down to the bottom.
 - **The bar is not the ledge's own rock alone:** ochre, tan, rust and brown grey side by side. It gives the foreground its shapes.
 - **The stream has a head.** It came out of a straight line at the plot's edge, behind a log. It comes in between boulders now.
+- **The grey on the wet faces was the water film's shine,** not haze and not the light. The first picture had 86, 64, 57 on the left face; without haze, beams and glow it was the same to a point. Without the film's mirrored wood (`wgl`
+  first number 0, only the weak even sheen) it is 62, 41, 36. The film of water mirrors what stands opposite, and here that is a dark wood, which the shader does not know.
+- **Reached at 120 L/s:** left face 62, 41, 36, right face 66, 41, 34, pool 104, 61, 26 before the picture was made 8 % darker, broken ochre rock 205, 126, 67. Shares from the ledge to the pool: white 20, grey 13, clear 67 % (film 12, 28, 60): our white is
+  whiter and has less half-grey round it.
+- **Low leaf curtains make a wall.** Four canopies at 3 m behind the beds closed the view with one even green. With two at 4.3 m to the sides one sees trunks, bushes and the dark between them.
 
 ## Broken garden rock over a cobbled pool (v130)
 

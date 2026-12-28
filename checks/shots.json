@@ -28,7 +28,7 @@
   "ground": {"pool under the chute": [3.6, 1.8, 4.8, 3.0]}
  },
  "shoal": {
-  "phone": {"low ledges": [0, 0.21, 0.85, 0.33], "shelf": [0, 0.34, 0.6, 0.38], "curtain": [0, 0.38, 1, 0.47], "landing": [0, 0.48, 1, 0.56], "shoal": [0, 0.62, 1, 0.8], "water in front": [0, 0.82, 1, 1]},
-  "ground": {"main ledge": [3.2, 0.7, 4.1, 5.2]}
+  "phone": {"trees": [0, 0, 1, 0.29], "low ledges": [0, 0.35, 1, 0.45], "ledge": [0, 0.46, 1, 0.58], "curtain": [0.31, 0.48, 0.63, 0.57], "landing": [0.1, 0.59, 1, 0.67], "pool": [0, 0.7, 1, 0.79], "rocks in front": [0, 0.82, 1, 1]},
+  "ground": {"main ledge": [3.7, 1.0, 4.6, 4.8]}
  }
 }
