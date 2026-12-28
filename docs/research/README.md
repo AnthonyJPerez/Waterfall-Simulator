@@ -24,6 +24,7 @@ page counts, and `CHANGELOG.md` and the code count above both.
 | [small-waves-and-fall-foot.md](water/small-waves-and-fall-foot.md) | Solved small waves, the heaving foot of a fall, drifting foam | record, 22 Dec 2026 |
 | [splash-and-impact.md](water/splash-and-impact.md) | Water that hits rock and throws drops | record, 27 Nov 2026 |
 | [under-water.md](water/under-water.md) | How clear fresh water looks from below | record, 23 Dec 2026 |
+| [one-stage-step.md](water/one-stage-step.md) | The water's step at half the cost: how, two traps, what was checked and what failed | current, 28 Dec 2026 |
 
 ## Films
 

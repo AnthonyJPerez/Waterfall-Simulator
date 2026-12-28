@@ -10,7 +10,7 @@ paths:
 
 # The water's steps
 
-- **One step, several copies**: desktop passes, the phone's single pass, compute kernels (`04-landscape.js`), and the falls' own (`08-particles.js`).
+- **One step, several copies**: the desktop's three passes and the phone's compute kernels (`04-landscape.js`), and the falls' own (`08-particles.js`).
   A change to the physics goes into all of them. Search for a name from the line you change to find the others.
 - **No water from nothing, none lost.** What leaves the grid at an edge comes back where it lands. `npm run looks` adds up grid, waiting and flying
   water and fails when some goes missing. It runs at 15 frames a second, because most leaks show only when a frame covers two or more steps; try
