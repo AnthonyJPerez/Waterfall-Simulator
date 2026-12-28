@@ -882,7 +882,7 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
         else for (const p of [FCS.fly, FCS.born]) E.draw({ p, U: UU, target: [B.pos, B.vel, B.aux, B.vol] });
         FCS.flush = false; FCS.dirty = true; },
       // once a frame, after the steps: landings and births summed per cell, then into the grid and off the accounts
-      land(all, ev) { if (!all && !FCS.dirty) return; FCS.dirty = false; progs(); // (landings counted once, whatever calls this)
+      land(all, ev) { if (!all && !FCS.dirty) return; FCS.dirty = false; progs(); LF.more(); // (landings counted once, whatever calls this; what is left of the last ones goes in first)
         E.draw({ p: FCS.depP, index: ev || undefined, U: { uPos: A.pos, uVel: A.vel, uVol: A.vol, uAux: A.aux, uState: L.state.a, uBed: L.simB, uSN: SN, uAll: all ? 1 : 0, uSplit: window.FALLS_SPLIT === 0 ? 0 : 1, uPocket: window.FALLS_POCKET === 0 ? 0 : 1, uDomain: L.cfg.domain, uCurt: LF.curtain ? 1 : 0, uCurF: window.CURF === 0 ? 0 : 1, uCT: LF.cur }, target: [LF.dep, LF.curA, LF.hit], clear: [0, 0, 0, 0], blend: 'add', topology: 'points', count: P.count * 4 }); LF.hitN++; // ((v70) uCurt, curA: the curtain // ((v69) uSplit: landings split forward and back; window.FALLS_SPLIT = 0 for v66's)
         LF.deposit(); FCS.flush = true; },
       reset() { for (const t of [A.vol, B.vol]) E.clear(t); FCS.flush = false; FCS.steps = 0; },

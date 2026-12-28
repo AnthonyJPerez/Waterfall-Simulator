@@ -1770,13 +1770,16 @@ var<workgroup> wn: atomic<u32>;
   L.steps = function (n, dt, fill) {
     if (L.core !== 'new' || !NC1.on || NC1.merge === 0) { for (let i = 0; i < n; i++) L.step(dt); return; }
     const cm = E.comp; E.comp = E.compCan && KN.way !== 'draw';
+    const FL = L.falls && L.falls.on() ? L.falls : null, more = FL ? FL.left : 0, all0 = n; let rounds = 0, first = 0;
     NC1.ck = ''; ncFill = !!fill; // (the scene's first fill: many steps are queued before the wave can be read back, and it is speeding up)
     while (n > 0) { // (the groups are chosen for all n at once: one at a time, by what suits the first best, 11 steps of 1.2 substeps went as 5 + 5 + 1 in place of 6 + 5, a tenth more)
       const kw = KN.listed(), kd = dt * ncAmax * ncRoom() / (NCC.cfl * dx), top = Math.max(1, Math.min(n, Math.floor((kw && NC1.rk > 1 ? 12 : NCC.kmax) / kd + 1e-6), Math.max(1, Math.round(NC1.stepMax * (cfg.unit ? 1 / Math.sqrt(cfg.unit) : 1) / dt))));
       const co = [0], m = [0], all = [0]; for (let i = 1; i <= n; i++) { if (i <= top) { const k = Math.max(1, Math.ceil(i * kd - 1e-6)); co[i] = (kw ? plan(k, NC1.rk).n / 2 : k) + 2; } // (2: the once-a-step passes cost about that many substeps on a phone)
         all[i] = Infinity; for (let j = 1; j <= Math.min(i, top); j++) if (all[i - j] + co[j] <= all[i]) { all[i] = all[i - j] + co[j]; m[i] = j; } }
+      if (more > 0 && rounds) FL.more(more * m[n] / (all0 - first)); if (!rounds++) first = m[n]; // (the first round had its part when the drops landed)
       stepTk(m[n] * dt, m[n]); n -= m[n];
     }
+    if (more > 0) FL.more(); if (FL && rounds) FL.rounds = rounds;
     E.comp = cm;
   };
   // ((v81) one step of the same water both ways; if the one-pass step's depths are not the three-pass step's, the
@@ -1967,13 +1970,15 @@ var<workgroup> wn: atomic<u32>;
   }`;
   // (deposit: dep = (quanta landed, their momentum x, z (quanta m/s), quanta that left in new particles))
   const FL_DEP = `
-  uniform sampler2D uAcc, uDep; uniform float uQv;
+  uniform sampler2D uAcc, uDep; uniform float uQv, uPart;
   void main(){
     ivec2 c=ivec2(gl_FragCoord.xy); vec4 q=Qf(c), a=texelFetch(uAcc,c,0), d=texelFetch(uDep,c,0);
     float k=uQv/(uDx*uDx);
     if(UNIT<0.5 && d.x>0.){ vec2 cl=floor((vec2(c)+0.5)*uDx*UNIT/0.035); float hc=fract(sin(dot(cl,vec2(12.9898,78.233)))*43758.5453);
       d.x*=1.+${window.RINGS === 0 ? '0.85' : '0.'}*sin(6.2832*((9.+5.*hc)*uTime*sqrt(UNIT)+hc*7.)); } // ((v76) mean 1: no water is made or lost)
-    q.x+=d.x*k; q.yz+=d.yz*k; a.x-=d.w; a.w+=d.x;
+    // ((v125) uPart: the part of a picture's landings that goes in now; the rest follows before each later round of the next picture's steps (more, below). Four times as much water
+    // at once, as at 15 pictures a second, stood up as a wave that ran over stones which stay dry at 60)
+    q.x+=d.x*k*uPart; q.yz+=d.yz*k*uPart; a.x-=d.w; a.w+=d.x;
     o0=q; o1=a;
   }`;
   // (a live switch to classic: every account given back to its own cell)
@@ -2003,6 +2008,9 @@ var<workgroup> wn: atomic<u32>;
     float hit= a.x>0. ? (uCurK>1.01 ? 1.-pow(1.-1./uCurK,a.x) : 1.) : 0., s=mix(p.x, hit, uCurA);
     vec3 m= a.x>0. ? mix(a.yzw/a.x, p.yzw, p.x>0.02 ? 1.-uCurA : 0.) : p.yzw;
     o=s>0.01 ? vec4(s, m) : vec4(0.); }`;
+  const FL_MORE = `
+  uniform sampler2D uDep; uniform float uQv, uPart;
+  void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 q=Qf(c), d=texelFetch(uDep,c,0); float k=uPart*uQv/(uDx*uDx); q.x+=d.x*k; q.yz+=d.yz*k; o=q; }`;
   const FL_DUMP = `
   uniform sampler2D uAcc; uniform float uQv;
   void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 q=Qf(c), a=texelFetch(uAcc,c,0); float t=max(a.x,-q.x*uDx*uDx/uQv);
@@ -2014,13 +2022,13 @@ var<workgroup> wn: atomic<u32>;
     upd: E.program((SIMHDR + NCG + '\n#define NC_FALLS 1\n' + NC_UPD).replace('in vec2 vUV; out vec4 o;', 'in vec2 vUV; layout(location=0) out vec4 o; layout(location=1) out vec4 oAcc;')),
     lip: E.program(flMRT(SIMHDR + NCG + FL_LIP)), ret: E.program(flMRT(SIMHDR + NCG + FL_RET)),
     depC: E.program(MRT3(SIMHDR + NCG + FL_DEP.replace('o0=q; o1=a;', 'o0=q; o1=a; o2=curNow(c);').replace('  void main(){', FL_CUR.replace('void main(){ ivec2 c=ivec2(gl_FragCoord.xy);', 'vec4 curNow(ivec2 c){').replace('o=s>0.01', 'return s>0.01') + '\n  void main(){'))), // ((v87) with the curtain field, below)
-    dep: E.program(flMRT(SIMHDR + NCG + FL_DEP)), dump: E.program(flMRT(SIMHDR + NCG + FL_DUMP)),
+    dep: E.program(flMRT(SIMHDR + NCG + FL_DEP)), more: E.program(SIMHDR + NCG + FL_MORE), dump: E.program(flMRT(SIMHDR + NCG + FL_DUMP)),
     cur: E.program(SIMHDR + NCG + FL_CUR), flux: E.program(MRT3(SIMHDR + NCG + '\n#define NC_CURTAIN 1\n' + NC_CUR + NC_FLUX)) }); // (v70)
   // the falls switch: cfg.falls, else window.FALLS, else ?falls= in the address, else the player's choice
   // (localStorage creeklab-v66-falls), else conserve. Conserving needs the new core and a particle system on this ground
   const fallsPick = () => { let k = cfg.falls || window.FALLS; try { k = k || new URLSearchParams(location.search).get('falls') || localStorage.getItem('creeklab-v66-falls'); } catch (e) { }
     return k === 'classic' ? 'classic' : 'conserve'; };
-  const FLS = { mode: fallsPick(), P: null, acc: null, lipW: null, lipI: null, dep: null, Q: 0, n: 0, k60: 1, stats: { lipPasses: 0, frames: 0, sat: 0, maxM: 0 } };
+  const FLS = { mode: fallsPick(), P: null, acc: null, lipW: null, lipI: null, dep: null, Q: 0, n: 0, k60: 1, left: 0, rounds: 1, stats: { lipPasses: 0, frames: 0, sat: 0, maxM: 0 } };
   const flMake = () => { if (FLS.acc) return;
     FLS.acc = E.pingpong(SW, SH, { fmt: 'rgba32f', nearest: true });
     FLS.lipW = E.tex(SW, SH, { fmt: 'rgba32f', nearest: true }); FLS.lipI = E.tex(SW, SH, { fmt: 'rgba32f', nearest: true });
@@ -2056,10 +2064,13 @@ var<workgroup> wn: atomic<u32>;
       E.draw({ p: p.lip, U, target: [FLS.lipW, FLS.lipI], blkT: bT, blkR });
       E.draw({ p: p.ret, U: Object.assign(U, { uLipI: FLS.lipI }), target: [L.q.b, FLS.acc.b], blkT: bT, blkR }); L.q.swap(); FLS.acc.swap(); FLS.stats.lipPasses++; if (L.nc1.kn) L.nc1.kn.dirty = true; },
     // once a frame, after the particles have written FLS.dep: landings into the grid, emissions off the accounts
-    deposit() { const p = flProgs();
-      if (window.DEP1 !== 0) { E.draw({ p: p.depC, U: Object.assign({ uQ: L.q.a, uAcc: FLS.acc.a, uDep: FLS.dep, uCA: FLS.curA, uCT: FLS.cur.a, uCurA: 1 - Math.pow(1 - FLC.curA, FLS.k60), uCurK: FLS.k60 }, flUB()), target: [L.q.b, FLS.acc.b, FLS.cur.b] }); // ((v87) in one pass)
+    more(f = 1) { f = Math.min(f, FLS.left); if (!(f > 0)) return; FLS.left = FLS.left - f < 1e-3 ? 0 : FLS.left - f; // (a further part of the last picture's landings; without a number all that is left)
+      E.pass(flProgs().more, Object.assign({ uQ: L.q.a, uDep: FLS.dep, uPart: f }, flUB()), L.q.b); L.q.swap(); if (L.nc1.kn) L.nc1.kn.dirty = true; },
+    get left() { return FLS.left; }, set rounds(n) { FLS.rounds = n; },
+    deposit() { const p = flProgs(), part = window.DEP_PART === 0 ? 1 : 1 / FLS.rounds; FLS.left = 1 - part < 1e-3 ? 0 : 1 - part; // ((v125) in as many parts as the picture had rounds of steps; window.DEP_PART = 0: all at once, as before)
+      if (window.DEP1 !== 0) { E.draw({ p: p.depC, U: Object.assign({ uQ: L.q.a, uAcc: FLS.acc.a, uDep: FLS.dep, uCA: FLS.curA, uCT: FLS.cur.a, uCurA: 1 - Math.pow(1 - FLC.curA, FLS.k60), uCurK: FLS.k60, uPart: part }, flUB()), target: [L.q.b, FLS.acc.b, FLS.cur.b] }); // ((v87) in one pass)
         L.q.swap(); FLS.acc.swap(); FLS.cur.swap(); FLS.stats.frames++; if (L.nc1.kn) L.nc1.kn.dirty = true; return; }
-      E.draw({ p: p.dep, U: Object.assign({ uQ: L.q.a, uAcc: FLS.acc.a, uDep: FLS.dep }, flUB()), target: [L.q.b, FLS.acc.b] }); L.q.swap(); FLS.acc.swap(); FLS.stats.frames++;
+      E.draw({ p: p.dep, U: Object.assign({ uQ: L.q.a, uAcc: FLS.acc.a, uDep: FLS.dep, uPart: part }, flUB()), target: [L.q.b, FLS.acc.b] }); L.q.swap(); FLS.acc.swap(); FLS.stats.frames++;
       E.pass(p.cur, Object.assign({ uCA: FLS.curA, uCT: FLS.cur.a, uCurA: 1 - Math.pow(1 - FLC.curA, FLS.k60), uCurK: FLS.k60 }, flUB()), FLS.cur.b); FLS.cur.swap(); if (L.nc1.kn) L.nc1.kn.dirty = true; }, // (v70) the curtain field
     // every account given back to its own cell (a switch to classic, a cleared scene)
     dump() { if (!FLS.acc) return; const p = flProgs(); E.draw({ p: p.dump, U: Object.assign({ uQ: L.q.a, uAcc: FLS.acc.a }, flUB()), target: [L.q.b, FLS.acc.b] }); L.q.swap(); FLS.acc.swap(); E.clear(FLS.lipW, [0, 0, 0, 0]); E.clear(FLS.lipI, [-1, 0, 0, 0]); for (const t of [FLS.cur.a, FLS.cur.b]) E.clear(t, [0, 0, 0, 0]); if (L.nc1.kn) L.nc1.kn.dirty = true; },
