@@ -689,3 +689,8 @@ Of the dots of a picture where green is the strongest colour, how much red and b
 - So the neutral rule of v106 is right for the sun's light and wrong for the sky's. Foam, sheets and drops lose 85 % of the sun's tint (`whtN`) and only 20 % of the sky's (`whtS`).
 - **What did not help:** halving the light on the cloud alone took 4 of 255 off Forest creek's white foot, and the falling water in front of it adds 3. The foam on top makes nearly all of it: with the foam at a quarter of its light the same
   place went from 161, 157, 144 to 115, 109, 91.
+
+### Rock shoals' ledges, Garden falls' pool floor, leaves seen edge-on (v131)
+
+- **Beds come down with the water.** Film [5580682](https://www.pexels.com/video/5580682/) has no wall beside its pool: each bed ends somewhere else, a hand or two above the next. Ours ran as high as the main ledge on both sides, straight along the
+  stream, and in a wide window the pool was a built basin. The phone's upright picture never showed it, so a scene is looked at in a wide window too.
