@@ -292,6 +292,9 @@ A rock the player drops is raised out of the height map, and the ground's shader
 - Its tone comes from where it was dropped, so it is the same in the air, on the ground and after a reload. Its brightness is set by the scene's light, so stone looks as bright in deep shade as in the open.
 - The old log that makes the sill there was painted on every steep face a hand above and below it, so rocks on it and the wall under it had the wood's fibre. Now the fibre ends at the log.
 - A scene's ground tint (`gnd`) is for its own ground: Dribbly stream's takes the green out of the mud, and made dropped rocks violet. They keep their own grey.
+- **One grey for every scene is wrong.** On a real card a rock dropped in Rock shoals was a cream ball on red rock (185, 174, 144 on 131, 88, 56), and brown on Desk fountain's slate. Loose stones are broken off
+  the bed they lie on, so 0.8 of the tone is now the scene's own colour, averaged over four radii round the spot (`rkB`, 0: as before). In Rock shoals four of them then had the slab's hue: red over green 1.30 to
+  1.63, the slab 1.24 to 1.30. Where the ground is soil it says nothing about its stones: Dribbly stream has 0, Spring pool 0.3.
 - The scan is shown at the rock's own size: a rock of 6 cm in a scan of 2 m is a blur.
 - `K.rkOn` 0: as before.
 
