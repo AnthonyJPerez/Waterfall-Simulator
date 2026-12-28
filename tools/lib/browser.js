@@ -36,7 +36,7 @@ async function open(o) {
   await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) ctx.errors.push(m.text().slice(0, 1500)); });
   page.on('pageerror', e => ctx.errors.push(String(e).slice(0, 1500)));
-  const opts = { scene: o.scene, scale: 1, warmChunk: 400, maxSteps: 60, lowres: o.phone, look: 'simple', ...o.play };
+  const opts = { scene: o.scene, scale: 1, warmChunk: 400, lowres: o.phone, look: 'simple', ...o.play };
   await page.addInitScript(`
     window.__WGSL_MISS = (fs, vs, key) => { const x = new XMLHttpRequest(); x.open('POST', '/wgsl', false); x.send(JSON.stringify({ fs, vs, key })); return x.status === 200 ? JSON.parse(x.responseText) : null; };
     window.PLAY_OPTS = ${JSON.stringify(opts)}; window.GPU_OFFSCREEN = 1; window.GPU_PICK = 0; // (no race between the ways to draw water: it takes minutes on SwiftShader)
