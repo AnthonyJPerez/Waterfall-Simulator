@@ -337,6 +337,12 @@ millimetres of water looked like a failed waterfall. Film [4163900](https://www.
 - **Made things carry no rock.** The scanned stone lay over glaze, pebbles and even the desk. A scene now marks them with a roughness no stone has: under 0.16 the scan stays off (wood), under
   0.06 there is a clear mirror over the colour as well (glaze, polish).
 - The window's light was orange. Slate in it was brown on its shaded side and white on top.
+- **A sunny window makes slate black.** With most of the light from one side the tops were white and the wet sides, which are what the eye sees, nearly black. In the film the light is broad and the slate a middle
+  grey. Sky 5.5 against sun 1.5 (it was 2.4 against 2.1), colour of the ground 0.68.
+- **Each lip stands over a wide tread of the slab below, on the side one sees.** Water runs to the lowest place of an edge; with the slabs turned at random it left most of them at the back.
+- **One tone for the boards.** The ground shader gives everything an old stone's tone of 0.62 except made things, and the table goes on past the map: a straight step 1.6 times as bright ran across it.
+- **What is out of focus holds no light of what is near.** The blurred copy of the picture mixes both, so a bright seam lay round the top slab on the dark table. Looking for the nearer thing and taking
+  the mean of the far points alone is what works. Limiting the blur's light to that of the sharp picture leaves a dark halo, the sharp picture itself a ring.
 
 ## Bedrock worn smooth (v122)
 
