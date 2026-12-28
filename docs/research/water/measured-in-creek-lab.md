@@ -141,6 +141,7 @@
   - Grains twice as strong look like sand, 6 mm grains like blocks. Without grains it is smoke.
   - A patch narrower than a dozen bubbles doesn't hold together (`torn`, 3rd number), so at a small landing this foam fades with the size of its patches and single bubbles are left. Without that fade Dribbly stream's soft
     half-grey white turned into white cloths with torn edges.
+    It goes by the patch's own width. Until version 124 it went by a number that also leaves room for the net of foam, and Desk fountain at its highest flow (0.28 L/s) had one grey film over its pool.
   - In thin water that runs faster than its own waves it holds only from 0.75 of covered water on (9th number). Below that foam lies in streaks there; at 0.4, and here and there still at 0.55, white cloths hung over
     Rock shoals' clear waves at 480 L/s. Above it the streaks had left rows of fine dark ticks in closed white, which made the hills at a fall's foot look like plaster.
 - **Failed for that rim:** the cloud itself torn into eddies with sharp edges, its bubbles kept (grey rags, like oil on the water); shreds as wide as the map's share says, all of one thickness (cut paper).
