@@ -733,6 +733,12 @@ What the film has and ours had not:
 - **A flat leaf card seen edge-on is a line of beads.** What is left of it is thinner than a dot and is hit or missed by chance. Within 5 degrees of that it fades, and from 20 degrees on
   the gaps between its leaflets close, so that it narrows to one slim leaf (`window.EDGE_ON`).
 
+### Corner shading that is cut before it is averaged (v131)
+
+- The shading in corners looks in four directions, a different one for each dot of a block of four, and at rest in two steps of depth. On a slope a single direction sees more than its share, up to 1.6 times the mean, and the one across it less. The excess was cut
+  at 1 dot by dot, so the mean of the four came out too low: 0.86 on a slope of 60 degrees where 0.99 is right. While the ground is redrawn only half of the looks are taken, and the whole picture dimmed for a moment, by 2 to 5 of 100.
+- Rule: a cut that makes values one-sided comes after the averaging.
+
 ### Foam in the sun has light and dark in it (v131)
 
 - **The foot of a sunlit fall was flat white.** Not because there was too much white, but because nothing in it was grey. Brightness inside the foam at a fall's foot, films and ours scaled to the same size (0 to 255; the darkest 5 % up to

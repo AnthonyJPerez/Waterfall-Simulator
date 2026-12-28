@@ -995,7 +995,7 @@ void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 n=texelFetch(uAcN,c,0);
             if(s==0){ t=mix(b0,t,f); h0=t>h0 ? t : mix(h0,t,uAo.w); } else { t=mix(b1,t,f); h1=t>h1 ? t : mix(h1,t,uAo.w); } } }
         float e0=-acos(clamp(h0,-1.,1.)), e1=acos(clamp(h1,-1.,1.)); e0=g+max(e0-g,-1.570796); e1=g+min(e1-g,1.570796);
         vis+=ql*0.25*(cn+2.*e0*sin(g)-cos(2.*e0-g)+cn+2.*e1*sin(g)-cos(2.*e1-g)); }
-      vis=clamp(vis/(uAc.w+1.),0.03,1.); ao=mix(1.,vis,uAo.y*smoothstep(1.5,5.,pr)); } }
+      vis=clamp(vis/(uAc.w+1.),0.03,2.); /* ((v131) on a slope one direction sees more than all, up to 1.6, and the one across it less: only the mean of the four dots may be cut at 1. Cut here, the picture with one direction was up to a fifth darker, for a moment each time the view turned or the ground changed) */ ao=mix(1.,vis,uAo.y*smoothstep(1.5,5.,pr)); } }
   if(uAo.y>0.){ float e=0.03*n.a; if(abs(dFdxFine(n.a))<e) ao+=(0.5-float(c.x&1))*dFdxFine(ao); if(abs(dFdyFine(n.a))<e) ao+=(0.5-float(c.y&1))*dFdyFine(ao); n.rgb*=clamp(ao,0.,1.); } // (the mean of four dots, where they lie on one surface)
   if(uAc.z<0.5){ o=n; return; }
   // The rounds are averaged as the finish will show them, each with the mist of its own distance: a leaf's edge before far mist is half leaf and half
