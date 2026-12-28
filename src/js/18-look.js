@@ -1306,7 +1306,10 @@ vec4 rockFilm(ivec2 pc, vec3 rd){
   vec2 dn=-gr/sb; { float up=(textureLod(uSimB,uv-2.*c1*dn/uDomain,0.).r-G.y)*UNIT; vf=min(vf,sqrt(dot(s.yz,s.yz)*UNIT+19.62*max(up,0.)+0.04)); } // (nor faster than it can have become since the edge, two cells up)
   vec3 X=G*UNIT; float w0=uWfm.x, l0=uWfm.y, px=g.a*uFov/uRes.y*UNIT, tm=mod(uTime,600.)*sqrt(UNIT), L=log2(clamp(1.5*vf,0.1,6.)), j=floor(L), f=L-j, th=atan(dn.y,dn.x)/0.3927, k0=floor(th), fk=smoothstep(0.2,0.8,th-k0);
   // (H: the film's own shape, and how it changes across and along; S: where a strong film is broken up. Two of 16 directions and two of the speeds 2^j, mixed, so the pattern neither tears nor shears)
-  vec3 H=vec3(0.); mediump float A=0., W=0., B=0., fb2=1.-smoothstep(0.25,0.8,2.7*px/w0), ff=1.-smoothstep(0.25,0.8,px/w0), fg=1.-smoothstep(0.25,0.8,0.3*px/w0);
+  // ((v131) pa: how wide a dot is across the way the film runs. On rock seen along its face it is many times wider than on rock seen square on: counted by px, ripples finer than a dot came out as a comb of
+  // stepped grey lines on the side of a dropped rock. es: and how far such ripples can still turn what the face mirrors)
+  vec3 n0=normalize(vec3(-gr.x,1.,-gr.y)), ta=vec3(-dn.y,0.,dn.x); float pa=px, es=1.; if(uFlD.z>0.){ float ka=dot(rd,ta)/max(-dot(rd,n0),0.05); ka=sqrt(1.+ka*ka); pa*=ka; es=min(1.5/ka,1.); }
+  vec3 H=vec3(0.); mediump float A=0., W=0., B=0., fb2=1.-smoothstep(0.25,0.8,2.7*pa/w0), ff=1.-smoothstep(0.25,0.8,pa/w0), fg=1.-smoothstep(0.25,0.8,0.3*pa/w0);
   for(int i=0;i<2;i++){ float an=0.3927*(k0+float(i)); vec2 d=vec2(cos(an),sin(an)); float a=dot(X.xz,vec2(-d.y,d.x)), l=dot(X.xz,d)-X.y;
     for(int k=0;k<2;k++){ float w=(i==0 ? 1.-fk : fk)*(k==0 ? 1.-f : f); if(w<0.02) continue; float lt=l-exp2(j+float(k))*tm, z=float(i)*3.7+float(k)*7.3+17.; vec2 p1=vec2(a/w0,lt/(uWfm.w>0. ? max(l0,uWft.y*0.67*exp2(j+float(k))) : l0)), p2=p1*vec2(0.3,0.4);
       vec2 h0=nz2(vec3(p1,z)), ha=h0, hl=h0, g0=nz2(vec3(p2,z+31.)), ga=g0, gl=g0;
@@ -1314,13 +1317,13 @@ vec4 rockFilm(ivec2 pc, vec3 rd){
       H+=w*vec3(g0.x-0.5,ff*(ha.x-h0.x)+0.8*fg*(ga.x-g0.x),ff*(hl.x-h0.x)+0.8*fg*(gl.x-g0.x)); A+=w*(h0.y-0.5); if(fb2>0.) B+=w*(nz2(vec3(p1*vec2(2.7,1.3),z+53.)).x-0.5); W+=w*w; } }
   { float iw=1./sqrt(max(W,0.05)); H*=iw; A*=iw; B*=iw; }
   c*=smoothstep(-0.12,0.12,H.x-0.12+0.5*clamp(q/3e-5,0.,1.)); if(c<0.02) return g; // (below 0.3 cm2/s it gathers in threads)
-  vec3 n0=normalize(vec3(-gr.x,1.,-gr.y)), ta=vec3(-dn.y,0.,dn.x), tl=normalize(vec3(dn.x,-sb,dn.y)), v=-rd;
+  vec3 tl=normalize(vec3(dn.x,-sb,dn.y)), v=-rd;
   // ((v127) where more runs, water gathers in threads: they lie in the hollows of the rock, which the solver's cells don't have, as noise that stays in its place and is drawn out along the way down.
   // Ng: hollows four times as wide, so that they come in bundles with wet rock between. tr: how much this dot is thread. ed: its sides are round. Threads finer than two dots are left out: from far a film is wet rock.
   // Water only gathers in threads while there is too little of it for a closed film, up to about 1 cm2/s (Hartley and Murgatroyd 1964). From uWtq.x to uWtq.y, m2/s, the threads close, and what stays are a few broad, soft tongues over
   // the wide hollows (rw). With threads at any flow a sheer wall under a full dam had a comb of upright bars)
   mediump float tr=0., ed=0.;
-  mediump float fd=uWfm.w*(1.-smoothstep(0.2,0.5,px/uWft.x)), cl=smoothstep(log2(uWtq.x),log2(uWtq.y),log2(q)); // ((v129) from as far as threads can't be seen from, none are worked out, and of the two kinds only the one that q asks for)
+  mediump float fd=uWfm.w*(1.-smoothstep(0.2,0.5,pa/uWft.x)), cl=smoothstep(log2(uWtq.x),log2(uWtq.y),log2(q)); // ((v129) from as far as threads can't be seen from, none are worked out, and of the two kinds only the one that q asks for)
   if(fd>0.){ mediump float Ns=0., Nd=0., Ng=0., Ne=0.; for(int i=0;i<2;i++){ mediump float wi=i==0 ? 1.-fk : fk; if(wi<0.02) continue; float an=0.3927*(k0+float(i)); vec2 d=vec2(cos(an),sin(an)), p=vec2(dot(X.xz,vec2(-d.y,d.x))/uWft.x,(dot(X.xz,d)-X.y-0.03*tm)/(21.*uWft.x)); float z=float(i)*3.7+71.;
       mediump float b0=nz2(vec3(p*vec2(0.25,0.5),z+11.)).x, b1=b0; if(cl>0.) b1=nz2(vec3(p*vec2(0.25,0.5)+vec2(0.1,0.),z+11.)).x; p.x+=2.*b0; mediump float u0=nz2(vec3(p,z)).x, u1=u0; if(cl<1.) u1=nz2(vec3(p+vec2(0.2,0.),z)).x; Ns+=wi*(u0-0.5); Nd+=wi*(u1-u0); Ng+=wi*(b0-0.5); Ne+=wi*(b1-b0); }
     mediump float hd=-0.25*(t-g.a)*dot(v,n0)/c1;
@@ -1328,7 +1331,7 @@ vec4 rockFilm(ivec2 pc, vec3 rd){
     tr=fd*mix(rr0*rr0*(3.-2.*rr0),uWtq.z*rw*rw*(3.-2.*rw),cl); ed=fd*mix(15.*Nd*rr0*(1.-rr0),uWtq.w*(4.*Ne)*rw*(1.-rw),cl); 
     // (just above the pool, lower than two fifths of what the wall falls in a cell and a half, a thread fades: cut off by the pool's first cell it had a square foot)
     { vec2 uf=uv+1.5*c1*dn/uDomain; float fo=smoothstep(0.,0.4,(G.y-textureLod(uSimB,uf,0.).r-textureLod(uState,uf,0.).x)/(1.5*c1*sb)); tr*=fo; ed*=fo; } }
-  vec3 n=normalize(n0-(ta*(H.y*uWfm.z+ed)+tl*H.z*uWfm.z)); float nv=dot(n,v); if(nv<0.3){ n=normalize(n+v*(0.3-nv)); nv=0.3; }
+  vec3 n=normalize(n0-(ta*(H.y*uWfm.z+ed)*es+tl*H.z*uWfm.z)); float nv=dot(n,v); if(nv<0.3){ n=normalize(n+v*(0.3-nv)); nv=0.3; }
   mediump float vs=1.; if(uLt2.w>0.5){ vs=mix(0.2,1.,sVis2(G.xz).x); gAmb=sAmb(n)*vs; } gSkyR=0.02; vec3 rr=reflect(rd,n); mediump float F=schlick(nv,0.02);
   mediump vec3 amb=AMB_COL, rf=mix(amb*0.25,mix(vs,1.,uWft.w*tr)*skyColor(vec3(rr.x,abs(rr.y),rr.z)),smoothstep(0.,0.4,rr.y));
   vec3 hv=normalize(v+SUN_DIR); float nh=max(dot(n,hv),0.), a2=0.0004, dd=nh*nh*(a2-1.)+1.; mediump float sp=min(a2/(dd*dd)*0.25*schlick(max(dot(v,hv),0.),0.02)*max(dot(n,SUN_DIR),0.)/max(nv,0.2),4.);
