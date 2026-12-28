@@ -371,6 +371,19 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   pale strips with straight edges. Behind a fall it is more: the water there is 7 to 18% air and stands as a heap of froth against the rock, up to half the depth the bubbles reach (5 to 7 cm in Forest creek,
   3 to 5 in Small creek, 10 to 12 in Ledge falls; the half is set by eye from 372408). Without that heap the white ended in a hard line with black rock above it.
 
+- **A film is drawn on the rock itself, not by the water's mesh** (`rockFilm` in `18-look.js`, `wfl`: on, up to how thick, the least flow that shows). The mesh goes straight from cell to cell, 7.5 mm
+  apart in Dribbly stream, and the finer rock stands out through it by up to three cells. So of the water that ran over a dam of dropped rocks only slivers showed, and water thinner than the depth at
+  which drawing starts (0.6 mm there, 2 to 4 mm elsewhere) not at all. Now each dot of the picture where rock is seen asks the solver whether water runs there. The film's own shape comes from its flow:
+  as fast as a smooth or a rough film of that flow runs on that slope, but no faster than it can have become since the edge; threads below 0.3 cm²/s, white streaks from about 2 cm²/s on
+  (`wfm`: width and length of the pattern, tilt, white). By eye from 2774017, 31202696 and 8194489.
+- **When water leaves an edge and when it runs down the face** (`EDGE_R`, the edge's radius in metres; 0: the rule before). Water leapt from 3 cm²/s on, a film 1 to 2 mm deep, and a dam that just ran over
+  dripped from its edge in short white pieces. [Duez, Ybert, Clanet and Bocquet 2010](https://arxiv.org/abs/0910.3306) measured from which speed on water lets go of an edge: the limit grows with the
+  edge's radius r and falls with the square of the sheet's thickness e. Fitted to a wetted edge, We = 200 (r + e/2) r / e². With r = 1 mm, broken rock, water clings up to about 25 cm²/s and leaps clean from
+  about 40 on. That agrees with weirs: on a round crest of 46 mm a free sheet needs 7 cm of water, on thin crests 3 to 6 cm
+  ([Pfister and others 2013](https://infoscience.epfl.ch/record/190042/files/2013_943_Pfister_Battisacco_DeCessare_Schleiss_ScaleEffects_PKW_2.pdf)). Dribbly stream's own fall has 55 cm²/s and still leaps.
+- **The bright line where water meets a stone** was six dots wide at any size, 9 mm in Dribbly stream, a blue cord round the pool. The raised rim of real water is about 2.7 mm wide, the length at which
+  surface tension and weight are even (`mnW`; 0: six dots). Narrower than a dot it is as much fainter.
+
 ## Ripples
 
 - **Glints on a pool are points** (128640). Drawn out along the current by 0.02 s they were fine on the chute, but upright white grains where a pool runs toward the viewer. Now only
