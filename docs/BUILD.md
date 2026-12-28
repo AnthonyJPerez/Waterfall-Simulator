@@ -205,7 +205,13 @@ So the page takes turns (`E.turn` in `03-engine.js`; the loop is in `19-play.js`
   `E.put`, `E.copy`, `E.clear` and the kernels has to count `ver` up, or the picture shows old water.
 - **What the page uploads counts too.** A buffer or texture that is written while the chip still reads it is filled by a copy, and that copy waits for all drawing sent before it. The shaders' numbers once went through one buffer for
   everything, which alone was enough to put each water turn behind the picture. Now every batch takes a buffer the chip is done with, and the water's turn has its own (`numbers`).
+- **Read-outs count too.** The camera asks for the water's level a few times a second (`UW.look`). As a drawing from the water's own maps, one such reading held up two turns of the water until the picture was done; now it is computed. Texture
+  copies and read-outs may run as drawing on such a chip, so in the water's turn `E.read` goes by way of a buffer that a compute step fills, and `E.copy` of a texture the water uses is a compute step too (`grab`, `copier`).
 - What the picture itself computes (lists, the drawn surface: `early`) goes out ahead of all its drawing, if it needs nothing that is drawn in it (`clash`).
+
+What it gives is less than the small test above promised. In Small creek at 720p, that phone took 40.5 ms a picture one after the other and 39.1 ms this way (middle of 7 turns each, before the read-outs were changed). Drawing alone took 34 ms,
+moving the water 12, both together 43: the drawing keeps most of the chip busy, so little is left to compute with beside it. The picture's own steps still wait for the picture before, because they write what it is drawn from. A second set
+of all that would cure it, for about 1 ms at best, and wasn't made.
 
 `window.OVERLAP = 0` before the page loads, or `E.lap = false` while it runs, goes back to one after the other. Desktops always do that, since they don't compute the water. To see whether a new step fits in, set `E.drawn = new Set()`: it collects the
 programs that were drawn in the water's turn. A chip adds the landings up in any order, so the last digits differ between two runs; tests that have to repeat draw them (`window.GPU_SPLAT = 0`, which `same` sets).

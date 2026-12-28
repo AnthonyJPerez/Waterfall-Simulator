@@ -625,20 +625,29 @@ var<workgroup> wf: u32;
   E.clear = function (t, c) { c = c || [0, 0, 0, 0]; newer(t.g); dW.add(t.g); const pass = need().beginRenderPass({ colorAttachments: [{ view: t.rt, loadOp: 'clear', clearValue: { r: c[0], g: c[1], b: c[2], a: c[3] }, storeOp: 'store' }] }); pass.end(); };
   // (v64) texture a's level 0 copied into b (same size and format), in order with the draws recorded so far: the
   // ground kept for undo (Landscape L.keep) and put back from it, bit for bit
-  E.copy = function (a, b) { newer(b.g); dR.add(a.g); dW.add(b.g); need().copyTextureToTexture({ texture: a.g, origin: [0, 0, a.at || 0] }, { texture: b.g, origin: [0, 0, b.at || 0] }, [a.w, a.h]); }; // (at: which layer)
+  // ((v130) The step after a texture's copy or read-out waits for the chip's transfer stage, and a phone's chip may run that as drawing. So that the water's turn never waits for the
+  // picture, what it uses is copied by a compute step: here while the picture is drawn, in E.read by way of a buffer)
+  E.copy = function (a, b) { if (turn === 'picture' && a.sto && b.sto && a.format === b.format) { E.runKernel(copier(a.format), no4, [a, b], Math.ceil(a.w / 8), Math.ceil(a.h / 8)); return; }
+    newer(b.g); dR.add(a.g); dW.add(b.g); need().copyTextureToTexture({ texture: a.g, origin: [0, 0, a.at || 0] }, { texture: b.g, origin: [0, 0, b.at || 0] }, [a.w, a.h]); }; // (at: which layer)
   E.copyRows = function (a, y0, b, y1, h) { newer(b.g); dR.add(a.g); dW.add(b.g); need().copyTextureToTexture({ texture: a.g, origin: [0, y0] }, { texture: b.g, origin: [0, y1] }, [a.w, h]); }; // ((v85) whole rows)
   E.copyDepth = function (a, b) { need().copyTextureToTexture({ texture: a.dg }, { texture: b.dg }, [a.w, a.h]); };
   // ((v63b) fail: called with an Error when the buffer cannot be mapped (a lost device), so a caller that waits for the
   // answer finishes; without it such a read is dropped, as the per-frame reads (pick, sound) want)
+  let grab = null; const grabs = []; // (the buffers of that way, kept for the next read-out of their size)
   E.read = function (t, w, h, cb, fail) {
     if (!t.f32) throw new Error('E.read: float32 textures only');
-    const bpp = t.fmt === 'r32f' ? 4 : 16, bpr = Math.ceil(w * bpp / 256) * 256, buf = gBuf({ size: bpr * h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }, 'read-back');
-    need().copyTextureToBuffer({ texture: t.g }, { buffer: buf, bytesPerRow: bpr, rowsPerImage: h }, [w, h]); E.flush();
+    const n = t.fmt === 'r32f' ? 1 : 4, aside = turn === 'water', row = aside ? 4 * w : Math.ceil(4 * w * n / 256) * 64, px = aside ? 4 : n, size = 4 * row * h, buf = gBuf({ size, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }, 'read-back');
+    let by = null; if (aside) { if (!grab) grab = E.kernel('@group(0) @binding(0) var<uniform> u: vec4<u32>; @group(1) @binding(0) var a: texture_2d<f32>; @group(1) @binding(1) var<storage, read_write> b: array<vec4<f32>>;\n@compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) g: vec3<u32>) { if (all(g.xy < u.xy)) { b[g.y * u.x + g.x] = textureLoad(a, g.xy, 0); } }', 'tb', 16);
+      const i = grabs.findIndex(x => x.size === size); if (i >= 0) by = grabs.splice(i, 1)[0]; else { const own = E.own; E.own = null; by = E.kbuf(size, 'read-out'); by.size = size; E.own = own; }
+      E.runKernel(grab, new Uint8Array(new Uint32Array([w, h, 0, 0]).buffer), [t, by], Math.ceil(w / 8), Math.ceil(h / 8)); need().copyBufferToBuffer(by.b, 0, buf, 0, size); }
+    else need().copyTextureToBuffer({ texture: t.g }, { buffer: buf, bytesPerRow: 4 * row, rowsPerImage: h }, [w, h]);
+    E.flush();
     // ((v63) the copy is submitted here, so the texture may be destroyed before the answer comes back: the answer only
     // reaches JavaScript; and a read whose buffer failed to map still lets the buffer go)
-    E.sent().then(() => buf.mapAsync(GPUMapMode.READ)).then(() => { const src = new Float32Array(buf.getMappedRange()), out = new Float32Array(w * h * 4), n = bpp / 4;
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let k = 0; k < n; k++) out[(y * w + x) * 4 + k] = src[y * (bpr / 4) + x * n + k];
-      buf.unmap(); gGone(buf); cb(out); }, e => { gGone(buf); if (fail) fail(new Error('the GPU did not return the read-back (' + String(e && e.message || e) + ')')); });
+    const done = () => { gGone(buf); if (by) { if (grabs.length < 8) grabs.push(by); else gGone(by.b); } };
+    E.sent().then(() => buf.mapAsync(GPUMapMode.READ)).then(() => { const src = new Float32Array(buf.getMappedRange()), out = new Float32Array(w * h * 4);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let k = 0; k < n; k++) out[(y * w + x) * 4 + k] = src[y * row + x * px + k];
+      buf.unmap(); done(); cb(out); }, e => { done(); if (fail) fail(new Error('the GPU did not return the read-back (' + String(e && e.message || e) + ')')); });
   };
   // ((v81) index buffers for meshes whose vertex shader numbers its corners itself (6 a cell, the cell q = id / 6):
   // NX x NZ cells, only those keep(x, y) allows, each corner once and in blocks of 8 x 8 cells, so a corner's shader
