@@ -454,7 +454,7 @@ precision highp float; precision highp sampler2D;
   // ((v98c) a piece of a sheet that landed at p with velocity v, n quanta of water: does it throw a drop, and how)
   // ((v106) uTuft: what share of the pieces that land in a pool go up again in tufts, how high a tuft goes on average and how wide the spot
   // is that throws it (both as shares of the height the water fell), and how long a spot goes on throwing (a share of its beat))
-  uniform vec4 uTuft, uTufs;
+  uniform vec4 uTuft, uTufs; uniform float uTufV; // ((v130) uTufV: how steep the water may stand where a tuft leaves, height over width; 1e4: any)
   bool fcSplash(float id, float n, inout vec4 p, inout vec4 v, inout vec4 ax){
     vec3 h=hash33(vec3(id*0.317+2.1,uTime*13.7+0.9,id*0.0091+uTime*0.53)); float U=length(v.xyz), V=U*sqrt(PUNIT); if(V<0.5) return false;
     float d, s=Surf(p.xz,d), m=n*FC_QH*uSdx*uSdx*pow(PUNIT,3.)*1000./2.1e-6; // (how many drops of 1.6 mm its water would make)
@@ -475,6 +475,8 @@ precision highp float; precision highp sampler2D;
         float ts=uTuft.x; if(uTufs.w>0.) ts=min(ts,uTufs.w*n*FC_QH*uSdx*uSdx/max(abs(ax.z)*ls*uTuft.w*2.*sqrt(uTuft.y)*uq/9.81,1e-9));
         if(fract(sl)<uTuft.w && h.z<ts*smoothstep(4.,20.,13736.*w*w*PUNIT*bs)*smoothstep(25.,100.,13736.*V*V*bs)){
           float a1=6.2832*e.y, lean=0.1+0.7*e.z, d1; vec2 c0=(g+0.5)*ls; p.xz=c0+(p.xz-c0)*0.45+v.xz/max(length(v.xz),0.05)*uTufs.x*hq*e.z*fract(e.y*7.13); s=Surf(p.xz,d1); if(d1*PUNIT<0.02) return false;
+          // ((v130) only a pool is thrown up in a tuft. Between a ledge and the pool below it the grid's surface runs down like a ramp, and water that met it there stood on the wall halfway up the fall as a round white ball)
+          float dq, lw=Surf(p.xz+vec2(uSdx,0.),dq); lw=min(lw,Surf(p.xz-vec2(uSdx,0.),dq)); lw=min(lw,Surf(p.xz+vec2(0.,uSdx),dq)); lw=min(lw,Surf(p.xz-vec2(0.,uSdx),dq)); if(s-lw>uTufV*uSdx) return false;
           ax=vec4(p.xz,min(uTufs.y*pow(0.239*n*FC_QH*uSdx*uSdx,0.3333),0.3*ls)*(1.-0.5*h2.y),SPL_MAX);
           v.xyz=normalize(vec3(cos(a1)*lean+uTufs.z*(h2.x-0.5),1.,sin(a1)*lean+uTufs.z*(h2.z-0.5)))*w*(0.4+0.6*h2.y)+vec3(v.x,0.,v.z)*0.15;
           v.w=30.+fract(h2.z*7.31); p.y=s; p.w=1.; p.xyz+=v.xyz*ta; p.y-=4.905*ta*ta; v.y-=9.81*ta; return true; } }
@@ -669,7 +671,7 @@ precision highp float; precision highp sampler2D;
     for (; n > 0; n -= 16) P.step(dt, Math.min(n, 16)); };
   P.step = function (dt, mk = 1) {
     if (FCP && FCP.on()) FCP.step(dt, mk); else // (v66) with the water exchange
-    E.draw({ p: pUpd, U: Object.assign({ uMK: mk, uPos: A.pos, uVel: A.vel, uAux: A.aux, uTime: P.time, uDt: dt, uTuft: window.TUFT || [0.6, 0.11, 0.09, 0.5], uTufs: window.TUFS || [0.3, 0.5, 0.8, 40], uDomain: L.cfg.domain, uBox: P.box, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uHit: hitT, uPyr: pyrCur, uPour: [L.pour[0], L.pour[1], L.pour[2], L.pourNew ? 0 : L.pour[3]] }, TG ? Object.assign({ uLip: lip.b }, tgU()) : {}), target: [B.pos, B.vel, B.aux] });
+    E.draw({ p: pUpd, U: Object.assign({ uMK: mk, uPos: A.pos, uVel: A.vel, uAux: A.aux, uTime: P.time, uDt: dt, uTuft: window.TUFT || [0.6, 0.11, 0.09, 0.5], uTufs: window.TUFS || [0.3, 0.5, 0.8, 40], uTufV: window.TUFT_V ?? 1, uDomain: L.cfg.domain, uBox: P.box, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uHit: hitT, uPyr: pyrCur, uPour: [L.pour[0], L.pour[1], L.pour[2], L.pourNew ? 0 : L.pour[3]] }, TG ? Object.assign({ uLip: lip.b }, tgU()) : {}), target: [B.pos, B.vel, B.aux] });
     const t = A; A = B; B = t;
     P.time += dt * mk;
   };
@@ -880,7 +882,7 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
       // one particle step with water exchange (the same uniforms as the plain step, and the exchange's)
       step(dt, mk = 1) { progs();
         const em = Math.max(0, Math.min(mk, FCS.emitLeft)); FCS.emitLeft -= mk; FCS.steps += mk; // ((v87) mk steps; births in the first em of them)
-        const UU = Object.assign({ uMK: mk, uPos: A.pos, uVel: A.vel, uAux: A.aux, uTime: P.time, uDt: dt, uTuft: window.TUFT || [0.6, 0.11, 0.09, 0.5], uTufs: window.TUFS || [0.3, 0.5, 0.8, 40], uDomain: L.cfg.domain, uBox: P.box, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uHit: hitT, uPyr: pyrCur, uPour: [L.pour[0], L.pour[1], L.pour[2], L.pourNew ? 0 : L.pour[3]] },
+        const UU = Object.assign({ uMK: mk, uPos: A.pos, uVel: A.vel, uAux: A.aux, uTime: P.time, uDt: dt, uTuft: window.TUFT || [0.6, 0.11, 0.09, 0.5], uTufs: window.TUFS || [0.3, 0.5, 0.8, 40], uTufV: window.TUFT_V ?? 1, uDomain: L.cfg.domain, uBox: P.box, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uHit: hitT, uPyr: pyrCur, uPour: [L.pour[0], L.pour[1], L.pour[2], L.pourNew ? 0 : L.pour[3]] },
           TG ? Object.assign({ uLip: lip.b }, tgU()) : {},
           { uVol: A.vol, uAcc: LF.acc, uFP: FCS.pyr.a, uQs: L.q.a, uLipI: LF.lipI, uLipS: window.LIP_S == null ? 1 : +window.LIP_S, uLipD: window.LIP_D == null ? 1 : +window.LIP_D, uLipV: window.LIP_V == null ? 1 : +window.LIP_V, uLipP: window.LIP_P == null ? 1 : +window.LIP_P, uLipH: window.LIP_H == null ? 1 : +window.LIP_H, uLipT: window.LIP_T == null ? 0.33 : +window.LIP_T, uLipG: window.LIP_G == null ? 1 : +window.LIP_G, uChn: [window.CHN == null ? 1 : +window.CHN, window.CHN_B == null ? 0.92 : +window.CHN_B], uLipB: window.LIP_B == null ? 1 : +window.LIP_B, uLipE: window.LIP_E == null ? 2 : +window.LIP_E, uEmN: em, uEmitK: 1 / FCS.kLast, uFlush: FCS.flush ? 1 : 0, uSdx: LF.dx, uSN: SN, uNL: NL });
         if (split) { E.draw({ p: FCS.updA, U: UU, target: [B.pos, B.vel, B.aux] }); E.draw({ p: FCS.updB, U: UU, target: [B.vol] }); }

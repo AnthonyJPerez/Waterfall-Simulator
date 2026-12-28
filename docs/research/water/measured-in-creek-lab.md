@@ -163,6 +163,9 @@
 - **A tuft has a limit.** Which drops throw one up was a share of all that land, so where a whole fall lands on one spot (Rock slide's upper fall), hundreds of pieces came up in the same tuft and stood there as one
   round white ball. Now at most 40 (`TUFS`, last number, 0: any number). The ball is gone at 40 and 80 L/s; at 160 small clumps still
   come up at the foot (burnt-out white 0.4%, 1.9% before).
+- **Only a pool is thrown up** (version 130). Between a ledge and the pool below it the grid's surface runs down like a ramp, and water that met the ramp counted as landed there: at 160 L/s tufts stood on the wall halfway up Rock
+  slide's upper fall, 10 to 25 cm above the pool, several in one spot, as one white ball. Now a tuft leaves only where the water is less steep than 45 degrees (`TUFT_V` 1, height over width; 1e4: any). Share of all tufts that stood on
+  steeper water: Rock slide 160 L/s 29%, Ledge falls 312 20%, Rock shoals 480 10%, Garden falls 136 8%, Forest creek 60 4%, Dribbly stream 2 none.
 - **The foot heaves:** swells wider than 0.3 of the fall's height move 2.0 to 2.4% of it (358693).
 
 ## Air taken in by a landing
