@@ -500,6 +500,8 @@ under a mosaic of round pebbles, with thirteen stones round it like a row of egg
 - **Moss in the clip** 102, 106, 60 in the sun, 72, 71, 48 in the shade; ours 80, 93, 57.
 - **A pool is seen from its bank (v129).** From 33 degrees above, the view was all bed: the pool's edge, the roots and the trees lay outside the picture. From 24 degrees the mossy bank, a stone, the roots and the water share it.
   Horsetails between the eye and the pool are gone, and the white haze over two metres of air as well (`hzA`): mist needs distance.
+- **Flat ground 7 to 20 m away is drawn as level stripes (v129).** One dot covers a metre of it in depth and a hand's breadth across, and no picture of moss survives that. In a real wood nobody sees that ground: ferns, salal and huckleberry stand
+  before it. A hedge of them five to six metres from the eye does the same here.
 
 ### What lies under a dropped rock (v127)
 
