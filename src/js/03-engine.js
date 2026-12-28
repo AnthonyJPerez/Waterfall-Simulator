@@ -471,7 +471,7 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
   const scratch = new Map(); const scratchDepth = (w, h) => { const k = w + 'x' + h; let d = scratch.get(k); if (!d) { if (scratch.size > 12) { for (const x of scratch.values()) gGone(x.t); scratch.clear(); } const t = gTex({ size: [w, h], format: 'depth24plus', usage: TU.RENDER_ATTACHMENT }, 'scratch depth'); d = { t, v: t.createView() }; scratch.set(k, d); } return d.v; };
   // (v63) the scratch depth buffers let go (a scene unloaded: E.resetShared); they are made again as draws ask for them
   E.dropScratch = function () { E.flush(); for (const x of scratch.values()) gGone(x.t); scratch.clear(); };
-  const BLEND = { add: { color: { srcFactor: 'one', dstFactor: 'one' }, alpha: { srcFactor: 'one', dstFactor: 'one' } }, premul: { color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'zero', dstFactor: 'one' } }, dist: { color: { srcFactor: 'zero', dstFactor: 'one' }, alpha: { srcFactor: 'one', dstFactor: 'zero' } } };
+  const BLEND = { add: { color: { srcFactor: 'one', dstFactor: 'one' }, alpha: { srcFactor: 'one', dstFactor: 'one' } }, premul: { color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'zero', dstFactor: 'one' } }, cover: { color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' } } /* ((v130) like premul, and the fourth number goes to 1 where it covers) */, dist: { color: { srcFactor: 'zero', dstFactor: 'one' }, alpha: { srcFactor: 'one', dstFactor: 'zero' } } };
   // ((v83) a fragment program as compute: its own translated text with a compute entry point in place of the fragment one,
   // the pixel's place from the invocation's, the outputs stored in the target textures. blk: only 8 x 8 blocks that have water
   // in them or beside them)
@@ -626,8 +626,8 @@ var<workgroup> wf: u32;
   // (v64) texture a's level 0 copied into b (same size and format), in order with the draws recorded so far: the
   // ground kept for undo (Landscape L.keep) and put back from it, bit for bit
   // ((v130) The step after a texture's copy or read-out waits for the chip's transfer stage, and a phone's chip may run that as drawing. So that the water's turn never waits for the
-  // picture, what it uses is copied by a compute step: here while the picture is drawn, in E.read by way of a buffer)
-  E.copy = function (a, b) { if (turn === 'picture' && a.sto && b.sto && a.format === b.format) { E.runKernel(copier(a.format), no4, [a, b], Math.ceil(a.w / 8), Math.ceil(a.h / 8)); return; }
+  // picture, what it uses is copied by a compute step: here in both turns, in E.read by way of a buffer)
+  E.copy = function (a, b) { if (turn && a.sto && b.sto && a.format === b.format) { E.runKernel(copier(a.format), no4, [a, b], Math.ceil(a.w / 8), Math.ceil(a.h / 8)); return; }
     newer(b.g); dR.add(a.g); dW.add(b.g); need().copyTextureToTexture({ texture: a.g, origin: [0, 0, a.at || 0] }, { texture: b.g, origin: [0, 0, b.at || 0] }, [a.w, a.h]); }; // (at: which layer)
   E.copyRows = function (a, y0, b, y1, h) { newer(b.g); dR.add(a.g); dW.add(b.g); need().copyTextureToTexture({ texture: a.g, origin: [0, y0] }, { texture: b.g, origin: [0, y1] }, [a.w, h]); }; // ((v85) whole rows)
   E.copyDepth = function (a, b) { need().copyTextureToTexture({ texture: a.dg }, { texture: b.dg }, [a.w, a.h]); };

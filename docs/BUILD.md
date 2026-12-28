@@ -200,7 +200,7 @@ even if both only read it.
 So the page takes turns (`E.turn` in `03-engine.js`; the loop is in `19-play.js`). `picture` draws the water as the last turn left it, then `water` moves it on for the next picture. The view is always the newest; the water in it is one turn old.
 
 - **In the water's turn everything is computed.** A drawing that fills a whole texture becomes a compute step by itself (`compText`). Points that add up (landings, births, marks on wet rock) go through `splat`: it runs the same vertex shader and
-  needs to be told what the fragment shader stores, in `pts`. What can't be computed is drawn in its place, which is right but makes the chip wait: today only what loose stones and logs do to the water.
+  needs to be told what the fragment shader stores, in `pts`. What can't be computed is drawn in its place, which is right but makes the chip wait: today what loose stones and logs do to the water, and the ground's colour where laid earth washes away (twice a second at most).
 - **The picture is drawn from copies** of what the water's turn touches. They are found and made by themselves (`g.sim`, `shown`), and made again only when the original has changed (`g.ver`). So whatever writes into a texture past `E.draw`,
   `E.put`, `E.copy`, `E.clear` and the kernels has to count `ver` up, or the picture shows old water.
 - **What the page uploads counts too.** A buffer or texture that is written while the chip still reads it is filled by a copy, and that copy waits for all drawing sent before it. The shaders' numbers once went through one buffer for

@@ -678,6 +678,50 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   inside Jolt. The other traps, and Rapier's, are in [../engines/libraries.md](../engines/libraries.md) and in the comments of `src/js/18c-stones-and-logs.js`.
 - **A dropped boulder** (4510319): the crown's rim opens to 2.8 to 3.3 rock widths, strands reach about 3.5 widths up, the jet passes 5.5 widths and is about 0.85 wide.
 
+## Loose earth and brown water
+
+- **What the Pile tool lays is loose earth** (`window.EARTH`: grain in metres, slope it stands at under water, slope when damp; 0 = it holds for ever, as up to version 130). Each fifth of a second water takes
+  grains by the pull it has on its bed (they start at a Shields number of 0.047; Meyer-Peter and Müller 1948) and lets them settle where that pull ends. The volume taken out of one cell comes down in the
+  next (Exner). Packed earth, dropped rocks and the scene's own ground are firm.
+- **A dam of it breaks like one of sand in a flume:** nothing while the pool fills, a V-shaped notch where the first water runs over, then a rush that fades. In Dribbly stream at 0.5 L/s, on a graphics card: one
+  layer lets a jet through after 3 to 4 s and nearly the whole fall by 14 to 20 s; four layers get their notch 45 s after they were laid, the most water at 76 s (0.97 L/s), and the pool is normal again at 220 s.
+  In the gravel stream a heap 23 cm high in water that runs 1.3 m/s is down to 14 cm after 20 s and to 11 after 30, with a brown plume from the first second; at four times the flow about twice as fast.
+- **Cost** on a graphics card, in Dribbly stream: nothing until earth is laid, 0.14 to 0.16 ms a picture while it lies still, 0.3 to 0.4 while it breaks and for a minute after (part of
+  that is the bigger fall itself).
+- **It has to rest when it is laid.** The tool heaps earth at up to 58 degrees, and earth stood at 32 under water: a dam sank from 297 to 271 mm before any water had reached its top. Now it stands at 40 degrees
+  under water and 50 when damp (published angles: soil 30 to 45, crushed stone 45; poured pebbles above, 35 to 39), and slides to that slope within the first two seconds, without making mud.
+  On a graphics card the crest then stayed at 272 mm and lost 6 mm more while the pool rose.
+- **The last grain sticks.** A layer 3 mm thick stays on any slope, as damp earth does: a pull of 50 Pa between the grains holds that on an upright wall. Without it a dark hole with sharp edges opened under a dam's crest
+  while its pool filled: at 40 degrees the earth doesn't reach up the ledge behind it, and the bare rock came out. The paint has to cover a layer that thin as well (from 1.5 mm on; it began at 1.5 and closed at 5).
+- **On steep rock it sticks as smears.** The map knows how thick the earth lies in a cell, and a steep face of rock is only one or two cells wide in it, so with the rule
+  above all of Desk fountain's upright slate turned brown, with straight sides. Where the face is steeper than 50 to 60 degrees and the earth on it thinner than 4 to 8 mm, the
+  map now keeps the rock's colour and gets a mark of its own (a roughness of 0.955 in place of 1), and the earth is drawn on half of the face, in smears about 15 mm wide. **Failed:** going by the slope alone, which tore holes into the front
+  of a thick dam; and smears over a map that was painted brown all the same, where the rock between them stayed brown as well. The rest of the brown on Desk fountain's wet slate is the muddy water that runs down it.
+- **Brown water is silt, not grains.** A twentieth of what is washed out stays in the water as silt. It sends back light like 70 m2 of screen for each kilogram: in field data, transparency in cm times turbidity
+  comes to 300 to 1000, about 1 mg of silt to 1 NTU, so a white disc is lost from sight behind about 6 g of silt per square metre; light that goes on forward after each grain is worth a tenth of that.
+  **Failed:** stirring silt in at only four places in a picture, mud as dark as the pool ([0.06, 0.044, 0.028]), mud that ended at the lip. Falling drops now carry the pool's mud, and white water is tinted, too
+  (Kubelka and Munk 1931): foam over muddy water is tan, not white. Mud of dry earth's colour ([0.13, 0.1, 0.068]) glared like peach juice in the sun;
+  wet it is half as light, and greyer (`K.earC`; as brown as the earth itself, the pool looked like orange juice).
+- **Mud in the sun was still caramel.** Red against blue in linear light: three muddy rivers in the sun 3.1 to 3.4 (photos on Wikimedia Commons), under cloud 1.2 to 1.4; our pool 6.0 in the sun and 2.1 in the shade. Two causes,
+  both cured for every scene: mud took all of the low sun's yellow, where white water already has a camera's white balance, and it reddened the light from the bed by more than it gave back in its own colour.
+  After the cure, on a graphics card: 3.0 in the sun, 1.2 to 1.6 in the shade, 2.7 in the fall.
+- **Mud in the shade was slate grey** beside tan mud in the sun, like two liquids, and the 1.2 to 1.4 under cloud above was the wrong aim: those photos are full of mirrored sky. Eight photos of rivers after rain
+  (Pexels 39457982, 39457988, 39457990, 39457992, 30271011, 17025853, 33913298, 28447779), red against blue in linear light in the dark, the middle and the light parts of the water:
+  4.4 to 7.6, 3.0 to 6.3, 1.7 to 5.6 in six of them. **The darker the mud, the browner;** it only goes grey where it mirrors the sky. Ours did the opposite: 3.3 in the sun, 1.6 at the foot of the fall, since it took all of the sky's
+  blue. The eye and a camera set themselves by what lies around, so mud now loses nine tenths of the sky's tint and half of the sun's (`K.mudN` [0.5, 0.9]; [0.5, 0] is as before). Dribbly stream's lower pool, the same moment:
+  4.7 in the sun, 4.5 at the foot, 5.0 to 5.6 elsewhere. The colour it loses is worked out from each scene's own light, so a scene with a warmer shade gets no more of it. **Failed:** 0.6 of the sky's tint (3.1 at the foot,
+  still a little grey); mud of a browner colour of its own ([0.09, 0.062, 0.034]: 7 to 11, caramel).
+- **A dropped stone's cloud** needs a tenth of the silt that loose earth has. With a hundredth it hid nothing. Now a pale wisp shows after 1 and 2 s (at most 54 steps of 255) and is gone after 5.
+- **A cloud of mud has wisps at its rim,** because the stream's own eddies push it about, as wide as the water is deep (`eddyV`). Spread evenly, as before, the same mud over the same time looked sprayed on.
+- **What earth looks like:** it is painted over the colour map with a roughness of 1 as its mark, and the ground's shader draws clods of 20 mm, crumbs of 7 and grit of 3 there. Before, the scene's rule for steep ground painted it,
+  as banded clay with moss. The mark is read half a cell up the slope: the usual blur let the scene's stone back in on steep faces. The crumbs are uneven lumps, one in each cell of a grid in space, that lean into
+  one another: clods in one cell of six, crumbs in one of two, grit nearly everywhere. That, the colour (red against blue 2.3, against green 1.35) and how far light and dark lie apart come from three scans of real soil
+  (Poly Haven's brown mud, 1.3 m wide: 1.6 to 3.6, 1.2 to 1.6; a spread of 0.4 to 0.8 in the logarithm). **Failed:** crumbs along the noise's own axes, which looked like brickwork; dark gaps between the largest clods as well, like folds
+  of clay; creases of noise, bent worms all of one size, like minced meat from near; round balls, like bubbles; clods in
+  two cells of five, like granola; soil between the clods as dark as a hole, like terrazzo; lumps each of one light all over, like wet pebbles. So grains of 1.5 and 3 mm, up to half lighter and darker, lie on the lumps now, and a second,
+  finer bend makes their outlines uneven.
+- **Still open:** from near, the ground of a breaking dam sinks in steps, about every 0.6 s, at most 6 dots at once.
+
 ## Plants beside the water
 
 - **Greens on film are far less green than drawn ones.** Red against green (as the picture stores them) in the owner's films: ferns and creek plants 0.82 to 0.84 at every brightness (creek-through-ferns), a

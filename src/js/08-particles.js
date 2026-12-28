@@ -700,19 +700,19 @@ precision highp float; precision highp sampler2D;
   const PU = L.cfg.unit || 1; // ((v76) metres per scene unit)
   const IMPW = (cfg.impactV && !window.NOIMPW) ? `    { float e=${window.LANDV === 0 ? 'dot(v.xyz,v.xyz)' : 'v.y*v.y'}*${PU.toFixed(4)}; float we=13736.*length(v.xyz)*abs(texelFetch(uAux,c,0).z)*${(PU * PU).toFixed(6)}; vW=(v.w<10. ? smoothstep(25.,150.,we) : 1.)*clamp((e-${(cfg.impactV[0] ** 2).toFixed(3)})/${(cfg.impactV[1] ** 2 - cfg.impactV[0] ** 2).toFixed(3)},0.,${(cfg.impactV[2] || 1.6).toFixed(2)}); }` : '';
   const pImp = E.program(`#version 300 es
-precision highp float; in float vW; out vec4 o; void main(){ o=vec4(vW,0.,0.,1.); }`, HDR.replace('in vec2 vUV;', '') + `
-  out float vW;
+precision highp float; in float vW, vM; out vec4 o; void main(){ o=vec4(vW,vM,1.,1.); }` /* ((v130) g: the mud each brings along, b: how many) */, HDR.replace('in vec2 vUV;', '') + `
+  out float vW, vM; uniform sampler2D uMdM; uniform float uMdO;
   uniform sampler2D uPos, uVel, uAux;
   // each landing droplet marks the 2x2 block of map cells around where it lands: four one-pixel points per droplet
   void main(){
     int id=gl_VertexID>>2, q=gl_VertexID&3; ivec2 c=ivec2(id%${PW}, id/${PW});
     vec4 p=texelFetch(uPos,c,0), v=texelFetch(uVel,c,0);
     gl_Position=vec4(2.,2.,2.,1.);
-    vW=1.;
+    vW=1.; vM=0.;
     if(p.w<=0. || v.w>=20. || v.y>=0.) return;
     float d; float s=Surf(p.xz,d);
     if(d>0.02 && p.y<s+0.05){ gl_Position=vec4(p.xz/uDomain*2.-1.+(vec2(q&1,q>>1)*2.-1.)/vec2(textureSize(uState,0)),0.,1.);
-${IMPW} vW*=(v.w>=10.?HIT_IMPW:1.); }
+${IMPW} vW*=(v.w>=10.?HIT_IMPW:1.); if(uMdO>0.){ vec4 ax=texelFetch(uAux,c,0); vM=textureLod(uMdM,(ax.z>0. ? ax.xy : p.xz)/uDomain,0.).b; } }
   }`);
   // ((v83k) the particles that may land in this frame, listed on the GPU as the corners the two draws below would give them:
   // i0 the marks on the impact map (falling, and no higher than the highest water near them), i1 the exchange with the grid)
@@ -735,7 +735,7 @@ fn hi(t: texture_2d<f32>, uv: vec2<f32>) -> f32 { let n = vec2<i32>(textureDimen
     return EV; };
   P.splatImpact = function () {
     const ev = evList();
-    E.draw({ p: pImp, index: ev ? ev.a : undefined, U: { uPos: A.pos, uVel: A.vel, uAux: A.aux, uDomain: L.cfg.domain, uState: L.state.a, uSimB: L.simB, uTerr: L.terr }, target: P.impact, clear: [0, 0, 0, 0], blend: 'add', topology: 'points', count: P.count * 4, pts: ['vec4<f32>(vW, 0.0, 0.0, 1.0)'] });
+    E.draw({ p: pImp, index: ev ? ev.a : undefined, U: { uPos: A.pos, uVel: A.vel, uAux: A.aux, uDomain: L.cfg.domain, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uMdM: L.mudMap || L.state.a, uMdO: L.mudMap ? 1 : 0 }, target: P.impact, clear: [0, 0, 0, 0], blend: 'add', topology: 'points', count: P.count * 4, pts: ['vec4<f32>(vW, vM, 1.0, 1.0)'] });
     L.impact = P.impact; L.impactK = cfg.impactK ?? (0.25 * (512 * 512) / P.count); L.impStamp = (L.impStamp || 0) + 1;
     if (FCP && FCP.on()) FCP.land(false, ev && ev.b); // (v66) landings into the grid, births off the accounts
   };
