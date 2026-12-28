@@ -75,6 +75,9 @@
   Ledge falls stays clear for a tenth to a sixth of its height at 14 L/s for each metre, for a third at four times that. With a tenth of the speed the strip was too tall and dark beside 358693.
 - **Holes belong to water that comes off a landing.** 0.75 exp(−thickness / 10.6 mm) of it in the lab films. A sheet off a pool has three tenths of that. A hole is never bare: a fifth of the sheet,
   as spray and film, stays in it. **Failed:** bare holes (flat black spots); holes filled with one dim colour (flat dark blue spots).
+- **What is white is torn.** Air gets into falling water where its surface tears, so a white strand can't be smooth. Strands a hand long and some millimetres thick (Weber number 150 to 200, too little for the
+  threads of a long fall) stood in Small creek's upper step as smooth white bars. White water that is no veil shows threads and beads now, as strongly as it is white (`thrA` 1; 0: as before). Clear strands
+  stay smooth, and Dribbly stream looks the same with and without.
 - **Thin sheets cover by their own thickness** down to Horeni's break-up length (`shHold`). Closing every hole made Garden falls and Ledge falls too white; no limit at all gave strands stubby,
   hard ends.
 - **Where a lip drops away along a stone, the sheet parts into strands**, and each falls as one. A sheet's pattern is drawn by how long its water has been falling. Side by side there, that differs by a lot from
