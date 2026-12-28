@@ -13,7 +13,7 @@ OCTAVES = [125, 250, 500, 1000, 2000, 4000, 8000, 16000]
 
 def load(name):
     rate, x = wavfile.read(name)
-    x = x / 32768 if x.dtype == np.int16 else x.astype(float)
+    x = x / {'int16': 2.0**15, 'int32': 2.0**31}.get(x.dtype.name, 1)  # (24 bits come as 32)
     return rate, x if x.ndim == 1 else x.mean(1)
 
 
