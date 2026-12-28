@@ -34,6 +34,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       tall: { eye: [8.57, 1.41, 2.61], target: [4.2, 0.35, 3.05] }, eye: [8.5, 1.4, 2.9], target: [4.2, 0.35, 3.2],
       post: { exposure: 0.9 },
       fix(t) { t[0] = clamp(t[0], 2.0, 7.6); t[2] = clamp(t[2], 1.5, 4.5); t[1] = t[0] < 4.0 ? 0.55 : 0.05; },
+      floor(e) { return 0.2 + 1.8 * clamp((Math.abs(e[2] - 3.1) - 1.0) / 1.0, 0, 1); }, // ((v129) the banks stand 1.1 to 1.4 m high: turned to the side, the eye looked out from between the leaves of a bush there)
       box() { }, dist: [1.4, 7], lps: f => 78 * f, rock: 0.22,
       sound: { trickle: 0.2, plunge: 0.75, hiss: 0.3, pitch: 0.85 }
     },
