@@ -29,8 +29,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       room: { lo: [-23.6, -8, -13], hi: [22.4, 21, 25], back: [0.81, 0.76] },
     },
     falls: {
-      label: 'Ledge falls', sl: { mud: 0.5, lipN: 0, mwE: 0.1, mirC: 0.35, exposure: 0.87, con: 0.8, sat: 1.15, stC: 1, ambK: 4.4, matK: 1, matL: 2, rokC: 0.3, canK: 0.5, canS: 0.8, canC: 0.33, canW: 0.12, milkS: 0.08, matU: 0, mirK: 1.6, milkL: 0.5, milkT: 0.8, sheetScat: 0.6, strand: 0.6, strandBig: 0.35, swellS: 1.4, chopS: 0.5, moss: 0.3, bank: 0.85, gnd: [0.46,0.46,0.455], watS: [0.6,0.75,0.55], sigK: 2, watC: [1.5,1.6,3.6], sun: [-0.35,0.72,-0.6], sunT: [1,0.98,0.94], ambT: [1,1.02,0.95], sunK: 1.1, hz: [0.72,0.82,0.86], hzA: 0.2, bmS: 0.6, hz0: 3, hzL: 10, hzS: 0.5, hzY: 0.6, hzB: 1, hzH: 2.5, glow: 0.3, glowT: 1, foc: 0.35, focN: 0.4, focR: 1.2, back: 0.8, glint: 4, rimK: 0.2, gSh: [1,1,0.97], gHi: [1,1.01,1.01], vig: 0.3 }, plants: 'falls', blurb: 'A river ledge between a big boulder and broken slabs, over a deep green pool', setup: () => SCENES.fallsWide.setup(), release: () => SCENES.fallsWide.release(), simDt: 0.003, warm: 9, fov: 0.8,
-      tall: { eye: [8.57, 1.41, 2.61], target: [4.2, 0.35, 3.05] }, eye: [8.5, 1.4, 2.9], target: [4.2, 0.35, 3.2],
+      label: 'Ledge falls', sl: { mud: 0.5, lipN: 0, mwE: 0.1, mirC: 0.35, exposure: 0.62, con: 0.8, sat: 1.15, stC: 1, ambK: 2.4, matK: 3, matC: 0.8, matL: 2, rokC: 0.3, canK: 0, canS: 0.8, canC: 0.33, canW: 0.12, milkS: 0.08, matU: 0, mirK: 1.6, milkL: 0.5, milkT: 0.8, sheetScat: 0.6, strand: 0.6, strandBig: 0.35, swellS: 1.4, chopS: 0.5, moss: 0, gnd: [0.40,0.41,0.42], watS: [0.6,0.75,0.55], sigK: 2, watC: [1.5,1.6,3.6], sun: [0.58,0.62,-0.50], sunT: [0.95,1,1.08], ambT: [1,1.02,1.08], sunK: 1.7, hz: [0.72,0.82,0.86], hzA: 0.04, bmS: 0.05, hz0: 3, hzL: 10, hzS: 0.5, hzY: 0.6, hzB: 1, hzH: 2.5, glow: 0.03, glowT: 1, foc: 0.35, focN: 0.4, focR: 1.2, back: 0.8, glint: 4, rimK: 0.2, gSh: [1,1,0.97], gHi: [1,1.01,1.01], vig: 0.3, plB: 0.55, plT: 0.45, plG: 0.3 }, plants: 'falls', blurb: 'A river ledge between a big boulder and broken slabs, over a deep green pool', setup: () => SCENES.fallsWide.setup(), release: () => SCENES.fallsWide.release(), simDt: 0.003, warm: 9, fov: 0.8,
+      tall: { eye: [8.79, 1.41, 2.59], target: [4.2, 0.52, 3.05] }, eye: [8.7, 1.4, 2.9], target: [4.2, 0.52, 3.2],
       post: { exposure: 0.9 },
       fix(t) { t[0] = clamp(t[0], 2.0, 7.6); t[2] = clamp(t[2], 1.5, 4.5); t[1] = t[0] < 4.0 ? 0.55 : 0.05; },
       floor(e) { return 0.2 + 1.8 * clamp((Math.abs(e[2] - 3.1) - 1.0) / 1.0, 0, 1); }, // ((v129) the banks stand 1.1 to 1.4 m high: turned to the side, the eye looked out from between the leaves of a bush there)
@@ -501,7 +501,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // x and z and the surface height) is read back, as the sound's read-out is, and each goal tested on it. A goal met
   // stays met (ED.goals, saved with the ground). No timers to beat, no failing. Only the Small creek has goals.
   //   pool: a connected patch of blocks each at least pool.depth deep and slower than pool.speed (|q| / depth), of at
-  //     least pool.area m2, held for pool.hold s without a break
+  //     least pool.area m2, held for pool.hold s without a break. pool.own: where the untouched creek has such a pool
+  //     itself (up to 33 cm deep, above the first lip), only water that stands clearly deeper than it did counts
   //   split: in each cross-section of the channel (a column of blocks across it, within the channel's half-width plus
   //     split.margin of its centre line), the wet runs of blocks (depth >= split.wet) between dry or emergent blocks
   //     (depth < split.wet) are threads; two threads each carrying at least split.share of the section's downstream
@@ -520,7 +521,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     // (v64: after any change to the ground the goals wait C.settle s of simulated time, and count their holds afresh, so water
     // spilling off a mound just raised, or into a hollow just dug, is not taken for a fall or a pool)
     const C = { every: 0.25, smooth: 1, settle: 3,
-      pool: { depth: 0.30, speed: 0.2, area: 0.25, hold: 20 },
+      pool: { depth: 0.30, speed: 0.2, area: 0.25, hold: 20, own: [{ x: [0, 1.6], z: [2.3, 3.6], depth: 0.41 }] },
       split: { wet: 0.005, share: 0.15, gap: 0.15, len: 0.8, margin: 0.45, hold: 2 },
       fall: { q: 0.002, drop: 0.15, away: 0.4, flow: 2.1, hold: 5, native: [] } };
     const IDS = ['pool', 'split', 'fall'], NAMES = ['Hold a pool', 'Split the stream', 'Make a waterfall of your own'];
@@ -537,7 +538,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       o = o || {};
       // pool: largest connected patch of deep slow water
       const P = C.pool, mk = new Uint8Array(N), seen = new Uint8Array(N), st = [];
-      for (let n = 0; n < N; n++) { const d = a[n * 4]; mk[n] = d >= P.depth && Math.hypot(a[n * 4 + 1], a[n * 4 + 2]) < P.speed * d ? 1 : 0; }
+      const need = n => { const x = (n % GW + 0.5) * cx, z = (((n / GW) | 0) + 0.5) * cz; for (const o of P.own) if (x > o.x[0] && x < o.x[1] && z > o.z[0] && z < o.z[1]) return o.depth; return P.depth; };
+      for (let n = 0; n < N; n++) { const d = a[n * 4]; mk[n] = d >= P.depth && d >= need(n) && Math.hypot(a[n * 4 + 1], a[n * 4 + 2]) < P.speed * d ? 1 : 0; }
       for (let n = 0; n < N; n++) if (mk[n] && !seen[n]) { let c = 0; st.push(n); seen[n] = 1;
         while (st.length) { const m = st.pop(); c++; const i = m % GW, j = (m / GW) | 0;
           for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= GW || jj >= GH) continue; const o = jj * GW + ii; if (mk[o] && !seen[o]) { seen[o] = 1; st.push(o); } } }
