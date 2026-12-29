@@ -171,7 +171,8 @@ vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*180.
   return vec4(mix(vec3(1.33,1.27,1.19),vec3(0.28,0.250,0.215),d)*max(1.+(0.62-0.2*st)*big,0.3)*(1.-0.22*m)*max(1.+(0.46*(c.x-0.5)+0.42*(e.x-0.5)+0.24*(b.x-0.5))*(1.-0.35*st),0.3)*tone*bk*(1.-0.75*pa),1.-0.8*d); }
 // ((v139) and there the top ends in an edge: up to a broken line it looks up, past it it looks out. The grid of heights only knows a bend a hand wide)
 #define OWN_FACE
-vec3 faceN(vec3 q, vec3 n){ float lp=max(gCk.y,0.); if(lp<0.01||n.y>0.97) return n; vec3 l=vec3(-0.727,-0.682,-0.076); float v=dot(q,l), t=0.66+0.22*(nI(vec2(v*9.,q.y*5.+3.))-0.5)+0.16*(nI(vec2(v*31.,q.y*17.+7.))-0.5), y=mix(min(n.y,0.24),max(n.y,0.88),smoothstep(t-0.05,t+0.05,n.y));
+#define CRACK_FLAT /* (a crack is some centimetres wide on the map. Where the map stands upright that is a wall as tall as a man's leg, and all of it was as dark as the crack: 12 of 255 beside slabs of 188. In films 2920545 and 3788550 the darkest hundredth has 0.04 to 0.14 of the light beside it) */
+vec3 faceN(vec3 q, vec3 n){ float lp=max(gCk.y,0.); if(lp<0.01||n.y>0.97) return n; vec3 l=vec3(-0.727,-0.682,-0.076); float v=dot(q,l), t=0.32+0.14*(nI(vec2(v*9.,q.y*5.+3.))-0.5)+0.08*(nI(vec2(v*31.,q.y*17.+7.))-0.5), y=mix(min(n.y,0.36),max(n.y,min(0.88,n.y+0.22)),smoothstep(t-0.05,t+0.05,n.y)); /* (0.32: steeper than any slab lies. The big slab beside the fall falls away at 0.50 to 0.74, and with 0.66 a hand's breadth along its cracks was turned upright: a dark trough) */
   return normalize(mix(n,vec3(normalize(n.xz)*sqrt(1.-y*y),y),lp)); }
 // the big slab's plane: one that leans toward the viewer, steep beside the fall and gentle near the viewer
 float slabTop(vec2 p){ float x=p.x, z=p.y, sl=mix(0.92,0.34,smoothstep(3.25,4.25,z))-0.10*smoothstep(4.2,5.,z), b=max(2.9-x,0.); return TOP+0.07+0.11*(z-3.)-sl*max(x-2.9,0.)+0.26*b+0.42*max(b-1.2,0.); }
@@ -264,6 +265,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   bas=mix(bas,vec3(0.062,0.055,0.047),0.15*da); // (the rest is drawn from near: layerLook)
   bas=mix(bas,vec3(0.36,0.37,0.31),0.5*smoothstep(0.68,0.74,fbm(x*7.+31.,3))*smoothstep(0.15,0.5,dz));                // lichen
   bas=mix(bas,vec3(0.06,0.058,0.052),0.6*smoothstep(0.54,0.74,fbm(vec2(al*1.1,fo*7.)+9.,3))*smoothstep(0.1,0.5,dz));  // dark seeps down the slope
+  bas*=vec3(0.72,0.65,0.58); // ((v139) under the camera's curve the slabs came out at 192, 187, 179 and 219, 214, 202, which reads as snow; in 128640 they are 166, 153, 139 and 146, 136, 124)
   float dry=0.;
   float warm=smoothstep(0.42,0.,dz-0.40*(fbm(x*2.2+3.,3)-0.4))*mix(0.10,0.8,nf); bas=mix(bas,bas*vec3(1.12,0.84,0.56),0.8*warm);        // iron where it is often wet
   sh.y*=smoothstep(0.40,0.62,n.y); /* (a crack lies at the foot of an upright edge, not on it: there one step of the map is a hand's height, and it ended in spikes) */ 
@@ -286,7 +288,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   bas=mix(bas,mix(vec3(0.10,0.055,0.025),vec3(0.22,0.13,0.05),noise(x*40.)),0.85*litter);
   // the pool's bed: amber sand and worn pebbles over the same rock
   float inP=smoothstep(0.02,-0.12,dz)*smoothstep(PLV-0.02,PLV-0.12,p.y)*smoothstep(0.05,0.35,x.x-lipX(x.y)-0.2); // (no sand on the face's own foot)
-  if(inP>0.){ float id, core; float pb=looseStones(x+vec2(4.1,2.3),9.,0.01,0.03,0.55,id,core); vec3 sd=mix(vec3(0.21,0.182,0.150),vec3(0.36,0.318,0.262),fbm(x*3.+7.,4))*(0.88+0.24*noise(x*150.));
+  if(inP>0.){ float id, core; float pb=looseStones(x+vec2(4.1,2.3),9.,0.01,0.03,0.55,id,core); vec3 sd=mix(vec3(0.29,0.250,0.200),vec3(0.49,0.430,0.350),fbm(x*3.+7.,4))*(0.88+0.24*noise(x*150.));
     sd=mix(sd,mix(vec3(0.16,0.13,0.09),vec3(0.30,0.25,0.18),fract(id*7.3)),0.8*smoothstep(0.,0.2,core)*step(0.001,pb)); bas=mix(bas,sd,inP); }
   alb=bas; rough=mix(0.2,0.75,max(mossy,litter)); /* (0.2: bare rock, however rusty: see matL) */
   vec3 g=fbmd(x*18.,3); vec3 g2=fbmd(x*55.,2);

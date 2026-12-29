@@ -994,6 +994,11 @@ What the film has and ours had not:
 - **Closed curves always look wrong on rock.** Scars, veins and cracks drawn as the contour lines of a smooth noise close into rings, and rings read as scribbles, map lines or, with two holes over them, as a face (Small creek's front stone).
   A real crack or vein is a plane that cuts the stone. So veins are planes with a wavy distance now, and cracks are the borders of `pieces` (`CK.PIECES_GLSL`), which every scene can use.
 
+- **The line has to be steeper than any slab lies.** The first cut turned everything outward that leans more than 49 degrees near a crack. The big slab beside the fall leans 42 to 60 degrees by itself, so a hand's breadth along its
+  crack stood upright in the light, a dark trough. The line is at 71 degrees now, give or take 6. The page's light alone (`SIMPLE_K.dbgG` 2) and its slopes (3) showed it at once; the quick preview didn't, since it doesn't draw such edges.
+- **A crack is narrow on the map, not on a wall.** Where the grid stands upright, a crack 5 cm wide on the map covers a wall as tall as a leg, and all of it took the crack's black: 12 of 255 beside slabs of 188. On such a wall the crack counts an eighth
+  (`#define CRACK_FLAT`). In films 2920545 and 3788550 the darkest hundredth of a cracked slab still has 0.04 to 0.14 of the light beside it.
+
 ### A worn boulder beside layered slate (v139)
 
 - Film 41600391 has two kinds of rock side by side: black layered slate and a great rounded boulder of gneiss, pale on top where the rain runs off, olive brown with algae below, with lichen spots of one to five centimetres and moss in lumps. Medians on
