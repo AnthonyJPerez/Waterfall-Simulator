@@ -581,8 +581,7 @@ vec3 rkHash(vec2 c){ return vec3(hash12(c*917.),hash12(c.yx*611.+3.1),hash12(c*3
 vec3 rkTone(vec3 h, vec3 p, float rd, vec3 bed){ float v=h.x*h.x*(3.-2.*h.x); vec3 hue=mix(vec3(1.05,1.02,0.91),h.y>0.72 ? vec3(1.18,1.,0.78) : vec3(1.10,1.03,0.84),smoothstep(0.30,0.70,h.y)); return mix(uRkC.x*mix(0.5,1.6,v)*hue,bed*mix(0.7,1.35,v),uRkC.w)*(0.8+0.4*fbm3(p*3./rd+h*9.,3)); }
 vec3 rkScan(vec3 h, vec3 p, float rd, float un){ return p*un*clamp(0.25/(rd*un),1.,5.)+h*7.; } // (a small rock shows a small piece of the scan, larger, and each another one)
 `;
-    // ((v126) laid rocks: four to a matrix. ((v127b) RK_PICK: number i of the matrices uRk0... or uRq0..., for the loop in rkAll)
-    const RKM = 32, RK_MATS = [...Array.from({ length: RKM }, (_, i) => 'uRk' + i), ...Array.from({ length: RKM / 4 }, (_, i) => 'uRq' + i)].join(', '), RK_PICK = (n, m) => 'mat4 m; switch(i){ ' + Array.from({ length: m - 1 }, (_, i) => `case ${i}: m=${n + i}; break;`).join(' ') + ` default: m=${n + (m - 1)}; break; } return m;`;
+    const RKM = 128; // ((v126) laid rocks: at most this many)
     // ((v134) while the view turns, most of the ground was in the last picture too, only elsewhere, and working out one dot of it costs a phone more than any part of the water does. So a dot takes its colour from there if the same
     // point of the ground stood there, by its distance: with the four dots round it, sharpened (a cubic like Catmull-Rom's, with -0.75 for its -0.5) so that it does not blur by being moved. In blocks of 8 x 8 dots (a chip works on 16 dots at a time, all as long as the slowest),
     // one block in four is worked out anew in each picture, in a changing order. uHk: on, that picture's angle of view, which picture this is. The four dots of a square go the same way, because the shader compares neighbours
@@ -612,7 +611,7 @@ in vec3 vP; in vec2 vQ; out vec4 o;
 // ---- (v75d) materials: each a repeating tile, rgb the square root of its colour over 4 times its mean, a its relief 0..1
 // uMat: on, how strong the pattern, how much of the scene's own colour is kept, metres a scene unit; uMat2: the stone tile's
 // size (m), the relief's tilt, gravel wherever grey and flat, hollows darkened
-uniform sampler2D uMRock, uMMoss, uMLeaf, uMGrav; uniform float uShp; /* ((v120) how much finer than one dot the pictures are read: rounds that are averaged can take it */ uniform vec4 uMat, uMat2, uMat3, uMat4; uniform float uRokC; uniform float uSand, uRimK, uPebD; uniform vec4 uGlt, uWgl; uniform vec4 uWgF; uniform vec2 uAni; uniform vec4 uLogA, uLogB; uniform float uFlmB, uOutS, uMossE, uMosF, uLay, uMosG, uMosN; uniform vec2 uLitV; uniform vec4 uScN; uniform float uRkN, uErt, uRain; uniform vec4 uRkB; uniform mat4 ${RK_MATS}; // ((v82) a trunk: where it starts and its direction; the height of its middle, its radius, its length, 1)
+uniform sampler2D uMRock, uMMoss, uMLeaf, uMGrav; uniform float uShp; /* ((v120) how much finer than one dot the pictures are read: rounds that are averaged can take it */ uniform vec4 uMat, uMat2, uMat3, uMat4; uniform float uRokC; uniform float uSand, uRimK, uPebD; uniform vec4 uGlt, uWgl; uniform vec4 uWgF; uniform vec2 uAni; uniform vec4 uLogA, uLogB; uniform float uFlmB, uOutS, uMossE, uMosF, uLay, uMosG, uMosN; uniform vec2 uLitV; uniform vec4 uScN; uniform float uRkN, uErt, uRain; uniform vec4 uRkB; uniform vec4 uRks[${RKM}], uRkq[${RKM / 4}]; // ((v82) a trunk: where it starts and its direction; the height of its middle, its radius, its length, 1)
 // uMat3.x: litter where the ground is brown
 ${E.GLSL_WHOLE}
 float fbI3(vec3 p, int oct){ float s=0., a=0.5; for(int i=0;i<6;i++){ if(i>=oct) break; s+=a*nI3(p); p=p*2.02+vec3(1.7,9.2,3.1); a*=0.5; } return s; }
@@ -675,17 +674,15 @@ void rkIn(vec4 k, vec3 p){ vec3 q=(p-k.xyz)/k.w; q*=vec3(1.3,q.y>0. ? 1.7 : 1.1,
 // ((v127) a map of heights has one height at a place: under a rock that lies on others, or hangs over an edge, it draws a wall straight down. That wall was the bare ground's, cut off in a level line
 // under the rock. It is another stone now, a little to one side, and another below that)
 void rkOne(vec4 k, vec3 p){ if(k.w<=0.) return; rkIn(k,p); vec3 w=(p-k.xyz)/k.w; if(w.y>-0.9 || dot(w.xz,w.xz)>2.) return; for(int i=0;i<2;i++){ k.xyz+=k.w*vec3(0.42*sin(k.x*917.+k.y*77.),-1.9,0.42*sin(k.z*611.+k.y*53.)); rkIn(k,p); } }
-// ((v127) four neighbours to a matrix, and uRq0 to uRq7 hold the box round each four (middle, half its size), as far as they reach (1.85 radii, where d0 below is 2.4, and the wobble of p in rkAll): a dot asks only the rocks near it. It asked all 128)
-// ((v127.1) Written once, in a loop. As 32 calls, one for each matrix, every call was a copy of its own with the three noises and rkOne's loop in it, and a PC's compiler took three times as long over the shader)
-mat4 rkM(int i){ ${RK_PICK('uRk', RKM)} }
-mat4 rkQ(int i){ ${RK_PICK('uRq', RKM / 4)} }
+// ((v127) uRks: the rocks, neighbours beside each other. uRkq: the box round each four (middle, half its size), as far as they reach (1.85 radii, where d0 below is 2.4, and the wobble of p): a dot asks only the rocks near it. It asked all 128)
+// ((v127.1) Written once, in a loop. As 32 calls, one for each four, every call was a copy of its own with the three noises and rkOne's loop in it, and a PC's compiler took three times as long over the shader)
+// ((v138) Lists, read by number. As 40 matrices picked by a switch a compiler for phones fetched them all ahead, 2.5 kB for every dot wherever it lay, and kept them in memory)
 void rkAll(vec3 P){
   int n=(int(uRkN+0.5)+3)/4; bool j=false; vec3 p=P;
-  for(int g=0;g<${RKM / 4};g++){ if(g*4>=n) break;
-    mat4 q=rkQ(g); for(int i=0;i<4;i++){ if(g*4+i>=n) break;
-      vec4 b=q[i]; if(any(greaterThanEqual(abs(P.xz-b.xy),b.zw))) continue;
-      if(!j){ j=true; vec3 a=P*2.6/uRkC.z; p+=0.10*uRkC.z*(vec3(nI3b(a),nI3(a+31.1))-0.5); }
-      mat4 m=rkM(g*4+i); for(int k=0;k<4;k++) rkOne(m[k],p); } } }
+  for(int g=0;g<${RKM / 4};g++){ if(g>=n) break;
+    vec4 b=uRkq[g]; if(any(greaterThanEqual(abs(P.xz-b.xy),b.zw))) continue;
+    if(!j){ j=true; vec3 a=P*2.6/uRkC.z; p+=0.10*uRkC.z*(vec3(nI3b(a),nI3(a+31.1))-0.5); }
+    for(int k=0;k<4;k++) rkOne(uRks[4*g+k],p); } }
 float gStp=0., gShine=0., gFilm=1., gRun=1., gPol=0., gMos=0., gMir=0.; /* (gMir: how much of the light is mirrored, see MARK) */ vec3 gDn=vec3(0.); // (gRun, v122: how much of the wet came falling or splashing; the rest crept up from the water)
 #ifdef WET_MAP
 uniform vec4 uWmK; // creep above the water (units), units a stain, a pixel's width at distance 1, 0
@@ -970,13 +967,13 @@ void main(){ vec4 h=reUse(vP); if(h.a>0.5){ o=reMark(vec4(h.rgb,-length(vP-uEye)
     const rockC = m => [Math.min(0.3, K.rkC[0] / (K.exposure * (K.sunK + 0.3 * K.ambK) * (1 - 0.6 * K.canK))), K.rkC[1], m, K.rkB];
     let rkU = null, rkV = -1; const laidRocks = () => {
       const v = (L.rocksVer || 0) + ':' + K.rkOn; if (!rkU || rkV !== v) { rkV = v; const n = K.rkOn === 0 ? 0 : L.rocksN || 0, a = L.rocks, b = [1e6, 1e6, -1e6, -1e6]; let m = 0; rkU = { uRkN: n }; for (let i = 0; i < n; i++) m += a[4 * i + 3] / n;
-        // ((v127) neighbours into one matrix: strips along x, each in order along z)
-        const o = Array.from({ length: n }, (_, i) => i).sort((i, j) => a[4 * i] - a[4 * j]), w = 4 * Math.ceil(Math.ceil(n / 4) / Math.max(1, Math.round(Math.sqrt(n / 4)))), s = new Float32Array(16 * RKM), q = new Float32Array(4 * RKM);
+        // ((v127) neighbours beside each other: strips along x, each in order along z)
+        const o = Array.from({ length: n }, (_, i) => i).sort((i, j) => a[4 * i] - a[4 * j]), w = 4 * Math.ceil(Math.ceil(n / 4) / Math.max(1, Math.round(Math.sqrt(n / 4)))), s = new Float32Array(4 * RKM), q = new Float32Array(RKM);
         for (let k = 0; k < n; k += w) o.slice(k, k + w).sort((i, j) => a[4 * i + 2] - a[4 * j + 2]).forEach((i, j) => s.set(a.subarray(4 * i, 4 * i + 4), 4 * (k + j)));
         for (let g = 0; 4 * g < n; g++) { const c = [1e6, 1e6, -1e6, -1e6]; for (let i = 4 * g; i < Math.min(n, 4 * g + 4); i++) for (let k = 0; k < 2; k++) { const v = s[4 * i + 2 * k], r = 1.9 * s[4 * i + 3] + 0.06 * m; c[k] = Math.min(c[k], v - r); c[2 + k] = Math.max(c[2 + k], v + r); }
           q.set([(c[0] + c[2]) / 2, (c[1] + c[3]) / 2, (c[2] - c[0]) / 2, (c[3] - c[1]) / 2], 4 * g); }
         for (let i = 0; i < n; i++) { const x = a[4 * i], z = a[4 * i + 2], r = 1.1 * a[4 * i + 3]; b[0] = Math.min(b[0], x - r); b[1] = Math.min(b[1], z - r); b[2] = Math.max(b[2], x + r); b[3] = Math.max(b[3], z + r); }
-        rkU.uRkB = b; rkU.m = m || 1; for (let i = 0; i < RKM; i++) rkU['uRk' + i] = s.subarray(16 * i, 16 * i + 16); for (let i = 0; i < RKM / 4; i++) rkU['uRq' + i] = q.subarray(16 * i, 16 * i + 16); }
+        rkU.uRkB = b; rkU.m = m || 1; rkU.uRks = s; rkU.uRkq = q; }
       rkU.uRkC = rockC(rkU.m); return rkU; };
     // (v67, three.js move phase 3) three.js draws the plot's ground as a mesh displaced from the height map, writing
     // each pixel's world point and eye distance (rgba32f) instead of a colour; this pass lights those points with the
