@@ -214,7 +214,7 @@ precision highp float; precision highp sampler2D;
 #else
   layout(location=3) out vec4 oVol;
 #endif
-  uniform sampler2D uVol, uAcc, uFP, uQs, uLipI; uniform float uLipD, uLipV, uLipP, uLipH, uLipS, uLipT, uLipG, uLipB, uLipE, uEmN, uEmitK, uFlush, uSdx; uniform ivec2 uSN; uniform int uNL;
+  uniform sampler2D uVol, uAcc, uFP, uQs, uLipI; uniform float uLipD, uLipV, uLipP, uLipH, uLipS, uLipT, uLipG, uLipB, uLipE, uEmN, uEmitK, uFlush, uSdx, uCrowd; uniform ivec2 uSN; uniform int uNL;
 #endif
 #ifdef TONGUE
 #define SHEDQ abs(ax.z)
@@ -314,6 +314,9 @@ precision highp float; precision highp sampler2D;
         float w=fcW(l-1,ch); if(w<=0.) continue; last=ch; if(pick.x<0){ if(u<w) pick=ch; else u-=w; } }
       if(pick.x<0) pick=last; if(pick.x<0) return false; cc=pick;
     }
+    // ((v134) where a narrow thread leaves one cell, hundreds of drops were born there in one picture, one inside the other, and a card adds up drops that land on the same spot one by one. So past uCrowd
+    // births a cell the drops carry two, three, ... times as much and there are as many times fewer: the same water. window.CROWD: births a cell in a sixtieth of a second, 0 = no limit, as before)
+    float gq= uCrowd>0. ? floor(max(texelFetch(uAcc,cc,0).x,0.)/(ctl.y*uCrowd))+1. : 1.; if(gq>1.5 && fract(h.z*43.71)*gq>=1.) return false;
     // its main lip face (or, where the lip has gone since, the way its water flows) and its water now
     vec4 q=texelFetch(uQs,cc,0), I=texelFetch(uLipI,cc,0); int k=int(floor(I.x+0.5));
     vec2 ef= k==0?vec2(1.,0.):k==1?vec2(-1.,0.):k==2?vec2(0.,1.):k==3?vec2(0.,-1.): (length(q.yz)>1e-9 ? normalize(q.yz) : vec2(1.,0.));
@@ -395,7 +398,7 @@ precision highp float; precision highp sampler2D;
     { of=clamp(of*gk*0.92*(1.-gs)+thS+cho*PUNIT/CORD_M,vec2(-0.999),vec2(0.999));
       ivec2 k2=ivec2(floor((of+1.)*1023.5+0.5)); pk=-float(k2.x*2048+k2.y)-1.; }
     p=vec4(pos, 2.0-tau); v=vec4(vel, 0.999*fract(h.z*7.31)); ax=vec4(lp, qn, pk);
-    vol=vec4(ctl.y, 0., ctl.y, float(cc.y*uSN.x+cc.x));
+    vol=vec4(ctl.y*gq, 0., ctl.y*gq, float(cc.y*uSN.x+cc.x));
     return true;
   }
 #endif
@@ -890,7 +893,7 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
         const em = Math.max(0, Math.min(mk, FCS.emitLeft)); FCS.emitLeft -= mk; FCS.steps += mk; // ((v87) mk steps; births in the first em of them)
         const UU = Object.assign({ uMK: mk, uPos: A.pos, uVel: A.vel, uAux: A.aux, uTime: P.time, uDt: dt, uTuft: window.TUFT || [0.6, 0.11, 0.09, 0.5], uTufs: window.TUFS || [0.3, 0.5, 0.8, 40], uTufV: window.TUFT_V ?? 1, uDomain: L.cfg.domain, uBox: P.box, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uHit: hitT, uPyr: pyrCur, uPour: [L.pour[0], L.pour[1], L.pour[2], L.pourNew ? 0 : L.pour[3]] },
           TG ? Object.assign({ uLip: lip.b }, tgU()) : {},
-          { uVol: A.vol, uAcc: LF.acc, uFP: FCS.pyr.a, uQs: L.q.a, uLipI: LF.lipI, uLipS: window.LIP_S == null ? 1 : +window.LIP_S, uLipD: window.LIP_D == null ? 1 : +window.LIP_D, uLipV: window.LIP_V == null ? 1 : +window.LIP_V, uLipP: window.LIP_P == null ? 1 : +window.LIP_P, uLipH: window.LIP_H == null ? 1 : +window.LIP_H, uLipT: window.LIP_T == null ? 0.33 : +window.LIP_T, uLipG: window.LIP_G == null ? 1 : +window.LIP_G, uChn: [window.CHN == null ? 1 : +window.CHN, window.CHN_B == null ? 0.92 : +window.CHN_B], uLipB: window.LIP_B == null ? 1 : +window.LIP_B, uLipE: window.LIP_E == null ? 2 : +window.LIP_E, uEmN: em, uEmitK: 1 / FCS.kLast, uFlush: FCS.flush ? 1 : 0, uSdx: LF.dx, uSN: SN, uNL: NL });
+          { uVol: A.vol, uAcc: LF.acc, uFP: FCS.pyr.a, uQs: L.q.a, uLipI: LF.lipI, uLipS: window.LIP_S == null ? 1 : +window.LIP_S, uLipD: window.LIP_D == null ? 1 : +window.LIP_D, uLipV: window.LIP_V == null ? 1 : +window.LIP_V, uLipP: window.LIP_P == null ? 1 : +window.LIP_P, uLipH: window.LIP_H == null ? 1 : +window.LIP_H, uLipT: window.LIP_T == null ? 0.33 : +window.LIP_T, uLipG: window.LIP_G == null ? 1 : +window.LIP_G, uChn: [window.CHN == null ? 1 : +window.CHN, window.CHN_B == null ? 0.92 : +window.CHN_B], uLipB: window.LIP_B == null ? 1 : +window.LIP_B, uLipE: window.LIP_E == null ? 2 : +window.LIP_E, uCrowd: (window.CROWD == null ? 96 : +window.CROWD) * LF.k60, uEmN: em, uEmitK: 1 / FCS.kLast, uFlush: FCS.flush ? 1 : 0, uSdx: LF.dx, uSN: SN, uNL: NL });
         if (split) { E.draw({ p: FCS.updA, U: UU, target: [B.pos, B.vel, B.aux] }); E.draw({ p: FCS.updB, U: UU, target: [B.vol] }); }
         else for (const p of [FCS.fly, FCS.born]) E.draw({ p, U: UU, target: [B.pos, B.vel, B.aux, B.vol] });
         FCS.flush = false; FCS.dirty = true; },
