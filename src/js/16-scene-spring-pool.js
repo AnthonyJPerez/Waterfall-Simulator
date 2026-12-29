@@ -190,12 +190,9 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   nd=normalize(n+vec3(-g.y,0.,-g.z)*0.05+vec3(-gg.y,0.,-gg.z)*0.03);
 }
 `;
-  // (v132) two thick roots of the cedar run along the bank behind the pool and go into the ground again, a third reaches down into the water and is buried in its sand; an old limb has slid off the right bank and lies drowned.
-  // (Roots that hang free and taper to a point looked like tentacles: a root in a bank has no end that one sees.) Each row: points [x, height of its middle, z, half its thickness], metres, the scene's own
+  // (v132) An old limb has slid off the right bank and lies drowned. (The cedar's thick roots along the bank were taken out again: smooth round tubes with an end that one sees read as sausages, and the tree's own foot shows roots enough.)
+  // Each row: points [x, height of its middle, z, half its thickness], metres, the scene's own
   const WOOD = [
-    {c: [0.33, 0.345, 0.32], p: [[0.02, 1.435, 2.16, 0.085], [0.18, 1.455, 2.14, 0.078], [0.32, 1.40, 2.16, 0.07], [0.45, 1.31, 2.10, 0.062], [0.56, 1.20, 2.05, 0.056], [0.67, 1.05, 1.98, 0.051], [0.78, 0.89, 1.93, 0.046], [0.89, 0.73, 1.86, 0.042], [0.98, 0.57, 1.80, 0.038], [1.05, 0.40, 1.75, 0.034]]},
-    {c: [0.33, 0.345, 0.32], p: [[0.2, 1.46, 2.12, 0.055], [0.3, 1.42, 1.97, 0.052], [0.37, 1.385, 1.80, 0.049], [0.42, 1.36, 1.62, 0.047], [0.45, 1.34, 1.44, 0.044], [0.46, 1.31, 1.26, 0.041], [0.44, 1.24, 1.08, 0.037], [0.38, 1.10, 0.94, 0.032]]},
-    {c: [0.33, 0.345, 0.32], p: [[0.40, 1.36, 1.66, 0.034], [0.50, 1.27, 1.60, 0.033], [0.575, 1.14, 1.57, 0.031], [0.64, 1.00, 1.55, 0.03], [0.70, 0.86, 1.56, 0.028], [0.74, 0.70, 1.58, 0.026]]},
     {c: [0.34, 0.33, 0.29], p: [[2.02, 1.3, 0.42, 0.05], [1.96, 1.16, 0.62, 0.049], [1.9, 0.98, 0.84, 0.047], [1.83, 0.8, 1.06, 0.045], [1.74, 0.64, 1.29, 0.042], [1.64, 0.53, 1.5, 0.039], [1.55, 0.46, 1.68, 0.036], [1.47, 0.39, 1.84, 0.032]]},
     {c: [0.34, 0.33, 0.29], p: [[1.85, 0.85, 1.0, 0.021], [1.9, 0.8, 1.14, 0.019], [2.0, 0.74, 1.26, 0.016], [2.07, 0.64, 1.36, 0.013]]},
   ];

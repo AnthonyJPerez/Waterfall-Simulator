@@ -699,7 +699,8 @@ Springs in the volcanic country of Oregon are the model: pale sand, water so cle
   green and blue. No dye is needed (`watS` near [1.2, 0.7, 0.35] on the scene's own `WATER_SIGMA`), and in the shallows by the lip the sand is its own colour. The milky look of the first tries was haze and beams laid over two metres of air, not the water.
 - **When sand boils.** 0.5 L/s through a vent of 8.5 cm radius rises at 2.2 cm a second. Grains of 0.2 mm begin to lift at 0.3 mm a second and sink at about 2.2 cm a second, so they hang there, roll outward and fall back. The rule in the shader asks how fast the water
   rises: under 1.5 cm a second the bed lies still, at 7 it boils in full (`window.BOIL = 0`: never).
-- **A root in a bank has no end that one sees.** Roots that hung free and ran to a point were tentacles. An old redcedar's roots run along the bank, as thick as an arm, and go into the ground again; the one that reaches the water is buried in the sand.
+- **Roots of smooth round tubes look like tentacles or sausages.** Hung free and drawn to a point they were tentacles; run along the bank as thick as an arm and into the ground again they were sausages, because no bark, no side root and no soil joined them to
+  what they lay on. They are gone. The foot of the old redcedar shows roots enough, and ferns hang over the bank where they were.
 - **The water has to be seen leaving.** The lip was two stones just under the surface, and the spring crept over them as a grey film. Now the two stand 15 cm apart and out of the water: 1.5 L/s runs through 3 cm deep (weir: 1.7 x width x depth^1.5) and falls 13 cm.
 
 ### Straight dark bars on wet rock (v132)
