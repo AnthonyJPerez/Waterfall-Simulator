@@ -383,6 +383,9 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   - The bubbles were torn too little to open dark windows further out. In 5451130 the foot is a closed white for about the height of the fall, with windows of grey-green water beyond that, which grow with the distance.
     The spread is 2.2 away from a landing and 1.4 at it now. Contrast by the width of the lumps (2, 4, 8, 16, 32 dots): Rock shoals 0.021, 0.028, 0.034, 0.034, 0.033 before, 0.024, 0.034, 0.041, 0.040, 0.035 now; the film, drawn as
     large as ours, 0.021, 0.023, 0.025, 0.027, 0.032 left of its foot.
+- **A small fall stood in a smooth white cone** (after v132: Dribbly stream at 2 L/s, 4 cm high under a fall of 11 cm, where 57400 has a flat foot). The solver's own level was flat there (0 to -0.7 cm); the
+  cone was in the waves that are only drawn, pushed up by the landing. They do break when steeper than 0.35, but lost their height at 5 a second in every scene. A wave breaks within about a quarter of its period, and the
+  steepest ones that a map can hold, four cells long, have a period of 1.6 sqrt(cell) seconds: 29 a second with Dribbly stream's cells of 7.5 mm, 16 in Ledge falls (`wvBq`, 0: 5 a second, as before).
 - **Failed:** light and shade on lumps of froth (3 to 11 cm, flat patches or true slopes). The curve of the picture is nearly flat at white, so half the light is 10 of 255 less, and what showed was drawn
   out sideways by the shutter: marble.
 
