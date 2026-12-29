@@ -796,6 +796,7 @@ The gravel stream's riffle had the right shares of white, grey and clear beside 
 
 - **A bluer sky in the water's mirror did next to nothing** (a tenth of one step in 255): hardly any of that grey is smooth mirror.
 - **The shade on torn water does it:** `whtS`, how much of the sky's tint white water gives up, from 0.2 to -1 gives 119, 125, 134. At -2.2 it is 116, 125, 139, nearer in number, but the riffle turns violet beside the photo.
+- **On a real graphics card -1 was too blue, so it is -0.4.** Measured there over all of the riffle: 1.14 times as much blue as red with -1, 1.06 with 0.2, 1.10 in the photo; among the light dots alone 1.10, 1.04 and 1.00. Half way fits both best.
 
 ### Straight dark bars on wet rock (v132)
 
