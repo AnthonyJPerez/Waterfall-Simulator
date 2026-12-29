@@ -959,9 +959,13 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
       int h=int(max(1.,ceil(sqrt(5.*e)))); float w=min(4.*e/float(h*h),0.8); vec4 n=vec4(0.);
       for(int k=0;k<4;k++){ ivec2 j=c+h*(k==0?ivec2(1,0):k==1?ivec2(-1,0):k==2?ivec2(0,1):ivec2(0,-1)); if(S(j).x>0.25*d) n+=vec4(A3(j),1.); }
       if(n.w>0.) a=mix(a,n.xyz/n.w,w*n.w*0.25); }
-    float cl= a.x>1e-4 ? min(a.y/a.x,1.) : 0., fs=slow(a.y), w=RISE*fs*dT, st=uSlo>0. ? smoothstep(0.5,1.5,ed/(RISE*fs)) : 1., m=mix(0.4,1.,uSlo>0. ? st : smoothstep(0.5,1.5,ed/RISE));
-    cl*=D; float air=a.x*exp(-m*w/max(cl,0.002)); cl=max(cl-(1.-m)*w,0.);
-    if(fs<1. && cl>0.){ float t=max(cl,D*(1.-fs)*st); air*=cl/t; cl=t; } // (fine bubbles are stirred through the whole depth, where the eddies are as fast as they rise. In still water they leave together, and the water under them is clear)
+    float cl= a.x>1e-4 ? min(a.y/a.x,1.) : 0., fs=slow(a.y), air=a.x; cl*=D;
+    // ((v135) They rise 5 cm in 1/4 s, more than a thin cloud is deep. In one long step such a cloud left as a whole; in short ones what stays is stirred down again each time and lasts. So they rise in as many pieces as
+    // the step has sixtieths of a second. uEven 0: in one)
+    for(int j=0;j<4;j++){ if(j>0){ if(uEven<=0. || float(j)>=uPath) break; fs=slow(air*cl/D); }
+      float w=RISE*fs*dT/(uEven>0. ? uPath : 1.), st=uSlo>0. ? smoothstep(0.5,1.5,ed/(RISE*fs)) : 1., m=mix(0.4,1.,uSlo>0. ? st : smoothstep(0.5,1.5,ed/RISE));
+      air*=exp(-m*w/max(cl,0.002)); cl=max(cl-(1.-m)*w,0.);
+      if(fs<1. && cl>0.){ float t=max(cl,D*(1.-fs)*st); air*=cl/t; cl=t; } } // (fine bubbles are stirred through the whole depth, where the eddies are as fast as they rise. In still water they leave together, and the water under them is clear)
     // a jump: slow, deep water looks back for shooting water that heads at it (the roller is about six times as long as the water behind the jump is deep)
     float q=0., z=0.;
     if(V*V<28.4*D && D>0.015){ float j0=6.2832*fract(0.618034*mod(floor(uTime*60.),1000.));
