@@ -190,7 +190,8 @@ ${ROCK_SHAPE}
         if(uBrush.w>0.){
           // ((v99wd) the ground it sits on: height and lean from two rings of points about its middle, those far above or below the middle, a cliff, left out)
 ${SEAT}          vec2 ln=2.*sg/sw; ln*=min(1.,0.4/max(length(ln),1e-4)); float seat=z0+sz/sw+dot(p-uBrush.xy,ln);
-${ROCK_SHAPE}          if(k>0.) h=max(h,seat+uBrush.w*k);
+${ROCK_SHAPE}          /* ((v138) what hangs out over a drop has no ground under it. A height map can't leave that open, so it was filled up: a boulder on the edge of Ledge falls stood in its pool on a pillar. It ends at the edge now, as if broken off there) */
+          k*=1.-smoothstep(0.6,0.9,(seat-h)/uBrush.z); if(k>0.) h=max(h,seat+uBrush.w*k);
         } else {
           float d2=dot(rel,rel); h+=uBrush.w*exp(-d2*2.2)*(0.85+0.3*fbm(p*7.,3));
         }
@@ -1841,10 +1842,10 @@ var<workgroup> wn: atomic<u32>;
   // (how much a cell here has to do with it: a pool above a ledge beside it, or a wall, stands too high)
   float lw(ivec2 c){ vec4 q=texelFetch(uQ,clamp(c,ivec2(0),uN-1),0); return 1.-smoothstep(0.5*uRk.z,1.3*uRk.z,q.x+q.w-texelFetch(uSpM,ivec2(0),0).y); }
   // (what stands in a cell the rock has filled: q.w is still the ground before it)
-  float mv(ivec2 c){ c=clamp(c,ivec2(0),uN-1); vec2 d=(vec2(c)+0.5)*uDx-uRk.xy; vec4 q=texelFetch(uQ,c,0); float r2=dot(d,d), R2=uRk.z*uRk.z; return r2<R2 ? min(q.x,max(B(c)-q.w,0.))*lw(ivec2(floor((uRk.xy+d*sqrt((r2+R2)/max(r2,1e-8)))/uDx))) : 0.; }
-  void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 q=texelFetch(uQ,c,0); vec2 d=(vec2(c)+0.5)*uDx-uRk.xy; float r=length(d), R=uRk.z, h=q.x, x=r/R; vec2 e=d/max(r,1e-5), m=q.yz; float l=lw(c);
-    if(x<1.){ float k=mv(c); m*= h>1e-6 ? (h-k)/h : 0.; h-=k; }
-    else if(x<1.41421){ vec2 y=(uRk.xy+e*sqrt(r*r-R*R))/uDx-0.5; ivec2 i=ivec2(floor(y)); vec2 f=fract(y); // (r dr is the same in the ring as in the disc)
+  float mv(ivec2 c){ c=clamp(c,ivec2(0),uN-1); vec2 d=(vec2(c)+0.5)*uDx-uRk.xy; vec4 q=texelFetch(uQ,c,0); float r2=dot(d,d), R2=1.5625*uRk.z*uRk.z; return r2<R2 ? min(q.x,max(B(c)-q.w,0.))*lw(ivec2(floor((uRk.xy+d*sqrt((r2+R2)/max(r2,1e-8)))/uDx))) : 0.; }
+  void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 q=texelFetch(uQ,c,0); vec2 d=(vec2(c)+0.5)*uDx-uRk.xy; float r=length(d), R=uRk.z, h=q.x, x=r/R; vec2 e=d/max(r,1e-5), m=q.yz; float l=lw(c), xm=x/1.25; /* ((v138) xm: over the rock's whole foot. It was three quarters of it, and the water on its shoulders was lifted with them and ran off them like a cloth) */
+    if(xm<1.){ float k=mv(c); m*= h>1e-6 ? (h-k)/h : 0.; h-=k; }
+    else if(xm<1.41421){ vec2 y=(uRk.xy+e*sqrt(max(r*r-1.5625*R*R,0.)))/uDx-0.5; ivec2 i=ivec2(floor(y)); vec2 f=fract(y); // (r dr is the same in the ring as in the disc)
       float k=mix(mix(mv(i),mv(i+ivec2(1,0)),f.x),mix(mv(i+ivec2(0,1)),mv(i+ivec2(1,1)),f.x),f.y); k*=l; h+=k; m+=0.35*uRk.w*k*e; }
     if(h>1e-4) m+=l*e*uPk*0.3*uRk.w*min(h,0.8*R)*x*x*exp(1.-x*x)*(1.-0.7*smoothstep(0.7,2.,q.x/R));
     o=vec4(h,m,B(c)); }`) : null;

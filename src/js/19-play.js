@@ -389,7 +389,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     const L = cur.L, S = cur.S, sp = S && S.spl && L.core === 'new' ? S.spl : null; if (falling) landRock();
     const s = ['r', q(r, Q4), q(a, 1e5), q(sd, 1e6), [Math.round(x * Q4), Math.round(z * Q4)]], op = opsOf(s, 0)[0];
     const put = () => { if (!L.base) L.keep(); const bake = () => { L.op(op); L.rebake(); }; if (sp) { sp.land(op[1], op[2], op[3], op[4], op[5], bake); if (window.WaterSound && WaterSound.splash) { const u = L.cfg.unit || 1, v = viewNow(); WaterSound.splash(0.75 * op[3] * u, sp.U * Math.sqrt(u), deep == null ? undefined : deep * u, heardAt(v, [x, v.target[1], z])[1]); } } else bake(); cur.edited = true; GOALS.touch(); commit(s); };
-    if (fall && sp && LOOKS.simple) falling = { cur, t1: L.time + sp.drop(op[1], op[2], op[3], op[4], op[5]), put }; else put();
+    if (fall && sp && LOOKS.simple) falling = { cur, t1: L.time + sp.drop(op[1], op[2], op[3], op[4], op[5], fall === true ? 0 : +fall), put }; else put();
     if (falling) { paintUndo(); if (/^Taken back/.test(hint.textContent)) hint.classList.add('quiet'); }
   }
   function landRock() { const f = falling; falling = null; if (f && f.cur === cur) f.put(); }
@@ -1074,7 +1074,7 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
         // and simOnly(seconds) runs the water as the loop does (freshet and goals included) without drawing
         undo, dive: DV, brush: setBrush, freshet, get freshetState() { return fr && { t: fr.t, base: fr.base, peak: fr.peak }; }, goals: GOALS,
         get ground() { return ED && { strokes: ED.strokes.length, baseAt: ED.baseAt, ops: nOps(), goals: ED.goals.slice(), stroke: !!stroke }; },
-        stroke(t, pts) { if (!cur || busy) return false; if (t === 'pebbles' || t === 'log') { loose(t, pts[0][0], pts[0][1], !!pts[0][2]); return true; } if (t === 'rock') { seed = (seed * 7.13 + 0.37) % 1; dropRock(pts[0][0], pts[0][1], cur.def.rock * RKK() * (0.8 + 0.5 * seed), ROCKH(seed) * cur.def.rock * RKK(), seed, !!(pts[0][2])); return true; }
+        stroke(t, pts) { if (!cur || busy) return false; if (t === 'pebbles' || t === 'log') { loose(t, pts[0][0], pts[0][1], !!pts[0][2]); return true; } if (t === 'rock') { seed = (seed * 7.13 + 0.37) % 1; dropRock(pts[0][0], pts[0][1], cur.def.rock * RKK() * (0.8 + 0.5 * seed), ROCKH(seed) * cur.def.rock * RKK(), seed, pts[0][2] || false); return true; }
           endStroke(); for (const p of pts) dab(t, p[0], p[1], true); cur.L.rebake(); endStroke(); return true; },
         loopTick(sec) { freshetTick(sec / (cur.def.speed || 1)); GOALS.tick(); }, // (v66) (tests) the loop's freshet and goals, after `sec` s of water steps
         async simOnly(sec, chunk) { const L = cur.L, def = cur.def, simDt = def.simDt * L.dtK; let n = Math.round(sec * (def.speed || 1) / simDt); chunk = chunk || 40;

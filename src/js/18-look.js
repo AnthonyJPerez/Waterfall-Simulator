@@ -2255,7 +2255,7 @@ void main(){
     const pTrc = E.program(HEAD + `
 uniform sampler2D uTrc, uState, uAir, uSc; uniform float uDt, uFoamTau, uJumpFr, uJmpT, uSurge; uniform vec2 uTN; uniform vec4 uRate; uniform vec3 uSpk;
 in vec2 vUV; out vec4 o;
-uniform vec4 uMud0, uMud1, uMudK; uniform vec3 uEaM; uniform vec2 uMudX, uSilt; uniform sampler2D uSimB; uniform highp sampler2D uEaT; uniform sampler2D uImpT, uHitT, uTk; ${L.tkE}// ((v104) see patch104wb.js) a place stirred up: x, z, reach, how much; uMudK: how fast grains sink, kind of each (0 a hollow dug, 1 a ring round a rock)
+uniform vec4 uMud0, uMud1, uMudK; uniform vec3 uEaM; uniform vec2 uMudX, uSilt; uniform sampler2D uSimB, uSpM; uniform highp sampler2D uEaT; uniform sampler2D uImpT, uHitT, uTk; ${L.tkE}// ((v104) see patch104wb.js) a place stirred up: x, z, reach, how much; uMudK: how fast grains sink, kind of each (0 a hollow dug, 1 a ring round a rock)
 vec3 tF(ivec2 c){ return texelFetch(uTrc,clamp(c,ivec2(0),ivec2(uTN)-1),0).rgb; }
 vec4 crW(float t){ float t2=t*t, t3=t2*t; return vec4(-0.5*t3+t2-0.5*t, 1.5*t3-2.5*t2+1., -1.5*t3+2.*t2+0.5*t, 0.5*t3-0.5*t2); }
 vec3 tCubic(vec2 x){
@@ -2296,7 +2296,7 @@ void main(){
   if(md>0.0015 || uMud0.w+uMud1.w>0. || eaZ+im.x>0. || uSilt.y>0.){ float h=s.x*UNIT, U=length(s.yz)*sqrt(UNIT), us=0.07*U, dm=uDomain.x*UNIT/uTN.x, dt=uDt*sqrt(UNIT); vec2 e=1.4/uTN, q=p0/uDomain;
     if(inside && md>0.0015){ float k=min(0.15*us*min(h,2.*dm)*dt*2./(dm*dm),0.5); /* (what is finer than the map's cells) */ md=mix(md,0.25*(texture(uTrc,q+vec2(e.x,0.)).b+texture(uTrc,q-vec2(e.x,0.)).b+texture(uTrc,q+vec2(0.,e.y)).b+texture(uTrc,q-vec2(0.,e.y)).b),k); }
     md*=exp(-dt*uMudK.x*(1.-smoothstep(0.015,0.05,us))/max(h,0.01));
-    for(int i=0;i<2;i++){ vec4 m= i==0 ? uMud0 : uMud1; if(m.w<=0.) continue; float x=length(p-m.xy)/m.z, kd= i==0 ? uMudK.y : uMudK.z, g= kd>0.5 ? exp(-8.*(x-1.05)*(x-1.05)) : exp(-2.2*x*x); if(g>0.01) { float n=0.6*noise3(vec3(p*(4./m.z),uTime*3.))+0.4*noise3(vec3(p*(11./m.z)+7.,uTime*5.)); md+=m.w/max(h,0.02)*g*2.2*smoothstep(0.25,0.85,n+0.25*g); } }
+    for(int i=0;i<2;i++){ vec4 m= i==0 ? uMud0 : uMud1; if(m.w<=0.) continue; float x=length(p-m.xy)/m.z, kd= i==0 ? uMudK.y : uMudK.z, sw= kd>0.5 ? 1.-smoothstep(0.25,0.6,length(texelFetch(uSpM,ivec2(0),0).zw)*sqrt(UNIT)) : 1. /* ((v138) no silt lies where the water runs fast: a boulder that fell onto the bare rock over Ledge falls stirred up a brown patch) */, g= kd>0.5 ? exp(-8.*(x-1.05)*(x-1.05)) : exp(-2.2*x*x); if(g>0.01) { float n=0.6*noise3(vec3(p*(4./m.z),uTime*3.))+0.4*noise3(vec3(p*(11./m.z)+7.,uTime*5.)); md+=sw*m.w/max(h,0.02)*g*2.2*smoothstep(0.25,0.85,n+0.25*g); } }
     md+=dt*uSilt.y*smoothstep(0.02,0.08,us)/max(h,0.02);
     if(h>0.002) md+=eaZ/max(h,0.008); if(im.y>0.) md=mix(md,im.x/im.y,min(im.z/max(h,0.003),1.));
     md=min(md,3.); } else md=0.;
@@ -3804,8 +3804,13 @@ void main(){
         E.pass(WM.pU, { uWm: WM.m.a, uSp: WM.sp, uState: L.state.a, uSimB: L.simB, uRip: wavOn ? S.wv.a : rip0, uSN: [SW, SH], uWk: [rt, K.wmT, K.wmH / wu, wavOn ? K.wv : 0], uWs: [K.wmG / wu, (WM.now < 3 ? 8 : 1) * K.wmS * Math.min(1, 1.13e-4 / (cell * cell)), 20, K.wmR / wu], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow }, WM.m.b);
         WM.m.swap(); }; }
     // ---- ((v103) see patch103wa.js) a dropped rock: SPL.m what it falls into (depth, level, the current), measured before the ground rises
-    const SPL = window.SPLASH === 0 ? null : { t0: -1e9, end: -1e9, x: 0, z: 0, R: 1, U: 1, sd: 0, m: E.tex(2, 1, { fmt: 'rgba32f', nearest: true }), fall: null, NA: window.LOWRES ? 72 : 96, NT: 14, JR: 30, JA: 12, nDc: 420 }; S.spl = SPL;
+    const SPL = window.SPLASH === 0 ? null : { t0: -1e9, end: -1e9, x: 0, z: 0, R: 1, U: 1, sd: 0, m: E.tex(2, 1, { fmt: 'rgba32f', nearest: true }), fall: null, NA: window.LOWRES ? 72 : 96, NT: 14, JR: 30, JA: 12, nDc: 1400 }; S.spl = SPL;
     if (SPL) { SPL.m.lazy = true;
+      /* ((v138) which way the crown finds water to throw: 24 directions, for each the share of the full crown. Over a ledge's edge there is none beside the rock, and the crown hung in the air there as a glass hoop) */
+      SPL.ms = E.tex(24, 1, { fmt: 'rgba16f', nearest: true }); SPL.ms.lazy = true;
+      SPL.pMs = E.program(HEAD + `
+uniform sampler2D uState, uSimB, uSpM; uniform vec4 uSp; in vec2 vUV; out vec4 o;
+void main(){ float a=6.28318*floor(gl_FragCoord.x)/24.; vec2 e=vec2(cos(a),sin(a)); vec4 m=texelFetch(uSpM,ivec2(0),0); float w=0.; for(int i=0;i<4;i++){ vec2 u=(uSp.xy+e*uSp.z*(0.7+0.3*float(i)))/uDomain; if(any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))) continue; float d=texture(uState,u).x, z=d+texture(uSimB,u).r; w+=0.25*smoothstep(0.05,0.25,d/uSp.z)*smoothstep(-1.,-0.4,(z-m.y)/uSp.z); } o=vec4(w,0.,0.,1.); }`);
       SPL.pM = E.program(HEAD + `
 uniform sampler2D uState, uSimB, uAir; uniform float uAo; uniform vec4 uSp; in vec2 vUV; out vec4 o; // (its second point: the share of air in that water)
 void main(){ if(gl_FragCoord.x>1.){ float a=0., n=0.; for(int i=0;i<24;i++){ float t=2.39996*float(i), r=1.3*uSp.z*sqrt((float(i)+0.5)/24.); vec2 u=clamp((uSp.xy+r*vec2(cos(t),sin(t)))/uDomain,vec2(0.),vec2(1.)); if(textureLod(uState,u,0.).x>WTHR){ n+=1.; a+=textureLod(uAir,u,0.).r; } } o=vec4(n>0.5 ? uAo*a/n : 0.,0.,0.,0.); return; }
@@ -3837,14 +3842,14 @@ void main(){
   vec3 cW=(AMB_COL*1.3+SUN_COL*(0.18+0.3*max(dot(N,SUN_DIR),0.)))*0.95*uCk.z*uMoss.y; float w=clamp(vC.y*(0.55+1.3*smoothstep(0.35,0.75,0.6*noise3(vT*4.3+61.)+0.4*noise3(vT*11.+5.)))+uCk.w*rim,0.,1.);
   float k=smoothstep(0.,0.035,e)*min(vC.w,1.); o=vec4(mix(c,cW,w)*k,mix(al,1.,w)*k); }`;
       const SPL_HD = `
-uniform sampler2D uSpM, uState, uSimB; uniform vec4 uSp, uSq; // uSq: time since the knock, the rock's own number, its height, 0
+uniform sampler2D uSpM, uSpS, uState, uSimB; uniform vec4 uSp, uSq; // uSq: time since the knock, the rock's own number, its height, 0
 #define SP_NA ${SPL.NA}
 #define SP_NT ${SPL.NT}
 #define SP_JR ${SPL.JR}
 #define SP_JA ${SPL.JA}
 vec3 spAt(vec3 o0, vec3 w, float t){ float k=0.5*sqrt(UNIT), e=(1.-exp(-k*t))/k; return o0+vec3(w.x*e,(w.y+9.81/k)*e-9.81*t/k,w.z*e); }
-vec4 gM; float gR, gU, gS, gT, gD, gJ, gA; // what it fell into; the rock's radius and speed; the time a wave takes over it; how long the crown is thrown; the depth in radii, capped
-bool spSet(){ gM=texelFetch(uSpM,ivec2(0),0); gA=texelFetch(uSpM,ivec2(1,0),0).x; gR=uSp.z; gU=uSp.w; gS=sqrt(gR/9.81); gD=clamp(gM.x/(0.6*gR),0.,1.); gT=mix(0.6,1.2,gD)*gS; gJ=mix(0.8,1.15,smoothstep(0.02,0.12,gR*UNIT)); return gM.x*UNIT>=0.002; }
+vec4 gM; float gR, gU, gS, gT, gD, gJ, gA, gB; // what it fell into; the rock's radius and speed; the time a wave takes over it; how long the crown is thrown; the depth in radii, capped
+bool spSet(){ gM=texelFetch(uSpM,ivec2(0),0); gA=texelFetch(uSpM,ivec2(1,0),0).x; gR=uSp.z; gU=uSp.w; gB=smoothstep(0.1,0.4,gR*UNIT); gS=sqrt(gR/9.81); gD=clamp(gM.x/(0.6*gR),0.,1.); gT=mix(0.6,1.2,gD)*gS; gJ=mix(0.8,1.15,smoothstep(0.02,0.12,gR*UNIT)); return gM.x*UNIT>=0.002; }
 // the crown's speed and start at angle az (one side a little higher than the other; its edge in fingers), x
 vec3 crW(vec2 e, float x, float j, out vec3 o0){ float lf=noise3(vec3(e*1.1+uSq.y*40.,7.3))-0.5, fg=noise3(vec3(e*5.5+uSq.y*40.,3.1))-0.5, f2=noise3(vec3(e*14.+uSq.y*40.,5.7))-0.5;
   float q=0.4*fg+0.5*f2, sp=gU*mix(0.72,1.,smoothstep(0.02,0.12,gR*UNIT))*(0.97-0.62*x)*(1.+0.2*lf)*(1.+exp(-6.*x)*q/(1.+3.5*abs(q))), el=mix(0.4+0.4*x,0.95+0.42*x,gD)+j;
@@ -3856,6 +3861,8 @@ out vec3 vP, vN, vT; out vec4 vC; uniform float uJet;
 vec3 crP(float az, float x, float t){ vec3 o0; vec2 e=vec2(cos(az),sin(az)); vec3 w=crW(e,x,0.,o0); return spAt(o0,w,max(t-x*gT,0.)); }
 // how far a rock wall holds this part of the crown back. The rock that was dropped is ground too once it lies still, and reaches to about 1.2 of its own radius: a wall is what stands higher
 // than the water flies at 1.5 radii or farther out. Where it stands at 1.5 already, it is followed inwards to its foot, or to the rock that leans on it
+// ((v138) a boulder's splash: what throws it is thousands of times stronger than the water's skin, so its sheet is torn to white rags and drops as it rises, not a wall of glass like a pebble's. gB: how much of that, from a rock of 25 cm to one of a metre. sect: the share of the crown that way, see SPL.ms)
+float sect(float az){ float f=fract(az/6.28318+1.)*24.; int i=int(f); return mix(texelFetch(uSpS,ivec2(i%24,0),0).x,texelFetch(uSpS,ivec2((i+1)%24,0),0).x,fract(f)); }
 float held(float az, float x, float t){ vec3 p=crP(az,x,t); vec2 e=vec2(cos(az),sin(az)); float rp=dot(p.xz-uSp.xy,e), hi=max(p.y,gM.y+0.15*gR); if(rp<=1.02*gR) return 0.;
   float r0=1.5*gR, g0=textureLod(uSimB,clamp((uSp.xy+e*r0)/uDomain,0.,1.),0.).r, dr=0.12*gR, rw=1.02*gR; bool near=g0>hi; if(!near) dr=(rp-r0)/8.; if(dr<=0.) return 0.;
   for(int m=1;m<9;m++){ if(near && m>4) break; float r=near ? r0-dr*float(m) : r0+dr*float(m), g=textureLod(uSimB,clamp((uSp.xy+e*r)/uDomain,0.,1.),0.).r;
@@ -3865,11 +3872,11 @@ float held(float az, float x, float t){ vec3 p=crP(az,x,t); vec2 e=vec2(cos(az),
 vec3 jC(float x, float t){ float w0=gJ*gU*jD()*(1.-x); vec2 ln=0.09*(vec2(hash12(vec2(uSq.y,3.1)),hash12(vec2(uSq.y,8.7)))-0.5)*2.; return spAt(vec3(uSp.x,gM.y-0.15*gR,uSp.y),vec3(ln.x*w0,w0,ln.y*w0)+0.6*vec3(gM.z,0.,gM.w),max(t-0.35*gS*x,0.)); }
 void main(){ int id=gl_VertexID/6, k=gl_VertexID-id*6; ivec2 c1=k==0?ivec2(0):k==1||k==3?ivec2(1,0):k==2||k==5?ivec2(0,1):ivec2(1); gl_Position=vec4(2.,2.,2.,1.); vP=vN=vT=vec3(0.); vC=vec4(0.);
   if(!spSet()) return; float t=uSq.x, big=mix(0.12,1.,smoothstep(0.03,0.12,gR*UNIT)); if(t<=0.) return;
-  if(uJet<0.5){ int i=id/SP_NT, j=id-i*SP_NT; float sh=smoothstep(0.12,0.4,gM.x/gR); if(sh<=0.) return;
+  if(uJet<0.5){ int i=id/SP_NT, j=id-i*SP_NT; float sh=smoothstep(0.04,0.25,gM.x/gR); if(sh<=0.) return;
     // (column by column, its far side first, so that the near side is laid over it)
     vec2 tc=uEye.xz-uSp.xy; float af=atan(-tc.y,-tc.x), i2=float(i/2+c1.x), az=af+((i/2)*2==i ? 1. : -1.)*i2*6.28318/float(SP_NA), xm=min(1.,t/gT), v=float(j+c1.y)/float(SP_NT), x=xm*v*v*(1.6-0.6*v);
     vec3 p=crP(az,x,t), pa=crP(az+0.05,x,t), px=crP(az,min(x+0.03,1.),t); if(x>0.97) px=2.*p-crP(az,x-0.03,t); vec2 e=vec2(cos(az),sin(az)); float ga=max(t-x*gT,0.)/gT;
-    vN=cross(pa-p,px-p); if(dot(vN,vN)<1e-16) vN=vec3(e.x,0.,e.y); vT=vec3(e*3.4,x*3.6+17.*uSq.y);
+    vN=cross(pa-p,px-p); if(dot(vN,vN)<1e-16) vN=vec3(e.x,0.,e.y); vT=vec3(e*3.4,x*3.6+17.*uSq.y)*mix(1.,2.4,gB); float sc=sect(az);
     // ((v113) a rock wall in the way: the water stops at it (held) and what is left of its throw runs up the stone, about half as far. It went through the wall. Where the wall ends, one part
     // of the crown is stopped and the part next to it flies on: the sheet between them is drawn out over 14 degrees to either side, thins and tears into rags (tear), as its rim does.
     // From one point of the sheet to the next it was a fan of long flat triangles, and with those left out it ended in dead straight cuts)
@@ -3877,7 +3884,7 @@ void main(){ int id=gl_VertexID/6, k=gl_VertexID-id*6; ivec2 c1=k==0?ivec2(0):k=
       for(int k=1;k<4;k++){ float a=held(az-0.08*float(k),x,t), b=held(az+0.08*float(k),x,t); m+=a+b; tear=max(tear,(1.15-0.3*float(k))*smoothstep(0.25,1.2,max(abs(a-d),abs(b-d))/gR)); } d=m/7.; p.xz-=e*d; p.y+=min(0.5*d,0.6*gR)*x; } vP=p;
     { vec2 u=clamp(p.xz/uDomain,0.,1.); float lv=textureLod(uSimB,u,0.).r+max(textureLod(uState,u,0.).x,0.); if(lv>gM.y-0.8*gR) p.y=mix(p.y,min(p.y,lv-0.03*gR),smoothstep(0.62,1.,v)); vP=p; } // (its foot stays on the water, unless that is over a ledge)
     float out_=step(0.,min(min(p.x,p.z),min(uDomain.x-p.x,uDomain.y-p.z)));
-    vC=vec4(0.17+0.33*smoothstep(0.3,1.5,ga)*(1.2-x)+0.25*exp(-9.*x)*smoothstep(0.05,0.5,ga)+0.6*smoothstep(1.6,3.2,ga)+tear, big*(0.04+0.6*exp(-8.*x)*smoothstep(0.05,0.6,ga)+0.12*smoothstep(1.,2.4,ga)), 1.6*gR/(1.+1.2*ga), sh*out_); }
+    vC=vec4(0.17+0.33*smoothstep(0.3,1.5,ga)*(1.2-x)+0.25*exp(-9.*x)*smoothstep(0.05,0.5,ga)+0.6*smoothstep(1.6,3.2,ga)+tear+0.8*(1.-sc)-gB*0.12*smoothstep(0.3,1.,ga)*(1.-smoothstep(1.4,2.6,ga)), big*(0.04+0.6*exp(-8.*x)*smoothstep(0.05,0.6,ga)+0.12*smoothstep(1.,2.4,ga))+gB*(0.4+0.45*smoothstep(0.,0.7,ga)), 1.6*gR/(1.+1.2*ga), sh*out_*step(0.02,sc)); }
   else { float dj=jD(), tj=t-2.1*gS; if(dj<0.05||tj<=0.) return; int i=id/SP_JR, j=id-i*SP_JR; float xm=min(1.,tj/(0.35*gS)), v=float(j+c1.y)/float(SP_JR), x=xm*v, w0=gJ*gU*dj*(1.-x);
     vec3 p0=jC(x,tj), p1=jC(x+0.04,tj); vec2 tc=uEye.xz-uSp.xy; float az=atan(-tc.y,-tc.x)+((i/2)*2==i ? 1. : -1.)*float(i/2+c1.x)*6.28318/float(SP_JA), dy=abs(p0.y-p1.y)/0.04/gR, ph=clamp(tj*4.905/(gJ*gU*dj),0.,1.); vec2 e=vec2(cos(az),sin(az));
     float lp=noise3(vec3(e*0.8+uSq.y*20.,x*7.))+0.5*noise3(vec3(e*1.7+uSq.y*31.,x*17.))-0.75, r=gR*sqrt(1.1*dj*(0.3+0.7*x)/(dy+0.7))*(1.+(0.9+1.1*ph)*lp)*smoothstep(-0.004,0.05,x); r+=0.55*gR*dj*exp(-max(p0.y-gM.y,0.)/(0.3*gR)); // (it stands on a cone of water)
@@ -3891,14 +3898,14 @@ void main(){
   ${QUAD}
   int id=gl_VertexID/6; vec2 q=Q[gl_VertexID%6]; gl_Position=vec4(2.,2.,2.,1.); vQ=vec2(0.); vLen=0.; vA=vec4(0.); vD=0.; if(!spSet()) return;
   float f=float(id), t, ga=1.; vec3 o0, w, h=hash33(vec3(f*0.731+uSq.y*91.7,f*0.137+3.1,uSq.y*37.3+0.7)), h2=hash33(h*71.3+vec3(1.7,f*0.011,5.1)); bool jet=id>=${SPL.nDc};
-  if(!jet){ float x=h.y*h.y*0.9, az=h.x*6.28318; if(h2.z>0.25+0.75*gD) return; vec2 e=vec2(cos(az),sin(az)); w=crW(e,x,0.25*(h2.x-0.5),o0)*(0.85+0.35*h2.y); t=uSq.x-x*gT; ga=t/gT; if(ga<0.12+0.5*h2.x) return; } // (they come off the wall's edge as it tears)
+  if(!jet){ float x=h.y*h.y*0.9, az=h.x*6.28318; if(f>=mix(420.,1400.,gB) || h2.z>max(0.25+0.75*gD,0.8*gB)*texelFetch(uSpS,ivec2(int(h.x*23.999),0),0).x) return; vec2 e=vec2(cos(az),sin(az)); w=crW(e,x,0.25*(h2.x-0.5),o0)*(0.85+0.35*h2.y); t=uSq.x-x*gT; ga=t/gT; if(ga<0.12+0.5*h2.x) return; } // (they come off the wall's edge as it tears)
   else { float x=pow(h.x,0.8), dj=jD(), w0=gJ*gU*dj*(1.-x), az=h.y*6.28318; if(w0<0.05*gU) return; vec2 e=vec2(cos(az),sin(az)); t=uSq.x-2.1*gS-0.35*gS*x; if(h2.x>1.6*clamp(t*4.905/w0,0.,1.)) return; // (the column breaks into drops as it slows)
     o0=vec3(uSp.x+e.x*gR*0.2,gM.y,uSp.y+e.y*gR*0.2); w=vec3(e.x*0.07*w0,w0*(0.92+0.16*h2.x),e.y*0.07*w0)+0.6*vec3(gM.z,0.,gM.w); w.xz+=0.16*w0*(h2.yz-0.5); }
   if(t<=0.) return; vec3 p=spAt(o0,w,t); vec2 uv=p.xz/uDomain; if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.)))) return;
   float lo=texture(uSimB,uv).r; lo+=max(textureLod(uState,uv,0.).x,0.); if(t>0.02*gS && p.y<lo-0.004/UNIT) return;
   vec3 p0=spAt(o0,w,max(t-uShutter,0.)), ev=sView(p), e0=sView(p0); if(ev.z<0.05) return;
   vec2 s1=0.5*uRes+uRes.y*(ev.xy/ev.z)/uFov, s0=0.5*uRes+uRes.y*(e0.xy/max(e0.z,0.05))/uFov, ax=s1-s0; float px=uRes.y/(ev.z*uFov), len=min(length(ax),uRes.y*0.15); vec2 dir=length(ax)>1e-3 ? normalize(ax) : vec2(0.,1.), pr=vec2(-dir.y,dir.x);
-  float rd=(0.0005+0.0036*pow(h.z,5.))*clamp(sqrt(gR*UNIT/0.1),0.3,1.2)/UNIT, rad=rd*px, rp=max(rad,0.7), hl=0.5*len+rp; vLen=0.5*len/rp; vQ=vec2(q.x*(vLen+1.),q.y); vD=length(p-uEye);
+  float rd=(0.0005+0.0036*pow(h.z,mix(5.,2.2,gB)))*clamp(sqrt(gR*UNIT/0.1),0.3,2.2)/UNIT, rad=rd*px, rp=max(rad,0.7), hl=0.5*len+rp; vLen=0.5*len/rp; vQ=vec2(q.x*(vLen+1.),q.y); vD=length(p-uEye);
   vA=vec4(min(1.,rad*rad/(rp*rp))/(1.+len/(2.*rp))*min(2.*uDropA,1.),0.,0.,0.); gl_Position=vec4((0.5*(s0+s1)+dir*q.x*hl+pr*q.y*rp)/uRes*2.-1.,ev.z/S_ZF*2.-1.,1.);
 }`;
       SPL.CLR = CLR_FS; SPL.pS = E.program(HEAD + CLR_FS, HEAD + SPL_VS); SPL.pD = E.program(HEAD + DROP_FS, HEAD + SPD_VS); SPL.nD = SPL.nDc + 140;
@@ -3928,10 +3935,10 @@ void main(){ ${QUAD}
   vec4 m=texelFetch(uSpM,ivec2(0),0); float g0=textureLod(uTerr,uSp.xy/uDomain,0.).r, d=m.x>0. ? max(m.y-g0,0.) : 0., b=g0+uFl.x+max(d-0.5*uFl.y,0.), R=length(vec2(uFl.z,1.02*uFl.y)); vB=vec4(b,R,0.,0.);
   vec3 e=sView(vec3(uSp.x,b+0.15*uFl.y,uSp.y)); if(e.z<0.05){ gl_Position=vec4(2.,2.,2.,1.); return; }
   float r=e.z>1.02*R ? R*e.z/sqrt(e.z*e.z-R*R) : 1e3; vec2 s=(e.xy+Q[gl_VertexID%6]*r*1.15)/e.z; gl_Position=vec4(s.x/uFov*2.*uRes.y/uRes.x,s.y/uFov*2.,0.,1.); }`);
-      const spA = () => ({ uSp: [SPL.x, SPL.z, SPL.R, SPL.U], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow }), aim = (x, z, r) => { SPL.x = x; SPL.z = z; SPL.R = 0.75 * r; const u = cfg.unit || 1, H = Math.min(0.5, 0.1 + 4 * r * u) / u; SPL.H = H; SPL.U = Math.sqrt(19.62 * H); E.pass(SPL.pM, Object.assign({ uState: L.state.a, uSimB: L.simB, uAir: L.air ? L.air.a : L.simB, uAo: L.air ? 1 : 0 }, spA()), SPL.m); };
+      const spA = () => ({ uSp: [SPL.x, SPL.z, SPL.R, SPL.U], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow }), aim = (x, z, r, hi) => { SPL.x = x; SPL.z = z; SPL.R = 0.75 * r; const u = cfg.unit || 1, H = (hi > 0 ? hi : Math.max(Math.min(0.5, 0.1 + 4 * r * u), Math.min(1.6 * r * u, 1.2))) / u; /* ((v138) from more than its own height, or a boulder was in the air for a quarter of a second only; hi: metres, for a film that lets it come in from above the picture */ SPL.H = H; SPL.U = Math.sqrt(19.62 * H); E.pass(SPL.pM, Object.assign({ uState: L.state.a, uSimB: L.simB, uAir: L.air ? L.air.a : L.simB, uAo: L.air ? 1 : 0 }, spA()), SPL.m); E.pass(SPL.pMs, Object.assign({ uState: L.state.a, uSimB: L.simB, uSpM: SPL.m }, spA()), SPL.ms); };
       // S.drop: the rock let go, seen until it arrives (how long that takes, in the scene's seconds); S.splash(..., bake): it arrives; bake raises the ground
-      SPL.drop = (x, z, r, a, sd) => { aim(x, z, r); L.rockShape(x, z, r, sd); SPL.fall = { t: L.time, r, a }; return Math.sqrt(2 * SPL.H / 9.81); };
-      SPL.land = (x, z, r, a, sd, bake) => { SPL.fall = null; aim(x, z, r); bake(); SPL.sd = sd; SPL.a = a; SPL.t0 = L.time; SPL.end = L.time + 2.2 * SPL.U / 9.81 + 3 * Math.sqrt(SPL.R / 9.81);
+      SPL.drop = (x, z, r, a, sd, hi) => { SPL.hi = hi; aim(x, z, r, hi); L.rockShape(x, z, r, sd); SPL.fall = { t: L.time, r, a }; return Math.sqrt(2 * SPL.H / 9.81); };
+      SPL.land = (x, z, r, a, sd, bake) => { SPL.fall = null; aim(x, z, r, SPL.hi); SPL.hi = 0; bake(); SPL.sd = sd; SPL.a = a; SPL.t0 = L.time; SPL.end = L.time + 2.2 * SPL.U / 9.81 + 3 * Math.sqrt(SPL.R / 9.81);
         L.splash(x, z, r, SPL.U, K.spP, SPL.m); S.stir(x, z, 0.8 * r, K.mudR * r, 1); // ((v104) it stirs the bed up. (v132) By how much, see mudR)
        
         if (SPL.pW && K.spW > 0) { E.pass(SPL.pW, Object.assign({ uWv: S.wv.a, uState: L.state.a, uSimB: L.simB, uSpM: SPL.m, uSN: [SW, SH], uSpK: 0.5 * K.spW }, spA()), S.wv.b); S.wv.swap(); }
@@ -3939,7 +3946,7 @@ void main(){ ${QUAD}
       SPL.live = () => L.time < SPL.end && K.spC > 0;
       SPL.rock = U => { const f = SPL.fall; if (!f) return; const t = Math.min(L.time - f.t, Math.sqrt(2 * SPL.H / 9.81)), T = window.LookMats && LookMats.tiles, u = cfg.unit || 1;
         E.draw({ p: SPL.pR, U: Object.assign({}, U, { uRkT: L.rockU, uAlb: L.alb, uRkC: rockC(1), uSpM: SPL.m, uMRk: T ? T[stoneOf()] : L.rockU, uMt: [T && K.mat > 0.5 ? 1 : 0, K.matC, LookMats.stones[stoneOf()] * K.matR, u], uSp: [SPL.x, SPL.z, SPL.R, SPL.U], uFl: [SPL.H - 4.905 * t * t, f.a, f.r, (cur.def.rock || 0.2) / 0.2] }), target: E.hd, depth: 'less', depthWrite: true, count: 6 }); };
-      SPL.draw = (U, G, n) => { const V = Object.assign({}, U, { uG: G, uSpM: SPL.m, uState: L.state.a, uSimB: L.simB, uSp: [SPL.x, SPL.z, SPL.R, SPL.U], uSq: [L.time - SPL.t0, SPL.sd, SPL.a || 0, 0], uShutter: K.dropShutter, uDropA: K.dropA * K.spC }), o = { target: E.hd, depth: 'less', blend: 'premul' };
+      SPL.draw = (U, G, n) => { const V = Object.assign({}, U, { uG: G, uSpM: SPL.m, uSpS: SPL.ms, uState: L.state.a, uSimB: L.simB, uSp: [SPL.x, SPL.z, SPL.R, SPL.U], uSq: [L.time - SPL.t0, SPL.sd, SPL.a || 0, 0], uShutter: K.dropShutter, uDropA: K.dropA * K.spC }), o = { target: E.hd, depth: 'less', blend: 'premul' };
         const wall = (jet, ck, c) => { const u = Object.assign({}, V, { uJet: jet, uCk: ck, uAl: 0, uDf: [window.PLAY.cam.dist, cur.def.dof || 0] }); E.draw(Object.assign({ p: SPL.pS, U: u, count: n || c }, o)); E.draw({ p: SPL.pS, U: Object.assign({}, u, { uAl: 1 }), count: n || c, target: E.hd, depth: 'less', blend: 'dist' }); }, hk = E.H / 1384, ml = K.light ? K.milkL : 1;
         wall(0, [30 * hk, 0, ml, 0.4], 6 * SPL.NA * SPL.NT); wall(1, [40 * hk, 1, ml, 0.4], 6 * SPL.JR * SPL.JA);
         if (!(K.dbg & 4)) E.draw(Object.assign({ p: SPL.pD, U: Object.assign({}, V, { uClr: K.drpH > 0 ? 1 : 0 }), count: n || 6 * SPL.nD }, o)); };
@@ -4126,7 +4133,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
       if (BD) BD.run(dt);
       const m0 = S.mudQ.shift() || [0, 0, 1, 0, 0], m1 = S.mudQ.shift() || [0, 0, 1, 0, 0];
       const eaT = L.earthMap && L.earthMap(), slt = S.silt(dt), muD = S.mudOn(dt, m0[3] + m1[3] + slt[0]), faD = muD && L.falls && L.falls.on() && L.falls.hit;
-      E.pass(pTrc, { uMud0: m0.slice(0, 4), uMud1: m1.slice(0, 4), uMudK: [K.mudW, m0[4], m1[4], muD ? 1 : 0], uMudX: K.mudX, uSilt: slt, uSimB: L.simB, uSurge: L.surge, uTk: L.tkTex(), uEaM: [muD && eaT ? K.mudK[0] * S.mudE * dt / Math.max(L.earthLen || 0.2, 0.1) : 0, faD ? L.falls.Q * SW * SH / (cfg.domain[0] * cfg.domain[1]) * (cfg.unit || 1) : 0, 0], uEaT: eaT || L.state.a, uImpT: L.impact || rip0, uHitT: faD || rip0, uTrc: S.trc.a, uSc: S.sc ? S.sc.a : rip0, uState: L.state.a, uAir: L.airTex(), uDt: dt, uTN: TN, uRate: [K.rate[0], K.rate[1], K.rate[2], K.rate[3]], uSpk: K.fsp, uFoamTau: K.foamTau, uJumpFr: K.jumpFr, uJmpT: K.jmpT, uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow }, S.trc.b);
+      E.pass(pTrc, { uMud0: m0.slice(0, 4), uMud1: m1.slice(0, 4), uMudK: [K.mudW, m0[4], m1[4], muD ? 1 : 0], uMudX: K.mudX, uSilt: slt, uSimB: L.simB, uSpM: S.spl ? S.spl.m : rip0, uSurge: L.surge, uTk: L.tkTex(), uEaM: [muD && eaT ? K.mudK[0] * S.mudE * dt / Math.max(L.earthLen || 0.2, 0.1) : 0, faD ? L.falls.Q * SW * SH / (cfg.domain[0] * cfg.domain[1]) * (cfg.unit || 1) : 0, 0], uEaT: eaT || L.state.a, uImpT: L.impact || rip0, uHitT: faD || rip0, uTrc: S.trc.a, uSc: S.sc ? S.sc.a : rip0, uState: L.state.a, uAir: L.airTex(), uDt: dt, uTN: TN, uRate: [K.rate[0], K.rate[1], K.rate[2], K.rate[3]], uSpk: K.fsp, uFoamTau: K.foamTau, uJumpFr: K.jumpFr, uJmpT: K.jmpT, uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow }, S.trc.b);
       S.trc.swap(); L.mudMap = muD ? S.trc.a : null; // (what falls takes the cloud at its edge along)
       if (wavOn && K.wv > 0) wavStep(dt); // ((v98a))
       if (swOn && K.swA > 0) swStep(dt); // ((v104))
