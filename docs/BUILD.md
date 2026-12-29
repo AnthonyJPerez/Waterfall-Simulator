@@ -102,7 +102,8 @@ Shaders are written in GLSL, in template strings beside the code that uses them.
 of time (`tools/lib/cpp.js`, then naga) and stored under the hash of its GLSL text. The page looks a shader up by that hash. **A page
 with a changed shader and an old `shaders/` stops with "this shader is not in the WebGPU bundle"**, so after any change to GLSL:
 
-1. `npm start` while working: it translates on the spot and keeps nothing.
+1. `npm start` while working: it translates on the spot and keeps nothing. A switch that puts other words into a shader before the page loads (`window.LEAF_SIDE = 0`, `window.GROUND_THIN = 0`)
+   works only here: the packed page holds the texts as they are released, and says that a shader is missing.
 2. `npm run shaders` when done, and commit `shaders/` together with the change.
 
 That opens each scene as a desktop, as a phone and as a phone at the quality Sharp, makes one small edit to its ground and changes the core there
