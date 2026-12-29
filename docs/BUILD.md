@@ -296,6 +296,9 @@ creek 30 to 45 ms a picture on top of 40. But most of that ground was in the las
   place, has to be added to `gMir` as well.
 - When the view stops, the first round is painted whole and takes the picture's place (`GK.re`), so nothing that was taken over stays in the mean.
 
+Once its mean of eight rounds is done, a still view went on painting the ground anew, one strip of six in every third picture, for nothing but the rock's wetness at the water's edge, which goes up and down round the same mean. So after 35
+quiet seconds it is one strip in nine pictures. The view, the flow, the Pour tool, an edit or a plant that moves sets the 35 seconds back (`GK.qt` in `18-look.js`). `window.GROUND_REST = 0`, also while the page runs, keeps it at every third picture. On a phone, Small creek at 720 wide with the page running, a picture every 38.4 ms instead of 40.9 (middle of five rounds, quicker in each).
+
 Only the view may have changed: after an edit, a new size or a plant that moved, the picture is painted anew. `window.GROUND_RE = 0`, also while the page runs, does that always, and `-1` draws the ground before the plants as well, as up to version 133. Whatever is put into the ground's shader and changes by
 itself, with the time say, would lag by four pictures on average and at most about seven while the view moves.
 
