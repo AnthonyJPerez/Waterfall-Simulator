@@ -2720,9 +2720,12 @@ uniform sampler2D uRip; uniform float uRipN; uniform vec4 uTufD; uniform float u
   float chG(float qn, float U){ return 1.-smoothstep(15.,45.,13736.*1.4*pow(9.81*max(qn,1e-9),0.33333333)*qn*U*U); }
   float nz(vec3 p){ return clamp(0.5+1.6*(noise3(p)-0.5),0.,1.); }
   float chX(float ag, float qn, float U){ float a=ag*sqrt(U); return 4.905*a*a/(0.0155*clamp(sqrt(qn*pow(U,1.5)*0.035/7e-6),0.65,1.5)); }
+  float chH(float k, float sg){ return hash12(vec2(mod(k,1022.)+0.5,3.7+5.*sg)); }
+  bool chJ(float k, float sg){ return mod(k,2.)>0.5 && hash12(vec2(mod(k,1022.)+0.5,8.1+5.*sg))<0.6; }
   vec3 chO(vec2 o, float ag, float t0, float qn, vec2 at, vec2 vh, float U, float kB){ float su=sqrt(U), a=ag*su, b=t0*su, d=4.905*a*a, Q=qn*pow(U,1.5)*0.035;
     float D1=0.0155*clamp(sqrt(Q/7e-6),0.65,1.5)*(0.5+1.*nz(vec3(at*U*9.,3.1))+0.6*(nz(vec3(at*U*9.+5.,b*5.))-0.5)), sw=nz(vec3(at*U*9.+13.,b*7.))-0.5, x=d/D1, c1=max(1.-pow(x,1.25),0.), y=x-1., c2= y>0. && y<1. ? 0.5*sin(3.14159*y) : 0., c3= y>1. && y<2. ? -0.22*sin(3.14159*(y-1.)) : 0.;
-    vec2 dh=vh/max(length(vh),1e-6), pr=vec2(-dh.y,dh.x); float oc=dot(o,pr), oa=dot(o,dh); c1=max(1.-pow(x*(1.+0.9*sw*sign(oc)),1.25),0.); float o2=clamp(oc,-0.0055/U,0.0055/U); vec2 w=pr*(oc*c1+o2*(c3+0.4*c2)+0.0022*sw*min(x,3.)/U)+dh*(oa*c1+0.92*o2*c2); float B=kB*smoothstep(0.7,1.4,x), f=62., ph=b*f+1.2*noise3(vec3(at*U*9.+9.,b*6.)), dl=B*(0.5-fract(ph))/f, a2=max(a-dl,0.);
+    vec2 dh=vh/max(length(vh),1e-6), pr=vec2(-dh.y,dh.x); float oc=dot(o,pr), oa=dot(o,dh); c1=max(1.-pow(x*(1.+0.9*sw*sign(oc)),1.25),0.); float o2=clamp(oc,-0.0055/U,0.0055/U); vec2 w=pr*(oc*c1+o2*(c3+0.4*c2)+0.0022*sw*min(x,3.)/U)+dh*(oa*c1+0.92*o2*c2); float sg=oc<0. ? 0. : 1., q2=exp2(floor(log2(max(Q,1e-8)/7e-6)+0.5)), rr=0.00136*sqrt(q2), f=0.0665/rr, B=kB*min(exp(0.34*max(a-sqrt(D1/4.905),0.)/sqrt(13736.*rr*rr*rr)-4.1),1.), ph=b*f+3.*nz(vec3(at*U*9.+9.+4.*sg,b*2.))+0.37*sg, k=floor(ph), k1; if(ph<k+0.98*chH(k,sg)) k-=1.; k1=k+1.; if(chJ(k,sg)) k-=1.; if(chJ(k1,sg)) k1+=1.;
+    float dl=B*(0.5*(k+k1+0.98*(chH(k,sg)+chH(k1,sg)))-ph)/f, a2=max(a-dl,0.);
     return vec3(w.x-vh.x*dl/su, -4.905*(a2*a2-a*a)/U, w.y-vh.y*dl/su); }
 #ifndef TUFTS
 // (v117) how stirred up this water was when it reached the edge: its swirls over its speed. at: where it left (vh: which way), qn: its flow for each metre

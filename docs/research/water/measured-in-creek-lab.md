@@ -138,6 +138,16 @@
   after 0.1, 0.3, 0.5, 1 and 2 s; a quarter as wide 0.65 to 0.50, an eighth 0.38 to 0.24. So there are two parts: one that stays for as long as the film lasts, and one that is new after a tenth of a second. Little lies between.
   Ours at Garden falls, 34 L/s: 0.96 after 0.1 s and 0.90 after 2 s in the left fall, 0.78 and 0.08 in the right one. Take the camera's own movement out before reading any likeness from a film held in the hand.
 
+### A trickle breaks into uneven drops (`chO`, for version 134)
+
+- **What was wrong:** Desk fountain's trickle (0.14 L/s) ended in white dashes, all alike, that stood in the air. They were beads at a fixed 62 a second. At 60 pictures a second each fell to where the last one had been, and at 30 and 15 the same after two
+  or four. Worked out for one trickle, the drops of one picture were 0.81 like those of the next in the same place.
+- **In film** (2089448) nothing in a trickle repeats: two rims, each with threads of 1 to 5 cm, knots and gaps of its own.
+- **Rule:** surface tension parts a jet r thick every 9.02 r (Rayleigh and Plateau), and its waves grow by 0.34 / √(ρ r³ / σ) a second, from about 1/60 of its size. The trickle's sound has gone by the same law since version 131. Each of the two rims carries half the
+  water: at 7 mL/s it is 1.4 mm thick, parts about 49 times a second and has come apart 7 cm below the lip (before: 2 cm). In a real jet no two drops are alike, so here each cut lies anywhere within its own beat, three in ten are left out, and the two rims don't keep
+  step. The beat goes in steps of a doubled flow: pieces side by side carry a little more or less, and with a beat of their own each they would not gather at all.
+- **Checked** the same way: 0.81 in the same place becomes -0.11, and the best fit is 0.67 where the drop has fallen to. Cuts only shifted by up to 0.4 of a beat were not enough: at 49 a second and 60 pictures the drops then seemed to climb (0.28, now 0.08).
+
 ### Falling water seen through the water in front of it (`frB`, for version 130)
 
 - **Rock slide at 160 L/s had a white patch of grains like popcorn under its upper lip.** It was not that lip's water: with only the pieces nearer than 6 m drawn it is gone, with only the farther ones it is there. A thin film, and the wall
