@@ -114,14 +114,14 @@ ${CK.ROCK_GLSL}
 ${E.GLSL_WHOLE}
 // pieces of one size: 1/k.x long, 1/k.y thick. Gives how each leans (xyz) and its tone (w); c: the crack round it, 0 to 1, w metres wide. n: the face, l: across the plates
 vec4 pieces(vec3 q, float L, vec3 n, vec3 l, vec2 k, float s, float w, out float c){ const vec3 A=vec3(0.91,0.,0.42), B=vec3(-0.50,0.,0.87); float u=L*k.y+0.6*(nI(q.xz*k.x*0.7+s)-0.5)+1.1*(nI(vec2(L*k.y*0.45+s*3.,s))-0.5), i=floor(u), f=u-i; vec4 h=cell2(vec2(i*2.,s));
-  vec2 v=vec2(dot(q,A),dot(q,B))*k.x*(0.3+0.9*h.xy)+h.zw*9.+(h.yx-0.5)*1.6*f+0.8*(vec2(nI3(q*k.y*0.6+s),nI3(q*k.y*0.6+s+9.))-0.5), j=floor(v), g=v-j; vec4 r, o; cell3(vec3(j.x*2.,i*2.,j.y+s),r,o);
+  vec2 v=vec2(dot(q,A),dot(q,B))*k.x*(0.3+0.9*h.xy)+h.zw*9.+(h.yx-0.5)*1.6*f+0.8*(nI3b(q*k.y*0.6+s)-0.5), j=floor(v), g=v-j; vec4 r, o; cell3(vec3(j.x*2.,i*2.,j.y+s),r,o);
   vec3 up=step(0.5,vec3(g.x,f,g.y)), e=mix(vec3(g.x,f,g.y),1.-vec3(g.x,f,g.y),up)/(vec3(k.x,k.y,k.x)*max(vec3(length(cross(n,A)),length(cross(n,l)),length(cross(n,B))),0.15));
-  vec3 on=smoothstep(0.42,0.70,vec3(nI(vec2((j.x+up.x)*3.7+i*1.9,j.y*2.3+s)),nI(vec2((i+up.y)*5.3+s,dot(q.xz,vec2(0.8,0.6))*k.x*1.7+(i+up.y)*3.1)),nI(vec2((j.y+up.z)*3.1+i*2.7,j.x*1.7+s+4.)))); on.xz*=0.6;
-  vec3 d=on*(1.-smoothstep(0.25*w,w,e)); c=max(d.y,max(d.x,d.z)); return vec4((r.x-0.5)*A+(r.y-0.5)*B+(r.z-0.5)*l,r.w); }
+  c=0.; if(min(e.x,min(e.y,e.z))<w){ /* ((v135) which edges are open is asked only beside one: a tenth of the dots) */ vec3 on=smoothstep(0.42,0.70,vec3(nI(vec2((j.x+up.x)*3.7+i*1.9,j.y*2.3+s)),nI(vec2((i+up.y)*5.3+s,dot(q.xz,vec2(0.8,0.6))*k.x*1.7+(i+up.y)*3.1)),nI(vec2((j.y+up.z)*3.1+i*2.7,j.x*1.7+s+4.)))); on.xz*=0.6;
+  vec3 d=on*(1.-smoothstep(0.25*w,w,e)); c=max(d.y,max(d.x,d.z)); } return vec4((r.x-0.5)*A+(r.y-0.5)*B+(r.z-0.5)*l,r.w); }
 vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*110.,0.,1.), fc=clamp(2.-px*240.,0.,1.);
   vec2 bo=(q.xz-vec2(3.96,4.36))/vec2(0.92,0.80); float gn=smoothstep(1.25,1.0,dot(bo,bo)); // (the great boulder is another rock: gneiss, worn round, with no plates)
   vec3 b1=nI2(q.xz*0.9+5.), b2=nI2(q.xz*3.1+19.), l=normalize(vec3(0.30+0.50*0.9*b1.y,1.,-0.25+0.50*0.9*b1.z)); float L=q.y+0.30*q.x-0.25*q.z+0.50*b1.x+0.03*b2.x, sn=length(cross(n,l)), st=smoothstep(0.25,0.75,sn); vec3 p=vec3(q.x,L,q.z);
-  float ca, cb=0.; vec4 A=pieces(q,L,n,l,vec2(3.2,9.),3.,0.010+px,ca), B=vec4(0.,0.,0.,0.5); if(fb>0.) B=mix(B,pieces(q,L,n,l,vec2(9.,30.),11.,0.005+px,cb),fb); cb*=fb; ca*=0.25+0.75*smoothstep(0.15,0.55,sn); /* (a face that lies along the layers cuts them like a map its contour lines: hardly any crack shows there) */
+  float ca=0., cb=0.; vec4 A=vec4(0.,0.,0.,0.5), B=A; if(gn<1.) A=pieces(q,L,n,l,vec2(3.2,9.),3.,0.010+px,ca); if(gn<1. && fb>0.) B=mix(B,pieces(q,L,n,l,vec2(9.,30.),11.,0.005+px,cb),fb); cb*=fb; ca*=0.25+0.75*smoothstep(0.15,0.55,sn); /* (a face that lies along the layers cuts them like a map its contour lines: hardly any crack shows there) */
   vec4 a=noised3(p*vec3(9.,17.,9.)+3.), c=vec4(0.5,0.,0.,0.); if(fc>0.) c=mix(c,noised3(p*vec3(60.,130.,60.)+1.),fc);
   float sa=a.x>0.5 ? -1. : 1., ha=1.-2.*abs(a.x-0.5), big=nI3(q*vec3(1.9,2.6,1.9)+11.), pl=(1.-gn)*(0.30+0.70*smoothstep(0.35,0.65,nI3(q*vec3(1.4,1.1,1.4)+29.))); // (pl: some blocks are nearly whole, others fall apart)
   float col=(1.+0.50*(big-0.5))*(1.+pl*(0.60*(A.w-0.5)+0.46*(B.w-0.5)*(0.35+0.65*st)))*(1.+0.30*(ha-0.55)+0.34*(c.x-0.5)); col*=(1.-0.85*ca*(0.3+0.7*pl))*(1.-(0.30+0.35*st)*cb*pl);

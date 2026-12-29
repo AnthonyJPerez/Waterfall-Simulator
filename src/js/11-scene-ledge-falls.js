@@ -135,10 +135,10 @@ float hollow(vec3 q){ return 0.; }
 float crackN(vec3 q){ return 0.; }
 // pieces of about 1/k metres between three families of breaks that stand askew to each other, each family broken off at the one before it, so that no line runs on. xyz: how the piece leans, a little hollow; w: its tone.
 // c: the edge round it, 0 to 1, wd metres wide, open at some sides only
-vec4 chips(vec3 q, vec3 n, vec3 A, vec3 B, vec3 C, float k, float s, float wd, out float c){ float u=dot(q,A)*k+0.35*(nI3(q*k*0.7+s)-0.5), i=floor(u), f=u-i; vec4 h=cell2(vec2(i*2.,s));
-  float kv=k*(0.45+0.8*h.x), v=dot(q,B)*kv+h.y*9.+(h.z-0.5)*0.9*f+0.25*(nI3(q*k*0.8+s+7.)-0.5), j=floor(v), g=v-j; vec4 h2=cell2(vec2(i*2.+17.*j,s+3.)); float kt=k*(0.45+0.8*h2.x), t=dot(q,C)*kt+h2.y*9.+(h2.z-0.5)*0.9*g+(h2.w-0.5)*0.7*f, l=floor(t), m=t-l; vec4 r, o; cell3(vec3(i*2.,j*2.,l*2.+s),r,o);
+vec4 chips(vec3 q, vec3 n, vec3 A, vec3 B, vec3 C, float k, float s, float wd, out float c){ vec2 wa=nI3b(q*k*0.75+s)-0.5; float u=dot(q,A)*k+0.35*wa.x, i=floor(u), f=u-i; vec4 h=cell2(vec2(i*2.,s));
+  float kv=k*(0.45+0.8*h.x), v=dot(q,B)*kv+h.y*9.+(h.z-0.5)*0.9*f+0.25*wa.y, j=floor(v), g=v-j; vec4 h2=cell2(vec2(i*2.+17.*j,s+3.)); float kt=k*(0.45+0.8*h2.x), t=dot(q,C)*kt+h2.y*9.+(h2.z-0.5)*0.9*g+(h2.w-0.5)*0.7*f, l=floor(t), m=t-l; vec4 r, o; cell3(vec3(i*2.,j*2.,l*2.+s),r,o);
   vec3 F=vec3(f,g,m), up=step(0.5,F), e=min(F,1.-F)/(vec3(k,kv,kt)*max(vec3(length(cross(n,A)),length(cross(n,B)),length(cross(n,C))),0.2));
-  vec3 on=smoothstep(0.52,0.72,vec3(nI(vec2((i+up.x)*3.7+s,j*1.9+l*0.7)),nI(vec2((j+up.y)*5.3+s,i*1.7+l*0.9)),nI(vec2((l+up.z)*3.1+s,i*2.7+j*1.3)))), d=(0.10+0.90*on)*(1.-smoothstep(vec3(0.2*wd),wd*(0.5+on),e)); c=max(d.x,max(d.y,d.z));
+  c=0.; if(min(e.x,min(e.y,e.z))<1.5*wd){ vec3 on=smoothstep(0.52,0.72,vec3(nI(vec2((i+up.x)*3.7+s,j*1.9+l*0.7)),nI(vec2((j+up.y)*5.3+s,i*1.7+l*0.9)),nI(vec2((l+up.z)*3.1+s,i*2.7+j*1.3)))), d=(0.10+0.90*on)*(1.-smoothstep(vec3(0.2*wd),wd*(0.5+on),e)); c=max(d.x,max(d.y,d.z)); }
   vec3 z=r.xyz-0.5+0.45*(F-0.5)*(2.*o.xyz-0.6); return vec4(z.x*A+z.y*B+z.z*C,r.w); }
 // a family of joints: planes across m, 1/k metres apart, wd metres wide, open where a noise says so. x: the gap, y: 1 at it, 0 half a hand away
 vec2 joint(vec3 q, vec3 n, vec3 m, float k, float s, float wd, float on){ float sn=length(cross(n,m)); if(sn<0.25) return vec2(0.); float u=dot(q,m)*k+0.30*(nI3(q*1.3+s)-0.5), i=floor(u+0.5); vec4 h=cell2(vec2(i,s)); float a=abs((u-i+(h.w-0.5)*0.5)/k)/sn; if(a>0.045+0.03/(k*sn)) return vec2(0.);

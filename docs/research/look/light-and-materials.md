@@ -807,6 +807,10 @@ The gravel stream's riffle had the right shares of white, grey and clear beside 
 
 While the view turned in Small creek, v134's rain and sheen took 0.11 ms of a PC's 1.88. Under rain the sheen no longer reads the sky's picture, which it threw away anyway, and the film's ripples lean by the slope of one noise instead of three noises (times 0.52, for the same spread).
 
+Another 0.10 ms was the slate itself: `pieces`, worked out twice a dot. Which edges of a piece are open cracks is asked only beside an edge now, both of its warps come from one noise (`nI3b`), and the pale boulder, which has no plates, leaves it out. Noise per call: 7 or 10 hashes for 12, with
+the same look. Ledge falls' `chips` is written the same way.
+
+
 ### Hard grey rock in a sunny gorge (v135)
 
 Ledge falls after two of the owner's own photos, [gorge-ledge-sharp](../films/our-own/gorge-ledge-sharp.jpg) and [gorge-ledge-wide-blurred](../films/our-own/gorge-ledge-wide-blurred.jpg): water between two great grey boulders at noon, a slope of
