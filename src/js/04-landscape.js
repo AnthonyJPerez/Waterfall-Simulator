@@ -303,7 +303,7 @@ void main(){ vec2 M=vec2(textureSize(uE,0)), p=vUV*M-0.5, i=floor(p), f=p-i, m=v
   const earthOp = op => { if (!EAR) return; const pile = op[0] === 'p'; if (!pile && !eaOn) return; const m = pile ? 1 : op[0] === 'k' ? 2 : op[0] === 'd' ? op[4] < 0 ? 3 : 4 : 0; if (!m) return;
     if (!eaA) { const t = () => E.tex(SW, SH, { fmt: 'rgba32f', nearest: true }); eaA = t(); eaB = t(); eaQ = t(); eaS = E.tex(16, 16, { fmt: 'rgba32f', nearest: true }); }
     if (!eaBd) eaBd = E.tex(SW, SH, { fmt: 'r32f' }); if (!eaOn) { E.clear(eaA); eaOn = true; }
-    E.pass(pEaO, { uE: eaA, uBrush: [op[1], op[2], op[3], op[4]], uDomain: cfg.domain, uM: m }, eaB); const t = eaA; eaA = eaB; eaB = t; if (pile) eaNew = 120; };
+    E.pass(pEaO, { uE: eaA, uBrush: [op[1], op[2], op[3], op[4]], uDomain: cfg.domain, uM: m }, eaB); const t = eaA; eaA = eaB; eaB = t; if (pile) eaNew = 120; if (m === 1 || m === 3) L.earthAt = L.time; };
   const earthLook = () => { eaDue = false; eaAge = 0; E.pass(pEaT, { uE: eaA, uFine: L.terr }, L.terr2); let t = L.terr; L.terr = L.terr2; L.terr2 = t; E.pass(pEaZ, { uE: eaA }, eaB); t = eaA; eaA = eaB; eaB = t; L.rebake(true); L.terrVer = (L.terrVer || 0) + 1; };
   // after the water's steps; dt: the solver's time
   const earthTick = dt => { if (!eaOn) return; eaT += dt * Math.sqrt(eaU); if (eaT < 0.2) return; const n = Math.min(3, Math.ceil(eaT / 0.26)), h = Math.min(eaT, 0.75) / n, d = EAR[0], ns = Math.pow(d, 1 / 6) / 21.1; eaAge += eaT; L.earthLen = eaT; eaT = 0;
