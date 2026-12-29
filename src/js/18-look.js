@@ -1268,7 +1268,7 @@ void main(){ ivec2 c=ivec2(gl_FragCoord.xy);
     let SY = null; // ((v88) { m, d: the two notes; key: the view they are of; n: frames since; mix: 0 to 1 as the wind comes up })
     let PL = null; const plant = list => { if (PL) { E.freeBuf(PL.index.buf); PL = null; } if (!list) return;
       const b = PlantKit.build(list, !!window.LOWRES, cur.def.tall && cur.def.tall.eye), vh = Math.ceil(b.V.length / 4 / 1024), V = new Float32Array(1024 * vh * 4); V.set(b.V);
-      PL = { list, n: b.n, tris: b.tris, v: E.tex(1024, vh, { fmt: 'rgba32f', nearest: true }), a: E.tex(2 * b.n, 1, { fmt: 'rgba32f', nearest: true }), h: E.tex(b.n, 1, { fmt: 'rgba32f', nearest: true }), index: { buf: E.buf(b.I.byteLength, 'INDEX COPY_DST'), n: b.I.length }, src: null, ver: -1, at: (window.PNW_AT = (window.PNW_AT || 0) + 1) };
+      PL = { list, A: b.A, n: b.n, tris: b.tris, v: E.tex(1024, vh, { fmt: 'rgba32f', nearest: true }), a: E.tex(2 * b.n, 1, { fmt: 'rgba32f', nearest: true }), h: E.tex(b.n, 1, { fmt: 'rgba32f', nearest: true }), index: { buf: E.buf(b.I.byteLength, 'INDEX COPY_DST'), n: b.I.length }, src: null, ver: -1, at: (window.PNW_AT = (window.PNW_AT || 0) + 1) };
       E.put({ texture: PL.v.g }, V, { bytesPerRow: 1024 * 16, rowsPerImage: vh }, [1024, vh]); E.put({ texture: PL.a.g }, b.A, { bytesPerRow: 2 * b.n * 16, rowsPerImage: 1 }, [2 * b.n, 1]); const ib = PL.index.buf; E.inOrder(() => E.gpu.queue.writeBuffer(ib, 0, b.I)); };
     if (window.PLANTS !== 0) plant(cur.def.wood ? [...((window.PNW_SCENES || {})[cur.def.plants] || []), ...cur.def.wood] : (window.PNW_SCENES || {})[cur.def.plants]); S.plant = plant; // (S.plant(list): plants changed while the page runs, for tuning)
     S.plants = () => PL; // the trunks that stand there, [x, z, how thick, ...] in scene units, for the echo of the place (14b-echo.js). A tree that is a picture gives its height: it is 50 times as tall as thick
@@ -3832,7 +3832,7 @@ var<workgroup> fl: array<u32, 64>;
     // ((v139) the bounced light, see pBlS: B.i the next step of a run (-1: none), 16 steps of 4 directions on a phone, 8 on a desktop. The first time all at once, and twice, so that light which has bounced twice is in it; later runs start from the
     // light there is, which brings the second bounce by itself. A run that ends moves SM.pz on, and the kept ground goes over to the new light with its rounds
     const bounced = function (U, on) { const B = SM.bl, A = B ? B.k : [1, 0, 0]; U.uSunA = [...A, 0]; if (!B || !on || !L.alb) return;
-      const N = window.LOWRES ? 64 : 128, steps = 16, t = L.time, key = [SM.key, U.uSunT, U.uAmbT, U.uLt[0], U.uLt[1], U.uLt2[0], U.uLt2[1], U.uGnd, K.blP, U.uPlN, SM.turn].join(); if (B.done) U.uSunA[3] = K.bl;
+      const N = window.LOWRES ? 64 : 128, steps = 16, t = L.time, key = [SM.key, SM.bk, U.uSunT, U.uAmbT, U.uLt[0], U.uLt[1], U.uLt2[0], U.uLt2[1], U.uGnd, K.blP, U.uPlN, SM.turn].join(); if (B.done) U.uSunA[3] = K.bl;
       if (B.flow !== L.flow) { B.due = B.flow == null ? [t + 10] : [t + 4, t + 15]; B.flow = L.flow; } if (B.due.length && t >= B.due[0]) { B.due.shift(); B.key = ''; } // (the water has come to another height)
       const V = { uBlN: [B.w, B.h], uBlP: K.blP }, one = () => { if (B.i === 0) E.pass(pBlS, Object.assign({ uAlb: L.alb, uState: L.state.a, uSimB: L.simB }, V, U, PL ? { uPA: PL.a, uPH: PL.h } : {}), [B.s, B.p]);
         E.draw({ p: pBlG, U: Object.assign({ uBs: B.s, uBp: B.p, uBk: [B.i * N / steps, N / steps, N] }, V, U), target: B.b, blend: 'add', clear: B.i ? null : [0, 0, 0, 0] }); if (++B.i < steps) return false;
@@ -3841,6 +3841,19 @@ var<workgroup> fl: array<u32, 64>;
       if (!B.done) { for (let k = 0; k < 2; k++) { B.i = 0; while (!one()); } } else if (one()) SM.pz = (SM.pz || 0) + 1; };
     // (v75c) the sun map: drawn when the ground has changed, at most twice a second while it is being edited, on a phone less often
     let SM = null;
+    // the part of the sun's map that a change of the ground within the box b can reach, in its cells: the light of the sky looks 103 cells round (pSunH), the soft edge 16 (pSunW), and a shadow falls away from the sun
+    // as far as from the greatest height the scene has down to 0, or, once it is known, from the highest ground in the box down to the lowest there is (SM.top, read back after each whole map: 16 x 16 fields of the water's
+    // bed). A plant that stands in the box goes up and down with its ground: its leaves (up: draw them anew) and its own shadow come with it
+    const TOPH = +(/#define MAXH ([\d.]+)/.exec(cfg.glsl) || [0, 3])[1];
+    const sunPart = function (b, D, leaves, v) { const [X, Z, w, h] = SM.R, [n, m] = SM.n, kx = n / w, kz = m / h, r = [1e9, 1e9, -1e9, -1e9]; let up = false;
+      const add = (x0, z0, x1, z1, H, c) => { const sx = -D[0] / D[1] * H, sz = -D[2] / D[1] * H; r[0] = Math.min(r[0], (x0 - X) * kx - c, (x0 + sx - X) * kx - 20); r[1] = Math.min(r[1], (z0 - Z) * kz - c, (z0 + sz - Z) * kz - 20); r[2] = Math.max(r[2], (x1 - X) * kx + c, (x1 + sx - X) * kx + 20); r[3] = Math.max(r[3], (z1 - Z) * kz + c, (z1 + sz - Z) * kz + 20); };
+      let H = TOPH, T = SM.top; if (T && T.v !== v) { const g = L.movedSince(T.v); if (g) { T.up += g[4]; T.v = v; } else T = SM.top = null; }
+      if (T) { const q = (a, d) => Math.max(0, Math.min(15, Math.floor(a / d * 16))), D = cfg.domain; let t = -1e9; for (let j = q(b[1], D[1]); j <= q(b[3], D[1]); j++) for (let i = q(b[0], D[0]); i <= q(b[2], D[0]); i++) t = Math.max(t, T.a[16 * j + i]); H = Math.min(H, t + T.up - T.low + 0.05 / (cfg.unit || 1)); }
+      add(b[0], b[1], b[2], b[3], H, 125);
+      if (PL && K.plants > 0) for (let i = 0, A = PL.A; i < PL.n; i++) { const x = A[8 * i], z = A[8 * i + 1], R = 1.6 * A[8 * i + 2]; if (R > 0 && A[8 * i + 7] < 0.5 && x > b[0] && x < b[2] && z > b[1] && z < b[3]) { up = leaves; add(x - R, z - R, x + R, z + R, H + A[8 * i + 3], 20); } }
+      const x = Math.max(0, Math.floor(r[0])), y = Math.max(0, Math.floor(r[1])), sc = [x, y, Math.min(n, Math.ceil(r[2])) - x, Math.min(m, Math.ceil(r[3])) - y]; return [sc[2] > 0 && sc[3] > 0 ? sc : null, up]; };
+    const highest = () => { const v = L.terrVer || 0, t = L.simB, w = t.w, h = t.h; if (SM.top && SM.top.v === v || SM.topAsk) return; SM.topAsk = true; const M = SM;
+      E.read(t, w, h, b => { const a = new Float32Array(256).fill(-1e9); let low = 1e9; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const y = b[4 * (j * w + i)], k = 16 * Math.floor(j / h * 16) + Math.floor(i / w * 16); if (y > a[k]) a[k] = y; if (y < low) low = y; } M.topAsk = false; M.top = { a, low, v, up: 0 }; }, () => { M.topAsk = false; }); };
     const sunMap = function (U) {
       U.uPlN = 0; if (PL && K.plants > 0) { const v = L.terrVer || 0, nu = PL.src !== L.terr.g || PL.ver !== v;
         // ((v121) how far each plant lies over: once a second for half a minute after the flow or the ground has changed, as the water gets there, the page asks what the water would do (PL.hw, read back),
@@ -3867,10 +3880,20 @@ var<workgroup> fl: array<u32, 64>;
       { const on = PL && K.plants > 0 && K.leafSh > 0 && PlantKit.tex, D = U.uSunD, kx = D[0] / D[1], kz = D[2] / D[1], Y = (L.maxH || 2) + 1 / (cfg.unit || 1), x = -kx * Y, z = -kz * Y, w = [SM.R[0] + Math.min(0, x), SM.R[1] + Math.min(0, z), SM.R[2] + Math.abs(x), SM.R[3] + Math.abs(z)];
         U.uLsR = w; U.uLsK = [on ? 1 : 0, 2 * Y]; const kk = on ? [PL.at, PL.ver, PL.src && PL.src.label, PL.turn, D.join()].join() : '', kg = on ? [PL.at, PL.turn, D.join()].join() : ''; // ((v139) kg: all but the ground)
         if (on && !SM.ls) { const n = window.LOWRES ? 1536 : 2048, a = Math.max(w[2], w[3]); SM.ls = E.tex(Math.round(n * w[2] / a), Math.round(n * w[3] / a), { fmt: 'r16f', depth: true, nearest: true, pic: true }); }
-        if (SM.ls) U.uLs = SM.ls; if (SM.lsK !== kk && (SM.lsG !== kg || !SM.src || performance.now() - SM.at > (window.LOWRES ? 1200 : 500) || window.SUN_WAIT === 0)) { SM.lsK = kk; SM.lsG = kg; /* ((v139) while a tool or the water moves the ground both maps of the sun wait their half second; they were drawn in every picture) */ if (SM.src) SM.soft = SM.turn !== (PL && PL.turn); SM.turn = PL && PL.turn; SM.src = null; if (on) E.draw({ p: pPlS, U: Object.assign({ uPV: PL.v, uPH: PL.h, uPA: PL.a, uPC: PlantKit.tex.col }, U), target: SM.ls, clear: [-1000, 0, 0, 1], clearDepth: true, depth: 'less', depthWrite: true, index: PL.index }); } }
-      U.uSunR = SM.R; U.uLt3 = [K.sunSoft, SM.e, K.canX, K.canZ];
-      const v = L.terrVer || 0, now = performance.now();
-      if ((SM.src !== L.terr.g || SM.ver !== v || SM.sun !== U.uSunD.join()) && (!SM.src || now - SM.at > (window.LOWRES ? 1200 : 500))) { const sc = [0, 0, ...SM.n]; E.draw({ p: pSunH, U: Object.assign({ uSunQ: window.LOWRES ? 8 : 16, uSunN: SM.n }, U, PL ? { uPA: PL.a, uPH: PL.h } : {}), target: SM.t0 || SM.t, sc: SM.t0 ? null : sc }); if (SM.t0) E.draw({ p: pSunW, U: Object.assign({ uT: SM.t0, uSunN: SM.n }, U), target: SM.t, sc: SM.bl ? sc : null }); if (SM.soft && SM.ver === v && SM.sun === U.uSunD.join()) SM.pz = (SM.pz || 0) + 1; else SM.key = now; SM.soft = false; SM.src = L.terr.g; SM.ver = v; SM.at = now; SM.sun = U.uSunD.join(); }
+        if (SM.ls) U.uLs = SM.ls; const v = L.terrVer || 0, now = performance.now(), sun = D.join(), WAIT = window.LOWRES ? 1200 : 500;
+        // ((v139) a held tool and earth on its way move the ground in every picture. The whole map in every picture was the dearest part of it (3 ms in the gravel stream at 1920 x 1080), and a map every half second showed: a patch of
+        // stones went dark from one picture to the next. Now it follows in every picture, but only where the change can reach (sunPart), and once the ground has been still for the wait, the whole map is drawn once more, for what
+        // no box knows (a plant whose foot has come under water); the bounced light starts then too. window.SUN_WAIT = 0: the whole map in every picture, as up to version 138)
+        const near = SM.src && SM.ver !== v && SM.lsG === kg && SM.sun === sun && window.SUN_WAIT !== 0 && L.movedSince ? L.movedSince(SM.ver) : null, last = !near && SM.near > 0 && SM.ver === v && now - SM.near > WAIT;
+        const leaves = () => { if (on) E.draw({ p: pPlS, U: Object.assign({ uPV: PL.v, uPH: PL.h, uPA: PL.a, uPC: PlantKit.tex.col }, U), target: SM.ls, clear: [-1000, 0, 0, 1], clearDepth: true, depth: 'less', depthWrite: true, index: PL.index }); };
+        const draw = sc => { const all = [0, 0, ...SM.n]; E.draw({ p: pSunH, U: Object.assign({ uSunQ: window.LOWRES ? 8 : 16, uSunN: SM.n }, U, PL ? { uPA: PL.a, uPH: PL.h } : {}), target: SM.t0 || SM.t, sc: sc || (SM.t0 ? null : all) }); if (SM.t0) E.draw({ p: pSunW, U: Object.assign({ uT: SM.t0, uSunN: SM.n }, U), target: SM.t, sc: sc || (SM.bl ? all : null) }); };
+        U.uSunR = SM.R; U.uLt3 = [K.sunSoft, SM.e, K.canX, K.canZ];
+        if (near) { const [sc, up] = sunPart(near, D, on, v); if (up) leaves(); if (sc) draw(sc); SM.lsK = kk; SM.src = L.terr.g; SM.ver = v; SM.near = now; }
+        else if (last) { leaves(); draw(); SM.pz = (SM.pz || 0) + 1; SM.bk = now; SM.near = 0; SM.at = now; highest(); }
+        else {
+          if (SM.lsK !== kk) { SM.lsK = kk; SM.lsG = kg; if (SM.src) SM.soft = SM.turn !== (PL && PL.turn); SM.turn = PL && PL.turn; SM.src = null; leaves(); }
+          if ((SM.src !== L.terr.g || SM.ver !== v || SM.sun !== sun) && (!SM.src || now - SM.at > WAIT)) { draw(); if (SM.soft && SM.ver === v && SM.sun === sun) SM.pz = (SM.pz || 0) + 1; else SM.key = now; SM.soft = false; SM.src = L.terr.g; SM.ver = v; SM.at = now; SM.sun = sun; SM.near = 0; if (window.SUN_WAIT !== 0) highest(); }
+        } }
       U.uSunH = SM.t; bounced(U, blOn);
       if (!SM.leaf) { SM.leaf = E.tex(1024, 1024, { fmt: 'rgba8', repeat: true, mips: true }); E.pass(pLeaf, {}, SM.leaf); E.genMips(SM.leaf); }
       U.uLeaf = SM.leaf; U.uCan = [K.light > 0.5 ? K.canK : 0, K.canC, K.canW, K.canS];
