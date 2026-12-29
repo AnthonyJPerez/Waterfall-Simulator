@@ -1068,8 +1068,8 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   // They push nothing, so the solver takes no notice of them. They share a number with the mark of whether there is any k: 1 and their energy where there is, their energy below 0 where there is none.
   // uTail 0: no eddies.
   // ((v136) The shortcut for calm water looked only at the one cell its water comes from. Water that runs less than half a cell a step comes from its own cell, so eddies never got into water that had none: they
-  // ended in a line wherever it ran slower than 0.7 m/s at 60 pictures a second in Ledge falls (cells of 2.3 cm), and 0.53 at 15, where the steps are longer. Eddies make foam collapse, so foam reached further at
-  // 60 than at 15. Now a cell also counts as not calm when one of its four neighbours has eddies; those are read anyway. uTail 1: as before)
+  // ended in a line wherever it ran slower than 0.7 m/s at 60 pictures a second in Ledge falls (cells of 2.3 cm), and 0.53 at 15, where the steps are longer. Eddies make foam collapse, so in the map foam lay thicker
+  // there at 60 than at 15; on film no difference could be measured. Now a cell also counts as not calm when one of its four neighbours has eddies; those are read anyway. uTail 1: as before)
   const TK_C = 0.6, TK_BODY = `
   uniform sampler2D uTk; uniform float uTail; float eK(vec4 t){ return max(t.g-1.,-t.g); }
   vec2 jet(vec2 u, float k){ return u*sqrt(1.+2.*k/max(dot(u,u),1e-6)); }
