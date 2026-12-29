@@ -280,7 +280,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   function say(t, ms) { hint.textContent = t; hint.classList.remove('quiet'); clearTimeout(hintTimer); if (ms !== 0) hintTimer = setTimeout(() => hint.classList.add('quiet'), ms || 6000); }
   function setTool(t) {
     if (t === 'dive') { if (tool !== 'look') setTool('look'); if (DV.on && !DV.at.back) DV.up(); else DV.go(); return; } if (t !== 'look') DV.up(); // ((v105))
-    if (t !== tool) endStroke(); // ((v64) a stroke is one tool's)
+    if (t !== tool) { endStroke(); touch = null; } // ((v64) a stroke is one tool's)
     tool = t; for (const b of document.querySelectorAll('#tools button')) if (b.dataset.tool !== 'dive') b.setAttribute('aria-pressed', String(b.dataset.tool === t));
     canvas.classList.toggle('tool', t !== 'look'); $('size').classList.toggle('idle', !SIZED(t)); ringFor(1600); if (!DV.on) say(hintOf(t));
   }
@@ -292,7 +292,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // ((v104) the slider's place p, 0 to 2, and the flow it stands for: p itself up to the middle, then FLOW_TOP^(p - 1))
   const FLOW_TOP = window.FLOW_TOP || 4, flowOf = p => p <= 1 ? p : Math.pow(FLOW_TOP, p - 1), placeOf = f => f <= 1 ? f : 1 + Math.log(f) / Math.log(FLOW_TOP);
   $('flow').addEventListener('input', e => { if (fr) endFreshet(false); if (cur) { cur.L.flow = flowOf(+e.target.value); if (cur.def.lps) { const q = cur.def.lps(cur.L.flow); say('Flow: ' + q.toFixed(q < 3 ? 2 : q < 100 ? 1 : 0) + ' litres a second.', 1500); } } });
-  const ptrs = new Map(); let rockAt = null, rockLeft = 0; let mode = '', act = null, pending = null, g0 = null, lastDig = 0, raked = null;
+  const ptrs = new Map(); let rockAt = null, rockLeft = 0; let mode = '', act = null, touch = null, pending = null, g0 = null, lastDig = 0, raked = null;
   window.CREEK_BUSY = () => mode === 'tool'; // ((v84) a ground tool is held)
   function ndcOf(x, y) { const r = canvas.getBoundingClientRect(); return [((x - r.left) / r.width - 0.5) * (r.width / r.height), 0.5 - (y - r.top) / r.height]; }
   function pan(dx, dy) {
@@ -308,9 +308,9 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     if (ptrs.size === 1) {
       if (e.button === 2 || e.button === 1) mode = 'pan';
       else if (tool === 'look' || e.shiftKey) mode = 'orbit';
-      else { mode = 'tool'; act = [e.clientX, e.clientY]; pending = tool === 'rock' || tool === 'pebbles' || tool === 'log' ? tool : null; if (pending) { rockAt = [e.clientX, e.clientY]; rockLeft = 120; } }
+      else { mode = 'tool'; act = [e.clientX, e.clientY]; touch = tool === 'pour' || GROUND[tool] ? { at: act, left: 120 } : null; pending = tool === 'rock' || tool === 'pebbles' || tool === 'log' ? tool : null; if (pending) { rockAt = [e.clientX, e.clientY]; rockLeft = 120; } }
     } else if (ptrs.size === 2) {
-      mode = 'gesture'; act = null; pending = null; const p = [...ptrs.values()];
+      mode = 'gesture'; act = null; pending = touch = null; const p = [...ptrs.values()];
       g0 = { d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), mx: (p[0][0] + p[1][0]) / 2, my: (p[0][1] + p[1][1]) / 2 };
     }
   });
@@ -357,7 +357,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   const reach = t => { const k = cur.def.rock; return GROUND[t] ? k * BRUSH[brushK].k : t === 'rock' ? 1.05 * k * RKK() : t === 'log' ? 10 * LOG_R[brushK] * k : 6.4 * PEB_R[brushK] * k; };
   function paintRing(view, hit) { // (hit: this picture's own answer, if a stroke has one)
     const now = performance.now(); let show = SIZED(tool) && !DV.on && window.TOOL_RING !== 0;
-    if (show && !hit && !pending && (mode === '' && hover || ringAsk > 0 || now < ringTill)) hit = cur.water.pick(view, ndcOf(...(hover || midView())));
+    if (show && !hit && !pending && !touch && mode !== 'tool' && (mode === '' && hover || ringAsk > 0 || now < ringTill)) hit = cur.water.pick(view, ndcOf(...(hover || midView())));
     if (hit) { ringAt = hit; ringSeen = now; if (ringAsk > 0) { ringAsk = 0; ringTill = now + ringMs; } } else if (ringAsk > 0) ringAsk--; show = show && ringAt && now - ringSeen < 300;
     if (show) { const m = E.lookAt(view.eye, view.target), r = reach(tool), to = [], at = ringAt;
       for (let i = 0; i < 48; i++) { const a = i * Math.PI / 24, x = at[0] + r * Math.cos(a) - view.eye[0], y = at[1] - view.eye[1], z = at[2] + r * Math.sin(a) - view.eye[2], f = x * m[6] + y * m[7] + z * m[8];
@@ -1031,13 +1031,17 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
     } else if (pending && rockAt) { // ((v105) a handful of pebbles, a log)
       const hit = cur.water.pick(view, ndcOf(rockAt[0], rockAt[1]), true);
       if (hit) { spot = hit; loose(pending, hit[0], hit[2], true); pending = null; rockAt = null; } else if (--rockLeft <= 0) { pending = null; rockAt = null; }
-    } else if (mode === 'tool' && act) {
-      const hit = spot = cur.water.pick(view, ndcOf(act[0], act[1]));
+    } else if (mode === 'tool' && act || touch) {
+      // a stroke starts where the finger came down, and waits for that spot's own answer, as a rock does. An answer for another spot will do from then on, if it is
+      // recent; before, the last one may be the ring's, from the middle of the view. A tap too short for its answer still gets its dab
+      const p = touch ? touch.at : act, hit = spot = cur.water.pick(view, ndcOf(p[0], p[1]), !!touch), tap = touch && mode !== 'tool';
+      if (hit) touch = null; else if (touch && --touch.left <= 0) touch = null;
       if (hit) {
         if (tool === 'pour' && cur.S && cur.S.por && LOOKS.simple) cur.S.por.at(hit[0], hit[1], hit[2]); // ((v103))
         else if (tool === 'pour') { L.pour[0] = hit[0]; L.pour[1] = hit[2]; L.pour[2] = 0.2; L.pour[3] = 0.9; }
         else if (GROUND[tool] && now - lastDig > 90) { dab(tool, hit[0], hit[2]); lastDig = now; // ((v64) Dig, Pile, Pack, Smooth: one stroke)
           const u = L.cfg.unit || 1, d = 2 * stroke[1] * u, side = heardAt(view, hit)[1], deep = (hit[3] || 0) * u; if (tool === 'smooth') raked = [1.5, 1, side, 0.6 * Math.min(1, 2 * deep / d), now + 200]; else WaterSound.work(tool, d, side, deep); }
+        if (tap) endStroke();
       }
     }
     paintRing(view, spot);
