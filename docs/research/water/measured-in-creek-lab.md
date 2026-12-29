@@ -1059,6 +1059,9 @@ notched. In still water levels none of these faults show.
   carried 34 on average, 21 to 229 at their peaks, growing with the flow to the 0.42 (Alexandrov, Laronne and Reid 2003). `K.silt` first number 22 (16 before): 6 at three times the usual force on the bed, 11 at 24 times
   the usual flow. With 14 the wave's foam had 1.7 times as much red as blue and no longer stood out from the water.
   Foam sends light back by about 300 a metre of its own thickness, however white it looks; the rule had let that grow with its whiteness.
+- **The front of a flood is a rim of froth** (`window.FRONT = 0` as before). A wall of water ran down a dry bed as smooth as glass, because only jumps took in air: slow deep water that fast water runs into. A front over dry ground has nothing ahead
+  of it. Surges down a rough flume hold 46% air in their first 0.4 m, 35% in the next, 30% after that (Chanson 2004); on film the pale rim is one or two hands wide. A front is found by where its water goes: less than a quarter of what runs through a place
+  arrives within three depths ahead, though what is there neither stands as high nor drops away. Water that runs steadily has no such place.
 - **A boulder's splash is glass that tears, not white cloth.** The white rags of version 138 stood as one flat sheet like torn paper. Two slow films (a stone into a shallow brook, Pexels 4174020; a big rock into deep water, 4510319) show the order: a clear
   wrinkled curtain, nearly upright; round holes open in it from below and grow until only a net of strings is left; the strings break into lumps and drops, which rain down for longer than the curtain stood; white only in the middle and where water lands again.
   So the sheet starts clear (up to 8 cm long scales of its wrinkles), one hole a cell opens between a fifth and four fifths of its life, and the rest is strings. A good part of the water goes up as lumps, up to 5% of the rock's radius: the same
