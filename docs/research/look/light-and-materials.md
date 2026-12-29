@@ -919,6 +919,15 @@ What the film has and ours had not:
   at 1 dot by dot, so the mean of the four came out too low: 0.86 on a slope of 60 degrees where 0.99 is right. While the ground is redrawn only half of the looks are taken, and the whole picture dimmed for a moment, by 2 to 5 of 100.
 - Rule: a cut that makes values one-sided comes after the averaging.
 
+### Corner shading from distances in 16 bits (v136)
+
+- The shading in corners works out how a dot's surface leans, and what stands above its horizon, from the distances of the dots round it. Those distances lie in the ground picture's fourth number, a 16-bit float: it has 1,024 steps between 1 and 2,
+  between 2 and 4, between 4 and 8, so a step is 1/256 of a unit at distance 7 and 1/128 at distance 9. A dot of the picture is only 0.004 units wide there. Two dots side by side on a smooth table had the same distance or one a whole step farther, and the lean was a guess.
+- On Desk fountain's table that was a weave of dots that began along a line, at distance 8 exactly. Beyond that line neighbouring dots differed by 4.9 of 255, without the shading by 0.2. In every scene smooth ground was too dark as well, most just beyond 2, 4, 8 and 16 units: 0.87 of its light where nothing stands near it.
+- The lean now comes from the dots four apart on both sides, where the two halves lie in one line as near as such steps can tell; at an edge it comes from the nearer neighbour, as before. The looks along the ground start 0.0008 of the distance nearer to the eye, one step, so a rounded distance no longer
+  counts as a wall. On a bare plane, worked out in numbers: 0.996 of its light in place of 0.846 beyond 8 units, and a quarter of the spread from dot to dot.
+- `K.aoW` is how many dots apart the lean is taken; 0: as before.
+
 ### Foam in the sun has light and dark in it (v131)
 
 - **The foot of a sunlit fall was flat white.** Not because there was too much white, but because nothing in it was grey. Brightness inside the foam at a fall's foot, films and ours scaled to the same size (0 to 255; the darkest 5 % up to
