@@ -928,6 +928,26 @@ What the film has and ours had not:
   counts as a wall. On a bare plane, worked out in numbers: 0.996 of its light in place of 0.846 beyond 8 units, and a quarter of the spread from dot to dot.
 - `K.aoW` is how many dots apart the lean is taken; 0: as before.
 
+### Five things that looked least real (v136)
+
+Every scene's first view was laid beside its film, and the worst parts were cured one by one.
+
+- **Stoneware has no mirror.** Desk fountain's bowl was glazed: the mirror image in it had saw-toothed edges, like stickers on clay. Films [2089448](https://www.pexels.com/video/2089448/) and [4163900](https://www.pexels.com/video/4163900/)
+  show rough tan stoneware and a matt black bowl. Now it is fired clay without a glaze, worked out dot by dot: a fine grain, a dark burnt band under the rim, pale ash in it, a thrown wall that bellies out a little.
+- **A tree at 5 to 15 m is made of twigs, not of a picture.** A picture of a whole conifer is 1,000 dots high; ten metres of it fill the screen and become a smear, with a bare orange trunk down the middle. A conifer now has 13 to 17 tiers of
+  hanging boughs, each one or two sprays of needles at their real size (0.6 to 1.5 m), dark within and light at the tips; a broadleaf tree has 17 to 24 heads of twigs along rising limbs. Only what faces the eye is built: 150 to 400 triangles a tree.
+  Light has to go by the whole crown as well as by the twig, or a tree falls apart into balls of different greens.
+- **A pond doesn't end where the grid does.** Behind Dribbly stream's gap the water stopped at a bank a metre from the eye. In film [57400](https://www.pexels.com/video/57400/) it goes on under loose leaves. The ground beyond the plot is now a shallow pond
+  and a bank of leaves (`OUT_GROUND`, `OUT_POND`), its water the still water of the edge (`outS`). Leaves that lie on it are seen almost along their face, so litter on a slope is laid in the slope's upright plane, where leaves show their shape.
+  The shore is no steeper than 30 degrees, because steeper ground passes for rock. Water out there mirrors the bank, not the sky: the look goes over it at five degrees, so a mirrored ray meets the shore a few centimetres up (`outMirror`).
+- **A scan of "bark" can be a scan of old planks.** The redcedars' bark had white and pale blue flakes: paint. Real redcedar bark is long flat strips, 2 to 4 cm wide, that shred at their edges, with dark furrows between them that wander and meet. A first
+  try cut the furrows out of a stretched noise in space: where a trunk's foot widens they closed into loops, like contour lines on a map. Now the strips are counted round the trunk, 19 in 80 cm and 56 finer ones, and each furrow wanders, opens and closes by
+  a random row of its own along the height; a strip is made of pieces one over the other that end in shreds. `K.bark` 0: the scan.
+- **Moss ends shoot by shoot.** In film 6406672 the moss on a boulder thins out over a hand's width. Ours ended along the line of the colour map, like a mat. Now the edge zone is as wide as the map read four levels coarser, and in it grain of 6 and 3 mm decides
+  dot by dot; down a steep side tufts of three sizes are left. `K.mosN` 0: as before.
+- **A ledge the water runs over is low and broken.** Every other block of Rock shoals' main ledge stood 15 cm above its neighbour, so three bare boxes with square corners filled the front. In film [5580682](https://www.pexels.com/video/5580682/) nearly all of the
+  edge is wet and hardly any corner is square. The blocks now differ by 2 to 4 cm, are worn round at the joints, and the lower half of the ledge has joints of its own, a hand to two farther out.
+
 ### Foam in the sun has light and dark in it (v131)
 
 - **The foot of a sunlit fall was flat white.** Not because there was too much white, but because nothing in it was grey. Brightness inside the foam at a fall's foot, films and ours scaled to the same size (0 to 255; the darkest 5 % up to
