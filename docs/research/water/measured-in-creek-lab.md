@@ -993,7 +993,12 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   of clay; creases of noise, bent worms all of one size, like minced meat from near; round balls, like bubbles; clods in
   two cells of five, like granola; soil between the clods as dark as a hole, like terrazzo; lumps each of one light all over, like wet pebbles. So grains of 1.5 and 3 mm, up to half lighter and darker, lie on the lumps now, and a second,
   finer bend makes their outlines uneven.
-- **Still open:** from near, the ground of a breaking dam sinks in steps, about every 0.6 s, at most 6 dots at once.
+- **Earth moves in every picture** (`window.EARTH_EASE` = 0 as before). A film of piling looked choppy although its pictures were even: Pile laid 13 mm at once every 90 ms, and the ground that is drawn followed the water's map of the loose
+  earth only every half a second, 6 dots at a time while a dam broke. Now (1) the tool gives a little earth in each picture (`L.grow`, for all ground tools), (2) the drawn ground takes over what the water has moved with a time of 0.15 s, (3) a fresh
+  heap slides to its slope 75 times a second instead of in jumps of a fifth of a second. Colour and light of the ground are made anew only around the place that moves, and for the whole ground once at the end.
+- **Grains fall from the hand** (`window.GRAINS` = 0: none). Up to 24 crumbs a picture, 1.5 to 8 mm wide for a tool of 8 cm (never over 4 cm), drop 20 to 40 cm, hop, roll a little way down the heap and sink into it. The least fall takes the fifth
+  of a second that the heap waits before it grows, so the first ones land as it starts. Where each one is follows from when it was let go, so nothing is kept but 48 lines of where the hand was. **Failed:** crumbs with a smooth outline, stretched by
+  a shutter of 1/250 s, which looked like river pebbles; and noting where the hand is when a picture is drawn, which is not once a step.
 
 ## When the flow changes: floods, dropped boulders, dams (for version 138)
 
