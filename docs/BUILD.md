@@ -220,6 +220,9 @@ in 39 ms instead of 43 when it did nothing else, and with the page running it ne
 With loose things in view the water has to look through to them, so they belong in layer 0 of the picture (see "The water in four passes"). They were drawn onto a copy of the kept ground and copied into layer 0 afterwards. Now
 the ground is put into layer 0 and the things are drawn onto it in the same pass (`bdG`), which saves two copies of the whole picture for as long as a single pebble is in view. Where the ground isn't kept, it goes as before.
 
+Timed on a phone, Ledge falls at 720 wide with 140 things, page running: 48.1 ms a picture the old way, 46.7 now, quicker in each of four rounds; with none of them drawn it was no quicker than that. So a heap costs next to nothing now with a
+still view.
+
 `window.BD_HULL = 0`, also while the page runs, goes back to the old way. `window.BD_HULL = 2` puts a frame as large as the picture round each and looks for all of them: nothing can be cut off, so a new shape can be
 checked against it, best from many places among the things. That found two faults that the views of the scenes did not show:
 
@@ -279,6 +282,9 @@ creek 30 to 45 ms a picture on top of 40. But most of that ground was in the las
 
 Only the view may have changed: after an edit, a new size or a plant that moved, the picture is painted anew. `window.GROUND_RE = 0`, also while the page runs, does that always, and `-1` draws the ground before the plants as well, as up to version 133. Whatever is put into the ground's shader and changes by
 itself, with the time say, would lag by four pictures on average and at most about seven while the view moves.
+
+Timed on a phone, Ledge falls at 720 wide, page running, a picture every: 51 ms with the view still, 89 turning with all of it painted anew, 70 as it is now; it was quicker in each of five rounds. Of the ground's 37 ms in such a picture 23
+are left: about 5 for the plants, 7 for the dots painted anew, 1 for `pRe`, 2 for the hollows' shade, the rest for sky, rings and what is only handed on.
 
 ## Checking the look
 
