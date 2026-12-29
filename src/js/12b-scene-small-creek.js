@@ -120,7 +120,7 @@ vec4 pieces(vec3 q, float L, vec3 n, vec3 l, vec2 k, float s, float w, out float
   vec3 d=on*(1.-smoothstep(0.25*w,w,e)); c=max(d.y,max(d.x,d.z)); } return vec4((r.x-0.5)*A+(r.y-0.5)*B+(r.z-0.5)*l,r.w); }
 vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*110.,0.,1.), fc=clamp(2.-px*240.,0.,1.);
   vec2 bo=(q.xz-vec2(3.96,4.36))/vec2(0.92,0.80); float gn=smoothstep(1.25,1.0,dot(bo,bo)); // (the great boulder is another rock: gneiss, worn round, with no plates)
-  vec3 b1=nI2(q.xz*0.9+5.), b2=nI2(q.xz*3.1+19.), l=normalize(vec3(0.30+0.50*0.9*b1.y,1.,-0.25+0.50*0.9*b1.z)); float L=q.y+0.30*q.x-0.25*q.z+0.50*b1.x+0.03*b2.x, sn=length(cross(n,l)), st=smoothstep(0.25,0.75,sn); vec3 p=vec3(q.x,L,q.z);
+  vec3 b1=nI2(q.xz*0.9+5.), b2=nI2(q.xz*3.1+19.), l=normalize(vec3(0.30+0.26*0.9*b1.y,1.,-0.25+0.26*0.9*b1.z)); float L=q.y+0.30*q.x-0.25*q.z+0.26*b1.x+0.022*b2.x, sn=length(cross(n,l)), st=smoothstep(0.25,0.75,sn); vec3 p=vec3(q.x,L,q.z);
   float ca=0., cb=0.; vec4 A=vec4(0.,0.,0.,0.5), B=A; if(gn<1.) A=pieces(q,L,n,l,vec2(3.2,9.),3.,0.010+px,ca); if(gn<1. && fb>0.) B=mix(B,pieces(q,L,n,l,vec2(9.,30.),11.,0.005+px,cb),fb); cb*=fb; ca*=0.25+0.75*smoothstep(0.15,0.55,sn); /* (a face that lies along the layers cuts them like a map its contour lines: hardly any crack shows there) */
   vec4 a=noised3(p*vec3(9.,17.,9.)+3.), c=vec4(0.5,0.,0.,0.); if(fc>0.) c=mix(c,noised3(p*vec3(60.,130.,60.)+1.),fc);
   float sa=a.x>0.5 ? -1. : 1., ha=1.-2.*abs(a.x-0.5), big=nI3(q*vec3(1.9,2.6,1.9)+11.), pl=(1.-gn)*(0.30+0.70*smoothstep(0.35,0.65,nI3(q*vec3(1.4,1.1,1.4)+29.))); // (pl: some blocks are nearly whole, others fall apart)
