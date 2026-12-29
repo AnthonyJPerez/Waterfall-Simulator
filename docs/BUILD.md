@@ -226,6 +226,8 @@ programs that were drawn in the water's turn. A chip adds the landings up in any
 - **Every tool is one tap away, and as wide as a thumb.** On a phone held upright the dock has two rows of five, each button about 70 x 60 (on a 412-wide screen; before version 138 they were 38 to 68 x 38, one line of text each). The order says what
   belongs together: the camera's two, the four that shape the ground, the four that add something. Size, flow, flood and undo stand in the row above. All else is in the settings or in the scene picker, so that the scene keeps the room.
 - **The pictures on the ground tools show what the ground does**, not the hand tool: a hollow, a mound, a level line, a jagged line over an even one.
+- **The ring** (`paintRing`) shows where a tool works and how wide, at its true size: the ground tools' radius, a rock's own, half a log, a handful of pebbles. During a stroke it uses the stroke's own answer (`pick`) and costs nothing more. A mouse that only passes over
+  asks once a picture. A finger can't point without touching, so after a choice of tool or size the ring shows in the middle of the view for 1.6 seconds. It is a flat circle at the height of the spot, so on a steep bank it floats a little at its sides.
 - **No blur behind the panels on a phone** (`--glass`): the chip would blur the running water behind them anew for each picture. The panels are darker there instead.
 - **A button's words are its last child**, beside its picture. Set `b.lastElementChild.textContent`, not the button's own text, or the picture goes.
 - The page's own screenshot can't show the water without a graphics card, but the controls can be looked at by themselves in any browser.

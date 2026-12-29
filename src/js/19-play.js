@@ -282,7 +282,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     if (t === 'dive') { if (tool !== 'look') setTool('look'); if (DV.on && !DV.at.back) DV.up(); else DV.go(); return; } if (t !== 'look') DV.up(); // ((v105))
     if (t !== tool) endStroke(); // ((v64) a stroke is one tool's)
     tool = t; for (const b of document.querySelectorAll('#tools button')) if (b.dataset.tool !== 'dive') b.setAttribute('aria-pressed', String(b.dataset.tool === t));
-    canvas.classList.toggle('tool', t !== 'look'); $('size').classList.toggle('idle', !SIZED(t)); if (!DV.on) say(hintOf(t));
+    canvas.classList.toggle('tool', t !== 'look'); $('size').classList.toggle('idle', !SIZED(t)); ringFor(1600); if (!DV.on) say(hintOf(t));
   }
   // (how the view moves while a tool is in the hand: nothing else on the screen says so)
   const COARSE = window.matchMedia && matchMedia('(pointer: coarse)').matches, SIZED = t => t !== 'look' && t !== 'pour' && t !== 'dive';
@@ -314,7 +314,9 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       g0 = { d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), mx: (p[0][0] + p[1][0]) / 2, my: (p[0][1] + p[1][1]) / 2 };
     }
   });
+  canvas.addEventListener('pointerleave', () => { hover = null; });
   canvas.addEventListener('pointermove', e => {
+    hover = e.pointerType === 'mouse' ? [e.clientX, e.clientY] : null;
     const p = ptrs.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY;
     if (mode === 'orbit' && DV.on) DV.look(dx, dy);
@@ -346,7 +348,25 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   const GROUND = { dig: 'd', pile: 'p', pack: 'k', smooth: 'm' };
   let brushK = 1;
   const sizeBtns = [...document.querySelectorAll('#size button')], undoBtn = $('undo');
-  function setBrush(k) { brushK = clamp(k, 0, BRUSH.length - 1); sizeBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === brushK))); }
+  // ---------- the ring on the ground: where the tool in the hand works, and how wide ----------
+  // A circle round the spot, at its height, as the camera sees it. While a stroke or a tap is under way it stands where that lands. A mouse that only passes over the
+  // scene asks for its own spot; a finger can't, so after a choice of tool or size the ring shows in the middle of the view for a moment (ringFor)
+  let hover = null, ringMs = 0, ringAsk = 0, ringTill = 0, ringAt = null, ringSeen = 0; const ring = $('ring'), ringP = [...ring.children], midView = () => [cssW / 2, 0.45 * cssH];
+  function ringFor(ms) { ringMs = ms; ringAsk = 90; } // (the time runs from the first answer on; none after 90 pictures: there is only sky)
+  // how far from the spot the tool reaches, in the scene's units (for a log: half its length; pebbles: the handful)
+  const reach = t => { const k = cur.def.rock; return GROUND[t] ? k * BRUSH[brushK].k : t === 'rock' ? 1.05 * k * RKK() : t === 'log' ? 10 * LOG_R[brushK] * k : 6.4 * PEB_R[brushK] * k; };
+  function paintRing(view, hit) { // (hit: this picture's own answer, if a stroke has one)
+    const now = performance.now(); let show = SIZED(tool) && !DV.on && window.TOOL_RING !== 0;
+    if (show && !hit && !pending && (mode === '' && hover || ringAsk > 0 || now < ringTill)) hit = cur.water.pick(view, ndcOf(...(hover || midView())));
+    if (hit) { ringAt = hit; ringSeen = now; if (ringAsk > 0) { ringAsk = 0; ringTill = now + ringMs; } } else if (ringAsk > 0) ringAsk--; show = show && ringAt && now - ringSeen < 300;
+    if (show) { const m = E.lookAt(view.eye, view.target), r = reach(tool), to = [], at = ringAt;
+      for (let i = 0; i < 48; i++) { const a = i * Math.PI / 24, x = at[0] + r * Math.cos(a) - view.eye[0], y = at[1] - view.eye[1], z = at[2] + r * Math.sin(a) - view.eye[2], f = x * m[6] + y * m[7] + z * m[8];
+        if (f < 0.05 * r) { show = false; break; } // (behind the eye)
+        to.push((cssW / 2 + (x * m[0] + y * m[1] + z * m[2]) / f / view.fov * cssH).toFixed(1) + ' ' + (cssH / 2 - (x * m[3] + y * m[4] + z * m[5]) / f / view.fov * cssH).toFixed(1)); }
+      if (show) for (const p of ringP) p.setAttribute('d', 'M' + to.join('L') + 'Z'); }
+    ring.classList.toggle('on', !!show);
+  }
+  function setBrush(k) { brushK = clamp(k, 0, BRUSH.length - 1); sizeBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === brushK))); ringFor(1600); }
   setBrush(1);
   for (const b of sizeBtns) b.addEventListener('click', () => { if (!SIZED(tool)) say('This is the size of what you dig, heap up or drop. Choose a tool first.', 3000); setBrush(+b.dataset.k); });
   // what one dab of each tool is, at brush radius r: [radius, amount]. Pile raises the middle by as much as Dig lowers
@@ -386,6 +406,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   function endStroke() { if (!stroke) return; const s = stroke; stroke = null; commit(s); }
   // a rock dropped at (x, z) with the playable's seed: a stroke of its own
   const RKK = () => [0.6, 1, 1.7][brushK]; // ((v104) see patch104wc.js)
+  const LOG_R = [0.1, 0.18, 0.32], PEB_R = [0.075, 0.15, 0.28]; // (how thick a piece of wood and how big a pebble is, over def.rock)
   const ROCKH = sd => (0.8 + 0.5 * sd) * (0.6 + 0.4 * ((sd * 3.7) % 1)); // ((v99wd) height over def.rock)
   let falling = null; // ((v103) see patch103wa.js) a rock on its way down: { cur, t1 when it arrives, land }
   function dropRock(x, z, r, a, sd, fall, deep) { // (deep: of the water there, in scene units, if known)
@@ -412,7 +433,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     for (const s of l) letGo(s, false); B.rest = save; }
   function loose(t, x, z, high) { if (!cur.S || !cur.S.bod || !LOOKS.simple) return; cur.S.bod.load().catch(e => { console.warn(e); say('Stones and logs could not be loaded. Check the connection and try again.', 6000); });
     if (!cur.S.bod.room(t === 'log' ? 1 : 5)) { say(`This scene is full: it holds ${cur.S.bod.max} stones and logs. Undo takes back the last ones, and "Start this scene over" in the settings clears them all.`, 6000); return; }
-    if (falling) landRock(); seed = (seed * 7.13 + 0.37) % 1; const k = cur.def.rock, r = t === 'log' ? k * [0.1, 0.18, 0.32][brushK] : k * [0.075, 0.15, 0.28][brushK];
+    if (falling) landRock(); seed = (seed * 7.13 + 0.37) % 1; const k = cur.def.rock, r = k * (t === 'log' ? LOG_R : PEB_R)[brushK];
     const s = ['b', q(r, 1e5), t === 'log' ? q(r * (8 + 4 * seed), 1e5) : 0, q(seed, 1e6), [Math.round(x * Q4), Math.round(z * Q4)]]; letGo(s, high); if (/^Taken back/.test(hint.textContent)) hint.classList.add('quiet'); commit(s); }
   function commit(s) {
     ED.strokes.push(s);
@@ -1000,17 +1021,18 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
     const ahead = E.lap && moved === cur; let drew = ahead ? drawFrame(view, movedN, now) : false;
     // tools
     if (!(cur.S && cur.S.por && LOOKS.simple)) { L.pour[3] = 0; L.pourNew = false; L.pourV = [0, 1, 0, 0]; } if (window.TEST_POUR) L.pour.splice(0, 4, ...window.TEST_POUR); // (tests: hold a pour at a spot)
+    let spot = null; // (where on the ground the tool is at work, for the ring)
     if (pending === 'rock' && rockAt) {
       // a tapped rock keeps its own spot until the scene has answered where that is: the answer can come a few frames
       // after the finger has lifted (WebGPU reads back asynchronously), and a quick tap must still place its rock
       const hit = cur.water.pick(view, ndcOf(rockAt[0], rockAt[1]), true);
-      if (hit) { seed = (seed * 7.13 + 0.37) % 1; dropRock(hit[0], hit[2], def.rock * RKK() * (0.8 + 0.5 * seed), ROCKH(seed) * def.rock * RKK(), seed, true, hit[3]); pending = null; rockAt = null; } // ((v64) kept: undo, saved)
+      if (hit) { spot = hit; seed = (seed * 7.13 + 0.37) % 1; dropRock(hit[0], hit[2], def.rock * RKK() * (0.8 + 0.5 * seed), ROCKH(seed) * def.rock * RKK(), seed, true, hit[3]); pending = null; rockAt = null; } // ((v64) kept: undo, saved)
       else if (--rockLeft <= 0) { pending = null; rockAt = null; }
     } else if (pending && rockAt) { // ((v105) a handful of pebbles, a log)
       const hit = cur.water.pick(view, ndcOf(rockAt[0], rockAt[1]), true);
-      if (hit) { loose(pending, hit[0], hit[2], true); pending = null; rockAt = null; } else if (--rockLeft <= 0) { pending = null; rockAt = null; }
+      if (hit) { spot = hit; loose(pending, hit[0], hit[2], true); pending = null; rockAt = null; } else if (--rockLeft <= 0) { pending = null; rockAt = null; }
     } else if (mode === 'tool' && act) {
-      const hit = cur.water.pick(view, ndcOf(act[0], act[1]));
+      const hit = spot = cur.water.pick(view, ndcOf(act[0], act[1]));
       if (hit) {
         if (tool === 'pour' && cur.S && cur.S.por && LOOKS.simple) cur.S.por.at(hit[0], hit[1], hit[2]); // ((v103))
         else if (tool === 'pour') { L.pour[0] = hit[0]; L.pour[1] = hit[2]; L.pour[2] = 0.2; L.pour[3] = 0.9; }
@@ -1018,6 +1040,7 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
           const u = L.cfg.unit || 1, d = 2 * stroke[1] * u, side = heardAt(view, hit)[1], deep = (hit[3] || 0) * u; if (tool === 'smooth') raked = [1.5, 1, side, 0.6 * Math.min(1, 2 * deep / d), now + 200]; else WaterSound.work(tool, d, side, deep); }
       }
     }
+    paintRing(view, spot);
     const n = advance(dt); moved = cur; movedN = n; // ((v75a) the state: solver, freshet, goals, particles, air, the Simple look's tracer)
     // sound follows the water itself: every tenth picture reads back the power it loses in each place (L.heard), and every third works out what of that is heard from where the eye is now (WaterSound.mix).
     // ((v63b) nothing is heard of a scene until its first read-out after the fill is back; its first mix is then set at once and faded in)
