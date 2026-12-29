@@ -118,16 +118,6 @@ vec4 pieces(vec3 q, float L, vec3 n, vec3 l, vec2 k, float s, float w, out float
   vec3 up=step(0.5,vec3(g.x,f,g.y)), e=mix(vec3(g.x,f,g.y),1.-vec3(g.x,f,g.y),up)/(vec3(k.x,k.y,k.x)*max(vec3(length(cross(n,A)),length(cross(n,l)),length(cross(n,B))),0.15));
   c=0.; if(min(e.x,min(e.y,e.z))<w){ /* ((v135) which edges are open is asked only beside one: a tenth of the dots) */ vec3 on=smoothstep(0.42,0.70,vec3(nI(vec2((j.x+up.x)*3.7+i*1.9,j.y*2.3+s)),nI(vec2((i+up.y)*5.3+s,dot(q.xz,vec2(0.8,0.6))*k.x*1.7+(i+up.y)*3.1)),nI(vec2((j.y+up.z)*3.1+i*2.7,j.x*1.7+s+4.)))); on.xz*=0.6;
   vec3 d=on*(1.-smoothstep(0.25*w,w,e)); c=max(d.y,max(d.x,d.z)); } return vec4((r.x-0.5)*A+(r.y-0.5)*B+(r.z-0.5)*l,r.w); }
-vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*110.,0.,1.), fc=clamp(2.-px*240.,0.,1.);
-  vec2 bo=(q.xz-vec2(4.06,4.30))/vec2(1.16,0.98); float gn=(1.-smoothstep(0.98,1.06,dot(bo,bo)+0.12*(nI(q.xz*3.7+4.)-0.5)))*smoothstep(0.86,0.91,q.y); // (the great boulder is another rock: gneiss, worn round, with no plates)
-  vec3 b1=nI2(q.xz*0.9+5.), b2=nI2(q.xz*3.1+19.), l=normalize(vec3(0.30+0.11*0.9*b1.y,1.,-0.25+0.11*0.9*b1.z)); float L=q.y+0.30*q.x-0.25*q.z+0.11*b1.x+0.012*b2.x /* ((v138) slate splits along planes: with folds of 26 cm in place of 11 it swirled) */, sn=length(cross(n,l)), st=smoothstep(0.25,0.75,sn), fl=smoothstep(0.15,0.60,sn); /* ((v138) fl: how much a face cuts across the layers. One that lies along them is the face of a single plate: cut like a map by its contour lines it was a swirl of melted bands) */ vec3 p=vec3(q.x,L,q.z);
-  float ca=0., cb=0.; vec4 A=vec4(0.,0.,0.,0.5), B=A; if(gn<1.) A=pieces(q,L,n,l,vec2(3.2,9.),3.,0.010+px,ca); if(gn<1. && fb>0.) B=mix(B,pieces(q,L,n,l,vec2(9.,30.),11.,0.005+px,cb),fb); cb*=fb; ca*=0.25+0.75*smoothstep(0.15,0.55,sn); /* (a face that lies along the layers cuts them like a map its contour lines: hardly any crack shows there) */
-  vec4 a=noised3(p*vec3(9.,17.,9.)+3.), c=vec4(0.5,0.,0.,0.); if(fc>0.) c=mix(c,noised3(p*vec3(60.,130.,60.)+1.),fc);
-  float sa=a.x>0.5 ? -1. : 1., ha=1.-2.*abs(a.x-0.5), big=nI3(q*vec3(1.9,2.6,1.9)+11.), pl=(1.-gn)*(0.30+0.70*smoothstep(0.35,0.65,nI3(q*vec3(1.4,1.1,1.4)+29.))); // (pl: some blocks are nearly whole, others fall apart)
-  float col=(1.+0.50*(big-0.5))*(1.+pl*(0.60*(A.w-0.5)*(0.25+0.75*fl)+0.46*(B.w-0.5)*(0.10+0.90*fl)))*(1.+0.30*(ha-0.55)*(0.2+0.8*fl)+0.34*(c.x-0.5)); col*=(1.-0.85*ca*(0.3+0.7*pl))*(1.-(0.30+0.35*st)*cb*pl);
-  if(gn>0.) col=mix(col,(1.+0.5*(big-0.5))*(1.+0.35*(a.x-0.5)+0.40*(c.x-0.5)),gn);
-  dn=pl*(0.30+0.70*st)*(1.10*A.xyz+0.80*B.xyz)+((0.3+0.7*st)*0.018*sa*vec3(9.,17.,9.)*a.yzw+0.0016*vec3(60.,130.,60.)*c.yzw*fc)*(1.-0.65*gn); dn/=1.+0.45*length(dn);
-  return vec4(vec3(max(col,0.10)),clamp(0.2+0.5*ha+0.3*c.x-0.5*ca*pl,0.,1.)); }
 void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-49.); h=0.1; }
 ${rows(BLOCKS, 'vec4', 'blA', 0)}
 ${rows(BLOCKS, 'vec4', 'blB', 4)}
@@ -148,9 +138,28 @@ ${FALLS.map((s, i) => { const nx = `past(p,${num(s[0])},${num(s[1])},${num(s[5])
   return h; }
 // the smooth slope the creek has cut into
 float vale(float x){ return mix(1.72,0.10,clamp((x-0.8)/6.2,0.,1.)); }
+// block i's height at p, or -9
+float blkH(int i, vec2 p){ vec4 A=blA(i); vec2 q=p-A.xy; float r=length(A.zw)+0.35; if(dot(q,q)>=r*r) return -9.; vec4 C=blB(i); vec2 D=blC(i); float ca=cos(C.x), sa=sin(C.x), sd=float(i)*3.1+1.7;
+    q=vec2(ca*q.x+sa*q.y,-sa*q.x+ca*q.y); if(any(greaterThanEqual(abs(q),A.zw+0.35))) return -9.; float k=0.42/max(A.z,A.w); /* (the blocks' cracks and broken corners are sized for one of 0.8 m: smaller stones are that block made smaller) */ float b=D.x+massH(k*q+0.02*(vec2(noise(p*7.+sd),noise(p*7.+sd+17.))-0.5),k*A.zw,k*(C.y-D.x+dot(q,C.zw))+0.012*(noise(p*11.+sd)-0.5),0.,sd)/k; if(D.y==1.){ vec2 e=abs(q)/(A.zw*1.18); float m=dot(e*e,e*e), z=max(A.z,A.w), t=C.y+dot(q,C.zw)-D.x, w=D.x-0.35*t+1.38*t*sqrt(max(1.-m,0.)); b-=0.5*(b-w+sqrt((b-w)*(b-w)+0.09*t*t));
+      b+=0.030*z*(noise(q*4.1/z+sd)-0.5)+0.012*(noise(q*13.+sd)-0.5); for(int j=0;j<5;j++){ vec2 g=hash22(vec2(sd,float(j)*2.7+1.)); float an=1.2566*float(j)+0.9*g.x+0.4; vec2 u=vec2(cos(an),sin(an)); float f=C.y-0.05*t+(0.55+1.1*g.y)*((0.02+0.42*fract(g.x*7.7))*dot(abs(u),A.zw)-dot(q,u))+0.02*z*(noise(q*7./z+float(j)*3.7)-0.5); b-=0.5*(b-f+sqrt((b-f)*(b-f)+0.0009*z*z)); } } /* (pale gneiss has worn round edges, and ((v139)) five broad faces where it broke once, as the great one in film 41600391) */ return b; }
 // the highest block at p; its number as 0 to 1, and its kind of rock
-float blocks(vec2 p, out float id, out float kind){ float h=-9.; id=0.; kind=0.; for(int i=0;i<NB;i++){ vec4 A=blA(i); vec2 q=p-A.xy; float r=length(A.zw)+0.35; if(dot(q,q)<r*r){ vec4 C=blB(i); vec2 D=blC(i); float ca=cos(C.x), sa=sin(C.x), sd=float(i)*3.1+1.7;
-    q=vec2(ca*q.x+sa*q.y,-sa*q.x+ca*q.y); if(all(lessThan(abs(q),A.zw+0.35))){ float k=0.42/max(A.z,A.w); /* (the blocks' cracks and broken corners are sized for one of 0.8 m: smaller stones are that block made smaller) */ float b=D.x+massH(k*q+0.02*(vec2(noise(p*7.+sd),noise(p*7.+sd+17.))-0.5),k*A.zw,k*(C.y-D.x+dot(q,C.zw))+0.012*(noise(p*11.+sd)-0.5),0.,sd)/k; if(D.y==1.){ vec2 e=abs(q)/(A.zw*1.18); float m=dot(e*e,e*e), t=C.y+dot(q,C.zw)-D.x, w=D.x-0.35*t+1.38*t*sqrt(max(1.-m,0.)); b-=0.5*(b-w+sqrt((b-w)*(b-w)+0.09*t*t)); } /* (pale granite has worn round edges) */ if(b>h){ h=b; id=hash12(vec2(float(i),3.3)); kind=D.y; } } } } return h; }
+float blocks(vec2 p, out float id, out float kind){ float h=-9.; id=0.; kind=0.; for(int i=0;i<NB;i++){ float b=blkH(i,p); if(b>h){ h=b; id=hash12(vec2(float(i),3.3)); kind=blC(i).y; } } return h; }
+// ((v139) the pale boulders: worn gneiss, without plates. x: how sure, y: height above the ground as a share of the boulder's. With the slate's layers a flat top showed them as rings, like a map's contour lines)
+vec2 gneiss(vec3 q, vec3 n){ vec2 r=vec2(0.); ${BLOCKS.map((b, i) => [b, i]).filter(([b]) => b[9] === 1).map(([b, i]) => `if(all(lessThan(abs(q.xz-vec2(${num(b[0])},${num(b[1])})),vec2(${num(+(Math.max(b[2], b[3]) * 1.4 + 0.05).toFixed(3))})))){ float d=q.y-blkH(${i},q.xz), t=0.02+0.10*(1.-n.y), g=1.-smoothstep(t,1.5*t,d); if(g>r.x) r=vec2(g,(q.y-(${num(+(b[8] - 0.1).toFixed(3))}))/${num(+(b[5] - b[8] + 0.1).toFixed(3))}); }`).join(' ')} return r; }
+vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*110.,0.,1.), fc=clamp(2.-px*240.,0.,1.);
+  vec2 gw=gneiss(q,n); float gn=gw.x;
+  vec3 b1=nI2(q.xz*0.9+5.), b2=nI2(q.xz*3.1+19.), l=normalize(vec3(0.30+0.11*0.9*b1.y,1.,-0.25+0.11*0.9*b1.z)); float L=q.y+0.30*q.x-0.25*q.z+0.11*b1.x+0.012*b2.x /* ((v138) slate splits along planes: with folds of 26 cm in place of 11 it swirled) */, sn=length(cross(n,l)), st=smoothstep(0.25,0.75,sn), fl=smoothstep(0.15,0.60,sn); /* ((v138) fl: how much a face cuts across the layers. One that lies along them is the face of a single plate: cut like a map by its contour lines it was a swirl of melted bands) */ vec3 p=vec3(q.x,L,q.z);
+  float ca=0., cb=0.; vec4 A=vec4(0.,0.,0.,0.5), B=A; if(gn<1.) A=pieces(q,L,n,l,vec2(3.2,9.),3.,0.010+px,ca); if(gn<1. && fb>0.) B=mix(B,pieces(q,L,n,l,vec2(9.,30.),11.,0.005+px,cb),fb); cb*=fb; ca*=0.25+0.75*smoothstep(0.15,0.55,sn); /* (a face that lies along the layers cuts them like a map its contour lines: hardly any crack shows there) */
+  vec4 a=noised3(p*vec3(9.,17.,9.)+3.), c=vec4(0.5,0.,0.,0.); if(fc>0.) c=mix(c,noised3(p*vec3(60.,130.,60.)+1.),fc);
+  float sa=a.x>0.5 ? -1. : 1., ha=1.-2.*abs(a.x-0.5), big=nI3(q*vec3(1.9,2.6,1.9)+11.), pl=(1.-gn)*(0.30+0.70*smoothstep(0.35,0.65,nI3(q*vec3(1.4,1.1,1.4)+29.))); // (pl: some blocks are nearly whole, others fall apart)
+  float col=(1.+0.50*(big-0.5))*(1.+pl*(0.60*(A.w-0.5)*(0.25+0.75*fl)+0.46*(B.w-0.5)*(0.10+0.90*fl)))*(1.+0.30*(ha-0.55)*(0.2+0.8*fl)+0.34*(c.x-0.5)); col*=(1.-0.85*ca*(0.3+0.7*pl))*(1.-(0.30+0.35*st)*cb*pl);
+  vec3 tn=vec3(1.); vec4 G=vec4(0.); if(gn>0.){ /* (clean and pale where rain runs off, olive brown with algae below, with an uneven edge between them; lichen in spots of one to five centimetres; the grain of its minerals; a few fine cracks) */
+    const vec3 l2=vec3(0.52,0.60,0.608); float cg, w=0.6*nI3(q*vec3(3.1,2.3,3.1)+7.)+0.4*nI3(q*11.), lo=1.-smoothstep(0.40,0.62,gw.y+0.55*(w-0.5)+0.18*n.y), li=nI3(q*24.+3.), l3=nI3(q*61.+9.), gr=fc>0. ? nI3(q*420.)-0.5 : 0.;
+    G=pieces(q,dot(q,l2),n,l2,vec2(1.5,1.9),5.,0.005+px,cg); float ck=cg;
+    float g1=(1.+0.45*(big-0.5))*(1.+0.22*(a.x-0.5)+0.30*(c.x-0.5)+0.45*gr*fc)*(1.+0.25*(G.w-0.5)); g1*=mix(1.,1.28,(1.-lo)*smoothstep(0.60,0.66,li))*mix(1.,0.78,smoothstep(0.60,0.74,l3))*(1.-0.6*ck);
+    tn=mix(vec3(1.),mix(vec3(1.04,1.05,1.06),vec3(0.56,0.52,0.38),lo),gn); col=mix(col,g1,gn); }
+  dn=pl*(0.30+0.70*st)*(1.10*A.xyz+0.80*B.xyz)+((0.3+0.7*st)*0.018*sa*vec3(9.,17.,9.)*a.yzw+0.0016*vec3(60.,130.,60.)*c.yzw*fc)*(1.-0.45*gn)+gn*0.42*G.xyz; dn/=1.+0.45*length(dn);
+  return vec4(tn*max(col,0.10),clamp(0.2+0.5*ha+0.3*c.x-0.5*ca*pl,0.,1.)); }
 // loose stones between the blocks, from a fist to a head; up: metres from the water
 float scree(vec2 p, float up, out float id){ float i1, i2;
   float a=boulder(p+vec2(5.1,2.2),3.4,0.06,0.17,i1)*step(hash12(vec2(i1,3.9)),0.66-0.55*smoothstep(0.25,0.9,up-0.7*smoothstep(4.7,4.9,p.x)*smoothstep(7.,6.,p.x)*smoothstep(3.,3.4,p.y)))*smoothstep(-0.10,0.10,up), b=boulder(p+vec2(1.7,8.2),8.,0.025,0.07,i2)*step(hash12(vec2(i2,5.3)),0.75-0.68*smoothstep(0.2,0.8,up))*smoothstep(-0.25,-0.05,up);
@@ -189,7 +198,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   // four kinds of rock, as in the films: grey schist, pale granite, rust brown, nearly black. Every stone has its own shade
   r=fract(id*7.3); vec3 a= kd<0.5 ? vec3(0.250,0.255,0.262) : kd<1.5 ? vec3(0.420,0.405,0.360) : kd<2.5 ? vec3(0.340,0.235,0.150) : vec3(0.130,0.132,0.138);
   a*=0.80+0.42*r; a*=0.70+0.60*fbm(x*8.+id*40.,4); a*=0.86+0.28*noise(x*120.);
-  float vn=abs(fbm(vec2(x.x+0.6*x.y,p.y+0.5*x.y)*6.3+id*17.,3)-0.5); a=mix(a,vec3(0.46,0.45,0.42),0.45*smoothstep(0.012,0.004,vn)*step(0.55,fract(id*3.7)));
+  vec2 vh=hash22(vec2(id*61.,5.)); float vn=abs(fract(1.7*dot(p,normalize(vec3(vh.x-0.5,0.55,vh.y-0.5)))+0.09*noise(x*5.+id*31.)+0.03*noise(x*23.)+id*5.)-0.5)/1.7; a=mix(a,vec3(0.46,0.45,0.42),0.5*(1.-smoothstep(0.004,0.011,vn))*step(0.55,fract(id*3.7))*smoothstep(0.40,0.55,noise(x*3.3+id*9.))); // ((v139) quartz fills cracks, which are planes: as the contour lines of a noise the veins closed into loops)
   // the bed: brown gravel and sand between worn stones
   float ph=cobbles(x,pid,pe), pr=fract(pid*13.1), lies=(1.-onB)*(1.-onS); vec3 peb= pr<0.35 ? vec3(0.235,0.200,0.145) : pr<0.65 ? vec3(0.145,0.135,0.120) : pr<0.85 ? vec3(0.250,0.165,0.095) : vec3(0.300,0.275,0.225);
   peb*=(0.75+0.4*fbm(x*21.+pid*40.,3))*(0.5+0.5*smoothstep(1.,0.7,pe)); a=mix(a,peb,lies*smoothstep(0.06,-0.02,up));
