@@ -2588,7 +2588,8 @@ void main(){
     if(p.x<0.02*uDomain.x && u.x<0.) a.w=0.;
   }
   float r=0.36*a.w; if(p.x>uDomain.x-1.5*r || p.y<r || p.y>uDomain.y-r) a.w=0.;
-  d.x=mix(d.w,d.x,exp(-uDt/(d.w>0.5 ? 0.05 : 0.12))); d.y=max(d.y-uDt,0.); d.z=mix(d.y>0.3 ? 0. : 1.,d.z,exp(-uDt/(d.y>0.3 ? 0.05 : 0.15)));
+  d.x=mix(d.w,d.x,exp(-uDt/(d.w>0.5 ? 0.05 : 0.12))); d.y=d.y>0. ? max(d.y-uDt,0.) : d.w<0.5 && dep(p)*UNIT<0.004 ? d.y-uDt : 0.; if(d.y<-14.) a.w=0.; /* ((v133) d.y below 0: so long it has lain dry. After 12 seconds it goes, and a new one starts upstream: at Spring pool's outlet they gathered for minutes on stones that the water had left) */
+  d.z=mix(d.y>0.3 || d.y<-12. ? 0. : 1.,d.z,exp(-uDt/(d.y>0.3 ? 0.05 : d.y<-12. ? 0.4 : 0.15)));
   if(c.y==1) o=vec4(y,v); else if(c.y==2) o=d; else o=vec4(p,a.z,a.w);
 }`) : null;
     const lfc = ['leaf_red', 'leaf_orange', 'leaf_gold'].map(k => PlantKit.C && PlantKit.C[k]).filter(Boolean);
