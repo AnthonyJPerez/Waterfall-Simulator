@@ -22,6 +22,13 @@ for (const f of pages) if (f.startsWith('docs/') && !text.includes(f)) {
 for (const f of [...js, ...css, 'src/index.html', 'src/main.js', 'src/three.js', ...text]) { const m = /\/home\/\w+\/|\/mnt\/project|[A-Z]:[\\/]Users|[\w.]+@(gmail|outlook|hotmail)\.|claude\.ai\/(artifact|code)/.exec(P.read(P.at(f))); if (m) fail(f + ' names something private: ' + m[0] + ' (this repository is public)'); }
 // new contents for a texture go in turn, behind work that waits for its shaders (E.put, 03-engine.js)
 for (const f of js) if (!f.endsWith('03-engine.js') && /queue\.writeTexture\(/.test(P.read(P.at(f)))) fail(f + ' writes a texture past the line: use E.put');
+// the drawing's settings (K0, 18-look.js) are given in two lists, and the second wins. A number there took the name of a list in the first (spk), and the specks of foam that ran on that list were gone for months
+{ const s = P.read(P.at(js.find(f => f.endsWith('18-look.js')))), had = new Map();
+  for (const m of s.matchAll(/const K0 = \{|Object\.assign\(K0, \{/g)) for (let i = m.index + m[0].length, d = 1, name = ''; d > 0 && i < s.length; i++) { const c = s[i];
+    if (c === '/' && s[i + 1] === '*') i = s.indexOf('*/', i) + 1; else if (c === '/' && s[i + 1] === '/') i = s.indexOf('\n', i); else if (c === "'" || c === '"' || c === '`') i = s.indexOf(c, i + 1);
+    else if ('{[('.includes(c)) d++; else if ('}])'.includes(c)) d--; else if (d === 1 && c === ',') name = ''; else if (d === 1 && name !== null && c === ':') {
+      const list = /^\s*\[/.test(s.slice(i + 1, i + 9)), k = name.trim(); if (had.has(k) && had.get(k) !== list) fail('the setting ' + k + ' is given twice, once as a list and once as a number: two things share its name'); had.set(k, list); name = null; }
+    else if (d === 1 && name !== null) name += c; } if (had.size < 100) fail('the settings in 18-look.js are not found any more: mend this check'); }
 try { P.build(); } catch (e) { fail('the page does not build'); } // (Vite has said why)
 // a name that no import brings (after joining two branches, say) builds, and stops the page only when that line runs. TypeScript finds it; of all it says about plain scripts only these count here:
 // no such name (2304, 2552), no such export or file (2305, 2307, 2614, 2724), the same name twice in one object (1117). `npx tsc -p jsconfig.json` shows the rest
