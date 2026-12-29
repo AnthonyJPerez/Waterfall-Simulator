@@ -603,7 +603,10 @@ vec4 reUse(vec3 P){ if(uHk.x<0.5) return vec4(0.); float m=0.; vec2 s=vec2(0.), 
 `;
     // ((v139) A leaf is a few dots wide, so of the four old dots round a point some show what lies behind it, and only 16 % of Ledge falls' plant dots and 30 % of Forest creek's could be taken over. A leaf's dot takes what it
     // can from those of the four that lie as far off as it does, if they make up more than a third (uHk.w keeps mirrors out, as for the ground). window.GROUND_THIN = 0: only where all four fit, as before)
-    const REUSE_PL = window.GROUND_THIN === 0 ? REUSE : REUSE.replace('if(reMir(d.r)) m=0.; } } }', () => `if(reMir(d.r)) m=0.; }
+    // A leaf is lit by the side that is seen (main turns its normal to the eye). Where the eye has gone round to the other side since the last picture, the old colour is the other side's: when a view began to turn, the tip of a fern
+    // leaf close to the eye stayed dark for a picture or two, with bright dashes where it was painted anew. window.LEAF_SIDE = 0, before the page loads: as before
+    const REUSE_LF = window.LEAF_SIDE === 0 ? REUSE : REUSE.replace('  m=min(m,m+', () => '  if(dot(vN,P-uEye)*dot(vN,P-uHEye)<0.) m=0.;\n  m=min(m,m+');
+    const REUSE_PL = window.GROUND_THIN === 0 ? REUSE_LF : REUSE_LF.replace('if(reMir(d.r)) m=0.; } } }', () => `if(reMir(d.r)) m=0.; }
     if(m<0.5){ vec4 k=step(abs(vec4(a.a,b.a,c.a,d.a)-L),vec4(0.004*L+3.*px)); if(uHk.w>0.){ if(reMir(a.r)) k.x=0.; if(reMir(b.r)) k.y=0.; if(reMir(c.r)) k.z=0.; if(reMir(d.r)) k.w=0.; }
       k*=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y); h=dot(k,vec4(1.)); if(h>0.35){ m=1.; th=(a.rgb*k.x+b.rgb*k.y+c.rgb*k.z+d.rgb*k.w)/h; } else h=0.; } } }`)
       .replace('float m=0.; vec2 s', 'float m=0., h=0.; vec3 th=vec3(0.); vec2 s').replace('if(m<0.5) return vec4(0.);', 'if(m<0.5) return vec4(0.); if(h>0.) return vec4(th,1.);');
