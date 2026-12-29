@@ -2253,7 +2253,7 @@ void main(){
     // ---- the tracer: carried by the solved velocity (midpoint back-trace, Catmull-Rom read clamped to the four
     // texels around it, so the specks stay sharp without overshoot), fading with TRC_TAU, specks put in by TRC_* ----
     const pTrc = E.program(HEAD + `
-uniform sampler2D uTrc, uState, uAir, uSc; uniform float uDt, uFoamTau, uJumpFr, uJmpT; uniform vec2 uTN; uniform vec4 uRate; uniform vec3 uSpk;
+uniform sampler2D uTrc, uState, uAir, uSc; uniform float uDt, uFoamTau, uJumpFr, uJmpT, uSurge; uniform vec2 uTN; uniform vec4 uRate; uniform vec3 uSpk;
 in vec2 vUV; out vec4 o;
 uniform vec4 uMud0, uMud1, uMudK; uniform vec3 uEaM; uniform vec2 uMudX, uSilt; uniform sampler2D uSimB; uniform highp sampler2D uEaT; uniform sampler2D uImpT, uHitT, uTk; ${L.tkE}// ((v104) see patch104wb.js) a place stirred up: x, z, reach, how much; uMudK: how fast grains sink, kind of each (0 a hollow dug, 1 a ring round a rock)
 vec3 tF(ivec2 c){ return texelFetch(uTrc,clamp(c,ivec2(0),ivec2(uTN)-1),0).rgb; }
@@ -2318,6 +2318,9 @@ void main(){
   vec4 a=texture(uState,(p-dir*dx)/uDomain), b=texture(uState,(p+dir*dx)/uDomain); float jmp=0.;
   if(a.x>WTHR && b.x>WTHR){ float f1=length(a.yz)/sqrt(9.81*a.x), f2=length(b.yz)/sqrt(9.81*b.x);
     jmp=smoothstep(uJumpFr,uJumpFr+1.,f1)*smoothstep(1.,0.7,f2)*smoothstep(1.15,1.6,b.x/a.x)*sizeRough(sizeWe(length(a.yz),a.x)); }
+  /* ((v138) the same for a step that moves: the front of a flood. How fast it goes, c, follows from the water on both sides (what comes in behind is what fills it up); seen from a place that goes along, the water ahead runs into it as into
+     a jump that stands. For steady water c is 0, so a drop or a bend is none) */
+  if(uSurge>0. && b.x>WTHR && a.x>1.25*b.x){ float ua=dot(a.yz,dir), ub=dot(b.yz,dir), v=(a.x*ua-b.x*ub)/(a.x-b.x)-ub; if(v>0.) jmp=max(jmp,uSurge*smoothstep(uJumpFr,uJumpFr+1.,v/sqrt(9.81*b.x))*smoothstep(1.25,1.7,a.x/b.x)*sizeRough(sizeWe(v,b.x))); }
   // ((v105) a roller needs time to take in air. A bump that passes in a frame or two makes none, and drawn white at once it was a hard-edged
   // patch that came and went at the top of a fall. The fourth channel remembers the jump over uJmpT seconds, carried with the water)
   if(uJmpT>0.){ float ja=inside ? texture(uTrc,p0/uDomain).a : 0.; jmp=mix(jmp,ja,exp(-uDt*sqrt(UNIT)/uJmpT)); }
@@ -4123,7 +4126,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
       if (BD) BD.run(dt);
       const m0 = S.mudQ.shift() || [0, 0, 1, 0, 0], m1 = S.mudQ.shift() || [0, 0, 1, 0, 0];
       const eaT = L.earthMap && L.earthMap(), slt = S.silt(dt), muD = S.mudOn(dt, m0[3] + m1[3] + slt[0]), faD = muD && L.falls && L.falls.on() && L.falls.hit;
-      E.pass(pTrc, { uMud0: m0.slice(0, 4), uMud1: m1.slice(0, 4), uMudK: [K.mudW, m0[4], m1[4], muD ? 1 : 0], uMudX: K.mudX, uSilt: slt, uSimB: L.simB, uTk: L.tkTex(), uEaM: [muD && eaT ? K.mudK[0] * S.mudE * dt / Math.max(L.earthLen || 0.2, 0.1) : 0, faD ? L.falls.Q * SW * SH / (cfg.domain[0] * cfg.domain[1]) * (cfg.unit || 1) : 0, 0], uEaT: eaT || L.state.a, uImpT: L.impact || rip0, uHitT: faD || rip0, uTrc: S.trc.a, uSc: S.sc ? S.sc.a : rip0, uState: L.state.a, uAir: L.airTex(), uDt: dt, uTN: TN, uRate: [K.rate[0], K.rate[1], K.rate[2], K.rate[3]], uSpk: K.fsp, uFoamTau: K.foamTau, uJumpFr: K.jumpFr, uJmpT: K.jmpT, uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow }, S.trc.b);
+      E.pass(pTrc, { uMud0: m0.slice(0, 4), uMud1: m1.slice(0, 4), uMudK: [K.mudW, m0[4], m1[4], muD ? 1 : 0], uMudX: K.mudX, uSilt: slt, uSimB: L.simB, uSurge: L.surge, uTk: L.tkTex(), uEaM: [muD && eaT ? K.mudK[0] * S.mudE * dt / Math.max(L.earthLen || 0.2, 0.1) : 0, faD ? L.falls.Q * SW * SH / (cfg.domain[0] * cfg.domain[1]) * (cfg.unit || 1) : 0, 0], uEaT: eaT || L.state.a, uImpT: L.impact || rip0, uHitT: faD || rip0, uTrc: S.trc.a, uSc: S.sc ? S.sc.a : rip0, uState: L.state.a, uAir: L.airTex(), uDt: dt, uTN: TN, uRate: [K.rate[0], K.rate[1], K.rate[2], K.rate[3]], uSpk: K.fsp, uFoamTau: K.foamTau, uJumpFr: K.jumpFr, uJmpT: K.jmpT, uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow }, S.trc.b);
       S.trc.swap(); L.mudMap = muD ? S.trc.a : null; // (what falls takes the cloud at its edge along)
       if (wavOn && K.wv > 0) wavStep(dt); // ((v98a))
       if (swOn && K.swA > 0) swStep(dt); // ((v104))
