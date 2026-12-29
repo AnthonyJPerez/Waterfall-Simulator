@@ -839,6 +839,19 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   still too few for thin blades (beads on a string). A small map of the nearest thing in every block of 8 dots (`pNear`) says where the ray has nothing to meet, so only blocks with something near the ray are looked at closely.
 - `K.mirT` = [0, 0.03] brings the old search back, dot for dot.
 
+### Bubbles on a pool lie in rafts of all sizes (`bubJ`, for version 137)
+
+- **What was wrong:** in Dribbly stream at 2 L/s single bubbles of nearly one size were strewn over the whole pool. In film 57400 they crowd at the foot of the fall, thin out along the current, and the rest of the pool is empty.
+- **The film,** at 1 cm = 10 dots (a guess from the leaves): 12 bubbles or clumps in 100 cm², 3 to 4 mm wide the smallest tenth, 7 mm the median, 22 mm the largest tenth, and one in fifty 4 cm and more.
+- **Sizes:** many small and few large, their number falls with the radius to the power 4, up to five times the smallest. Deane and Stokes (Nature 2002) measured the power 10/3 for bubbles over 1 mm that a breaking wave leaves behind.
+- **Rafts:** floating bubbles draw each other close, because the water climbs between them. The pull dies away over 2.7 mm (Vella and Mahadevan, "The Cheerios effect", 2005). So most new bubbles come up touching one that floats already, eight at most hold together, and they
+  drift as one.
+- **The same at 15 and at 60 pictures a second** took four things: the pull is solved for the whole length of a picture, not limited for each step; many that pull at once close a gap once, not each its share; a new bubble is laid where its raft will be at the end of the picture;
+  and only the first of the eight comes up by itself. While all of them could, half of a raft lay elsewhere: 2.8 cm from its middle at 15 pictures a second and 1.4 at 60, now 0.4 at both (the rule run on Dribbly stream's kept water).
+- **How many:** 64000 rafts a second for each square metre where air rises at full strength, and a bubble lives 0.5 s on average. The old rule tried so often that its number hung on the rate of pictures.
+- `K.bubJ`, first number 0: as before.
+- **Failed:** rafts that grew beside any bubble near by (they grew without end); 0.7 s of life (large glass domes all over the pool).
+
 ## Stones and logs
 
 - **Water at loose logs and stones looked clipped** (Ledge falls with logs jammed below the fall): a flat white plane that ended at each log in a hard line, dry wood right above it. The solver's surface knows nothing of a loose body's own shape, and five things were
