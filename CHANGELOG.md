@@ -1,5 +1,36 @@
 # Versions
 
+## v134 (29 December 2026)
+
+Small water, twentieth part: a creek on black slate just after rain, glass that falls with white strings, and the sun on ripples. `dist/creek-lab.html` sha256 `5fb54bcdd6000e49e54158bc0f0a4e9ee39b3733cdd3a78dfac5e13948f7d188`
+
+Small creek
+- It lies in grey light just after rain, after a film of a step-pool creek on black slate. All rock is wet, dark and broken in thin layers, with a soft silver sheen, one pale boulder and thin moss; the pools mirror a cloudy sky. It was a sunny place of smooth brown rock. The bed and the water's course are the same (`rain: 0` in its settings: no sheen of rain).
+- The dead root in it is grooved, cut wood.
+
+Gravel stream
+- Torn water in the shade is a little bluer, as in the owner's photo of a riffle (`whtS: 0.2` in its settings: as before).
+
+Falling water, in every scene
+- A sheet that leaves a still pool falls as glass with white strings and is torn only as far up as the rock at its edge has stirred it. Dribbly stream's fall at 2 L/s was a stiff white pillar (`K.undA = 0`: as before) (pull request 217).
+- The white foot of a fall heaves and tears in lumps of its own size and keeps a faint grain. It lay there as a smooth cone or a quilt (`K.wvE`, `K.wvBq`, `K.foB = 0`: as before) (pull request 216).
+- Pieces of a falling sheet part unevenly, and torn riffles glitter in small steep faces where they are too small to tell apart (pull request 214).
+- Narrow threads are made of fewer, bigger drops with the same water. Desk fountain's main thread runs whole into the bowl, where it was cut in three or four pieces, and its picture costs 1.23 ms on a PC's card in place of 1.74 (`window.CROWD = 0`: as before).
+
+Sun on water, in every scene
+- From near, each drawn wave flashes by itself in short bent lines. Grains like chopped straw lay over the gravel stream's front pool (`K.spkN = [0, 0]`, `K.spkB = 0`: as before).
+- Ripples too fine for the picture's dots no longer leave a grid of white and black dots (`K.swT = [0.25, 0.7]`: as before).
+
+Ground, in every scene
+- The sheen on wet stone ends at the waterline. It ended in a row of white teeth.
+- Moss is green and brown, without violet specks in grey light.
+
+Fixed
+- Leaving a scene while its plants are being measured no longer logs an error.
+
+Cost
+- Small creek costs more while the view turns: 1.89 ms a picture on a PC's card, 1.66 before, all of it in the ground. Standing still it costs the same. The gravel stream, Rock slide and Garden falls cost what they did. Not measured on a phone.
+
 ## v133 (29 December 2026)
 
 Small water, nineteenth part: a riffle over cobbles, a creek under ferns, and a fountain of loose slate. `dist/creek-lab.html` sha256 `f98d056cb544fa5e9cbb804f6e67b01c6b54e55aec564704053e38dfa1230637`

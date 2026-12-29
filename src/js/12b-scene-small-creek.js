@@ -1,5 +1,6 @@
 // Small creek: a steep creek of steps and pools between broken boulders, after films of such creeks (docs/research/look/light-and-materials.md).
 import { CK } from './07-creek-kit.js';
+import { E } from './03-engine.js';
 import { Landscape } from './04-landscape.js';
 import { Pour } from './08-particles.js';
 import { SCENES } from './09-scene-forest-creek.js';
@@ -104,6 +105,29 @@ export const STEPS = (function () {
 #define FACE_DMAX 0.08
 #define BLOCK_EDGE 0.12
 ${CK.ROCK_GLSL}
+// (v134) schist from near, dot by dot in space, as in film 41600391: plates three to twelve centimetres thick, folded a little, each cut across by joints of its own into pieces that lean each another way, so
+// that wet faces catch the sky one by one. Across the plates a face is a stack of broken ends with dark cracks; along them it is smooth and steps down from plate to plate. px: metres a dot covers; w: height;
+// dn: which way the relief leans
+#define MIRROR_TURNED vec4(1.02,1.,0.98,0.75) // ((v134) under cloud the pools mirror a grey sky, not the panorama's blue between the trees)
+#define LAYERED 0.25
+#define LAYERED_BY_MARK
+${E.GLSL_WHOLE}
+// pieces of one size: 1/k.x long, 1/k.y thick. Gives how each leans (xyz) and its tone (w); c: the crack round it, 0 to 1, w metres wide. n: the face, l: across the plates
+vec4 pieces(vec3 q, float L, vec3 n, vec3 l, vec2 k, float s, float w, out float c){ const vec3 A=vec3(0.91,0.,0.42), B=vec3(-0.50,0.,0.87); float u=L*k.y+0.6*(nI(q.xz*k.x*0.7+s)-0.5)+1.1*(nI(vec2(L*k.y*0.45+s*3.,s))-0.5), i=floor(u), f=u-i; vec4 h=cell2(vec2(i*2.,s));
+  vec2 v=vec2(dot(q,A),dot(q,B))*k.x*(0.3+0.9*h.xy)+h.zw*9.+(h.yx-0.5)*1.6*f+0.8*(vec2(nI3(q*k.y*0.6+s),nI3(q*k.y*0.6+s+9.))-0.5), j=floor(v), g=v-j; vec4 r, o; cell3(vec3(j.x*2.,i*2.,j.y+s),r,o);
+  vec3 up=step(0.5,vec3(g.x,f,g.y)), e=mix(vec3(g.x,f,g.y),1.-vec3(g.x,f,g.y),up)/(vec3(k.x,k.y,k.x)*max(vec3(length(cross(n,A)),length(cross(n,l)),length(cross(n,B))),0.15));
+  vec3 on=smoothstep(0.42,0.70,vec3(nI(vec2((j.x+up.x)*3.7+i*1.9,j.y*2.3+s)),nI(vec2((i+up.y)*5.3+s,dot(q.xz,vec2(0.8,0.6))*k.x*1.7+(i+up.y)*3.1)),nI(vec2((j.y+up.z)*3.1+i*2.7,j.x*1.7+s+4.)))); on.xz*=0.6;
+  vec3 d=on*(1.-smoothstep(0.25*w,w,e)); c=max(d.y,max(d.x,d.z)); return vec4((r.x-0.5)*A+(r.y-0.5)*B+(r.z-0.5)*l,r.w); }
+vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*110.,0.,1.), fc=clamp(2.-px*240.,0.,1.);
+  vec2 bo=(q.xz-vec2(3.96,4.36))/vec2(0.92,0.80); float gn=smoothstep(1.25,1.0,dot(bo,bo)); // (the great boulder is another rock: gneiss, worn round, with no plates)
+  vec3 b1=nI2(q.xz*0.9+5.), b2=nI2(q.xz*3.1+19.), l=normalize(vec3(0.30+0.50*0.9*b1.y,1.,-0.25+0.50*0.9*b1.z)); float L=q.y+0.30*q.x-0.25*q.z+0.50*b1.x+0.03*b2.x, sn=length(cross(n,l)), st=smoothstep(0.25,0.75,sn); vec3 p=vec3(q.x,L,q.z);
+  float ca, cb=0.; vec4 A=pieces(q,L,n,l,vec2(3.2,9.),3.,0.010+px,ca), B=vec4(0.,0.,0.,0.5); if(fb>0.) B=mix(B,pieces(q,L,n,l,vec2(9.,30.),11.,0.005+px,cb),fb); cb*=fb; ca*=0.25+0.75*smoothstep(0.15,0.55,sn); /* (a face that lies along the layers cuts them like a map its contour lines: hardly any crack shows there) */
+  vec4 a=noised3(p*vec3(9.,17.,9.)+3.), c=vec4(0.5,0.,0.,0.); if(fc>0.) c=mix(c,noised3(p*vec3(60.,130.,60.)+1.),fc);
+  float sa=a.x>0.5 ? -1. : 1., ha=1.-2.*abs(a.x-0.5), big=nI3(q*vec3(1.9,2.6,1.9)+11.), pl=(1.-gn)*(0.30+0.70*smoothstep(0.35,0.65,nI3(q*vec3(1.4,1.1,1.4)+29.))); // (pl: some blocks are nearly whole, others fall apart)
+  float col=(1.+0.50*(big-0.5))*(1.+pl*(0.60*(A.w-0.5)+0.46*(B.w-0.5)*(0.35+0.65*st)))*(1.+0.30*(ha-0.55)+0.34*(c.x-0.5)); col*=(1.-0.85*ca*(0.3+0.7*pl))*(1.-(0.30+0.35*st)*cb*pl);
+  if(gn>0.) col=mix(col,(1.+0.5*(big-0.5))*(1.+0.35*(a.x-0.5)+0.40*(c.x-0.5)),gn);
+  dn=pl*(0.30+0.70*st)*(1.10*A.xyz+0.80*B.xyz)+((0.3+0.7*st)*0.018*sa*vec3(9.,17.,9.)*a.yzw+0.0016*vec3(60.,130.,60.)*c.yzw*fc)*(1.-0.65*gn); dn/=1.+0.45*length(dn);
+  return vec4(vec3(max(col,0.10)),clamp(0.2+0.5*ha+0.3*c.x-0.5*ca*pl,0.,1.)); }
 void dropDef(int i, out vec2 a, out vec2 b, out float h){ a=vec2(-50.); b=vec2(-49.); h=0.1; }
 ${rows(BLOCKS, 'vec4', 'blA', 0)}
 ${rows(BLOCKS, 'vec4', 'blB', 4)}
@@ -175,7 +199,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   // moss on tops that the water leaves alone, thickest on dark stones and away from the creek
   float mo=smoothstep(0.55,0.85,n.y)*smoothstep(0.50,0.60,0.6*fbm(x*2.7+3.,3)+0.4*fbm(x*11.,2)+0.10*step(2.5,kd)+0.16*smoothstep(0.1,0.9,up)-0.05)*max(max(onB,onS)*smoothstep(0.03,0.16,up),0.8*soil*smoothstep(0.35,0.8,up));
   a=mix(a,mix(vec3(0.060,0.100,0.024),vec3(0.140,0.190,0.050),fbm(x*17.,3)),0.9*mo);
-  alb=a; rough= mo>0.5 ? 0.62 : max(onB,onS)>0.5 ? 0.2 : soil>0.5 ? 0.8 : 0.6; // (0.2 tells the ground's shader that brown is the rock's own colour, 0.8 that leaves may lie here)
+  alb=a; rough= mo>0.5 ? 0.62 : max(max(onB,onS),step(n.y,0.70)*(1.-soil))>0.5 ? 0.2 : soil>0.5 ? 0.8 : 0.6; // (0.2 tells the ground's shader that brown is the rock's own colour, 0.8 that leaves may lie here)
   vec3 g=fbmd(x*30.,3); nd=normalize(n+vec3(-g.y,0.,-g.z)*0.02);
 }
 `;
@@ -206,7 +230,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
     [[5.06, 0.02, 3.70, 0.050], [5.00, 0.17, 3.66, 0.046], [4.95, 0.33, 3.57, 0.043], [4.90, 0.47, 3.52, 0.040], [4.88, 0.58, 3.44, 0.035], [4.90, 0.65, 3.36, 0.027]],
     [[5.03, 0.04, 3.66, 0.044], [5.02, 0.20, 3.53, 0.040], [4.99, 0.34, 3.41, 0.037], [4.94, 0.49, 3.36, 0.034], [4.90, 0.64, 3.29, 0.030], [4.88, 0.73, 3.18, 0.025], [4.90, 0.75, 3.07, 0.018]],
     [[5.08, 0.04, 3.70, 0.036], [5.17, 0.12, 3.80, 0.029], [5.28, 0.15, 3.90, 0.021], [5.37, 0.12, 3.96, 0.012]]
-  ].map(p => ['root', p[0][0], p[0][2], 1, 0, { p, air: 1, dry: 1, c: gray }, 0, 1e-6]);
+  ].map((p, i) => ['root', p[0][0], p[0][2], 1, 0, { p: p.map(q => [q[0], q[1], q[2], q[3] * (i < 2 ? 1.45 : 1.2)]), air: 1, dry: 1, c: gray, gn: 0.2, cut: i < 2 }, 0, 1e-6]);
   SCENES.brookWide = { setup, release };
   return { lps, chan, lips, wood };
 })();
