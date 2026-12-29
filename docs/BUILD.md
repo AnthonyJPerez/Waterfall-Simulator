@@ -39,6 +39,7 @@ To add a script, write the file and name it in `src/main.js`. What other files u
 | `npm run looks` | measures each scene's picture and says what moved since the last release, and which known fault is back (see "Checking the look") | Chrome, Playwright, kept water; naga for changed shaders |
 | `npm run same` | runs each scene twice and says at which step, and in what, the two part | as above |
 | `npm run water` | fills scenes and keeps their running water for the two above | as above |
+| `npm run thumbs` | takes the picture of each scene for the picker, into `assets/thumbs/` (see "The controls") | a real graphics card, Chrome, Playwright |
 | `npm run newest` | every library and outside tool, our version and the newest one; fails when there is a new one that nobody has looked at | network, git, curl |
 
 `npm ci` fetches the packages, Playwright among them. `CREEK_CHROME` names another Chrome, `CREEK_GPU=hw` uses the real graphics card (the default on
@@ -104,7 +105,7 @@ with a changed shader and an old `shaders/` stops with "this shader is not in th
 2. `npm run shaders` when done, and commit `shaders/` together with the change.
 
 That opens each scene as a desktop, as a phone and as a phone at the quality Sharp, makes one small edit to its ground and changes the core there
-and back (the button "Core"). A shader the page first makes later than that is not found, so make every shader when its scene opens. (`E.later()` is the exception: it makes a shader at its first draw. The look under water uses it, and makes all of its shaders at once while the page is built.)
+and back ("Water solver" in the settings). A shader the page first makes later than that is not found, so make every shader when its scene opens. (`E.later()` is the exception: it makes a shader at its first draw. The look under water uses it, and makes all of its shaders at once while the page is built.)
 
 To read the four texels round a point at once (`textureGather`), a shader writes `CORNERS_R(t, p)`, `CORNERS_G(t, p)` or `CORNERS_B(t, p)`, for the red, the green or the blue channel. naga's
 GLSL reader doesn't know that call, so `corners` in `tools/lib/convert.js` puts it into the finished WGSL.
@@ -140,6 +141,11 @@ compiler for an NVIDIA chip). The picture is the same in every dot.
 
 So work something out just before it is used, finish it, and carry on only its result: one number for how bright the foam is, not the five it came from. In `WATER_FS` that means: patterns,
 the surface's shape, the light on the foam, the sun, the bed, the bubbles' light, the mirrors, and then all of it together. A new pattern belongs with the patterns, not before the last line.
+
+Many numbers of one kind go into a list, `uniform vec4 uList[128];`, set with one `Float32Array`, and the shader reads the entry it needs by its number (only `vec4`: other kinds have gaps between them). Don't
+make them matrices or single numbers with a `switch` that picks one. A compiler for phones fetches all that a `switch` could pick before it knows which, and keeps it in memory for every dot. The places of the
+rocks a player has laid were 40 matrices picked like that from version 127.1 to 137, 2.5 kB a dot. As two lists the picture is the same in every dot (90 stones in Ledge falls, view still and turned), and the
+ground's shader keeps far fewer numbers in memory once rocks are laid. Without laid rocks nothing changes: the trimmed copy leaves all of it out. Not timed on a phone.
 
 ### The water in four passes
 
@@ -196,6 +202,49 @@ In microseconds on a desktop graphics card at 30 pictures a second, before and a
 Where those two reads stand, inside the ifs or ahead of them, makes no difference. The water in the air stayed the same within 1%
 in Small creek, Garden falls and Dribbly stream. In Desk fountain it is 3% more at 30 pictures a second than it was, and closer to the count at 60: 70,500 beside 71,500, before 68,500.
 
+### A heap of stones and logs
+Loose stones and logs are looked for dot by dot: a ray is followed into each one's own space (`BD.draw` in `18-look.js`). Because each of them says itself how far away it is, the chip can't leave out the ones that lie hidden,
+as it does with triangles. In a heap of 20 logs and 120 pebbles in Ledge falls that was dear: 2.4 dots were looked at for every dot of the picture, and 0.87 were worked out in full, though only 0.34 of the picture shows a stone or a log. Three things cut that:
+
+- **A tight frame round each** (`FRAME`): the smallest of eight rectangles, each turned a little further. The upright one round a log that lay askew was four times as big as the log. Beside the eye, or with one end behind it, no such
+  frame holds. There each side of the picture moves in, in sixteenths, for as long as the whole thing lies behind the plane through the eye and that side; mostly the sides meet, and nothing is drawn. (Up to version 131 such a log
+  wasn't drawn at all, and stones close to the eye lost dots at their rims.) Nearer than twice its radius it is left out, or it would hide everything.
+  Every corner works its frame out for itself (`BF`), in plain sums. The one dear part is how low the ground lies where a thing's shadow can fall: over a ledge, down to the next step and the one after it. That comes from the page's own
+  code (`BD.low`), only when the thing has moved, out of a table of the lowest ground in 96 x 72 squares (`BD.pLo`) that is read back when the ground has changed. It is kept in the things' texture (row 11, third number).
+- **What is in front** (`BD.pH`, half the picture's size, blend `min`): the nearest thing there surely is in each four dots, from a simple shape a little inside each stone and log, without the noise that makes bark. The search
+  stops there, or at the ground. The shape is drawn in by one dot, so that it holds for all four.
+- **No search for the sun** (`bd_sun`, 24 look-ups) where a side faces away from it and nothing wet could glint.
+
+Together 0.44 of the picture is worked out in full instead of 0.87, with half the steps along the rays (counted at 720 x 1384 with the same search in C). A software graphics card, with a looser pile that covers 0.15 of a picture
+of 360 x 692, drew the stones and logs in 0.64 of the time. Their shadows took as long as before, for the frames now reach round the whole shadow, so the three passes together took 0.70 to 0.77. A big desktop card saw it the other way
+round: with the frames worked out in the corners, 135 looks at the ground for each corner of a shadow, the new way cost it 0.12 ms more in a picture of 1.20 ms. Worked out once a picture, by a small pass of their own, they cost 0.03 to
+0.05 ms, and the rest stayed dearer by the dot. That was the frames as large as the picture: the creek had carried logs past the camera, five of 20 after 40 seconds, and each of them had the whole picture looked at twice, once for its shadow,
+though none was in view. A pile that has just been put down shows none of this, so count or time one that has drifted for a while.
+
+That small pass is gone since. A phone moves the water behind the drawing of the picture before, and a pass at the start of a picture that is drawn waits for all of it, with everything after it. So the phone drew a picture with 140 things
+in 39 ms instead of 43 when it did nothing else, and with the page running it needed 60 instead of 56.
+
+With loose things in view the water has to look through to them, so they belong in layer 0 of the picture (see "The water in four passes"). They were drawn onto a copy of the kept ground and copied into layer 0 afterwards. Now
+the ground is put into layer 0 and the things are drawn onto it in the same pass (`bdG`), which saves two copies of the whole picture for as long as a single pebble is in view. Where the ground isn't kept, it goes as before.
+
+Timed on a phone, Ledge falls at 720 wide with 140 things, page running: 48.1 ms a picture the old way, 46.7 now, quicker in each of four rounds; with none of them drawn it was no quicker than that. So a heap costs next to nothing now with a
+still view.
+
+`window.BD_HULL = 0`, also while the page runs, goes back to the old way. `window.BD_HULL = 2` puts a frame as large as the picture round each and looks for all of them: nothing can be cut off, so a new shape can be
+checked against it, best from many places among the things. That found two faults that the views of the scenes did not show:
+
+- The search stops a dot's width before it touches, a dot as large as it is at the thing's middle. So the near end of a long log is drawn wider than the log and needs a wider frame.
+- Where a ray creeps along a surface the search gave up after 44 steps, and what lay behind was already taken for hidden: a hole at the rim. It may now take 200. From 48 places among the things, 2,734 dots of 12 million
+  were lost with 44 steps, 23 with 128 and none with 200, for 0.8% more steps in all.
+
+One difference is left, at the edge of a ledge with a stone behind it. The kept ground is a mean over several slightly shifted pictures, so at such a dot its distance may be the ledge's while its depth lies beyond. The stone was
+drawn over the dot; now the dot keeps the ledge's edge. That is 3 dots of 111,000 with 58 things in Small creek.
+
+The old frames also cut off some shadows where a ledge steps down: 282 dots of a picture of 360 x 692 were off by more than 0.01, the worst by 0.41. The new ones look for lower ground along the whole shadow and a little
+beyond it, for a pebble at a ledge's edge throws only the rim of its shadow onto the step below. None is off by more than 0.0005 now.
+
+What gave nothing: a program for logs and one for stones (each needs as many registers as both together), and leaving the bark's fine noise out nearer to the surface.
+
 ### The water moves while the picture is drawn
 A phone's chip can compute and draw at the same time. Measured on one with an Arm Mali chip: 8.9 ms of drawing and 2.8 ms of water steps took 9.4 ms together. Up to version 129 it did one after the other, because each picture
 was drawn from the very textures that the next water was written into, and some of the water's own steps were drawings. A step waits for **all** drawing sent before it as soon as it touches one texture or buffer that a drawing uses,
@@ -219,6 +268,47 @@ of all that would cure it, for about 1 ms at best, and wasn't made.
 
 `window.OVERLAP = 0` before the page loads, or `E.lap = false` while it runs, goes back to one after the other. Desktops always do that, since they don't compute the water. To see whether a new step fits in, set `E.drawn = new Set()`: it collects the
 programs that were drawn in the water's turn. A chip adds the landings up in any order, so the last digits differ between two runs; tests that have to repeat draw them (`window.GPU_SPLAT = 0`, which `same` sets).
+
+### The ground while the view moves
+A view that stands still keeps its ground: it is painted a few rows at a time and averaged over eight rounds. A view that moves had all of it painted anew in every picture, and that is the dearest shader of the page: on a phone in Small
+creek 30 to 45 ms a picture on top of 40. But most of that ground was in the last picture too, only elsewhere. So a phone takes it from there (`REUSE`, `reUse()` in `18-look.js`):
+
+- A dot knows its point of the ground (three.js has drawn those, `uT3`), and so where the last camera saw it. If the four dots round that place were as far away as the point is, it was the same ground, and the dot takes its colour
+  from them: sharpened, or it would blur a little with every picture, and held between the four, or edges would ring. The cubic is Catmull-Rom's with -0.75 in place of -0.5: a turning view then keeps 97 % of the contrast from dot to dot in
+  Rock slide and Ledge falls instead of 95, and is hardly further off from the same turn painted whole. With -0.9 it keeps 99 and is further off.
+- One block of 8 x 8 dots in four is painted anew in each picture, in an order that changes, so no colour gets old. Blocks, because a phone's chip works on 16 dots at a time, all as long as the slowest.
+- The ground's shader has no room for one more texture. A small pass before it (`pRe`) writes either the point or, with a distance below nought, the colour taken over, and the ground's shader hands that on. The rings outside the plot
+  (`pGround`) and the plants ask for themselves.
+- The plants are drawn before the ground, and `pRe` leaves out the ground behind them. Two fifths of the dots in Forest creek's view were ground behind ferns, worked out in full and then drawn over. What lies close to a plant is left to the
+  depth test, so the picture is the same as in the old order.
+- What is below nought has its hollows' shade already, so `pAcc` leaves it alone. In a moving view that pass looks in one direction a dot, and four dots of a square share four directions between them. A dot with a neighbour in its square that was
+  taken over looks in two directions across each other instead: with one, every third dot along the plot's edge was a fifth too dark, a dotted line on Desk fountain's table.
+- A mirror image stands still in the mirror, not on the stone: taken over, the window in Desk fountain's polished table lagged behind, with stepped edges. So the ground's shader adds up what it mirrors (`gMir`), and a dot that owes more than
+  the share `K.reM` of its light to that is marked and never taken over. A glaze (`gPol`) counts nine times: what it mirrors has sharp edges, and the faint streaks on the fountain's black bowl went in steps. The mark is the last bit of its red (`reMark`), because the kept picture has no channel to spare. Something new that depends on where the eye is, and not only on the
+  place, has to be added to `gMir` as well.
+- When the view stops, the first round is painted whole and takes the picture's place (`GK.re`), so nothing that was taken over stays in the mean.
+
+Only the view may have changed: after an edit, a new size or a plant that moved, the picture is painted anew. `window.GROUND_RE = 0`, also while the page runs, does that always, and `-1` draws the ground before the plants as well, as up to version 133. Whatever is put into the ground's shader and changes by
+itself, with the time say, would lag by four pictures on average and at most about seven while the view moves.
+
+Timed on a phone, Ledge falls at 720 wide, page running, a picture every: 51 ms with the view still, 89 turning with all of it painted anew, 70 as it is now; it was quicker in each of five rounds. Of the ground's 37 ms in such a picture 23
+are left: about 5 for the plants, 7 for the dots painted anew, 1 for `pRe`, 2 for the hollows' shade, the rest for sky, rings and what is only handed on.
+
+## The controls
+
+`src/index.html` holds them, `src/css/page.css` places them, `19-play.js` runs them. What they are built on:
+
+- **Every tool is one tap away, and as wide as a thumb.** On a phone held upright the dock has two rows of five, each button about 70 x 60 (on a 412-wide screen; before version 138 they were 38 to 68 x 38, one line of text each). The order says what
+  belongs together: the camera's two, the four that shape the ground, the four that add something. Size, flow, flood and undo stand in the row above. All else is in the settings or in the scene picker, so that the scene keeps the room.
+- **The pictures on the ground tools show what the ground does**, not the hand tool: a hollow, a mound, a level line, a jagged line over an even one.
+- **The ring** (`paintRing`) shows where a tool works and how wide, at its true size: the ground tools' radius, a rock's own, half a log, a handful of pebbles. During a stroke it uses the stroke's own answer (`pick`) and costs nothing more. A mouse that only passes over
+  asks once a picture. A finger can't point without touching, so after a choice of tool or size the ring shows in the middle of the view for 1.6 seconds. It is a flat circle at the height of the spot, so on a steep bank it floats a little at its sides.
+- **No blur behind the panels on a phone** (`--glass`): the chip would blur the running water behind them anew for each picture. The panels are darker there instead.
+- **A button's words are its last child**, beside its picture. Set `b.lastElementChild.textContent`, not the button's own text, or the picture goes.
+- The page's own screenshot can't show the water without a graphics card, but the controls can be looked at by themselves in any browser.
+
+**The scenes' pictures** (`assets/thumbs/`) are the scenes' own upright opening views. When scenes have changed, `npm run thumbs` takes them again, on a real card: about a minute a scene there. Software draws duller colours. They are three wide to four high; a wide screen
+shows all of that, a phone cuts a wider piece out of it, and `background-position` in `src/css/thumbs.css` says which height matters. `npm run check` fails for a scene without one.
 
 ## Checking the look
 

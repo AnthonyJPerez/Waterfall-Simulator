@@ -853,7 +853,7 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   - *The marble in Spring pool's outflow* is not in the water at all: with every bend of the view switched off it stayed. It is the fallen leaves painted on the bed under the fast water. A current of 0.2 to 0.35 m/s carries leaves away. Not cured here.
 - `K.ruf` = [0, 0, 0, 0] brings all of it back as it was.
 
-### What calm water mirrors is searched for in even steps (`mirT`, for version 138)
+### What calm water mirrors is searched for in even steps (`mirT`, off in version 137, for 138)
 
 - **What was wrong:** leaves, fern blades and trunks behind a calm pool came back from the water as blocks and bands with level edges.
 - **Why:** the search along the mirrored ray took twelve looks, each 1.45 times as far as the one before. Far out they lie 50 to 100 dots of the picture apart. A blade between two looks was missed, and a look that saw a leaf up to half its

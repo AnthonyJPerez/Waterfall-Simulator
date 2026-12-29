@@ -31,7 +31,8 @@ const pre = s => {
   }
   return s;
 };
-const takeUniforms = (s, list, soft) => s.replace(/\buniform\s+(?:(mediump|highp)\s+)?(\w+)\s+([^;{]+);/g, (m, prec, type, names) => { for (let n of names.split(',')) { n = n.trim(); if (!n) continue; if (/\[/.test(n)) throw new Error('uniform array ' + n); if (!list.find(u => u.name === n)) list.push({ name: n, type }); if (soft && prec === 'mediump') soft.add(n); } return ''; });
+// (a list of vec4 is noted as vec4[32]; the engine lays it out and fills it in one go, and a shader reads the entry it needs by its number)
+const takeUniforms = (s, list, soft) => s.replace(/\buniform\s+(?:(mediump|highp)\s+)?(\w+)\s+([^;{]+);/g, (m, prec, type, names) => { for (let n of names.split(',')) { n = n.trim(); if (!n) continue; const a = /^(\w+)\s*\[(\d+)\]$/.exec(n); if (a) { if (type !== 'vec4') throw new Error('uniform array of ' + type + ': only vec4 has no gaps'); n = a[1]; } else if (/\[/.test(n)) throw new Error('uniform array ' + n); if (!list.find(u => u.name === n)) list.push({ name: n, type: a ? type + '[' + a[2] + ']' : type }); if (soft && prec === 'mediump') soft.add(n); } return ''; });
 // CORNERS_R(t, p), CORNERS_G(t, p), CORNERS_B(t, p) in a shader: the red (green, blue) of the four texels round p in one read, in the order of textureGather. naga's GLSL reader doesn't know that call, so it goes through as a read
 // of a level that doesn't exist (-100 to -102) and becomes the call in the finished WGSL.
 const corners = t => { for (let at = 0; ;) { const i = t.indexOf('textureSampleLevel(', at); if (i < 0) return t; let k = i + 19, d = 1; const cut = []; while (d > 0) { const c = t[k++]; if (c === '(') d++; else if (c === ')') d--; else if (c === ',' && d === 1) cut.push(k - 1); }
@@ -40,7 +41,7 @@ const isTex = u => u.type.startsWith('sampler2D'); // (sampler2D, or sampler2DAr
 const header = (uni, soft = new Set()) => { const half = u => soft.has(u.name) ? 'mediump ' : '';
   const plain = uni.filter(u => !isTex(u)), samp = uni.filter(isTex);
   let h = '#version 450\n';
-  if (plain.length) h += 'layout(set=0,binding=0) uniform UB { ' + plain.map(u => half(u) + u.type + ' ' + u.name + ';').join(' ') + ' };\n';
+  if (plain.length) h += 'layout(set=0,binding=0) uniform UB { ' + plain.map(u => { const [t, n] = u.type.split('['); return half(u) + t + ' ' + u.name + (n ? '[' + n : '') + ';'; }).join(' ') + ' };\n';
   samp.forEach((u, i) => { h += `layout(set=1,binding=${2 * i}) uniform ${half(u)}${u.type.replace('sampler', 'texture')} ${u.name}; layout(set=1,binding=${2 * i + 1}) uniform sampler ${u.name}_s;\n`; });
   return h;
 };

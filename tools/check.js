@@ -9,6 +9,9 @@ const js = fs.readdirSync(P.at('src/js')).map(f => 'src/js/' + f), css = fs.read
 for (const f of js) if (!main.includes("'./" + f.slice(4) + "'")) fail(f + ' is in no page: name it in src/main.js');
 for (const f of css) if (!html.includes('"./' + f.slice(4) + '"')) fail(f + ' is in no page: name it in src/index.html');
 try { P.readAssets(); } catch (e) { fail(e.message); }
+// every scene has its picture in the picker (Rock shoals had none from version 125 to 137: an empty card)
+{ const m = /const ORDER = \[([^\]]+)\]/.exec(P.read(P.at('src/js/19-play.js'))), t = P.read(P.at('src/css/thumbs.css')); if (!m) fail('the list of scenes (ORDER, 19-play.js) is not found any more: mend this check');
+  for (const [, k] of m ? m[1].matchAll(/'(\w+)'/g) : []) if (!fs.existsSync(P.at('assets/thumbs', k + '.webp')) || !t.includes('thumbs/' + k + '.webp')) fail('the scene ' + k + ' has no picture: npm run thumbs -- ' + k + ', and a line in src/css/thumbs.css'); }
 let n = 0; try { const gone = [], w = P.readShaders(gone); if (gone.length) fail(gone.length + ' lines in shaders/index.jsonl name a text that is not there: npm run shaders -- --tidy takes them out'); for (const k in w) { n++; if (!/^[0-9a-f]{16}$/.test(k) || !w[k].fs) fail('shader ' + k); const big = w[k].half && tooBig(w[k].half); if (big) fail('shader ' + k + ': its half-precision copy holds ' + big + ', more than 16 bits can (65504), so the browser refuses it');
   const all = Math.max(spread(w[k].fs), spread(w[k].vs || '')); if (all > SPREAD_MAX) fail('shader ' + k + ' comes to ' + all + ' statements once every call is written out (' + SPREAD_MAX + ' at most): a PC takes seconds over it. Put a call that is written many times into a loop (tools/lib/spread.js)'); } } catch (e) { fail(e.message); }
 // what people read (the pages in docs/, their scripts, the rules and skills) is public too, and holds links to other people's films and papers, never the files.
