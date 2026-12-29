@@ -202,7 +202,8 @@ as it does with triangles. In a heap of 20 logs and 120 pebbles in Ledge falls t
   stops there, or at the ground. The shape is drawn in by one dot, so that it holds for all four.
 - **No search for the sun** (`bd_sun`, 24 look-ups) where a side faces away from it and nothing wet could glint.
 
-Together 0.44 of the picture is worked out in full instead of 0.87, with half the steps along the rays.
+Together 0.44 of the picture is worked out in full instead of 0.87, with half the steps along the rays (counted at 720 x 1384 with the same search in C). A software graphics card, with a looser pile that covers 0.15 of a picture
+of 360 x 692, drew the stones and logs in 0.64 of the time. Their shadows took as long as before, for the frames now reach round the whole shadow, so the three passes together took 0.70 to 0.77. Not timed on a phone yet.
 
 `window.BD_HULL = 0`, also while the page runs, goes back to the old way. `window.BD_HULL = 2` puts a frame as large as the picture round each and looks for all of them: nothing can be cut off, so a new shape can be
 checked against it, best from many places among the things. That found two faults that the views of the scenes did not show:
