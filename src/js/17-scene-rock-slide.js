@@ -124,7 +124,26 @@ float dashes(vec3 q){ vec2 l=layers(q); float a=noise(vec2(l.x*30.,l.y*6.5)), b=
 // (each shred is a flat lens in space, as thin across the layers as before and as wide as it is long. Without the third direction it was drawn out like hair on every face that lies along it. n: the way the
 // face looks. A steep face is worn by water: there the layers are fainter and lie nearly flush; what is left are broad tones, as beside the fall in 128640)
 // ((v132) its random numbers come from whole numbers (E.GLSL_WHOLE, 03-engine.js). And a size that is finer than the picture's dots isn't worked out at all)
+// ((v139) the cracks of the slabs and blocks, drawn dot by dot like that one: the same lines as in bankH, which cuts them into the ground. Painted into the map, whose cells are 6 mm wide, they had steps like teeth in a wide window, and were black from
+// lip to lip. A crack narrows on its way down, so its lips still catch light and only its middle is dark (film 2920545))
+// y: how near the slab's broken lip is, a hand's width on the side that stands higher
+vec2 crk(float e, float v, float w, float s){ float lp=smoothstep(-w-0.02,-0.3*w,e)*(1.-smoothstep(0.08,0.16,e)); if(abs(e)>w+0.02) return vec2(0.,lp); float g=w*smoothstep(0.24,0.58,noise(vec2(v*1.9,s))); if(g<0.001) return vec2(0.,lp);
+  e+=0.014*(noise(vec2(v*17.,s+3.))-0.5)+0.007*(noise(vec2(v*43.,s+5.))-0.5)+0.004*(noise(vec2(v*97.,s+7.))-0.5); return vec2(1.-smoothstep(g*0.3,g,abs(e)),lp); }
+vec2 cracks(vec2 p){ vec2 c=vec2(0.); float x=p.x, eL=edL(p), eR=edR(p), e, t; vec2 q;
+  if(max(eL,eR)<=0.) return c;
+  if(eL>eR){ float u=eL, v=p.y-2.9, a=2.72+0.16*v-x, b=3.62+0.55*v-x, d=1.35+0.35*v-x; vec2 l=line(p,vec2(3.02,3.12),0.42), m=line(p,vec2(2.95,3.75),0.70); bool nl=abs(l.x)<0.16&&l.y>-0.1&&l.y<1.5, nm=abs(m.x)<0.14&&m.y>-0.1&&m.y<2.;
+    if(min(abs(a),min(abs(b),abs(d)))<0.26){ float w2=0.09*(crank(p.y*2.3,2.)-0.5)+0.04*(crank(p.y*7.7,3.)-0.5)+0.04*(fbm(p*1.3+2.,2)-0.5);
+      t=smoothstep(0.02,0.25,u)*smoothstep(2.0,1.5,v); c=max(c,crk(a+w2+0.050,v,0.055,5.3)*t); t=smoothstep(0.35,0.65,v); c=max(c,crk(b+1.2*w2+0.040,v,0.045,3.1)*t); t=smoothstep(0.02,0.35,u); c=max(c,crk(d+1.4*w2+0.058,v,0.063,7.9)*t); }
+    if(nl) c=max(c,crk(l.x+0.13*(crank(l.y*2.7,9.)-0.5)+0.03*(crank(l.y*8.,10.)-0.5),l.y,0.045,9.1)*smoothstep(-0.1,0.1,l.y)*smoothstep(1.5,1.2,l.y));
+    if(nm) c=max(c,crk(m.x+0.12*(crank(m.y*3.1,11.)-0.5)+0.03*(crank(m.y*9.,12.)-0.5),m.y,0.030,12.1)*smoothstep(-0.1,0.05,m.y)*smoothstep(2.0,1.5,m.y));
+  } else { float u=eR, wob=0.10*(fbm(p*1.3+2.,2)-0.5), w=smoothstep(-0.10,0.12,x-4.02-0.32*u+0.14*(crank(u*3.1,19.)-0.5));
+    if(w<1.){ e=u-0.40-0.16*(x-3.)+0.10*(crank(x*2.6,1.)-0.5)+wob; c=max(c,crk(e+0.062,x,0.068,1.3)); e=u-0.86-0.30*(x-2.7)+0.14*(crank(x*2.1,4.)-0.5)+wob; c=max(c,crk(e+0.070,x,0.075,4.7)); t=2.25-0.35*u+0.16*(crank(u*2.3,6.)-0.5)+wob-x; c=max(c,crk(t+0.050,u,0.055,6.1));
+      q=line(p,vec2(2.7,1.30),0.70); if(abs(q.x)<0.13) c=max(c,crk(q.x+0.10*(crank(q.y*3.,16.)-0.5),q.y,0.041,16.1)*smoothstep(-0.5,0.,q.y)); q=line(p,vec2(3.35,1.0),1.05); if(abs(q.x)<0.13) c=max(c,crk(q.x+0.12*(crank(q.y*2.6,17.)-0.5),q.y,0.033,17.1)*smoothstep(-0.6,-0.2,q.y)*smoothstep(1.2,0.8,q.y)*step(0.,e+0.07)*step(t,0.) /* (only between the two wide ones: three blocks don't break in one line) */); c*=1.-w; }
+    if(x>4.2) c=max(c,crk(u-0.42+0.10*(crank(x*1.4,15.)-0.5)+wob*0.6,x,0.030,15.7)*smoothstep(4.2,4.5,x)); }
+  c.y*= eL>eR ? smoothstep(0.02,0.07,eL) : smoothstep(0.03,0.18,eR); return c; } // (beside the water the rock is worn smooth)
+vec2 gCk=vec2(-1.); // (what layerLook found, for crackN)
 ${E.GLSL_WHOLE}
+${CK.PIECES_GLSL}
 float fI2(vec2 p){ return 0.5*nI(p)+0.25*nI(ROT*p*2.03); }
 vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*180.,0.,1.), fc=clamp(2.-px*400.,0.,1.), fd=clamp(2.-px*800.,0.,1.); // (a size is there in full where two dots of the picture fit in a cell of it, and gone where one does: finer, it is a pepper of single dots, like sandpaper)
   float wl=0.13*(fI2(q.xz*1.3+vec2(q.y*0.9,4.))-0.5)+0.022*(nI(q.xz*4.3+q.y*3.)-0.5)+0.006*(nI(q.xz*15.+q.y*11.)-0.5); vec3 l=vec3(dot(q,vec3(-0.649,0.719,-0.250))+wl,dot(q,vec3(0.225,-0.132,-0.965)),dot(q,vec3(-0.727,-0.682,-0.076))); // (the same layers as in layers())
@@ -146,8 +165,14 @@ vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*180.
     if(on>0.){ pa=max(pa,(0.35+0.65*on)*(1.-smoothstep(w,w+0.0012+px,abs(d)))*min(1.,2.*w/px)); pl+=on*(d>0. ? exp(-d*(k==0 ? 90. : 220.)) : -0.35*exp(d*(k==0 ? 45. : 120.)))*(k==0 ? 1.1 : 0.7); } }
   pa*=cut; gr.x-=0.55*cut*pl;
   dn=vec3(-0.649,0.719,-0.250)*gr.x+vec3(0.225,-0.132,-0.965)*gr.y+vec3(-0.727,-0.682,-0.076)*gr.z;
+  // ((v139) the lip of a slab is broken off in pieces, each with a flat face of its own: as the bend of a smooth surface it looked like dough)
+  gCk=cracks(q.xz); float lp=gCk.y, bk=1.; if(lp>0.01){ float cp; vec4 K1=pieces(q,l.x,n,vec3(-0.649,0.719,-0.250),vec2(7.,15.),17.,0.004+px,cp); lp*=smoothstep(0.25,0.55,nI(vec2(lo*2.3,l.x*3.)+31.)); dn=mix(dn,dn*0.7+1.15*K1.xyz,lp); bk=(1.+0.5*lp*(K1.w-0.5))*(1.-0.7*lp*cp); }
   float tone=1.; if(st>0.) tone+=0.9*st*(0.6*nI3(q*2.1+3.)+0.4*nI3(q*5.3+vec3(0.,2.,0.))-0.5);
-  return vec4(mix(vec3(1.33,1.27,1.19),vec3(0.28,0.250,0.215),d)*max(1.+(0.62-0.2*st)*big,0.3)*(1.-0.22*m)*max(1.+(0.46*(c.x-0.5)+0.42*(e.x-0.5)+0.24*(b.x-0.5))*(1.-0.35*st),0.3)*tone*(1.-0.75*pa),1.-0.8*d); }
+  return vec4(mix(vec3(1.33,1.27,1.19),vec3(0.28,0.250,0.215),d)*max(1.+(0.62-0.2*st)*big,0.3)*(1.-0.22*m)*max(1.+(0.46*(c.x-0.5)+0.42*(e.x-0.5)+0.24*(b.x-0.5))*(1.-0.35*st),0.3)*tone*bk*(1.-0.75*pa),1.-0.8*d); }
+// ((v139) and there the top ends in an edge: up to a broken line it looks up, past it it looks out. The grid of heights only knows a bend a hand wide)
+#define OWN_FACE
+vec3 faceN(vec3 q, vec3 n){ float lp=max(gCk.y,0.); if(lp<0.01||n.y>0.97) return n; vec3 l=vec3(-0.727,-0.682,-0.076); float v=dot(q,l), t=0.66+0.22*(nI(vec2(v*9.,q.y*5.+3.))-0.5)+0.16*(nI(vec2(v*31.,q.y*17.+7.))-0.5), y=mix(min(n.y,0.24),max(n.y,0.88),smoothstep(t-0.05,t+0.05,n.y));
+  return normalize(mix(n,vec3(normalize(n.xz)*sqrt(1.-y*y),y),lp)); }
 // the big slab's plane: one that leans toward the viewer, steep beside the fall and gentle near the viewer
 float slabTop(vec2 p){ float x=p.x, z=p.y, sl=mix(0.92,0.34,smoothstep(3.25,4.25,z))-0.10*smoothstep(4.2,5.,z), b=max(2.9-x,0.); return TOP+0.07+0.11*(z-3.)-sl*max(x-2.9,0.)+0.26*b+0.42*max(b-1.2,0.); }
 float slabFoot(float z){ return PLV+0.10+0.10*smoothstep(3.3,4.2,z); } // (its lip's height over the pool, at least)
@@ -158,23 +183,7 @@ float hollow(vec3 q){ float e=edL(q.xz); if(e<-0.10||e>0.24||q.x<3.4) return 0.;
 // map wide, and a line that is straight on the map ran up and down it from step to step: a row of teeth. 1: in the crack (e, v and w as in bankH and gape)
 float crackB(vec3 q){ if(q.x<4.15) return 0.; float u=edR(q.xz); if(u<0.8||u>1.6) return 0.; float e=u-1.15+0.12*(crank(q.x*1.7,18.)-0.5)+0.10*(fbm(q.xz*1.3+2.,2)-0.5)+0.034; if(abs(e)>0.06) return 0.;
   e+=0.012*(noise(vec2(q.x*17.,21.3))-0.5)+0.005*(noise(vec2(q.x*43.,23.3))-0.5); float g=0.040*smoothstep(0.24,0.58,noise(vec2(q.x*1.9,18.3)))*smoothstep(4.2,4.5,q.x); return g<0.001 ? 0. : smoothstep(g,g*0.72,abs(e)); }
-// ((v139) the cracks of the slabs and blocks, drawn dot by dot like that one: the same lines as in bankH, which cuts them into the ground. Painted into the map, whose cells are 6 mm wide, they had steps like teeth in a wide window, and were black from
-// lip to lip. A crack narrows on its way down, so its lips still catch light and only its middle is dark (film 2920545))
-float crk(float e, float v, float w, float s){ if(abs(e)>w+0.02) return 0.; float g=w*smoothstep(0.24,0.58,noise(vec2(v*1.9,s))); if(g<0.001) return 0.;
-  e+=0.014*(noise(vec2(v*17.,s+3.))-0.5)+0.007*(noise(vec2(v*43.,s+5.))-0.5)+0.004*(noise(vec2(v*97.,s+7.))-0.5); return smoothstep(g,g*0.3,abs(e)); }
-float cracks(vec2 p){ float x=p.x, c=0., eL=edL(p), eR=edR(p), e, t; vec2 q;
-  if(max(eL,eR)<=0.) return 0.;
-  if(eL>eR){ float u=eL, v=p.y-2.9, a=2.72+0.16*v-x, b=3.62+0.55*v-x, d=1.35+0.35*v-x; vec2 l=line(p,vec2(3.02,3.12),0.42), m=line(p,vec2(2.95,3.75),0.70); bool nl=abs(l.x)<0.16&&l.y>-0.1&&l.y<1.5, nm=abs(m.x)<0.14&&m.y>-0.1&&m.y<2.;
-    if(min(abs(a),min(abs(b),abs(d)))<0.26){ float w2=0.09*(crank(p.y*2.3,2.)-0.5)+0.04*(crank(p.y*7.7,3.)-0.5)+0.04*(fbm(p*1.3+2.,2)-0.5);
-      t=smoothstep(0.02,0.25,u)*smoothstep(2.0,1.5,v); c=max(c,crk(a+w2+0.050,v,0.055,5.3)*t); t=smoothstep(0.35,0.65,v); c=max(c,crk(b+1.2*w2+0.040,v,0.045,3.1)*t); t=smoothstep(0.02,0.35,u); c=max(c,crk(d+1.4*w2+0.058,v,0.063,7.9)*t); }
-    if(nl) c=max(c,crk(l.x+0.13*(crank(l.y*2.7,9.)-0.5)+0.03*(crank(l.y*8.,10.)-0.5),l.y,0.045,9.1)*smoothstep(-0.1,0.1,l.y)*smoothstep(1.5,1.2,l.y));
-    if(nm) c=max(c,crk(m.x+0.12*(crank(m.y*3.1,11.)-0.5)+0.03*(crank(m.y*9.,12.)-0.5),m.y,0.030,12.1)*smoothstep(-0.1,0.05,m.y)*smoothstep(2.0,1.5,m.y));
-  } else { float u=eR, wob=0.10*(fbm(p*1.3+2.,2)-0.5), w=smoothstep(-0.10,0.12,x-4.02-0.32*u+0.14*(crank(u*3.1,19.)-0.5));
-    if(w<1.){ e=u-0.40-0.16*(x-3.)+0.10*(crank(x*2.6,1.)-0.5)+wob; c=max(c,crk(e+0.062,x,0.068,1.3)); e=u-0.86-0.30*(x-2.7)+0.14*(crank(x*2.1,4.)-0.5)+wob; c=max(c,crk(e+0.070,x,0.075,4.7)); t=2.25-0.35*u+0.16*(crank(u*2.3,6.)-0.5)+wob-x; c=max(c,crk(t+0.050,u,0.055,6.1));
-      q=line(p,vec2(2.7,1.30),0.70); if(abs(q.x)<0.13) c=max(c,crk(q.x+0.10*(crank(q.y*3.,16.)-0.5),q.y,0.041,16.1)*smoothstep(-0.5,0.,q.y)); q=line(p,vec2(3.35,1.0),1.05); if(abs(q.x)<0.13) c=max(c,crk(q.x+0.12*(crank(q.y*2.6,17.)-0.5),q.y,0.033,17.1)*smoothstep(-0.6,-0.2,q.y)*smoothstep(1.2,0.8,q.y)*step(0.,e+0.07)*step(t,0.) /* (only between the two wide ones: three blocks don't break in one line) */); c*=1.-w; }
-    if(x>4.2) c=max(c,crk(u-0.42+0.10*(crank(x*1.4,15.)-0.5)+wob*0.6,x,0.030,15.7)*smoothstep(4.2,4.5,x)); }
-  return c; }
-float crackN(vec3 q){ return max(crackB(q),cracks(q.xz)); }
+float crackN(vec3 q){ if(gCk.x<0.) gCk=cracks(q.xz); return max(crackB(q),gCk.x); }
 // the banks. x: height over 0, y: how far a crack gapes there (0 to 1)
 vec2 bankH(vec2 p){
   float x=p.x, wob=0.10*(fbm(p*1.3+2.,2)-0.5), c=0., h, eL=edL(p), eR=edR(p);
