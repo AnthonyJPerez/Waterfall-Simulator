@@ -3820,11 +3820,11 @@ bool bd_frame(int n, int nd, vec3 x, vec3 y, vec3 z, float m1, out vec4 o, out f
   return true; }
 vec3 bd_eye(vec3 v){ return vec3(dot(v,uCam[0]),dot(v,uCam[1]),dot(v,uCam[2])); }
 `;
-      // The frames are worked out once for each thing in a picture and kept here: rows 0 and 1 for the thing, 2 and 3 for its shadow. First their middle and half of one side, then half the other side and whether there is one: 0 nothing to draw, 1 a frame, 2 the whole picture.
+      // The frames are worked out once for each thing in a picture and kept here: rows 0 and 1 for the thing, 2 and 3 for its shadow. First their middle and half of one side, then half the other side and whether there is one: 0 nothing to draw, 1 a frame.
       // (Each of a frame's six corners did it all again, for a pass that finds what is in front, for the shadows and for the things: on a PC's card that cost more than the frames spared)
-      BD.pR = E.program(HEAD + IN + `uniform sampler2D uState, uSimB; out vec4 o;
+      BD.pR = E.program(HEAD + IN + `uniform sampler2D uState, uSimB; uniform float uBdF; out vec4 o;
 ` + FN + FRAME + `
-void main(){ ivec2 c=ivec2(gl_FragCoord.xy); int id=c.x, n=1; bool sh=c.y>1, nr=false, ok; o=vec4(0.); vec4 a=BT(id,0), R=BT(id,2), P=BT(id,3), f; if(a.w<0.5) return; float r=P.x, L=P.y/r, hy, iy=1./max(SUN_DIR.y,0.15);
+void main(){ ivec2 c=ivec2(gl_FragCoord.xy); int id=c.x, n=1; bool sh=c.y>1, nr=false, ok; o=vec4(0.); vec4 a=BT(id,0), R=BT(id,2), P=BT(id,3), f; if(a.w<0.5) return; float r=P.x, L=P.y/r, hy, m1=0., iy=1./max(SUN_DIR.y,0.15);
   vec3 ax=bd_qrot(R,vec3(1.,0.,0.)), p0=a.xyz-ax*P.y, p1=a.xyz+ax*P.y;
   if(sh){ float g=min(sBfW(a.xz),min(sBfW(p0.xz),sBfW(p1.xz))); { vec2 d=SUN_DIR.xz*iy; g=min(g,min(sBfW(p0.xz-d*max(p0.y-g,0.)),sBfW(p1.xz-d*max(p1.y-g,0.)))); }
     for(int i=0;i<4;i++){ vec3 p=(i&1)==0 ? p0 : p1; if(i>1) p-=SUN_DIR*max(p.y-g,0.)*iy; if(sView(p).z<0.05+2.*r) nr=true; }
@@ -3835,11 +3835,16 @@ void main(){ ivec2 c=ivec2(gl_FragCoord.xy); int id=c.x, n=1; bool sh=c.y>1, nr=
   else { for(int i=0;i<2;i++) if(sView(i==0 ? p0 : p1).z<0.05+2.*r) nr=true; vec3 x=bd_eye(ax);
     if(a.w>1.5){ float sd=P.w; vec3 A=normalize(vec3(0.5,cos(sd*37.),sin(sd*37.))); // (a log is a bent bar: five discs across it, and the end of its branch)
       for(int i=0;i<5;i++){ float t=0.5*float(i-2)*(L+0.7)/L; bdP[i]=vec4(sView(a.xyz+r*bd_qrot(R,vec3(t*L,-0.45*(t*t-0.35),-0.3*sin(t*2.3+sd*9.)))),r*(1.15-0.14*t*sign(sd-0.5)*0.93)); }
-      bdP[5]=vec4(sView(a.xyz+r*bd_qrot(R,vec3((fract(sd*5.7)-0.5)*1.2*L,0.,0.)+1.45*A)),0.32*r); n=6; ok=bd_frame(6,5,x,vec3(0.),vec3(0.),0.9*length(uEye-a.xyz)*uFov/uRes.y,f,hy); }
+      bdP[5]=vec4(sView(a.xyz+r*bd_qrot(R,vec3((fract(sd*5.7)-0.5)*1.2*L,0.,0.)+1.45*A)),0.32*r); n=6; m1=0.9*length(uEye-a.xyz)*uFov/uRes.y; ok=bd_frame(6,5,x,vec3(0.),vec3(0.),m1,f,hy); }
     else { bdP[0]=vec4(sView(a.xyz),1.13*(r+P.y)); ok=bd_frame(0,0,x*1.13*(r+P.y),bd_eye(bd_qrot(R,vec3(0.,0.753*r,0.))),bd_eye(bd_qrot(R,vec3(0.,0.,1.097*r))),0.,f,hy); } }
-  // (beside the eye or partly behind it no frame holds: then the whole picture, unless it is all behind, or so close that it would hide everything. Up to version 131 a log with one end behind the eye wasn't drawn at all)
+  // (beside the eye or partly behind it no such frame holds. Then each side of the picture moves in for as long as all parts lie behind the plane through the eye and that side, in sixteenths of the picture, and where one meets the
+  // other there is nothing to see. A log that the creek had carried past the eye took the whole picture instead, and its shadow too: with five of them that was four times the dots of the pile. Nothing is drawn that is all behind the eye,
+  // or so close that it would hide everything. Up to version 131 a log with one end behind the eye wasn't drawn at all)
   if(nr) ok=false; if(!ok){ vec3 e=uEye-a.xyz; if(length(e-ax*clamp(dot(e,ax),-P.y,P.y))<0.05+2.*r) return; float z=-1e9; for(int i=0;i<n;i++) z=max(z,bdP[i].z+bdP[i].w); if(z<=0.) return; }
-  o=(c.y&1)==0 ? f : vec4(hy,ok ? 1. : 2.,0.,0.); }`);
+  if(!ok || uBdF>1.5){ vec2 h=0.5*uFov*vec2(uRes.x/uRes.y,1.); vec4 l=vec4(h,h); if(uBdF<1.5) for(int k=0;k<17;k++){ vec4 q=vec4(h,h)*(1.-0.125*float(k)), g=vec4(-1e9), w=sqrt(1.+q*q); /* (how far the farthest part reaches beyond each side) */
+      for(int i=0;i<n;i++){ vec4 b=bdP[i]; g=max(g,vec4(b.xy,-b.xy)-q*b.z+(b.w+m1+abs(b.z)*uFov/uRes.y)*w); } l=mix(l,q,step(g,vec4(0.))); }
+    vec2 d=0.5*(l.xy+l.zw); if(min(d.x,d.y)<=0.) return; f=vec4(0.5*(l.xy-l.zw),d.x,0.); hy=d.y; }
+  o=(c.y&1)==0 ? f : vec4(hy,1.,0.,0.); }`);
       // sh: 0 the things, 1 their shadows, 2 what is in front. uBdF: 0 the old way, 1 by the frames, 2 the whole picture for each, to see that no frame cuts anything off
       const VS = sh => HEAD + IN + `
 uniform sampler2D uState, uSimB, uAlb, uFr; flat out vec4 vX, vR, vP;${sh < 2 ? ' flat out vec3 vM; flat out vec4 vW;' : ''}${sh === 1 ? '' : ' flat out vec3 vA, vB, vC;'}${sh ? '' : ' flat out vec3 vV;'} uniform float uBdF;
@@ -3848,7 +3853,7 @@ void main(){
   ${QUAD}
   int id=gl_VertexID/6; vec2 q=Q[gl_VertexID%6]; vec4 a=BT(id,0); vX=a; vR=BT(id,2); vP=BT(id,3); ${sh < 2 ? 'vM=vec3(0.); vW=vec4(0.);' : ''} gl_Position=vec4(2.,2.,2.,1.);
   ${sh === 1 ? '' : `${sh ? '' : 'vV=BT(id,1).xyz; '}vec3 sf=vec3(3.17,7.31,5.53); vA=normalize(a.w>1.5 ? vec3(0.5,cos(vP.w*37.),sin(vP.w*37.)) : fract(sf*(vP.w*9.+0.3))-0.5); vB=normalize(fract(sf*(vP.w*9.+1.67))-0.5); vC=normalize(fract(sf*(vP.w*9.+3.04))-0.5); `}if(a.w<0.5) return; vec2 s;
-  if(uBdF>0.){ vec4 f=texelFetch(uFr,ivec2(id,${sh === 1 ? 2 : 0}),0), h=texelFetch(uFr,ivec2(id,${sh === 1 ? 3 : 1}),0); if(h.y<0.5) return; s=h.y>1.5 || uBdF>1.5 ? 0.5*uFov*q*vec2(uRes.x/uRes.y,1.) : f.xy+f.zw*q.x+normalize(vec2(-f.w,f.z))*h.x*q.y; }${sh > 1 ? ' else return;' : `
+  if(uBdF>0.){ vec4 f=texelFetch(uFr,ivec2(id,${sh === 1 ? 2 : 0}),0), h=texelFetch(uFr,ivec2(id,${sh === 1 ? 3 : 1}),0); if(h.y<0.5) return; s=f.xy+f.zw*q.x+normalize(vec2(-f.w,f.z))*h.x*q.y; }${sh > 1 ? ' else return;' : `
   vec3 ax=bd_qrot(vR,vec3(1.,0.,0.)), p0=a.xyz-ax*vP.y, p1=a.xyz+ax*vP.y;${sh ? '' : ' float g=sBfW(a.xz);'}
   if(uBdF<=0.){ vec2 lo=vec2(1e9), hi=vec2(-1e9);${sh ? ` float g=min(sBfW(a.xz),min(sBfW(p0.xz),sBfW(p1.xz))); { vec2 d=SUN_DIR.xz/max(SUN_DIR.y,0.15); g=min(g,min(sBfW(p0.xz-d*max(p0.y-g,0.)),sBfW(p1.xz-d*max(p1.y-g,0.)))); }` : ''}
     for(int i=0;i<${sh ? 4 : 2};i++){ vec3 p=(i&1)==0 ? p0 : p1;${sh ? ' if(i>1) p-=SUN_DIR*max(p.y-g,0.)/max(SUN_DIR.y,0.15);' : ''} vec3 e=sView(p); if(e.z<0.05+2.*vP.x) return; vec2 c=e.xy/e.z; float m=vP.x*${sh ? '2.6' : '(a.w>1.5 ? 1.75 : 1.2)'}/(e.z-vP.x); lo=min(lo,c-m); hi=max(hi,c+m); }

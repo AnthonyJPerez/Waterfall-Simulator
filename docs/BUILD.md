@@ -200,7 +200,8 @@ Loose stones and logs are looked for dot by dot: a ray is followed into each one
 as it does with triangles. In a heap of 20 logs and 120 pebbles in Ledge falls that was dear: 2.4 dots were looked at for every dot of the picture, and 0.87 were worked out in full, though only 0.34 of the picture shows a stone or a log. Three things cut that:
 
 - **A tight frame round each** (`FRAME`): the smallest of eight rectangles, each turned a little further. The upright one round a log that lay askew was four times as big as the log. Beside the eye, or with one end behind it, no such
-  frame holds: there it is the whole picture. (Up to version 131 such a log wasn't drawn at all, and stones close to the eye lost dots at their rims.) Nearer than twice its radius it is left out, or it would hide everything.
+  frame holds. There each side of the picture moves in, in sixteenths, for as long as the whole thing lies behind the plane through the eye and that side; mostly the sides meet, and nothing is drawn. (Up to version 131 such a log
+  wasn't drawn at all, and stones close to the eye lost dots at their rims.) Nearer than twice its radius it is left out, or it would hide everything.
   Each frame is worked out once a picture, by a small pass of its own (`BD.pR`, a table of 256 x 4 dots: two rows for the things, two for their shadows), and the corners read it there. Worked out in the corners it was done
   twelve times over, six corners in two passes, and a shadow's frame looks the ground up 135 times.
 - **What is in front** (`BD.pH`, half the picture's size, blend `min`): the nearest thing there surely is in each four dots, from a simple shape a little inside each stone and log, without the noise that makes bark. The search
@@ -209,7 +210,9 @@ as it does with triangles. In a heap of 20 logs and 120 pebbles in Ledge falls t
 
 Together 0.44 of the picture is worked out in full instead of 0.87, with half the steps along the rays (counted at 720 x 1384 with the same search in C). A software graphics card, with a looser pile that covers 0.15 of a picture
 of 360 x 692, drew the stones and logs in 0.64 of the time. Their shadows took as long as before, for the frames now reach round the whole shadow, so the three passes together took 0.70 to 0.77. A big desktop card saw it the other way
-round: with the frames still worked out in the corners the new way cost it 0.12 ms more in a picture of 1.20 ms, 0.065 of that for the shadows' frames and 0.06 for the things'. Not timed on a phone yet.
+round: with the frames still worked out in the corners the new way cost it 0.12 ms more in a picture of 1.20 ms, 0.065 of that for the shadows' frames and 0.06 for the things'. Worked out once a picture they cost 0.03 to 0.05 ms,
+and the rest stayed dearer by the dot. That was the frames as large as the picture: the creek had carried logs past the camera, five of 20 after 40 seconds, and each of them had the whole picture looked at twice, once for its shadow,
+though none was in view. A pile that has just been put down shows none of this, so count or time one that has drifted for a while. Not timed on a phone yet.
 
 With loose things in view the water has to look through to them, so they belong in layer 0 of the picture (see "The water in four passes"). They were drawn onto a copy of the kept ground and copied into layer 0 afterwards. Now
 the ground is put into layer 0 and the things are drawn onto it in the same pass (`bdG`), which saves two copies of the whole picture for as long as a single pebble is in view. Where the ground isn't kept, it goes as before.
