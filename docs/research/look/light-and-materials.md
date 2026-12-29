@@ -539,6 +539,12 @@ Beside film 4163900 the four slabs still read as one block with steps. What made
 - **Leaves broken off, not painted.** Streaks of light and dark along the slate looked like wood. In the film its colour hardly changes; what one sees are leaves 2 to 6 mm thick, each broken off at its own line,
   in chips a few centimetres long. `leaves()` gives every leaf its own chips; where the leaf above stands farther out, its edge shades the one below. The six leaves in the map of heights are farther apart too (up to 1.5 cm).
 - **Upright bars** came from the painted map: on an upright face each step of the grid draws its own bar. The map holds one tone for a slab now, everything finer is worked out dot by dot.
+- **Which way a side looks.** A grid of heights seen from above knows an upright side as one step from cell to cell; its light came out in upright bars, like the grain of wood, most of all at the corners. The scene now says itself which way
+  its upright sides look (`OWN_FACE`, `faceN`): out from the slab's edge, drawn in at the foot, with a rounded lip, and uneven with the height as well as along the edge. What changes along the edge only draws bars again.
+- **Chips twice as wide as high, in three sizes,** each with an edge that catches light, and little of the photo scan's dark veins (`LAYERED` 0.2): the film's slate is plain grey. More ochre than a trace turns it into wood.
+- **The film of water on the sides mirrors a room,** a bright window beside dark shelves, and its ripples run down the face: seen along the face that was pale upright grain again. With flatter ripples and fainter threads in this scene
+  (`wfm` [0.0015, 0.03, 0.6, 0.3] for [.., 2.5, 1]) a soft sheen is left. Found by taking the water's surface away (`dbg` 1): the bars went with it.
+- **Light.** With the sun behind the stack every side that is seen lay in shade. Standing more to the side of the window ([-0.45, 0.55, -0.7]) it lights the tops and the right sides; right in front it turned the slate golden, like wood.
 - **Closer and lower.** The film is taken from half a metre. The fountain fills the width of an upright phone now; before, half of the picture was table.
 
 ## Bedrock worn smooth (v122)
