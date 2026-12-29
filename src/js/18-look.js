@@ -3135,6 +3135,9 @@ void main(){
     const SHEET_FS = `
 uniform sampler2D uScene; uniform float uK, uNoOcc;
 in vec2 vQ; in float vLen; in vec4 vA; in float vD; in vec3 vT; layout(location=0) out vec4 o; layout(location=1) out vec4 oT;
+#ifdef MUD
+in float vMd; layout(location=2) out vec4 oM; // how much mud it carries
+#endif
 void main(){
   float x=max(abs(vQ.x)-vLen,0.); float r2=x*x+vQ.y*vQ.y; if(r2>1.) discard;
   // hidden behind the ground or the water's surface (their distance is in the scene picture's alpha; (v73b) uNoOcc 1
@@ -3142,6 +3145,9 @@ void main(){
   if(uNoOcc<0.5 && vD>texelFetch(uScene,ivec2(gl_FragCoord.xy*uK),0).a) discard;
   float w=vA.x*sqrt(1.-r2);
   o=vec4(w, w*vA.y, w*vA.z, w*vA.w*exp2(clamp(-vQ.x/max(vLen,0.3),-2.,2.))); oT=vec4(w*vT.x,w*vD,w*vT.y,w*vT.z); // ((v125) and how far off it is, (v129) how thick it really is, how thick a string it hangs in)
+#ifdef MUD
+  oM=vec4(w*vMd,0.,0.,0.);
+#endif
 }`;
     const pSheet = E.program(HEAD + SHEET_FS, HEAD + PART_VS);
     // ((v89) the same in two steps: pShape, one pixel a drop: its middle and direction on the picture (o0), half length, half width,
@@ -3152,19 +3158,30 @@ void main(){
       ['vec2 sp=mid+dir*q.x*hl+perp*q.y*rpx*(uDrops>0.5 ? 1. : uAniso*0.3000);', 'float hw=rpx*uAniso*0.3000; vec2 ext=abs(dir)*hl+abs(perp)*hw+1.; if(any(lessThan(mid+ext,vec2(0.))) || any(greaterThan(mid-ext,uRes))) return;'],
       ['vLen=0.5*len/rcp; vQ=vec2(q.x*(vLen+1.),q.y);', 'o0=vec4(mid,dir); vLen=0.5*len/rcp;'], ['vD=length(p.xyz-uEye);', 'vD=length(p.xyz-uEye); o1=vec4(hl,rpx,vLen,vD);'],
       ['gl_Position=vec4(sp/uRes*2.-1., uDrops>0.5 ? e.z/S_ZF*2.-1. : 0., 1.);', 'o2=vA; o0.zw=vec2(atan(dir.y,dir.x)+3.2+8.*floor(clamp(vT.z,0.,1.)*63.+0.5),floor(clamp(vT.x,0.,8.)*500.)+clamp(vT.y*0.19,0.,0.96));']]));
-    const pSheet2 = E.program(HEAD + SHEET_FS, HEAD + `
+    const SHEET_VS2 = `
 uniform sampler2D uS0, uS1, uS2; uniform float uPW, uAniso;
+#ifdef MUD
+uniform sampler2D uPos, uAux, uMdM; out float vMd;
+#endif
 out vec2 vQ; out float vLen; out vec4 vA; out float vD; out vec3 vT;
 void main(){
   ${QUAD}
   int PW=int(uPW), id=gl_VertexID/6; ivec2 c=ivec2(id%PW, id/PW); vec2 q=Q[gl_VertexID%6];
   vec4 a=texelFetch(uS0,c,0), b=texelFetch(uS1,c,0);
-  gl_Position=vec4(2.,2.,2.,1.); vQ=vec2(0.); vLen=0.; vA=vec4(0.); vD=0.; vT=vec3(floor(a.w)/500.,fract(a.w)/0.19,floor(a.z/8.)/63.); a.z=mod(a.z,8.)-3.2; if(b.y<=0.) return;
+  gl_Position=vec4(2.,2.,2.,1.); vQ=vec2(0.); vLen=0.; vA=vec4(0.); vD=0.; vT=vec3(floor(a.w)/500.,fract(a.w)/0.19,floor(a.z/8.)/63.); a.z=mod(a.z,8.)-3.2;
+#ifdef MUD
+  vMd=0.;
+#endif
+  if(b.y<=0.) return;
+#ifdef MUD
+  { vec4 ax=texelFetch(uAux,c,0); vec2 m=textureLod(uMdM,(ax.z>0. ? ax.xy : texelFetch(uPos,c,0).xz)/uDomain,0.).rb; vMd=m.x+m.y; } // (ax.xy: the place where it left the ground)
+#endif
   float hl=b.x, rpx=b.y; vec2 mid=a.xy, dir=vec2(cos(a.z),sin(a.z)), perp=vec2(-dir.y,dir.x);
   vec2 sp=mid+dir*q.x*hl+perp*q.y*rpx*(uAniso*0.3000);
   vLen=b.z; vQ=vec2(q.x*(vLen+1.),q.y); vD=b.w; vA=texelFetch(uS2,c,0);
   gl_Position=vec4(sp/uRes*2.-1., 0., 1.);
-}`);
+}`, pSheet2 = E.program(HEAD + SHEET_FS, HEAD + SHEET_VS2), pSheetM = E.program(HEAD + '#define MUD\n' + SHEET_FS, HEAD + '#define MUD\n' + SHEET_VS2);
+    let TM = null; // (the third picture of the falling sheet, only while the water carries mud)
     let SHP = null, SHT = null; // ((v120) SHT: this picture's falling sheets, for the shutter; null: none)
     // (v66) the sheet laid over the scene, from what the particles added up (no painted structure: every streak, gap and
     // edge is where the particles are)
@@ -3194,7 +3211,7 @@ uniform vec4 uShK, uShX; uniform sampler2D uSheet, uG, uLc; uniform float uThK, 
 uniform sampler2D uQs, uQb, uQa; uniform vec2 uQd; uniform sampler2D uVe; uniform vec4 uVeK, uVeL, uVeM, uVeS, uVeR;
 float qTru(float h, float a){ float f=9.81*a, q=h*(0.6+f); for(int k=0;k<3;k++) q=h*sqrt(1.96*pow(9.81*max(q,1e-6),0.6667)+f*f); return q; }
 ${MUDW}
-uniform sampler2D uMdM; uniform vec4 uMdC; uniform vec3 uMdA, uMdS;
+uniform sampler2D uShM; uniform vec4 uMdC; uniform vec3 uMdA, uMdS;
 uniform vec4 uTieB; uniform vec2 uVeD; uniform vec4 uUnd; uniform float uUnA; uniform vec4 uGth; uniform vec4 uBnd; uniform vec4 uBnW; uniform vec3 uBnF; uniform float uFlR; uniform sampler2D uShT; vec2 gUp=vec2(0.), gTo=vec2(0.); uniform float uBdV; uniform vec2 uMrS; float gBs=0., gThk=0., gDpt=0.; uniform vec4 uVeC; // ((v104) uphill at the edge, how steep the water is here, and how much of a pool lies behind it)
 float calmQ(vec2 p, float back, float qm){ float hr=clamp(pow(qm*qm/9.81,0.3333)/0.031,0.2,2.); vec2 e=vec2(0.25*hr/uUnit,0.), g=vec2(textureLod(uQb,(p+e.xy)/uQd,0.).r-textureLod(uQb,(p-e.xy)/uQd,0.).r,textureLod(uQb,(p+e.yx)/uQd,0.).r-textureLod(uQb,(p-e.yx)/uQd,0.).r); g/=max(length(g),1e-5); gUp=g;
   vec2 a=(p+g*(0.2*hr+back)/uUnit)/uQd, b=(p+g*(0.35*hr+back)/uUnit)/uQd; vec4 sa=textureLod(uQs,a,0.), sb=textureLod(uQs,b,0.); gDpt=max(sa.x,sb.x)*uUnit; gThk=smoothstep(0.1,0.17,gDpt); float wa=step(0.003/uUnit,sa.x), wb=step(0.003/uUnit,sb.x), w=wa+wb; if(w<0.5) return 1.; gTo=wa*sa.yz+wb*sb.yz;
@@ -3418,8 +3435,9 @@ void main(){
     float s=clamp(smoothstep(uThr.y,uThr.z,rt)+uThrL.z*fq*smoothstep(0.3,1.5,t.r/uThK),0.,1.), w=s*mix(1.,clamp(0.35+1.3*lump,0.5,1.3),0.5), bA=0., bF=0.; { float aB=ageS*su, fB=4.905*aB*aB; bA=uBead.x*smoothstep(uBeadB.x,uBeadB.y,fB); if(bA>0.01){ float uqB=length(vec2(0.8,9.81*aB)), dB=gZ, pB=dB*uFov/uRes.y*uUnit, FB=min(uBead.y,0.4/pB); vec3 PB=(uEye+sRay(vUV*uRes)*dB*0.98)*uUnit;
       vec4 b1=veP(dot(PB,uCam[0]),5.*(PB.y+fB),mod(uTime*su,512.)-aB,veS2(FB,uBead.y),1.,uqB,uBeadB.z,pB,0.); float bk=0.62*b1.x+0.38*b1.y, gB=0.; if(uBeadB.w>0.){ float FC=min(uBead.y*2.7,0.45/pB); vec4 b2=veP(dot(PB,uCam[0]),3.*(PB.y+fB)+7.3,mod(uTime*su,512.)-aB,veS2(FC,uBead.y*2.7),1.,uqB,uBeadB.z*0.7,pB,0.); bk=mix(bk,b2.x,0.35); gB=uBeadB.w*smoothstep(0.66,0.9,b2.x)*smoothstep(0.45,0.7,bk); } w*=mix(1.,1.5*smoothstep(uBead.w-0.12,uBead.w+0.14,bk),bA); s=mix(s,s*smoothstep(uBead.w-0.16,uBead.w+0.06,bk),bA); bF=bA*(uBead.z*smoothstep(0.62,0.8,bk)+gB)*smoothstep(0.3,0.8,s); } } vec3 cT=uMoss.y*uShK.x*(SUN_COL*gSn*uThrL.y+AMB_COL*uThrL.x)*uThrT;
     sc3=mix(sc3,clr*(1.-0.6*uThr.w*min(w,1.))+cT*(uThr.w*pow(w,1.4)+bF),kt); a=mix(a,cov*mix(0.45,1.,s)*smoothstep(0.1,0.35,kr),kt); } }
-  // ((v130) muddy water falls muddy, its white parts and its clear ones: as brown as the water it came from (uMdM), the brownest above it within the way it can have flown)
-  if(uMdC.a>0.){ vec3 qM=uEye+sRay(vUV*uRes)*gZ*0.98; float md=0., rM=(0.02+0.6*ageS*su)/uUnit; for(int k=0;k<9;k++){ float an=0.7854*float(k); vec2 pM=(qM.xz+(k==8 ? 0. : (k&1)==1 ? 0.5 : 1.)*rM*vec2(cos(an),sin(an)))/uQd; if(textureLod(uQb,pM,0.).r+textureLod(uQs,pM,0.).x>qM.y-0.03/uUnit){ vec2 sS=textureLod(uMdM,pM,0.).rb; md=max(md,sS.x+sS.y); } }
+  // ((v130) muddy water falls muddy, its white parts and its clear ones: as brown as the water it came from. ((v139) uShM: each piece brings along what the water held at the edge that it left. Up to then
+  // the brownest water above was looked for round each dot, within what a piece flies at 0.6 m/s: Ledge falls' water leaves at 1 to 2 m/s, a flood's at 2.5, and it fell white out of a brown pool)
+  if(uMdC.a>0.){ float mA=0., mB=1e-6; for(int k=-1;k<2;k++){ vec2 u=vUV+vec2(3.*float(k)*uST.x,0.); mA+=textureLod(uShM,u,0.).r; mB+=textureLod(uSheet,u,0.).r; } float md=mA/mB;
     if(md>0.0015){ float km=20.*md, th=1.-exp(-km*0.001*hl/cv), wM=clamp(max(white,vC*tv),0.,1.); sc3=sc3*mix(vec3(1.-th),mudW(uMdC.rgb,uMdC.a*km,150.),wM)+uMdC.rgb*(uMdA*AMB_COL*0.6+uMdS*SUN_COL*gSn*0.35)*th*(1.-wM); } }
   vec3 col=mix(bg0,sc3,a);
   if(uDbg>1.5) col=vec3(t.r/20.,t.r/80.,t.r/5.); else if(uDbg>0.5) col=vec3(white,mk,hl/5.); // (SIMPLE_K.dbg 8: broken, milky, local thickness / 5 mm; 16: the amount of water)
@@ -4481,7 +4499,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
       const P = cur.P, src = !uwFull() && P && P.simpleSrc && P.simpleSrc();
       if (src && !(K.dbg & 2)) {
         const hw = Math.ceil(W / 2), hh = Math.ceil(H / 2);
-        if (!T || T.w !== hw || T.h !== hh) { E.free(T); E.free(Tt); T = E.tex(hw, hh, { fmt: 'rgba16f', pic: true }); Tt = E.tex(hw, hh, { fmt: 'rgba16f', pic: true }); }
+        if (!T || T.w !== hw || T.h !== hh) { E.free(T); E.free(Tt); E.free(TM); TM = null; T = E.tex(hw, hh, { fmt: 'rgba16f', pic: true }); Tt = E.tex(hw, hh, { fmt: 'rgba16f', pic: true }); }
         const r = (src.look.fluidR || 0.02), PU = Object.assign({ uPos: src.pos, uVel: src.vel, uAux: src.aux, uPW: src.PW, uBrkK: K.brkK, uHBrk: K.hBrk, uRockK: K.rockK, uUnit: unit, uSheetTu: def.sheetTu ?? K.sheetTu, uStr: [K.strand, K.strandBig, K.strandF, K.strandG] }, U);
         const SU = Object.assign({ uR: r, uAniso: (src.look.aniso || (window.LOWRES ? 2.2 : 1.6)) * (K.thr[0] > 0 ? K.thrW : 1), uDrops: 0, uShutter: K.shutter, uRMin: K.rMin, uScene: E.hdr, uK: W / hw, uNoOcc: 0, uStW: wDr, uBdW: L.simB, uFoot: K.foot, uFtA: K.ftA, uFtT: K.ftT, uSunk: K.sunk, uFtB: K.ftB, uAiW: L.airTex(), uFtS: K.ftS, uFtW: K.ftW, uSprd: K.sprd, uEdgW: K.edgW, uBnd: K.bnd, uBnW: K.bnW, uBnF: K.bnF, uTieR: K.tieB[1], uLipW: K.lipAir[1], uTail: [K.tailA, K.tailC], uCrW: K.crw, uPcW: K.pcW, uChD: [window.CHN == null ? 1 : +window.CHN, window.CHN_L || 0.8, window.CHN_W || 0.8, src.time || 0] }, PU);
         if (Li) { if (!Li.sh || Li.n !== src.PW * src.PH) { if (Li.sh) { E.dropComputeGroups(); for (const x of [Li.sh.buf, Li.sh.ind, Li.dr.buf, Li.dr.ind]) E.freeBuf(x); } Li.n = src.PW * src.PH; Li.sh = Li.list(6 * Li.n); Li.dr = Li.list(6 * Li.n); }
@@ -4489,11 +4507,12 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
           Li.shp = window.SHAPE !== 0 ? SHP : null;
           if (window.ORDER !== 0) dropLists(src, Li, Li.shp && Li.shp[1]);
           else E.compute(PAR_WGSL, { nm: 'drop lists', tex: [src.pos, src.vel], tex2: [Li.shp ? Li.shp[1] : src.pos], buf: [Li.sh.buf, Li.dr.buf, Li.sh.ind, Li.dr.ind], u: [src.PW, src.PH, Li.shp ? 1 : 0, 0], n: [Math.ceil(src.PW / 8), Math.ceil(src.PH / 8)], reset: [[Li.sh.ind, Li.zero], [Li.dr.ind, Li.zero]] }); }
-        if (Li && Li.shp) E.draw({ p: pSheet2, U: Object.assign({ uS0: SHP[0], uS1: SHP[1], uS2: SHP[2] }, SU), target: [T, Tt], clear: [0, 0, 0, 0], blend: 'add', index: Li.sh, count: 6 * src.PW * src.PH });
+        const mdy = !!(Li && Li.shp && L.mudMap && K.mudK[1] > 0); if (mdy && !TM) TM = E.tex(hw, hh, { fmt: 'r16f', pic: true });
+        if (Li && Li.shp) E.draw({ p: mdy ? pSheetM : pSheet2, U: Object.assign({ uS0: SHP[0], uS1: SHP[1], uS2: SHP[2] }, SU, mdy ? { uMdM: L.mudMap } : null), target: mdy ? [T, Tt, TM] : [T, Tt], clear: [0, 0, 0, 0], blend: 'add', index: Li.sh, count: 6 * src.PW * src.PH });
         else E.draw({ p: pSheet, U: SU, target: [T, Tt], clear: [0, 0, 0, 0], blend: 'add', index: Li ? Li.sh : null, count: 6 * src.PW * src.PH });
         S.lastSheet = { U: SU, hw, hh, count: 6 * src.PW * src.PH, src, W, H }; // ((v73b) for the sheet check)
         { const aw = Math.ceil(hw / 2), ah = Math.ceil(hh / 2); if (!AG || AG.w !== aw || AG.h !== ah) { E.free(AG); AG = E.tex(aw, ah, { fmt: 'rgba16f', pic: true }); } E.pass(pAge, { uSheet: T, uShT: Tt, uST: [1 / hw, 1 / hh], uThK: K.thK, uFlR: K.flR }, AG); SHT = T; } // ((v106))
-        over(); E.draw({ p: pComp, U: Object.assign({ uAge: AG, uAgeK: K.ageK, uQs: wDr, uQb: L.simB, uQa: L.airTex(), uQd: cfg.domain, uVe: E.veTex || (E.veTex = veMake()), uSeam: [K.seam[0], K.seam[1], K.shHold], uTier: K.tier, uTieB: K.tieB, uUnd: [K.und[0], K.und[1], K.und[2], Math.sqrt(L.gn2)], uUnA: K.undA, uGth: K.gth, uBnd: K.bnd, uBnW: K.bnW, uBnF: K.bnF, uMdM: L.mudMap || L.state.a, uMdS: whM[0].map((x, i) => x / whB[0][i]), uMdA: whM[1].map((x, i) => x / whB[1][i]), uMdC: [...(L.earthMap && L.earthMap() ? K.earC : K.mudC), L.mudMap ? K.mudK[1] : 0], uFlR: K.flR, uShT: Tt, uVeG: K.veilG, uVeH: K.veilH, uVeB: K.veilB, uVeC: [K.veilC, K.sigK, K.shCn, K.shD], uBdV: K.bndV, uMrS: K.mrS, uThr: K.thr.slice(0, 4), uThrL: K.thr.slice(4), uBead: K.bead, uBeadB: K.beadB, uThrQ: K.thrQ, uThrA: K.thrA, uThrT: K.thrT, uShR: K.shR, uScr: K.scr, uVeK: K.veil, uVeL: K.veilL, uVeM: K.veilM, uVeS: K.veilS, uVeD: K.veilD, uVeR: K.veilR, uVeP: K.veilF, uDrpH: K.drpH, uEndK: K.ftS > 0 ? 1 : 0, uEndS: K.endS, uEndF: K.endF, uLipF: K.lipF, uShX: [1, K.shClF, K.shClA, K.shClS], uShK: K.light ? [K.milkL, K.milkC, K.sheetF, cine ? K.back : 0] : [1, 0, 0.05, 0], uSheet: T, uG: GS, uThK: K.thK, uNrmK: K.nrmK, uRefrPx: K.refrPx, uRefrM: K.refrM, uLensG: K.lensG, uShN: K.shN, uSheetK: K.sheetK * unit, uRim: K.light ? K.rim : 0.4, uSheetScat: K.light ? K.sheetScat : 0.6, uMilk0: K.milk0, uMilkH: K.milkH * 1000, uMilkS: K.light ? K.milkS : 0.04, uMilkT: K.milkT, uUnit: unit, uLcN: [K.lcN, K.lcN > 0 ? K.shLong : 0], uTear: [K.tear, K.tearF, K.tearT, 3.5], uShW: [K.shWhite, K.shGrain, Math.min(K.shGrF, 0.4 / Math.max(1e-4, Math.hypot(view.eye[0] - view.target[0], view.eye[1] - view.target[1], view.eye[2] - view.target[2]) * U.uFov / H * unit)), K.shSpk], uShV: [K.shHole, K.shVar, K.shDk, K.shMilk], uSwK: [K.sheetClr, K.sheetSc, K.sheetLens, K.sheetOp], uDbg: K.dbg & 16 ? 2 : K.dbg & 8 ? 1 : 0, uST: [1 / hw, 1 / hh] }, U, WHT), target: E.hd, blend: 'premul', depth: 'always' });
+        over(); E.draw({ p: pComp, U: Object.assign({ uAge: AG, uAgeK: K.ageK, uQs: wDr, uQb: L.simB, uQa: L.airTex(), uQd: cfg.domain, uVe: E.veTex || (E.veTex = veMake()), uSeam: [K.seam[0], K.seam[1], K.shHold], uTier: K.tier, uTieB: K.tieB, uUnd: [K.und[0], K.und[1], K.und[2], Math.sqrt(L.gn2)], uUnA: K.undA, uGth: K.gth, uBnd: K.bnd, uBnW: K.bnW, uBnF: K.bnF, uShM: mdy ? TM : T, uMdS: whM[0].map((x, i) => x / whB[0][i]), uMdA: whM[1].map((x, i) => x / whB[1][i]), uMdC: [...(L.earthMap && L.earthMap() ? K.earC : K.mudC), mdy ? K.mudK[1] : 0], uFlR: K.flR, uShT: Tt, uVeG: K.veilG, uVeH: K.veilH, uVeB: K.veilB, uVeC: [K.veilC, K.sigK, K.shCn, K.shD], uBdV: K.bndV, uMrS: K.mrS, uThr: K.thr.slice(0, 4), uThrL: K.thr.slice(4), uBead: K.bead, uBeadB: K.beadB, uThrQ: K.thrQ, uThrA: K.thrA, uThrT: K.thrT, uShR: K.shR, uScr: K.scr, uVeK: K.veil, uVeL: K.veilL, uVeM: K.veilM, uVeS: K.veilS, uVeD: K.veilD, uVeR: K.veilR, uVeP: K.veilF, uDrpH: K.drpH, uEndK: K.ftS > 0 ? 1 : 0, uEndS: K.endS, uEndF: K.endF, uLipF: K.lipF, uShX: [1, K.shClF, K.shClA, K.shClS], uShK: K.light ? [K.milkL, K.milkC, K.sheetF, cine ? K.back : 0] : [1, 0, 0.05, 0], uSheet: T, uG: GS, uThK: K.thK, uNrmK: K.nrmK, uRefrPx: K.refrPx, uRefrM: K.refrM, uLensG: K.lensG, uShN: K.shN, uSheetK: K.sheetK * unit, uRim: K.light ? K.rim : 0.4, uSheetScat: K.light ? K.sheetScat : 0.6, uMilk0: K.milk0, uMilkH: K.milkH * 1000, uMilkS: K.light ? K.milkS : 0.04, uMilkT: K.milkT, uUnit: unit, uLcN: [K.lcN, K.lcN > 0 ? K.shLong : 0], uTear: [K.tear, K.tearF, K.tearT, 3.5], uShW: [K.shWhite, K.shGrain, Math.min(K.shGrF, 0.4 / Math.max(1e-4, Math.hypot(view.eye[0] - view.target[0], view.eye[1] - view.target[1], view.eye[2] - view.target[2]) * U.uFov / H * unit)), K.shSpk], uShV: [K.shHole, K.shVar, K.shDk, K.shMilk], uSwK: [K.sheetClr, K.sheetSc, K.sheetLens, K.sheetOp], uDbg: K.dbg & 16 ? 2 : K.dbg & 8 ? 1 : 0, uST: [1 / hw, 1 / hh] }, U, WHT), target: E.hd, blend: 'premul', depth: 'always' });
         if (!(K.dbg & 4)) E.draw({ p: pDrop, U: Object.assign({ uTufD: window.TUFD || [0.002, 0.15, 1, 0], uTufK: src.dragK, uTufR: K.tufR, uTufG: K.tufG, uRip: S.rip ? S.rip.a : wavOn ? S.wv.a : rip0, uRipN: S.rip && K.rip > 0 ? 1 : wavOn ? K.wv : 0, uClr: K.drpH > 0 ? 1 : 0, uDropR: K.dropR, uAniso: 1, uDrops: 1, uShutter: src.look.dropShutter || K.dropShutter, uRMin: 0.7, uDropA: src.look.dropA || K.dropA }, PU, WHT), target: E.hd, depth: 'less', blend: 'premul', index: Li ? Li.dr : null, count: 6 * src.PW * src.PH });
       }
       if (lfU) E.draw({ p: pLf, U: { ...lfU, uLph: 1 }, target: E.hd, depth: 'less', depthWrite: false, blend: 'premul', count: 6 * LFN }); // ((v131) leaves on their way down a fall)
