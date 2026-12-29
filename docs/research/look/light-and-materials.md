@@ -706,7 +706,8 @@ Springs in the volcanic country of Oregon are the model: pale sand, water so cle
 - **A spring keeps its sand clean only where it moves it.** With pale sand all over the bowl, its steep sunlit side by the lip was still taken for white water running down, streaked by the light the ripples gather. Now the sand is pale for about 30 cm round
   each vent, and silt, needles and leaves lie beyond. The pool is dark from first sight, its springs glow in it, and the leaves stand out against it.
 - **Blue in the deep part was mostly the shade's light.** Under trees the shade is lit through leaves and is not the open sky's blue. With `ambT` [0.92, 0.98, 1.05] the deep sand looked dyed; it is [1.02, 1.0, 0.90] now, and `watS` went from [1.1, 0.75, 0.5] to
-  [0.7, 0.6, 0.5], which leaves 0.8 of the red against the blue half a metre down, as pure water does.
+  [0.7, 0.6, 0.5]. Worked out for the water alone that leaves 0.8 of the red against the blue half a metre down. Measured in the picture on a PC it is 0.48 to 0.64 at 43 to 51 cm (0.24 to 0.28 before; pure water 0.71 to 0.75): still bluer than pure water, but
+  nothing looks dyed.
 - **The water has to be seen leaving.** The lip was two stones just under the surface, and the spring crept over them as a grey film. Now the two stand 15 cm apart and out of the water: 1.5 L/s runs through 3 cm deep (weir: 1.7 x width x depth^1.5) and falls 13 cm.
 
 ### A cobble riffle is glitter, not foam (v133)
