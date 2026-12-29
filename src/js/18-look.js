@@ -3566,8 +3566,10 @@ void main(){
     if(r.y<=texelFetch(uSimB,n,0).r+h){ if(h<=uWk.z){ n+=ivec2(e%${WM.q},e/${WM.q})-${WM.q >> 1}; vC=1.; gl_Position=vec4((vec2(n)+0.5)/uSN*2.-1.,0.,1.); } return; } }
 }`);
       // (every fourth picture on a phone, every second on a computer; what a look ahead covers is the time to the next one)
-      WM.step = dt => { WM.t += dt; WM.now += dt; const ev = window.LOWRES ? 4 : 2; if (++WM.n % ev) return;
-        const T = WM.t, rt = T * Math.sqrt(wu), src = cur.P && cur.P.simpleSrc && cur.P.simpleSrc(), cell = WM.q * wdx * wu; WM.t = 0;
+      WM.step = dt => { WM.t += dt; WM.now += dt; const ev = window.LOWRES ? 4 : 2; if (++WM.n % ev) return; const T = WM.t; WM.t = 0; WM.run(T); };
+      // ((v132) T 0: what stands under water now is wet, nothing else changes. Done before a scene's first picture (S.draw): the memory was empty until the fourth, so the kept ground began with its bed dry and pale under
+      // the water, and its average over eight rounds carried that on for seconds. window.WET_FIRST = 0: as before)
+      WM.run = T => { WM.on = true; const rt = T * Math.sqrt(wu), src = T > 0 && cur.P && cur.P.simpleSrc && cur.P.simpleSrc(), cell = WM.q * wdx * wu;
         if (src) E.draw({ p: WM.pS, U: { uPos: src.pos, uVel: src.vel, uState: L.state.a, uSimB: L.simB, uSN: [SW, SH], uDomain: cfg.domain, uWk: [T, 0, K.wmH / wu, 0], uPW: [src.PW, src.PH] }, target: WM.sp, clear: [0, 0, 0, 0], blend: 'add', topology: 'points', count: src.PW * src.PH * WM.q * WM.q, pts: ['vec4<f32>(vC, 0.0, 0.0, 1.0)'] });
         // (the first three seconds count eight times: the rock beside a fall that has long been running is wet already)
         E.pass(WM.pU, { uWm: WM.m.a, uSp: WM.sp, uState: L.state.a, uSimB: L.simB, uRip: wavOn ? S.wv.a : rip0, uSN: [SW, SH], uWk: [rt, K.wmT, K.wmH / wu, wavOn ? K.wv : 0], uWs: [K.wmG / wu, (WM.now < 3 ? 8 : 1) * K.wmS * Math.min(1, 1.13e-4 / (cell * cell)), 20, K.wmR / wu], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow }, WM.m.b);
@@ -3916,6 +3918,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
     const wht = (keep, ...t) => { const lw = [0.2126, 0.7152, 0.0722], lum = c => c[0] * lw[0] + c[1] * lw[1] + c[2] * lw[2]; // (what to multiply the sun's and the sky's light by)
       return [0, 1].map(j => { const kp = keep[j], c = lit0[j].map((x, i) => x * t[j][i] * Math.pow(t[2][i], 2 - 2 * (K.hiN[3] || 0))), l = lum(c), w = c.map(x => Math.pow(l / x, 1 - kp)), m = l / lum(c.map((x, i) => x * w[i])); return w.map(x => x * m); }); };
     S.draw = function (view, def) {
+      if (WM && !WM.on && window.WET_FIRST !== 0) WM.run(0);
       if (UW) view = UW.begin(view); // ((v105))
       const W = E.W, H = E.H, n0 = E._nd || 0, unit = 1 / Math.pow(def.speed || 1, 2); S.unit = unit; // ((v66) metres per scene unit: the desk scene's speed is sqrt(10), 1 unit = 10 cm)
       if (!G || G.w !== W || G.h !== H) { E.free(G); G = E.tex(W, H, { fmt: 'rgba16f', nearest: true, pic: true, layers: 13, first: [5, 9] }); } // ((v121) behind the scene, four layers of what the water's mesh knows at each dot)
