@@ -346,8 +346,13 @@ main lips within 3% (Forest creek 10, Desk fountain 8, both with small flows). T
   less. The air map taken in four quarter steps a picture brings back a bit more than half of the light. Each step reads the map between its cells, which smears it by f (1 - f) cells squared (f: how far between two), so four short steps
   spread the air further than one long one. And bubbles rise 5 cm in a quarter of a second, more than a thin cloud is deep: in one long step such a cloud left as a whole, in short ones what stays is stirred down again and lasts.
   Worked out for the mean water of Garden falls (steady landings, 2.4 s) both together looked like the whole cure. **Failed in real runs:** given the smear of its short steps and with the rise in pieces of 1/60 s
-  (`window.AIR_EVEN` 1, off) a long step left the rim as dark as before, 15.7 of 255 below 60 pictures a second against 15.8 without. Two real half steps give 12.1, four real quarter steps 6.6. What lands is not the rest: 15 pictures a second
-  bring 0.97 to 0.99 of the water of 60. Still open.
+  a long step left the rim as dark as before, 15.7 of 255 below 60 pictures a second against 15.8 without. Two real half steps give 12.1, four real quarter steps 6.6. What lands is not the rest: 15 pictures a second bring 0.97 to 0.99 of the
+  water of 60.
+  **The cause of that half:** one step and four quarter steps from the same moment, 30 pictures long, with one part of the step switched off at a time (Ledge falls at 312 L/s). Eddies stir each cell with four places round *the cell*, not round
+  the place its water came from. That holds the bubbles back by the way the water ran times the share stirred in, and in a step of 1/15 s both are four times as much. Where 0.3 to 0.6 and 0.6 to 0.85 of the surface is closed at 60 (mean 0.419
+  and 0.728), one step gave 0.392 and 0.684. With the four places moved up the stream until a long step holds back just as much as its short ones (`window.AIR_EVEN`, for version 135; 0: as before) it gives 0.416 and 0.721, in one pass.
+  **Not taken:** the four places where the water came from, at every rate. That is the exact way, but at 60 it closes 0.516 in place of 0.419: bubbles would have to rise faster again to match the films. Tracing the way back in four pieces and the
+  smear of short steps give nothing (0.389, 0.386). What is left of the darker rim at 15 is still open.
 - **Stones beside falls stayed dry, so pale.** Every fourth picture on a phone, every second on a computer, the page looks which drops will land on stone before its next look. A drop that lives a tenth of a second is mostly born and gone
   between two looks at 15 pictures a second (0.27 s apart). Of drops that live L seconds a look every T finds the share L / T, so each that is found counts T / L times, at most 8. The place where it lands is now found within
   a centimetre or two; the steps along its way were 13 cm long. That alone brought little (6.8% of the dry ground with splash marks at 15, 10.4 at 60): four looks a second meet few drops, whatever each counts for. So now the page looks by the clock,
@@ -492,6 +497,11 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   add up to a grey and white grain, from near they are waves, which the page draws one by one. So the layer is gone where a dot is under 5 mm, and from 8 mm on all of it stands. Failed: leaving it near the eye where the water is 2.4 times as torn
   (clean at Rock shoals' front stone, but Forest creek kept blue-white tufts like fur), counting only a fifth
   of the bed's friction (the patches stayed, it is not friction that tears the water there), and any one threshold for near and far (the PC tried five: the patches went only together with the riffle's gain).
+- **On steep water the size of a dot goes by the water's own slope** (third number of `fcG`, 0: as if all water were level; from a slope of 0.6 on, all of it at 1.1). Ledge falls at 312 L/s had a smooth white patch, 22 by 17 dots, at its
+  lip, where 6 to 13 cm of water bend over a stone that stands in the edge. Taken apart layer by layer it was the glitter: neither foam on top, nor the veil of bubbles, nor air from the pool below. The eye looks along that water at 6 degrees, so
+  a dot covers 8.7 mm of it where it is level, but as little as 2.8 where it turns its face to the eye. Light at the patch 155 of 255 before, 97 now, 95 without any glitter; 0.03% of the picture's dots change. Rock shoals at 480 L/s: 0.07%.
+  Failed: the depth of the water that comes over the edge in place of the map's at that place (the patch stayed); and the slope of all water, gentle too: worked out on kept water of the gravel stream it takes 19% of the glitter where the
+  riffle is torn most, for there the slopes are the lumps that the glitter stands for. From 0.6 on it takes 2%.
 - **The bed under water, looked at between four dots of its picture** (`K.bdS` 0.3; 0: as before). Water bends the sight, so each dot of water reads the bed's picture at another place. It took the nearest whole dot there, and stones under water got edges like
   stairs, torn on by a dot here and there. Now it takes the four round that place, each by its share, but at least 0.3 of the next one: without that, still water, which reads near whole dots, keeps its stairs. Dots in front of the surface are left out, so nothing dry
   smears into the water.
@@ -603,11 +613,12 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **Between its white a chute is grey, not bare rock.** White / grey / clear in the upper and lower half: 128640 6/48/47 and 9/53/38; Rock slide in version 115 11/28/61 and 15/30/56. The
   grey is a veil of bubbles too fine to see one by one. It hides what lies under it by 1.5 (1 − g) / D for each metre of air, g the light's forward share and D the bubble: 45 for 4.5 mm
   (`shn`, third number). With it Rock slide has 13/40/47 and 15/35/50. At 90 it is milk with clean edges.
-- **The dark hump before Rock slide's main lip at 160 L/s** (`chA`, off: [0, 0]). The water shoots off there at 2 to 2.5 m/s, 8 to 13 cm deep and 60% air, but the next cell of the map lies on the step below and is nearly dry. So the depth
+- **The dark hump before Rock slide's main lip at 160 L/s** (open). The water shoots off there at 2 to 2.5 m/s, 8 to 13 cm deep and 60% air, but the next cell of the map lies on the step below and is nearly dry. So the depth
   looked up falls to a few millimetres across one cell, and the drawing sees a clear film: a smooth dark hump like glass, beside white water with no more bubbles in it. Two rules were tried. The second number keeps the depth of what comes
   over the edge, less what it gains in speed on its way down (U h is kept, U² + 2 g z). The first gives a slide's veil the light of a cloud of bubbles from about half hidden on, where it was painted with the light of thin foam, 0.16 of full
-  white. **Not good enough:** [1, 1] lights the hump (its box from 85 to 89 of 255), but paints flat white patches with cut edges on the thin sheet of Rock shoals at 480 L/s (6.6% of it, 0.4 without) and on Small creek's middle step at 160. Either
-  number alone does next to nothing for the hump. Next: only where the water before the edge is deep, and with its streaks kept.
+  white. **Failed (out of the code again):** together they light the hump (its box from 85 to 89 of 255), but paint flat white patches with cut edges on the thin sheet of Rock shoals at 480 L/s (6.6% of it, 0.4 without) and on Small creek's
+  middle step at 160. Either one alone does next to nothing for the hump. Held to water deeper than 7 to 10 cm (7% of what goes over Rock shoals' edges is deeper than 8 cm, 36% in Rock slide), with the slide's streaks kept in the white, the
+  patches are gone, but so is most of the gain: a hand's width of the hump turns white.
 - **Rock slide as computed:** 2.0 to 3.4 cm deep, 2.0 to 3.3 m/s, Froude 4 to 7.6 at 40 L/s; 1.1 to 2.5 cm and 1.7 to 2.9 m/s at 20.
 - **Thin fast water is dimpled all over,** 2 to 2.5 cm from dimple to dimple, glints gone within a frame (128640, 9722029). The eddies lift the surface by q² / (2 (g + σk²/ρ)), q a tenth of
   the water's speed (Brocchini and Peregrine 2001). Grain fixed to the stone made glints that stood still: 4.3 times likelier than chance to come again, on film 1.6 to 3.0.
