@@ -798,6 +798,11 @@ The gravel stream's riffle had the right shares of white, grey and clear beside 
 - **The shade on torn water does it:** `whtS`, how much of the sky's tint white water gives up, from 0.2 to -1 gives 119, 125, 134. At -2.2 it is 116, 125, 139, nearer in number, but the riffle turns violet beside the photo.
 - **On a real graphics card -1 was too blue, so it is -0.4.** Measured there over all of the riffle: 1.14 times as much blue as red with -1, 1.06 with 0.2, 1.10 in the photo; among the light dots alone 1.10, 1.04 and 1.00. Half way fits both best.
 
+### A crowded thread keeps its width (v135)
+
+- Since v134 one drop carries the water of several where hundreds left the same cell. Drawn as wide as before, Desk fountain's threads came out a seventh thinner and dimmer at 0.56 L/s (12.7 dots against 15.0). A drop now tells the drawing how much it carries, and is
+  drawn wider by `K.crw` for each half doubling (0: as before).
+
 ### Straight dark bars on wet rock (v132)
 
 Under Rock slide's back slab dark wet streaks stood side by side like the teeth of a comb, 70 dots high and evenly spaced. How high the water has wetted a place is kept for each cell of the water's grid, seen from above. An upright face stands over a
