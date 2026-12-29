@@ -188,6 +188,7 @@ export const Things = function (L, cfg, SPL) {
   const drop = i => { const o = list[i]; list[i] = null; clear(i); if (o && o.b) { W.gone(o.b); left(o, o.fix ? o.s.p : o.home); } };
   const changed = () => { T.n = 0; dirty = true; still = false; let r = 9; list.forEach((o, i) => { if (o) { T.n = i + 1; r = Math.min(r, o.d.r); } }); T.h = clamp(0.32 * Math.sqrt(r / G), 0.006, 0.04); if (W && mine === T && T.n) W.size(Math.min(1, 10 * r)); };
   // T.room(k, x, z): is there room for k more? When all places are taken, things out of sight (T.hidden, 18-look.js) make room, the furthest from x, z first; one that can be seen is never taken away
+  T.low = () => 0; T.again = () => { dirty = true; }; // (18-look.js: the lowest ground that its shadow can fall on, kept in row 11 beside its white water; all are looked at again)
   T.hidden = () => false; const out = (x, z) => list.reduce((a, o, i) => { const d = o && T.hidden(o) ? Math.hypot(o.s.p[0] - x, o.s.p[2] - z) : -1; return d > a[0] ? [d, i] : a; }, [-1, -1])[1];
   T.room = k => list.reduce((n, o) => n + (!o || T.hidden(o) ? 1 : 0), 0) >= k;
   // T.add([{ x, z, r, hl, rho, sd, yaw, tilt, at }], high): let go together (high: from the height a rock is, with a splash; at: [x, y, z, turn], put back there, still); gives their numbers. T.gens(numbers): a number is
@@ -254,9 +255,9 @@ export const Things = function (L, cfg, SPL) {
       if (!o.sl) { const g = gr.bed(s.p[0], s.p[2], o.d.lv); if (g > -999 && s.p[1] < g + 0.05 * r) { if (!o.low) T.cost.raised++; o.low = true; const y = Math.min(g + 0.5 * r, s.p[1] + 2 * Math.sqrt(G * r) * dt); s.m[1] += y - s.p[1]; s.p[1] = y; s.v[1] = Math.max(0, s.v[1]); W.place(o.b, s.m); W.vel(o.b, s.v, s.w); o.C.n = 0; } else o.low = false; }
       const mg = 2 * (r + hl); if (!(s.p[0] >= -mg && s.p[2] >= -mg && s.p[0] <= D[0] + mg && s.p[2] <= D[1] + mg && s.p[1] >= -50)) { drop(o.i); gone = true; } } // (the water carried it out of the scene)
     const put = o => { const { r, hl, rho, sd, wood, ns } = o.d, s = o.s, w = (row, a, b, c, d) => { const k = 4 * (N * row + o.i); X[k] = a; X[k + 1] = b; X[k + 2] = c; X[k + 3] = d; }; clear(o.i); o.pw = o.pf = false;
-      w(0, ...s.m, o.b || !o.from ? wood ? 2 : 1 : 0.25); w(1, ...s.v, o.wet); w(2, ...o.qp); w(3, r, hl, rho, sd); if (!o.b || o.held || !o.in) return;
+      w(0, ...s.m, o.b || !o.from ? wood ? 2 : 1 : 0.25); w(1, ...s.v, o.wet); w(2, ...o.qp); w(3, r, hl, rho, sd); X[4 * (N * 11 + o.i) + 2] = T.low(o); if (!o.b || o.held || !o.in) return;
       for (let j = 0; j < ns; j++) { const a = at(o.d, j), kx = o.K[2 * j], kz = o.K[2 * j + 1], l = Math.hypot(kx, kz), most = 0.4 * o.W[4 * j] * o.sp[j] * o.area, e = l > most ? most / l : 1, f = o.white[j]; // (a thin sheet of water is slowed by less than half in one picture, not turned round)
-        const x = -(e * kx + o.L[2 * j]) / o.area, z = -(e * kz + o.L[2 * j + 1]) / o.area; if (x || z) o.pw = true; if (f) o.pf = true; w(4 + j, s.p[0] + s.ax[0] * a, s.p[2] + s.ax[2] * a, x, z); w(11 + j, f, o.wide, 0, 0); } };
+        const x = -(e * kx + o.L[2 * j]) / o.area, z = -(e * kz + o.L[2 * j + 1]) / o.area; if (x || z) o.pw = true; if (f) o.pf = true; w(4 + j, s.p[0] + s.ax[0] * a, s.p[2] + s.ax[2] * a, x, z); const k = 4 * (N * (11 + j) + o.i); X[k] = f; X[k + 1] = o.wide; } };
     const fresh = new Set([...goes, ...seen]); T.wet = T.foam = false; for (const o of list) if (o) { if (dirty || !o.b || o.held || fresh.has(o)) put(o); T.wet ||= o.pw; T.foam ||= o.pf; }
     if (gone) changed(); time += dt; own += ran * h; const quiet = !live && !wait;
     if (!quiet || dirty || seen.some(o => o.pw)) { E.flush(); E.put({ texture: T.tex.g }, X, { bytesPerRow: 16 * N, rowsPerImage: ROWS }, [Math.max(1, T.n), ROWS]); dirty = false; } if (T.n && (!quiet || pic % 6 === 0)) gather();
