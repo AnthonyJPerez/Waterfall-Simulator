@@ -63,7 +63,9 @@ float Surf(vec2 p, out float d){ vec4 s=St(p); d=s.x; return texture(uSimB,p/uDo
   int pyrOff(int l){ return 128-(256>>l); }
   float pyrW(int l, ivec2 p){ return l==0 ? texelFetch(uHit,p,0).a : texelFetch(uPyr,ivec2(pyrOff(l)+p.x,p.y),0).r; }`;
   const pHit = E.program(HDR + `
-  in vec2 vUV; out vec4 o; uniform vec2 uSdx;
+  in vec2 vUV; out vec4 o; uniform vec2 uSdx; uniform float uDeep;
+  // ((v138) uDeep: a boulder in a flood. In deep water its face rises over a longer way than a cell and a half, so half the water's depth ahead is looked at as well; and it throws water up even
+  // when it is a little drowned, if the stream shoots at it (Froude above 1 to 2: what runs up its face stands higher than the water around). 0: as before, no spray from what a flood covers)
   void main(){
     ivec2 c=ivec2(gl_FragCoord.xy); vec2 cell=uDomain/float(${HN});
     float best=0.; vec4 res=vec4(0.);
@@ -73,15 +75,15 @@ float Surf(vec2 p, out float d){ vec4 s=St(p); d=s.x; return texture(uSimB,p/uDo
       for(int k=0;k<4;k++){
         vec2 e=k==0?vec2(1.,0.):k==1?vec2(-1.,0.):k==2?vec2(0.,1.):vec2(0.,-1.);
         // cheap test first: open water (nothing rising ahead through half the depth) is skipped at once
-        if(Bt(q+e*1.5*uSdx)<bq+0.5*dq) continue;
+        vec2 fw=e*max(1.5*uSdx.x,0.5*uDeep*dq); if(Bt(q+fw)<bq+0.5*dq) continue;
         // the water arriving: the solver has already slowed it in the last stretch before the face (that is the
         // pile-up), so take the fastest approach found over the free stream up to HIT_UP upstream
-        float bt=Bt(q+e*1.5*uSdx); vec4 s=vec4(0.); float a=0., etaU=-1e9;
+        float bt=Bt(q+fw); vec4 s=vec4(0.); float a=0., etaU=-1e9;
         for(int m=1;m<=4;m++){ vec2 qu=q-e*max(2.5*uSdx.x,HIT_UP*float(m)*0.25); vec4 sm=St(qu); float am=dot(sm.yz,e);
           if(sm.x>0.01 && am>a){ a=am; s=sm; } etaU=max(etaU,texture(uSimB,qu/uDomain).r+sm.x); }
         if(a<HIT_V0) continue;
         // blocked: the ground just ahead stands up through most of the water arriving
-        if(bt<=etaU-0.25*s.x) continue;
+        if(bt<=etaU-(0.25+0.35*uDeep*smoothstep(1.,2.,a/sqrt(9.81*s.x)))*s.x) continue;
         float w=s.x*a*a*a*smoothstep(HIT_V0,2.*HIT_V0,a);
         if(w>best){ best=w; res=vec4(float(k*16+sj*HIT_S+si),a,s.x,w); }
       }
@@ -176,7 +178,7 @@ precision highp float; precision highp sampler2D;
     P.buildLip();
     if (FCP && FCP.on()) FCP.prep(); // (v66) falls that conserve water: this frame's emission set up
     if (hitN++ % hitEvery) return;
-    E.draw({ p: pHit, U: { uDomain: L.cfg.domain, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uSdx: [L.cfg.domain[0] / L.state.a.w, L.cfg.domain[1] / L.state.a.h], uTime: P.time }, target: hitT });
+    E.draw({ p: pHit, U: { uDomain: L.cfg.domain, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uSdx: [L.cfg.domain[0] / L.state.a.w, L.cfg.domain[1] / L.state.a.h], uDeep: window.SPRAY ?? 1, uTime: P.time }, target: hitT });
     for (let l = 1; l <= 7; l++) { const src = pyr[(l + 1) & 1], dst = pyr[l & 1]; E.draw({ p: pPyr, U: { uHit: hitT, uPyr: src, uLvl: l }, target: dst }); pyrCur = dst; }
   };
   // kind: 0 = sheet leaving a lip, 1 = splash off a rock face, 2 = plunge spray
