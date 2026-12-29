@@ -56,13 +56,13 @@ button.sc:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 @keyframes pk-up{from{transform:translateY(100%)}}
 /* the pictures; each says which height matters most, for where it is cut to a wide shape */
 .th{display:block;background-color:var(--panel-solid);background-size:cover;background-repeat:no-repeat}
-.th-desk{background-image:url(../../assets/thumbs/desk.webp);background-position:50% 42%}
+.th-desk{background-image:url(../../assets/thumbs/desk.webp);background-position:50% 47%}
 .th-falls{background-image:url(../../assets/thumbs/falls.webp);background-position:50% 45%}
-.th-creek{background-image:url(../../assets/thumbs/creek.webp);background-position:50% 50%}
-.th-garden{background-image:url(../../assets/thumbs/garden.webp);background-position:50% 45%}
+.th-creek{background-image:url(../../assets/thumbs/creek.webp);background-position:50% 68%}
+.th-garden{background-image:url(../../assets/thumbs/garden.webp);background-position:50% 58%}
 .th-brook{background-image:url(../../assets/thumbs/brook.webp);background-position:50% 50%}
-.th-dribble{background-image:url(../../assets/thumbs/dribble.webp);background-position:50% 20%}
-.th-braid{background-image:url(../../assets/thumbs/braid.webp);background-position:50% 30%}
-.th-spring{background-image:url(../../assets/thumbs/spring.webp);background-position:50% 60%}
-.th-slide{background-image:url(../../assets/thumbs/slide.webp);background-position:50% 50%}
+.th-dribble{background-image:url(../../assets/thumbs/dribble.webp);background-position:50% 30%}
+.th-braid{background-image:url(../../assets/thumbs/braid.webp);background-position:50% 52%}
+.th-spring{background-image:url(../../assets/thumbs/spring.webp);background-position:50% 88%}
+.th-slide{background-image:url(../../assets/thumbs/slide.webp);background-position:50% 60%}
 .th-shoal{background-image:url(../../assets/thumbs/shoal.webp);background-position:50% 50%}

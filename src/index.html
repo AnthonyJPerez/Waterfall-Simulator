@@ -9,7 +9,7 @@
 <script id="assets" type="application/json" data-src="assets.json"></script>
 <script id="jolt" type="application/octet-stream" data-src="jolt.txt"></script>
 <script id="sounds" type="application/json" data-src="sounds.json"></script>
-<svg class="ring" id="ring" aria-hidden="true"><path class="u"/><path class="l"/></svg>
+<svg class="ring" id="ring" aria-hidden="true"><path class="u"/><path class="l"/><path class="gu"/><path class="g"/></svg>
 <div class="hud">
   <div class="top">
     <h1 class="vh">Creek Lab</h1>
@@ -60,7 +60,7 @@
         </div>
         <label class="flow" for="flow" title="How much water runs. The middle is this scene's normal flow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5s5.5 6.3 5.5 10.5a5.5 5.5 0 0 1-11 0C6.5 9.8 12 3.5 12 3.5Z"/></svg><span class="vh">Flow</span><input id="flow" type="range" min="0" max="2" step="0.05" value="1"></label>
         <button id="freshet" class="t" title="A flood: the flow rises to about two and a half times its setting for a while, then eases back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19.5c1.9 0 1.9-1.6 3.8-1.6s1.9 1.6 3.8 1.6 1.9-1.6 3.8-1.6 1.9 1.6 3.8 1.6 1.9-1.6 3.8-1.6"/><path d="M2.5 14c4 0 5-9 11-9 3.5 0 5 2.3 5 4.3 0 1.7-1.2 2.7-2.5 2.7-1.2 0-2-.8-2-1.8"/><path d="M12.5 14h9"/></svg><span>Flood</span></button>
-        <button id="undo" class="t" title="Take back the last stroke or rock (Ctrl+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4 9.5 8.5 14"/><path d="M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/></svg><span>Undo</span></button>
+        <button id="undo" class="t" title="Take back the last thing you did, whichever it was: the ground, stones and logs, the flow, a flood, starting over (Ctrl+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4 9.5 8.5 14"/><path d="M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/></svg><span>Undo</span></button>
       </div>
     </div>
   </div>
@@ -71,7 +71,7 @@
   <button id="tunebtn" aria-pressed="false" title="Sliders for the picture: light, shade, water, foam, stone">Tune the picture</button>
   <button id="measure" title="Time each part of a frame on this device">Measure speed</button>
   <hr>
-  <button id="reset" class="warn" title="The scene as it was made: your changes to it go">Start this scene over</button>
+  <button id="reset" class="warn" title="The scene as it was made: your changes to it go. Undo brings them back">Start this scene over</button>
 </div>
 <div class="veil" id="veil">
   <div class="th" id="veil-th"></div>
