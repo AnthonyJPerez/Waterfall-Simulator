@@ -306,18 +306,30 @@ ${RT.length ? `// ((v136) the pond goes on beyond the plot, as in film 57400: op
 ${E.GLSL_WHOLE}
 #define OUT_GROUND
 #define OUT_POND 0.05
+#define FLAT_FROM vec2(0.12,0.04) /* ((v137) FLAT_OUT: the ground's shader takes the far bank's slope once. While the view turned, that bank cost 0.17 ms a picture on a desktop card) */
 #define LITTER_UP 0.45
 float outDist(vec2 p){ vec2 od=max(max(-p,p-uDomain),0.); return max(od.x,od.y); }
 float shore(vec2 p){ vec2 w=p+0.17*(vec2(nI(p*1.9),nI(p*1.9+9.))-0.5)+0.05*(vec2(nI(p*6.3),nI(p*6.3+5.))-0.5); float u=max(-w.x,0.); return max(abs(w.y-0.84-0.16*u)-0.43-0.10*u,(u-1.25)*0.8); } // (metres outside the pond, below 0 in it)
 float outGround(vec2 p, float edgeH, float a){ float s=shore(p), l=max(s,0.), wl=${f(Y.lips[0][4] + lipsOf(Y)[0].head)}, lump=0.10*(nI(p*1.7+3.)-0.5)*smoothstep(0.,0.4,l)+0.030*(nI(p*5.1)-0.5)*smoothstep(0.,0.25,l);
   float b=s<0. ? wl-0.075*smoothstep(0.,-0.16,s) : wl-0.004+0.050*smoothstep(0.,0.30,l)+0.27*l+0.25*smoothstep(0.5,2.2,l)+lump, o=edgeH+0.30*a+0.10*(nI(p*1.7+3.)-0.5)*smoothstep(0.,0.4,a);
   return mix(edgeH,mix(o,b,smoothstep(0.35,-0.10,p.x)),smoothstep(0.,mix(0.12,0.95,smoothstep(0.03,0.30,s)),a)); }
+vec2 outLean(vec2 p, float a){ return vec2(0.); }
 vec4 outAlbedo(vec3 p, float a){ vec2 x=p.xz; float s=shore(x), h=nI(x*23.)*0.6+nI(x*61.)*0.4; vec3 car=h<0.42 ? vec3(0.130,0.066,0.038) : h<0.56 ? vec3(0.220,0.088,0.043) : h<0.68 ? vec3(0.270,0.130,0.050) : vec3(0.340,0.215,0.085);
   vec3 c=car*(0.45+0.6*nI(x*3.1+7.))*(0.7+0.6*nI(x*97.)); c*=mix(1.,0.55,smoothstep(0.07,0.01,s)*smoothstep(0.35,-0.10,p.x)); /* (wet by the water) */ if(s<0.) c=mix(c,vec3(0.050,0.031,0.015)*(0.6+0.8*h),smoothstep(0.,-0.04,s)); return vec4(c,0.8); }
 // what the pond mirrors out there: the bank it lies under. The look goes over it at five degrees, so a mirrored ray climbs a few centimetres before it meets the shore, and none sees the sky
 #define OUT_MIRROR
 vec3 outMirror(vec3 P, vec3 r){ float hl=max(length(r.xz),1e-3), e=r.y/hl, t=0.; vec2 d=r.xz/hl; for(int i=0;i<5;i++) t+=max(-shore(P.xz+d*t),0.015); float y=e*t, l=min(y/max(0.40-e,0.06),1.6); vec2 q=P.xz+d*(t+l);
   vec3 c=mix(vec3(0.120,0.058,0.034),vec3(0.215,0.108,0.050),nI(q*7.))*(0.45+0.6*nI(q*3.1+7.))*mix(0.6,1.,smoothstep(0.,0.07,l)); return c*mix(1.,0.45,smoothstep(0.7,1.6,l))*(AMB_COL*0.9+SUN_COL*0.04); }
+// ((v137) loose leaves lie on the pond out there too. The page's own floating leaves end with the plot, and a level line showed where: leaves and mirror in front of it, bare brown behind). Two layers of leaves 3 to 5 cm long, each
+// at its own place and angle, closer together along the shore; a: how much of the dot they cover
+#define OUT_FLOAT
+vec4 lfH(vec2 i, uint n){ ivec2 k=ivec2(i); uint b=uint(k.x)*0x8DA6B343u+uint(k.y)*0xD8163841u+n; return rnd4(uvec4(b,b+0x9E3779B9u,b+0x3C6EF372u,b+0xDAA66D2Bu)); }
+vec4 outFloat(vec2 p, float px, float dy){ vec3 c=vec3(0.); float a=0., s=shore(p); vec2 aa=vec2(px/dy,px); /* (a dot's size on the water, along the look and across) */
+  for(int L=0;L<2;L++){ float g=L==0 ? 0.056 : 0.043; vec2 q=p/g+float(L)*vec2(17.3,41.7), b=floor(q-0.5); for(int k=0;k<4;k++){ vec2 i=b+vec2(k&1,k>>1); vec4 r=lfH(i,uint(L)*0x51ED270Bu), r2=lfH(i,uint(L)*0x51ED270Bu+0x2545F491u);
+      if(r.x>0.42+0.30*nI(p*2.3+5.)+0.35*smoothstep(-0.14,-0.01,s)) continue; vec2 e=(q-i-0.5-0.44*(r.yz-0.5))*g; float t=6.283*r.w, l=g*(0.36+0.16*r2.x); vec2 u=vec2(cos(t),sin(t)), v=vec2(dot(e,u),dot(e,vec2(-u.y,u.x)));
+      float h=clamp(1.-v.x*v.x/(l*l),0.,1.), wd=l*(0.40+0.22*r2.y)*sqrt(h)*h+0.0006, m=0.5*(abs(u.y)*aa.x+abs(u.x)*aa.y)+0.0004, f=clamp(0.5+(wd-abs(v.y))/(2.*m),0.,1.)*step(abs(v.x),l+aa.x); if(f<=0.) continue;
+      vec3 k3=r2.z<0.34 ? vec3(0.150,0.070,0.036) : r2.z<0.62 ? vec3(0.290,0.120,0.050) : r2.z<0.86 ? vec3(0.360,0.175,0.062) : vec3(0.430,0.290,0.100); k3*=(0.65+0.7*r2.w)*(1.-0.3*exp(-abs(v.y)/0.0012)); c=mix(c,k3,f); a=mix(a,1.,f); } }
+  return vec4(a>0. ? c/a : c,a); }
 ` : ''}void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd){
   vec2 x=p.xz; genTerrain(x); float hw; float bed=swBed(x,hw); float c=swC(x.x); float dz=abs(x.y-c);
   float inC=smoothstep(hw+0.03,hw-0.05,dz);${RT.length ? ' inC=max(inC,max(behind(x),hollow(x)));' : ''}

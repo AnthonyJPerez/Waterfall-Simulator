@@ -1,5 +1,28 @@
 # Versions
 
+## v137 (29 December 2026)
+
+Small water, twenty-third part: the next five places that looked least real, each beside its film. `dist/creek-lab.html` sha256 `e80e17b9c791ff72aebc4b117d23f73b978350511873ce921583b6fda5b1890f`
+
+Scenes
+- Rock shoals, Garden falls and Small creek stand before a real wood: some 90 thin trunks at every depth, with dead twigs, a few green boughs and small-leaved shrubs. It was a few broad boards with leaves like paper discs.
+- Spring pool lies in a brown, stony basin with a flat floor and worn boulders. It was a pale funnel with milky turquoise patches.
+- Rock slide's bush is a dark slope of single shrubs, ferns and dry stalks, not a printed wall.
+- Small creek's dead root is dark, wet and cracked, with a broken end, and the slate behind it lies in calmer layers.
+- The gravel stream has a thicket of alder and willow with flood wood behind it. Its stones, and Forest creek's, are grey, not violet.
+- Leaves float on Dribbly stream's far pond up to its shore. Rock shoals' pool is olive, not orange. No bright chips at the foot of Desk fountain's bowl. No violet in Ledge falls' near rock.
+
+In the water (#226)
+- Bubbles on calm water gather into small rafts and drift (`K.bubJ`), and foam past a fall's foot thins out into a net of threads (`K.net`).
+- A mirror that shows whole leaves in calm water is built but off, because it costs a desktop card 6 to 15 % a picture (`K.mirT = [1, 0.03]` turns it on).
+
+In every scene
+- No stray dots of far-off rock round grass that sways in the wind (`K.wndB = 0`: as before).
+- Bark has fibres and splits within its strips.
+
+Cost
+- Measured on a desktop card, phone window, 136 then 137, ms a picture. Standing still at most 0.05 more. While the view turns: gravel stream 1.48 then 1.60 (its thicket), Spring pool 1.09 then 1.20 (its stones), Rock slide 1.79 then 1.85, Rock shoals 1.72 then 1.76, Garden falls 2.23 then 2.25, Small creek 1.94 then 1.92, Dribbly stream 1.74 then 1.69. Ledge falls was level on the test page before this one.
+
 ## v136 (29 December 2026)
 
 Small water, twenty-second part: the five places that looked least real, each beside its film, and wider gaps in white water. `dist/creek-lab.html` sha256 `e8ff84f6e878d71ab35120387f8033f9e5510a6dc67fd3ae136ff9bc9a13554b`

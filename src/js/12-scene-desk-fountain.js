@@ -164,7 +164,7 @@ vec3 faceN(vec3 q, vec3 n){ float st=clamp((0.80-n.y)/0.35,0.,1.); if(st<=0.) re
 // and the room it mirrored had saw-toothed edges and pale outlines, like stickers on the clay)
 vec4 potLook(vec3 q, float px, out vec3 dn){ float fa=clamp(2.-px*150.,0.,1.), fb=clamp(2.-px*330.,0.,1.);
   vec4 a=noised3(q*66.), b=vec4(0.5,0.,0.,0.); if(fb>0.) b=mix(b,noised3(q*145.+3.),fb); float big=nI3(q*vec3(1.7,2.,1.7)+7.), mid=nI3(q*vec3(5.,8.,5.)+19.);
-  float g=(0.60*(a.x-0.5)*fa+0.55*(b.x-0.5))*2., dk=smoothstep(0.08,0.40,q.y+0.10*(big-0.5)+0.07*(mid-0.5)+0.10*g), rim=smoothstep(0.450,0.50,q.y+0.03*g);
+  float g=(0.60*(a.x-0.5)*fa+0.55*(b.x-0.5))*2., dk=smoothstep(-0.14,0.36,q.y+0.10*(big-0.5)+0.05*(mid-0.5)+0.05*g) /* ((v137) from 0.08 a few spots at the foot stayed raw clay, as bright chips on dark ground */, rim=smoothstep(0.450,0.50,q.y+0.03*g);
   vec3 clay=mix(vec3(0.27,0.205,0.125),vec3(0.35,0.295,0.205),big)*(0.85+0.3*mid), burnt=vec3(0.082,0.070,0.057), ash=vec3(0.33,0.30,0.245);
   vec3 c=mix(clay,burnt,dk*0.9); c=mix(c,ash,(0.30+0.40*mid)*dk*(1.-0.7*rim)*smoothstep(-0.40,0.60,g)); c*=1.-0.34*(1.-0.6*dk)*(1.-smoothstep(-0.60,0.05,g)); c=mix(c,vec3(0.215,0.170,0.120)*(0.75+0.5*mid),0.75*rim);
   dn=0.020*a.yzw*fa+0.012*b.yzw*fb; return vec4(c/0.17,0.5+0.5*g); }

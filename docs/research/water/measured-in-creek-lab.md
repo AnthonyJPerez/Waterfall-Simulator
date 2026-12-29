@@ -103,6 +103,9 @@
   sheet, and tear the surface where it curves down so fast that nothing presses on it (gravity less V² times the curvature). Both rules are sound but had nothing to work with: what a fall that lands stirs up isn't in that map, only
   what jumps lose. By the law of the map (k^1.5 / D) such eddies would have come down to 0.02 m²/s² or less at the edge, so mostly glass is right for this pool. Eddies from landings would matter where a lip lies close behind a
   fall (Rock slide's hump at 160 L/s), but foam's life hangs on the same map (`AIR_MEET`), so they need a trial of their own.
+  **Cut through the kept water** (for version 137): on the last 14 cm the level falls from 62 to 54 cm at 78 L/s (3 to 6 cm deep, 0.7 to 1.2 m/s) and from 77 to 63 cm at 312 L/s (11 to 15 cm deep, 1.1 to 1.6 m/s). So the last 20 to 40 cm tilt
+  by 10 to 30 degrees towards the viewer, mirror 0.06 of the light where the pool behind mirrors 0.4, and one looks into the water; the hard line above is where the mirrored rock ends. **Tried, no visible change:** furrows drawn out along
+  the flow by the strings' own pattern, broad and fine, at 0.7 and 1.4 of their strength on the sheet. Water that mirrors so little hides them.
 
 ### Foam collapses sooner in hard stirred water (`AIR_MEET`, for version 129)
 
@@ -466,6 +469,12 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
     Filmed on the PC: the wide windows drift with the water and hold together a little better than the small ones (0.58 like themselves after 0.2 s when followed at Rock shoals, 0.29 in place). They live shorter than the film's, 0.18 after half a
     second against 0.66; that fall is much larger, and how much of the gap that explains is not worked out. By a second measure, ten stills each, half of the open area lies in windows wider than 0.61 of the fall's height at Rock shoals
     (0.42 before, film 0.43), 0.74 at Ledge falls and 1.24 in Small creek, so they must not get stronger. With [2, 4] big closed white rafts lie beside bare water.
+  - **Past the cloud of bubbles foam is a net, not islands** (version 137: `net`; first number 0: as before). In 5451130 the foam that has left the foot lies in thin white lines round cells of open water: the eddies sweep it together between them. Ours broke up into flat grey islands with
+    cut edges (Ledge falls at 312 L/s, the pool at the lower left). Two causes. The pattern's sizes were lumps, ridges had half of the largest only. Past the cloud (from where the bubbles send back 0.45 of the light down to 0.15) all three sizes are ridges now; over the cloud
+    the white stays closed, with its wide windows. And torn foam had no light and dark of its own, so it had one grey however thick it was: thick foam is brighter now, thin foam dimmer. How much of the water it covers is the same.
+    Measured with one script on seven stills of the film and on one of Rock shoals at 480 L/s, in the pool past the white foot: the largest connected piece holds 46 to 92% of the white in the film, 11% before, 22% now; its lines are 0.031 to 0.045 of the fall's height wide, ours 0.060
+    before, 0.047 now. The light that a tenth of the dots there exceed went from 148 to 174 of 255 (film 214 to 221, under a white sky).
+    **Failed:** ridges over the cloud as well (many small dark spots all over the foot, like a leopard's coat); going by how much of the water foam covers (it is high far out too, so nothing changed).
 - **A small fall stood in a smooth white cone** (after v132: Dribbly stream at 2 L/s, 4 cm high under a fall of 11 cm, where 57400 has a flat foot). The solver's own level was flat there (0 to -0.7 cm); the
   cone was in the waves that are only drawn, pushed up by the landing. They do break when steeper than 0.35, but lost their height at 5 a second in every scene. A wave breaks within about a quarter of its period, and the
   steepest ones that a map can hold, four cells long, have a period of 1.6 sqrt(cell) seconds: 29 a second with Dribbly stream's cells of 7.5 mm, 16 in Ledge falls (`wvBq`, 0: 5 a second, as before).
@@ -826,6 +835,29 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **Rings in a desk fountain** (2089448): 9 to 36 mm, most light at 18 mm; each trickle about 4 to 13 mL/s. To find a film's scale from ripples, fit the ridge of its space-time spectrum to the
   wave law.
 - **Failed:** ripples as plain waves in round patches placed by chance (stamps on the water); a few plain waves (evenly spaced lines); fine ripples as height lines of a hump (fans like fingerprints, and most of the water bare); humps of 4 mm (frosted glass); a new random step in each frame for floating things (jitter).
+
+### What calm water mirrors, searched for in even steps (`mirT`, tried for version 137, off)
+
+- **What was wrong:** leaves, fern blades and trunks behind a calm pool came back from the water as blocks and bands with level edges.
+- **Why:** the search along the mirrored ray took twelve looks, each 1.45 times as far as the one before. Far out they lie 50 to 100 dots of the picture apart. A blade between two looks was missed, and a look that saw a leaf up to half its
+  distance in front of the ray counted as a find, so each look drew the leaf once more. Refining the find by halves could not mend that. Asking for a find nearer to the ray made the blocks smaller and no more.
+- **Cure:** steps of two dots up the picture, and a find must lie as near to the ray as the step was long. In Dribbly stream's pond whole blades and leaves stand on their heads now, as they should. 40 or 64 even steps over the whole way were
+  still too few for thin blades (beads on a string). A small map of the nearest thing in every block of 8 dots (`pNear`) says where the ray has nothing to meet, so only blocks with something near the ray are looked at closely.
+- **Off for now:** on a desktop card it adds 6 to 15 % to a picture's time, and a second way of searching (14 to 24 looks a dot in place of 74 to 80) was no cheaper there. `K.mirT` = [0, 0.03], the old search dot for dot, is the setting
+  until a cheaper way is found; [1, 0.03] turns the even steps on.
+
+### Bubbles on a pool lie in rafts of all sizes (`bubJ`, for version 137)
+
+- **What was wrong:** in Dribbly stream at 2 L/s single bubbles of nearly one size were strewn over the whole pool. In film 57400 they crowd at the foot of the fall, thin out along the current, and the rest of the pool is empty.
+- **The film,** at 1 cm = 10 dots (a guess from the leaves): 12 bubbles or clumps in 100 cm², 3 to 4 mm wide the smallest tenth, 7 mm the median, 22 mm the largest tenth, and one in fifty 4 cm and more.
+- **Sizes:** many small and few large, their number falls with the radius to the power 4, up to five times the smallest. Deane and Stokes (Nature 2002) measured the power 10/3 for bubbles over 1 mm that a breaking wave leaves behind.
+- **Rafts:** floating bubbles draw each other close, because the water climbs between them. The pull dies away over 2.7 mm (Vella and Mahadevan, "The Cheerios effect", 2005). So most new bubbles come up touching one that floats already, eight at most hold together, and they
+  drift as one.
+- **The same at 15 and at 60 pictures a second** took four things: the pull is solved for the whole length of a picture, not limited for each step; many that pull at once close a gap once, not each its share; a new bubble is laid where its raft will be at the end of the picture;
+  and only the first of the eight comes up by itself. While all of them could, half of a raft lay elsewhere: 2.8 cm from its middle at 15 pictures a second and 1.4 at 60, now 0.4 at both (the rule run on Dribbly stream's kept water).
+- **How many:** 64000 rafts a second for each square metre where air rises at full strength, and a bubble lives 0.5 s on average. The old rule tried so often that its number hung on the rate of pictures.
+- `K.bubJ`, first number 0: as before.
+- **Failed:** rafts that grew beside any bubble near by (they grew without end); 0.7 s of life (large glass domes all over the pool).
 
 ## Stones and logs
 

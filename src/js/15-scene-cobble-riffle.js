@@ -145,7 +145,7 @@ ${CK.FOREST_SKY}
 float canopyQ(vec2 q){ return 1.; }
 vec3 applyFog(vec3 c, vec3 rd, float t){ return mix(c, vec3(0.55,0.62,0.62), 1.-exp(-t*0.015)); }
 // every cobble its own stone, as in the photo: plain grey for the most part, buff, brown, mauve ones, and one in six dark and greenish
-vec3 stoneCol(float t, float u){ vec3 c= t<0.46 ? vec3(1.02,1.,1.05) : t<0.62 ? vec3(1.14,1.,0.86) : t<0.72 ? vec3(1.11,1.,1.05) : t<0.82 ? vec3(1.27,1.,0.80) : vec3(1.03,1.,1.05); return c*(t<0.82 ? mix(0.12,0.21,u) : mix(0.055,0.10,u)); }
+vec3 stoneCol(float t, float u){ vec3 c= t<0.46 ? vec3(1.02,1.,0.97) : t<0.62 ? vec3(1.14,1.,0.86) : t<0.72 ? vec3(1.09,1.,0.95) : t<0.82 ? vec3(1.27,1.,0.80) : vec3(1.02,1.,0.98); return c*(t<0.82 ? mix(0.12,0.21,u) : mix(0.055,0.10,u)); }
 void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd){
   vec2 x=p.xz; vec4 w=way(x); float up=w.x, id, sid, pid, pe, cr, kd;
   float hb=stones(x,id,kd), hs=strewn(x,sid,cr), hp=paved(x,pid,pe), onB=step(p.y,hb+0.012), sl=silt(x,w);
@@ -154,7 +154,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   // the banks: silt and soil between the cobbles, then leaves and wood
   float soil=smoothstep(0.25,0.9,up+0.5*(fbm(x*2.3,3)-0.5))*mix(0.55,1.,w.w); a=mix(a,mix(vec3(0.092,0.074,0.056),vec3(0.052,0.041,0.031),noise(x*30.)),soil); rough=mix(rough,0.8,step(0.5,soil));
   if(cr>0.01){ vec3 st=stoneCol(fract(sid*7.3),fract(sid*31.7))*(0.74+0.5*fbm(x*9.+sid*9.,4))*(0.9+0.2*noise(x*140.)); float k=smoothstep(0.,0.25,cr); a=mix(a,st,k); rough=mix(rough,0.3,step(0.5,k)); }
-  if(onB>0.5){ float u=fract(id*13.7); a= kd<0.5 ? stoneCol(0.1,0.35+0.6*u) : kd<1.5 ? vec3(0.215,0.165,0.112)*(0.85+0.3*u) : kd<2.5 ? vec3(0.092,0.090,0.095)*(0.8+0.5*u) : vec3(0.150,0.098,0.066);
+  if(onB>0.5){ float u=fract(id*13.7); a= kd<0.5 ? stoneCol(0.1,0.35+0.6*u) : kd<1.5 ? vec3(0.215,0.165,0.112)*(0.85+0.3*u) : kd<2.5 ? vec3(0.092,0.091,0.089)*(0.8+0.5*u) : vec3(0.150,0.098,0.066);
     a*=0.62+0.76*fbm(x*6.+id*40.,4); a*=0.88+0.24*noise(x*90.); rough=0.2; }
   // a thin brown film (algae; olive would be taken for moss) on what lies under water, a dark wet rim just above it
   float below=w.z-p.y; a=mix(a,a*vec3(0.80,0.71,0.54),(0.55-0.45*sl)*smoothstep(0.0,0.06,below)*smoothstep(0.1,-0.05,up)); a*=1.-0.35*smoothstep(-0.07,-0.02,below)*(1.-smoothstep(0.0,0.03,below));
