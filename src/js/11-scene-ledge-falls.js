@@ -253,10 +253,10 @@ float outGround(vec2 p, float e, float a){
   h+=max(talus(p,a).x,0.)*smoothstep(0.05,0.5,a);
 #endif
   return h; }
-vec4 outAlbedo(vec3 p, float a){ vec2 x=p.xz; vec3 k=gTal, c=mix(vec3(0.15,0.110,0.075),vec3(0.26,0.215,0.165),nI(x*1.7+2.))*(1.+0.6*(nI(x*37.)-0.5)*smoothstep(5.,1.5,a)); c=mix(c,vec3(0.36,0.33,0.30),0.6*smoothstep(0.62,0.75,nI(x*9.))*(1.-smoothstep(3.,7.,a)));
+vec4 outAlbedo(vec3 p, float a){ vec2 x=p.xz; vec3 k=gTal, c=mix(vec3(0.115,0.084,0.058),vec3(0.195,0.162,0.125),nI(x*1.7+2.)) /* ((v138) earth and rock of the slope behind are darker than the boulders the river has scoured: photo gorge-ledge-sharp 105, 96, 85 against 174. They were 148, 135, 110, with white rock in between) */*(1.+0.6*(nI(x*37.)-0.5)*smoothstep(5.,1.5,a)); c=mix(c,vec3(0.36,0.33,0.30),0.6*smoothstep(0.62,0.75,nI(x*9.))*(1.-smoothstep(3.,7.,a)));
   // (on the shaded right side needles and moss lie on the slope, on the left one bare earth, as in the owner's photo)
   float rs=1.-smoothstep(-0.6,0.9,x.y+0.8*(nI(x*1.3+4.)-0.5)); c=mix(c,mix(mix(vec3(0.062,0.048,0.030),vec3(0.125,0.092,0.058),nI(x*3.7)),vec3(0.050,0.078,0.020)*(0.6+0.8*nI(x*13.)),smoothstep(0.50,0.68,0.6*nI(x*1.9+7.)+0.4*nI(x*7.))),rs);
-  return vec4(mix(c,vec3(0.35,0.335,0.315)*(0.72+0.5*k.y),k.z),k.z>0.5 ? 0.2 : 0.8); }
+  return vec4(mix(c,vec3(0.265,0.246,0.222)*(0.65+0.6*k.y),k.z),k.z>0.5 ? 0.2 : 0.8); }
 void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd){
   vec2 x=p.xz; float id, sid, pid, pe, up=outW(x), hb=fallRock(x,id), hs=scree(x,up,sid), onB=step(p.y,hb+0.02), onS=(1.-onB)*step(0.012,hs)*step(-0.05,up); if(onB<0.5) id=sid;
   // grey rock without layers, on the left bluish and on the right with a breath of pink, as in the film; every block has its own shade
@@ -277,7 +277,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   float dry=(1.-onB)*(1.-onS)*smoothstep(-0.02,0.06,up); vec3 gv=voronoi(x*42.); float g2=fract(gv.y*9.7);
   vec3 grit=(g2<0.4 ? vec3(0.30,0.29,0.275) : g2<0.7 ? vec3(0.21,0.205,0.20) : vec3(0.34,0.30,0.25))*(0.55+0.45*smoothstep(0.6,0.3,gv.x)); a=mix(a,grit,dry);
   float soil=dry*smoothstep(0.55,1.1,up+0.5*(fbm(x*2.1,3)-0.45)); a=mix(a,mix(vec3(0.13,0.088,0.052),vec3(0.075,0.05,0.032),noise(x*40.)),soil);
-  float cg=(1.-onB)*smoothstep(0.35,0.65,cragM(x,up)); a=mix(a,vec3(0.35,0.335,0.315)*(0.75+0.5*fract(voronoi(x*2.3).y*3.7)),cg);
+  float cg=(1.-onB)*smoothstep(0.35,0.65,cragM(x,up)); a=mix(a,vec3(0.265,0.246,0.222)*(0.65+0.6*fract(voronoi(x*2.3).y*3.7)),cg);
   alb=a; float wall=(1.-onB)*step(up,0.05)*step(lipX(x.y)-0.12,x.x)*step(x.x,lipX(x.y)+0.62)*step(0.02,p.y); rough= max(max(max(onB,onS)*(1.-under),cg),wall)>0.5 ? 0.2 : 0.6; // 0.2 tells the ground shader (K.matL 2) that brown is the rock's own colour and not leaf litter
   vec3 g=fbmd(x*30.,3); nd=normalize(n+vec3(-g.y,0.,-g.z)*0.02);
 }
