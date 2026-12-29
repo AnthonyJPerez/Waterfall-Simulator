@@ -103,6 +103,9 @@
   sheet, and tear the surface where it curves down so fast that nothing presses on it (gravity less V² times the curvature). Both rules are sound but had nothing to work with: what a fall that lands stirs up isn't in that map, only
   what jumps lose. By the law of the map (k^1.5 / D) such eddies would have come down to 0.02 m²/s² or less at the edge, so mostly glass is right for this pool. Eddies from landings would matter where a lip lies close behind a
   fall (Rock slide's hump at 160 L/s), but foam's life hangs on the same map (`AIR_MEET`), so they need a trial of their own.
+  **Cut through the kept water** (for version 137): on the last 14 cm the level falls from 62 to 54 cm at 78 L/s (3 to 6 cm deep, 0.7 to 1.2 m/s) and from 77 to 63 cm at 312 L/s (11 to 15 cm deep, 1.1 to 1.6 m/s). So the last 20 to 40 cm tilt
+  by 10 to 30 degrees towards the viewer, mirror 0.06 of the light where the pool behind mirrors 0.4, and one looks into the water; the hard line above is where the mirrored rock ends. **Tried, no visible change:** furrows drawn out along
+  the flow by the strings' own pattern, broad and fine, at 0.7 and 1.4 of their strength on the sheet. Water that mirrors so little hides them.
 
 ### Foam collapses sooner in hard stirred water (`AIR_MEET`, for version 129)
 
@@ -826,6 +829,15 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **Rings in a desk fountain** (2089448): 9 to 36 mm, most light at 18 mm; each trickle about 4 to 13 mL/s. To find a film's scale from ripples, fit the ridge of its space-time spectrum to the
   wave law.
 - **Failed:** ripples as plain waves in round patches placed by chance (stamps on the water); a few plain waves (evenly spaced lines); fine ripples as height lines of a hump (fans like fingerprints, and most of the water bare); humps of 4 mm (frosted glass); a new random step in each frame for floating things (jitter).
+
+### What calm water mirrors is searched for in even steps (`mirT`, for version 137)
+
+- **What was wrong:** leaves, fern blades and trunks behind a calm pool came back from the water as blocks and bands with level edges.
+- **Why:** the search along the mirrored ray took twelve looks, each 1.45 times as far as the one before. Far out they lie 50 to 100 dots of the picture apart. A blade between two looks was missed, and a look that saw a leaf up to half its
+  distance in front of the ray counted as a find, so each look drew the leaf once more. Refining the find by halves could not mend that. Asking for a find nearer to the ray made the blocks smaller and no more.
+- **Cure:** steps of two dots up the picture, and a find must lie as near to the ray as the step was long. In Dribbly stream's pond whole blades and leaves stand on their heads now, as they should. 40 or 64 even steps over the whole way were
+  still too few for thin blades (beads on a string). A small map of the nearest thing in every block of 8 dots (`pNear`) says where the ray has nothing to meet, so only blocks with something near the ray are looked at closely.
+- `K.mirT` = [0, 0.03] brings the old search back, dot for dot.
 
 ## Stones and logs
 
