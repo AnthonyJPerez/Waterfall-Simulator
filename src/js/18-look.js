@@ -1934,6 +1934,8 @@ void main(){
   mediump float body=smoothstep(uFilm*0.25,uFilm,dw);
   // the ground under the water, through one bent look-up into the ground's picture, dimmed by the path through the water
   vec2 fc=gl_FragCoord.xy;
+  // ((v132) and no further than the water in front of what is seen is deep, not the whole pool: a log a finger's width under the surface was looked past, onto the pool's floor, and ended where it dipped in
+  if(uWsh.z>0. && dot(off,off)>0.25){ float kd=1.25*abs(dot(rd,normalize(vN)))/(max(vN.y,0.3)*max(dw,1e-5)); off*=clamp(kd*(min(SCN(ivec2(fc)).a,SCN(clamp(ivec2(fc+off),ivec2(0),ivec2(uRes)-1)).a)-tS),0.,1.); }
   vec4 g=SCN(clamp(ivec2(fc+off),ivec2(0),ivec2(uRes)-1)); if(g.a<tS || (uWsh.z>0. && dot(off,off)>0.25 && uEye.y+normalize(uCam*vec3((fc+off-0.5*uRes)/uRes.y*uFov,1.)).y*g.a>P.y-min(px+0.002/UNIT,0.3*dw))){ g=SCN(ivec2(fc)); off=vec2(0.); } // ((v132) nor what stands out of the water: the edge of a log's dry side ran beside it in the water as a dotted line)
   // ((v76) the rings throw light and shade on the bed: a crest is a lens, 1 / (1 + (1 - 1/1.33) depth lap h), read where the
   // sun's ray to this bit of bed came through the surface)
@@ -1942,7 +1944,9 @@ void main(){
     g.rgb*=mix(1.,clamp(1./max(1.+0.25*dw*lp*1.5,0.2),0.55,2.2),0.8); }
   // ((v132) the cloud of bubbles was as thick over a log a finger's width under the surface as over the pool's floor, so the white ended at every log and stone in a hard line. Only what lies in front of it counts, straight to the surface
   // like the water's depth; what stands less than a fifth of the cloud's depth above its floor is left as it was)
-  if(uWsh.z>0. && wB>0.004){ float hb=max(g.a-tS,0.)*abs(dot(rd,normalize(vN)))/max(vN.y,0.3), hc=max(dw*clamp(aT.b,0.05,1.),1e-5); if(hb<0.8*hc) wB=1.-pow(1.-min(wB,0.995),mix(1.,1.25*hb/hc,uWsh.z)); }
+  // The foam on top is bubbles too, a layer of up to 15 mm: over a log that comes up under it there is room for no more than the water is deep
+  if(uWsh.z>0. && wB+1.-fo.a>0.004){ float hb=max(g.a-tS,0.)*abs(dot(rd,normalize(vN)))/max(vN.y,0.3), hc=max(dw*clamp(aT.b,0.05,1.),1e-5); if(hb<0.8*hc) wB=1.-pow(1.-min(wB,0.995),mix(1.,1.25*hb/hc,uWsh.z));
+    float hf=mix(min(hb*UNIT/0.015,1.),1.,smoothstep(0.4,0.8,hb/max(dw,1e-5))); if(hf<1.){ mediump float a1=pow(max(fo.a,0.003),hf), f0=max(1.-fo.a,1e-3); foS*=mix(1.,(1.-a1)/f0,smoothstep(0.,0.2,f0)); fo.a=max(fo.a,a1); } }
   float bdV=(1.-wB)*fo.a; // ((v121) how much of the bed is seen under the bubbles and the foam: where that is next to nothing, what the water does to its light is left out)
   float path=clamp(g.a-tS,0.,uPathMax)*body, path0=max(SCN(ivec2(fc)).a-tS,0.);
   // ((v117) the way to the bed was measured straight on, but light bends down where it enters the water: seen at 17 degrees it goes 1.4 depths, not 3.4. The pools were as green as if they

@@ -672,6 +672,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   - *The small waves count.* They are drawn on top of the solver's level; a wash measured without them hung as a white band above a dark one.
   - *Outlines.* On a phone the edge smoothing left out every dot of water and everything loose in it, to save time, so logs had stair-stepped outlines. Where the distance jumps it now smooths there too; the line where a log stands in the water fades over two dots.
   - *What the water bends into view.* Beside a log the water's bent look picked up the log's dry side, dots of it in a line along the wood. Only what lies under the surface counts now.
+    How far the look is bent went by the depth of the pool, 40 cm, also over a log a finger's width under the surface. So it looked past the log onto the pool's floor, and the log ended where it dipped in. It goes by the water in front of what is seen now.
+  - *Foam on top was as thick over a log as over the pool.* It is a layer of bubbles of up to 15 mm, and over a log that comes up under it there is room for no more than the water is deep. White water sliding over a log thins out to clear at its edge.
   - *No white on the wood.* Foam drawn on it, even in patches that thin out into lace, looked like snow or bandages, boiled in place (85% of it changed in 1/15 s) and glowed on twigs in clear pools. A film of 5 mm full of bubbles sends back 2% of the light and one of 2 cm 8%: wood
     in white water is dark and shines, as in 41600391, and the white is in the water that goes round it. What shows the film are its glints: it lies smooth over the grain of the wood, with
     ripples a centimetre wide that run round the log at the water's own speed, and nothing glints below the surface.
