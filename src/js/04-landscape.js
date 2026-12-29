@@ -916,7 +916,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   // through; there the cloud thins by exp(-t w / depth) and never quite ends.
   const AIR_BODY1 = TEAR_LAW + TK_E + `
   uniform sampler2D uTk; uniform vec4 uStir;
-  uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay, uEddy, uDeep, uFine, uSlo, uHide, uRise, uDrown, uToe, uSway; uniform vec3 uMrg; uniform float uKept; uniform vec4 uPourA; uniform float uPath;
+  uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay, uEddy, uDeep, uFine, uSlo, uHide, uRise, uDrown, uToe, uSway; uniform vec3 uMrg; uniform float uKept; uniform vec4 uPourA; uniform float uPath, uEven;
   const float FULL=0.09;
   #define RISE uRise
   vec3 A3(ivec2 c){ vec4 a=texelFetch(uAir, clamp(c,ivec2(0),uN-1), 0); float m=abs(a.a); return vec3(m, m*a.b, a.a<0. ? 0. : a.g); } // (what lies on water that shoots down rock is not on its way into the pool)
@@ -953,12 +953,19 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
     // ((v113) That is what eddies do on average. At any one moment they carry foam out in tongues and draw it into streaks along the current; blurred, the white of Ledge falls and
     // Dribbly stream ended in a line. The large ones carry it now (sc.ba), a tenth is left for those too small to be seen one by one)
     float ed=0.1*V+0.3*length(us)*sqrt(UNIT);
-    { float e=(1.-0.9*eL)*0.3*ed*D*dT/(uDx*uDx*UNIT*UNIT); int h=int(max(1.,ceil(sqrt(5.*e)))); float w=min(4.*e/float(h*h),0.8); vec4 n=vec4(0.);
+    // ((v135) Every step reads the map between its cells, and that alone smears it: f (1 - f) cells squared each way, f: how far between two cells. Four steps of 1/60 s smear about three times as much as one of 1/15, so
+    // where pictures come slowly the thin air at the rim of the white reached less far. A long step is given what its short ones would have smeared. uEven 0: as before)
+    { float e=(1.-0.9*eL)*0.3*ed*D*dT/(uDx*uDx*UNIT*UNIT), nS=dT*60.; if(uEven>0. && nS>1.01){ vec2 g0=(vel+us+eL*sc.ba)*uDt/uDx, g1=fract(abs(g0)/nS), g2=fract(abs(g0)); g1*=1.-g1; g2*=1.-g2; e+=uEven*0.25*max(nS*(g1.x+g1.y)-g2.x-g2.y,0.); }
+      int h=int(max(1.,ceil(sqrt(5.*e)))); float w=min(4.*e/float(h*h),0.8); vec4 n=vec4(0.);
       for(int k=0;k<4;k++){ ivec2 j=c+h*(k==0?ivec2(1,0):k==1?ivec2(-1,0):k==2?ivec2(0,1):ivec2(0,-1)); if(S(j).x>0.25*d) n+=vec4(A3(j),1.); }
       if(n.w>0.) a=mix(a,n.xyz/n.w,w*n.w*0.25); }
-    float cl= a.x>1e-4 ? min(a.y/a.x,1.) : 0., fs=slow(a.y), w=RISE*fs*dT, st=uSlo>0. ? smoothstep(0.5,1.5,ed/(RISE*fs)) : 1., m=mix(0.4,1.,uSlo>0. ? st : smoothstep(0.5,1.5,ed/RISE));
-    cl*=D; float air=a.x*exp(-m*w/max(cl,0.002)); cl=max(cl-(1.-m)*w,0.);
-    if(fs<1. && cl>0.){ float t=max(cl,D*(1.-fs)*st); air*=cl/t; cl=t; } // (fine bubbles are stirred through the whole depth, where the eddies are as fast as they rise. In still water they leave together, and the water under them is clear)
+    float cl= a.x>1e-4 ? min(a.y/a.x,1.) : 0., fs=slow(a.y), air=a.x; cl*=D;
+    // ((v135) They rise 5 cm in 1/4 s, more than a thin cloud is deep. In one long step such a cloud left as a whole; in short ones what stays is stirred down again each time and lasts. So they rise in as many pieces as
+    // the step has sixtieths of a second. uEven 0: in one)
+    for(int j=0;j<4;j++){ if(j>0){ if(uEven<=0. || float(j)>=uPath) break; fs=slow(air*cl/D); }
+      float w=RISE*fs*dT/(uEven>0. ? uPath : 1.), st=uSlo>0. ? smoothstep(0.5,1.5,ed/(RISE*fs)) : 1., m=mix(0.4,1.,uSlo>0. ? st : smoothstep(0.5,1.5,ed/RISE));
+      air*=exp(-m*w/max(cl,0.002)); cl=max(cl-(1.-m)*w,0.);
+      if(fs<1. && cl>0.){ float t=max(cl,D*(1.-fs)*st); air*=cl/t; cl=t; } } // (fine bubbles are stirred through the whole depth, where the eddies are as fast as they rise. In still water they leave together, and the water under them is clear)
     // a jump: slow, deep water looks back for shooting water that heads at it (the roller is about six times as long as the water behind the jump is deep)
     float q=0., z=0.;
     if(V*V<28.4*D && D>0.015){ float j0=6.2832*fract(0.618034*mod(floor(uTime*60.),1000.));
@@ -1099,7 +1106,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   const air1 = E.tex(1, 1, { fmt: 'rgba32f', nearest: true }); let still = null; L.surfCur = null; // (the look hands over the current at the surface)
   L.airStep = function (dt) {
     if (!pAir || !(dt > 0)) return;
-    E.pass(pAir, { uTk: L.tkTex(), uStir: [L.gn2, ...L.airStir, L.tearK], uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uToe: L.airToe, uSway: L.airSway, uMrg: [L.airMrg / L.bubW(), L.airTear, L.airMeet], uHide: 1500 / L.bubW(), uKept: window.AIR_KEPT ?? 1, uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uPath: window.AIR_PATH === 0 ? 1 : Math.max(1, Math.min(4, Math.round(60 * dt * Math.sqrt(cfg.unit || 1)))) /* ((v125) window.AIR_PATH = 0: as before) */, uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
+    E.pass(pAir, { uTk: L.tkTex(), uStir: [L.gn2, ...L.airStir, L.tearK], uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uToe: L.airToe, uSway: L.airSway, uMrg: [L.airMrg / L.bubW(), L.airTear, L.airMeet], uHide: 1500 / L.bubW(), uKept: window.AIR_KEPT ?? 1, uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uPath: window.AIR_PATH === 0 ? 1 : Math.max(1, Math.min(4, Math.round(60 * dt * Math.sqrt(cfg.unit || 1)))) /* ((v125) window.AIR_PATH = 0: as before) */, uEven: window.AIR_EVEN ?? 0 /* (off: it changed nothing in real runs) */, uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
       uAirBoil: window.AIR_BOIL !== undefined ? window.AIR_BOIL : cfg.airBoil !== undefined ? cfg.airBoil : 1 }, L.air.b); // ((v71) the boil: 0 for v70's air
     L.air.swap(); L.airNew = false;
   };

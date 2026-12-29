@@ -154,6 +154,13 @@
   by one at a stopped moment showed where the change came from: not the broadest marks that rush down (0.99 the same without them) but the middling ones (0.81) and the fine ones (0.90). On film the marks that run down are only
   fine, a fiftieth of the fall's height wide. So the middling marks keep 0.4 of their strength, the fine ones get 1.2 times theirs, and 0.6 of the pattern belongs to the strings that stay (`bnd: [60, 1, 1.7, 0.6]`,
   `bnW: [0.6, 0.4, 1.2]`): 0.89 after 0.1, 0.3 and 0.5 s. The light swings no more along the edge than before.
+- **What one string has more, the next has less** (`bnW`'s last number, for version 135; 0: as before). At 2 L/s Dribbly stream's fall is 11 cm wide and holds three or four strings. They wandered off on their own, so
+  now and then all were thick at once: by a model of the edge the fall's mean thickness went between 0.70 and 1.34 (a tenth of the time below and above), and its white share went between 15 and 59% every few seconds. Clip
+  57400 keeps 54 to 61%. What is slower than a second in that swing is 9.3 points, and 3.7 to 4.6 with the strings off (`bnd`), so they make a bit more than half of it. Its slow rise over the first 40 s is the pool filling up.
+  The edge hands out no more water than the stream brings, and on film the rock of the edge holds a string in its place: in gorge-ledge, the garden film and 57400 it is 0.6 to 0.85 like itself after half a second and
+  after two seconds alike. So a string now sways about a place of its own (gradient noise whose directions swing by 0.96 radians, which leaves 0.62 of the pattern standing), and its mean over a few strings is
+  steady. By a model of the edge the swing of the mean thickness falls from 0.82 to 0.32 in Dribbly stream at 2 L/s, 0.63 to 0.27 at 0.5, 0.37 to 0.19 in Garden falls' left fall, 0.24 to 0.11 at Ledge falls. It is
+  cheaper too: four random numbers for each size instead of eight.
 - **Small falls hold their strings just as long.** garden-fall seemed to say otherwise: 0.36 after 0.3 s. That was the hand that held the camera, which moves 83 of 540 dots sideways in 2.5 s. With each picture laid over the first by the
   pale stone beside the fall (a second stone agrees to within 0.7 dots, but for 1.4 dots up and down at the very end), the light along the edge, strings half as wide as the fall is high, is 0.85, 0.75, 0.76, 0.80 and 0.83 like itself
   after 0.1, 0.3, 0.5, 1 and 2 s; a quarter as wide 0.65 to 0.50, an eighth 0.38 to 0.24. So there are two parts: one that stays for as long as the film lasts, and one that is new after a tenth of a second. Little lies between.
@@ -335,7 +342,12 @@ main lips within 3% (Forest creek 10, Desk fountain 8, both with small flows). T
   came out clear: so we thought. Looking at up to five places along its way changed nothing that the PC could measure (blocks darker by 15 at 15 pictures a second: Garden falls 4.5 and then 5.8%, Small creek 3.6 and 3.4), so that rule is out again.
   Four steps of the map in each picture, a finer current at the surface and the blur that each step makes were tried too, none of them does it. Over
   2 seconds of the gravel stream the maps have no less at 15 either (carried foam 0.050 against 0.042 at 60, the eddies the same within 3%), and nothing in the drawing asks how long a picture took. Carried foam lives 5 seconds, so it takes a
-  run of 20 to tell. Still open.
+  run of 20 to tell. Over 8 seconds of Garden falls at 136 L/s it is the air in the water: in a strip where the white ends its share of the surface is 0.243 at 15 against 0.295 at 60, in the next one 0.041 against 0.060, and nearer the falls 2 to 4%
+  less. The air map taken in four quarter steps a picture brings back a bit more than half of the light. Each step reads the map between its cells, which smears it by f (1 - f) cells squared (f: how far between two), so four short steps
+  spread the air further than one long one. And bubbles rise 5 cm in a quarter of a second, more than a thin cloud is deep: in one long step such a cloud left as a whole, in short ones what stays is stirred down again and lasts.
+  Worked out for the mean water of Garden falls (steady landings, 2.4 s) both together looked like the whole cure. **Failed in real runs:** given the smear of its short steps and with the rise in pieces of 1/60 s
+  (`window.AIR_EVEN` 1, off) a long step left the rim as dark as before, 15.7 of 255 below 60 pictures a second against 15.8 without. Two real half steps give 12.1, four real quarter steps 6.6. What lands is not the rest: 15 pictures a second
+  bring 0.97 to 0.99 of the water of 60. Still open.
 - **Stones beside falls stayed dry, so pale.** Every fourth picture on a phone, every second on a computer, the page looks which drops will land on stone before its next look. A drop that lives a tenth of a second is mostly born and gone
   between two looks at 15 pictures a second (0.27 s apart). Of drops that live L seconds a look every T finds the share L / T, so each that is found counts T / L times, at most 8. The place where it lands is now found within
   a centimetre or two; the steps along its way were 13 cm long. That alone brought little (6.8% of the dry ground with splash marks at 15, 10.4 at 60): four looks a second meet few drops, whatever each counts for. So now the page looks by the clock,
@@ -591,6 +603,11 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **Between its white a chute is grey, not bare rock.** White / grey / clear in the upper and lower half: 128640 6/48/47 and 9/53/38; Rock slide in version 115 11/28/61 and 15/30/56. The
   grey is a veil of bubbles too fine to see one by one. It hides what lies under it by 1.5 (1 − g) / D for each metre of air, g the light's forward share and D the bubble: 45 for 4.5 mm
   (`shn`, third number). With it Rock slide has 13/40/47 and 15/35/50. At 90 it is milk with clean edges.
+- **The dark hump before Rock slide's main lip at 160 L/s** (`chA`, off: [0, 0]). The water shoots off there at 2 to 2.5 m/s, 8 to 13 cm deep and 60% air, but the next cell of the map lies on the step below and is nearly dry. So the depth
+  looked up falls to a few millimetres across one cell, and the drawing sees a clear film: a smooth dark hump like glass, beside white water with no more bubbles in it. Two rules were tried. The second number keeps the depth of what comes
+  over the edge, less what it gains in speed on its way down (U h is kept, U² + 2 g z). The first gives a slide's veil the light of a cloud of bubbles from about half hidden on, where it was painted with the light of thin foam, 0.16 of full
+  white. **Not good enough:** [1, 1] lights the hump (its box from 85 to 89 of 255), but paints flat white patches with cut edges on the thin sheet of Rock shoals at 480 L/s (6.6% of it, 0.4 without) and on Small creek's middle step at 160. Either
+  number alone does next to nothing for the hump. Next: only where the water before the edge is deep, and with its streaks kept.
 - **Rock slide as computed:** 2.0 to 3.4 cm deep, 2.0 to 3.3 m/s, Froude 4 to 7.6 at 40 L/s; 1.1 to 2.5 cm and 1.7 to 2.9 m/s at 20.
 - **Thin fast water is dimpled all over,** 2 to 2.5 cm from dimple to dimple, glints gone within a frame (128640, 9722029). The eddies lift the surface by q² / (2 (g + σk²/ρ)), q a tenth of
   the water's speed (Brocchini and Peregrine 2001). Grain fixed to the stone made glints that stood still: 4.3 times likelier than chance to come again, on film 1.6 to 3.0.
