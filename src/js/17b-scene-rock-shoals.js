@@ -145,7 +145,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   float dry=smoothstep(0.02,0.35,dz)*(0.3+0.7*top); /* (v130: the broken faces stay red-brown, only level tops bleach) */ bas=mix(bas,mix(vec3(0.125,0.103,0.085),vec3(0.215,0.190,0.165),smoothstep(0.35,0.65,blot))*(0.75+0.5*fbm(x*6.,4)),0.75*dry);
   float li=smoothstep(0.60,0.66,noise(x*31.)*0.55+0.45*noise(x*13.+3.))*dry; bas=mix(bas,vec3(0.28,0.29,0.25),0.5*li);
   // pebbles of the pool: greyer and paler than the ledges
-  float id, core, gr=smoothstep(3.75,4.3,x.x)*smoothstep(0.30,0.20,p.y)*(1.-dry); bas=mix(bas,mix(vec3(0.060,0.047,0.032),vec3(0.135,0.109,0.074),fbm(x*11.,3))*(0.7+0.6*noise(x*23.)),0.85*gr);
+  float id, core, gr=smoothstep(3.75,4.3,x.x)*smoothstep(0.40,0.30,p.y)*(1.-dry); /* ((v138) up to the water's level (0.33 at the foot, falling 3 cm a metre); it was 0.30 to 0.20, and the shallow front of the pool stayed the ledges' red) */ bas=mix(bas,mix(vec3(0.060,0.047,0.032),vec3(0.135,0.109,0.074),fbm(x*11.,3))*(0.7+0.6*noise(x*23.)),0.85*gr);
   // (v130) the blocks on the bar are other rock: ochre and tan beside rust and brown grey, as in film 5580682, each in its own tone
   float rb=0.6, sh=stones(x); if(sh>p.y-0.02 && gSt>=0.){ rb=0.3; float t= gSt==2. || gSt==0. ? 0.9 : gSt>23. ? 0.62+0.36*hash12(vec2(gSt,3.1)) : hash12(vec2(gSt,7.7)); vec3 tn= t<0.38 ? vec3(0.108,0.065,0.034) : t<0.60 ? vec3(0.128,0.092,0.064) : t<0.82 ? vec3(0.150,0.062,0.036) : vec3(0.105,0.090,0.075);
     bas=tn*(0.7+0.6*fbm(x*7.+gSt,4))*(0.88+0.24*noise(x*70.)); bas=mix(bas,vec3(0.135,0.055,0.028),0.6*smoothstep(0.55,0.72,fbm(x*4.+gSt*3.1,3))); }

@@ -762,6 +762,10 @@ next. They fade between 15 and 6 dots a wave now (`K.swT` [0.15, 0.4]; [0.25, 0.
 counts as roughness, as before. Two other cures did not help: a flash as wide as the slope changes within a dot is so bright that
 it stays a hard white dot however much it is dimmed.
 
+**How wide a flash is (v138).** Looking down into Dribbly stream's pool towards a low sun, a quarter of it was one white sheet. Taking the parts away one at a time, the gloss was fine and the drawn flashes (`glt`) were the sheet. Their width was guessed as
+the waves' steepness times 120 for each metre, which fits waves of five centimetres; the pool's waves are longer and low, so their slope changes far more slowly, and the guess was many times too wide. The slope of the drawn water is known at every dot, so
+the flash is now as wide as that slope changes from one dot to the next, and never narrower than the sun (half a degree). `K.gltS` 1; 0: the guess alone.
+
 ### Forest creek stands in open shade (v133)
 
 On the owner's film of the creek between ferns hardly any sun reaches the ground. Steep water is 120, 140, 126, wet stones are brown and grey, and nothing is blue but the white in the front drop (124, 130, 134).
@@ -927,6 +931,52 @@ What the film has and ours had not:
 - The lean now comes from the dots four apart on both sides, where the two halves lie in one line as near as such steps can tell; at an edge it comes from the nearer neighbour, as before. The looks along the ground start 0.0008 of the distance nearer to the eye, one step, so a rounded distance no longer
   counts as a wall. On a bare plane, worked out in numbers: 0.996 of its light in place of 0.846 beyond 8 units, and a quarter of the spread from dot to dot.
 - `K.aoW` is how many dots apart the lean is taken; 0: as before.
+
+### Water mirrors the wood that stands round it (v138)
+
+- **What the mirror could not find it took from another wood.** A mirrored ray is followed through the finished picture. Rays that leave the picture, or run behind a boulder, find nothing there, and got the one forest panorama that all scenes share. On
+  calm water that shows: a torn hole beside Spring pool's left boulder, a blue patch with a foreign fern in it, a level edge with a corner where the picture ends.
+- **So each scene draws its own panorama once,** from a point just over its water: ground, stones and plants, all the way round, with the forest behind them. It is laid out like the forest panorama (an octahedron unfolded, zenith in the middle), with six
+  blurred copies for ripples and rough films, so nothing that reads it had to change.
+- **A panorama is right for one point only.** Seen from a metre further on, a trunk two metres away stands elsewhere. The panorama keeps how far each thing is, and a point of water asks where its ray crosses a ball of that size, twice. (Usual in games as
+  "parallax corrected" cube maps, there with a box drawn by hand; here the distance of each dot stands in for the box.)
+- **The bank that was guessed is gone.** Four looks at the ground's height along the ray darkened the mirror where a bank would stand. The panorama has the bank itself, so these looks are left out.
+- **When it is drawn:** at once when a scene opens, and again two seconds after dug or piled ground has come to rest. A phone draws it in eight strips, one a picture. The number of dots is that of the panorama before: 1024 x 1024 on a phone, 2048 x 2048 else.
+- `K.prb = 0`: the shared forest, as before.
+
+### Rock that holds up from near (v138)
+
+- **Five faults, one cause.** Crumpled cloth at Ledge falls, clay at Rock slide, melted slate in Small creek: rock seen from nearer than its pictures were made for. A scan of 2.6 m in 1024 dots has a dot for each 2.5 mm; from half a metre the picture
+  has three to eight dots for each of them, and what lies between is blended. Blended slopes are smooth, so the light rolls over the rock as over cloth.
+- **The same scan once more, 5.3 times smaller,** laid over it where the first one runs out of dots: its tones multiply and its slopes add. Broken rock looks much the same at a fifth of the size, down to the grain. 5.3 and not 5, so that the two never line up.
+  It fades in between a dot and three dots of the picture for each dot of the scan, so nothing changes from further off. `K.scN`: how much smaller, how strong the tones, the slopes, where it starts; last number 0: as before.
+- An older way to do this (v79) read slopes from the channels where the lean scan keeps something else. That was part of the cloth.
+- **Rock parts along its layers, and the lip has an edge.** Rock slide's gneiss was drawn from shreds of four sizes, which are blotches: nothing in them had an edge. Its steep faces have fine partings now, a few millimetres wide and a hand to a metre long,
+  with the rock over them a little proud. The first try had them everywhere, dark and evenly spaced, and looked like birch bark: they are few, broken, and none on the slabs, which the water has worn smooth (film 128640).
+- **Slate splits along one plane.** Small creek's layers were folded by a quarter of a metre, and where the camera looked along a slope that lay almost in the layer, the bands swirled as if melted. Now they bend by a tenth, and a face that lies along its layers
+  shows one tone instead of bands. The boulder in the creek is a piece of its own: one direction of layers, no seam through it.
+- **Stones lie on a bank, not in it.** Garden falls' shore stones stood on the level of the shore, and the bank rose over them. What still showed was tops a centimetre high, which ran together into one pale sheet with ragged edges. They lie on the ground that
+  is there now, a fifth sunk in, and only what stands out is painted as stone. No gravel on the blocks either.
+- **White lines in a net are mortar.** Quartz in dark rock runs straight through the block in one direction, one or two veins, in two blocks out of five.
+
+- **Ledge falls turned to the right.** The slope behind is darker than the boulders in the river (photo gorge-ledge-sharp: 105, 96, 85 against 174, 174, 172; ours was 148, 135, 110 with white rock in it). Bare wood that a flood left has torn ends with splinters and
+  strands along it, not worn round ones; and an oval leaf needs about ten rows along its length: with five it was a plate with six corners.
+
+### Moss right before the eye is shoots (v138)
+
+- Dribbly stream's near stones were a pastel wash that filled a quarter of the picture when the view was turned. Half of it was the lens, which blurs what is near (`focN` 0.8, now 0.35: a stone 40 cm away is soft, not a cloud). The other half was the moss: its scan has a
+  dot for each 1.6 mm and the picture there one for each half millimetre.
+- On film 57400 such moss is points of light, two to five millimetres apart, over dark. So nearer than about a millimetre a dot it is drawn shoot by shoot: a cone round a point in each cell of space, in two sizes, longer the way the stone looks than wide. The
+  tips are yellow-green, what lies between them a tenth as bright. Drawn from smooth noise it had looked like lichen: blots with flat tops. `K.mosH`; `[0, 0]`: the scan alone.
+- The scene's moss was also twice as bright as the film's (the middle dot 125, 133, 84 in the shade against 48, 51, 27, most of it moss in the shade there too).
+
+### Leaves on a bed lie where the water is slow (v138)
+
+- Spring pool's outflow had a yellow marble on its bed at high flow: sunken leaves painted wherever the soil's colour was brown, in the run too.
+- In a flume, leaves on the bed set off once the water right at the bed ran at 0.037 to 0.050 m/s, and lay longer behind a piece of wood ([de Brouwer and others 2017](https://www.joriseekhout.com/publications/2017-debrouwer-ecohyd/)). The solver knows the
+  speed averaged over the depth. By the usual logarithmic profile over fine gravel (roughness length 1 mm, a hand's breadth or two of water) that is two to three times the speed a centimetre above the bed, so about 0.1 m/s. Stones and roots hold leaves
+  beyond that, so they thin out from 0.1 m/s and are gone at 0.3, which is our reading, not a measurement (`K.litV`; `[0, 0]`: as before).
+- The speed is the solver's own, so behind a dam that slows the water the leaves are there again when the ground is next drawn.
 
 ### The next five, and what was left of the first (v137)
 

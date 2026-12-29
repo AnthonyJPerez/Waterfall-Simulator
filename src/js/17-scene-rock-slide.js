@@ -138,9 +138,16 @@ vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*180.
   float g=smoothstep(0.62,0.80,0.40*b.x+0.35*c.x+0.25*e.x)*(0.25+0.75*m), big=nI(vec2(l.x*5.+1.,lo*1.2))+0.5*nI(vec2(l.x*13.+5.,lo*2.6))-0.75;
   d=(1.-(1.-0.80*d)*(1.-0.62*g))*(1.-0.55*st);
   vec3 gr=gh*(v>0.&&v<1. ? 0.037 : 0.)-0.020*vec3(r.y*13.,r.z*4.2,r.z*2.9)-0.004*gc; gr*=(1.-0.65*st)/(1.+0.8*length(gr)); // (a shred lies up to a centimetre deep)
+  // ((v138) where the rock has parted along its layers: a dark line a few millimetres wide that runs for a hand to a metre, the rock over it a little proud of the rock below, so its lip catches the light. Seen from near the slabs were
+  // soft all over, like clay: the shreds are blotches, and nothing in them had an edge. Only on steep faces that cut the layers: the slabs are worn smooth (128640). pa: how dark, pl: how the lip leans)
+  float pa=0., pl=0., cut=smoothstep(0.35,0.70,length(cross(n,vec3(-0.649,0.719,-0.250))))*smoothstep(0.92,0.62,n.y);
+  if(cut>0.) for(int k=0;k<2;k++){ float F= k==0 ? 5.3 : 14.7, u=l.x*F+0.35*(nI(vec2(lo*1.3,F))-0.5)+0.10*(nI(vec2(lo*7.1,F+3.))-0.5), i=floor(u+0.5); vec3 rn=nI2(vec2(i*3.7+0.5,F+0.5));
+    float on=smoothstep(0.49,0.76,nI(vec2(lo*(k==0 ? 1.7 : 4.1)+i*7.3,i*3.1+F)))*step(0.25,rn.y), w=on*(k==0 ? 0.0042 : 0.0020)*(0.2+1.2*rn.x), d=(u-i)/F+0.0035*(nI(vec2(lo*47.,i))-0.5)+0.0015*fc*(nI(vec2(lo*131.,i))-0.5);
+    if(on>0.){ pa=max(pa,(0.35+0.65*on)*(1.-smoothstep(w,w+0.0012+px,abs(d)))*min(1.,2.*w/px)); pl+=on*(d>0. ? exp(-d*(k==0 ? 90. : 220.)) : -0.35*exp(d*(k==0 ? 45. : 120.)))*(k==0 ? 1.1 : 0.7); } }
+  pa*=cut; gr.x-=0.55*cut*pl;
   dn=vec3(-0.649,0.719,-0.250)*gr.x+vec3(0.225,-0.132,-0.965)*gr.y+vec3(-0.727,-0.682,-0.076)*gr.z;
   float tone=1.; if(st>0.) tone+=0.9*st*(0.6*nI3(q*2.1+3.)+0.4*nI3(q*5.3+vec3(0.,2.,0.))-0.5);
-  return vec4(mix(vec3(1.33,1.27,1.19),vec3(0.28,0.250,0.215),d)*max(1.+(0.62-0.2*st)*big,0.3)*(1.-0.22*m)*max(1.+(0.46*(c.x-0.5)+0.42*(e.x-0.5)+0.24*(b.x-0.5))*(1.-0.35*st),0.3)*tone,1.-0.8*d); }
+  return vec4(mix(vec3(1.33,1.27,1.19),vec3(0.28,0.250,0.215),d)*max(1.+(0.62-0.2*st)*big,0.3)*(1.-0.22*m)*max(1.+(0.46*(c.x-0.5)+0.42*(e.x-0.5)+0.24*(b.x-0.5))*(1.-0.35*st),0.3)*tone*(1.-0.75*pa),1.-0.8*d); }
 // the big slab's plane: one that leans toward the viewer, steep beside the fall and gentle near the viewer
 float slabTop(vec2 p){ float x=p.x, z=p.y, sl=mix(0.92,0.34,smoothstep(3.25,4.25,z))-0.10*smoothstep(4.2,5.,z), b=max(2.9-x,0.); return TOP+0.07+0.11*(z-3.)-sl*max(x-2.9,0.)+0.26*b+0.42*max(b-1.2,0.); }
 float slabFoot(float z){ return PLV+0.10+0.10*smoothstep(3.3,4.2,z); } // (its lip's height over the pool, at least)

@@ -229,25 +229,26 @@ float poolPeb(vec2 p, out float id, out float ed, out float big){
   return max(h,best); }
 // metres outside the gully that holds the water: it opens downstream, from the spring's 1.2 m to 2.1 at the main ledge
 float gullyD(vec2 p){ float w=0.10*(noise(p*1.7+3.)-0.5); return max(mix(2.40,1.92,smoothstep(1.8,3.6,p.x))+w-p.y, p.y-mix(3.68,4.12,smoothstep(1.8,3.6,p.x))-w); }
+// the ground beside the gully
+float sideH(vec2 p, float up){ return mix(1.40,0.30,smoothstep(1.7,4.5,p.x))+0.30*smoothstep(0.05,1.1,up)+0.22*(fbm(p*1.5+2.,4)-0.45)+0.07*(fbm(p*5.+7.,3)-0.45); }
+// the pool basin in front of the last tier: 1 in it (its upper shore runs back from the fall on both sides, so the banks slope into it instead of ending in a wall)
+float poolM(vec2 p){ float sh=smoothstep(0.95,1.9,abs(p.y-3.05)), xs=3.80+0.80*sh+0.14*(noise(p*2.3+9.)-0.5); return smoothstep(xs,xs+0.15+0.40*sh,p.x)*smoothstep(8.6,8.1,p.x)*smoothstep(2.0,1.5,abs(p.y-3.1)+0.15*noise(p*1.5)); }
+// ((v138) what the bank's stones lie on, a fifth sunk in: the planted bank or the slope beside the gully. They stood on the shore's level, so the bank covered all but their tops,
+// and those ran together into one pale sheet with ragged edges. rs: the stone's height; x its top, y the ground under it)
+vec2 bankStone(vec2 p, float pool, float slope, float e, float rs, float id){ float b=max(borderH(p)*(1.-pool)-pool,slope); return vec2(b+bankM(p)*max(rs*0.9-0.015,0.)*step(0.3,fract(id*5.7))*smoothstep(-0.25,0.05,e),b); }
 float genTerrain(vec2 p){
-  float x=p.x, z=p.y; float dz=abs(z-3.0);
-  // pool basin in front of the last tier
-  // (its upper shore runs back from the fall on both sides, so the banks slope into it instead of ending in a wall)
-  float sh=smoothstep(0.95,1.9,abs(z-3.05)), xs=3.80+0.80*sh+0.14*(noise(p*2.3+9.)-0.5); float pool=smoothstep(xs,xs+0.15+0.40*sh,x)*smoothstep(8.6,8.1,x)*smoothstep(2.0,1.5,abs(z-3.1)+0.15*noise(p*1.5));
-  float pb=-0.22+0.05*fbm(p*2.,3);
+  float x=p.x, z=p.y, pool=poolM(p), pb=-0.22+0.05*fbm(p*2.,3);
   // pebble bed
   float pi0, pe0, pb0; float peb=poolPeb(p,pi0,pe0,pb0);
   // the gully's rock, and beside it ground that rises away from the water
-  float up=max(gullyD(p),0.), id2, ls1; float side=mix(1.40,0.30,smoothstep(1.7,4.5,x))+0.30*smoothstep(0.05,1.1,up)+0.22*(fbm(p*1.5+2.,4)-0.45)+0.07*(fbm(p*5.+7.,3)-0.45);
-  side+=scree(p,up,ls1);
-  float h=mix(tierBed(p),side,smoothstep(-0.02,0.12,up)*smoothstep(5.0,4.2,x));
-  h=mix(h,pb+peb,pool); h=max(h,fallRock(p,id2));
+  float up=max(gullyD(p),0.), id2, ls1, side=sideH(p,up)+scree(p,up,ls1);
+  float h=mix(mix(tierBed(p),side,smoothstep(-0.02,0.12,up)*smoothstep(5.0,4.2,x)),pb+peb,pool), h0=up>0.05 ? h : -9.; h=max(h,fallRock(p,id2));
   // the pool's bank: gravel sloping into the water, with river boulders and cobbles sitting along the waterline
   float e=edgeC(p); float rid, rc; float rs=rimStones(p,e,rid,rc);
   float gnd=mix(pb+peb,0.25+0.05*fbm(p*3.,3)+0.012*sqrt(max(0.,1.-pow(voronoi(p*38.).x/0.6,2.))),smoothstep(-0.32,0.15,e));
   h=max(h,mix(-9.,gnd+rs+0.012*(fbm(p*16.,3)-0.5)*rc,bankM(p)));
   // planted banks rising behind the pool, and the mound behind the spring
-  h=max(h,borderH(p)*(1.-pool)-pool);
+  h=max(h,bankStone(p,pool,h0,e,rs,rid).x);
   { float mm=moundM(p); if(mm>0.) h=max(h,mix(0.95,moundH(p),mm)); }
   float pid, pm, gb; float ph=plantsAt(p,pid,pm,gb);
   h+=ph+pm*(0.05*(noise(p*15.)-0.5)+0.022*(fbm(p*31.,2)-0.5));
@@ -299,7 +300,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   vec2 x=p.xz;
   // ((v121) the rocks were carried here from one quarry: rust brown, cream, grey and slate side by side, with iron stains and pale veins, as in the owner's garden-fall.
   // The rocks' roughness of 0.2 tells the ground shader (K.matL 2) that rust is the rock's own colour and not leaf litter)
-  float id, sid, up=gullyD(x), hb=fallRock(x,id), wetB=step(1.5,id), hs=scree(x,max(up,0.),sid), onB=step(p.y,hb+0.02), onS=(1.-onB)*step(0.012,hs); if(onB<0.5) id=sid; id=fract(id);
+  float id, sid, up=gullyD(x), hb=fallRock(x,id), wetB=step(1.5,id), hs=scree(x,max(up,0.),sid), onB=step(p.y,hb+0.006), onS=(1.-onB)*step(0.012,hs)*step(p.y,sideH(x,max(up,0.))+hs+0.006); /* ((v138) rock is only what stands out: a rock's foot a little under the ground had been painted onto it as a pale sheet with ragged edges) */ if(onB<0.5) id=sid; id=fract(id);
   float r=fract(id*7.3);
   // (the photo's rocks, taken from it: cream white 0.45, 0.40, 0.33, orange tan 0.36, 0.21, 0.11, iron red 0.20, 0.075, 0.045, dark plum 0.13, 0.09, 0.09, slate)
   float kd= wetB>0.5 ? 0.42+0.42*r : r; // (what the water runs over is tan or red, not white)
@@ -310,7 +311,8 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   slab=mix(slab,vec3(0.40,0.235,0.115)*(0.6+0.8*fbm(x*14.+id*5.,3)),0.80*smoothstep(f0,f0+0.06,fe)); slab=mix(slab,vec3(0.200,0.078,0.048)*(0.6+0.8*fbm(x*17.+id*9.,3)),0.85*smoothstep(f0+0.07,f0+0.13,fe));
   // old cracks: a net of dark brown lines a hand apart on the pale rocks, pale quartz in the dark ones
   vec2 vq=vec2(x.x+0.6*x.y,p.y+0.5*x.y); vq+=0.05*vec2(noise(vq*9.+id*7.),noise(vq*9.+31.)); float vz=voronoi(vq*mix(6.,11.,fract(id*5.3))+id*17.).z, vk=smoothstep(0.075,0.015,vz)*smoothstep(0.35,0.6,noise(vq*3.1+id*23.))*step(fract(id*3.7),0.65);
-  slab=mix(slab,kd<0.66 ? vec3(0.115,0.062,0.048) : vec3(0.46,0.43,0.38),0.7*vk);
+  if(kd<0.66) slab=mix(slab,vec3(0.115,0.062,0.048),0.7*vk*smoothstep(0.45,0.75,n.y)); // ((v138) on steep sides the lines were pulled into combs; the dark rocks had them in white, which read as mortar between bricks)
+  else if(fract(id*5.9)<0.4){ float va=6.28*fract(id*9.7), vd=dot(x-0.02*vec2(noise(x*13.),noise(x*13.+7.)),vec2(cos(va),sin(va)))+0.6*p.y, vi=vd*4.3+id*11.; float vw=hash12(vec2(floor(vi),id*31.)); slab=mix(slab,vec3(0.40,0.37,0.33),0.6*step(0.6,vw)*smoothstep(0.012+0.03*vw,0.006,abs(fract(vi)-0.5)*0.23*4.3)*smoothstep(0.35,0.6,noise(x*4.1+id*23.))); } // a quartz vein or two, straight through the rock
   // pebbles
   float pi0, pe0, pb0, pbH=poolPeb(x,pi0,pe0,pb0)-0.22+0.05*fbm(x*2.,3); float pr=fract(pi0*13.1), pu=fract(pi0*31.7);
   // cobbles: slate grey, plum brown, olive, buff, a few rust red; the gravel the same, with white chips. All a little brown with algae
@@ -329,9 +331,10 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   vec3 gv=voronoi(x*38.); float gr2=fract(gv.y*9.7);
   vec3 gravel= gr2<0.35?vec3(0.27,0.245,0.2): gr2<0.6?vec3(0.17,0.16,0.15): gr2<0.82?vec3(0.26,0.19,0.13): vec3(0.38,0.36,0.33);
   gravel*=0.55+0.45*smoothstep(0.6,0.3,gv.x);
-  a=mix(a,gravel,bk*(1.-isPool));
+  a=mix(a,gravel,bk*(1.-isPool)*(1.-onB)); // ((v138) not on the blocks)
   float rid, rc; float rs=rimStones(x,e,rid,rc);
-  float sv=(rs>0.003 && bk>0. && (e<0.15 || p.y<0.25+0.05*fbm(x*3.,3)+rs+0.03)) ? 1. : 0.; // only stones that stand clear of the planted bank
+  float up1=max(up,0.), pl=poolM(x), sl0=up1>0.05 ? mix(mix(-0.22,sideH(x,up1),smoothstep(5.0,4.2,x.x)),-0.2,pl)+hs*(1.-pl) : -9.; vec2 bst=bankStone(x,pl,sl0,e,rs,rid); // ((v138) only what stands out of the bank is stone)
+  float sv=(onB<0.5 && rs>0.003 && bk>0. && p.y>bst.y+0.008 && (e<0.05 || p.y<max(0.25+0.05*fbm(x*3.,3)+rs,bst.x)+0.012)) ? 1. : 0.; // ((v138) only what stands out of the planted bank is stone)
   if(sv>0.5){
     float t=fract(rid*7.3);
     vec3 st= t<0.3?vec3(0.3,0.28,0.25): t<0.55?vec3(0.2,0.2,0.2): t<0.75?vec3(0.36,0.3,0.22): t<0.9?vec3(0.13,0.13,0.14):vec3(0.35,0.34,0.31);
