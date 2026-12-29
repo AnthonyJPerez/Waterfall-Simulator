@@ -46,9 +46,9 @@ const float PLV=0.30;    // where the water below the main ledge begins, about i
 // for each metre across), how wide its blocks are, how far they stand out or back. B: the bed's level at its edge, how much its blocks differ in height, how
 // far its broken face leans, how steeply its blocks may tilt
 vec4 bedA(int i){ if(i==0) return vec4(1.15,0.16,0.80,0.10); if(i==1) return vec4(1.95,-0.10,0.62,0.12); if(i==2) return vec4(2.68,0.12,0.75,0.12);
-  if(i==3) return vec4(3.62,-0.06,0.66,0.15); if(i==4) return vec4(3.62,-0.06,0.66,0.15); if(i==5) return vec4(6.35,0.18,0.70,0.16); if(i==6) return vec4(7.25,-0.12,0.60,0.12); return vec4(8.4,0.,0.80,0.); }
+  if(i==3) return vec4(3.40,-0.06,0.58,0.17); if(i==4) return vec4(3.62,-0.06,0.70,0.15); if(i==5) return vec4(6.35,0.18,0.70,0.16); if(i==6) return vec4(7.25,-0.12,0.60,0.12); return vec4(8.4,0.,0.80,0.); }
 vec4 bedB(int i){ if(i==0) return vec4(0.98,0.018,0.05,0.03); if(i==1) return vec4(0.895,0.020,0.05,0.04); if(i==2) return vec4(0.83,0.022,0.06,0.045);
-  if(i==3) return vec4(0.70,0.055,0.07,0.035); if(i==4) return vec4(0.50,0.050,0.09,0.05); if(i==5) return vec4(0.235,0.022,0.06,0.03); if(i==6) return vec4(0.180,0.020,0.05,0.04); return vec4(0.125,0.015,0.05,0.03); }
+  if(i==3) return vec4(0.655,0.026,0.10,0.05); if(i==4) return vec4(0.475,0.040,0.13,0.06); if(i==5) return vec4(0.235,0.022,0.06,0.03); if(i==6) return vec4(0.180,0.020,0.05,0.04); return vec4(0.125,0.015,0.05,0.03); }
 // the block of a bed at y (m along its edge): its number, how far the nearest joint is and where its middle lies. w: usual width; s: which bed
 vec3 blockAt(float y, float w, float s){
   float u=y/w+s*3.7, i=floor(u), a=0.6*hash12(vec2(i,s)); if(u-i<a) i-=1.;
@@ -63,13 +63,14 @@ float beds(vec2 p){
     vec3 b=blockAt(along,A.z,s+0.5); vec2 r=hash22(vec2(b.x,s+4.5)), t=hash22(vec2(b.x+31.,float(i)+9.5))-0.5;
     // its top: level and tilt of this block. Most beds rise a little toward their broken edge, so water stands behind it. Away from the edge the bed is still whole: no joints, no steps from block to block
     float y=B.x+DIP*z+0.07*w.y+(B.y*2.*(r.y-0.5)+B.w*2.*t.y*(along-b.z))*at+B.w*(2.*t.x*at+0.5)*clamp(dx,-1.1,0.);
-    if(i==3) y+=(0.03-0.075*cos(5.03*(b.z+1.25)))*at;  // every other block of the main ledge has lost its top: the water leaves in separate bundles, as in the film, with bare rock between
+    if(i==3) y+=0.045*smoothstep(0.72,0.95,r.y)*at;  // ((v136) here and there a block of the main ledge has kept its top and stays bare. Until v135 every other one stood 15 cm higher than the next: upright boxes with square corners. In film 5580682 the water comes over nearly all of a low, broken edge)
+    if(i==3 || i==4) y-=0.045*smoothstep(0.13,0.,b.y)*smoothstep(-0.30,-0.02,dx)*(0.5+r.x);  // and its blocks are worn round at the joints
     if(i==0) y-=0.10*smoothstep(0.85,0.5,p.x);                                                       // the run above the first ledge is a shallow pool
     if(i==5) y=mix(0.27+DIP*z+0.10*w.y-0.24*smoothstep(3.55,4.15,p.x)*smoothstep(0.,1.,(5.75+1.3*w.x+0.28*sin(p.y*1.7+0.6)-p.x)/0.95),y,smoothstep(5.7,6.5,p.x)); // (v130) an amber pool two hands deep that the falls have scoured, with a bar at its end, as in film 5580682; until v129 worn rock with a hand of water on it
     y-=(0.01+0.035*r.x)*smoothstep(0.02,0.004,b.y)*at*step(i==5 ? 5.4 : 0.,p.x);                      // the open joint beside it
     h= i==0 ? y : mix(h,min(y,h+0.01),f);                                                            // (where the bed above has thinned out, the next one simply carries on)
     // the edge: blocks stand out or back, corners at the joints are knocked off. The main ledge breaks in two: where the lower bed stands out there is a tread half way down
-    float e= i==4 ? px+0.03+0.55*max(r.x-0.55,0.) : A.w*2.*(r.x-0.5)-0.07*smoothstep(0.09,0.,b.y)+rag; px=e;
+    float e= i==4 ? max(A.w*2.*(r.x-0.5)+0.10,px-0.14)-0.10*smoothstep(0.14,0.,b.y)+rag : A.w*2.*(r.x-0.5)-(i==3 ? 0.12*smoothstep(0.15,0.,b.y) : 0.07*smoothstep(0.09,0.,b.y))+rag; px=e; // ((v136) the lower half of the main ledge has joints of its own, a hand to two in front of the upper one's)
     // the broken face: water has rounded its top; some blocks lean far, some hardly; and it breaks along thin sheets, so a leaning face is a flight of small treads
     float k=clamp((dx-e)/(B.z*(0.7+3.2*r.y*r.y)+0.05*noise(p*5.+s)),0.,1.); f=k*k*(3.-2.*k);
     float m=f*(i<3||i>4 ? 2. : 4.)+1.2*(noise(vec2(p.y*3.,s*3.+p.x))-0.5)*4.*f*(1.-f), q=floor(m); f=mix(f,clamp((q+smoothstep(0.45,1.,m-q))/(i<3||i>4 ? 2. : 4.),0.,1.),0.75*smoothstep(0.02,0.15,f)*smoothstep(1.,0.85,f));
