@@ -168,9 +168,11 @@
   So height alone must not whiten a small fall.
 - **A lip of natural rock is not smooth steel.** Its last 15 cm stir up the lowest 8 mm by about 0.15 of the speed (1.5 shear speeds: Nezu and Nakagawa 1993), and Horeni's length does the rest:
   Ledge falls stays clear for a tenth to a sixth of its height at 14 L/s for each metre, for a third at four times that. With a tenth of the speed the strip was too tall and dark beside 358693.
-- **Falling water spreads until it is as wide as the sheet is thick** (`K.pcW` [0.5, 0.15], first 0 = off). Each piece of a fall was drawn as a thread 2 to 5 mm wide at any age. Where the edge of Rock slide's ledge steps back by
+- **Falling water spreads until it is as wide as the sheet is thick** (`K.pcW` [0.5, 0.15, 1.5], first 0 = off). Each piece of a fall was drawn as a thread 2 to 5 mm wide at any age. Where the edge of Rock slide's ledge steps back by
   15 cm, the water on its two sides leaves at 0.4 and 0.7 m/s along the edge, and at 160 L/s a ragged slit with dark rock in it ran down between the two streams. But the sheet is 7 to 10 cm thick there: drawn apart by 12 cm in
   0.35 s it gets thinner, it doesn't open. A piece now grows sideways at 0.15 of its speed (a jet's eddies), up to half the sheet's thickness each way, with the same water in it.
+  - Such pieces lie many deep over each other: at the highest flow the falling sheets cost 2 to 3.5 times as much to draw (0.04 to 0.10 ms in Rock slide, 0.14 in Ledge falls, on a desktop card). So only as many are drawn as cover
+    1.5 times the threads' dots, and each carries the water of those left out (third number). The picture is nearly that of all pieces; the slit shows a little more.
   - Failed: a speed that changes smoothly along the edge instead of from cell to cell (its spread within 2 cm went from 0.34 to 0.10 m/s). The slit stayed or became two, because water of many speeds is what fills it.
   - Not the cause: how the layers are laid over each other (`K.seam`, `K.shD`, `K.mrS`, `K.veilC`, `K.bnd`).
 - **Holes belong to water that comes off a landing.** 0.75 exp(−thickness / 10.6 mm) of it in the lab films. A sheet off a pool has three tenths of that. A hole is never bare: a fifth of the sheet,
