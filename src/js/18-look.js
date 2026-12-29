@@ -603,16 +603,17 @@ void rkAll(vec3 P){
       vec4 b=q[i]; if(any(greaterThanEqual(abs(P.xz-b.xy),b.zw))) continue;
       if(!j){ j=true; vec3 a=P*2.6/uRkC.z; p+=0.10*uRkC.z*(vec3(noise3(a),noise3(a+13.7),noise3(a+31.1))-0.5); }
       mat4 m=rkM(g*4+i); for(int k=0;k<4;k++) rkOne(m[k],p); } } }
+${E.GLSL_WHOLE}
 float gStp=0., gShine=0., gFilm=1., gRun=1., gPol=0., gMos=0.; vec3 gDn=vec3(0.); // (gRun, v122: how much of the wet came falling or splashing; the rest crept up from the water)
 #ifdef WET_MAP
 uniform vec4 uWmK; // creep above the water (units), units a stain, a pixel's width at distance 1, 0
 float sWet(vec3 P){
   // (nine texels under a smooth bump, so an edge between cells is a curve, not steps)
   // ((v132) an upright rock face stands over one row of cells, each with a level of its own, and each drew a straight dark bar down it: a comb. There the place on the map wanders with the height, so the bars are stains)
-  vec2 g=P.xz/uDomain*uGridN; if(gStp>0.01){ vec3 q=P*uGridN.x/uDomain.x; g+=gStp*(4.2*(vec2(noise3(q*0.22+2.3),noise3(q*0.22+8.9))-0.5)+2.6*(vec2(noise3(q*0.9+4.1),noise3(q*0.9+6.7))-0.5)); }
+  vec2 g=P.xz/uDomain*uGridN; if(gStp>0.01){ vec3 q=P*uGridN.x/uDomain.x; g+=gStp*(4.2*(nI3b(q*0.22+2.3)-0.5)+2.6*(nI3b(q*0.9+4.1)-0.5)); }
   ivec2 i=ivec2(floor(g)), M=ivec2(uGridN)-1; vec2 f=g-vec2(i), wa=0.5*(1.-f)*(1.-f), wc=0.5*f*f, wb=1.-wa-wc;
-  vec3 pw=P/uWmK.y; float px=length(P-uEye)*uWmK.z/uWmK.y, nA=noise3(pw/1.7+3.), nB=mix(noise3(pw/0.6+7.3),0.5,smoothstep(0.2,0.6,px)), nC=mix(noise3(pw/0.25+1.7),0.5,smoothstep(0.08,0.25,px)), n1=0.45*nA+0.33*nB+0.22*nC; // ((v103) see patch103we.js)
-  float Py=P.y+2.*uWmK.y*(noise3(pw/5.+9.)+0.5*nA-0.75)+2.*uWmK.y*uWmK.w*(n1-0.5), cr=uWmK.x*(1.+1.5*uWmK.w), wl=0., wf=0., G=0., S=0., cs=uDomain.x/uGridN.x; vec4 A=vec4(0.), R=vec4(1e9,-1e9,1e9,-1e9); float dk=0.;
+  vec3 pw=P/uWmK.y; float px=length(P-uEye)*uWmK.z/uWmK.y, nA=nI3(pw/1.7+3.), nB=mix(nI3(pw/0.6+7.3),0.5,smoothstep(0.2,0.6,px)), nC=mix(nI3(pw/0.25+1.7),0.5,smoothstep(0.08,0.25,px)), n1=0.45*nA+0.33*nB+0.22*nC; // ((v103) see patch103we.js)
+  float Py=P.y+2.*uWmK.y*(nI3(pw/5.+9.)+0.5*nA-0.75)+2.*uWmK.y*uWmK.w*(n1-0.5), cr=uWmK.x*(1.+1.5*uWmK.w), wl=0., wf=0., G=0., S=0., cs=uDomain.x/uGridN.x; vec4 A=vec4(0.), R=vec4(1e9,-1e9,1e9,-1e9); float dk=0.;
   for(int k=0;k<9;k++){ int x=k%3, y=k/3; float a=(x==0?wa.x:x==1?wb.x:wc.x)*(y==0?wa.y:y==1?wb.y:wc.y); vec4 m=texelFetch(uHit,clamp(i+ivec2(x-1,y-1),ivec2(0),M),0);
     float fr=smoothstep(uWmK.x,0.,Py-m.a), dr=smoothstep(0.,0.3,m.g-0.6*n1); wf+=a*fr; wl+=a*max(fr,smoothstep(cr,0.,Py-m.r)*dr);
     if(m.a>-900.){ A.xy+=a*vec2(m.a,1.); R.xy=vec2(min(R.x,m.a),max(R.y,m.a)); } if(m.r>-900.){ A.zw+=a*vec2(m.r,1.); dk+=a*dr; R.zw=vec2(min(R.z,m.r),max(R.w,m.r)); }

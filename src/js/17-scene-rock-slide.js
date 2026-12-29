@@ -4,6 +4,7 @@
 // fall feeds the upper pool from a shelf behind it. True size: 8 x 5 m plot, 1.5 cm cells, real metres and seconds.
 // 40 L/s at the normal setting (0 to 160 L/s on the slider), let in through the bed of the shelf, so the flow is set
 // exactly. Scene-only: its own terrain, sources and material. No shared code is changed by this block.
+import { E } from './03-engine.js';
 import { CK } from './07-creek-kit.js';
 import { Landscape } from './04-landscape.js';
 import { Pour } from './08-particles.js';
@@ -122,17 +123,8 @@ float dashes(vec3 q){ vec2 l=layers(q); float a=noise(vec2(l.x*30.,l.y*6.5)), b=
 // which way the relief leans
 // (each shred is a flat lens in space, as thin across the layers as before and as wide as it is long. Without the third direction it was drawn out like hair on every face that lies along it. n: the way the
 // face looks. A steep face is worn by water: there the layers are fainter and lie nearly flush; what is left are broad tones, as beside the fall in 128640)
-// ((v132) its random numbers come from whole numbers: the same on every chip by themselves, all corners of a cell at once, about a quarter of the work of hash13. And a size that is finer than the picture's dots isn't
-// worked out at all. nI: a value, 0 to 1; nI2 and noised3: with its slope)
-vec4 rnd4(uvec4 h){ h=(h^(h>>uvec4(13u)))*uvec4(0x5bd1e995u); h=h^(h>>uvec4(15u)); return vec4(h&uvec4(0xffffffu))*(1./16777216.); }
-vec4 cell2(vec2 i){ ivec2 k=ivec2(i); uint b=uint(k.x)*0x8DA6B343u+uint(k.y)*0xD8163841u; return rnd4(uvec4(b,b+0x8DA6B343u,b+0xD8163841u,b+0x65BCEB84u)); }
-float nI(vec2 x){ vec2 i=floor(x), f=x-i; f=f*f*f*(f*(f*6.-15.)+10.); vec4 c=cell2(i); return mix(mix(c.x,c.y,f.x),mix(c.z,c.w,f.x),f.y); }
-vec3 nI2(vec2 x){ vec2 i=floor(x), f=x-i, u=f*f*f*(f*(f*6.-15.)+10.), d=30.*f*f*(f*(f-2.)+1.); vec4 c=cell2(i); float k1=c.y-c.x, k2=c.z-c.x, k4=c.x-c.y-c.z+c.w; return vec3(c.x+k1*u.x+k2*u.y+k4*u.x*u.y,d*vec2(k1+k4*u.y,k2+k4*u.x)); }
-void cell3(vec3 i, out vec4 lo, out vec4 hi){ ivec3 k=ivec3(i); uint b=uint(k.x)*0x8DA6B343u+uint(k.y)*0xD8163841u+uint(k.z)*0xCB1AB31Fu; uvec4 h=uvec4(b,b+0x8DA6B343u,b+0xD8163841u,b+0x65BCEB84u); lo=rnd4(h); hi=rnd4(h+uvec4(0xCB1AB31Fu)); }
-float nI3(vec3 x){ vec3 i=floor(x), f=x-i; f=f*f*(3.-2.*f); vec4 a, b; cell3(i,a,b); a=mix(a,b,f.z); return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y); }
-vec4 noised3(vec3 x){ vec3 i=floor(x), f=x-i, u=f*f*(3.-2.*f), d=6.*f*(1.-f); vec4 lo, hi; cell3(i,lo,hi); float a=lo.x, b=lo.y, c=lo.z, e=lo.w, g=hi.x, h=hi.y, k=hi.z, l=hi.w;
-  float k1=b-a, k2=c-a, k3=g-a, k4=a-b-c+e, k5=a-c-g+k, k6=a-b-g+h, k7=b+c+g+l-a-e-h-k;
-  return vec4(a+k1*u.x+k2*u.y+k3*u.z+k4*u.x*u.y+k5*u.y*u.z+k6*u.z*u.x+k7*u.x*u.y*u.z, d*vec3(k1+k4*u.y+k6*u.z+k7*u.y*u.z,k2+k5*u.z+k4*u.x+k7*u.z*u.x,k3+k6*u.x+k5*u.y+k7*u.x*u.y)); }
+// ((v132) its random numbers come from whole numbers (E.GLSL_WHOLE, 03-engine.js). And a size that is finer than the picture's dots isn't worked out at all)
+${E.GLSL_WHOLE}
 float fI2(vec2 p){ return 0.5*nI(p)+0.25*nI(ROT*p*2.03); }
 vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*180.,0.,1.), fc=clamp(2.-px*400.,0.,1.), fd=clamp(2.-px*800.,0.,1.); // (a size is there in full where two dots of the picture fit in a cell of it, and gone where one does: finer, it is a pepper of single dots, like sandpaper)
   float wl=0.13*(fI2(q.xz*1.3+vec2(q.y*0.9,4.))-0.5)+0.022*(nI(q.xz*4.3+q.y*3.)-0.5)+0.006*(nI(q.xz*15.+q.y*11.)-0.5); vec3 l=vec3(dot(q,vec3(-0.649,0.719,-0.250))+wl,dot(q,vec3(0.225,-0.132,-0.965)),dot(q,vec3(-0.727,-0.682,-0.076))); // (the same layers as in layers())

@@ -708,6 +708,8 @@ Springs in the volcanic country of Oregon are the model: pale sand, water so cle
 Under Rock slide's back slab dark wet streaks stood side by side like the teeth of a comb, 70 dots high and evenly spaced. How high the water has wetted a place is kept for each cell of the water's grid, seen from above. An upright face stands over a
 single row of cells, so each cell drew its own level as one straight bar down the face. On faces steeper than about 60 degrees the place that is looked up now wanders by up to two cells with the height (`gStp` in `sWet`), and the bars are uneven stains, as
 on film 128640's wet wall.
+The first version of this wandering used four of the common noises and made the ground's shader 2.7 % longer in every scene, which a PC pays for when a scene first opens. It now asks once for each size and gets both
+directions out of the same whole numbers (`nI3b` in `E.GLSL_WHOLE`), and so do the ragged edges of wet rock (`nI3`). Three quarters of the ground's shader, written out in full, is random numbers of the older kind.
 
 ## Worn gneiss with a notch: Rock slide's rock (v131)
 
