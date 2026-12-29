@@ -1030,6 +1030,8 @@ notched. In still water levels none of these faults show.
   wrinkled curtain, nearly upright; round holes open in it from below and grow until only a net of strings is left; the strings break into lumps and drops, which rain down for longer than the curtain stood; white only in the middle and where water lands again.
   So the sheet starts clear (up to 8 cm long scales of its wrinkles), one hole a cell opens between a fifth and four fifths of its life, and the rest is strings. A good part of the water goes up as lumps, up to 7% of the rock's radius: the same
   water in drops of a few millimetres can't be seen from 4 m. They fly at every angle up to nearly upright.
+- **A rock that is dropped wets from below** (`K.wmC` 1.5 m/s; 0 as before): water climbs dry stone at that speed, where the top of the boulder went from dry to dark between two pictures. What the splash rains on the stones round it darkens them in spots, most
+  within 3.5 radii.
 
 ## Plants beside the water
 
