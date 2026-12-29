@@ -25,7 +25,7 @@ import { SCENES } from './09-scene-forest-creek.js';
     [5.18, 1.4, 0.5, 0.32, 0.1, 0.58, 0.04, 0.1, 0.2],
     [5.98, 2.28, 0.42, 0.32, 0.3, 0.18, 0.05, 0.07, 0],
     [5.95, 1.66, 0.46, 0.34, 0.2, 0.4, -0.05, 0.1, 0.1],
-    [6.6, 2.46, 0.38, 0.3, -0.2, 0.15, 0.04, 0.06, 0],
+    [6.62, 2.49, 0.42, 0.37, -0.2, 0.15, 0.04, 0.06, 0],
     [6.66, 1.84, 0.44, 0.38, 0.1, 0.35, 0.05, 0.08, 0.1],
     [6.15, 1.06, 0.58, 0.36, 0, 0.68, 0.03, 0.1, 0.35],
     [7.24, 2.36, 0.38, 0.28, 0.3, 0.21, 0, 0.08, 0],
@@ -168,17 +168,19 @@ float outW(vec2 p){ return max(zR(p.x)-p.y,p.y-zL(p.x)); }
 // ((v139) the bank behind them: bedrock that has parted into plates half a metre to a metre long. Each plate is one plane at the level the slope has at its middle, a little askew, so the bank climbs in
 // steps with upright edges and open joints. x: height, y: how sure there is a plate here (0 or 1), z: the plate's number)
 float bankAt(vec2 c){ float up=outW(c); return -0.04+0.62*smoothstep(0.,1.2,up)+0.30*max(up,0.); }
-vec3 plates(vec2 p){ vec2 w=mat2(0.94,0.34,-0.34,0.94)*p*vec2(1.15,1.75)+0.05*(vec2(crank(p.y*5.,3.),crank(p.x*5.,4.))-0.5), i=floor(w), b=vec2(0.); float d1=9., d2=9.;
-  for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ vec2 g=i+vec2(float(x),float(y)), c=g+0.5+0.7*(hash22(g+4.7)-0.5); float d=dot(w-c,w-c); if(d<d1){ d2=d1; d1=d; b=c; } else if(d<d2) d2=d; }
-  vec2 c=mat2(0.94,-0.34,0.34,0.94)*(b/vec2(1.15,1.75)), r=hash22(b*3.1); if(c.x<4.75 || c.y>2.6 || outW(c)<0.30) return vec3(0.); float e=sqrt(d2)-sqrt(d1);
-  return vec3(bankAt(c)+0.05+0.30*(r.x-0.5)+dot(p-c,0.36*(r-0.5)+vec2(0.02,-0.12))-0.10*smoothstep(0.035,0.008,e),1.,r.y); }
+vec3 plates(vec2 p){ vec2 w=mat2(0.94,0.34,-0.34,0.94)*p*vec2(1.15,1.75)+0.05*(vec2(crank(p.y*5.,3.),crank(p.x*5.,4.))-0.5), i=floor(w), b=vec2(0.), b2=vec2(0.); float d1=9., d2=9.;
+  for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ vec2 g=i+vec2(float(x),float(y)), c=g+0.5+0.7*(hash22(g+4.7)-0.5); float d=dot(w-c,w-c); if(d<d1){ d2=d1; b2=b; d1=d; b=c; } else if(d<d2){ d2=d; b2=c; } }
+  vec2 c=mat2(0.94,-0.34,0.34,0.94)*(b/vec2(1.15,1.75)), r=hash22(b*3.1); if(c.x<4.75 || c.y>2.6 || outW(c)<0.30) return vec3(0.); float e=sqrt(d2)-sqrt(d1), h=bankAt(c)+0.05+0.30*(r.x-0.5)+dot(p-c,0.36*(r-0.5)+vec2(0.02,-0.12));
+  /* (towards a neighbour that lies much lower a piece has broken off the rim: a step half way down, not one tall wall) */
+  float dn=h-bankAt(mat2(0.94,-0.34,0.34,0.94)*(b2/vec2(1.15,1.75)))-0.05-0.30*(hash22(b2*3.1).x-0.5); if(dn>0.16) h-=dn*(0.35+0.25*r.y)*step(e,0.10+0.22*crank(dot(p,vec2(0.6,-0.8))*4.,b.x+7.));
+  return vec3(h-0.10*smoothstep(0.035,0.008,e),1.,r.y); }
 // ((v139) the slabs of the right bank, before the eye: plates of one plane each, as in the owner's photo gorge-ledge-sharp. Steep sides, corners broken off square, open joints across the top whose two
 // sides lie one to four centimetres apart, and a lower plate that stands out a hand's breadth. Three leaning planes a block made peaks and folds there, like crumpled cloth)
 float slabH(vec2 q, vec2 a, float t, float y0, float s){ float m=max(a.x,a.y), h=t, an=6.2832*hash12(vec2(s,13.7)); h=min(h,t+0.22*(0.62*m-dot(q,vec2(cos(an),sin(an)))));
   for(int i=0;i<4;i++){ float fi=float(i), an=1.5708*fi+0.4*(hash12(vec2(s+fi,7.3))-0.5), r=hash12(vec2(s+fi,9.1)); vec2 n=vec2(cos(an),sin(an)); float e=dot(abs(n),a)*(0.96+0.12*fract(r*7.7))+0.05*(crank(dot(q,n.yx)*5.,s+fi*3.)-0.5); h=min(h,y0+mix(5.,11.,r)*(e-dot(q,n))); }
   for(int i=0;i<4;i++){ float fi=float(i), r=hash12(vec2(s+fi,2.7)); if(r<0.45) continue; float an=0.7854+1.5708*fi+0.8*(fract(r*5.3)-0.5); vec2 n=vec2(cos(an),sin(an)); h=min(h,y0+(4.+5.*fract(r*23.7))*(dot(abs(n),a)*(0.74+0.2*fract(r*13.7))-dot(q,n))); }
-  for(int i=0;i<2;i++){ float fi=float(i), an=1.5708*(fi+0.3+0.5*hash12(vec2(s+fi,3.1))); vec2 n=vec2(cos(an),sin(an)); float z=dot(q,n)+0.05*(crank(dot(q,vec2(-n.y,n.x))*5.,s+8.+fi)-0.5)-0.7*m*(hash12(vec2(s+fi,6.1))-0.5); h-=step(0.,z)*(0.012+0.05*hash12(vec2(s+fi,7.7)))+0.05*smoothstep(0.011,0.003,abs(z)); }
-  float c=t-0.09-0.10*hash12(vec2(s,31.3))+0.02*crank(dot(q,vec2(0.7,-0.7))*6.,s); if(h<c) h=min(h+0.35+0.35*hash12(vec2(s,37.7)),c);
+  for(int i=0;i<2;i++){ float fi=float(i), an=1.5708*(fi+0.3+0.5*hash12(vec2(s+fi,3.1))); vec2 n=vec2(cos(an),sin(an)); float z=dot(q,n)+0.05*(crank(dot(q,vec2(-n.y,n.x))*5.,s+8.+fi)-0.5)-0.8*dot(abs(n),a)*(hash12(vec2(s+fi,6.1))-0.5) /* (not near a side, where a blade of rock would stand) */; h-=step(0.,z)*(0.012+0.05*hash12(vec2(s+fi,7.7)))+0.05*smoothstep(0.011,0.003,abs(z)); }
+  float c=t-0.09-0.10*hash12(vec2(s,31.3))+0.02*crank(dot(q,vec2(0.7,-0.7))*6.,s); if(h<c) h=min(h+(0.35+0.35*hash12(vec2(s,37.7)))*smoothstep(0.38,0.50,crank(dot(q,vec2(0.6,0.8))*2.6,s+5.)) /* (in pieces: all along the block it was a second edge beside the first) */,c);
   return h; }
 // the highest block at p, and its number as 0 to 1
 float fallRock(vec2 p, out float id){ float h=-9.; id=0.; for(int i=0;i<NB;i++){ vec4 A=blA(i); vec2 q=p-A.xy; if(dot(q,q)<(length(A.zw)+0.35)*(length(A.zw)+0.35)){ vec4 C=blB(i); float ca=cos(C.x), sa=sin(C.x), sd=float(i)*3.1+1.7;
@@ -261,14 +263,14 @@ float outDist(vec2 p){ vec2 od=max(max(-p,p-uDomain),0.); return max(od.x,od.y);
 vec3 talus(vec2 p, float o){ vec2 w=p+0.34*(vec2(nI(p*1.7),nI(p*1.7+9.))-0.5); float l=smoothstep(-1.5,1.5,p.y-(3.47-0.1*p.x)); vec3 a=block(w,1.15,1.,mix(0.30,0.42,l)), b=block(w.yx,2.9,2.,mix(0.35,0.50,l)); a.x*=0.42; b.x*=0.17; b*=smoothstep(3.2,1.4,o); a.x*=smoothstep(9.,4.,o); return a.x>b.x ? a : b; }
 vec3 gTal=vec3(0.); // (the blocks at this dot: outLean finds them, outAlbedo paints them)
 vec2 outLean(vec2 p, float a){ vec3 e=vec3(0.03,0.,0.); gTal=talus(p,a); float h=gTal.x; return vec2(talus(p+e.xy,a).x-h,talus(p+e.yx,a).x-h)/0.03*smoothstep(0.05,0.5,a); }
-float outGround(vec2 p, float e, float a){
+float outGround(vec2 p, float e, float a){ if(p.x>4.3 && p.y<2.9){ vec3 pt=plates(p); if(pt.y>0.) return pt.x; } /* (the right bank's plates go on beyond the plot) */
   float t=p.y-(3.47-0.1*p.x)+0.5*(nI(p*0.7+5.)-0.5), v=0.92+0.95*max(t-0.7,0.)+0.42*max(-t-0.8,0.); v=mix(e+0.12*a,v,smoothstep(4.5,0.5,p.x));
   float h=mix(e,max(v,p.x<0. ? 0.86 : -9.),smoothstep(0.,p.x<0. ? 0.7 : 2.5,a)); h=min(h,7.+0.15*h)+(0.55*(nI(p*0.8+3.)-0.5)+0.26*(nI(p*2.3+8.)-0.5))*min(a,1.);
 #ifndef FLAT_OUT
   h+=max(talus(p,a).x,0.)*smoothstep(0.05,0.5,a);
 #endif
   return h; }
-vec4 outAlbedo(vec3 p, float a){ vec2 x=p.xz; vec3 k=gTal, c=mix(vec3(0.115,0.084,0.058),vec3(0.195,0.162,0.125),nI(x*1.7+2.)) /* ((v138) earth and rock of the slope behind are darker than the boulders the river has scoured: photo gorge-ledge-sharp 105, 96, 85 against 174. They were 148, 135, 110, with white rock in between) */*(1.+0.6*(nI(x*37.)-0.5)*smoothstep(5.,1.5,a)); c=mix(c,vec3(0.36,0.33,0.30),0.6*smoothstep(0.62,0.75,nI(x*9.))*(1.-smoothstep(3.,7.,a)));
+vec4 outAlbedo(vec3 p, float a){ vec2 x=p.xz; if(x.x>4.3 && x.y<2.9){ vec3 pt=plates(x); if(pt.y>0.) return vec4(vec3(0.355,0.335,0.325)*(0.80+0.35*fract(pt.z*7.3)),0.2); } vec3 k=gTal, c=mix(vec3(0.115,0.084,0.058),vec3(0.195,0.162,0.125),nI(x*1.7+2.)) /* ((v138) earth and rock of the slope behind are darker than the boulders the river has scoured: photo gorge-ledge-sharp 105, 96, 85 against 174. They were 148, 135, 110, with white rock in between) */*(1.+0.6*(nI(x*37.)-0.5)*smoothstep(5.,1.5,a)); c=mix(c,vec3(0.36,0.33,0.30),0.6*smoothstep(0.62,0.75,nI(x*9.))*(1.-smoothstep(3.,7.,a)));
   // (on the shaded right side needles and moss lie on the slope, on the left one bare earth, as in the owner's photo)
   float rs=1.-smoothstep(-0.6,0.9,x.y+0.8*(nI(x*1.3+4.)-0.5)); c=mix(c,mix(mix(vec3(0.062,0.048,0.030),vec3(0.125,0.092,0.058),nI(x*3.7)),vec3(0.050,0.078,0.020)*(0.6+0.8*nI(x*13.)),smoothstep(0.50,0.68,0.6*nI(x*1.9+7.)+0.4*nI(x*7.))),rs);
   return vec4(mix(c,vec3(0.265,0.246,0.222)*(0.65+0.6*k.y),k.z),k.z>0.5 ? 0.2 : 0.8); }
