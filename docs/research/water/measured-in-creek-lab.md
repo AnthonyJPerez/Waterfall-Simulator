@@ -411,6 +411,9 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   photo. The stronger numbers alone laid two patches by the stone at Rock shoals' front that looked knitted: all grains are 1.2 dots wide, and from near that is one even mesh. Lumps 2.5 cm wide, as far off as they are wider than the grains, break it up
   and leave gaps in water that is torn all over. Failed: wider and stronger patches (`fcD` [0.15, 1.6]): the mesh stayed, with holes in it.
   Forest creek at 60 L/s, its steep run: white, grey, clear 36, 38, 25% (24, 43, 31 before), film creek-through-ferns 32, 39, 29. Dribbly stream at 2 L/s: no difference to be seen.
+- **The bed under water, looked at between four dots of its picture** (`K.bdS` 0.3; 0: as before). Water bends the sight, so each dot of water reads the bed's picture at another place. It took the nearest whole dot there, and stones under water got edges like
+  stairs, torn on by a dot here and there. Now it takes the four round that place, each by its share, but at least 0.3 of the next one: without that, still water, which reads near whole dots, keeps its stairs. Dots in front of the surface are left out, so nothing dry
+  smears into the water.
 - **What failed before: small mirroring facets,** a tilt by chance for every dot or two. In motion it read as confetti: pale blue bits with hard edges, evenly strewn over clear water as well. The change from picture to picture, over the
   spread in time, was 0.98 (real riffles 0.75 and 0.89), and on Rock shoals' clear slab at 120 L/s the facets mirrored the trees as round green spots. Part of the photo's grain is the phone's own sharpening.
 - **A small creek between ferns** (`our-own/creek-through-ferns.mp4`, outlines by eye, 11 pictures; white over 170 of 255, grey 105 to 170): its steep run is 32% white, 39% grey, 29% clear, the flatter run below 16, 45, 39, the foot of a
