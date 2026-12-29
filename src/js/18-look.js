@@ -3931,7 +3931,7 @@ void main(){
   vec3 cW=(AMB_COL*1.3+SUN_COL*(0.18+0.3*max(dot(N,SUN_DIR),0.)))*0.95*uCk.z*uMoss.y; float w=clamp(vC.y*(0.55+1.3*smoothstep(0.35,0.75,0.6*noise3(vT*4.3+61.)+0.4*noise3(vT*11.+5.)))+uCk.w*rim,0.,1.);
   float k=smoothstep(0.,0.035,e)*min(vC.w,1.); o=vec4(mix(c,cW,w)*k,mix(al,1.,w)*k); }`;
       const SPL_HD = `
-uniform sampler2D uSpM, uSpS, uState, uSimB; uniform vec4 uSp, uSq; // uSq: time since the knock, the rock's own number, its height, 0
+uniform sampler2D uSpM, uSpS, uState, uSimB; uniform vec4 uSp, uSq; // uSq: time since the knock, the rock's own number, its height, 1: a log
 #define SP_NA ${SPL.NA}
 #define SP_NT ${SPL.NT}
 #define SP_JR ${SPL.JR}
@@ -3943,7 +3943,7 @@ bool spSet(){ gM=texelFetch(uSpM,ivec2(0),0); gA=texelFetch(uSpM,ivec2(1,0),0).x
 vec3 crW(vec2 e, float x, float j, out vec3 o0){ float lf=noise3(vec3(e*1.1+uSq.y*40.,7.3))-0.5, fg=noise3(vec3(e*5.5+uSq.y*40.,3.1))-0.5, f2=noise3(vec3(e*mix(14.,9.,gB)+uSq.y*40.,5.7))-0.5;
   float q=0.4*fg+0.5*f2, sp=gU*mix(0.72,1.,smoothstep(0.02,0.12,gR*UNIT))*gK*(0.97-0.62*x)*(1.+0.2*lf)*(1.+exp(-6.*x)*q/(1.+3.5*abs(q))), el=mix(0.4+0.25*gB+0.4*x,0.95+0.2*gB+(0.42-0.17*gB)*x,gD)+j;
   o0=vec3(uSp.xy+e*gR*(0.85+0.75*sqrt(x)),gM.y).xzy; return vec3(e.x*cos(el),sin(el),e.y*cos(el))*sp+0.6*vec3(gM.z,0.,gM.w); }
-float jD(){ return smoothstep(0.35,1.,(gM.x-0.7*uSq.z)/gR)*(1.-smoothstep(0.3,0.7,gA)); } // (a jet needs the hollow to close over the rock, evenly from all sides: not in the froth under a fall)
+float jD(){ return uSq.w>0.5 ? 0. : smoothstep(0.35,1.,(gM.x-0.7*uSq.z)/gR)*(1.-smoothstep(0.3,0.7,gA)); } // (a jet needs the hollow to close over the rock, evenly from all sides: not in the froth under a fall)
 `;
       const SPL_VS = SPL_HD + `
 out vec3 vP, vN, vT; out vec4 vC; uniform float uJet;
@@ -4028,7 +4028,7 @@ void main(){ ${QUAD}
       const spA = () => ({ uSp: [SPL.x, SPL.z, SPL.R, SPL.U], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow }), aim = (x, z, r, hi) => { SPL.x = x; SPL.z = z; SPL.R = 0.75 * r; const u = cfg.unit || 1, H = (hi > 0 ? hi : Math.max(Math.min(0.5, 0.1 + 4 * r * u), Math.min(1.6 * r * u, 1.2))) / u; /* ((v138) from more than its own height, or a boulder was in the air for a quarter of a second only; hi: metres, for a film that lets it come in from above the picture */ SPL.H = H; SPL.U = Math.sqrt(19.62 * H); E.pass(SPL.pM, Object.assign({ uState: L.state.a, uSimB: L.simB, uAir: L.air ? L.air.a : L.simB, uAo: L.air ? 1 : 0 }, spA()), SPL.m); E.pass(SPL.pMs, Object.assign({ uState: L.state.a, uSimB: L.simB, uSpM: SPL.m }, spA()), SPL.ms); };
       // S.drop: the rock let go, seen until it arrives (how long that takes, in the scene's seconds); S.splash(..., bake): it arrives; bake raises the ground
       SPL.drop = (x, z, r, a, sd, hi) => { SPL.hi = hi; aim(x, z, r, hi); L.rockShape(x, z, r, sd); SPL.fall = { t: L.time, r, a }; return Math.sqrt(2 * SPL.H / 9.81); };
-      SPL.land = (x, z, r, a, sd, bake) => { SPL.fall = null; aim(x, z, r, SPL.hi); SPL.hi = 0; bake(); SPL.sd = sd; SPL.a = a; SPL.t0 = L.time; SPL.end = L.time + 3 * SPL.U / 9.81 + 3 * Math.sqrt(SPL.R / 9.81);
+      SPL.land = (x, z, r, a, sd, bake, log) => { SPL.log = log ? 1 : 0; SPL.fall = null; aim(x, z, r, SPL.hi); SPL.hi = 0; bake(); SPL.sd = sd; SPL.a = a; SPL.t0 = L.time; SPL.end = L.time + 3 * SPL.U / 9.81 + 3 * Math.sqrt(SPL.R / 9.81);
         L.splash(x, z, r, SPL.U, K.spP, SPL.m); S.stir(x, z, 0.8 * r, K.mudR * r, 1); // ((v104) it stirs the bed up. (v132) By how much, see mudR)
        
         if (SPL.pW && K.spW > 0) { E.pass(SPL.pW, Object.assign({ uWv: S.wv.a, uState: L.state.a, uSimB: L.simB, uSpM: SPL.m, uSN: [SW, SH], uSpK: 0.5 * K.spW }, spA()), S.wv.b); S.wv.swap(); }
@@ -4036,7 +4036,7 @@ void main(){ ${QUAD}
       SPL.live = () => L.time < SPL.end && K.spC > 0;
       SPL.rock = U => { const f = SPL.fall; if (!f) return; const t = Math.min(L.time - f.t, Math.sqrt(2 * SPL.H / 9.81)), T = window.LookMats && LookMats.tiles, u = cfg.unit || 1;
         E.draw({ p: SPL.pR, U: Object.assign({}, U, { uRkT: L.rockU, uAlb: L.alb, uRkC: rockC(1), uSpM: SPL.m, uMRk: T ? T[stoneOf()] : L.rockU, uMt: [T && K.mat > 0.5 ? 1 : 0, K.matC, LookMats.stones[stoneOf()] * K.matR, u], uSp: [SPL.x, SPL.z, SPL.R, SPL.U], uFl: [SPL.H - 4.905 * t * t, f.a, f.r, (cur.def.rock || 0.2) / 0.2] }), target: E.hd, depth: 'less', depthWrite: true, count: 6 }); };
-      SPL.draw = (U, G, n) => { const V = Object.assign({}, U, { uG: G, uSpM: SPL.m, uSpS: SPL.ms, uState: L.state.a, uSimB: L.simB, uSp: [SPL.x, SPL.z, SPL.R, SPL.U], uSq: [L.time - SPL.t0, SPL.sd, SPL.a || 0, 0], uShutter: K.dropShutter, uDropA: K.dropA * K.spC }), o = { target: E.hd, depth: 'less', blend: 'premul' };
+      SPL.draw = (U, G, n) => { const V = Object.assign({}, U, { uG: G, uSpM: SPL.m, uSpS: SPL.ms, uState: L.state.a, uSimB: L.simB, uSp: [SPL.x, SPL.z, SPL.R, SPL.U], uSq: [L.time - SPL.t0, SPL.sd, SPL.a || 0, SPL.log || 0], uShutter: K.dropShutter, uDropA: K.dropA * K.spC }), o = { target: E.hd, depth: 'less', blend: 'premul' };
         const wall = (jet, ck, c) => { const u = Object.assign({}, V, { uJet: jet, uCk: ck, uAl: 0, uDf: [window.PLAY.cam.dist, cur.def.dof || 0] }); E.draw(Object.assign({ p: SPL.pS, U: u, count: n || c }, o)); E.draw({ p: SPL.pS, U: Object.assign({}, u, { uAl: 1 }), count: n || c, target: E.hd, depth: 'less', blend: 'dist' }); }, hk = E.H / 1384, ml = K.light ? K.milkL : 1;
         wall(0, [30 * hk, 0, ml, 0.4], 6 * SPL.NA * SPL.NT); wall(1, [40 * hk, 1, ml, 0.4], 6 * SPL.JR * SPL.JA);
         if (!(K.dbg & 4)) E.draw(Object.assign({ p: SPL.pD, U: Object.assign({}, V, { uClr: K.drpH > 0 ? 1 : 0 }), count: n || 6 * SPL.nD }, o)); };
