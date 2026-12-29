@@ -104,6 +104,7 @@ window.CreekParams = (function () {
     ['fogK', 'Haze', 0, 1, 0.01, 'x scene', 'li'],
     ['aoK', 'Hollows darkened', 0, 4, 0.05, 'power', 'li'],
     ['bncK', 'Light returned in hollows', 0, 2, 0.01, 'x', 'li'],
+    ['bl', 'Bounced light (0: an even guess)', 0, 3, 0.05, 'x', 'li'],
     ['crk', 'Dark of cracks in layered rock', 0, 1, 0.01, 'x', 'li'],
     ['sunSoft', 'Shadow edge softness', 0, 0.2, 0.001, 'rad', 'li'],
     ['canK', 'Leaf shade', 0, 1, 0.01, 'share', 'li'],
