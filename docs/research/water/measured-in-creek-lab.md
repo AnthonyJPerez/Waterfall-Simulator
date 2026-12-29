@@ -853,14 +853,14 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   - *The marble in Spring pool's outflow* is not in the water at all: with every bend of the view switched off it stayed. It is the fallen leaves painted on the bed under the fast water. A current of 0.2 to 0.35 m/s carries leaves away. Not cured here.
 - `K.ruf` = [0, 0, 0, 0] brings all of it back as it was.
 
-### What calm water mirrors is searched for in even steps (`mirT`, off in version 137, for 138)
+### What calm water mirrors is searched for in even steps (`mirT`, off again)
 
 - **What was wrong:** leaves, fern blades and trunks behind a calm pool came back from the water as blocks and bands with level edges.
 - **Why:** the search along the mirrored ray took twelve looks, each 1.45 times as far as the one before. Far out they lie 50 to 100 dots of the picture apart. A blade between two looks was missed, and a look that saw a leaf up to half its
   distance in front of the ray counted as a find, so each look drew the leaf once more. Refining the find by halves could not mend that. Asking for a find nearer to the ray made the blocks smaller and no more.
 - **Cure:** steps of two dots up the picture, and a find must lie as near to the ray as the step was long. In Dribbly stream's pond whole blades and leaves stand on their heads now, as they should. 40 or 64 even steps over the whole way were
   still too few for thin blades (beads on a string). A small map of the nearest thing in every block of 8 dots (`pNear`) says where the ray has nothing to meet, so only blocks with something near the ray are looked at closely.
-- `K.mirT` = [0, 0.03] brings the old search back, dot for dot.
+- **Off since version 139:** with the mirrored sky read from the scene's own surroundings (`prb`) the old search looks as good in Dribbly stream's far pond, Spring pool and Ledge falls' pool, also while turning, and this one costs 0.11 to 0.24 ms. `K.mirT` = [1, 0.03, 0.004] turns it on; [0, 0.03] is the old search, dot for dot.
 - **Its cost:** the first way made a picture 6 to 17% dearer on a desktop card (0.12 to 0.20 ms), all of it the search. Counted outside the page on the saved maps of two real pictures, looks for each dot of water that searches, at the scene and at
   the small map: gravel stream in flood 5 and 75, Dribbly stream 3 and 72, with twelve looks 9 and 7 and no map. Nearly all looks went over empty water. The small map now also holds blocks of 32 and 128 dots, and an empty one is passed in
   one stride: 5 and 16, 3 and 10, with the same find in every dot. Part of that was given back for rays longer than 768 dots, which had been stepped more coarsely than two dots: 6 and 18, 3 and 11, and another find in 1% of the gravel stream's dots. Blocks 8 times as wide in place of 4 and 16 needed 20 and 14; five sizes, each twice as wide as the one before, 14 and 9. **Not a gain:** starting the search a hand's breadth along the ray.
