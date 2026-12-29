@@ -516,7 +516,7 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
   let gl_FragCoord = vec4<f32>(vec2<f32>(gid.xy) + 0.5, 0.0, 1.0); let vUV = gl_FragCoord.xy / vec2<f32>(cSize);` + body + '}\n' + tail; };
   const layC = new Map(), layO = new Map(); let layCU = new Map();
   const compute = (o, p, e, tg, tex, sig, ids) => {
-    if (o.blend || o.depth || o.clearDepth || o.index || o.instances || e.depth || p.disc && (turn !== 'water' || o.clear) || p.noComp || e.vs || o.count || tg.length > 4) return false;
+    if (o.sc || o.blend || o.depth || o.clearDepth || o.index || o.instances || e.depth || p.disc && (turn !== 'water' || o.clear) || p.noComp || e.vs || o.count || tg.length > 4) return false;
     for (const t of tg) if (!t.sto || t.w !== tg[0].w || t.h !== tg[0].h) return false;
     for (let i = 0; i < tex.length; i++) if (p.impl[i] && tex[i].mips > 1) return false;
     const br = o.blkT ? o.blkR | 0 : 0, fm = tg.map(t => t.format).join(',') + (br ? '|b' : ''), pk = 'c' + sig + '|' + fm + br; let c = p.pipes.get(pk);
