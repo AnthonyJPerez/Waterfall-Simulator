@@ -153,10 +153,11 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   // (v132) the bed: pale clean sand, as the springs keep it, with a thin scatter of needles and bits of leaf that lies in the hollows and thickens to brown litter under the banks.
   // (v126 to v131: brown silt with pale patches, after clip Schwindebeck. Seen from the bank, through moving water and spots of sun, nothing in it could be told apart)
   float leafK=0.; float fi1=fbm(x*3.1+3.,4), fi2=fbm(x*9.+1.,3); vec3 sand=mix(vec3(0.330,0.292,0.222),vec3(0.430,0.392,0.312),fi1)*(0.86+0.20*fi2)*(0.88+0.24*noise(x*190.));
-  { float sh=u+0.45*(fbm(x*3.3+5.,4)-0.5)+0.10*(noise(x*23.)-0.5), lit=smoothstep(0.66,0.98,sh), st=litterB(x*21.,0.055), s2=litterB(x*47.+7.,0.09), hol=smoothstep(0.50,0.66,fbm(x*2.1+7.,3));
+  { float sh=u+0.45*(fbm(x*3.3+5.,4)-0.5)+0.10*(noise(x*23.)-0.5), vd=min(length(x-ventP(0)),min(length(x-ventP(1))+0.15,length(x-ventP(2))+0.10)), lit=max(smoothstep(0.66,0.98,sh),0.96*smoothstep(0.15,0.40,vd+0.30*(fbm(x*2.7+1.,4)-0.5)+0.06*(noise(x*19.)-0.5))), st=litterB(x*21.,0.055), s2=litterB(x*47.+7.,0.09), hol=smoothstep(0.50,0.66,fbm(x*2.1+7.,3));
     vec3 silt=mix(vec3(0.075,0.057,0.036),vec3(0.150,0.116,0.072),fbm(x*5.+3.,4))*(0.72+0.56*noise(x*150.));
     sand=mix(sand,sand*vec3(0.80,0.78,0.66),0.6*hol); sand=mix(sand,silt,0.92*lit); sand=mix(sand,vec3(0.040,0.028,0.018),0.75*st*max(lit,0.75*hol)); sand=mix(sand,vec3(0.22,0.17,0.10),0.5*s2*lit);
     leafK=smoothstep(0.50,0.60,fbm(x*2.6+9.,4)+0.10*(noise(x*24.)-0.5))*lit; }
+  // (vd: the sand is clean and pale only as far as the springs keep it moving, about 30 cm round them. Beyond that lie silt, needles and leaves; all pale, the slopes by the lip read as white water running down)
   // the vents: washed sand, nearly white, with the heavy dark grains gathered in a ring round it
   for(int i=0;i<3;i++){ float R=i==0 ? 0.13 : i==1 ? 0.10 : 0.075, r=(length(x-ventP(i))+0.05*(fbm(x*14.,3)-0.5))/R; sand=mix(sand,vec3(0.50,0.47,0.40)*(0.9+0.2*noise(x*160.)),smoothstep(1.25,0.75,r)); sand*=1.-0.38*exp(-(r-1.45)*(r-1.45)/0.03)*smoothstep(0.3,0.6,noise(x*17.)); leafK*=smoothstep(1.2,1.8,r); }
   // forest floor on the bank: leaves, moss
