@@ -15,7 +15,7 @@
     waterfall); and spray (*hiss*), a fixed 10% wherever there is much. Little is under 0.2 W for the whole scene, much is over 20 W; a low step is 10 cm, high up is half a metre. Between them one fades into the other. Ten times the
     power sounds a tenth lower.
   - **How loud it is played** (`level`): Ledge falls (79 dB(A) at the ear) is really 41 dB louder than Spring pool (38). What lasts is squeezed to a quarter of that round 70 dB(A), or a phone could not play both. What changes is heard in full
-    at first, and the ear gets used to it over 40 seconds, as real ears do.
+    at first, and the ear gets used to it over 40 seconds, as real ears do. In a scene that has just opened it gets used to it sooner, in a quarter of the time gone by and 2 seconds, since the water is still running in.
   - **So that nothing is heard to come round:** each kind but *hiss* is two recordings of different places, one after the other, and plays twice, half a round apart, once to the left and once to the right.
 - **Stones, pebbles and logs:** each blow and each plunge into the water is one recording, picked by chance among those of nearly the same size: nine stones on ground, eleven stones on stone, seventeen woods from a stick to a log, five plops and nine
   splashes. All recordings of a kind hold the same energy, as the ear counts it: levelled by their tops, a board that rings on came out up to 20 dB over a dry knock. The speed comes from the physics: what changed a

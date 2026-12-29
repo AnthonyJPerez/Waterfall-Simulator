@@ -181,8 +181,8 @@ export const WaterSound = (function () {
     return out;
   }
   // level(w, db, sec): how loud to play what is db loud at the ear, in dB below full scale. What lasts is squeezed to a quarter round 70 dB(A), or a phone could not play a desk fountain and a waterfall (43 and 79 dB(A)) both; what changes is heard
-  // whole at first, and the ear gets used to it over 40 seconds. w is what is kept of the scene
-  function level(w, db, sec) { if (db < 0) return -99; w.used = w.used == null ? db : w.used + (1 - Math.exp(-sec / 40)) * (db - w.used); return -24 + within((w.used - 70) / 4, -8, 5) + within(db - w.used, -30, 9); }
+  // whole at first, and the ear gets used to it over 40 seconds. In a scene that has just opened it knows no better yet, so it takes a quarter of the time gone by and 2 s: the water is still running in there, and Small creek played up to 6 dB too loud for a minute. w is what is kept of the scene
+  function level(w, db, sec) { if (db < 0) return -99; w.old = (w.old || 0) + sec; w.used = w.used == null ? db : w.used + (1 - Math.exp(-sec / Math.min(40, 2 + w.old / 4))) * (db - w.used); return -24 + within((w.used - 70) / 4, -8, 5) + within(db - w.used, -30, 9); }
   // one recording of hits.ogg, at to at + len, r times as fast, as loud as g at the ear, far metres off; when: seconds from now. Its echo goes by how loud it is a metre from where it is made, so what is far off sounds more of the place
   function strike(at, len, r, g, far, pan, wet, dive, when = 0) { const s = ctx.createBufferSource(), a = ctx.createGain(), p = ctx.createStereoPanner(); let from = s; s.buffer = shots; s.playbackRate.value = r; a.gain.value = g; p.pan.value = within(dive ? 0.3 * pan : pan, -1, 1);
     if (wet > 0.05) { from = ctx.createBiquadFilter(); from.type = 'lowpass'; from.frequency.value = 9000 * Math.pow(0.1, wet); s.connect(from); }
