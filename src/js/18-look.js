@@ -3581,8 +3581,9 @@ void main(){
   float kd=floor(v.w/10.), lf=(kd<0.5 ? 2. : kd<1.5 ? 1. : 0.8)-p.w+t1; vC=clamp(uWk.x/max(lf,1e-3),1.,8.);
   n+=ivec2(e%${WM.q},e/${WM.q})-${WM.q >> 1}; gl_Position=vec4((vec2(n)+0.5)/uSN*2.-1.,0.,1.);
 }`);
-      // (every fourth picture on a phone, every second on a computer; what a look ahead covers is the time to the next one)
-      WM.step = dt => { WM.t += dt; WM.now += dt; const ev = window.LOWRES ? 4 : 2; if (++WM.n % ev) return; const T = WM.t; WM.t = 0; WM.run(T); };
+      // (15 times a second on a phone, 30 times on a computer; what a look ahead covers is the time to the next one. ((v133) It was every fourth and every second picture, however long they took: at 15 pictures a second four looks a
+      // second, which met only the few drops that were in the air just then, and the stones beside a fall kept a third fewer splash marks than at 60. window.WET_LOOK = 0: as before)
+      WM.step = dt => { WM.t += dt; WM.now += dt; const ev = window.LOWRES ? 4 : 2; if (window.WET_LOOK === 0 ? ++WM.n % ev : WM.t < (ev - 0.5) / 60) return; const T = WM.t; WM.t = 0; WM.run(T); };
       // ((v132) T 0: what stands under water now is wet, nothing else changes. Done before a scene's first picture (S.draw): the memory was empty until the fourth, so the kept ground began with its bed dry and pale under
       // the water, and its average over eight rounds carried that on for seconds. window.WET_FIRST = 0: as before)
       WM.run = T => { WM.on = true; const rt = T * Math.sqrt(wu), src = T > 0 && cur.P && cur.P.simpleSrc && cur.P.simpleSrc(), cell = WM.q * wdx * wu;

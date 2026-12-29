@@ -292,7 +292,9 @@ main lips within 3% (Forest creek 10, Desk fountain 8, both with small flows). T
   came out clear. It now looks at up to five places along its way, one and a half cells apart (`K.foP`, 0 = the old way). At 60 pictures a second the way is mostly shorter than that, and nothing changes.
 - **Stones beside falls stayed dry, so pale.** Every fourth picture on a phone, every second on a computer, the page looks which drops will land on stone before its next look. A drop that lives a tenth of a second is mostly born and gone
   between two looks at 15 pictures a second (0.27 s apart). Of drops that live L seconds a look every T finds the share L / T, so each that is found counts T / L times, at most 8. The place where it lands is now found within
-  a centimetre or two; the steps along its way were 13 cm long.
+  a centimetre or two; the steps along its way were 13 cm long. That alone brought little (6.8% of the dry ground with splash marks at 15, 10.4 at 60): four looks a second meet few drops, whatever each counts for. So now the page looks by the clock,
+  15 times a second on a phone and 30 on a computer (`window.WET_LOOK = 0`: by pictures, as before). Garden falls, mean of seconds 2 to 6: ground cells hit 2839 at 60 pictures a second, 1659 and now 3013 at 15; splash marks on 3.90, 3.16 and now 3.95% of
+  the dry ground.
 
 ## Rock slide has falling water like the other scenes
 
