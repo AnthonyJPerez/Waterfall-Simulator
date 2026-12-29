@@ -13,7 +13,7 @@ import { LookMats, PlantKit } from './18-look.js';
 //   lens   the last pass: the waterline on the glass, colour fringes, drops when it comes up
 window.UnderWater = function (X) {
   const { S, L, K, cfg, HEAD, WATER_VS, SW, SH } = X, now = !!(window.__WGSL_MISS || window.__SH);
-  const mk = (fs, vs) => { if (now) { const p = E.program(fs, vs); p.noComp = true; return p; } const l = E.later(fs, vs), m = l.mk; l.mk = () => { const p = m(); p.noComp = true; return p; }; return l; }; // (made at the first draw; all at once while a page is built, so that its bundle holds them)
+  const mk = (fs, vs, comp) => { if (now) { const p = E.program(fs, vs); p.noComp = !comp; return p; } const l = E.later(fs, vs), m = l.mk; l.mk = () => { const p = m(); p.noComp = !comp; return p; }; return l; }; // (made at the first draw; all at once while a page is built, so that its bundle holds them)
   const H0 = `#version 300 es
 precision highp float; precision highp sampler2D;
 `, NOISE = `
@@ -39,7 +39,7 @@ void main(){ ivec2 c=ivec2(gl_FragCoord.xy), M=ivec2(uSN)-1; vec2 uv=(vec2(c)+0.
 uniform sampler2D uState, uSimB, uTerr, uAir, uMapB, uMapC; uniform vec2 uMN; in vec2 vUV; out vec4 o;
 void main(){ ivec2 g=ivec2(gl_FragCoord.xy); bool two=g.x>=int(uMN.x); if(two) g.x-=int(uMN.x); float hi=-1e3, w=0.; vec4 s=vec4(0.); float e=0., ar=0., su=0., fm=0.;
   for(int j=0;j<4;j++) for(int i=0;i<4;i++){ vec2 uv=(vec2(g)+(vec2(i,j)+0.5)/4.)/uMN; hi=max(hi,textureLod(uTerr,uv,0.).r); vec4 q=textureLod(uState,uv,0.); if(q.x>0.004){ w+=1.; s+=q; e+=q.x+textureLod(uSimB,uv,0.).r; vec4 a4=textureLod(uAir,uv,0.); ar+=a4.a==0. ? a4.r : min(abs(a4.a),1.); su+=textureLod(uMapC,uv,0.).a; fm+=textureLod(uMapB,uv,0.).z; } }
-  if(w>0.){ s/=w; e/=w; ar/=w; su/=w; fm/=w; } o= two ? vec4(s.yz,floor(min(fm,1.)*200.)+0.98*clamp(su,0.,1.),w/16.) : vec4(hi,w>0. ? e : -1e3,w>0. ? s.x : 0.,ar); }`);
+  if(w>0.){ s/=w; e/=w; ar/=w; su/=w; fm/=w; } o= two ? vec4(s.yz,floor(min(fm,1.)*200.)+0.98*clamp(su,0.,1.),w/16.) : vec4(hi,w>0. ? e : -1e3,w>0. ? s.x : 0.,ar); }`, undefined, true); // ((v130) computed on a phone: drawn from the water's own maps, the next step of the water waited for the whole picture)
   // ---- the surface from below: the water's own mesh ----
   const pSurf = mk(HEAD + `
 uniform sampler2D uRip; uniform float uRipN, uNear; uniform vec2 uRipT;

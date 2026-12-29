@@ -1,5 +1,42 @@
 # Versions
 
+## v131 (28 December 2026)
+
+Small water, seventeenth part: a leaning slab of layered rock, and earth that water washes away. `dist/creek-lab.html` sha256 `5233085b3093555cb5e5401c35d52af5543ff575f5f4f52c6601b78c90aa69d5`
+
+Water, in every scene
+- Foam in the sun has light and dark in it and is no longer one flat white: the sun on it has a limit (`K.whC` 0: none), and the foam's clumps, grain and relief count for more (`K.foC = [1, 1, 1, 0]`: as before).
+- White water in full sun is bright in every scene. Rock slide's was grey, because the scene's sun had been set by its rock alone (`K.whF = 0`: as before).
+- The picture no longer dims for a moment each time the view turns or the ground changes.
+- A falling sheet has the colour of the pool it comes from. Its tint was ten times too strong, so that the thick feet of falls in brown water were yellow blocks (`K.sheetK = 10`: as before).
+- A fall that starts between dropped rocks runs on from the pool, without a hard sky-blue edge (`K.veilB = [0.2, 0.08, 0.2, 0]`: as before), and deep water over a steep rock looks like water (`K.flD = [0, 0.03, 1]`: as before) (pull request 199).
+
+Earth and mud, in every scene (pull requests 196, 200 and 203)
+- Earth laid with Pile gives way when water runs over it. It washes out, the water runs brown over the fall and through its foam, and what it carries settles again (`window.EARTH = 0`, `window.MUD = 0`: off).
+- Muddy water is brown in the shade as well, as in photos of rivers after rain (`K.mudN = [0.5, 0]`: as before, slate grey).
+- A cloud of mud lets the bed show where it is thin, has a soft rim, and is no brighter than the wet earth it is made of; falls and foam in it stay white with a light tan. It was a flat tan like milky coffee, from sixty times too much silt (`K.mudK = [0.05, 1]`: nearly as before; `K.mudX = [0, 0]`: hard rim).
+
+Sound, in every scene (pull requests 201, 202, 205, 206 and 209)
+- One rule makes the sound of falls and rapids from what the water does, in place of ten settings by scene (`window.SOUND_REAL = 0`: the old sound).
+- Twelve recordings made for these scenes are heard for stones, pebbles, logs, digging and piling.
+- Wet rock drips after the water has gone, quickly at first and ever more slowly (`window.DRIPS = 0`: off), and what knocks or drips is thrown back by the banks, the trunks or the room (`window.ECHO = 0`: off).
+- In the Dive view a recording from under water is heard, and stones that knock there click clearly. Diving under a fall is quieter than standing beside it, and a scene no longer opens too loud.
+
+Dribbly stream
+- Leaves that go over the edge tip over, fall with the water, go under and come up again. Before, they vanished at the edge and lay in the lower pool a moment later.
+
+Rock slide
+- One worn slab of layered gneiss leans beside a notch, after film 128640, with fine layers, dark cracks and a hollow under its lip. A second slab lies in front of the pool. Trees close the corners that were open to the sides.
+
+Rock shoals
+- The pool lies between low broken ledges in place of two straight walls.
+
+Garden falls
+- Stones as big as a loaf lie on the pool's floor, paler and greener.
+
+Plants, in every scene
+- A fern leaf seen from its edge is one slim leaf and no longer a row of beads (`window.EDGE_ON = 0`: as before).
+
 ## v130 (28 December 2026)
 
 Small water, sixteenth part: a garden fall over broken rock and an amber stream over red sandstone. `dist/creek-lab.html` sha256 `8cc00d12cfbceb523577895f4555e582ca4376d3d81c733a69fa03be1c54a8a4`

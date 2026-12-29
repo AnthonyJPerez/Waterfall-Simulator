@@ -4,6 +4,7 @@
 //    work done by the GPU and every read-back answered. The water picks its step from a read-back, so without that two runs part.
 //  - same: runs repeat to the last bit on the same machine. The page's other clock and its random numbers are fixed too, and shaders with
 //    their constants filled in (GPU_FIX), which come into use whenever they happen to be ready, stay off.
+//    Landings are drawn (GPU_SPLAT), because a chip that computes their sums adds in any order, which changes the last digits.
 //  - The picture is drawn into a texture and read back (GPU_OFFSCREEN). Showing any WebGPU canvas on SwiftShader destroys
 //    the device, so a screenshot of the page is no use there.
 //  - A shader the bundle lacks is translated on the spot and handed to the page; ctx.misses holds those new entries.
@@ -49,7 +50,7 @@ async function open(o) {
       const turn = () => new Promise(r => setTimeout(r, 0));
       const quiet = async () => { for (let calm = 0; calm < 2;) { if (E.sent) await E.sent(); E.flush(); await E.gpu.queue.onSubmittedWorkDone(); await turn(); calm = maps ? 0 : calm + 1; } };
       T.quiet = quiet; // (for a tool that moves the water itself, PLAY.advance: wait for this after each step)
-      ${o.same ? 'window.GPU_FIX = window.EV = 0; performance.now = () => vt; { let s = 1; Math.random = () => (s = s * 48271 % 2147483647) / 2147483647; }' : ''}
+      ${o.same ? 'window.GPU_FIX = window.EV = window.GPU_SPLAT = 0; performance.now = () => vt; { let s = 1; Math.random = () => (s = s * 48271 % 2147483647) / 2147483647; }' : ''}
       window.requestAnimationFrame = cb => { q.push(cb); return ++id; };
       const pump = () => { if (!T.ready && T.until && T.until()) T.ready = T.hold = true; // (until: when a tool wants the page to stop, asked before each frame)
         if (!T.hold && q.length) { const c = q; q = []; vt += 1000 / ${+o.fps}; for (const f of c) { try { f(vt); } catch (e) { console.error(String(e && e.stack || e)); } } T.frames++;
