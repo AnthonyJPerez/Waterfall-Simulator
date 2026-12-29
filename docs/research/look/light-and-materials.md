@@ -701,6 +701,12 @@ Springs in the volcanic country of Oregon are the model: pale sand, water so cle
   rises: under 1.5 cm a second the bed lies still, at 7 it boils in full (`window.BOIL = 0`: never).
 - **Roots of smooth round tubes look like tentacles or sausages.** Hung free and drawn to a point they were tentacles; run along the bank as thick as an arm and into the ground again they were sausages, because no bark, no side root and no soil joined them to
   what they lay on. They are gone. The foot of the old redcedar shows roots enough, and ferns hang over the bank where they were.
+- **One sees a surface by what lies on it and what ends at it.** From above, at 29 degrees, the first pool read as a glowing slope or a chute of white water. Water seen from there mirrors 5 %, and bright sand outshines that. Three things cured it: the eye is
+  lower (18 degrees to the middle of the pool, where water mirrors 18 %, and the waterline along the bank is a line), the leaf shade lies over the pool's far half, so that there is something dark to mirror on, and 44 leaves are afloat (`leafN`). The leaves do most.
+- **A spring keeps its sand clean only where it moves it.** With pale sand all over the bowl, its steep sunlit side by the lip was still taken for white water running down, streaked by the light the ripples gather. Now the sand is pale for about 30 cm round
+  each vent, and silt, needles and leaves lie beyond. The pool is dark from first sight, its springs glow in it, and the leaves stand out against it.
+- **Blue in the deep part was mostly the shade's light.** Under trees the shade is lit through leaves and is not the open sky's blue. With `ambT` [0.92, 0.98, 1.05] the deep sand looked dyed; it is [1.02, 1.0, 0.90] now, and `watS` went from [1.1, 0.75, 0.5] to
+  [0.7, 0.6, 0.5], which leaves 0.8 of the red against the blue half a metre down, as pure water does.
 - **The water has to be seen leaving.** The lip was two stones just under the surface, and the spring crept over them as a grey film. Now the two stand 15 cm apart and out of the water: 1.5 L/s runs through 3 cm deep (weir: 1.7 x width x depth^1.5) and falls 13 cm.
 
 ### Straight dark bars on wet rock (v132)
