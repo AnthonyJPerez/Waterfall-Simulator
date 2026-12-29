@@ -955,6 +955,9 @@ What the film has and ours had not:
   is there now, a fifth sunk in, and only what stands out is painted as stone. No gravel on the blocks either.
 - **White lines in a net are mortar.** Quartz in dark rock runs straight through the block in one direction, one or two veins, in two blocks out of five.
 
+- **Ledge falls turned to the right.** The slope behind is darker than the boulders in the river (photo gorge-ledge-sharp: 105, 96, 85 against 174, 174, 172; ours was 148, 135, 110 with white rock in it). Bare wood that a flood left has torn ends with splinters and
+  strands along it, not worn round ones; and an oval leaf needs about ten rows along its length: with five it was a plate with six corners.
+
 ### Moss right before the eye is shoots (v138)
 
 - Dribbly stream's near stones were a pastel wash that filled a quarter of the picture when the view was turned. Half of it was the lens, which blurs what is near (`focN` 0.8, now 0.35: a stone 40 cm away is soft, not a cloud). The other half was the moss: its scan has a
