@@ -685,6 +685,10 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   - *No white on the wood.* Foam drawn on it, even in patches that thin out into lace, looked like snow or bandages, boiled in place (85% of it changed in 1/15 s) and glowed on twigs in clear pools. A film of 5 mm full of bubbles sends back 2% of the light and one of 2 cm 8%: wood
     in white water is dark and shines, as in 41600391, and the white is in the water that goes round it. What shows the film are its glints: it lies smooth over the grain of the wood, with
     ripples a centimetre wide that run round the log at the water's own speed, and nothing glints below the surface.
+  - *Four centimetres of white water hide the wood.* Counting the bubbles in front of a log by its share of the cloud's depth left a log 1 to 5 cm under white water, in a pool of 50 cm, as a grey patch with a sharp edge, however thick the
+    white. But water with a fifth of its volume in bubbles of 2 mm sends back a third of the light from 1.5 cm and most of it from 5. From 1 cm down on more of them count, at 4 cm all (`K.wsN`, metres; 0 = by its share of the depth alone).
+    A round log's sides lie deeper than its back, so its outline goes first. In clear water nothing changes.
+  - Failed: a blurred outline, the mean of nine looks round about. The looks showed as steps, or as grain when turned from dot to dot.
   - In film (41600391, ledge-between-logs, Pexels 1722698 and 5596921) logs in white water are dark, wet and shining, with no straight waterline.
 - **A riffle needs stones that stand out of it** (41695293, nps-rocky-mountain-riffle). 24 round ones, 20 to 27 cm across and 2 to 6 cm out of the water by plan, one in three of every four squares of
   a 55 cm grid, slow the gravel stream from 0.415 to 0.370 m/s (flow over cross-section, 32 L/s) and leave 55% of it over a Froude number of 0.41. 14 stones look scattered and slow it almost
