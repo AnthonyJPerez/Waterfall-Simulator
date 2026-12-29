@@ -807,6 +807,25 @@ The gravel stream's riffle had the right shares of white, grey and clear beside 
 
 While the view turned in Small creek, v134's rain and sheen took 0.11 ms of a PC's 1.88. Under rain the sheen no longer reads the sky's picture, which it threw away anyway, and the film's ripples lean by the slope of one noise instead of three noises (times 0.52, for the same spread).
 
+### Hard grey rock in a sunny gorge (v135)
+
+Ledge falls after two of the owner's own photos, [gorge-ledge-sharp](../films/our-own/gorge-ledge-sharp.jpg) and [gorge-ledge-wide-blurred](../films/our-own/gorge-ledge-wide-blurred.jpg): water between two great grey boulders at noon, a slope of
+broken rock and brown earth on the left, dark conifers, a piece of blue sky. Medians there: boulder in the sun 174, 174, 172, its wet foot 124, 123, 122, shade between blocks 22, 23, 25, conifers 28, 34, 30, sky 102, 153, 240, pool 78, 94, 74.
+
+- **Rock without layers breaks in facets, and a facet is told by its tone and its lean, not by its outline.** `chips` in the scene file cuts space by three askew families of planes, each broken off at the one before it, in three sizes (40, 15 and 5 cm);
+  every piece has a shade and a slope of its own. What did not work: steps in the slope of a noise (oval spots, like a leopard's); a thin dark line round every piece (paving stones). Tone steps between pieces
+  stay small (a tenth or so); with twice as much the faces looked cut from glass.
+- **Flat tops are worn.** The small pieces belong on steep faces; on top of a slab they looked like roof shingles.
+- **What the photo's slabs have is long cracks with dry, nearly black moss in tufts along them.** Three families of planes 60 cm apart, open for a stretch and shut for the next (`joint`), wide and narrow by turns; the moss is noise that needs a crack within 4.5 cm.
+  Where the cracks run is chance, so of 120 numbers for each family one was picked with cracks over the slab right before the eye: a plain slab there was a sixth of the phone's picture without a thing on it.
+- **A dark band where water has stood and splashed**, a hand or two high on steep rock with a fringed upper edge, next to nothing on flat tops. Painted into the colour map it made upright combs on steep faces; it is drawn dot by dot now.
+- **The gorge goes on beyond the plot.** `OUT_GROUND` gives the ground outside a shape: two slopes with fallen blocks. The ground's shader and the water's ask for that height some thirty times a dot, so with `FLAT_OUT` in a scene's text they get the slope without the
+  blocks, and `outLean` tilts the light by them once. The mesh's cells grow beyond the plot (0.26 m at 2 m, 0.56 at 5 m), so small blocks end at 3 m and all of them at 9: further out they were rows of black and white dots.
+- **The sky and the far wood are drawn, not photographed** (`OWN_SKY`, `ownSky`): blue, with three rows of conifers whose boughs come from noise, and an open V upstream. The water still mirrors the photographed panorama.
+- **Conifers 4 to 8 m high near by are the kit's saplings**, which keep their boughs down to the ground; the kit's big trees show only bare trunks at that distance.
+- **Light:** a sun ahead of the viewer's right shoulder, white, with hardly any haze or beams. The picture's medians now: boulder 154, 156, 155, near slab 177, 176, 168, sky 94, 156, 220, conifers 24, 29, 14, pool 75, 96, 88, foam 199, 203, 205.
+- **Costs:** cracks and the wet band are worked out only near a crack and near the water. The same picture, dot for dot.
+
 ### Straight dark bars on wet rock (v132)
 
 Under Rock slide's back slab dark wet streaks stood side by side like the teeth of a comb, 70 dots high and evenly spaced. How high the water has wetted a place is kept for each cell of the water's grid, seen from above. An upright face stands over a
