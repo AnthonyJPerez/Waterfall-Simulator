@@ -272,6 +272,18 @@ of all that would cure it, for about 1 ms at best, and wasn't made.
 `window.OVERLAP = 0` before the page loads, or `E.lap = false` while it runs, goes back to one after the other. Desktops always do that, since they don't compute the water. To see whether a new step fits in, set `E.drawn = new Set()`: it collects the
 programs that were drawn in the water's turn. A chip adds the landings up in any order, so the last digits differ between two runs; tests that have to repeat draw them (`window.GPU_SPLAT = 0`, which `same` sets).
 
+### The last pass goes straight onto the canvas
+three.js owns the canvas. Up to version 139 our last pass drew into a texture and three.js brought that to the canvas with a pass of its own, which a phone's chip pays for like any other. Now the last pass draws on the canvas itself (`outView` in
+`03-engine.js`), through the texture that three.js's context hands out, and `E.present` has nothing left to do. That needs four things, else it goes by way of the texture as before:
+
+- the canvas keeps its colours in the order red, green, blue, as phones do and many desktops don't;
+- no shader is being waited for: the canvas's picture is gone when the script's turn ends, so nothing may be kept back for it;
+- nothing is drawn over it (`E.overlay`);
+- the canvas is just as large as the picture.
+
+Whoever wants to read the finished picture calls `await E.back()` first (`E.capture`, `E.offRead` and `E.presentRead` do): it draws the last pass once more, into the texture. `window.SHOW_DIRECT = 0`, also while the page runs, goes back. The tools without a
+graphics card never see it, because `GPU_OFFSCREEN` keeps the texture. So look at it on a phone.
+
 ### The ground while the view moves
 A view that stands still keeps its ground: it is painted a few rows at a time and averaged over eight rounds. A view that moves had all of it painted anew in every picture, and that is the dearest shader of the page: on a phone in Small
 creek 30 to 45 ms a picture on top of 40. But most of that ground was in the last picture too, only elsewhere. So a phone takes it from there (`REUSE`, `reUse()` in `18-look.js`):
