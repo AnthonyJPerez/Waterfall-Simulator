@@ -85,8 +85,8 @@ export const WaterSound = (function () {
   // under water two things are heard: what comes down through the surface, dull and in the middle, and what is made in the water itself (((v131)) near: a hydrophone's recording of waves that wash over rocks, and stones that knock and roll down there, both clear).
   // The sound that was worked out has no such recording, so it slows two of its loops down (hum, bub)
   function seaMake() { const mono = ctx.createGain(), f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter(), out = ctx.createGain(); mono.channelCount = 1; mono.channelCountMode = 'explicit'; f1.type = f2.type = 'lowpass'; f1.frequency.value = 620; f2.frequency.value = 900; f1.Q.value = 0.6; f2.Q.value = 0.5; out.gain.value = 0;
-    bus.connect(mono); mono.connect(f1); f1.connect(f2); f2.connect(out); out.connect(ctx.destination);
-    if (deep) { const [a, b] = softly(), gate = ctx.createGain(), g = ctx.createGain(), buf = bufOf(deep); gate.gain.value = 0; gate.gain.setTargetAtTime(lvl(), ctx.currentTime, 0.1); g.gain.value = 0; gate.connect(a); b.connect(out); g.connect(gate); if (layers.gravel) layers.gravel.g.connect(gate);
+    const [a, b] = softly(); bus.connect(mono); mono.connect(f1); f1.connect(f2); f2.connect(a); b.connect(out); out.connect(ctx.destination); // (all of it goes through one softly: added up behind it, the two went over full scale under a fall)
+    if (deep) { mono.gain.value = 0.7; const gate = ctx.createGain(), g = ctx.createGain(), buf = bufOf(deep); gate.gain.value = 0; gate.gain.setTargetAtTime(lvl(), ctx.currentTime, 0.1); g.gain.value = 0; gate.connect(a); g.connect(gate); if (layers.gravel) layers.gravel.g.connect(gate);
       const src = [0, 0.5].map(at => { const n = ctx.createBufferSource(); n.buffer = buf; n.loop = true; n.connect(g); n.start(0, at * buf.duration); return n; }); return { out, gate, near: g, src }; }
     const loop = (ch, rate) => { const b = ctx.createBuffer(1, ch.length, SR), s = ctx.createBufferSource(), g = ctx.createGain(); b.copyToChannel(ch, 0); s.buffer = b; s.loop = true; s.playbackRate.value = rate; g.gain.value = 0; s.connect(g); g.connect(master); s.start(); return g; };
     return { out, hum: loop(loops.hiss[0], 0.07), bub: loop(loops.trickle[0], 0.16) }; }
@@ -261,7 +261,7 @@ export const WaterSound = (function () {
       // (a drop is over in 30 ms, so for that long it is 15 dB louder than over a second. What the water drowns is not played)
       if (shots && on && !quiet && !now) for (const [when, s, db, far, side] of due) if (db + 15 > all - 6 && playing < 9) { const k = s.wet ? 'drop' : 'tap', H = HITS[k], [at, len] = H[Math.floor(s.pick * H.length)]; strike(at, len, s.bend, Math.min(0.9, 10 ** ((db + o.out - all - SPLAT[k]) / 20)), far, side, 0, false, when); }
       // under water the bubbles that falling and churning water makes are heard, as loud as the water is, and more so where there is air round the ear
-      if (sea && sea.near) { to(sea.near.gain, vol * Math.min(1.2, 0.35 + 0.9 * seaA) / Math.SQRT2, 0.2); sea.src.forEach(v => to(v.playbackRate, o.pitch, 0.3)); }
+      if (sea && sea.near) { to(sea.near.gain, vol * (0.35 + 0.35 * Math.min(1, seaA)) / Math.SQRT2, 0.2); sea.src.forEach(v => to(v.playbackRate, o.pitch, 0.3)); }
       return o;
     }
   };
