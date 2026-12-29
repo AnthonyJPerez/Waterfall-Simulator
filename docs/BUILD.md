@@ -208,6 +208,9 @@ Together 0.44 of the picture is worked out in full instead of 0.87, with half th
 of 360 x 692, drew the stones and logs in 0.64 of the time. Their shadows took as long as before, for the frames now reach round the whole shadow, so the three passes together took 0.70 to 0.77. A big desktop card saw it the other way
 round: with the frames still worked out in the corners the new way cost it 0.12 ms more in a picture of 1.20 ms, 0.065 of that for the shadows' frames and 0.06 for the things'. Not timed on a phone yet.
 
+With loose things in view the water has to look through to them, so they belong in layer 0 of the picture (see "The water in four passes"). They were drawn onto a copy of the kept ground and copied into layer 0 afterwards. Now
+the ground is put into layer 0 and the things are drawn onto it in the same pass (`bdG`), which saves two copies of the whole picture for as long as a single pebble is in view. Where the ground isn't kept, it goes as before.
+
 `window.BD_HULL = 0`, also while the page runs, goes back to the old way. `window.BD_HULL = 2` puts a frame as large as the picture round each and looks for all of them: nothing can be cut off, so a new shape can be
 checked against it, best from many places among the things. That found two faults that the views of the scenes did not show:
 
