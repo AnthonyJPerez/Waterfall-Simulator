@@ -156,7 +156,7 @@ vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*160.
   if(q.y>lv-0.03 && q.y<lv+0.45){ float fl=clamp(n.y,0.,1.), e=(0.015+0.07*nI3(q*vec3(2.3,0.6,2.3)+61.)+0.05*na+0.04*(scn.g-1.)+0.03*(a.x-0.5))*(1.-0.80*fl*fl)*(xl>0. ? 1. : smoothstep(0.,-0.35,xl)); bd=smoothstep(e+0.006,e-0.006,q.y-lv); }
   float rn=smoothstep(0.30,0.62,runs(q+vec3(0.,0.10*(na-0.5)+0.05*(scn.g-1.),0.30*(nI3(q*vec3(4.,7.,4.)+23.)-0.5)))+0.55*(na-0.5)+0.30*(scn.g-1.)+0.25*(a.x-0.5));
   dn=0.045*a.yzw*fb+0.07*b.yzw*fc;
-  return vec4(vec3(max(col,0.06))*mix(vec3(1.),vec3(1.06,1.0,0.93),warm)*mix(vec3(1.),vec3(0.36,0.31,0.21)*(0.5+b.x),ms)*mix(vec3(1.),vec3(0.20,0.17,0.14),bd)*mix(vec3(1.),vec3(0.36,0.29,0.22),rn*(1.-bd)),clamp(scn.a+0.2*(a.x-0.5),0.,1.)); }
+  return vec4(vec3(max(col,0.06))*mix(vec3(1.),vec3(1.06,1.0,0.93),warm)*mix(vec3(1.),vec3(0.36,0.31,0.21)*(0.5+b.x),ms)*mix(vec3(1.),vec3(0.20,0.17,0.14),bd)*mix(vec3(1.),vec3(0.27,0.255,0.235),rn*(1.-bd)),clamp(scn.a+0.2*(a.x-0.5),0.,1.)); }
 float lipLump(vec2 p){ vec2 q=p-vec2(lipX(3.17)-0.05,3.17); return massH(mat2(0.88,-0.47,0.47,0.88)*q,vec2(0.080,0.048),0.602-0.15*q.x+0.1*q.y,0.5,41.3); }
 // (what broke off below that chunk lies against the wall, two thirds as high as the fall: the wall behind it was one upright black slab)
 float lipFoot(vec2 p){ vec2 a=p-vec2(lipX(3.17)+0.12,3.17), b=p-vec2(lipX(3.17)+0.25,3.04); return max(massH(mat2(0.91,0.42,-0.42,0.91)*a,vec2(0.150,0.115),0.30-0.25*a.x+0.15*a.y,0.06,11.0),massH(mat2(0.62,0.78,-0.78,0.62)*b,vec2(0.085,0.060),0.15-0.3*b.x,0.02,19.7)); }
@@ -238,7 +238,7 @@ vec3 ownSky(vec3 rd){
     float k=0.62*h*(0.35+1.1*nI3(vec3(a*15.,3.,7.)))+0.05*nI3(vec3(a*52.,y*40.,9.))-0.045, t=0.; if(y<k+0.02) t=smoothstep(0.002,-0.002,y-k-0.020*(nI3(vec3(a*260.,y*230.,13.))-0.5))*smoothstep(0.42,0.52,nI3(vec3(a*9.,17.,1.)));
     if(t>0.) o+=(1.-o.a)*t*vec4(vec3(0.018,0.026,0.008)+vec3(0.150,0.200,0.040)*dapple(a,y,67.)*(0.45+0.55*smoothstep(0.10,0.,k-y)),1.); }
   if(o.a<0.99){ T=firs(a,y,0.034,0.95*h-0.03,0.030,11.); if(T.x>0.) o+=(1.-o.a)*T.x*vec4(vec3(0.014,0.021,0.018)+vec3(0.070,0.100,0.030)*T.y*dapple(a,y,53.),1.); }
-  if(o.a<0.99){ T=firs(a,y,0.016,0.10+0.75*h,0.013,3.); if(T.x>0.) o+=(1.-o.a)*0.94*T.x*vec4(vec3(0.030,0.047,0.041)+vec3(0.040,0.060,0.026)*T.y*(0.5+dapple(a,y,41.)),1.); }
+  if(o.a<0.99){ T=firs(a,y,0.016,0.10+0.75*h,0.013,3.); float w0=0.55*(0.10+0.75*h)*(0.75+0.5*nI3(vec3(a*70.,1.,3.)))-0.02+0.012*nI3(vec3(a*330.,y*200.,5.)), wd=smoothstep(0.002,-0.002,y-w0); T.y=mix(0.35+0.4*nI3(vec3(a*120.,y*90.,15.)),T.y,T.x*(1.-0.6*wd)); T.x=max(T.x,wd); if(T.x>0.) o+=(1.-o.a)*T.x*vec4(vec3(0.040,0.050,0.034)+vec3(0.060,0.078,0.026)*T.y*(0.5+dapple(a,y,41.)),1.); } // ((v136) the farthest ones let 6 % of the sky's blue through and stood there as blue paper trees with gaps down to the ground)
   c=o.rgb+(1.-o.a)*c; return c;
 }
 #define OUT_GROUND
@@ -261,7 +261,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   vec2 x=p.xz; float id, sid, pid, pe, up=outW(x), hb=fallRock(x,id), hs=scree(x,up,sid), onB=step(p.y,hb+0.02), onS=(1.-onB)*step(0.012,hs)*step(-0.05,up); if(onB<0.5) id=sid;
   // grey rock without layers, on the left bluish and on the right with a breath of pink, as in the film; every block has its own shade
   float r=fract(id*7.3), left=smoothstep(3.0,3.6,x.y);
-  vec3 a=mix(vec3(0.385,0.362,0.370),vec3(0.415,0.428,0.450),left)*(0.72+0.55*r); a=mix(a,vec3(0.36,0.328,0.295),0.45*step(0.78,fract(id*11.7)));
+  vec3 a=mix(vec3(0.379,0.367,0.359) /* ((v136) it had more blue than green: violet patches on the near slab, which the photo hasn't) */,vec3(0.415,0.428,0.450),left)*(0.72+0.55*r); a=mix(a,vec3(0.36,0.328,0.295),0.45*step(0.78,fract(id*11.7)));
   a*=mix(1.,0.74+0.5*fbm(x*8.+id*40.,4),0.25);
   // pale veins, and thin iron stains along cracks
   float vn=abs(fbm(vec2(x.x+0.6*x.y,p.y+0.5*x.y)*4.7+id*17.,3)-0.5), fe=0.65*fbm(vec2(x.x+x.y,p.y*2.2)*2.6+id*31.,4)+0.35*fbm(vec2(x.x-x.y,p.y*3.)*9.+id*13.,3);
