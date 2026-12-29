@@ -375,7 +375,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       let lines = ''; const w = works[works.length - 1]; if (T && (!busyNow || w && w.held && w.age < 0.35)) { const u = hover || busyNow ? 1 : 0.5 - 0.5 * Math.cos((now - ringFrom) / 1600 * 2 * Math.PI), H = 0.45 * r * u;
         const y = (d, a) => { const g = base(d, a), q = d * d; return tool === 'pile' ? g + H * (1 - q) * (1 - q) : tool === 'dig' ? g - H * Math.exp(-2.2 * q) * (1 - q * q * q) : tool === 'pack' ? g + (R.y - g) * (1 - q * q) * u : g; };
         lines = tool === 'smooth' ? round(0.35, y) + round(0.7, y) : tool === 'pack' ? round(0.75, y) + across(0, y) + across(Math.PI / 2, y) : round(0.3, y) + round(0.6, y) + [0, 1, 2, 3].map(k => across(k * Math.PI / 4, y)).join(''); ghost = true; }
-      if (show) { ringP[0].setAttribute('d', out); ringP[1].setAttribute('d', out); if (ghost) { ringP[2].setAttribute('d', lines); ringP[3].setAttribute('d', lines); } } }
+      if (show) { ringP[0].setAttribute('d', out); ringP[1].setAttribute('d', out); if (ghost || !T) { ringP[2].setAttribute('d', lines); ringP[3].setAttribute('d', lines); } } } // (they fade where they were when a stroke begins; a rock in the hand has none)
     ring.classList.toggle('on', show); ring.classList.toggle('plan', show && ghost);
   }
   function setBrush(k) { brushK = clamp(k, 0, BRUSH.length - 1); sizeBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === brushK))); ringFor(1600); }
