@@ -83,7 +83,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       tall: { eye: [3.80, 1.74, 1.50], target: [1.72, 0.90, 1.52] }, eye: [3.86, 1.62, 1.64], target: [1.68, 0.92, 1.50],
       post: { exposure: 0.85 },
       fix(t) { t[0] = clamp(t[0], 0.7, 3.6); t[2] = clamp(t[2], 0.5, 2.5); t[1] = t[0] > 2.75 ? 0.9 : 1.0; },
-      box() { }, dist: [0.6, 5], rock: 0.08,
+      box() { }, floor(e) { return 1.2 + 1.15 * clamp((0.75 - Math.min(e[2], 3 - e[2])) / 0.85, 0, 1); }, /* ((v133) turned to the side the eye comes to stand over the banks, 1.6 m high there: from a hand's width above them their moss was a green blur over a third of the picture. It rises over them now) */ dist: [0.6, 5], rock: 0.08,
       lps: f => 1.5 * f,
     },
     slide: {
