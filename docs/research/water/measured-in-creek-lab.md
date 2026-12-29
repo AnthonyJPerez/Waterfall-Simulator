@@ -496,6 +496,8 @@ In film 57400 (a fall of about the same size) closed froth lies where the water 
   in thick froth (a net of soap film from near). Half tones come from few layers sending back little light.
 - Two copies are carried along with the water and cross in 0.6 s. They share what is there as 1 - (1 - p)^w, so the cover stays the same while they cross.
 
+Froth lies on level water only (a slope under 0.6 to 1.4): it streaked the steep strand of Spring pool's outflow.
+
 `K.fro` = [3, 1.2, 0.42, 0.5]; first 0: as before. It fades where a dot of the picture is as wide as a bubble, and under falls whose foam is wide enough for the net.
 
 ## Riffles: where water tears its own surface
@@ -1034,6 +1036,8 @@ notched. In still water levels none of these faults show.
 - **Boulders that a flood just covers throw spray** (`window.SPRAY` = 0 as before). Drops came only from stones that stood out of the water, found within a cell and a half; deep water never met that. Half the depth ahead is looked at now, where the stream
   shoots (Froude number over 1 to 2).
 - **Plants stand in a flood** (`window.PLANT_DEEP` = 0 as before). They were left out once 5 cm of water stood at their root, so whole shrubs went between two pictures. Woody ones go under at 0.7 of their height now, and bend an eighth as much as a fern.
+- **A plant goes with the ground it stands in** (`K.plDig` 0.25; 0 as before). A tuft of grass hung in the middle of the hole that was dug under it. Now a plant sinks with its ground and lies over; once a quarter of its height has been dug away it is gone,
+  and earth piled on it buries it. Undo brings it back.
 - **A dropped boulder** has no ground under what hangs out over an edge: the height map filled that up to a pillar down to the pool. Its splash turns from glass to white rags between 25 cm and 1 m of water thrown (the Weber number of the throw is in the
   thousands), rises only on sides where there is water, and the water is pushed off the whole foot (a quarter of it was lifted and ran off like a cloth). In 5 cm of water at 4.4 m/s the crown still flies low, 0.27 m high at 33 degrees, and hides behind the rock.
 - **The first water over fresh earth is brown, then clear** (`K.wash` [0.6, 8]; [0, 8] as before): 0.17 kg of fine grains from a square metre in about 8 s. That alone still ran white through a fresh notch, because a strand a finger thick holds too
@@ -1047,6 +1051,8 @@ notched. In still water levels none of these faults show.
   A slope of 1 looks the same. Where the wall is right behind the sheet it still shows.
 - **A flood's inflow stood as a glass hump at the picture's edge** (gravel stream, 15 cm high at 1320 L/s, PC's film): the water rose without speed in a box of 1.2 x 0.4 m and had to pile up before it ran off. A source that names a speed
   gives the water that momentum now, in every scene, and the gravel stream's comes in over its whole width, as fast as that much water runs through the depth there, never faster than its own waves. At 2640 L/s the surface is level.
+- **Falling water carries the silt of the edge it left.** The falls of a brown flood still turned white below their edge, because the picture looked for the pool that feeds a fall within 0.6 m/s times the time of the fall. Water leaves the
+  edges of Ledge falls at 1.0 to 2.1 m/s (312 L/s, a tenth and nine tenths of the water) and the gravel stream's at 1.5 to 2.5 (2640 L/s), so only slow falls found it. Each piece of falling water knows where it left the ground, and reads the silt there.
 - **A boulder's splash is glass that tears, not white cloth.** The white rags of version 138 stood as one flat sheet like torn paper. Two slow films (a stone into a shallow brook, Pexels 4174020; a big rock into deep water, 4510319) show the order: a clear
   wrinkled curtain, nearly upright; round holes open in it from below and grow until only a net of strings is left; the strings break into lumps and drops, which rain down for longer than the curtain stood; white only in the middle and where water lands again.
   So the sheet starts clear (up to 8 cm long scales of its wrinkles), one hole a cell opens between a fifth and four fifths of its life, and the rest is strings. A good part of the water goes up as lumps, up to 5% of the rock's radius: the same
@@ -1057,6 +1063,7 @@ notched. In still water levels none of these faults show.
   bubbles gather where the water is thick and the rest stays clear down to the foot. In film 57400 53 to 61% of the fall is white. Spread as an even haze the same bubbles made one smooth pillar. **Failed:** sorting by the
   broad strings alone, which made three solid white wedges; the fine threads that run down have to break them up.
 - **Froth on a stream is about half water** (it was reckoned at a seventh, as in a dry head of foam): so on a brown flood it is tan, not blue-white.
+- **The falling rock fades into the rock that lies there** (`window.ROCK_FADE` 0.3 s; 0 as before). It is drawn dry, pale and smooth while it falls, and the ground has it wet, dark and cracked from the next picture on.
 - **A rock that is dropped wets from below** (`K.wmC` 1.5 m/s; 0 as before): water climbs dry stone at that speed, where the top of the boulder went from dry to dark between two pictures. What the splash rains on the stones round it darkens them in spots, most
   within 3.5 radii.
 - **Water over a drowned boulder clung to its back like wet cloth** (gravel stream at 2640 L/s, `window.FALLS_ALL` = 0 before the page loads as before): the gravel stream and Spring pool were built without falling water, because at their usual flow
