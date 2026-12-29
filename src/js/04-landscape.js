@@ -1066,7 +1066,10 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   // ((v133) and what the jet loses that way does not go at once. It turns into eddies, which the current carries off and which die away by the same law, so water stays torn for a stretch behind a step and
   // calms down bit by bit. With the jet's own k alone all of it ended within a hand's width, where the jet had given the rest of its push back to the water's level: a patch of torn water with a cut edge.
   // They push nothing, so the solver takes no notice of them. They share a number with the mark of whether there is any k: 1 and their energy where there is, their energy below 0 where there is none.
-  // uTail 0: no eddies)
+  // uTail 0: no eddies.
+  // ((v136) The shortcut for calm water looked only at the one cell its water comes from. Water that runs less than half a cell a step comes from its own cell, so eddies never got into water that had none: they
+  // ended in a line wherever it ran slower than 0.7 m/s at 60 pictures a second in Ledge falls (cells of 2.3 cm), and 0.53 at 15, where the steps are longer. Eddies make foam collapse, so in the map foam lay thicker
+  // there at 60 than at 15; on film no difference could be measured. Now a cell also counts as not calm when one of its four neighbours has eddies; those are read anyway. uTail 1: as before)
   const TK_C = 0.6, TK_BODY = `
   uniform sampler2D uTk; uniform float uTail; float eK(vec4 t){ return max(t.g-1.,-t.g); }
   vec2 jet(vec2 u, float k){ return u*sqrt(1.+2.*k/max(dot(u,u),1e-6)); }
@@ -1075,9 +1078,10 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
     float top=s.x+B(c), H=0., K=0., W=0.; vec2 V=vec2(0.), J=V, p=vec2(c)+0.5, v=jet(s.yz,texelFetch(uTk,c,0).a);
     // (most water has none and makes none: where there was none here or beside nor where this water comes from, and it has not lost the hundredth of its depth below
     // which k counts as nothing, that is the answer. A third of the reads)
-    float m=max(max(texelFetch(uTk,max(c-ivec2(1,0),ivec2(0)),0).a,texelFetch(uTk,min(c+ivec2(1,0),uN-1),0).a),max(texelFetch(uTk,max(c-ivec2(0,1),ivec2(0)),0).a,texelFetch(uTk,min(c+ivec2(0,1),uN-1),0).a));
+    vec4 n0=texelFetch(uTk,max(c-ivec2(1,0),ivec2(0)),0), n1=texelFetch(uTk,min(c+ivec2(1,0),uN-1),0), n2=texelFetch(uTk,max(c-ivec2(0,1),ivec2(0)),0), n3=texelFetch(uTk,min(c+ivec2(0,1),uN-1),0);
+    float m=max(max(n0.a,n1.a),max(n2.a,n3.a)), mT=max(max(eK(n0),eK(n1)),max(eK(n2),eK(n3)));
     bool calm=false; if(m==0.){ ivec2 h=clamp(ivec2(floor(p-0.5*v*uDt/uDx)),ivec2(0),uN-1); vec4 a=S(h); vec2 b=a.x>1e-3 && B(h)<top ? a.yz : v; ivec2 n=clamp(ivec2(floor(p-b*uDt/uDx)),ivec2(0),uN-1); a=S(n);
-      vec4 tn=texelFetch(uTk,n,0); if(dot(a.yz,a.yz)-dot(v,v)<0.02*s.x && texelFetch(uTk,c,0).a==0. && tn.g<=0.){ if(eK(texelFetch(uTk,c,0))<=0. && eK(tn)<=0.) return; calm=true; } }
+      vec4 tn=texelFetch(uTk,n,0); if(dot(a.yz,a.yz)-dot(v,v)<0.02*s.x && texelFetch(uTk,c,0).a==0. && tn.g<=0.){ if(eK(texelFetch(uTk,c,0))<=0. && eK(tn)<=0. && (mT<=0. || uTail<1.5)) return; calm=true; } }
     // (back up the stream for a frame, with the current that runs half the way there: first there, then all the way. One cell's current in place of the mean of four was too
     // rough a guide: spikes of 15 to 25 cm came and went at 15 frames a second)
     float T=0.; for(int g=0;g<2;g++){ vec2 q=p-v*uDt/uDx*(g==0 ? 0.5 : 1.)-0.5, f=fract(q); ivec2 i=ivec2(floor(q)); H=0.; K=0.; W=0.; T=0.; V=vec2(0.); J=V;
@@ -1087,7 +1091,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
     float k=0.; if(W>1e-3){ H/=W; K/=W; V/=W; float d=H-0.5*dot(s.yz,s.yz)-9.81*top;
       k=max(K+min(d,max(dot(V,V)-dot(s.yz,s.yz),0.)*0.5),0.); } // (no more than it lost by slowing down: what rubs off on the bed stays out)
     float r=1.+0.5*uDt*C_*sqrt(k)/s.x, k0=k; k/=r*r; if(calm){ k=0.; k0=0.; }
-    T=W>1e-3 ? T/W : 0.; r=1.+0.5*uDt*C_*sqrt(T)/s.x; T=T/(r*r)+uTail*(k0-k); if(T<1e-2*s.x) T=0.;
+    T=W>1e-3 ? T/W : 0.; r=1.+0.5*uDt*C_*sqrt(T)/s.x; T=T/(r*r)+min(uTail,1.)*(k0-k); if(T<1e-2*s.x) T=0.;
     // (it spreads: four places round where the water came from, as far off as it mixes in a frame)
     float l=2.*sqrt(uDt*M_*sqrt(max(k,K))*s.x)/uDx; if(l>0.5){ float a=0., b=0.;
       for(int j=0;j<4;j++){ vec2 e=(j<2 ? vec2(0.8,0.6) : vec2(-0.6,0.8))*(j%2==0 ? l : -l); ivec2 n=clamp(ivec2(floor(p-v*uDt/uDx+e)),ivec2(0),uN-1); if(S(n).x>1e-3 && B(n)<top){ a+=texelFetch(uTk,n,0).a; b+=1.; } }
@@ -1098,7 +1102,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   L.jumpA = window.JUMP_A ?? 1; const pTk = L.jumpA > 0 ? E.program(SIMHDR + TK_BODY) : null; let tkZ = null; L.tk = null; L.tkN = 0; // (window.JUMP_A = 0: jumps as steps, as up to v111)
   L.tkTex = () => L.tk ? L.tk.a : tkZ || (tkZ = E.tex(1, 1, { fmt: 'rgba16f', nearest: true }));
   const tkStep = dt => { if (!pTk) return; if (!L.tk) { const o = E.own; E.own = L.own || o; L.tk = E.pingpong(SW, SH, { fmt: 'rgba16f', nearest: true }); E.own = o; L.tk.a.lazy = L.tk.b.lazy = true; E.clear(L.tk.a); }
-    E.pass(pTk, { uTk: L.tk.a, uTail: window.TK_TAIL ?? 1, uState: L.state.a, uB: L.simB, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain }, L.tk.b); L.tk.swap(); L.tkN++; };
+    E.pass(pTk, { uTk: L.tk.a, uTail: window.TK_TAIL ?? 2, uState: L.state.a, uB: L.simB, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain }, L.tk.b); L.tk.swap(); L.tkN++; };
   const airOn = !/#define NO_AIR/.test(cfg.glsl);
   let pAir = airOn ? E.program(SIMHDR + AIR_BODY) : null;
   L.air = airOn ? E.pingpong(SW, SH, { fmt: 'rgba16f' }) : null;
