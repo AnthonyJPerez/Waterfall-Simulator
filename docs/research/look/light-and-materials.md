@@ -978,9 +978,10 @@ What the film has and ours had not:
   on the unit ball, with an offset for each tuft). Relief is a quarter less: with more, a sunny side looked like crumbled clay. Between the tufts lies
   the brown of last year's shoots: on the film moss in the shade is as red as it is green (48, 51, 27 of 255), ours was 41, 55, 20.
 
-- **A patch of moss still ends in too smooth a line (v139, open).** Moss that the page lays on stones (`moss` in a scene's look) stops all along one slope, 40 degrees from level, like the rim of a cut mat. The slope at which it stops now changes with a noise in
-  space of 5, 2 and 0.7 cm (`K.mosN` 0: a straight edge), which moves the rim by a centimetre only, because Spring pool's stones turn down within 2 cm. Next: ask for the slope at a place a few centimetres aside instead. Two cures before that did nothing,
-  because they asked the painted colour map, which holds none of this moss: a picture of what each dot thought (its share of moss, of flat ground, its weight) showed it at once.
+- **Moss ends cushion by cushion (v140).** Moss that the page lays on stones (`moss` in a scene's look) stopped all along one slope, 40 degrees from level, like the rim of a cut mat. Now the ground is divided into cells of 1 to 4 cm, and each is moss or not as a whole, by
+  how steep the stone is at its middle and by a number of its own; the cells' borders wander by some millimetres (`K.mosN` 0: a straight edge). What was tried before: a noise on the slope at which moss stops (Spring pool's stones turn down within 2 cm, so the rim moved by one),
+  the slope read a few centimetres aside (blobs with smooth outlines, like spilled paint), less moss where the stone bends (bare grey patches), and two cures that asked the painted colour map, which holds none of this moss. A picture of what each dot thought (its share of moss,
+  of flat ground, its weight) showed that last one at once.
 - **How green moss is (v139).** Red over green of its lit parts: film 6406672's basin 0.89, creek-through-ferns 0.87, film 57400 1.13. The shoots before the eye had turned Spring pool's from 0.88 to 1.05, olive; their tips and the dark between them are greener now.
 - **Leaves with the sun behind them stay green (v139).** ACES by itself takes each colour towards white by itself, so with the steeper curve a sunlit leaf went pale: dots over 200 in all three colours 2.0 % of Spring pool's picture, 0.2 % before. On film such a leaf is
   bright green. Light with a strong colour now stays below the white (`K.crv`, fourth number; 0: as it comes); stone, foam and sky are too grey for it to touch.

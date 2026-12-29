@@ -889,7 +889,10 @@ ${/#define OUT_POND/.test(cfg.glsl) ? '  inP=1.-smoothstep(0.,OUT_POND,oa); // (
   if(any(lessThan(P.xz,vec2(0.))) || any(greaterThan(P.xz,uDomain))) matOn=0.; // (the table top an indoor scene stands on)
 #endif
   if(matOn>0.5 && uMoss.x>0. && nb.y>0.54){ float mx=max(alb.r,max(alb.g,alb.b))+1e-4, br=smoothstep(0.12,0.4,(alb.r-alb.b)/mx), gn=smoothstep(0.03,0.2,(alb.g-max(alb.r*0.95,alb.b))/mx);
-    float no=0.55*nI(P.xz*uMat.w*1.9+3.)+0.3*nI(P.xz*uMat.w*6.1)+0.15*nI(P.xz*uMat.w*17.), mt0=nb.y; /* ((v139) where a stone turns down its moss breaks up into tufts of 1 to 5 cm. It ended all along one slope, a smooth line like the rim of a cut mat */ if(uMosN>0.){ vec3 q=P*uMat.w; mt0+=uMosN*(1.-smoothstep(0.003,0.008,pxw*uMat.w))*(0.34*(0.40*nI3(q*21.)+0.36*nI3(q*57.)+0.24*nI3(q*150.)-0.5)-0.02); }
+    float no=0.55*nI(P.xz*uMat.w*1.9+3.)+0.3*nI(P.xz*uMat.w*6.1)+0.15*nI(P.xz*uMat.w*17.), mt0=nb.y; /* ((v140) moss ends cushion by cushion: each of 1 to 4 cm is there or not as a whole, by how steep the stone is at its middle and by its own number. It ended all along one slope, a smooth line like the rim of a cut mat */
+    if(uMosN>0.){ float nr=uMosN*(1.-smoothstep(0.004,0.009,pxw*uMat.w)); if(nr>0.){ vec2 w=P.xz*uMat.w+0.010*(nI3b(P*uMat.w*70.)-0.5)+0.005*(nI3b(P*uMat.w*190.+7.)-0.5), g=floor(w*42.), b=w; float bd=9., rn=0.5;
+      for(int k=0;k<9;k++){ vec2 c=g+vec2(k%3-1,k/3-1); vec4 r=cell2(c*2.); vec2 q=(c+0.1+0.8*r.xy)/42.; float dq=dot(w-q,w-q)*(0.6+0.8*r.w); if(dq<bd){ bd=dq; b=q; rn=r.z; } }
+      vec2 o=b/uMat.w; float e=0.012/uMat.w, h0=sBfW(o-0.5*vec2(e,e)), gx=(sBfW(o+0.5*vec2(e,-e))-h0)/e, gz=(sBfW(o+0.5*vec2(-e,e))-h0)/e; mt0=mix(mt0,1./sqrt(1.+gx*gx+gz*gz)+0.30*(rn-0.6),nr); } }
     float m=uMoss.x*smoothstep(0.62,0.9,mt0)*smoothstep(0.62-0.5*uMoss.x,0.82-0.5*uMoss.x,no)*(1.-gn)*mix(0.8,1.,br)*smoothstep(WTHR*3.,0.,texture(uState,uv).x*inP)*(1.-rkW);
     alb=mix(alb,vec3(0.050,0.088,0.018)*(0.6+0.8*nI(P.xz*uMat.w*3.3+9.)),uLogB.w>1.5 ? m*(1.-kW) : m); }
   if(matOn>0.5){
