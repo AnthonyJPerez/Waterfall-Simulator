@@ -2109,12 +2109,25 @@ void main(){ vec3 rd=normalize(uCam*vec3(uPickNdc*uFov,1.)); float t=0.01*uSize,
     E.pass(pPick, { uTerr: L.terr, uSimB: L.simB, uState: L.state.a, uDomain: cfg.domain, uPickNdc: ndc, uEye: cam.eye, uCam: E.lookAt(cam.eye, cam.target), uFov: cam.fov || 0.9, uSize: Math.max(cfg.domain[0], cfg.domain[1]) }, pickT);
   };
   L.pick = function (cam, ndc, exact) {
-    pickPass(cam, ndc);
+    pickPass(cam, ndc); picked = true;
     // the answer may arrive a frame late (WebGPU reads back asynchronously): use it only if it is for this spot or is very recent
     const req = [ndc[0], ndc[1]], t0 = performance.now();
     E.read(pickT, 1, 1, b => { pickRes = { ndc: req, t: t0, hit: b[3] > 0 ? [b[0], b[1], b[2], b[3] - 1] : null }; /* (the last: how deep the water is there) */ });
     const r = pickRes; if (!r) return null;
     return (Math.hypot(r.ndc[0] - ndc[0], r.ndc[1] - ndc[1]) < 0.02 || (!exact && t0 - r.t < 120)) ? r.hit : null;
+  };
+  // (v138) the lie of the land round the spot the picture's pick has found, for the lines that show what a tool would change: how high the ground, or the water on it, stands in 48 directions
+  // at 0.2, 0.4 ... 1 r. L.reached, a picture or two later: { x, y, z the spot, r, h the heights, nearest first, t when it was asked }, or null where there is no ground
+  let picked = false, reachT = null; L.reached = null;
+  const pReach = E.program(`#version 300 es
+precision highp float; precision highp sampler2D;
+in vec2 vUV; out vec4 o; uniform sampler2D uTerr, uSimB, uState, uPk; uniform vec2 uDomain; uniform float uR;
+void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 p=texelFetch(uPk,ivec2(0),0); o=p; if(c.y==0) return; float a=float(c.x)*0.1308997; vec2 q=clamp((p.xz+uR*0.2*float(c.y)*vec2(cos(a),sin(a)))/uDomain,vec2(0.),vec2(1.));
+  float d=texture(uState,q).x, g=texture(uTerr,q).r; o=vec4(d>0.004 ? max(g,texture(uSimB,q).r+d) : g,0.,0.,1.); }`);
+  L.reach = function (r) {
+    if (!picked) return; picked = false; if (!reachT) reachT = E.tex(48, 6, { fmt: 'rgba32f', nearest: true });
+    E.pass(pReach, { uTerr: L.terr, uSimB: L.simB, uState: L.state.a, uPk: pickT, uDomain: cfg.domain, uR: r }, reachT); const t = performance.now();
+    E.read(reachT, 48, 6, b => { L.reached = b[3] > 0 ? { x: b[0], y: b[1], z: b[2], r, h: Float32Array.from({ length: 240 }, (_, i) => b[4 * (48 + i)]), t } : null; });
   };
   // what there is to hear of the water, for 14-sound.js: 24 x 16 places, each the sum of all its cells, so that nothing falls between them. It is the power that the water loses there, in watts.
   // Left half of the texture, what falls: the landings of the last piece of a picture (falls.hit) by their speed; all of them, those that land in water a few centimetres deep, how much water that is, and
@@ -2176,7 +2189,7 @@ void main(){ vec2 c=floor(gl_FragCoord.xy), S=vec2(textureSize(uTerr,0)); float 
     mkEdit();
     E.pass(pEdit, { uFine: L.terr, uBrush: [0, 0, 1, 0], uSeed: 0, uDomain: cfg.domain, uTime: 0, uFlow: 1 }, L.terr2);
     if (window.CHINK !== 0) { mkChink(); if (!L.terr3) L.terr3 = E.tex(TW, TH, { fmt: 'r32f' }); const U = { uFine: L.terr, uOldG: L.terr, uBrush: [0, 0, 1, 1], uDomain: cfg.domain, uCk: [0, 0, 2, 0] }; E.pass(pCkD, U, ckA); E.pass(pCkE, Object.assign({ uHi: ckA }, U), ckB); E.pass(pCkF, Object.assign({ uHi: ckB }, U), L.terr3); } // ((v104))
-    pickPass(cam, [0, 0]); E.read(pickT, 1, 1, () => { });
+    pickPass(cam, [0, 0]); E.read(pickT, 1, 1, () => { }); picked = true; L.reach(1);
   };
   L.readState = function () { // debug
     let out = null; const pr = new Promise((res, rej) => E.read(L.state.a, SW, SH, b => { out = b; res(b); }, rej)); return out || pr;

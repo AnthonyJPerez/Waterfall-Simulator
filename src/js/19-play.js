@@ -270,17 +270,17 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     look: 'Drag to look around. Pinch or scroll to zoom. Two fingers or right-drag to move.',
     pour: 'Press and hold anywhere to pour water there.',
     rock: 'Tap to drop a rock. Big ones side by side close up and hold water back.',
-    dig: 'Drag across the ground to carve a channel.',
+    dig: 'Press and hold to dig down, or drag to carve a channel.',
     // (v64) the ground tools beside Dig
-    pile: 'Drag across the ground to heap it up: a bank, a mound, a dam.',
+    pile: 'Press and hold to heap the ground up, or drag to draw a bank or a dam.',
     pack: 'Start on a spot and drag: the ground comes to that spot\u2019s height, for a shelf, a dam crest or a level lip.',
-    smooth: 'Drag across the ground to round off sharp edges and even out lumps.'
+    smooth: 'Hold or drag to round off sharp edges and even out lumps.'
   };
   let hintTimer = 0;
   function say(t, ms) { hint.textContent = t; hint.classList.remove('quiet'); clearTimeout(hintTimer); if (ms !== 0) hintTimer = setTimeout(() => hint.classList.add('quiet'), ms || 6000); }
   function setTool(t) {
     if (t === 'dive') { if (tool !== 'look') setTool('look'); if (DV.on && !DV.at.back) DV.up(); else DV.go(); return; } if (t !== 'look') DV.up(); // ((v105))
-    if (t !== tool) { endStroke(); touch = null; } // ((v64) a stroke is one tool's)
+    if (t !== tool) { endStroke(); tapped = null; } // ((v64) a stroke is one tool's)
     tool = t; for (const b of document.querySelectorAll('#tools button')) if (b.dataset.tool !== 'dive') b.setAttribute('aria-pressed', String(b.dataset.tool === t));
     canvas.classList.toggle('tool', t !== 'look'); $('size').classList.toggle('idle', !SIZED(t)); ringFor(1600); if (!DV.on) say(hintOf(t));
   }
@@ -292,8 +292,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // ((v104) the slider's place p, 0 to 2, and the flow it stands for: p itself up to the middle, then FLOW_TOP^(p - 1))
   const FLOW_TOP = window.FLOW_TOP || 4, flowOf = p => p <= 1 ? p : Math.pow(FLOW_TOP, p - 1), placeOf = f => f <= 1 ? f : 1 + Math.log(f) / Math.log(FLOW_TOP);
   $('flow').addEventListener('input', e => { if (fr) endFreshet(false); if (cur) { cur.L.flow = flowOf(+e.target.value); if (cur.def.lps) { const q = cur.def.lps(cur.L.flow); say('Flow: ' + q.toFixed(q < 3 ? 2 : q < 100 ? 1 : 0) + ' litres a second.', 1500); } } });
-  const ptrs = new Map(); let rockAt = null, rockLeft = 0; let mode = '', act = null, touch = null, pending = null, g0 = null, lastDig = 0, raked = null;
-  window.CREEK_BUSY = () => mode === 'tool'; // ((v84) a ground tool is held)
+  const ptrs = new Map(); let rockAt = null, rockLeft = 0; let mode = '', act = null, pending = null, tapped = null, g0 = null, raked = null; // (tapped: a touch of Pour or a ground tool that hasn't found its spot yet: its own answer is waited for, since the last one may be the ring's, from the middle of the view)
+  window.CREEK_BUSY = () => mode === 'tool' || works.length > 0; // ((v84) a ground tool is held)
   function ndcOf(x, y) { const r = canvas.getBoundingClientRect(); return [((x - r.left) / r.width - 0.5) * (r.width / r.height), 0.5 - (y - r.top) / r.height]; }
   function pan(dx, dy) {
     if (DV.on) { DV.drift(dx, dy); return; } // ((v105))
@@ -308,9 +308,9 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     if (ptrs.size === 1) {
       if (e.button === 2 || e.button === 1) mode = 'pan';
       else if (tool === 'look' || e.shiftKey) mode = 'orbit';
-      else { mode = 'tool'; act = [e.clientX, e.clientY]; touch = tool === 'pour' || GROUND[tool] ? { at: act, left: 120 } : null; pending = tool === 'rock' || tool === 'pebbles' || tool === 'log' ? tool : null; if (pending) { rockAt = [e.clientX, e.clientY]; rockLeft = 120; } }
+      else { mode = 'tool'; act = [e.clientX, e.clientY]; pending = tool === 'rock' || tool === 'pebbles' || tool === 'log' ? tool : null; if (pending) { rockAt = [e.clientX, e.clientY]; rockLeft = 120; } tapped = tool === 'pour' || GROUND[tool] ? { at: act, left: 120 } : null; }
     } else if (ptrs.size === 2) {
-      mode = 'gesture'; act = null; pending = touch = null; const p = [...ptrs.values()];
+      mode = 'gesture'; act = null; pending = tapped = null; handUp(true); const p = [...ptrs.values()];
       g0 = { d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), mx: (p[0][0] + p[1][0]) / 2, my: (p[0][1] + p[1][1]) / 2 };
     }
   });
@@ -329,7 +329,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     }
   });
   const up = e => { ptrs.delete(e.pointerId); if (ptrs.size === 0) { mode = ''; act = null; } else if (ptrs.size === 1 && mode === 'gesture') mode = tool === 'look' ? 'orbit' : '';
-    if (mode !== 'tool') endStroke(); }; // ((v64) a finger lifted, or a second one put down: the stroke is one undo step)
+    if (mode !== 'tool') handUp(); }; // ((v64) a finger lifted, or a second one put down: the stroke is one undo step)
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', e => { e.preventDefault(); if (DV.on) DV.zoom(-e.deltaY * 0.0012); else cam.dist *= Math.exp(e.deltaY * 0.0012); }, { passive: false });
   const keys = new Set();
@@ -341,7 +341,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     if (e.key === '[' || e.key === ']') setBrush(brushK + (e.key === ']' ? 1 : -1)); });
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
   // ---------- (v64) the ground tools: brush size, strokes, undo, saved ground ----------
-  // Dig, Pile, Pack and Smooth are brushes dragged across the ground: a dab every 90 ms where the pointer is (as Dig was),
+  // Dig, Pile, Pack and Smooth work for as long as they are held, a little with every picture (HAND below), where the pointer is,
   // with a radius from the scene's own scale (its rock size, def.rock) times the brush size: small, medium (Dig's old
   // 0.3 m on the Small creek) or large. Dig's depth per dab goes with the radius (0.05 at 0.3, as before).
   const BRUSH = [{ k: 1.2, n: 'S', name: 'small' }, { k: 2.4, n: 'M', name: 'medium' }, { k: 4.0, n: 'L', name: 'large' }];
@@ -349,35 +349,45 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   let brushK = 1;
   const sizeBtns = [...document.querySelectorAll('#size button')], undoBtn = $('undo');
   // ---------- the ring on the ground: where the tool in the hand works, and how wide ----------
-  // A circle round the spot, at its height, as the camera sees it. While a stroke or a tap is under way it stands where that lands. A mouse that only passes over the
-  // scene asks for its own spot; a finger can't, so after a choice of tool or size the ring shows in the middle of the view for a moment (ringFor)
-  let hover = null, ringMs = 0, ringAsk = 0, ringTill = 0, ringAt = null, ringSeen = 0; const ring = $('ring'), ringP = [...ring.children], midView = () => [cssW / 2, 0.45 * cssH];
-  function ringFor(ms) { ringMs = ms; ringAsk = 90; } // (the time runs from the first answer on; none after 90 pictures: there is only sky)
+  // A line round the spot, lying on the ground or on the water over it (L.reach). While a stroke or a tap is under way it stands where that lands. A mouse that only passes over the scene
+  // asks for its own spot, and thin lines show what the tool would do there: the heap it would raise, the hollow, the level, the smoothed ground. A finger can't point without
+  // touching, so after a choice of tool or size all that shows in the middle of the view for a moment, the lines rising and falling as the ground would (ringFor)
+  let hover = null, ringMs = 0, ringAsk = 0, ringTill = 0, ringFrom = 0; const ring = $('ring'), ringP = [...ring.children], midView = () => [cssW / 2, 0.45 * cssH];
+  function ringFor(ms) { ringMs = ms; ringAsk = 90; ringTill = 0; } // (the time runs from the first answer on; none after 90 pictures: there is only sky)
   // how far from the spot the tool reaches, in the scene's units (for a log: half its length; pebbles: the handful)
   const reach = t => { const k = cur.def.rock; return GROUND[t] ? k * BRUSH[brushK].k : t === 'rock' ? 1.05 * k * RKK() : t === 'log' ? 10 * LOG_R[brushK] * k : 6.4 * PEB_R[brushK] * k; };
-  function paintRing(view, hit) { // (hit: this picture's own answer, if a stroke has one)
-    const now = performance.now(); let show = SIZED(tool) && !DV.on && window.TOOL_RING !== 0;
-    if (show && !hit && !pending && !touch && mode !== 'tool' && (mode === '' && hover || ringAsk > 0 || now < ringTill)) hit = cur.water.pick(view, ndcOf(...(hover || midView())));
-    if (hit) { ringAt = hit; ringSeen = now; if (ringAsk > 0) { ringAsk = 0; ringTill = now + ringMs; } } else if (ringAsk > 0) ringAsk--; show = show && ringAt && now - ringSeen < 300;
-    if (show) { const m = E.lookAt(view.eye, view.target), r = reach(tool), to = [], at = ringAt;
-      for (let i = 0; i < 48; i++) { const a = i * Math.PI / 24, x = at[0] + r * Math.cos(a) - view.eye[0], y = at[1] - view.eye[1], z = at[2] + r * Math.sin(a) - view.eye[2], f = x * m[6] + y * m[7] + z * m[8];
-        if (f < 0.05 * r) { show = false; break; } // (behind the eye)
-        to.push((cssW / 2 + (x * m[0] + y * m[1] + z * m[2]) / f / view.fov * cssH).toFixed(1) + ' ' + (cssH / 2 - (x * m[3] + y * m[4] + z * m[5]) / f / view.fov * cssH).toFixed(1)); }
-      if (show) for (const p of ringP) p.setAttribute('d', 'M' + to.join('L') + 'Z'); }
-    ring.classList.toggle('on', !!show);
+  function paintRing(view) {
+    const now = performance.now(), L = cur.L, busyNow = mode === 'tool' || works.length > 0; let show = SIZED(tool) && !DV.on && window.TOOL_RING !== 0;
+    if (show && !busyNow && !pending && !tapped && (hover || ringAsk > 0 || now < ringTill)) cur.water.pick(view, ndcOf(...(hover || midView())));
+    const r = show ? reach(tool) : 0; if (show) L.reach(r); // (nothing, unless something was picked in this picture)
+    const R = L.reached, fresh = show && R && now - R.t < 400 && Math.abs(R.r - r) < 0.01 * r;
+    if (ringAsk > 0) { if (fresh) { ringAsk = 0; ringFrom = now; ringTill = now + ringMs; } else ringAsk--; }
+    show = !!fresh; let ghost = false;
+    // the ring lies on the ground as a whole: tilted with it (the plane that fits it best), through the spot itself. Laid over each stone it was a scribble
+    if (show) { const m = E.lookAt(view.eye, view.target), T = GROUND[tool], C = 48; let gx = 0, gz = 0;
+      for (let k = 0; k < 5 * C; k++) { const d = Math.floor(k / C + 1) / 5, a = k * Math.PI / 24; gx += R.h[k] * d * Math.cos(a); gz += R.h[k] * d * Math.sin(a); } const flat = Math.max(2.2 * C / 2, Math.hypot(gx, gz) / (1.2 * r)); gx /= flat; gz /= flat; // (2.2: the sum of d squared; 50 degrees at most)
+      const base = (d, a) => R.y + d * (gx * Math.cos(a) + gz * Math.sin(a)), at = (d, a, y) => { const x = R.x + d * r * Math.cos(a) - view.eye[0], z = R.z + d * r * Math.sin(a) - view.eye[2], v = y - view.eye[1], f = x * m[6] + v * m[7] + z * m[8]; if (f < 0.05 * r) { show = false; return ''; } // (behind the eye)
+        return (cssW / 2 + (x * m[0] + v * m[1] + z * m[2]) / f / view.fov * cssH).toFixed(1) + ' ' + (cssH / 2 - (x * m[3] + v * m[4] + z * m[5]) / f / view.fov * cssH).toFixed(1); };
+      const round = (d, y) => { const p = []; for (let i = 0; i < C; i++) { const a = i * Math.PI / 24; p.push(at(d, a, y(d, a))); } return 'M' + p.join('L') + 'Z'; }, across = (a, y) => { const p = []; for (let k = -10; k <= 10; k++) p.push(at(k / 10, a, y(k / 10, a))); return 'M' + p.join('L'); }, out = round(1, base);
+      // what the tool would do: a heap or a hollow, three quarters of a second's worth at full speed; the level; rings for the smoothed ground. It stays for the first moment of a stroke, which is when a finger first says where
+      let lines = ''; const w = works[works.length - 1]; if (T && (!busyNow || w && w.held && w.age < 0.35)) { const u = hover || busyNow ? 1 : 0.5 - 0.5 * Math.cos((now - ringFrom) / 1600 * 2 * Math.PI), H = 0.45 * r * u;
+        const y = (d, a) => { const g = base(d, a), q = d * d; return tool === 'pile' ? g + H * (1 - q) * (1 - q) : tool === 'dig' ? g - H * Math.exp(-2.2 * q) * (1 - q * q * q) : tool === 'pack' ? g + (R.y - g) * (1 - q * q) * u : g; };
+        lines = tool === 'smooth' ? round(0.35, y) + round(0.7, y) : tool === 'pack' ? round(0.75, y) + across(0, y) + across(Math.PI / 2, y) : round(0.3, y) + round(0.6, y) + [0, 1, 2, 3].map(k => across(k * Math.PI / 4, y)).join(''); ghost = true; }
+      if (show) { ringP[0].setAttribute('d', out); ringP[1].setAttribute('d', out); if (ghost) { ringP[2].setAttribute('d', lines); ringP[3].setAttribute('d', lines); } } }
+    ring.classList.toggle('on', show); ring.classList.toggle('plan', show && ghost);
   }
   function setBrush(k) { brushK = clamp(k, 0, BRUSH.length - 1); sizeBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === brushK))); ringFor(1600); }
   setBrush(1);
   for (const b of sizeBtns) b.addEventListener('click', () => { if (!SIZED(tool)) say('This is the size of what you dig, heap up or drop. Choose a tool first.', 3000); setBrush(+b.dataset.k); });
-  // what one dab of each tool is, at brush radius r: [radius, amount]. Pile raises the middle by as much as Dig lowers
-  // it; Pack and Smooth go 35% and 50% of the way at the middle each dab
+  // a scripted stroke (PLAY.stroke, at once, for the tests) is made of dabs: what one is, at brush radius r: [radius, amount]
   const dabOf = (t, r) => t === 'dig' ? [r, -0.05 * r / 0.3] : t === 'pile' ? [r, 0.045 * r / 0.3] : t === 'pack' ? [r, 0.35] : [r, 0.5];
   // Every change to a scene's ground is kept as strokes, in order (ED.strokes): a stroke is one drag of a ground tool
   // (all its dabs) or one rock. A stroke's numbers are rounded as they will be saved before they are used, so the ground
   // built again from the saved strokes (on the next visit) is the ground the player made, texel for texel.
-  //   stroke: [kind, r, amount, extra, points] kind d dig, r rock, p pile, k pack, m smooth; r and amount as used;
+  //   stroke: [kind, r, amount, extra, points, times] kind d dig, r rock, p pile, k pack, m smooth; r and amount as used;
   //   extra: the rock's seed, or Pack's first spot [x, z] (units of 0.1 mm), else 0; points: x0, z0, x1, z1, ... in
-  //   units of 0.1 mm (whole numbers)
+  //   units of 0.1 mm (whole numbers); times ((v138) held strokes only): how many times the amount went in at each point.
+  //   Dig and Pile only add, so many small amounts at one point are one large one; Pack and Smooth are done that many times
   // Undo: the ground before the oldest of the last UNDO strokes is kept on the GPU (L.base, ED.baseAt strokes in);
   // taking back the newest stroke copies it back and draws the strokes after it again, then bakes once. One kept
   // ground per scene, whatever the number of strokes; a stroke that falls out of reach is drawn onto it
@@ -386,24 +396,76 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   const KEY = k => 'creeklab-v64-ground-' + k, MAXSAVE = 1500000, MAXOPS = 200000;
   function opsOf(s, i) { // the ops of stroke s (L.op): all of them, or dab i only
     if (s[0] === 'b') return []; // ((v105) not the ground's)
-    const [kd, r, a, x] = s, P = s[4], out = [], from = i == null ? 0 : i, to = i == null ? P.length / 2 : i + 1;
-    for (let j = from; j < to; j++) { const px = P[2 * j] / Q4, pz = P[2 * j + 1] / Q4;
-      out.push(kd === 'd' ? ['d', px, pz, r, a, 0] : kd === 'r' ? ['d', px, pz, r, Math.min(a, 1.05 * r), x] : kd === 'k' ? ['k', px, pz, r, a, x[0] / Q4, x[1] / Q4] : [kd, px, pz, r, a]); }
+    const [kd, r, a1, x] = s, P = s[4], T = s[5], adds = kd === 'd' || kd === 'p', out = [], from = i == null ? 0 : i, to = i == null ? P.length / 2 : i + 1;
+    for (let j = from; j < to; j++) { const px = P[2 * j] / Q4, pz = P[2 * j + 1] / Q4, a = T && adds ? a1 * T[j] : a1;
+      for (let k = T && !adds ? T[j] : 1; k > 0; k--) out.push(kd === 'd' ? ['d', px, pz, r, a, 0] : kd === 'r' ? ['d', px, pz, r, Math.min(a, 1.05 * r), x] : kd === 'k' ? ['k', px, pz, r, a, x[0] / Q4, x[1] / Q4] : [kd, px, pz, r, a]); }
     return out;
   }
-  const nOps = () => ED ? ED.strokes.reduce((n, s) => n + s[4].length / 2, 0) : 0;
-  function paintUndo() { undoBtn.disabled = !(falling && falling.cur === cur || ED && ED.strokes.length > ED.baseAt && !stroke); }
-  // a stroke begun at world spot (x, z): its first dab is drawn now
-  function dab(t, x, z, noBake) { // (noBake: a scripted stroke bakes once, at its end)
+  const opsIn = s => s[5] && (s[0] === 'k' || s[0] === 'm') ? s[5].reduce((n, v) => n + v, 0) : s[4].length / 2, nOps = () => ED ? ED.strokes.reduce((n, s) => n + opsIn(s), 0) : 0;
+  function paintUndo() { undoBtn.disabled = !(falling && falling.cur === cur || works.length || ED && ED.strokes.length > ED.baseAt); }
+  // (v138) that there is something to take back shows on the button, and the first change on this device is followed by a word on it
+  let undoSaid = false; try { undoSaid = !!localStorage.getItem('creeklab-undo-said'); } catch (e) {}
+  function undoTold() { undoBtn.classList.remove('new'); void undoBtn.offsetWidth; undoBtn.classList.add('new'); if (undoSaid) return; undoSaid = true; try { localStorage.setItem('creeklab-undo-said', '1'); } catch (e) {} say('Undo, at the lower right, takes back your last change.', 5000); }
+  // a scripted stroke's dab at world spot (x, z). It bakes once, at its end (PLAY.stroke)
+  function dab(t, x, z) {
     const L = cur.L, def = cur.def; ED.dirty = true;
     if (!stroke) { if (!L.base) L.keep(); // (nothing yet to undo to: the ground as it is now)
       const [r, a] = dabOf(t, q(def.rock * BRUSH[brushK].k, Q4));
       if (falling) landRock(); stroke = [GROUND[t], r, q(a, 1e5), t === 'pack' ? [Math.round(x * Q4), Math.round(z * Q4)] : 0, []]; paintUndo(); }
     stroke[4].push(Math.round(x * Q4), Math.round(z * Q4));
-    L.op(opsOf(stroke, stroke[4].length / 2 - 1)[0]); if (!noBake) L.rebake(); if ((t === 'dig' || t === 'pile') && cur.S && cur.S.stir) cur.S.stir(x, z, stroke[1], Math.abs(stroke[2])); // ((v104))
+    L.op(opsOf(stroke, stroke[4].length / 2 - 1)[0]); if ((t === 'dig' || t === 'pile') && cur.S && cur.S.stir) cur.S.stir(x, z, stroke[1], Math.abs(stroke[2])); // ((v104))
     cur.edited = true; GOALS.touch();
   }
-  function endStroke() { if (!stroke) return; const s = stroke; stroke = null; commit(s); }
+  // ---------- (v138) a ground tool in the hand ----------
+  // Up to version 137 a dab changed the ground by a full step eleven times a second, 1.7 brush radii of height in a second: a click was over before it could be seen, and a heap grew in jerks.
+  // Now the ground changes a little with every picture for as long as the tool is held. It starts gently, so there is time to see where it works and to let go, and
+  // runs out softly. A tap does what 0.25 s at full speed do, about as much as one dab did, spread over half a second. All by the picture's own time (advance's
+  // dt), so that 15 and 60 pictures a second, and a film drawn slowly, come out alike. A stroke, from touching to lifting, is one step for Undo.
+  // rate: a second at full speed: Dig and Pile in brush radii at the middle; Pack and Smooth in e-folds (after 1 / rate s, 63% of the way is done).
+  // wait: nothing for so long (Pile: the first grains have to fall); ease: then up to full speed over so long, s. unit: the smallest step, scene units or e-folds
+  const HAND = { dig: { rate: 0.6, wait: 0, ease: 0.4, unit: -1e-6 }, pile: { rate: 0.6, wait: 0.2, ease: 0.4, unit: 1e-6 }, pack: { rate: 2.5, wait: 0, ease: 0.3, unit: 0.12 }, smooth: { rate: 2, wait: 0, ease: 0.3, unit: 0.12 } };
+  const TAP = 0.25, RUNOUT = 0.15;
+  const speedAt = (h, t) => { const u = clamp((t - h.wait) / h.ease, 0, 1); return u * u * (3 - 2 * u); }; // (0 to 1)
+  const doneBy = (h, t) => { const u = clamp((t - h.wait) / h.ease, 0, 1); return h.ease * u * u * u * (1 - u / 2) + Math.max(t - h.wait - h.ease, 0); }; // (its integral, s at full speed)
+  // works: the strokes under way, oldest first: the one held, and up to four quick taps before it that still run out. w: { t tool, r, x, y, z where the hand is, at: where the last point was set, age, held, out, owe, way, s }
+  let works = [];
+  function hold(t, x, z, y = null) { // (the hand is at world spot (x, z), y high, with tool t; called before each picture's advance)
+    if (!cur || busy || !GROUND[t]) return; let w = works[works.length - 1];
+    if (!w || !w.held || w.t !== t) {
+      if (w && w.t !== t) endStroke(); while (works.length > 4) finish(works[0]); if (!cur.L.base) cur.L.keep(); if (falling) landRock();
+      const r = q(cur.def.rock * BRUSH[brushK].k, Q4); w = { t, r, x, y, z, at: [x, z], age: 0, held: true, out: RUNOUT, owe: 0, way: 0, s: [GROUND[t], r, HAND[t].unit, t === 'pack' ? [Math.round(x * Q4), Math.round(z * Q4)] : 0, [], []] }; works.push(w); paintUndo();
+    } else w.way += Math.hypot(x - w.x, z - w.z);
+    w.x = x; w.y = y; w.z = z;
+  }
+  // the hand lifted. A tap goes on for a moment, a drag runs out where it ended. undone: it was the first finger of two, and the view is meant
+  function handUp(undone) {
+    const w = works[works.length - 1]; if (!w || !w.held) return; w.held = false; const h = HAND[w.t]; w.least = w.way > 0.5 * w.r ? 0 : h.wait + h.ease / 2 + TAP;
+    if (undone && w.age < 0.25) { works.pop(); endStroke(); if (w.s[4].length) redraw(); paintUndo(); }
+  }
+  function finish(w) { works = works.filter(o => o !== w); if (!works.length && w.s[4].length && cur.L.grown) cur.L.grown(); if (w.s[4].length) commit(w.s); else paintUndo(); }
+  function endStroke() { while (works.length) finish(works[0]); }
+  function grow(ops) { const L = cur.L; if (!ops.length) return; ED.dirty = true; if (L.grow) L.grow(ops); else { for (const o of ops) { L.op(o); if ((o[0] === 'd' || o[0] === 'p') && cur.S && cur.S.stir) cur.S.stir(o[1], o[2], o[3], Math.abs(o[4])); } L.rebake(); } cur.edited = true; GOALS.touch(); }
+  // sec seconds at full speed for stroke w, from where its last point was to where the hand is now: the ops of it. Points stand 0.15 r apart; what is done nearer than that goes to the last one
+  function feed(w, sec, ops) {
+    const h = HAND[w.t], adds = h.unit < 1e-3, u = Math.abs(h.unit); w.owe += sec * h.rate * (adds ? w.r : 1) / u; const n = Math.floor(w.owe); w.owe -= n;
+    const [x0, z0] = w.at, dx = w.x - x0, dz = w.z - z0, far = Math.hypot(dx, dz) / (0.15 * w.r); let m = Math.min(Math.floor(far), 8); if (!adds) m = Math.min(m, n);
+    if (!n) { if (m && adds) w.at = [w.x, w.z]; return; }
+    const P = w.s[4], T = w.s[5], add = (x, z, k) => { if (k < 1) return; const X = Math.round(x * Q4), Z = Math.round(z * Q4), e = P.length; if (e && P[e - 2] === X && P[e - 1] === Z) T[T.length - 1] += k; else { P.push(X, Z); T.push(k); }
+      const o = [w.s[0], X / Q4, Z / Q4, w.r, adds ? h.unit * k : h.unit]; if (w.t === 'pack') o.push(w.s[3][0] / Q4, w.s[3][1] / Q4); else if (w.t === 'dig') o.push(0); for (let i = adds ? 1 : k; i > 0; i--) ops.push(o); };
+    if (!m) { add(x0, z0, n); return; }
+    const k = far > 8 || !adds ? 1 / m : 1 / far; for (let j = 1; j <= m; j++) add(x0 + dx * k * j, z0 + dz * k * j, Math.floor(n * j / m) - Math.floor(n * (j - 1) / m)); w.at = [x0 + dx * k * m, z0 + dz * k * m];
+  }
+  // dt seconds of all strokes under way. PLAY.work tells what is being done right now, for all that is seen and heard of it: { tool, x, y, z, r, rate, age } in scene units and seconds;
+  // rate: how fast the middle rises (Dig: sinks, below 0); Pack and Smooth: the share of the way a second
+  let work = null;
+  function workOn(dt) {
+    work = null; if (!works.length) return; const ops = [];
+    for (const w of [...works]) { const h = HAND[w.t], a = w.age; let sec = 0, v = 0; w.age = a + dt;
+      if (w.held || a < w.least) { const b = w.held ? w.age : Math.min(w.age, w.least); sec = doneBy(h, b) - doneBy(h, a); v = speedAt(h, b); w.v = v; }
+      else { const o = Math.min(dt, w.out); sec = (w.v || 0) * o * (w.out - o / 2) / RUNOUT; w.out -= o; v = (w.v || 0) * w.out / RUNOUT; }
+      feed(w, sec, ops); work = { tool: w.t, x: w.x, y: w.y, z: w.z, r: w.r, rate: v * h.rate * (h.unit < 1e-3 ? w.r * Math.sign(h.unit) : 1), age: w.age }; }
+    grow(ops); for (const w of [...works]) if (!w.held && w.age >= w.least && !(w.out > 1e-9)) finish(w);
+  }
   // a rock dropped at (x, z) with the playable's seed: a stroke of its own
   const RKK = () => [0.6, 1, 1.7][brushK]; // ((v104) see patch104wc.js)
   const LOG_R = [0.1, 0.18, 0.32], PEB_R = [0.075, 0.15, 0.28]; // (how thick a piece of wood and how big a pebble is, over def.rock)
@@ -436,18 +498,17 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     if (falling) landRock(); seed = (seed * 7.13 + 0.37) % 1; const k = cur.def.rock, r = k * (t === 'log' ? LOG_R : PEB_R)[brushK];
     const s = ['b', q(r, 1e5), t === 'log' ? q(r * (8 + 4 * seed), 1e5) : 0, q(seed, 1e6), [Math.round(x * Q4), Math.round(z * Q4)]]; letGo(s, high); if (/^Taken back/.test(hint.textContent)) hint.classList.add('quiet'); commit(s); }
   function commit(s) {
-    ED.strokes.push(s);
+    ED.strokes.push(s); undoTold();
     // the oldest stroke out of undo's reach is drawn onto the kept ground
     while (ED.strokes.length - ED.baseAt > UNDO) { for (const op of opsOf(ED.strokes[ED.baseAt])) cur.L.op(op, true); ED.baseAt++; }
     paintUndo(); save();
   }
+  function redraw() { const L = cur.L; L.fromBase(); for (let i = ED.baseAt; i < ED.strokes.length; i++) for (const op of opsOf(ED.strokes[i])) L.op(op); L.rebake(); } // (the ground as the strokes kept so far make it)
   function undo() {
     if (falling && falling.cur === cur) { falling = null; if (cur.S && cur.S.spl) cur.S.spl.fall = null; paintUndo(); say('Caught before it landed.', 2000); return true; } // (caught in the air)
-    if (!cur || busy || stroke || !ED || ED.strokes.length <= ED.baseAt) return false;
+    if (!cur || busy || !ED) return false; endStroke(); if (ED.strokes.length <= ED.baseAt) return false;
     { const s = ED.strokes[ED.strokes.length - 1]; if (s[0] === 'b') { ED.strokes.pop(); const o = LOOSE.get(s); if (o && o.S === cur.S) cur.S.bod.remove(o.ids, o.g); paintUndo(); save(); say('Taken back.', 2000); return true; } } // ((v105))
-    const L = cur.L; ED.strokes.pop(); L.fromBase();
-    for (let i = ED.baseAt; i < ED.strokes.length; i++) for (const op of opsOf(ED.strokes[i])) L.op(op);
-    L.rebake(); cur.edited = true; GOALS.touch(); paintUndo(); save(); say('Taken back. The water finds its way again.', 3000); return true;
+    ED.strokes.pop(); redraw(); cur.edited = true; GOALS.touch(); paintUndo(); save(); say('Taken back. The water finds its way again.', 3000); return true;
   }
   undoBtn.addEventListener('click', undo);
   // saved per scene in localStorage: {v: 1, t: terrain size [w, h], s: strokes, g: goals done [0|1, 0|1, 0|1], b: where the
@@ -472,9 +533,9 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       if (txt.length > MAXSAVE) throw new Error('too large');
       const o = JSON.parse(txt); if (!o || o.v !== 1 || !Array.isArray(o.s)) throw new Error('not a save');
       let n = 0;
-      for (const s of o.s) { if (!Array.isArray(s) || s.length !== 5 || typeof s[0] !== 'string' || s[0].length !== 1 || !'drpkmb'.includes(s[0]) || !fin(s[1]) || !(s[1] > 0) || !fin(s[2]) || !okP(s[4])) throw new Error('bad stroke');
+      for (const s of o.s) { if (!Array.isArray(s) || s.length !== 5 && !(s.length === 6 && 'dpkm'.includes(s[0]) && Array.isArray(s[5]) && Array.isArray(s[4]) && s[5].length === s[4].length / 2 && s[5].every(v => Number.isInteger(v) && v > 0 && v < 1e8)) || typeof s[0] !== 'string' || s[0].length !== 1 || !'drpkmb'.includes(s[0]) || !fin(s[1]) || !(s[1] > 0) || !fin(s[2]) || !okP(s[4])) throw new Error('bad stroke');
         if ((s[0] === 'r' || s[0] === 'b') && !fin(s[3])) throw new Error('bad rock'); if (s[0] === 'k' && !okP(s[3])) throw new Error('bad pack');
-        if (s[0] === 'r' && s[4].length !== 2) throw new Error('bad rock'); n += s[4].length / 2; }
+        if (s[0] === 'r' && s[4].length !== 2) throw new Error('bad rock'); n += opsIn(s); }
       if (n > MAXOPS) throw new Error('too many');
       const g = Array.isArray(o.g) ? [0, 1, 2].map(i => o.g[i] ? 1 : 0) : [0, 0, 0];
       const bs = o.s.filter(s => s[0] === 'b'), okL = (l, s) => Array.isArray(l) && l.length === loosened(s) && l.every(a => a === 0 || Array.isArray(a) && a.length === 7 && a.every(fin));
@@ -485,7 +546,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // scene entered: its saved ground drawn again, every op in order, baked once; the kept ground for undo taken where it
   // belongs (before the last UNDO strokes). The water then fills over it as over the ground as it was made
   function restore(k) {
-    stroke = null; ED = { strokes: [], baseAt: 0, goals: [0, 0, 0], dirty: false }; const L = cur.L;
+    stroke = null; works = []; ED = { strokes: [], baseAt: 0, goals: [0, 0, 0], dirty: false }; const L = cur.L;
     const sv = readSave(k);
     if (sv && sv.bad) note = note || 'This scene\u2019s saved changes could not be read, so it starts as it was made.';
     if (sv && sv.strokes) {
@@ -499,7 +560,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     paintUndo(); GOALS.enter(k);
   }
   // Reset: the scene's ground as it was made, its saved work and its goals gone
-  function forget() { falling = null; if (cur && cur.S && cur.S.bod) cur.S.bod.clear(); if (cur && cur.S && cur.S.spl) cur.S.spl.fall = null; stroke = null; if (cur && cur.L.base) cur.L.keep(); ED = { strokes: [], baseAt: 0, goals: [0, 0, 0], dirty: false }; try { localStorage.removeItem(KEY(name)); } catch (e) {} paintUndo(); GOALS.enter(name); }
+  function forget() { falling = null; if (cur && cur.S && cur.S.bod) cur.S.bod.clear(); if (cur && cur.S && cur.S.spl) cur.S.spl.fall = null; stroke = null; works = []; if (cur && cur.L.base) cur.L.keep(); ED = { strokes: [], baseAt: 0, goals: [0, 0, 0], dirty: false }; try { localStorage.removeItem(KEY(name)); } catch (e) {} paintUndo(); GOALS.enter(name); }
   // ---------- (v64) a freshet: the flow rises over 3 s to FRESHET.k times its setting (at least FRESHET.k x 0.4), holds
   // 8 s and eases back over 10 s, smoothly (smoothstep) both ways; the slider follows it and ends where it was. Its clock is
   // the simulation's own time (at the scene's speed), so a slow frame stretches it rather than jumping it
@@ -644,6 +705,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   function veilUp(t) { WaterSound.hush(); heard = false; pickNote.hidden = true; pickNote.textContent = ''; pick.removeAttribute('aria-describedby'); hud.classList.remove('over'); veilmsg.className = ''; bar.parentElement.hidden = false; veilmsg.textContent = t; bar.style.width = '0'; veil.classList.remove('gone'); }
   // the scene built now let go of, everything it holds on the GPU destroyed; nothing of it is drawn again (cur is null)
   function unload() {
+    endStroke();
     endFreshet(true); // ((v64) a freshet under way ends, the slider back where it was, for the next scene)
     const b = live; if (!b) return; keepLaid(); if (cur && cur.S && cur.S.dispose3) { try { cur.S.dispose3(); } catch (e) { console.error(String(e)); } } live = null; cur = null; stroke = null; ED = null; GOALS.enter(null); // ((v64) and its strokes)
     window.LIVE_SCENE = null; window.REPOUR = null; window.__P = null;
@@ -968,6 +1030,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   function advance(dt) { E.turn('water'); try { return move(dt); } finally { E.turn(''); } }
   function move(dt) {
     if (falling && (falling.cur !== cur || cur.L.time >= falling.t1)) landRock(); // ((v103))
+    workOn(dt); // ((v138) the ground, where a tool is at work)
     const L = cur.L, def = cur.def, simDt = def.simDt * L.dtK;
     // simulate in fixed steps, 1/10 s of water at most (frame), so a slow frame cannot spiral
     const was = acc; acc += dt * (def.speed || 1); let n = Math.floor(acc / simDt); const cap = Math.ceil(0.1 * (def.speed || 1) / simDt); /* ((v96) all of the frame's time, so that the water keeps its real speed. (v124) In every quality: with 22 to 34 steps at most the water of Dribbly stream ran at less than half its speed on a card that draws 15 pictures a second, and the drops fell faster than the water they came from) */ if (n > cap) { n = cap; acc = 0; } else acc -= n * simDt;
@@ -1021,30 +1084,29 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
     const ahead = E.lap && moved === cur; let drew = ahead ? drawFrame(view, movedN, now) : false;
     // tools
     if (!(cur.S && cur.S.por && LOOKS.simple)) { L.pour[3] = 0; L.pourNew = false; L.pourV = [0, 1, 0, 0]; } if (window.TEST_POUR) L.pour.splice(0, 4, ...window.TEST_POUR); // (tests: hold a pour at a spot)
-    let spot = null; // (where on the ground the tool is at work, for the ring)
     if (pending === 'rock' && rockAt) {
       // a tapped rock keeps its own spot until the scene has answered where that is: the answer can come a few frames
       // after the finger has lifted (WebGPU reads back asynchronously), and a quick tap must still place its rock
       const hit = cur.water.pick(view, ndcOf(rockAt[0], rockAt[1]), true);
-      if (hit) { spot = hit; seed = (seed * 7.13 + 0.37) % 1; dropRock(hit[0], hit[2], def.rock * RKK() * (0.8 + 0.5 * seed), ROCKH(seed) * def.rock * RKK(), seed, true, hit[3]); pending = null; rockAt = null; } // ((v64) kept: undo, saved)
+      if (hit) { seed = (seed * 7.13 + 0.37) % 1; dropRock(hit[0], hit[2], def.rock * RKK() * (0.8 + 0.5 * seed), ROCKH(seed) * def.rock * RKK(), seed, true, hit[3]); pending = null; rockAt = null; } // ((v64) kept: undo, saved)
       else if (--rockLeft <= 0) { pending = null; rockAt = null; }
     } else if (pending && rockAt) { // ((v105) a handful of pebbles, a log)
       const hit = cur.water.pick(view, ndcOf(rockAt[0], rockAt[1]), true);
-      if (hit) { spot = hit; loose(pending, hit[0], hit[2], true); pending = null; rockAt = null; } else if (--rockLeft <= 0) { pending = null; rockAt = null; }
-    } else if (mode === 'tool' && act || touch) {
-      // a stroke starts where the finger came down, and waits for that spot's own answer, as a rock does. An answer for another spot will do from then on, if it is
-      // recent; before, the last one may be the ring's, from the middle of the view. A tap too short for its answer still gets its dab
-      const p = touch ? touch.at : act, hit = spot = cur.water.pick(view, ndcOf(p[0], p[1]), !!touch), tap = touch && mode !== 'tool';
-      if (hit) touch = null; else if (touch && --touch.left <= 0) touch = null;
+      if (hit) { loose(pending, hit[0], hit[2], true); pending = null; rockAt = null; } else if (--rockLeft <= 0) { pending = null; rockAt = null; }
+    } else if (GROUND[tool] && (mode === 'tool' && act || tapped)) { // (v138) a ground tool is held, or was tapped and is still waiting for its spot (as a rock does)
+      const p = tapped ? tapped.at : act, hit = cur.water.pick(view, ndcOf(p[0], p[1]), !!tapped);
+      if (hit) { hold(tool, hit[0], hit[2], hit[1]); tapped = null; if (mode !== 'tool') handUp();
+        const w = works[works.length - 1], h = w && HAND[w.t], u = L.cfg.unit || 1; if (w && w.age >= h.wait) { const d = 2 * w.r * u, side = heardAt(view, hit)[1], deep = (hit[3] || 0) * u; if (tool === 'smooth') raked = [1.5, 1, side, 0.6 * Math.min(1, 2 * deep / d), now + 200]; else WaterSound.work(tool, d, side, deep); }
+      } else if (tapped && --tapped.left <= 0) tapped = null;
+    } else if (mode === 'tool' && act || tapped) { // (Pour)
+      const p = tapped ? tapped.at : act, hit = cur.water.pick(view, ndcOf(p[0], p[1]), !!tapped);
+      if (hit || tapped && --tapped.left <= 0) tapped = null;
       if (hit) {
-        if (tool === 'pour' && cur.S && cur.S.por && LOOKS.simple) cur.S.por.at(hit[0], hit[1], hit[2]); // ((v103))
-        else if (tool === 'pour') { L.pour[0] = hit[0]; L.pour[1] = hit[2]; L.pour[2] = 0.2; L.pour[3] = 0.9; }
-        else if (GROUND[tool] && now - lastDig > 90) { dab(tool, hit[0], hit[2]); lastDig = now; // ((v64) Dig, Pile, Pack, Smooth: one stroke)
-          const u = L.cfg.unit || 1, d = 2 * stroke[1] * u, side = heardAt(view, hit)[1], deep = (hit[3] || 0) * u; if (tool === 'smooth') raked = [1.5, 1, side, 0.6 * Math.min(1, 2 * deep / d), now + 200]; else WaterSound.work(tool, d, side, deep); }
-        if (tap) endStroke();
+        if (cur.S && cur.S.por && LOOKS.simple) cur.S.por.at(hit[0], hit[1], hit[2]); // ((v103) Pour)
+        else { L.pour[0] = hit[0]; L.pour[1] = hit[2]; L.pour[2] = 0.2; L.pour[3] = 0.9; }
       }
     }
-    paintRing(view, spot);
+    paintRing(view);
     const n = advance(dt); moved = cur; movedN = n; // ((v75a) the state: solver, freshet, goals, particles, air, the Simple look's tracer)
     // sound follows the water itself: every tenth picture reads back the power it loses in each place (L.heard), and every third works out what of that is heard from where the eye is now (WaterSound.mix).
     // ((v63b) nothing is heard of a scene until its first read-out after the fill is back; its first mix is then set at once and faded in)
@@ -1109,9 +1171,11 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
         // pointer's own dab and stroke end (rock: one spot, the next seed), ground() the strokes and what undo can reach,
         // and simOnly(seconds) runs the water as the loop does (freshet and goals included) without drawing
         undo, dive: DV, brush: setBrush, freshet, get freshetState() { return fr && { t: fr.t, base: fr.base, peak: fr.peak }; }, goals: GOALS,
-        get ground() { return ED && { strokes: ED.strokes.length, baseAt: ED.baseAt, ops: nOps(), goals: ED.goals.slice(), stroke: !!stroke }; },
+        get ground() { return ED && { strokes: ED.strokes.length, baseAt: ED.baseAt, ops: nOps(), goals: ED.goals.slice(), stroke: works.length > 0 }; },
         stroke(t, pts) { if (!cur || busy) return false; if (t === 'pebbles' || t === 'log') { loose(t, pts[0][0], pts[0][1], !!pts[0][2]); return true; } if (t === 'rock') { seed = (seed * 7.13 + 0.37) % 1; dropRock(pts[0][0], pts[0][1], cur.def.rock * RKK() * (0.8 + 0.5 * seed), ROCKH(seed) * cur.def.rock * RKK(), seed, !!(pts[0][2])); return true; }
-          endStroke(); for (const p of pts) dab(t, p[0], p[1], true); cur.L.rebake(); endStroke(); return true; },
+          endStroke(); for (const p of pts) dab(t, p[0], p[1]); cur.L.rebake(); { const s = stroke; stroke = null; commit(s); } return true; },
+        // (v138) hold(tool, x, z, y) before each advance() holds a ground tool at a world spot, on the same code as a finger; hold(null) lets go; work: what it is doing
+        hold(t, x, z, y) { if (t) hold(t, x, z, y); else handUp(); }, get work() { return work; },
         loopTick(sec) { freshetTick(sec / (cur.def.speed || 1)); GOALS.tick(); }, // (v66) (tests) the loop's freshet and goals, after `sec` s of water steps
         async simOnly(sec, chunk) { const L = cur.L, def = cur.def, simDt = def.simDt * L.dtK; let n = Math.round(sec * (def.speed || 1) / simDt); chunk = chunk || 40;
           while (n > 0) { const k = Math.min(chunk, n); for (let i = 0; i < k; i++) L.step(simDt); L.airStep(k * simDt); freshetTick(k * simDt / (def.speed || 1)); GOALS.tick(); n -= k; await E.sync(); } } };
