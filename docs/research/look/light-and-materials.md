@@ -1061,3 +1061,9 @@ Every scene's first view was laid beside its film, and the worst parts were cure
 
 - A sheet tinted what lies behind it ten times as strongly as the same water does in a pool. Nobody saw it in clear water. In Rock shoals' amber water the thick foot of a fall, 10 cm on a slanting look, became a yellow block with hard corners
   before white foam (195, 174, 124 of 255). With the pool's own strength (`sheetK` 1) it is 204, 196, 180 there. Ledge falls and its green pool don't change to the eye.
+
+### Cracks that are not black (v139)
+
+- **Cracks.** A crack or a hollow under a slab lost 94 to 96% of its light, twice or three times over where the marks overlapped, and stood as a black line with a hard edge. In films 2920545 and 3788550 the darkest hundredth of a cracked slab has 0.04 and 0.14
+  of the light of the stone round it, the darkest three hundredths 0.11 and 0.23. Ours: 0.02 and 0.03 before, 0.06 and 0.09 now (`crk` 0.85, and the largest of the marks, not their product).
+- **Off:** `crk` 0.
