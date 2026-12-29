@@ -981,6 +981,28 @@ What the film has and ours had not:
 - They were also black from lip to lip. A crack narrows on its way down: the light reaches its lips and leaves only the middle dark (film 2920545). So the dark runs from nothing at the lip to full at a third of the width.
 - **Tried and dropped: scars where thin scales came off the slab.** Drawn as a noise cut at one height, with a dark line at the rim, they looked like scribbles with a pen, also with a noise that has corners. A rim that closes on itself reads as a drawn line, not as an edge.
 
+### An edge of rock is a broken line where the light flips (v139)
+
+- **A slab's rim looked like dough.** The ground is a grid of heights with cells of 6 mm to a centimetre, smoothed for the light, so a rim is a bend about a hand wide with a soft run from light to dark. On film 128640 a slab's top is lit
+  evenly right up to its rim and the face under it is dark, with chips a few centimetres long between them.
+- **The look goes by a line, not by the bend.** Up to a broken line along the bend the face looks up (its normal at least 0.88 upright), past it out (at most 0.24). `faceN` in a scene's own GLSL, with `#define OWN_FACE`, does that in Rock slide; no height
+  changes, so the water does not either. Along the lip the rock comes off in pieces 7 to a metre long and 15 to a metre thick, and more of it is tilted there. Near the water this fades out, or the lip has a hole with square corners in it.
+- **Closed curves always look wrong on rock.** Scars, veins and cracks drawn as the contour lines of a smooth noise close into rings, and rings read as scribbles, map lines or, with two holes over them, as a face (Small creek's front stone).
+  A real crack or vein is a plane that cuts the stone. So veins are planes with a wavy distance now, and cracks are the borders of `pieces` (`CK.PIECES_GLSL`), which every scene can use.
+
+### A worn boulder beside layered slate (v139)
+
+- Film 41600391 has two kinds of rock side by side: black layered slate and a great rounded boulder of gneiss, pale on top where the rain runs off, olive brown with algae below, with lichen spots of one to five centimetres and moss in lumps. Medians on
+  the film: the boulder 89, 84, 61, the wet slope 101, 91, 91, both far from black.
+- Small creek's pale blocks were slate without lines and looked like smooth lumps. Now they have five broad broken faces each, a grain, a few fine cracks and that change of colour from top to foot (`gneiss`). What belongs to a boulder is asked of its own
+  height (`blkH`); an ellipse round it let the pale rock spill over its neighbours.
+
+### A steep bank in flat plates (v139)
+
+- The owner's photo of the gorge has rock in the sun at 173, 166, 168 (near slab) with broken flat faces, open joints and hardly any difference in tone from piece to piece. Blocks with several leaning planes each and a scan with dark veins read as folded cloth.
+- **What reads as stone:** plates with one level face and upright edges, a dark open joint between them, and a step where the wall would be tall (`plates` in Ledge falls). The scan is matt, its light and dark evened out over 30 cm (`broken_*.webp`).
+- Dry rock lighter than about 180 of 255 reads as snow. The bank beyond the plot is 96 to 105 in the photo, much darker than the boulders in the river.
+
 ### Leaves on a bed lie where the water is slow (v138)
 
 - Spring pool's outflow had a yellow marble on its bed at high flow: sunken leaves painted wherever the soil's colour was brown, in the run too.
