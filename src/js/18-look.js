@@ -1124,12 +1124,12 @@ precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc; uniform 
 bool bare(vec2 d){ return textureLod(uSrc,vUV+d*uTx,0.).a<0.02; }
 vec2 beside(int k){ float a=0.7854*float(k%8)+0.39*float((k/8)%2), s=float(k/8); return (1.5+s+0.16*s*s)*vec2(cos(a),sin(a)); }
 void main(){ vec4 b=texture(uSrc,vUV); float al=b.a;
-  if(uFar.x<0.5){ if(b.a<0.9) b=vec4(0.); for(int k=0;k<16;k++){ float a=0.7854*(float(k)+(k<8 ? 0. : 0.5)); vec4 q=texture(uSrc,vUV+(k<8 ? 1.7 : 4.)*vec2(cos(a),sin(a))*uTx); if(k<8&&uFar.y<0.5) al=max(al,q.a); if(q.a>0.9&&q.r>b.r) b=q; } }
+  if(uFar.x<0.5){ float r0=b.r; if(b.a<0.9) b=vec4(0.); for(int k=0;k<16;k++){ float a=0.7854*(float(k)+(k<8 ? 0. : 0.5)); vec4 q=texture(uSrc,vUV+(k<8 ? 1.7 : 4.)*vec2(cos(a),sin(a))*uTx); if(k<8&&uFar.y<0.5) al=max(al,q.a); if(q.a>0.9&&q.r>b.r) b=q; } if(uFar.y>0.5&&al>0.5&&r0<max(0.006,0.4*b.r)) al=0.012; }
   else { for(int r=0;r<3;r++) for(int k=0;k<8+4*r;k++){ float a=6.28319*(float(k)+0.5*float(r%2))/float(8+4*r); vec4 q=texture(uSrc,vUV+(8.+6.*float(r))*vec2(cos(a),sin(a))*uTx); if(q.r>b.r) b=q; }
     // ((v137) where the nearest ground beside the leaf lies, for a dot that its leaf has swayed off: 0 this dot itself, 1 to 64 one of eight directions and eight steps of 1.5 to 16 dots.
-    // First one that is bare for a dot more, as the dot next to a leaf is partly green)
-    if(uFar.y>0.5){ int n=0; bool own=al>0.02;
-      if(own || !bare(vec2(1.,0.)) || !bare(vec2(-1.,0.)) || !bare(vec2(0.,1.)) || !bare(vec2(0.,-1.))){
+    // First one that is bare for a dot more, as the dot next to a leaf is partly green. What stands still beside it, a trunk or a dead twig, is noted as 0.012: it stays where it is and counts as ground)
+    if(uFar.y>0.5){ int n=0; bool own=al>0.02, firm=al>0.006&&!own;
+      if(!firm && (own || !bare(vec2(1.,0.)) || !bare(vec2(-1.,0.)) || !bare(vec2(0.,1.)) || !bare(vec2(0.,-1.)))){
         for(int k=0;k<24;k++){ if(n>0) break; vec2 d=beside(k); if(bare(d)){ if(bare(d*(1.+1./length(d)))) n=k+1; } }
         if(own) for(int k=0;k<64;k++){ if(n>0) break; if(bare(beside(k))) n=k+1; } }
       al=float(n)/255.; } }
@@ -3427,7 +3427,7 @@ void main(){
     // ((v137) uWind2.z, K.wndB: where a leaf has swayed off stands the ground right beside it (pSwD notes it once for each view), and a leaf takes no ground with it. It was the picture as far off as the
     // leaf had swayed, and a rim of 1.7 dots went along: before the edge of a pale rock, grass drew white dots on the dark behind it. 0: as before)
     if(uWind2.z>0.5){ int k=int(texelFetch(uSwD,ivec2(vUV*vec2(textureSize(uSwD,0))),0).a*255.+0.5)-1; float a=0.7854*float(k%8)+0.39*float((k/8)%2), e=float(k/8); vb=k<0 ? vUV : vUV+(1.5+e+0.16*e*e)*vec2(cos(a),sin(a))*uTexel; }
-    vec4 B=texture(uSwM,qn);
+    vec4 B=texture(uSwM,qn); if(uWind2.z>0.5&&N.a>0.5&&B.a>0.5) vb=qn; // (among many leaves the next one stands there, not the ground)
     float vw=N.r>0.004 ? B.a*smoothstep(0.35,0.7,min(B.r,N.r)/max(max(B.r,N.r),1e-4)) : 0.;
     if(vw<0.5){ vec2 qf=vUV-sway(D); vec4 F=texture(uSwM,qf); float wf=F.a*smoothstep(0.35,0.7,min(F.r,D.r)/max(max(F.r,D.r),1e-4)); if(wf>vw){ vw=wf; q=qf; } }
     bool lf=vw>0.5; v=lf ? q : vb; v2=lf ? vb : q; vm=lf ? 1.-vw : vw; } }
