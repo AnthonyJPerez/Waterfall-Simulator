@@ -283,6 +283,12 @@ Rock shoals at 480 L/s over 4 s, 15 pictures a second against 60, before and wit
 9.7 and 5.1% of the water. The amount of water is the same within 0.2%. What is left lies along the steps of the upper shelf, most likely because air that a jump's edge takes in is carried off in hops of a picture's
 length. The bubble map in more parts should cure that, at the price of a pass for each part.
 
+All ten scenes at their highest flow, mean picture of seconds 14 to 20 (after v131): 0.5 to 11% of the dots differ by more than 15, chance 0 to 2%. The water itself is the same: what is in the scene within 1%, what goes over the
+main lips within 3% (Forest creek 10, Desk fountain 8, both with small flows). The look differed most where something was counted in pictures again:
+
+- **Foam reached less far down the pools.** A cell of the foam map took foam only from where its water stood at the end of a picture. In 1/15 s water runs six cells, so much of it passed through the white at a fall's foot between two pictures and
+  came out clear. It now looks at up to five places along its way, one and a half cells apart (`K.foP`, 0 = the old way). At 60 pictures a second the way is mostly shorter than that, and nothing changes.
+
 ## Rock slide has falling water like the other scenes
 
 Up to version 124 Rock slide was the one scene with a fall and no falling drops: its water ran over the rock inside the grid, as a slide. Its new bed spills through a notch 40 cm wide and falls half a metre,
