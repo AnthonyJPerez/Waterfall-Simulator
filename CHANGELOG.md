@@ -1,5 +1,24 @@
 # Versions
 
+## v135 (29 December 2026)
+
+Small water, twenty-first part: a ledge in a sunny gorge of broken grey rock, and falling water that keeps its strings. `dist/creek-lab.html` sha256 `e5784a15b256b342d3b30c7d707e980540e70345f24ea83b12e3dd5fa736e8d8`
+
+Ledge falls
+- It stands between grey boulders in white noon sun, after two of the owner's own photos: hard, cracked rock from two open scans, with a dark wet band at the waterline and a dark wet wall behind the fall, slopes of fallen blocks and brown earth that go on beyond the plot, dark conifers against a piece of blue sky, a green pool. The bed under water, the edge of the fall and its flow are the same.
+
+Falling water, in every scene
+- The strings in a falling sheet sway about their places. Dribbly stream's fall at 2 L/s filled up with white every few seconds (`K.bnW` with 0 as its last number: as before) (pull request 219).
+- A fall no longer turns into one white pane when the sun is behind you: it mirrored the sun on a surface that always faced the eye.
+- The smooth white square at Ledge falls' lip at 312 L/s is much smaller (`K.fcG` with 0 as its third number: as before), and at 15 pictures a second the rim of a pool's foam is half as dark as it was (`window.AIR_EVEN = 0`: as before) (pull request 220).
+- A drop that carries the water of several is drawn wider. The threads in Desk fountain at 0.56 L/s had come out a seventh too thin (`K.crw = 0`: as before).
+
+Fixed
+- Small creek's goal "Hold a pool" waits for a pool that you made. It ticked itself after 20 seconds, because the creek has deep pools of its own.
+
+Cost
+- Measured on a desktop card, phone window: Ledge falls while the view turns 1.68 ms a picture (134: 1.67 to 1.70), standing still 1.10 (1.11 to 1.18). Small creek while turning 1.81 (134: 1.88), Desk fountain 1.66 (1.71), the gravel stream 1.46 (1.44). The phone is not measured.
+
 ## v134 (29 December 2026)
 
 Small water, twentieth part: a creek on black slate just after rain, glass that falls with white strings, and the sun on ripples. `dist/creek-lab.html` sha256 `5fb54bcdd6000e49e54158bc0f0a4e9ee39b3733cdd3a78dfac5e13948f7d188`
