@@ -690,6 +690,18 @@ Of the dots of a picture where green is the strongest colour, how much red and b
 - **What did not help:** halving the light on the cloud alone took 4 of 255 off Forest creek's white foot, and the falling water in front of it adds 3. The foam on top makes nearly all of it: with the foam at a quarter of its light the same
   place went from 161, 157, 144 to 115, 109, 91.
 
+### The pool made anew (v132)
+
+Springs in the volcanic country of Oregon are the model: pale sand, water so clear that the bed looks near, turquoise where it is deep, and sand that boils where the water wells up
+(https://sunset.com/travel/northwest/eternal-springs, https://home.wgnhs.wisc.edu/water/springs/).
+
+- **Clear water over pale sand is turquoise by itself.** Water takes 0.35 to 0.6 of the red in a metre, 0.06 of the green and 0.02 of the blue. Light goes down and up again, so over 60 cm of it white sand sends back about half its red and nearly all its
+  green and blue. No dye is needed (`watS` near [1.2, 0.7, 0.35] on the scene's own `WATER_SIGMA`), and in the shallows by the lip the sand is its own colour. The milky look of the first tries was haze and beams laid over two metres of air, not the water.
+- **When sand boils.** 0.5 L/s through a vent of 8.5 cm radius rises at 2.2 cm a second. Grains of 0.2 mm begin to lift at 0.3 mm a second and sink at about 2.2 cm a second, so they hang there, roll outward and fall back. The rule in the shader asks how fast the water
+  rises: under 1.5 cm a second the bed lies still, at 7 it boils in full (`window.BOIL = 0`: never).
+- **A root in a bank has no end that one sees.** Roots that hung free and ran to a point were tentacles. An old redcedar's roots run along the bank, as thick as an arm, and go into the ground again; the one that reaches the water is buried in the sand.
+- **The water has to be seen leaving.** The lip was two stones just under the surface, and the spring crept over them as a grey film. Now the two stand 15 cm apart and out of the water: 1.5 L/s runs through 3 cm deep (weir: 1.7 x width x depth^1.5) and falls 13 cm.
+
 ## Worn gneiss with a notch: Rock slide's rock (v131)
 
 Film [128640](https://www.pexels.com/video/128640/) again. Median colour, 0 to 255:

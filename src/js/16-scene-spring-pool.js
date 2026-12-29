@@ -82,8 +82,8 @@ float shrubAt(vec2 p, out float id, out float m){
 const int NB=13;
 const vec4 blA[13]=vec4[13](vec4(1.62,2.36,0.34,0.25),vec4(1.05,2.34,0.21,0.16),vec4(1.80,0.62,0.31,0.21),vec4(1.12,0.70,0.20,0.15),vec4(2.60,1.88,0.23,0.165),vec4(2.63,1.10,0.25,0.175),vec4(1.22,2.02,0.14,0.10),vec4(1.42,0.98,0.13,0.09),vec4(2.13,1.95,0.10,0.075),vec4(2.18,1.03,0.12,0.09),vec4(3.12,1.95,0.21,0.15),vec4(3.18,1.02,0.19,0.13),vec4(0.45,1.36,0.17,0.12));
 // the stones in the lip, and one in front of it
-const vec4 slA[6]=vec4[6](vec4(2.645,1.605,0.135,0.088),vec4(2.685,1.415,0.125,0.074),vec4(2.60,1.745,0.105,0.075),vec4(2.62,1.265,0.10,0.066),vec4(2.93,1.60,0.085,0.062),vec4(2.90,1.37,0.055,0.045));
-const vec4 slB[6]=vec4[6](vec4(0.12,1.000,-0.07,0.03),vec4(-0.22,1.004,-0.10,-0.04),vec4(0.5,1.062,-0.1,0.2),vec4(0.2,1.050,-0.05,-0.2),vec4(0.9,0.900,0.05,0.1),vec4(0.3,0.892,0.1,0.0));
+const vec4 slA[6]=vec4[6](vec4(2.62,1.690,0.150,0.098),vec4(2.70,1.350,0.10,0.074),vec4(2.60,1.745,0.105,0.075),vec4(2.62,1.265,0.10,0.066),vec4(2.96,1.63,0.085,0.062),vec4(2.90,1.37,0.055,0.045));
+const vec4 slB[6]=vec4[6](vec4(0.75,1.066,-0.22,0.16),vec4(-0.5,1.012,-0.20,-0.20),vec4(0.5,1.062,-0.1,0.2),vec4(0.2,1.050,-0.05,-0.2),vec4(0.9,0.885,0.05,0.1),vec4(0.3,0.892,0.1,0.0));
 const vec4 blB[13]=vec4[13](vec4(0.35,1.37,0.10,-0.16),vec4(2.4,1.24,0.05,-0.2),vec4(2.8,1.28,0.10,0.18),vec4(0.5,1.19,0.12,0.2),vec4(1.9,1.17,-0.06,-0.14),vec4(1.2,1.20,-0.05,0.16),vec4(0.7,0.97,0.1,-0.15),vec4(2.2,0.89,0.12,0.1),vec4(0.3,1.055,0.0,-0.1),vec4(1.5,0.985,-0.1,0.12),vec4(2.7,1.04,-0.05,-0.12),vec4(0.4,1.03,-0.04,0.1),vec4(1.7,1.17,0.12,0.));
 float sminq(float a, float b, float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*0.25; }
 float hR(float a, float b){ return hash12(vec2(a*3.7+1.3,b*5.1+0.7)); }
@@ -111,7 +111,7 @@ float genTerrain(vec2 p){
   float bank=BANK-0.03+0.08*smoothstep(1.1,2.2,u)+0.14*(fbm(p*2.3,4)-0.35)*smoothstep(1.,1.25,u);
   h=max(h,mix(h,bank,smoothstep(0.97,1.09,u)*(1.-out1)));
   float sid, score; h+=springStones(p,u,sid,score); h=max(h,shoreRock(p,sid));
-  // the lip: stones wedged side by side, with a ledge under them. The pool runs out between them in three tongues and falls 13 cm
+  // the lip: stones wedged side by side, with a ledge under them. The pool runs out between the two in the middle, 15 cm apart, 3 cm deep, and falls 13 cm
   float gz=abs(p.y-LIP.y)+0.05*(fbm(p*6.+3.,3)-0.5), cl=floor((p.y+0.013*(noise(p*19.)-0.5))*9.), lx=LIP.x-0.05+0.05*(hR(cl,7.)-0.5)+0.03*(noise(vec2(p.y*9.,8.1))-0.5);
   float inGap=1.-smoothstep(GAPW+0.03,GAPW+0.09,gz);
   float sill=CREST-0.016+0.012*(hR(cl,3.)-0.5)+0.006*(fbm(p*21.,3)-0.5)-0.10*smoothstep(LIP.x-0.20,LIP.x-0.40,p.x);
