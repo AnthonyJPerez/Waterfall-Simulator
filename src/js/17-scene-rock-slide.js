@@ -173,7 +173,7 @@ vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*180.
 #define OWN_FACE
 #define CRACK_FLAT /* (a crack is some centimetres wide on the map. Where the map stands upright that is a wall as tall as a man's leg, and all of it was as dark as the crack: 12 of 255 beside slabs of 188. In films 2920545 and 3788550 the darkest hundredth has 0.04 to 0.14 of the light beside it) */
 vec3 faceN(vec3 q, vec3 n){ float lp=max(gCk.y,0.); if(lp<0.01||n.y>0.97) return n; vec3 l=vec3(-0.727,-0.682,-0.076); float v=dot(q,l), t=0.32+0.14*(nI(vec2(v*9.,q.y*5.+3.))-0.5)+0.08*(nI(vec2(v*31.,q.y*17.+7.))-0.5), y=mix(min(n.y,0.36),max(n.y,min(0.88,n.y+0.22)),smoothstep(t-0.05,t+0.05,n.y)); /* (0.32: steeper than any slab lies. The big slab beside the fall falls away at 0.50 to 0.74, and with 0.66 a hand's breadth along its cracks was turned upright: a dark trough) */
-  return normalize(mix(n,vec3(normalize(n.xz)*sqrt(1.-y*y),y),lp)); }
+  return normalize(mix(n,vec3(normalize(n.xz)*sqrt(1.-y*y),y).xzy,lp)); }
 // the big slab's plane: one that leans toward the viewer, steep beside the fall and gentle near the viewer
 float slabTop(vec2 p){ float x=p.x, z=p.y, sl=mix(0.92,0.34,smoothstep(3.25,4.25,z))-0.10*smoothstep(4.2,5.,z), b=max(2.9-x,0.); return TOP+0.07+0.11*(z-3.)-sl*max(x-2.9,0.)+0.26*b+0.42*max(b-1.2,0.); }
 float slabFoot(float z){ return PLV+0.10+0.10*smoothstep(3.3,4.2,z); } // (its lip's height over the pool, at least)

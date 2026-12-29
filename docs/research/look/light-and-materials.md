@@ -1000,8 +1000,9 @@ What the film has and ours had not:
 - **Closed curves always look wrong on rock.** Scars, veins and cracks drawn as the contour lines of a smooth noise close into rings, and rings read as scribbles, map lines or, with two holes over them, as a face (Small creek's front stone).
   A real crack or vein is a plane that cuts the stone. So veins are planes with a wavy distance now, and cracks are the borders of `pieces` (`CK.PIECES_GLSL`), which every scene can use.
 
-- **The line has to be steeper than any slab lies.** The first cut turned everything outward that leans more than 49 degrees near a crack. The big slab beside the fall leans 42 to 60 degrees by itself, so a hand's breadth along its
-  crack stood upright in the light, a dark trough. The line is at 71 degrees now, give or take 6. The page's light alone (`SIMPLE_K.dbgG` 2) and its slopes (3) showed it at once; the quick preview didn't, since it doesn't draw such edges.
+- **A direction with its height and depth swapped looks like a dark trough.** In GLSL `vec3(n.xz, y)` puts the depth where the height belongs. The new edge of Rock slide's slabs did that, so a hand's breadth along every crack looked down and got no sun: a black trough
+  beside the fall, 9.2 % of the picture nearly black (3.4 % before). Two cures of other things came first and changed nothing. What found it: the page's light alone (`SIMPLE_K.dbgG` 2), its slopes (3), and the slope that the grid of heights gives at the same dot, worked
+  out beside them; they pointed to opposite sides. The line where the light flips is at 71 degrees, give or take 6, since the big slab itself leans up to 60.
 - **A crack is narrow on the map, not on a wall.** Where the grid stands upright, a crack 5 cm wide on the map covers a wall as tall as a leg, and all of it took the crack's black: 12 of 255 beside slabs of 188. On such a wall the crack counts an eighth
   (`#define CRACK_FLAT`). In films 2920545 and 3788550 the darkest hundredth of a cracked slab still has 0.04 to 0.14 of the light beside it.
 
