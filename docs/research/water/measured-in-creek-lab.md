@@ -148,6 +148,14 @@
   step. The beat goes in steps of a doubled flow: pieces side by side carry a little more or less, and with a beat of their own each they would not gather at all.
 - **Checked** the same way: 0.81 in the same place becomes -0.11, and the best fit is 0.67 where the drop has fallen to. Cuts only shifted by up to 0.4 of a beat were not enough: at 49 a second and 60 pictures the drops then seemed to climb (0.28, now 0.08).
 
+### A narrow thread needs fewer, bigger drops (`CROWD`, for version 134)
+
+- **What was wrong:** since version 133 all of Desk fountain's 0.14 L/s leaves its slabs in threads a few cells wide. In one picture 1,578 pieces landed on 86 cells, 1,502 of them on one, where version 132 had 1,275 on 389. A card adds up marks on the
+  same spot one after the other: on a fast PC the two landing passes rose from 0.14 to 0.55 ms.
+- **Rule, for every scene:** where more than `CROWD` pieces of the smallest size (96) would be born in one cell in a sixtieth of a second, each carries two, three, ... times as much, and as many times fewer are born. A cell with little water is as before.
+- **Checked** at 30 pictures a second for one second: 19,422 pieces in the air become 2,633, litres in the scene 0.4391 and 0.4392, in flight 0.0017 and 0.0017, no debt left. The threads look alike. With 24 there were 851, and they came out thin and gappy.
+- `window.CROWD = 0` before the page loads: no limit.
+
 ### Falling water seen through the water in front of it (`frB`, for version 130)
 
 - **Rock slide at 160 L/s had a white patch of grains like popcorn under its upper lip.** It was not that lip's water: with only the pieces nearer than 6 m drawn it is gone, with only the farther ones it is there. A thin film, and the wall
