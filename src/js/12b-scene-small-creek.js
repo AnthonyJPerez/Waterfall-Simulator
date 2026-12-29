@@ -153,6 +153,7 @@ vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*110.
     G=pieces(q,dot(q,l2),n,l2,vec2(1.5,1.9),5.,0.005+px,cg); float ck=cg;
     float g1=(1.+0.45*(big-0.5))*(1.+0.22*(a.x-0.5)+0.30*(c.x-0.5)+0.45*gr*fc)*(1.+0.25*(G.w-0.5)); g1*=mix(1.,1.28,(1.-lo)*smoothstep(0.60,0.66,li))*mix(1.,0.78,smoothstep(0.60,0.74,l3))*(1.-0.6*ck);
     tn=mix(vec3(1.),mix(vec3(1.04,1.05,1.06),vec3(0.56,0.52,0.38),lo),gn); col=mix(col,g1,gn); }
+  else { float ir=smoothstep(0.50,0.78,0.55*nI3(vec3(q.x*1.7,L*3.1,q.z*1.7)+41.)+0.30*nI3(p*vec3(6.,15.,6.)+13.)+0.22*ca+0.12*c.x); tn=mix(vec3(1.),vec3(1.17,0.94,0.70),0.8*ir); } /* ((v139) iron: slate rusts where water seeps out between its layers, in broad stains and along the cracks; twice as strong it turned to sandstone) */
   dn=pl*(0.30+0.70*st)*(1.10*A.xyz+0.80*B.xyz)+((0.3+0.7*st)*0.018*sa*vec3(9.,17.,9.)*a.yzw+0.0016*vec3(60.,130.,60.)*c.yzw*fc)*(1.-0.45*gn)+gn*0.42*G.xyz; dn/=1.+0.45*length(dn);
   return vec4(tn*max(col,0.10),clamp(0.2+0.5*ha+0.3*c.x-0.5*ca*pl,0.,1.)); }
 // loose stones between the blocks, from a fist to a head; up: metres from the water
@@ -191,7 +192,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   vec2 x=p.xz; float id, sid, pid, pe, kd, up=outW(x), hb=blocks(x,id,kd), hs=scree(x,up,sid), onB=step(p.y,hb+0.015), onS=(1.-onB)*step(0.012,hs), r;
   if(onB<0.5){ id=sid; kd=fract(sid*17.3); kd= kd<0.45 ? 3. : kd<0.80 ? 0. : kd<0.92 ? 1. : 2.; }
   // four kinds of rock, as in the films: grey schist, pale granite, rust brown, nearly black. Every stone has its own shade
-  r=fract(id*7.3); vec3 a= kd<0.5 ? vec3(0.250,0.255,0.262) : kd<1.5 ? vec3(0.420,0.405,0.360) : kd<2.5 ? vec3(0.340,0.235,0.150) : vec3(0.130,0.132,0.138);
+  r=fract(id*7.3); vec3 a= kd<0.5 ? vec3(0.262,0.258,0.250) : kd<1.5 ? vec3(0.420,0.405,0.360) : kd<2.5 ? vec3(0.340,0.235,0.150) : vec3(0.190,0.184,0.174); /* ((v139) the darkest was 0.13, coal: wet, that is 4 % of the light. The darkest slope of film 41600391 has 101, 91, 91 of 255 in the middle, a warm grey) */
   a*=0.80+0.42*r; a*=0.70+0.60*fbm(x*8.+id*40.,4); a*=0.86+0.28*noise(x*120.);
   vec2 vh=hash22(vec2(id*61.,5.)); float vn=abs(fract(1.7*dot(p,normalize(vec3(vh.x-0.5,0.55,vh.y-0.5)))+0.09*noise(x*5.+id*31.)+0.03*noise(x*23.)+id*5.)-0.5)/1.7; a=mix(a,vec3(0.46,0.45,0.42),0.5*(1.-smoothstep(0.004,0.011,vn))*step(0.55,fract(id*3.7))*smoothstep(0.40,0.55,noise(x*3.3+id*9.))); // ((v139) quartz fills cracks, which are planes: as the contour lines of a noise the veins closed into loops)
   // the bed: brown gravel and sand between worn stones
