@@ -709,6 +709,22 @@ Springs in the volcanic country of Oregon are the model: pale sand, water so cle
   [0.7, 0.6, 0.5], which leaves 0.8 of the red against the blue half a metre down, as pure water does.
 - **The water has to be seen leaving.** The lip was two stones just under the surface, and the spring crept over them as a grey film. Now the two stand 15 cm apart and out of the water: 1.5 L/s runs through 3 cm deep (weir: 1.7 x width x depth^1.5) and falls 13 cm.
 
+### A cobble riffle is glitter, not foam (v133)
+
+The owner's photo of a cobble riffle looks white from afar. At full size there is little foam in it: thousands of small steep faces of rough water flash in a sun that stands ahead of the viewer, 46 degrees high, and the rest mirrors blue sky. White, grey and clear
+water take 16, 39 and 44 % of its middle and 38, 42 and 20 % lower down.
+
+- 1.6 times the flow, or more light on the white, changed our riffle by less than one part in a hundred. A steeper, stonier bed and a sun ahead did: ribs of 10 cm every 1.25 m with stones standing on them, and the sun at [-0.62, 0.72, 0.31].
+- With the sun ahead the stones show their dark side, as in the photo, and the wet ones shine.
+
+### Forest creek stands in open shade (v133)
+
+On the owner's film of the creek between ferns hardly any sun reaches the ground. Steep water is 120, 140, 126, wet stones are brown and grey, and nothing is blue but the white in the front drop (124, 130, 134).
+
+- Ours had a sun of full strength in patches and a shade as blue as clear sky (`ambT` [0.86, 1, 1.3]). Blue shade on wet stone and on the bed makes the water blue. With a nearly grey shade ([1, 1, 1.05]) and less sun (`sunK` 0.8 for 1.12) the water is that of the film.
+- The hillside is thick with sword fern there, one plant beside the next, so that little soil shows. 49 more ferns, and fallen leaves that are smaller and mostly brown.
+- A pale boulder that stood on the bank's edge filled a sixth of the first view. A stone before the eye must be small and low, or it is what the picture is about.
+
 ### Straight dark bars on wet rock (v132)
 
 Under Rock slide's back slab dark wet streaks stood side by side like the teeth of a comb, 70 dots high and evenly spaced. How high the water has wetted a place is kept for each cell of the water's grid, seen from above. An upright face stands over a
