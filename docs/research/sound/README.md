@@ -15,7 +15,7 @@
     waterfall); and spray (*hiss*), a fixed 10% wherever there is much. Little is under 0.2 W for the whole scene, much is over 20 W; a low step is 10 cm, high up is half a metre. Between them one fades into the other. Ten times the
     power sounds a tenth lower.
   - **How loud it is played** (`level`): Ledge falls (79 dB(A) at the ear) is really 41 dB louder than Spring pool (38). What lasts is squeezed to a quarter of that round 70 dB(A), or a phone could not play both. What changes is heard in full
-    at first, and the ear gets used to it over 40 seconds, as real ears do.
+    at first, and the ear gets used to it over 40 seconds, as real ears do. In a scene that has just opened it gets used to it sooner, in a quarter of the time gone by and 2 seconds, since the water is still running in.
   - **So that nothing is heard to come round:** each kind but *hiss* is two recordings of different places, one after the other, and plays twice, half a round apart, once to the left and once to the right.
 - **Stones, pebbles and logs:** each blow and each plunge into the water is one recording, picked by chance among those of nearly the same size: nine stones on ground, eleven stones on stone, seventeen woods from a stick to a log, five plops and nine
   splashes. All recordings of a kind hold the same energy, as the ear counts it: levelled by their tops, a board that rings on came out up to 20 dB over a dry knock. The speed comes from the physics: what changed a
@@ -34,7 +34,7 @@
   them, so for them the place only counts in how loud and how wide they are. Under water there is none.
 - **A rock dropped with the Rock tool** splashes where the water is at least half as deep as the rock, thuds on dry ground, and does a little of both in between (`splash`).
 - **Under water** (the Dive view): what comes from above is dull (nothing over 600 to 900 Hz) and in the middle. What is made in the water is clear: a hydrophone's recording of waves that wash over rocks, as loud as the scene's water
-  is (`level`) and up to three times stronger where there is air round the lens, lower the more power the water has; and stones that knock and roll on the bed, which are dull from above.
+  is (`level`) and up to twice as strong where there is air round the lens, lower the more power the water has; and stones that knock and roll on the bed, which are dull from above.
 - **Off switches:** `window.ECHO = 0` for the echo, `window.DRIPS = 0` for the drips. `window.SOUND_REAL = 0` before the page loads gives the sound that the page worked out itself up to version 122. A browser that can't read the recordings gets that one too.
 
 `assets/sound/` holds the recordings, 2.1 MB. [../scripts/sound/](../scripts/sound/) made them: `fetch-clips.py` brings single clips, `make-sounds.py` cuts and levels them (twelve came from freesound.org itself, which asks for a login), `measure-sound.py` gives the numbers below.
@@ -134,6 +134,9 @@ From the lowest flow to the highest, and with the flow made four times as large 
 Under water (the Dive view), up to version 130 two loops ran slowed down through the filter for what comes from above, so that nothing over 1 kHz was heard, and where there is air as loud in every scene. With the hydrophone's recording most of the sound lies at 1 to 2 kHz in
 quiet scenes and at 500 Hz to 1 kHz under falls, single bubbles can be told apart (burble 4.6 to 6, it was 2.4 to 4), and Spring pool is 11 to 14 dB quieter than Ledge falls. At first it was a tap that fills a wash basin (190918), and the basin rang at 1.5 to 2 kHz. Now it is the sea washing over rocks (705058), with no basin round it: it is spread over 250 Hz to
 2 kHz, where bubbles in streams are heard, with a burble of 3.7 to 4.4.
+
+**How loud under water.** A test copy of version 131 on a graphics card was 4 dB louder under Ledge falls than above it, and went over full scale (peak +1.0 dB): what comes from above was added behind the limiter, and the hydrophone was up to 11 dB stronger where there is much air.
+Now both go through one limiter, from above 3 dB lower, and the hydrophone up to 6 dB stronger. Worked out offline for all ten scenes with much air round the lens: as strong as above water by the plain mean (0.7 dB more at most), 3 to 5 dB quieter to the ear, no peak over -3.3 dB. With no air it is 6 to 8 dB quieter to the ear.
 
 **Dribbly stream since version 124** is one curtain, half a litre a second falling 9 cm into a pool, in place of trickles over a log. There is no film with sound of that, so the yardstick is five free recordings of small falls
 and spouts into water (Freesound 98454, 218844, 276279, 399137 and 137749). Their mean, in the octaves from 250 Hz to 8 kHz: -24, -11, -5, -5, -7, -13 dB, with a burble of 2 to 6. The levels made for the trickles were 9.7 dB off

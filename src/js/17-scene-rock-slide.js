@@ -20,8 +20,8 @@ import { SCENES } from './09-scene-forest-creek.js';
 #define CAUSTIC_STR 0.7
 #define CAUSTIC_FLOW 0.7
 #define CAUSTIC_VMAX 2.5
-#define WATER_SIGMA vec3(0.36,0.48,0.90)
-#define WATER_SCATTER vec3(0.030,0.027,0.013)
+#define WATER_SIGMA vec3(0.35,0.39,0.64)
+#define WATER_SCATTER vec3(0.050,0.046,0.028)
 #define REFR_DAMP 0.4
 #define DETAIL_ADV 2.2
 #define DETAIL_SHUTTER 0.03
@@ -68,6 +68,9 @@ import { SCENES } from './09-scene-forest-creek.js';
 #define CANOPY_H 30.
 #define CANOPY_RANGE vec4(-60.,-60.,140.,140.)
 #define MAXH 3.2
+#define LAYERED 0.5
+#define OUT_AT(p) min((p).x,1.6*(5.5-(p).y)) /* (and on the left, past the end of the slab) */
+#define OUT_SHADE vec4(0.90,0.76,0.7,-0.5) /* ((v131) the wood behind stands in its own shade: 5, 4, 5 as shown in 128640) */
 #define FOREST_H 0.02
 #define CANOPY_SKY 0.
 #define BLOCK_EDGE 0.12
@@ -106,35 +109,76 @@ float rockAt(vec2 p, vec2 c, vec2 r, float a, float H, float sd){
 // a shell of rock T metres thick that ends at e = 0 (e: metres into it): a steep edge, its shoulder worn round over r
 float shell(float e, float T, float r){ return e<=0. ? 0. : T*(1.-pow(clamp(1.-e/r,0.,1.),2.4)); }
 // how far a crack along e = 0 gapes: s its own number, v metres along it. It opens, narrows and closes
-float gape(float e, float v, float w, float s){ float g=w*smoothstep(0.30,0.62,noise(vec2(v*1.9,s))); return g<0.001 ? 0. : smoothstep(g,g*0.35,abs(e)); }
+float gape(float e, float v, float w, float s){ float g=w*smoothstep(0.24,0.58,noise(vec2(v*1.9,s))); return g<0.001 ? 0. : smoothstep(g,g*0.6,abs(e+0.014*(noise(vec2(v*17.,s+3.))-0.5)+0.007*(noise(vec2(v*43.,s+5.))-0.5))); } // ((v131) its lips are broken, not drawn with a pen)
 // distance from a line through a in the direction of angle t (x: across it, y: along it)
 vec2 line(vec2 p, vec2 a, float t){ vec2 d=vec2(cos(t),sin(t)), q=p-a; return vec2(q.x*d.y-q.y*d.x,dot(q,d)); }
+// ((v131) gneiss: thin layers of dark and pale minerals, all lying one way through the whole hill. Where a face cuts them they show as short dark dashes, a finger wide and a hand or two long, that
+// follow each other round every bulge. x: metres across the layers, y: metres along them; q: a place in space)
+vec2 layers(vec3 q){ float w=0.13*(fbm(q.xz*1.3+vec2(q.y*0.9,4.),2)-0.5)+0.022*(noise(q.xz*4.3+q.y*3.)-0.5)+0.006*(noise(q.xz*15.+q.y*11.)-0.5); return vec2(dot(q,vec3(-0.649,0.719,-0.250))+w,dot(q,vec3(0.225,-0.132,-0.965))); } // (they dip away from the viewer, across every slab: where a face lies along its layers they show as blots. The big slab cuts them in nearly level lines, as in the clip)
+float dashes(vec3 q){ vec2 l=layers(q); float a=noise(vec2(l.x*30.,l.y*6.5)), b=noise(vec2(l.x*74.+3.,l.y*19.)), m=smoothstep(0.25,0.65,fbm(vec2(l.x*2.2,l.y*0.9)+7.,2)); return clamp(smoothstep(0.58,0.74,a)*m+0.6*smoothstep(0.55,0.80,b)*(0.4+0.6*m),0.,1.); }
+// ((v131) the same layers as the eye sees them from near, dot by dot in space, so nothing is drawn out down a steep face: pale grey that darkens along the layers in shreds of four sizes, from a
+// hand to a few millimetres, mixed so that no two shreds share an edge, more of them in some patches than in others; and all of it a few millimetres deep, so the sun draws it. In place of most of
+// the rock scan, whose blotches have no direction (LAYERED: what is left of it). px: metres a dot covers; a size finer than a dot fades out. Gives the colour against the mean, w: height; dn:
+// which way the relief leans
+// (each shred is a flat lens in space, as thin across the layers as before and as wide as it is long. Without the third direction it was drawn out like hair on every face that lies along it. n: the way the
+// face looks. A steep face is worn by water: there the layers are fainter and lie nearly flush; what is left are broad tones, as beside the fall in 128640)
+vec4 noised3(vec3 x){ vec3 i=floor(x), f=x-i, u=f*f*(3.-2.*f), d=6.*f*(1.-f); float a=hash13(i), b=hash13(i+vec3(1.,0.,0.)), c=hash13(i+vec3(0.,1.,0.)), e=hash13(i+vec3(1.,1.,0.)), g=hash13(i+vec3(0.,0.,1.)), h=hash13(i+vec3(1.,0.,1.)), k=hash13(i+vec3(0.,1.,1.)), l=hash13(i+vec3(1.,1.,1.));
+  float k1=b-a, k2=c-a, k3=g-a, k4=a-b-c+e, k5=a-c-g+k, k6=a-b-g+h, k7=b+c+g+l-a-e-h-k;
+  return vec4(a+k1*u.x+k2*u.y+k3*u.z+k4*u.x*u.y+k5*u.y*u.z+k6*u.z*u.x+k7*u.x*u.y*u.z, d*vec3(k1+k4*u.y+k6*u.z+k7*u.y*u.z,k2+k5*u.z+k4*u.x+k7*u.z*u.x,k3+k6*u.x+k5*u.y+k7*u.x*u.y)); }
+vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ vec3 l=vec3(layers(q),dot(q,vec3(-0.727,-0.682,-0.076))); l.x+=0.010*(noise(vec2(l.y*19.+3.,l.x*27.+l.z*13.))-0.5)+0.004*(noise(vec2(l.y*61.+3.,l.x*80.+l.z*43.))-0.5);
+  float st=clamp((0.85-n.y)/0.40,0.,1.), lo=l.y+0.7*l.z, m=smoothstep(0.30,0.70,0.55*fbm(vec2(l.x*2.6,lo*1.1)+7.,2)+0.45*noise(vec2(l.x*9.+2.,lo*3.1))), fb=clamp(2.-px*180.,0.,1.), fc=clamp(2.-px*400.,0.,1.), fd=clamp(2.-px*800.,0.,1.); // (a size is there in full where two dots of the picture fit in a cell of it, and gone where one does: finer, it is a pepper of single dots, like sandpaper)
+  const vec3 Fa=vec3(37.,10.,10.), Fb=vec3(92.,36.,36.), Fc=vec3(200.,120.,120.), Fe=vec3(430.,330.,330.);
+  vec3 r=noised(vec2(l.x*13.+4.,lo*4.2)); vec4 a=noised3(l*Fa), b=noised3(l*Fb+3.), c=noised3(l*Fc+9.), e=noised3(l*Fe+5.);
+  b=mix(vec4(0.5,0.,0.,0.),b,fb); c=mix(vec4(0.5,0.,0.,0.),c,fc); e=mix(vec4(0.5,0.,0.,0.),e,fd);
+  vec3 gc=c.yzw*Fc, gh=0.30*a.yzw*Fa+0.29*b.yzw*Fb+0.24*gc+0.17*e.yzw*Fe;
+  float h=0.30*a.x+0.29*b.x+0.24*c.x+0.17*e.x, v=clamp((h-0.47+0.12*m)/0.27,0.,1.), d=pow(max(v,1e-4),1.25)*(0.62+0.38*smoothstep(0.35,0.70,c.x));
+  float g=smoothstep(0.62,0.80,0.40*b.x+0.35*c.x+0.25*e.x)*(0.25+0.75*m), big=noise(vec2(l.x*5.+1.,lo*1.2))+0.5*noise(vec2(l.x*13.+5.,lo*2.6))-0.75;
+  d=(1.-(1.-0.80*d)*(1.-0.62*g))*(1.-0.55*st);
+  vec3 gr=gh*(v>0.&&v<1. ? 0.037 : 0.)-0.020*vec3(r.y*13.,r.z*4.2,r.z*2.9)-0.004*gc; gr*=(1.-0.65*st)/(1.+0.8*length(gr)); // (a shred lies up to a centimetre deep)
+  dn=vec3(-0.649,0.719,-0.250)*gr.x+vec3(0.225,-0.132,-0.965)*gr.y+vec3(-0.727,-0.682,-0.076)*gr.z;
+  float tone=st>0. ? 1.+0.9*st*(0.6*noise3(q*2.1+3.)+0.4*noise3(q*5.3+vec3(0.,2.,0.))-0.5) : 1.;
+  return vec4(mix(vec3(1.40,1.39,1.37),vec3(0.28,0.250,0.215),d)*max(1.+(0.62-0.2*st)*big,0.3)*(1.-0.22*m)*max(1.+(0.46*(c.x-0.5)+0.42*(e.x-0.5)+0.24*(b.x-0.5))*(1.-0.35*st),0.3)*tone,1.-0.8*d); }
+// the big slab's plane: one that leans toward the viewer, steep beside the fall and gentle near the viewer
+float slabTop(vec2 p){ float x=p.x, z=p.y, sl=mix(0.92,0.34,smoothstep(3.25,4.25,z))-0.10*smoothstep(4.2,5.,z), b=max(2.9-x,0.); return TOP+0.07+0.11*(z-3.)-sl*max(x-2.9,0.)+0.26*b+0.42*max(b-1.2,0.); }
+float slabFoot(float z){ return PLV+0.10+0.10*smoothstep(3.3,4.2,z); } // (its lip's height over the pool, at least)
+// a grid of heights can't hang over: what would be the hollow under the slab's lip is an upright face, and it is as dark as the hollow (128640: 4, 3, 2 as shown). 1: deep in it
+float hollow(vec3 q){ float e=edL(q.xz); if(e<-0.10||e>0.24||q.x<3.4) return 0.; vec2 l=q.xz+vec2(-0.06,0.10);
+  float lip=max(slabTop(l),slabFoot(l.y))-0.05-0.05*noise(vec2(q.x*2.3,7.))-0.03*noise(vec2(q.x*9.,3.)); return smoothstep(0.,0.13,lip-q.y)*smoothstep(3.55,4.05,q.x)*smoothstep(0.24,0.17,e); }
+// the wide crack in the near slab, which lies right before the eye. It is black and nothing else: worked out dot by dot, neither painted into the map nor cut into the ground. As a groove its far side was an upright face one step of the
+// map wide, and a line that is straight on the map ran up and down it from step to step: a row of teeth. 1: in the crack (e, v and w as in bankH and gape)
+float crackN(vec3 q){ if(q.x<4.15) return 0.; float u=edR(q.xz); if(u<0.8||u>1.6) return 0.; float e=u-1.15+0.12*(crank(q.x*1.7,18.)-0.5)+0.10*(fbm(q.xz*1.3+2.,2)-0.5)+0.034; if(abs(e)>0.06) return 0.;
+  e+=0.012*(noise(vec2(q.x*17.,21.3))-0.5)+0.005*(noise(vec2(q.x*43.,23.3))-0.5); float g=0.040*smoothstep(0.24,0.58,noise(vec2(q.x*1.9,18.3)))*smoothstep(4.2,4.5,q.x); return g<0.001 ? 0. : smoothstep(g,g*0.72,abs(e)); }
 // the banks. x: height over 0, y: how far a crack gapes there (0 to 1)
 vec2 bankH(vec2 p){
   float x=p.x, wob=0.10*(fbm(p*1.3+2.,2)-0.5), c=0., h, eL=edL(p), eR=edR(p);
-  if(eL>eR){ // the big slab: a roof that leans back from the pool, its front low, its upper end under the next shell
-    float u=max(eL,0.), back=max(2.9-x,0.), top=TOP+0.13+0.30*back-0.40*max(x-2.9,0.)+0.10*u-0.030*u*u+0.12*(fbm(p*0.8+3.,3)-0.47)*smoothstep(0.05,0.9,u);
-    float lo=PLV+0.30+0.05*u+0.06*(fbm(p*1.1+7.,2)-0.5); { float k=0.25, w=max(k-abs(top-lo),0.)/k; top=max(top,lo)+w*w*k*0.25; }
-    float e=2.42+0.30*u+0.20*(crank(u*2.2,2.)-0.5)+wob-x; top+=shell(e,0.13*smoothstep(0.05,0.3,u),0.09); c=max(c,gape(e+0.012,u,0.026,3.1));
-    e=1.55+0.62*u+0.30*(crank(u*1.9,5.)-0.5)+wob-x; top+=shell(e,0.15*smoothstep(0.05,0.35,u),0.16); c=max(c,gape(e+0.012,u,0.034,5.3));
-    e=0.55-0.25*u+0.30*(crank(u*1.7,7.)-0.5)+wob-x; top+=shell(e,0.20*smoothstep(0.1,0.5,u),0.20); c=max(c,gape(e+0.014,u,0.034,7.3));
-    vec2 q=line(p,vec2(2.75,3.35),0.16+0.0*x); e=q.x+0.09*(crank(q.y*2.7,9.)-0.5)+wob*0.4; c=max(c,gape(e,q.y,0.020,9.1)*smoothstep(-0.1,0.1,q.y)*smoothstep(1.9,1.6,q.y)); // (the groove that runs down to the pool beside the fall)
-    q=line(p,vec2(2.95,3.75),1.22); e=q.x+0.16*(crank(q.y*3.1,11.)-0.5)+wob*0.5; float t=smoothstep(-0.1,0.05,q.y)*smoothstep(1.7,1.3,q.y); top+=0.035*t*smoothstep(0.05,-0.02,e)*smoothstep(-0.7,-0.1,e); c=max(c,gape(e,q.y,0.030,12.1)*t);
-    q=line(p,vec2(4.1,3.9),0.62); e=q.x+0.10*(crank(q.y*2.3,13.)-0.5); c=max(c,gape(e,q.y,0.012,14.7));
-    float br=0.09+0.10*noise(vec2(x*1.7,4.3)); h=mix(x<X0 ? TOP-0.10 : 0.10,top,1.-exp(-u/br*1.1));
+  if(eL>eR){ // ((v131) the big slab: one plane that leans toward the viewer, steep beside the fall and gentle near the viewer, as wide as the whole left half of the clip. Its lower edge stands over
+    // the pool: a round lip a hand thick, and under it the dark. Three thin sheets lie on it, with broken edges, and a few cracks run down it)
+    float u=max(eL,0.), z=p.y;
+    float top=slabTop(p)+0.10*(fbm(p*0.8+3.,3)-0.47)*smoothstep(0.05,0.6,u);
+    top=max(top,slabFoot(z));
+    vec2 q; float e, t, w2=0.09*(crank(z*2.3,2.)-0.5)+0.04*(crank(z*7.7,3.)-0.5)+0.4*wob, v=z-2.9;
+    // (each sheet lies on the one before it; its broken edge looks at the viewer. e: metres into the sheet, t: 0 where it runs out into the slab)
+    e=2.72+0.16*v+w2-x; t=smoothstep(0.02,0.25,u)*smoothstep(2.0,1.5,v); top+=shell(e,0.10*t,0.03); c=max(c,gape(e+0.050,v,0.055,5.3)*t);
+    e=3.62+0.55*v+1.2*w2-x; t=smoothstep(0.35,0.65,v); top+=shell(e,0.05*t,0.02); c=max(c,gape(e+0.040,v,0.045,3.1)*t);
+    e=1.35+0.35*v+1.4*w2-x; t=smoothstep(0.02,0.35,u); top+=shell(e,0.26*t,0.07); c=max(c,gape(e+0.058,v,0.063,7.9)*t);
+    // cracks down the slope: a groove beside the fall, and two finer ones
+    q=line(p,vec2(3.02,3.12),0.42); e=q.x+0.13*(crank(q.y*2.7,9.)-0.5)+0.03*(crank(q.y*8.,10.)-0.5); t=smoothstep(-0.1,0.1,q.y)*smoothstep(1.5,1.2,q.y); c=max(c,gape(e,q.y,0.045,9.1)*t); top-=0.045*t*exp(-e*e*160.);
+    q=line(p,vec2(2.95,3.75),0.70); e=q.x+0.12*(crank(q.y*3.1,11.)-0.5)+0.03*(crank(q.y*9.,12.)-0.5); t=smoothstep(-0.1,0.05,q.y)*smoothstep(2.0,1.5,q.y); c=max(c,gape(e,q.y,0.030,12.1)*t);
+    float br=mix(0.10,0.17,smoothstep(3.0,4.4,x))+0.05*noise(vec2(x*1.7,4.3)), k=1.-clamp(u/br,0.,1.); h=mix(x<X0 ? TOP-0.10 : 0.10,top,sqrt(max(1.-k*k*k,0.)));
   } else { // the blocks beside the gap, one behind the other, and the near slab
     float u=max(eR,0.), top=TOP+0.10+0.42*u-0.04*u*u+0.12*max(2.6-x,0.)-1.05*max(x-3.22,0.)+0.10*(fbm(p*0.9+5.,3)-0.47)*smoothstep(0.05,0.6,u);
-    float e=u-0.40-0.16*(x-3.)+0.10*(crank(x*2.6,1.)-0.5)+wob; top+=shell(e,0.26,0.12); c=max(c,gape(e+0.012,x,0.035,1.3));
-    e=u-0.86-0.30*(x-2.7)+0.14*(crank(x*2.1,4.)-0.5)+wob; top+=shell(e,0.34,0.15); c=max(c,gape(e+0.014,x,0.040,4.7));
-    e=2.25-0.35*u+0.16*(crank(u*2.3,6.)-0.5)+wob-x; top+=shell(e,0.22*smoothstep(0.05,0.3,u),0.12); c=max(c,gape(e+0.012,u,0.030,6.1));
-    vec2 q=line(p,vec2(3.1,1.62),0.55); e=q.x+0.06*(crank(q.y*3.,16.)-0.5); c=max(c,gape(e,q.y,0.018,16.1)*smoothstep(-0.3,0.,q.y));
+    float e=u-0.40-0.16*(x-3.)+0.10*(crank(x*2.6,1.)-0.5)+wob; top+=shell(e,0.22,0.06); c=max(c,gape(e+0.062,x,0.068,1.3));
+    e=u-0.86-0.30*(x-2.7)+0.14*(crank(x*2.1,4.)-0.5)+wob; top+=shell(e,0.30,0.08); c=max(c,gape(e+0.070,x,0.075,4.7));
+    e=2.25-0.35*u+0.16*(crank(u*2.3,6.)-0.5)+wob-x; top+=shell(e,0.20*smoothstep(0.05,0.3,u),0.06); c=max(c,gape(e+0.050,u,0.055,6.1));
+    vec2 q=line(p,vec2(2.7,1.30),0.70); e=q.x+0.10*(crank(q.y*3.,16.)-0.5); c=max(c,gape(e,q.y,0.041,16.1)*smoothstep(-0.5,0.,q.y)); q=line(p,vec2(3.35,1.0),1.05); e=q.x+0.12*(crank(q.y*2.6,17.)-0.5); c=max(c,gape(e,q.y,0.033,17.1)*smoothstep(-0.6,-0.2,q.y)*smoothstep(1.2,0.8,q.y));
+    float w=smoothstep(-0.10,0.12,x-4.02-0.32*u+0.14*(crank(u*3.1,19.)-0.5)); c*=1.-w; // (w: 1 on the near slab; the blocks' cracks end where it begins)
     top=max(top,0.12); float nr=PLV-0.03+0.44*u-0.035*u*u+0.05*(fbm(p*0.9+9.,3)-0.47)*smoothstep(0.,0.5,u); // the near slab
-    e=u-0.42+0.10*(crank(x*1.4,15.)-0.5)+wob*0.6; c=max(c,gape(e,x,0.022,15.7)*smoothstep(4.2,4.5,x)); nr+=0.03*smoothstep(-0.02,0.03,e);
-    e=u-1.15+0.12*(crank(x*1.7,18.)-0.5)+wob; nr+=shell(e,0.12,0.09); c=max(c,gape(e+0.012,x,0.028,18.3)*smoothstep(4.2,4.5,x));
-    float w=smoothstep(-0.10,0.12,x-4.02-0.32*u+0.14*(crank(u*3.1,19.)-0.5)); float br=mix(0.07+0.08*noise(vec2(x*1.7,9.1)),0.05,w);
+    e=u-0.42+0.10*(crank(x*1.4,15.)-0.5)+wob*0.6; c=max(c,gape(e,x,0.030,15.7)*smoothstep(4.2,4.5,x)); nr+=0.03*smoothstep(-0.02,0.03,e);
+    e=u-1.15+0.12*(crank(x*1.7,18.)-0.5)+wob; nr+=0.12*smoothstep(-0.12,0.12,e); // (a soft step: an upright one is a row of teeth on the grid; its crack: crackN)
+    float br=mix(0.07+0.08*noise(vec2(x*1.7,9.1)),0.05,w);
     top=mix(x<X0 ? TOP-0.10 : 0.10,top,1.-exp(-u/br*1.1)); h=mix(top,max(nr,mix(0.10,0.,w)),w);
   }
-  float fo=dot(p,vec2(0.42,0.91)); h+=(0.009*(fbm(vec2(fo*8.,dot(p,vec2(0.91,-0.42))*3.1),3)-0.45)-0.042*c)*smoothstep(0.,0.12,max(eL,eR));
+  vec2 l=layers(vec3(x,h,p.y)); h+=(0.016*(fbm(vec2(l.x*9.,l.y*2.),3)-0.45)-0.007*dashes(vec3(x,h,p.y))-0.035*c)*smoothstep(0.,0.12,max(eL,eR));
   return vec2(h,c); }
 float poolBed(vec2 p){ float e=-bankD(p); return mix(0.40,0.13+0.06*(fbm(p*2.6+4.,3)-0.5),smoothstep(0.,0.5,e)); }
 // the rock under the water: the pool above, the lip, the face, the pool below
@@ -176,31 +220,31 @@ vec3 applyFog(vec3 c, vec3 rd, float t){ return mix(c, vec3(0.55,0.62,0.7), 1.-e
 void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd){
   vec2 x=p.xz; float dz=bankD(x), up=max(dz,0.); vec2 sh=dz>0. ? bankH(x) : vec2(0.); float nf=exp(-(x.x-3.35)*(x.x-3.35)*1.4);
   // pale weathered gneiss (clip 128640): streaks along the layers that the slabs' faces cut, darker skins in big patches, a little lichen
-  float fo=dot(x,vec2(0.42,0.91))+0.5*p.y, al=dot(x,vec2(0.91,-0.42)), band=0.5*fbm(vec2(fo*9.,al*1.9),3)+0.5*fbm(vec2(fo*13.,al*8.)+5.,4), big=fbm(x*0.9+2.,4);
-  // (in the sun 166, 156, 143 and 149, 139, 128 as shown, from slab to slab and within each: up to 125a ours was 213, all one tone, and its fine streaks were eleven times as long as wide, like brush strokes)
-  vec3 bas=mix(vec3(0.120,0.112,0.101),vec3(0.262,0.245,0.218),smoothstep(0.28,0.72,0.42*band+0.58*fbm(vec3(x*2.6,p.y*2.).xy+17.,4)))*(0.8+0.4*fbm(x*6.,3));
-  bas*=mix(0.62,1.12,smoothstep(0.34,0.60,fbm(vec2(fo*1.5,al*0.8)+23.,4)));
-  bas*=0.86+0.28*noise(x*95.);
-  bas=mix(bas,vec3(0.105,0.100,0.095)*(0.7+0.6*band),0.75*smoothstep(0.50,0.68,big+0.25*(band-0.5)));             // dark skins
+  vec2 ly=layers(p); float fo=ly.x, al=ly.y, band=0.5*fbm(vec2(fo*9.,al*1.9),3)+0.5*fbm(vec2(fo*13.,al*8.)+5.,4), big=fbm(x*0.9+2.,4), da=dashes(p);
+  // ((v131) as shown in the sun 190, 180, 165 where it is pale, 166, 156, 143 in the middle, the dashes 90, 80, 70)
+  vec3 bas=mix(vec3(0.235,0.224,0.208),vec3(0.335,0.323,0.308),smoothstep(0.30,0.70,0.6*band+0.4*fbm(vec2(fo*2.2,al*0.8)+17.,4)))*(0.86+0.28*fbm(x*6.,3));
+  bas*=0.90+0.20*noise(x*95.);
+  bas=mix(bas,vec3(0.125,0.116,0.105)*(0.7+0.6*band),0.6*smoothstep(0.52,0.70,big+0.25*(band-0.5)));             // dark skins
+  bas=mix(bas,vec3(0.062,0.055,0.047),0.15*da); // (the rest is drawn from near: layerLook)
   bas=mix(bas,vec3(0.36,0.37,0.31),0.5*smoothstep(0.68,0.74,fbm(x*7.+31.,3))*smoothstep(0.15,0.5,dz));                // lichen
   bas=mix(bas,vec3(0.06,0.058,0.052),0.6*smoothstep(0.54,0.74,fbm(vec2(al*1.1,fo*7.)+9.,3))*smoothstep(0.1,0.5,dz));  // dark seeps down the slope
   float dry=0.;
-  float warm=smoothstep(0.42,0.,dz-0.40*(fbm(x*2.2+3.,3)-0.4))*mix(0.35,1.,nf); bas=mix(bas,bas*vec3(1.12,0.84,0.56),0.8*warm);        // iron where it is often wet
-  bas*=1.-0.8*sh.y;
+  float warm=smoothstep(0.42,0.,dz-0.40*(fbm(x*2.2+3.,3)-0.4))*mix(0.10,0.8,nf); bas=mix(bas,bas*vec3(1.12,0.84,0.56),0.8*warm);        // iron where it is often wet
+  sh.y*=smoothstep(0.40,0.62,n.y); /* (a crack lies at the foot of an upright edge, not on it: there one step of the map is a hand's height, and it ended in spikes) */ bas*=1.-0.9*sh.y;
   // the water's own rock: smooth, with a dark amber skin. (In 128640 dry rock is 166, 154, 143 as shown, the slab under a thin sheet 107, 91, 75, the wet strip beside it 48, 33, 14)
   float wl=p.y-mix(TOP+0.04,PLV,smoothstep(X0,X0+0.12,x.x)), low=max(1.-smoothstep(0.06,0.30,wl+0.10*(fbm(x*4.+21.,3)-0.5)),nf*smoothstep(0.12,0.02,dz)); /* (how near the water's level: a slab that stands a metre over the pool is dry and pale to its foot, though its foot is at the water) */
   float trough=(1.-smoothstep(-0.05,0.10,dz))*(1.-dry)*low;
-  vec3 worn=mix(vec3(0.019,0.015,0.011),vec3(0.054,0.044,0.031),fbm(x*4.,4))*(0.9+0.2*noise(x*60.));
+  vec3 worn=mix(vec3(0.090,0.076,0.054),vec3(0.245,0.210,0.153),fbm(x*4.,4))*(0.9+0.2*noise(x*60.));
   worn=mix(worn,worn*vec3(1.08,0.74,0.42),0.6*smoothstep(0.42,0.66,fbm(x*3.+5.,3)));
   // the face the water falls over, and its foot: brown algae and iron, much paler than the pool's rock (128640: 107, 91, 75 behind the sheet)
-  float stp=smoothstep(0.80,0.50,n.y)*smoothstep(PLV-0.10,PLV+0.04,p.y), face=max(exp(-(x.x-3.45)*(x.x-3.45)*5.),stp); worn=mix(worn,mix(vec3(0.26,0.150,0.066),vec3(0.52,0.360,0.200),smoothstep(0.3,0.7,0.6*noise(vec2(x.y*17.,x.x*2.))+0.4*fbm(x*5.+3.,3))),0.9*face);
+  float stp=smoothstep(0.80,0.50,n.y)*smoothstep(PLV-0.10,PLV+0.04,p.y), face=max(exp(-(x.x-3.45)*(x.x-3.45)*5.),stp); worn=mix(worn,mix(vec3(0.225,0.163,0.105),vec3(0.45,0.352,0.248),smoothstep(0.3,0.7,0.6*noise(vec2(x.y*17.,x.x*2.))+0.4*fbm(x*5.+3.,3))),0.9*face);
   // ((v129) the upright rock on both sides of the fall, dry but for spray: brown and bright in 128640, 130, 119, 109 as shown; ours was 68, 55, 40)
   bas=mix(bas,mix(vec3(0.190,0.150,0.108),vec3(0.340,0.290,0.222),smoothstep(0.25,0.75,0.5*band+0.5*fbm(vec2(fo*3.,p.y*4.)+13.,4))),0.7*stp*smoothstep(0.75,0.15,dz)*smoothstep(2.6,3.2,x.x));
   bas=mix(bas,worn,0.85*trough);
   bas*=1.-0.62*(1.-smoothstep(0.0,mix(0.05,0.07,nf)+0.10*nf*fbm(x*3.,3),dz))*(1.-trough)*low; // damp beside it ((v129) a hand's width, not half a metre: in 128640 the rock beside the fall is brown but bright, 130, 119, 109 as shown, and ours was 68, 55, 40)
   // moss where it is flat, damp and away from the current; leaves in the hollows of the banks
-  float flat1=smoothstep(0.8,0.96,n.y);
-  float mossy=max(flat1*smoothstep(0.60,0.70,fbm(x*1.9+2.,4))*smoothstep(0.7,1.2,dz),0.7*sh.y*smoothstep(0.5,0.65,noise(x*2.3+4.))*smoothstep(0.3,0.6,dz))*smoothstep(PLV+0.04,PLV+0.12,p.y);
+  float flat1=smoothstep(0.8,0.96,n.y)*(1.-smoothstep(3.6,4.2,x.x)*step(edL(x),edR(x))); // (the near slab is swept bare by high water, as in 128640)
+  float mossy=max(flat1*smoothstep(0.60,0.70,fbm(x*1.9+2.,4))*smoothstep(0.7,1.2,dz),0.2*sh.y*smoothstep(0.5,0.65,noise(x*2.3+4.))*smoothstep(0.3,0.6,dz))*smoothstep(PLV+0.04,PLV+0.12,p.y);
   bas=mix(bas,mix(vec3(0.035,0.07,0.015),vec3(0.11,0.16,0.035),fbm(x*8.,4)),0.9*mossy);
   float litter=flat1*smoothstep(0.58,0.70,fbm(x*1.1+11.,3))*smoothstep(0.9,1.5,dz);
   bas=mix(bas,mix(vec3(0.10,0.055,0.025),vec3(0.22,0.13,0.05),noise(x*40.)),0.85*litter);
@@ -208,7 +252,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   float inP=smoothstep(0.02,-0.12,dz)*smoothstep(PLV-0.02,PLV-0.12,p.y)*smoothstep(0.05,0.35,x.x-lipX(x.y)-0.2); // (no sand on the face's own foot)
   if(inP>0.){ float id, core; float pb=looseStones(x+vec2(4.1,2.3),9.,0.01,0.03,0.55,id,core); vec3 sd=mix(vec3(0.21,0.182,0.150),vec3(0.36,0.318,0.262),fbm(x*3.+7.,4))*(0.88+0.24*noise(x*150.));
     sd=mix(sd,mix(vec3(0.16,0.13,0.09),vec3(0.30,0.25,0.18),fract(id*7.3)),0.8*smoothstep(0.,0.2,core)*step(0.001,pb)); bas=mix(bas,sd,inP); }
-  alb=bas; rough=mix(0.2,0.75,max(mossy,litter)); /* (0.2: bare rock, however rusty: see matL) */
+  alb=mix(bas,vec3(0.004),smoothstep(0.02,0.3,sh.y)); rough=mix(0.2,0.75,max(mossy,litter)); /* (0.2: bare rock, however rusty: see matL. As black as 0.004: a crack, see LAYERED) */
   vec3 g=fbmd(x*18.,3); vec3 g2=fbmd(x*55.,2);
   nd=normalize(n+(vec3(-g.y,0.,-g.z)*0.09+vec3(-g2.y,0.,-g2.z)*0.05)*mix(1.,0.25,trough));
 }

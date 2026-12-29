@@ -114,6 +114,12 @@ float genTerrain(vec2 p){
   b=mix(b,(fl+smoothstep(0.25,0.75,n-fl)-jr.x)*th,0.75)-0.05*smoothstep(0.05,0.,jb.y)*smoothstep(0.05,0.3,up)+0.014*(fbm(p*7.,3)-0.5);
   b+=0.17*exp(-pow((p.x-3.32)/0.36,2.))*step(p.y,CZ); // the hard bed that makes the main ledge stands up beside it: no water slips past its end and down along the bank
   h=mix(h,max(b,h),smoothstep(-0.03,0.08,dz));
+  // ((v131) beside the pool the banks come down with the water: low broken ledges, each a hand or two high and a pace deep, that run out into the pool at different places. One wall as high as the main
+  // ledge on either side made a built basin of it)
+  { float lo=smoothstep(3.55,3.95,p.x), in1=(p.y<CZ ? 1.45-p.y : p.y-4.50)+0.5*(noise(vec2(p.x*0.9,sd))-0.5)+0.75*(jr.x-0.5)-0.25*smoothstep(5.2,6.6,p.x)+0.10*(noise(p*2.9+7.)-0.5)+0.03*(noise(p*13.)-0.5); // metres into the ledges from the pool's side
+    float lv=0.335-0.03*(p.x-4.), a1=smoothstep(0.,0.05,in1), e2=in1-0.50-0.62*(hash12(vec2(jb.x,sd+3.))-0.5)-0.22*(noise(p*vec2(2.1,1.3))-0.5)-0.04*(noise(p*11.)-0.5), e3=in1-1.0-0.70*(hash12(vec2(jb.x,sd+5.))-0.5)-0.24*(noise(p*vec2(1.7,1.1)+3.)-0.5)-0.04*(noise(p*9.+5.)-0.5);
+    float led=lv+0.05*(jr.y-0.3)+0.06*clamp(in1,0.,1.)+(0.07+0.13*jr.y)*(0.45*smoothstep(0.,0.03,e2)+0.55*smoothstep(0.05,0.10,e2+0.05*noise(p*3.)))+(0.10+0.17*jr.x)*(0.5*smoothstep(0.,0.03,e3)+0.5*smoothstep(0.07,0.13,e3+0.07*noise(p*2.6+4.)))+0.05*(jr.x-0.5)*(p.x-jb.z)+0.012*(fbm(p*7.,3)-0.5)-0.04*smoothstep(0.03,0.01,jb.y);
+    float low=mix(beds(p),led,a1); h=mix(h,min(h,max(low,beds(p))),lo*smoothstep(-0.1,0.1,dz)); if(in1>0.) h=mix(h,max(h,led),lo*a1); }
   h=max(h,stones(p)+0.012*(noise(p*21.)-0.5));
   return h; }
 float wallMask(vec3 q){ return 1.; }
@@ -140,7 +146,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   // pebbles of the pool: greyer and paler than the ledges
   float id, core, gr=smoothstep(3.75,4.3,x.x)*smoothstep(0.30,0.20,p.y)*(1.-dry); bas=mix(bas,mix(vec3(0.060,0.044,0.033),vec3(0.130,0.100,0.073),fbm(x*11.,3))*(0.7+0.6*noise(x*23.)),0.7*gr);
   // (v130) the blocks on the bar are other rock: ochre and tan beside rust and brown grey, as in film 5580682, each in its own tone
-  float rb=0.6, sh=stones(x); if(sh>p.y-0.02 && gSt>=0.){ rb=0.3; float t= gSt==2. ? 0.9 : gSt>23. ? 0.62+0.36*hash12(vec2(gSt,3.1)) : hash12(vec2(gSt,7.7)); vec3 tn= t<0.38 ? vec3(0.108,0.065,0.034) : t<0.60 ? vec3(0.128,0.092,0.064) : t<0.82 ? vec3(0.150,0.062,0.036) : vec3(0.105,0.090,0.075);
+  float rb=0.6, sh=stones(x); if(sh>p.y-0.02 && gSt>=0.){ rb=0.3; float t= gSt==2. || gSt==0. ? 0.9 : gSt>23. ? 0.62+0.36*hash12(vec2(gSt,3.1)) : hash12(vec2(gSt,7.7)); vec3 tn= t<0.38 ? vec3(0.108,0.065,0.034) : t<0.60 ? vec3(0.128,0.092,0.064) : t<0.82 ? vec3(0.150,0.062,0.036) : vec3(0.105,0.090,0.075);
     bas=tn*(0.7+0.6*fbm(x*7.+gSt,4))*(0.88+0.24*noise(x*70.)); bas=mix(bas,vec3(0.135,0.055,0.028),0.6*smoothstep(0.55,0.72,fbm(x*4.+gSt*3.1,3))); }
   // moss and needles on the banks, from a hand above the water up; in the joints first
   float mo=smoothstep(0.10,0.55,dz+0.55*(fbm(x*2.3+7.,4)-0.5))*smoothstep(0.35,0.75,n.y)*smoothstep(0.36,0.5,fbm(x*4.1+2.,3)+0.25*smoothstep(0.3,0.9,dz));
