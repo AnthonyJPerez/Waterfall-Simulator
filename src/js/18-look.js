@@ -3519,7 +3519,7 @@ var<workgroup> fl: array<u32, 64>;
       if (!G3) return; const G = G3; G3 = null; E.flush();
       E.inOrder(() => { G.geo.dispose(); G.m.dispose(); G.terr.dispose(); if (G.rt) G.rt.dispose(); if (G.hi && G.hi.rt) G.hi.rt.dispose(); if (G.jt && G.jt.rt) G.jt.rt.dispose(); }); }; // ((v105) in its place: a scene left early still has work waiting that reads them)
     // the tracer carried on by dt simulated seconds
-    S.tmNames = () => [[pTrc, 'foam'], [pBubU, 'bubbles move'], ...(RG ? [RG.pAcc, RG.pLv, RG.p].map(p => [p, 'rings']) : []), ...(wavOn ? [pWvP, pWv1, pWvD0, pWvD, pWv2, pSc].map(p => [p, 'small waves']) : []), [pSky, 'sky and ground'], [pGround, 'ground'], [pAcc, 'ground kept'], [pPlant, 'plants'], [pSlE, 'water as drawn'], [pSlD, 'water as drawn'], [pWaterM, 'water mesh'], [pWatP, 'water patterns'], [pWatS, 'water surface'], [pWater, 'water bed and mirrors'], [pPut, 'sheet, drops and splashes'], [pBub, 'bubbles'], ...(LFN ? [[pLfU, 'leaves'], [pLf, 'leaves']] : []), ...(S.bod ? [[S.bod.pA, 'dropped things'], [S.bod.pF, 'dropped things'], [S.bod.pQ, 'dropped things'], [S.bod.pK, 'dropped things'], [S.bod.pT, 'dropped things'], [S.bod.pS, 'dropped things, their shadows'], [S.bod.pH, 'dropped things, which is in front'], [S.bod.pB, 'dropped things, drawn']] : []), [pSheet, 'falling sheet'], [pSheet2, 'falling sheet'], [pShape, 'sheet shapes'], ...(E._dl ? [[E._dl.cnt, 'drop lists'], [E._dl.pre, 'drop lists'], [E._dl.put, 'drop lists']] : []), [pAge, 'sheet age'], [pComp, 'sheet over'], [pDrop, 'drops'], [pDown, 'glow'], [pBlur, 'glow'], [pOut, 'finish'], [pUp, 'to screen'], [E.pFxaa, 'to screen']]; // ((v87) for Measure)
+    S.tmNames = () => [[pTrc, 'foam'], [pBubU, 'bubbles move'], ...(RG ? [RG.pAcc, RG.pLv, RG.p].map(p => [p, 'rings']) : []), ...(wavOn ? [pWvP, pWv1, pWvD0, pWvD, pWv2, pSc].map(p => [p, 'small waves']) : []), [pSky, 'sky and ground'], [pGround, 'ground'], [pAcc, 'ground kept'], [pPlant, 'plants'], [pSlE, 'water as drawn'], [pSlD, 'water as drawn'], [pWaterM, 'water mesh'], [pWatP, 'water patterns'], [pWatS, 'water surface'], [pWater, 'water bed and mirrors'], [pPut, 'sheet, drops and splashes'], [pBub, 'bubbles'], ...(LFN ? [[pLfU, 'leaves'], [pLf, 'leaves']] : []), ...(S.bod ? [[S.bod.pA, 'dropped things'], [S.bod.pF, 'dropped things'], [S.bod.pQ, 'dropped things'], [S.bod.pK, 'dropped things'], [S.bod.pT, 'dropped things'], [S.bod.pS, 'dropped things, their shadows'], [S.bod.pR, 'dropped things, their frames'], [S.bod.pH, 'dropped things, which is in front'], [S.bod.pB, 'dropped things, drawn']] : []), [pSheet, 'falling sheet'], [pSheet2, 'falling sheet'], [pShape, 'sheet shapes'], ...(E._dl ? [[E._dl.cnt, 'drop lists'], [E._dl.pre, 'drop lists'], [E._dl.put, 'drop lists']] : []), [pAge, 'sheet age'], [pComp, 'sheet over'], [pDrop, 'drops'], [pDown, 'glow'], [pBlur, 'glow'], [pOut, 'finish'], [pUp, 'to screen'], [E.pFxaa, 'to screen']]; // ((v87) for Measure)
     // ---- ((v102b) see patch102wb.js) the wet map
     const WM = window.WETM === 0 ? null : { m: E.pingpong(SW, SH, { fmt: 'rgba32f', nearest: true }), sp: E.tex(SW, SH, { fmt: 'rgba16f', nearest: true }), n: 0, t: 0, now: 0 }; S.wm = WM;
     if (WM) { for (const t of [WM.m.a, WM.m.b, WM.sp]) t.lazy = true; WM.zero = () => { for (const t of [WM.m.a, WM.m.b]) E.clear(t, [-1000, 0, 0, -1000]); E.clear(WM.sp, [0, 0, 0, 0]); }; WM.zero();
@@ -3799,41 +3799,55 @@ uniform vec4 uFk; void main(){
       // The frame round a thing on the screen is the smallest of eight, each turned a little further, up to a right angle: every dot in it has to be looked at, and round a log that lay askew an upright one was four times as big as the log.
       // bdP: up to six parts of it, seen from the eye, and how wide: discs across the axis x (the first nd), then balls. m1: how much wider all are, for the search stops a little before it touches. A dot more all round. With n 0 it is an egg round bdP[0] with the half axes x, y and z. false: too near the eye for this
       const FRAME = `vec4 bdP[6];
-bool bd_frame(vec2 q, int n, int nd, vec3 x, vec3 y, vec3 z, float m1, out vec2 o){ float best=1e18; o=vec2(0.); int c=max(n,1);
+bool bd_frame(int n, int nd, vec3 x, vec3 y, vec3 z, float m1, out vec4 o, out float hy){ float best=1e18; o=vec4(0.); hy=0.; int c=max(n,1);
   for(int i=0;i<c;i++) if(bdP[i].z<1.3*(bdP[i].w+m1)) return false;
   for(int k=0;k<8;k++){ float a=0.19634954*float(k); vec2 u=vec2(cos(a),sin(a)), v=vec2(-u.y,u.x), l=vec2(1e9), h=vec2(-1e9);
     for(int i=0;i<c;i++){ vec4 p=bdP[i]; vec2 s=p.xy/p.z, m=vec2(dot(s,u),dot(s,v)); vec3 U=vec3(u,-m.x), V=vec3(v,-m.y); vec2 w=vec2(dot(U,x),dot(V,x));
       if(n==0) w=sqrt(w*w+vec2(dot(U,y)*dot(U,y)+dot(U,z)*dot(U,z),dot(V,y)*dot(V,y)+dot(V,z)*dot(V,z))); else w=p.w*sqrt(max(vec2(dot(U,U),dot(V,V))-(i<nd ? w*w : vec2(0.)),0.)); w=(w+m1*sqrt(vec2(dot(U,U),dot(V,V))))/(p.z-p.w-m1)+uFov/uRes.y; l=min(l,m-w); h=max(h,m+w); }
-    vec2 d=h-l; if(d.x*d.y<best){ best=d.x*d.y; vec2 m=mix(l,h,q*0.5+0.5); o=u*m.x+v*m.y; } }
+    vec2 d=h-l; if(d.x*d.y<best){ best=d.x*d.y; vec2 m=0.5*(l+h); o=vec4(u*m.x+v*m.y,u*d.x*0.5); hy=0.5*d.y; } }
   return true; }
 vec3 bd_eye(vec3 v){ return vec3(dot(v,uCam[0]),dot(v,uCam[1]),dot(v,uCam[2])); }
 `;
-      const VS = (sh) => HEAD + IN + `
-uniform sampler2D uState, uSimB, uAlb; flat out vec4 vX, vR, vP; flat out vec3 vM; flat out vec4 vW;${sh ? '' : ' flat out vec3 vA, vB, vC, vV;'} uniform float uBdF;
+      // The frames are worked out once for each thing in a picture and kept here: rows 0 and 1 for the thing, 2 and 3 for its shadow. First their middle and half of one side, then half the other side and whether there is one: 0 nothing to draw, 1 a frame, 2 the whole picture.
+      // (Each of a frame's six corners did it all again, for a pass that finds what is in front, for the shadows and for the things: on a PC's card that cost more than the frames spared)
+      BD.pR = E.program(HEAD + IN + `uniform sampler2D uState, uSimB; out vec4 o;
 ` + FN + FRAME + `
+void main(){ ivec2 c=ivec2(gl_FragCoord.xy); int id=c.x, n=1; bool sh=c.y>1, nr=false, ok; o=vec4(0.); vec4 a=BT(id,0), R=BT(id,2), P=BT(id,3), f; if(a.w<0.5) return; float r=P.x, L=P.y/r, hy, iy=1./max(SUN_DIR.y,0.15);
+  vec3 ax=bd_qrot(R,vec3(1.,0.,0.)), p0=a.xyz-ax*P.y, p1=a.xyz+ax*P.y;
+  if(sh){ float g=min(sBfW(a.xz),min(sBfW(p0.xz),sBfW(p1.xz))); { vec2 d=SUN_DIR.xz*iy; g=min(g,min(sBfW(p0.xz-d*max(p0.y-g,0.)),sBfW(p1.xz-d*max(p1.y-g,0.)))); }
+    for(int i=0;i<4;i++){ vec3 p=(i&1)==0 ? p0 : p1; if(i>1) p-=SUN_DIR*max(p.y-g,0.)*iy; if(sView(p).z<0.05+2.*r) nr=true; }
+    // (its shade is at most 2.5 of its radius from it, its shadow as wide as itself and the sun's soft edge. The ground there may lie a little lower than where it was looked up:
+    // over a ledge, down to the next step and the one after it, also when only a side of it goes over, or only its far rim)
+    float w=r*(a.w>1.5 ? 0.93 : 0.86); vec2 sd=normalize(vec2(-SUN_DIR.z,SUN_DIR.x)+1e-6); for(int k=0;k<3;k++){ float h=g; for(int i=0;i<45;i++){ vec3 p=a.xyz+ax*(P.y+w)*(0.5*float(i%5)-1.); h=min(h,sBfW(p.xz+sd*w*1.2*float(i/5%3-1)-SUN_DIR.xz*iy*(max(p.y-g,0.)+1.3*w*float(i/15)))); } g=h; }
+    for(int i=0;i<4;i++){ vec3 p=(i&1)==0 ? p0 : p1; float m=2.55*w; if(i>1){ float h=max(p.y-g,0.)+1.5*r; p-=SUN_DIR*h*iy; m=1.12*w+uLt3.x*(h*iy+2.*w); } bdP[i]=vec4(sView(p),m); } n=4; ok=bd_frame(4,0,vec3(0.),vec3(0.),vec3(0.),0.,f,hy); }
+  else { for(int i=0;i<2;i++) if(sView(i==0 ? p0 : p1).z<0.05+2.*r) nr=true; vec3 x=bd_eye(ax);
+    if(a.w>1.5){ float sd=P.w; vec3 A=normalize(vec3(0.5,cos(sd*37.),sin(sd*37.))); // (a log is a bent bar: five discs across it, and the end of its branch)
+      for(int i=0;i<5;i++){ float t=0.5*float(i-2)*(L+0.7)/L; bdP[i]=vec4(sView(a.xyz+r*bd_qrot(R,vec3(t*L,-0.45*(t*t-0.35),-0.3*sin(t*2.3+sd*9.)))),r*(1.15-0.14*t*sign(sd-0.5)*0.93)); }
+      bdP[5]=vec4(sView(a.xyz+r*bd_qrot(R,vec3((fract(sd*5.7)-0.5)*1.2*L,0.,0.)+1.45*A)),0.32*r); n=6; ok=bd_frame(6,5,x,vec3(0.),vec3(0.),0.9*length(uEye-a.xyz)*uFov/uRes.y,f,hy); }
+    else { bdP[0]=vec4(sView(a.xyz),1.13*(r+P.y)); ok=bd_frame(0,0,x*1.13*(r+P.y),bd_eye(bd_qrot(R,vec3(0.,0.753*r,0.))),bd_eye(bd_qrot(R,vec3(0.,0.,1.097*r))),0.,f,hy); } }
+  // (beside the eye or partly behind it no frame holds: then the whole picture, unless it is all behind, or so close that it would hide everything. Up to version 131 a log with one end behind the eye wasn't drawn at all)
+  if(nr) ok=false; if(!ok){ vec3 e=uEye-a.xyz; if(length(e-ax*clamp(dot(e,ax),-P.y,P.y))<0.05+2.*r) return; float z=-1e9; for(int i=0;i<n;i++) z=max(z,bdP[i].z+bdP[i].w); if(z<=0.) return; }
+  o=(c.y&1)==0 ? f : vec4(hy,ok ? 1. : 2.,0.,0.); }`);
+      // sh: 0 the things, 1 their shadows, 2 what is in front. uBdF: 0 the old way, 1 by the frames, 2 the whole picture for each, to see that no frame cuts anything off
+      const VS = sh => HEAD + IN + `
+uniform sampler2D uState, uSimB, uAlb, uFr; flat out vec4 vX, vR, vP;${sh < 2 ? ' flat out vec3 vM; flat out vec4 vW;' : ''}${sh === 1 ? '' : ' flat out vec3 vA, vB, vC;'}${sh ? '' : ' flat out vec3 vV;'} uniform float uBdF;
+` + FN + `
 void main(){
   ${QUAD}
-  int id=gl_VertexID/6; vec2 q=Q[gl_VertexID%6]; vec4 a=BT(id,0); vX=a; vR=BT(id,2); vP=BT(id,3); vM=vec3(0.);
-  vW=vec4(0.); gl_Position=vec4(2.,2.,2.,1.); ${sh ? '' : 'vV=BT(id,1).xyz; vec3 sf=vec3(3.17,7.31,5.53); vA=normalize(a.w>1.5 ? vec3(0.5,cos(vP.w*37.),sin(vP.w*37.)) : fract(sf*(vP.w*9.+0.3))-0.5); vB=normalize(fract(sf*(vP.w*9.+1.67))-0.5); vC=normalize(fract(sf*(vP.w*9.+3.04))-0.5); '}if(a.w<0.5) return;
-  vec3 ax=bd_qrot(vR,vec3(1.,0.,0.)), p0=a.xyz-ax*vP.y, p1=a.xyz+ax*vP.y; float g=sBfW(a.xz); vec2 lo=vec2(1e9), hi=vec2(-1e9); bool nr=false;${sh ? ` g=min(g,min(sBfW(p0.xz),sBfW(p1.xz))); { vec2 d=SUN_DIR.xz/max(SUN_DIR.y,0.15); g=min(g,min(sBfW(p0.xz-d*max(p0.y-g,0.)),sBfW(p1.xz-d*max(p1.y-g,0.)))); }` : ''}
-  for(int i=0;i<${sh ? 4 : 2};i++){ vec3 p=(i&1)==0 ? p0 : p1; if(i>1){ float h=max(p.y-g,0.); p-=vec3(SUN_DIR.x,SUN_DIR.y,SUN_DIR.z)*h/max(SUN_DIR.y,0.15); } vec3 e=sView(p); if(e.z<0.05+2.*vP.x){ if(uBdF<0.5) return; nr=true; continue; } vec2 s=e.xy/e.z; float m=vP.x*${sh ? '2.6' : '(a.w>1.5 ? 1.75 : 1.2)'}/(e.z-vP.x); lo=min(lo,s-m); hi=max(hi,s+m); }
-  ${sh ? '' : `vec4 w0=bd_wat(p0.xz), w1=bd_wat(p1.xz); vW=vec4(w0.x>1e-3/UNIT ? w0.x+w0.w : -1e3,w1.x>1e-3/UNIT ? w1.x+w1.w : -1e3,BT(id,1).w,g);
-  for(int i=0;i<12;i++){ float an=2.39996*float(i); vec3 c=textureLod(uAlb,fract(vec2(0.5)+0.45*sqrt((float(i)+0.5)/12.)*vec2(cos(an),sin(an))),4.).rgb; vM+=c*c/12.; } vM*=clamp(0.13/max(dot(vM,vec3(0.3,0.5,0.2)),1e-3),0.8,2.5);`}
-  vec2 s=mix(lo,hi,q*0.5+0.5), s1; if(uBdF>0.){ float r=vP.x, L=vP.y/r; bool ok=true; int c=1; ${sh ? `
-    // (its shade is at most 2.5 of its radius from it, its shadow as wide as itself and the sun's soft edge. The ground there may lie a little lower than where it was looked up)
-    float w=r*(a.w>1.5 ? 0.93 : 0.86), iy=1./max(SUN_DIR.y,0.15); vec2 sd=normalize(vec2(-SUN_DIR.z,SUN_DIR.x)+1e-6); for(int k=0;k<3;k++){ float h=g; for(int i=0;i<45;i++){ vec3 p=a.xyz+ax*(vP.y+w)*(0.5*float(i%5)-1.); h=min(h,sBfW(p.xz+sd*w*1.2*float(i/5%3-1)-SUN_DIR.xz*iy*(max(p.y-g,0.)+1.3*w*float(i/15)))); } g=h; } /* (over a ledge, down to the next step and the one after it, also when only a side of it goes over, or only its far rim) */ for(int i=0;i<4;i++){ vec3 p=(i&1)==0 ? p0 : p1; float m=2.55*w; if(i>1){ float h=max(p.y-g,0.)+1.5*r; p-=SUN_DIR*h*iy; m=1.12*w+uLt3.x*(h*iy+2.*w); } bdP[i]=vec4(sView(p),m); } c=4; ok=bd_frame(q,4,0,vec3(0.),vec3(0.),vec3(0.),0.,s1);` : `vec3 x=bd_eye(ax);
-    if(a.w>1.5){ float sd=vP.w; // (a log is a bent bar: five discs across it, and the end of its branch)
-      for(int i=0;i<5;i++){ float t=0.5*float(i-2)*(L+0.7)/L; bdP[i]=vec4(sView(a.xyz+r*bd_qrot(vR,vec3(t*L,-0.45*(t*t-0.35),-0.3*sin(t*2.3+sd*9.)))),r*(1.15-0.14*t*sign(sd-0.5)*0.93)); }
-      bdP[5]=vec4(sView(a.xyz+r*bd_qrot(vR,vec3((fract(sd*5.7)-0.5)*1.2*L,0.,0.)+1.45*vA)),0.32*r); c=6; ok=bd_frame(q,6,5,x,vec3(0.),vec3(0.),0.9*length(uEye-a.xyz)*uFov/uRes.y,s1); }
-    else { bdP[0]=vec4(sView(a.xyz),1.13*(r+vP.y)); ok=bd_frame(q,0,0,x*1.13*(r+vP.y),bd_eye(bd_qrot(vR,vec3(0.,0.753*r,0.))),bd_eye(bd_qrot(vR,vec3(0.,0.,1.097*r))),0.,s1); }`}
-    // (beside the eye or partly behind it no frame holds: then the whole picture, unless it is all behind, or so close that it would hide everything. Up to version 131 a log with one end behind the eye wasn't drawn at all)
-    if(nr) ok=false; if(ok) s=s1; if(!ok || uBdF>1.5) s=0.5*uFov*q*vec2(uRes.x/uRes.y,1.); /* (2: always, to see that no frame cuts anything off) */
-    if(!ok){ vec3 o=uEye-a.xyz; if(length(o-ax*clamp(dot(o,ax),-vP.y,vP.y))<0.05+2.*vP.x) return; float z=-1e9; for(int i=0;i<c;i++) z=max(z,bdP[i].z+bdP[i].w); if(z<=0.) return; } }
-  gl_Position=vec4(s.x/uFov*2.*uRes.y/uRes.x,s.y/uFov*2.,${sh ? '-1.' : '0.'},1.); // (the shadow is laid over the picture, whatever its depth; its box reaches the lowest ground it can fall on)
+  int id=gl_VertexID/6; vec2 q=Q[gl_VertexID%6]; vec4 a=BT(id,0); vX=a; vR=BT(id,2); vP=BT(id,3); ${sh < 2 ? 'vM=vec3(0.); vW=vec4(0.);' : ''} gl_Position=vec4(2.,2.,2.,1.);
+  ${sh === 1 ? '' : `${sh ? '' : 'vV=BT(id,1).xyz; '}vec3 sf=vec3(3.17,7.31,5.53); vA=normalize(a.w>1.5 ? vec3(0.5,cos(vP.w*37.),sin(vP.w*37.)) : fract(sf*(vP.w*9.+0.3))-0.5); vB=normalize(fract(sf*(vP.w*9.+1.67))-0.5); vC=normalize(fract(sf*(vP.w*9.+3.04))-0.5); `}if(a.w<0.5) return; vec2 s;
+  if(uBdF>0.){ vec4 f=texelFetch(uFr,ivec2(id,${sh === 1 ? 2 : 0}),0), h=texelFetch(uFr,ivec2(id,${sh === 1 ? 3 : 1}),0); if(h.y<0.5) return; s=h.y>1.5 || uBdF>1.5 ? 0.5*uFov*q*vec2(uRes.x/uRes.y,1.) : f.xy+f.zw*q.x+normalize(vec2(-f.w,f.z))*h.x*q.y; }${sh > 1 ? ' else return;' : `
+  vec3 ax=bd_qrot(vR,vec3(1.,0.,0.)), p0=a.xyz-ax*vP.y, p1=a.xyz+ax*vP.y;${sh ? '' : ' float g=sBfW(a.xz);'}
+  if(uBdF<=0.){ vec2 lo=vec2(1e9), hi=vec2(-1e9);${sh ? ` float g=min(sBfW(a.xz),min(sBfW(p0.xz),sBfW(p1.xz))); { vec2 d=SUN_DIR.xz/max(SUN_DIR.y,0.15); g=min(g,min(sBfW(p0.xz-d*max(p0.y-g,0.)),sBfW(p1.xz-d*max(p1.y-g,0.)))); }` : ''}
+    for(int i=0;i<${sh ? 4 : 2};i++){ vec3 p=(i&1)==0 ? p0 : p1;${sh ? ' if(i>1) p-=SUN_DIR*max(p.y-g,0.)/max(SUN_DIR.y,0.15);' : ''} vec3 e=sView(p); if(e.z<0.05+2.*vP.x) return; vec2 c=e.xy/e.z; float m=vP.x*${sh ? '2.6' : '(a.w>1.5 ? 1.75 : 1.2)'}/(e.z-vP.x); lo=min(lo,c-m); hi=max(hi,c+m); }
+    s=mix(lo,hi,q*0.5+0.5); }${sh ? '' : `
+  vec4 w0=bd_wat(p0.xz), w1=bd_wat(p1.xz); vW=vec4(w0.x>1e-3/UNIT ? w0.x+w0.w : -1e3,w1.x>1e-3/UNIT ? w1.x+w1.w : -1e3,BT(id,1).w,g);
+  for(int i=0;i<12;i++){ float an=2.39996*float(i); vec3 c=textureLod(uAlb,fract(vec2(0.5)+0.45*sqrt((float(i)+0.5)/12.)*vec2(cos(an),sin(an))),4.).rgb; vM+=c*c/12.; } vM*=clamp(0.13/max(dot(vM,vec3(0.3,0.5,0.2)),1e-3),0.8,2.5);`}`}
+  gl_Position=vec4(s.x/uFov*2.*uRes.y/uRes.x,s.y/uFov*2.,${sh === 1 ? '-1.' : '0.'},1.); // (the shadow is laid over the picture, whatever its depth; its box reaches the lowest ground it can fall on)
 }`;
       // What surely is a part of the thing, a little within its surface, without the noise that makes its bark: drawn first at half the size, the nearest of all things in each dot. Then no other is looked for behind it.
       // (Of the dots of a heap that were worked out in full, more than half lay behind another stone.) Drawn in by one dot of the picture, so that what one dot sees holds for the four round it
-      BD.pH = E.program(HEAD + `flat in vec4 vX, vR, vP; flat in vec3 vM, vA, vB, vC, vV; flat in vec4 vW; out vec4 o;
+      BD.pH = E.program(HEAD + `flat in vec4 vX, vR, vP; flat in vec3 vA, vB, vC; out vec4 o;
 vec3 bd_qrot(vec4 q, vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); }
 void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r, sd=vP.w; vec4 qi=vec4(-vR.xyz,vR.w); vec3 ro=bd_qrot(qi,uEye-vX.xyz)/r, d=bd_qrot(qi,rd); float e=0.5*(length(ro)+L+1.)*uFov/uRes.y, t, t1; /* (a dot at its far end) */
   if(vX.w<1.5){ vec3 k=vec3(1./(1.+L),1.5,1.03), c=ro*k, a=d*k; float R=0.86-1.5*e, A=dot(a,a), B=dot(a,c), E=B*B-A*(dot(c,c)-R*R); if(R<=0. || E<0.) discard; E=sqrt(E); t=(-B-E)/A; t1=(-B+E)/A;
@@ -3841,7 +3855,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r, sd=vP.w; vec
     n+=vec3(n.x<0. ? -1e-5 : 1e-5,n.y<0. ? -1e-5 : 1e-5,n.z<0. ? -1e-5 : 1e-5); h/=n; vec3 i=vec3(n.x<0. ? h.x : -1e9,n.y<0. ? h.y : -1e9,n.z<0. ? h.z : -1e9), j=vec3(n.x<0. ? 1e9 : h.x,n.y<0. ? 1e9 : h.y,n.z<0. ? 1e9 : h.z); t=max(t,max(i.x,max(i.y,i.z))); t1=min(t1,min(j.x,min(j.y,j.z))); if(t>=t1 || t<=0.) discard; }
   else { float b=dot(ro,d), R=L+1.4, D=b*b-dot(ro,ro)+R*R; if(D<0.) discard; D=sqrt(D); t=max(-b-D,0.); t1=-b+D; bool hit=false; float w=0.14*sign(sd-0.5);
     for(int i=0;i<8;i++){ vec3 p=ro+d*t; float s=p.x/L, l=max(length(p.yz+vec2(0.45*(s*s-0.35),0.3*sin(s*2.3+sd*9.)))-0.93*(1.-w*s)+0.13+e,abs(p.x)-L-0.12+e); if(l<0.02){ hit=true; break; } t+=0.92*l; if(t>t1) break; } if(!hit) discard; }
-  o=vec4(t*r); }`, VS(0));
+  o=vec4(t*r); }`, VS(2));
       BD.pS = E.program(HEAD + `flat in vec4 vX, vR, vP; flat in vec3 vM; flat in vec4 vW; out vec4 o; uniform sampler2D uG;
 ` + `vec3 bd_qrot(vec4 q, vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); }` + `
 void main(){ float t=texelFetch(uG,ivec2(gl_FragCoord.xy),0).a; vec3 P=uEye+sRay(gl_FragCoord.xy)*t, ax=bd_qrot(vR,vec3(1.,0.,0.)), w=P-vX.xyz; float r=vP.x*(vX.w>1.5 ? 0.93 : 0.86), hl=vP.y, b=dot(SUN_DIR,ax), d=dot(SUN_DIR,w), e=dot(ax,w);
@@ -3870,12 +3884,12 @@ float bd_sun(vec3 P){ vec2 u=sMapUV(P.xz); float k=sMapIn(u); if(k<=0.) return 1
   for(int i=0;i<6;i++){ float a=float(i)*2.3999632+0.6; vec2 q=u*vec2(S)+vec2(cos(a),sin(a))*sqrt((float(i)+0.5)/6.)*r-0.5, f=fract(q); ivec2 c=ivec2(floor(q));
     for(int j=0;j<4;j++){ ivec2 e=ivec2(j&1,j>>1); vec2 h=texelFetch(uSunH,clamp(c+e,ivec2(0),S-1),0).rg; s+=(e.x>0 ? f.x : 1.-f.x)*(e.y>0 ? f.y : 1.-f.y)*(1.-smoothstep(0.,max(2.*h.g*uLt3.x,0.6*uLt3.y),h.r-P.y-0.35*uLt3.y)); } }
   return mix(1.,s/6.,k); }
-uniform sampler2D uG, uHul; uniform float uHuK; // (uHul: the nearest thing there surely is at each four dots, uHuK 0 without it)
+uniform sampler2D uG, uHul; uniform float uHuK; // (uHul: the nearest thing there surely is at each four dots. uHuK: 0 the old way, 1 without it, 2 with it)
 float bd_sd(vec3 p){ return vX.w>1.5 ? bd_wood(p,vP.y/vP.x,vP.w)*0.8 : bd_stone(p,vP.y/vP.x,vP.w); }
 void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4(-vR.xyz,vR.w); vec3 ro=bd_qrot(qi,uEye-vX.xyz)/r, d=bd_qrot(qi,rd); float R=L+1.75, b=dot(ro,d), D=b*b-dot(ro,ro)+R*R; if(D<0.) discard; D=sqrt(D); float t=max(-b-D,0.), t1=-b+D;
   { vec2 a=d.yz, c=ro.yz; float A=max(dot(a,a),1e-6), B=dot(a,c), C=dot(c,c)-1.75*1.75, E=B*B-A*C; if(E<0.) discard; E=sqrt(E); t=max(t,(-B-E)/A); t1=min(t1,(-B+E)/A); } // (the round bar round it)
   if(vX.w<1.5){ vec3 k=vec3(1./(1.+L),1.5,1.03), c=ro*k, a=d*k; float A=dot(a,a), B=dot(a,c), E=B*B-A*(dot(c,c)-1.27); if(E<0.) discard; E=sqrt(E); t=max(t,(-B-E)/A); t1=min(t1,(-B+E)/A); } // (a stone lies wholly within 1.125 of its middle, measured as it is stretched: most dots beside it are done here)
-  if(uHuK>0.){ float h=min(texelFetch(uG,ivec2(gl_FragCoord.xy),0).a,texelFetch(uHul,ivec2(gl_FragCoord.xy)/2,0).x)*1.003+0.001/UNIT; t1=min(t1,h/r); if(t>t1) discard; } // (behind the ground or another thing it isn't looked for)
+  if(uHuK>0.){ float h=texelFetch(uG,ivec2(gl_FragCoord.xy),0).a; if(uHuK>1.) h=min(h,texelFetch(uHul,ivec2(gl_FragCoord.xy)/2,0).x); h=h*1.003+0.001/UNIT; t1=min(t1,h/r); if(t>t1) discard; } // (behind the ground or another thing it isn't looked for)
   float px=length(ro)*uFov/uRes.y, e=max(0.004,0.7*px); bool hit=false; for(int i=0;i<200;i++){ float s=bd_sd(ro+d*t); if(s<e){ hit=true; break; } t+=max(s,0.6*e); if(t>t1) break; } if(!hit) discard;
   vec3 p=ro+d*t, n; { float h=max(0.02,1.5*px); vec2 k=vec2(1.,-1.); n=normalize(k.xyy*bd_sd(p+k.xyy*h)+k.yyx*bd_sd(p+k.yyx*h)+k.yxy*bd_sd(p+k.yxy*h)+k.xxx*bd_sd(p+k.xxx*h)); }
   float T=t*r; vec3 P=uEye+rd*T, N=bd_qrot(vR,n), al; float sd=vP.w; bool wood=vX.w>1.5;
@@ -3912,7 +3926,10 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
       // out of the picture now: such a thing may make room for a new one
       BD.hidden = b => !!b.b && !!from && !inView(from)(b);
       let hul = null; const hullOf = () => { const w = Math.ceil(E.hd.w / 2), h = Math.ceil(E.hd.h / 2); if (!hul || hul.w !== w || hul.h !== h) { if (hul) E.free(hul); hul = E.tex(w, h, { fmt: 'r16f', nearest: true }); } return hul; };
-      BD.draw = (U, G) => { const k = window.BD_HULL === 0 ? 0 : window.BD_HULL === 2 ? 2 : 1, V = Object.assign({}, U, ST(0), { uG: G, uAlb: L.alb, uTk: L.tkTex(), uAir: L.airTex(), uRip: S.rip ? S.rip.a : wavOn ? S.wv.a : rip0, uRipN: S.rip && K.rip > 0 ? (RG ? K.rgS ?? 1 : 1) : wavOn ? K.wv : 0, uWsh: K.wsh, uWRs: L.rise(), uBdF: k, uHuK: k === 1 ? 1 : 0, uHul: hullOf() }), c = 6 * Math.max(1, BD.n); if (k === 1) E.draw({ p: BD.pH, U: Object.assign({}, V, { uRes: [U.uRes[0] / 2, U.uRes[1] / 2] }), count: c, target: hul, clear: [6e4, 6e4, 6e4, 6e4], blend: 'min' }); E.draw({ p: BD.pS, U: V, count: c, target: E.hd, depth: 'less', blend: 'premul' }); E.draw({ p: BD.pB, U: V, count: c, target: E.hd, depth: 'less', depthWrite: true }); };
+      const frames = E.tex(BD.max, 4, { nearest: true });
+      BD.draw = (U, G) => { const k = window.BD_HULL === 0 ? 0 : window.BD_HULL === 2 ? 2 : 1, V = Object.assign({}, U, ST(0), { uG: G, uAlb: L.alb, uTk: L.tkTex(), uAir: L.airTex(), uRip: S.rip ? S.rip.a : wavOn ? S.wv.a : rip0, uRipN: S.rip && K.rip > 0 ? (RG ? K.rgS ?? 1 : 1) : wavOn ? K.wv : 0, uWsh: K.wsh, uWRs: L.rise(), uBdF: k, uHuK: k === 1 ? 2 : 0, uHul: hullOf(), uFr: frames }), c = 6 * Math.max(1, BD.n);
+        if (k) E.draw({ p: BD.pR, U: V, target: frames, early: true }); if (k === 1) E.draw({ p: BD.pH, U: Object.assign({}, V, { uRes: [U.uRes[0] / 2, U.uRes[1] / 2] }), count: c, target: hul, clear: [6e4, 6e4, 6e4, 6e4], blend: 'min' });
+        E.draw({ p: BD.pS, U: V, count: c, target: E.hd, depth: 'less', blend: 'premul' }); E.draw({ p: BD.pB, U: V, count: c, target: E.hd, depth: 'less', depthWrite: true }); };
       // made with the scene's first picture, out of sight
       if (SPL) { const w0 = SPL.warm; SPL.warm = (U, G) => { w0(U, G); if (BD.n) return; BD.warm(); BD.n = 1; react(0); white(0); BD.n = 0; BD.draw(U, G); }; } }
     S.step = function (dt) {

@@ -198,12 +198,15 @@ as it does with triangles. In a heap of 20 logs and 120 pebbles in Ledge falls t
 
 - **A tight frame round each** (`FRAME`): the smallest of eight rectangles, each turned a little further. The upright one round a log that lay askew was four times as big as the log. Beside the eye, or with one end behind it, no such
   frame holds: there it is the whole picture. (Up to version 131 such a log wasn't drawn at all, and stones close to the eye lost dots at their rims.) Nearer than twice its radius it is left out, or it would hide everything.
+  Each frame is worked out once a picture, by a small pass of its own (`BD.pR`, a table of 256 x 4 dots: two rows for the things, two for their shadows), and the corners read it there. Worked out in the corners it was done
+  twelve times over, six corners in two passes, and a shadow's frame looks the ground up 135 times.
 - **What is in front** (`BD.pH`, half the picture's size, blend `min`): the nearest thing there surely is in each four dots, from a simple shape a little inside each stone and log, without the noise that makes bark. The search
   stops there, or at the ground. The shape is drawn in by one dot, so that it holds for all four.
 - **No search for the sun** (`bd_sun`, 24 look-ups) where a side faces away from it and nothing wet could glint.
 
 Together 0.44 of the picture is worked out in full instead of 0.87, with half the steps along the rays (counted at 720 x 1384 with the same search in C). A software graphics card, with a looser pile that covers 0.15 of a picture
-of 360 x 692, drew the stones and logs in 0.64 of the time. Their shadows took as long as before, for the frames now reach round the whole shadow, so the three passes together took 0.70 to 0.77. Not timed on a phone yet.
+of 360 x 692, drew the stones and logs in 0.64 of the time. Their shadows took as long as before, for the frames now reach round the whole shadow, so the three passes together took 0.70 to 0.77. A big desktop card saw it the other way
+round: with the frames still worked out in the corners the new way cost it 0.12 ms more in a picture of 1.20 ms, 0.065 of that for the shadows' frames and 0.06 for the things'. Not timed on a phone yet.
 
 `window.BD_HULL = 0`, also while the page runs, goes back to the old way. `window.BD_HULL = 2` puts a frame as large as the picture round each and looks for all of them: nothing can be cut off, so a new shape can be
 checked against it, best from many places among the things. That found two faults that the views of the scenes did not show:
@@ -211,6 +214,9 @@ checked against it, best from many places among the things. That found two fault
 - The search stops a dot's width before it touches, a dot as large as it is at the thing's middle. So the near end of a long log is drawn wider than the log and needs a wider frame.
 - Where a ray creeps along a surface the search gave up after 44 steps, and what lay behind was already taken for hidden: a hole at the rim. It may now take 200. From 48 places among the things, 2,734 dots of 12 million
   were lost with 44 steps, 23 with 128 and none with 200, for 0.8% more steps in all.
+
+One difference is left, at the edge of a ledge with a stone behind it. The kept ground is a mean over several slightly shifted pictures, so at such a dot its distance may be the ledge's while its depth lies beyond. The stone was
+drawn over the dot; now the dot keeps the ledge's edge. That is 3 dots of 111,000 with 58 things in Small creek.
 
 The old frames also cut off some shadows where a ledge steps down: 282 dots of a picture of 360 x 692 were off by more than 0.01, the worst by 0.41. The new ones look for lower ground along the whole shadow and a little
 beyond it, for a pebble at a ledge's edge throws only the rim of its shadow onto the step below. None is off by more than 0.0005 now.
