@@ -756,7 +756,9 @@ Under Rock slide's back slab dark wet streaks stood side by side like the teeth 
 single row of cells, so each cell drew its own level as one straight bar down the face. On faces steeper than about 60 degrees the place that is looked up now wanders by up to two cells with the height (`gStp` in `sWet`), and the bars are uneven stains, as
 on film 128640's wet wall.
 The first version of this wandering used four of the common noises and made the ground's shader 2.7 % longer in every scene, which a PC pays for when a scene first opens. It now asks once for each size and gets both
-directions out of the same whole numbers (`nI3b` in `E.GLSL_WHOLE`), and so do the ragged edges of wet rock (`nI3`). Three quarters of the ground's shader, written out in full, is random numbers of the older kind.
+directions out of the same whole numbers (`nI3b` in `E.GLSL_WHOLE`), and so do the ragged edges of wet rock (`nI3`). Three quarters of the ground's shader, written out in full, was random numbers of the older kind.
+Since v133 all of the ground's patterns come from whole numbers, and its text is a third to a half shorter. On a PC with an empty browser profile that made Garden falls stand after 10.2 to 10.4 s in place of 11.8 to 12.2,
+Rock slide after 10.9 in place of 12.4, and turning the view 3 to 12 % cheaper in every scene that was timed but Desk fountain, whose crowded threads of falling water cost more.
 
 ## Worn gneiss with a notch: Rock slide's rock (v131)
 
