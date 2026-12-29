@@ -3559,10 +3559,16 @@ void main(){
   int id=gl_VertexID/${WM.q * WM.q}, e=gl_VertexID-id*${WM.q * WM.q}; ivec2 c=ivec2(id%uPW.x, id/uPW.x); gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=1.; vC=0.;
   vec4 p=texelFetch(uPos,c,0), v=texelFetch(uVel,c,0);
   if(p.w<=0.) return; // (every kind: strands, torn-off drops and the drops their landings throw)
-  for(int k=1;k<=5;k++){ float t=uWk.x*float(k)/5.; vec3 r=p.xyz+v.xyz*t; r.y-=4.905*t*t;
+  float t0=0., t1=0.; ivec2 n=ivec2(0); float h=0.; bool hit=false;
+  for(int k=1;k<=8;k++){ float t= hit ? 0.5*(t0+t1) : uWk.x*float(k)/5.; if(!hit && k>5) return; vec3 r=p.xyz+v.xyz*t; r.y-=4.905*t*t;
     vec2 u=r.xz/uDomain; if(u.x<0. || u.y<0. || u.x>=1. || u.y>=1.) return;
-    ivec2 n=ivec2(u*uSN); float h=texelFetch(uState,n,0).x;
-    if(r.y<=texelFetch(uSimB,n,0).r+h){ if(h<=uWk.z){ n+=ivec2(e%${WM.q},e/${WM.q})-${WM.q >> 1}; vC=1.; gl_Position=vec4((vec2(n)+0.5)/uSN*2.-1.,0.,1.); } return; } }
+    ivec2 m=ivec2(u*uSN); float hm=texelFetch(uState,m,0).x;
+    if(r.y<=texelFetch(uSimB,m,0).r+hm){ hit=true; t1=t; n=m; h=hm; } else t0=t; } // (where it lands, then up to three halvings to find the place: in a quarter of a second it flies half a metre)
+  if(!hit || h>uWk.z) return;
+  // ((v133) a drop that lives shorter than the time to the next look was mostly born and gone between two looks, and at 15 pictures a second the stones beside a fall stayed dry. Those that are seen stand for the others: of drops
+  // that live L seconds, a look every T finds the share L / T)
+  float kd=floor(v.w/10.), lf=(kd<0.5 ? 2. : kd<1.5 ? 1. : 0.8)-p.w+t1; vC=clamp(uWk.x/max(lf,1e-3),1.,8.);
+  n+=ivec2(e%${WM.q},e/${WM.q})-${WM.q >> 1}; gl_Position=vec4((vec2(n)+0.5)/uSN*2.-1.,0.,1.);
 }`);
       // (every fourth picture on a phone, every second on a computer; what a look ahead covers is the time to the next one)
       WM.step = dt => { WM.t += dt; WM.now += dt; const ev = window.LOWRES ? 4 : 2; if (++WM.n % ev) return;
