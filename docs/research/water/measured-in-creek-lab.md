@@ -82,6 +82,22 @@
 - **Failed:** to ask for the thickness of the sheet where it is drawn. It gets thinner as it falls, and the left half of Ledge falls stayed glass; what counts is its thickness at the edge.
 - **From the very edge on:** the first setting let the white begin after 0.5 to 1.5 turns of those eddies, and a glassy band hung under the lip. In gorge-ledge a quarter of the sheet is white in the first tenth of
   the fall. The eddies don't have to grow there, they arrive fully grown; 0.15 to 0.7 turns (`und: [1, 0.15, 0.7]`) looks like the film.
+- **Only as far as the rock has stirred it** (`undA`, for version 134; 0: all sheets are torn through, as before). At 2 L/s Dribbly stream's fall was a stiff white pillar; in 57400, and in the owner's words about version 110, such a fall
+  is half grey: glass with white strings. What differs is the run-up. In critical depths and critical speeds, six depths up the stream from the lip (middle values):
+
+  | Scene | flow, L/s | depth | speed |
+  |---|---|---|---|
+  | Dribbly stream | 2 | 4.4 | 0.05 |
+  | Dribbly stream | 0.5 | 3.6 | 0.12 |
+  | Ledge falls | 78 | 3.3 | 0.23 |
+  | Ledge falls | 312 | 2.8 | 0.49 |
+  | Forest creek | 15 | 2.8 | 0.36 |
+  | Garden falls | 34 | 0.7 | 0.71 |
+  | Small creek | 40, 160 | 1.0, 1.3 | 1.1, 1.3 |
+  | Rock shoals | 120, 480 | 1.4, 0.7 | 1.2, 1.1 |
+
+  Rock at the edge stirs only the lowest 0.053 of its run-up (at least 15 cm, or four depths), which is 0.37 of the sheet at Dribbly stream and 0.3 of a thick one. A sheet off a still pool is torn by that share, one that brings
+  its own turbulence (twice that of calm water and more) all through. Both numbers were in the rule for clear sheets already.
 - **The clear glass above that, at 312 L/s** (after v132) is not the sheet but the pool's own surface, which bends down over the edge for about 16 cm before the falling pieces take over. In 358693 the water comes to its edge off a
   rapid and is torn from there on. Ours has crossed 2.5 m of pool: 29 cm deep at 0.7 m/s, 15 cm at 1.9 m/s on the edge, and the solver's map of eddies is empty there. **Tried, no visible change:** the eddies the water brings along tear the
   sheet, and tear the surface where it curves down so fast that nothing presses on it (gravity less V² times the curvature). Both rules are sound but had nothing to work with: what a fall that lands stirs up isn't in that map, only
