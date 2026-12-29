@@ -3877,11 +3877,11 @@ uniform sampler2D uSpM, uSpS, uState, uSimB; uniform vec4 uSp, uSq; // uSq: time
 #define SP_JR ${SPL.JR}
 #define SP_JA ${SPL.JA}
 vec3 spAt(vec3 o0, vec3 w, float t){ float k=0.5*sqrt(UNIT), e=(1.-exp(-k*t))/k; return o0+vec3(w.x*e,(w.y+9.81/k)*e-9.81*t/k,w.z*e); }
-vec4 gM; float gR, gU, gS, gT, gD, gJ, gA, gB; // what it fell into; the rock's radius and speed; the time a wave takes over it; how long the crown is thrown; the depth in radii, capped
-bool spSet(){ gM=texelFetch(uSpM,ivec2(0),0); gA=texelFetch(uSpM,ivec2(1,0),0).x; gR=uSp.z; gU=uSp.w; gB=smoothstep(0.1,0.4,gR*UNIT); gS=sqrt(gR/9.81); gD=clamp(gM.x/(0.6*gR),0.,1.); gT=mix(0.6,1.2,gD)*gS; gJ=mix(0.8,1.15,smoothstep(0.02,0.12,gR*UNIT)); return gM.x*UNIT>=0.002; }
+vec4 gM; float gR, gU, gS, gT, gD, gJ, gA, gB, gK; // gK: ((v138) shallow water under a large round stone is squeezed out faster than the stone falls: when it has gone through the depth h, the ring where it touches runs outwards at U sqrt(R / 2h)); what it fell into; the rock's radius and speed; the time a wave takes over it; how long the crown is thrown; the depth in radii, capped
+bool spSet(){ gM=texelFetch(uSpM,ivec2(0),0); gA=texelFetch(uSpM,ivec2(1,0),0).x; gR=uSp.z; gU=uSp.w; gB=smoothstep(0.1,0.4,gR*UNIT); gK=mix(1.,clamp(sqrt(0.5*gR/max(gM.x,1e-4)),1.,1.8),gB); gS=sqrt(gR/9.81); gD=clamp(gM.x/(0.6*gR),0.,1.); gT=mix(0.6,1.2,gD)*gS; gJ=mix(0.8,1.15,smoothstep(0.02,0.12,gR*UNIT)); return gM.x*UNIT>=0.002; }
 // the crown's speed and start at angle az (one side a little higher than the other; its edge in fingers), x
 vec3 crW(vec2 e, float x, float j, out vec3 o0){ float lf=noise3(vec3(e*1.1+uSq.y*40.,7.3))-0.5, fg=noise3(vec3(e*5.5+uSq.y*40.,3.1))-0.5, f2=noise3(vec3(e*14.+uSq.y*40.,5.7))-0.5;
-  float q=0.4*fg+0.5*f2, sp=gU*mix(0.72,1.,smoothstep(0.02,0.12,gR*UNIT))*(0.97-0.62*x)*(1.+0.2*lf)*(1.+exp(-6.*x)*q/(1.+3.5*abs(q))), el=mix(0.4+0.4*x,0.95+0.42*x,gD)+j;
+  float q=0.4*fg+0.5*f2, sp=gU*mix(0.72,1.,smoothstep(0.02,0.12,gR*UNIT))*gK*(0.97-0.62*x)*(1.+0.2*lf)*(1.+exp(-6.*x)*q/(1.+3.5*abs(q))), el=mix(0.4+0.15*gB+0.4*x,0.95+0.42*x,gD)+j;
   o0=vec3(uSp.xy+e*gR*(0.85+0.75*sqrt(x)),gM.y).xzy; return vec3(e.x*cos(el),sin(el),e.y*cos(el))*sp+0.6*vec3(gM.z,0.,gM.w); }
 float jD(){ return smoothstep(0.35,1.,(gM.x-0.7*uSq.z)/gR)*(1.-smoothstep(0.3,0.7,gA)); } // (a jet needs the hollow to close over the rock, evenly from all sides: not in the froth under a fall)
 `;
@@ -3967,7 +3967,7 @@ void main(){ ${QUAD}
       const spA = () => ({ uSp: [SPL.x, SPL.z, SPL.R, SPL.U], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow }), aim = (x, z, r, hi) => { SPL.x = x; SPL.z = z; SPL.R = 0.75 * r; const u = cfg.unit || 1, H = (hi > 0 ? hi : Math.max(Math.min(0.5, 0.1 + 4 * r * u), Math.min(1.6 * r * u, 1.2))) / u; /* ((v138) from more than its own height, or a boulder was in the air for a quarter of a second only; hi: metres, for a film that lets it come in from above the picture */ SPL.H = H; SPL.U = Math.sqrt(19.62 * H); E.pass(SPL.pM, Object.assign({ uState: L.state.a, uSimB: L.simB, uAir: L.air ? L.air.a : L.simB, uAo: L.air ? 1 : 0 }, spA()), SPL.m); E.pass(SPL.pMs, Object.assign({ uState: L.state.a, uSimB: L.simB, uSpM: SPL.m }, spA()), SPL.ms); };
       // S.drop: the rock let go, seen until it arrives (how long that takes, in the scene's seconds); S.splash(..., bake): it arrives; bake raises the ground
       SPL.drop = (x, z, r, a, sd, hi) => { SPL.hi = hi; aim(x, z, r, hi); L.rockShape(x, z, r, sd); SPL.fall = { t: L.time, r, a }; return Math.sqrt(2 * SPL.H / 9.81); };
-      SPL.land = (x, z, r, a, sd, bake) => { SPL.fall = null; aim(x, z, r, SPL.hi); SPL.hi = 0; bake(); SPL.sd = sd; SPL.a = a; SPL.t0 = L.time; SPL.end = L.time + 2.2 * SPL.U / 9.81 + 3 * Math.sqrt(SPL.R / 9.81);
+      SPL.land = (x, z, r, a, sd, bake) => { SPL.fall = null; aim(x, z, r, SPL.hi); SPL.hi = 0; bake(); SPL.sd = sd; SPL.a = a; SPL.t0 = L.time; SPL.end = L.time + 3 * SPL.U / 9.81 + 3 * Math.sqrt(SPL.R / 9.81);
         L.splash(x, z, r, SPL.U, K.spP, SPL.m); S.stir(x, z, 0.8 * r, K.mudR * r, 1); // ((v104) it stirs the bed up. (v132) By how much, see mudR)
        
         if (SPL.pW && K.spW > 0) { E.pass(SPL.pW, Object.assign({ uWv: S.wv.a, uState: L.state.a, uSimB: L.simB, uSpM: SPL.m, uSN: [SW, SH], uSpK: 0.5 * K.spW }, spA()), S.wv.b); S.wv.swap(); }
