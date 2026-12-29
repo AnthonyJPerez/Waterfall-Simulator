@@ -590,6 +590,12 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **Between its white a chute is grey, not bare rock.** White / grey / clear in the upper and lower half: 128640 6/48/47 and 9/53/38; Rock slide in version 115 11/28/61 and 15/30/56. The
   grey is a veil of bubbles too fine to see one by one. It hides what lies under it by 1.5 (1 − g) / D for each metre of air, g the light's forward share and D the bubble: 45 for 4.5 mm
   (`shn`, third number). With it Rock slide has 13/40/47 and 15/35/50. At 90 it is milk with clean edges.
+- **Deep water that leaves an edge stays thick** (`chA`, for version 135; second number 0: as before). Before Rock slide's main lip, at 160 L/s, the water shoots off at 2 to 2.5 m/s, 8 to 13 cm deep and 60% air. The
+  next cell of the map lies on the step below and is nearly dry, so the depth looked up fell to a few millimetres across one cell, and the drawing saw a clear film there: a smooth dark hump like glass, beside white water
+  with no more bubbles in it. Now the depth at an edge is what comes over it, less what it gains in speed on its way down (U h is kept, U² + 2 g z). Only the bubbles of water that shoots down rock are read that way.
+- **A dense veil of bubbles has light** (`chA`, first number 0: as before). A slide's veil was painted with the light of thin foam, 0.16 of full white, whatever hid behind it. From about half hidden on it is now drawn as the
+  cloud of bubbles it is, with that cloud's light. On the slab, 2 to 3.4 cm deep, the veil hides 0.25 to 0.4 and stays as it was. Either number alone leaves the hump dark. **Failed:** drawing the bubbles that the upper
+  fall drives into that water as well. At the hump the slide's own air is already nearly all there is.
 - **Rock slide as computed:** 2.0 to 3.4 cm deep, 2.0 to 3.3 m/s, Froude 4 to 7.6 at 40 L/s; 1.1 to 2.5 cm and 1.7 to 2.9 m/s at 20.
 - **Thin fast water is dimpled all over,** 2 to 2.5 cm from dimple to dimple, glints gone within a frame (128640, 9722029). The eddies lift the surface by q² / (2 (g + σk²/ρ)), q a tenth of
   the water's speed (Brocchini and Peregrine 2001). Grain fixed to the stone made glints that stood still: 4.3 times likelier than chance to come again, on film 1.6 to 3.0.
