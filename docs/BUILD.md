@@ -38,6 +38,7 @@ To add a script, write the file and name it in `src/main.js`. What other files u
 | `npm run looks` | measures each scene's picture and says what moved since the last release, and which known fault is back (see "Checking the look") | Chrome, Playwright, kept water; naga for changed shaders |
 | `npm run same` | runs each scene twice and says at which step, and in what, the two part | as above |
 | `npm run water` | fills scenes and keeps their running water for the two above | as above |
+| `npm run thumbs` | takes the picture of each scene for the picker, into `assets/thumbs/` (see "The controls") | a real graphics card, Chrome, Playwright |
 | `npm run newest` | every library and outside tool, our version and the newest one; fails when there is a new one that nobody has looked at | network, git, curl |
 
 `npm ci` fetches the packages, Playwright among them. `CREEK_CHROME` names another Chrome, `CREEK_GPU=hw` uses the real graphics card (the default on
@@ -231,6 +232,9 @@ programs that were drawn in the water's turn. A chip adds the landings up in any
 - **No blur behind the panels on a phone** (`--glass`): the chip would blur the running water behind them anew for each picture. The panels are darker there instead.
 - **A button's words are its last child**, beside its picture. Set `b.lastElementChild.textContent`, not the button's own text, or the picture goes.
 - The page's own screenshot can't show the water without a graphics card, but the controls can be looked at by themselves in any browser.
+
+**The scenes' pictures** (`assets/thumbs/`) are the scenes' own upright opening views. When scenes have changed, `npm run thumbs` takes them again, on a real card: about a minute a scene there. Software draws duller colours. They are three wide to four high; a wide screen
+shows all of that, a phone cuts a wider piece out of it, and `background-position` in `src/css/thumbs.css` says which height matters. `npm run check` fails for a scene without one.
 
 ## Checking the look
 
