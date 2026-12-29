@@ -272,7 +272,7 @@ creek 30 to 45 ms a picture on top of 40. But most of that ground was in the las
   depth test, so the picture is the same as in the old order.
 - What is below nought has its hollows' shade already, so `pAcc` leaves it alone.
 - A mirror image stands still in the mirror, not on the stone: taken over, the window in Desk fountain's polished table lagged behind, with stepped edges. So the ground's shader adds up what it mirrors (`gMir`), and a dot that owes more than
-  the share `K.reM` of its light to that is marked and never taken over. The mark is the last bit of its red (`reMark`), because the kept picture has no channel to spare. Something new that depends on where the eye is, and not only on the
+  the share `K.reM` of its light to that is marked and never taken over. A glaze (`gPol`) counts nine times: what it mirrors has sharp edges, and the faint streaks on the fountain's black bowl went in steps. The mark is the last bit of its red (`reMark`), because the kept picture has no channel to spare. Something new that depends on where the eye is, and not only on the
   place, has to be added to `gMir` as well.
 - When the view stops, the first round is painted whole and takes the picture's place (`GK.re`), so nothing that was taken over stays in the mean.
 
