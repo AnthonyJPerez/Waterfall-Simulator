@@ -1000,6 +1000,12 @@ What the film has and ours had not:
   the film: the boulder 89, 84, 61, the wet slope 101, 91, 91, both far from black.
 - Small creek's pale blocks were slate without lines and looked like smooth lumps. Now they have five broad broken faces each, a grain, a few fine cracks and that change of colour from top to foot (`gneiss`). What belongs to a boulder is asked of its own
   height (`blkH`); an ellipse round it let the pale rock spill over its neighbours.
+- **Dark slate is not black.** After rain our slate on the left had 38 of 255 in the middle, 40 % of it under 30; the film's wet slope has 93 and 4 %. The darkest of the four kinds sent back 13 % of the light dry and 4 % wet, as coal does. It is 18 % now and a
+  little brown, with rust where water seeps out between the layers. Twice as much rust turned it to sandstone.
+- **Few stripes, much grain.** Smooth light and dark bands along the layers are as strong in contrast as the film's rock, but run all one way: marble cake. The film's slate is rough at every size from a millimetre to a hand. So the bands have less than half
+  their tone and relief, the cracks are broken into pieces of 5 to 10 cm, and a grain without a direction (7 and 18 mm) takes their place.
+- The film's day is overcast. Its darkest tenth of the wet slope is at 42 of 255, ours was at 8 on the left and 46 on the right. A third more light from the sky, a quarter less from the sun and weaker shade in the corners (`aoS` 0.55) bring the two sides
+  closer: 14 and 48, with 48 and 126 in the middle.
 
 ### A steep bank in flat plates (v139)
 

@@ -146,15 +146,15 @@ vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*110.
   vec3 b1=nI2(q.xz*0.9+5.), b2=nI2(q.xz*3.1+19.), l=normalize(vec3(0.30+0.11*0.9*b1.y,1.,-0.25+0.11*0.9*b1.z)); float L=q.y+0.30*q.x-0.25*q.z+0.11*b1.x+0.012*b2.x /* ((v138) slate splits along planes: with folds of 26 cm in place of 11 it swirled) */, sn=length(cross(n,l)), st=smoothstep(0.25,0.75,sn), fl=smoothstep(0.15,0.60,sn); /* ((v138) fl: how much a face cuts across the layers. One that lies along them is the face of a single plate: cut like a map by its contour lines it was a swirl of melted bands) */ vec3 p=vec3(q.x,L,q.z);
   float ca=0., cb=0.; vec4 A=vec4(0.,0.,0.,0.5), B=A; if(gn<1.) A=pieces(q,L,n,l,vec2(3.2,9.),3.,0.010+px,ca); if(gn<1. && fb>0.) B=mix(B,pieces(q,L,n,l,vec2(9.,30.),11.,0.005+px,cb),fb); cb*=fb; ca*=0.25+0.75*smoothstep(0.15,0.55,sn); /* (a face that lies along the layers cuts them like a map its contour lines: hardly any crack shows there) */
   vec4 a=noised3(p*vec3(9.,17.,9.)+3.), c=vec4(0.5,0.,0.,0.); if(fc>0.) c=mix(c,noised3(p*vec3(60.,130.,60.)+1.),fc);
-  float sa=a.x>0.5 ? -1. : 1., ha=1.-2.*abs(a.x-0.5), big=nI3(q*vec3(1.9,2.6,1.9)+11.), pl=(1.-gn)*(0.30+0.70*smoothstep(0.35,0.65,nI3(q*vec3(1.4,1.1,1.4)+29.))); // (pl: some blocks are nearly whole, others fall apart)
-  float col=(1.+0.50*(big-0.5))*(1.+pl*(0.60*(A.w-0.5)*(0.25+0.75*fl)+0.46*(B.w-0.5)*(0.10+0.90*fl)))*(1.+0.30*(ha-0.55)*(0.2+0.8*fl)+0.34*(c.x-0.5)); col*=(1.-0.85*ca*(0.3+0.7*pl))*(1.-(0.30+0.35*st)*cb*pl);
+  ca*=smoothstep(0.28,0.60,a.x); cb*=smoothstep(0.72,0.40,a.x); float sa=a.x>0.5 ? -1. : 1., ha=1.-2.*abs(a.x-0.5), big=nI3(q*vec3(1.9,2.6,1.9)+11.), rg=fc>0. ? 0.6*nI3(q*150.+5.)+0.4*nI3(q*57.+31.) : 0.5, pl=(1.-gn)*(0.30+0.70*smoothstep(0.35,0.65,nI3(q*vec3(1.4,1.1,1.4)+29.))); // (pl: some blocks are nearly whole, others fall apart)
+  float col=(1.+0.50*(big-0.5))*(1.+pl*(0.44*(A.w-0.5)*(0.25+0.75*fl)+0.30*(B.w-0.5)*(0.10+0.90*fl)))*(1.+0.13*(ha-0.55)*(0.2+0.8*fl)+0.16*(c.x-0.5)+0.75*(rg-0.5)); col*=(1.-0.85*ca*(0.3+0.7*pl))*(1.-(0.30+0.35*st)*cb*pl);
   vec3 tn=vec3(1.); vec4 G=vec4(0.); if(gn>0.){ /* (clean and pale where rain runs off, olive brown with algae below, with an uneven edge between them; lichen in spots of one to five centimetres; the grain of its minerals; a few fine cracks) */
     const vec3 l2=vec3(0.52,0.60,0.608); float cg, w=0.6*nI3(q*vec3(3.1,2.3,3.1)+7.)+0.4*nI3(q*11.), lo=1.-smoothstep(0.40,0.62,gw.y+0.55*(w-0.5)+0.18*n.y), li=nI3(q*24.+3.), l3=nI3(q*61.+9.), gr=fc>0. ? nI3(q*420.)-0.5 : 0.;
     G=pieces(q,dot(q,l2),n,l2,vec2(1.5,1.9),5.,0.005+px,cg); float ck=cg;
     float g1=(1.+0.45*(big-0.5))*(1.+0.22*(a.x-0.5)+0.30*(c.x-0.5)+0.45*gr*fc)*(1.+0.25*(G.w-0.5)); g1*=mix(1.,1.28,(1.-lo)*smoothstep(0.60,0.66,li))*mix(1.,0.78,smoothstep(0.60,0.74,l3))*(1.-0.6*ck);
-    tn=mix(vec3(1.),mix(vec3(1.04,1.05,1.06),vec3(0.56,0.52,0.38),lo),gn); col=mix(col,g1,gn); }
+    tn=mix(vec3(1.),mix(vec3(1.04,1.05,1.06),vec3(0.76,0.71,0.52),lo),gn); col=mix(col,g1,gn); }
   else { float ir=smoothstep(0.50,0.78,0.55*nI3(vec3(q.x*1.7,L*3.1,q.z*1.7)+41.)+0.30*nI3(p*vec3(6.,15.,6.)+13.)+0.22*ca+0.12*c.x); tn=mix(vec3(1.),vec3(1.17,0.94,0.70),0.8*ir); } /* ((v139) iron: slate rusts where water seeps out between its layers, in broad stains and along the cracks; twice as strong it turned to sandstone) */
-  dn=pl*(0.30+0.70*st)*(1.10*A.xyz+0.80*B.xyz)+((0.3+0.7*st)*0.018*sa*vec3(9.,17.,9.)*a.yzw+0.0016*vec3(60.,130.,60.)*c.yzw*fc)*(1.-0.45*gn)+gn*0.42*G.xyz; dn/=1.+0.45*length(dn);
+  dn=pl*(0.30+0.70*st)*(1.10*A.xyz+0.80*B.xyz)+((0.3+0.7*st)*(0.007+0.011*gn)*sa*vec3(9.,17.,9.)*a.yzw+0.0016*vec3(60.,130.,60.)*c.yzw*fc)*(1.-0.45*gn)+gn*0.42*G.xyz; dn/=1.+0.45*length(dn);
   return vec4(tn*max(col,0.10),clamp(0.2+0.5*ha+0.3*c.x-0.5*ca*pl,0.,1.)); }
 // loose stones between the blocks, from a fist to a head; up: metres from the water
 float scree(vec2 p, float up, out float id){ float i1, i2;
