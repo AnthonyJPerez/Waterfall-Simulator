@@ -844,6 +844,16 @@ broken rock and brown earth on the left, dark conifers, a piece of blue sky. Med
 - **Light:** a white sun behind the viewer's right shoulder, with hardly any haze or beams. Medians of our first view at 720 x 1388, beside the photo's: boulder 158, 161, 160 (174, 174, 172), near slab 143, 139, 130 (173, 166, 168), step on the right 173, 169, 168 (165, 159, 159), sky 94, 156, 220 (102, 153, 240),
   conifers 26, 32, 17 (28, 34, 30), pool 78, 101, 94 (78, 94, 74), foam 205, 210, 212 (176, 185, 182, its brightest 224 to 229).
 
+### A falling sheet is no pane of glass in the sun (v135)
+
+- In Ledge falls, seen from the right, the upper third of the fall was smooth milky white at 78 L/s and nearly all of it at 312: 42% and 64% of its dots over 200 of 255. Taken apart in the running page on a desktop card, term by term, it was one
+  thing: the sun's mirror image on the sheet. Without it 2% and 1%, strings from the lip down and the dark wall behind them. Without the mirrored sky, the sheet's own light or what is seen through it the patch stayed.
+- The cause is the direction that the mirror took. The shader knows how round the water is as seen from the eye, which is right for bending what lies behind it, but the flat middle of a sheet then faces the eye wherever the eye is. With the sun behind
+  the viewer every dot of the fall sent the sun back at once. The ten scenes had their sun ahead or overhead until this one, so nobody had seen it.
+- Water that falls upright mirrors a sun above the horizon downwards, past an eye that stands above the foot of the fall. What glitters on film are its beads, drops and torn edges, and those have their own sparkle. So the term is gone, in every scene.
+  From the first view the fall's light is 131 in place of 133.
+- Failed: a rougher mirror. Twice as rough it spread over 87% of the upper fall; at 0.7 it left a haze.
+
 ### Straight dark bars on wet rock (v132)
 
 Under Rock slide's back slab dark wet streaks stood side by side like the teeth of a comb, 70 dots high and evenly spaced. How high the water has wetted a place is kept for each cell of the water's grid, seen from above. An upright face stands over a

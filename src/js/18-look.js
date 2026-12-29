@@ -3124,7 +3124,7 @@ void main(){
     gSkyR=mix(0.06,uVeC.z,smoothstep(2000.,8000.,4e6*qTru(1e-3*hre,ageS*su))); } // ((v75c))
   vec3 bg0=texelFetch(uG,fc,0).rgb, bgR=texelFetch(uG,clamp(ivec2(gl_FragCoord.xy+off),ivec2(0),mx),0).rgb;
   // whole water: the scene behind, tinted by the path through the sheet (its local thickness over the view's slant,
-  // times uSheetK so millimetres read), the sky mirrored by Fresnel, the sun's glint, and the water's own light
+  // times uSheetK so millimetres read), the sky mirrored by Fresnel, and the water's own light
   float hp=hl*0.001/uUnit/cv*uSheetK; // (in scene units, as WATER_SIGMA is)
   vec3 tr=exp(-WATER_SIGMA*hp);
   vec3 Ls=SUN_DIR;
@@ -3133,7 +3133,7 @@ void main(){
   // the room or the sky to the left and right of what is behind it (half hidden here by the stones it falls between)
   float thi=asin(clamp(sc,0.,0.99)), dv=2.*(thi-asin(clamp(sc,0.,0.99)/1.33)), lw=smoothstep(0.3000,0.9000,dv)*uSwK.z*yl;
   vec3 rl=normalize(rd*cos(dv)+(uCam*vec3(gu,0.))*sin(dv)); lw*=mix(1.,smoothstep(-0.12,0.08,rl.y),uLensG); bgR=mix(bgR,mix(bgR,skyColor(rl),0.4500),lw);
-  vec3 glass=bgR*tr*(1.-F)+skyColor(rr)*F+scat+min(SUN_COL*ggx(N,-rd,Ls,0.2200)*F*PI,vec3(2.5000));
+  vec3 glass=bgR*tr*(1.-F)+skyColor(rr)*F+scat; /* ((v135) no mirror image of the sun: N, the water's roundness seen from here, faces the eye wherever the eye is, so with the sun behind the viewer a whole fall lit up as one white pane. Its drops, beads and strings glitter by themselves) */
   glass+=uMoss.y*uShK.x*(SUN_COL*gSn*uThrL.y+AMB_COL*uThrL.x)*uThrT*(uShR.w*rS); /* ((v105) a crest gathers the light of the whole sky, as a thread does) */
   vec3 clr=glass;
   vec3 cW=(AMB_COL*1.3+SUN_COL*(0.18+0.25*max(dot(N,Ls),0.)+0.3*uShK.w*pow(clamp(dot(rd,Ls)*0.5+0.5,0.,1.),2.)))*0.95; // ((v84) uShK.w)
