@@ -613,11 +613,12 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **Between its white a chute is grey, not bare rock.** White / grey / clear in the upper and lower half: 128640 6/48/47 and 9/53/38; Rock slide in version 115 11/28/61 and 15/30/56. The
   grey is a veil of bubbles too fine to see one by one. It hides what lies under it by 1.5 (1 − g) / D for each metre of air, g the light's forward share and D the bubble: 45 for 4.5 mm
   (`shn`, third number). With it Rock slide has 13/40/47 and 15/35/50. At 90 it is milk with clean edges.
-- **The dark hump before Rock slide's main lip at 160 L/s** (`chA`, off: [0, 0]). The water shoots off there at 2 to 2.5 m/s, 8 to 13 cm deep and 60% air, but the next cell of the map lies on the step below and is nearly dry. So the depth
+- **The dark hump before Rock slide's main lip at 160 L/s** (open). The water shoots off there at 2 to 2.5 m/s, 8 to 13 cm deep and 60% air, but the next cell of the map lies on the step below and is nearly dry. So the depth
   looked up falls to a few millimetres across one cell, and the drawing sees a clear film: a smooth dark hump like glass, beside white water with no more bubbles in it. Two rules were tried. The second number keeps the depth of what comes
   over the edge, less what it gains in speed on its way down (U h is kept, U² + 2 g z). The first gives a slide's veil the light of a cloud of bubbles from about half hidden on, where it was painted with the light of thin foam, 0.16 of full
-  white. **Not good enough:** [1, 1] lights the hump (its box from 85 to 89 of 255), but paints flat white patches with cut edges on the thin sheet of Rock shoals at 480 L/s (6.6% of it, 0.4 without) and on Small creek's middle step at 160. Either
-  number alone does next to nothing for the hump. Next: only where the water before the edge is deep, and with its streaks kept.
+  white. **Failed (out of the code again):** together they light the hump (its box from 85 to 89 of 255), but paint flat white patches with cut edges on the thin sheet of Rock shoals at 480 L/s (6.6% of it, 0.4 without) and on Small creek's
+  middle step at 160. Either one alone does next to nothing for the hump. Held to water deeper than 7 to 10 cm (7% of what goes over Rock shoals' edges is deeper than 8 cm, 36% in Rock slide), with the slide's streaks kept in the white, the
+  patches are gone, but so is most of the gain: a hand's width of the hump turns white.
 - **Rock slide as computed:** 2.0 to 3.4 cm deep, 2.0 to 3.3 m/s, Froude 4 to 7.6 at 40 L/s; 1.1 to 2.5 cm and 1.7 to 2.9 m/s at 20.
 - **Thin fast water is dimpled all over,** 2 to 2.5 cm from dimple to dimple, glints gone within a frame (128640, 9722029). The eddies lift the surface by q² / (2 (g + σk²/ρ)), q a tenth of
   the water's speed (Brocchini and Peregrine 2001). Grain fixed to the stone made glints that stood still: 4.3 times likelier than chance to come again, on film 1.6 to 3.0.
