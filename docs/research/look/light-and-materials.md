@@ -731,7 +731,9 @@ water take 16, 39 and 44 % of its middle and 38, 42 and 20 % lower down.
 - With the sun ahead the stones show their dark side, as in the photo, and the wet ones shine.
 - **A still pool has no rows of waves.** With the sun low ahead, white stripes half a metre long lay on the calm water in front, over sand and stones alike. They looked like shade between trunks or a mirrored sky; taken
   away one at a time (mirror 0, plants moved, glint 14 to 4), only `spk: 0` ended them: the sun's flashes are read from small waves that stand in rows across the current, four times as long as wide. Where the current is
-  slower than 5 to 20 cm a second those waves now come from every side (`spkI`; `[-1, 0]`: rows everywhere, as before).
+  slower than 10 to 40 cm a second those waves now come from every side (`spkI`; `[-1, 0]`: rows everywhere, as before).
+- **Ripples of one size draw grains of rice.** With one size of ripple the flashes on the calm pool were flecks of nearly one length, evenly strewn. The photo's pool has long lenses beside single points, dense in one place and none
+  in the next. Two sizes of ripple, one turned against the other, stronger and weaker over patches seven waves wide, do that.
 - **Look at a pool from where the sun is mirrored,** 46 degrees down and towards the sun: that is where such faults show.
 
 ### Forest creek stands in open shade (v133)
