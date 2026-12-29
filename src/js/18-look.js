@@ -1364,7 +1364,8 @@ vec4 rockFilm(ivec2 pc, vec3 rd){
   // Water only gathers in threads while there is too little of it for a closed film, up to about 1 cm2/s (Hartley and Murgatroyd 1964). From uWtq.x to uWtq.y, m2/s, the threads close, and what stays are a few broad, soft tongues over
   // the wide hollows (rw). With threads at any flow a sheer wall under a full dam had a comb of upright bars)
   mediump float tr=0., ed=0.;
-  mediump float fd=uWfm.w*(1.-smoothstep(0.2,0.5,pa/uWft.x)), cl=smoothstep(log2(uWtq.x),log2(uWtq.y),log2(q)); // ((v129) from as far as threads can't be seen from, none are worked out, and of the two kinds only the one that q asks for)
+  // ((v134) es: on rock seen along its face they stand before each other, and what is left is an even wet sheen; squeezed together they were pale upright streaks like wood grain on Desk fountain's slabs)
+  mediump float fd=uWfm.w*es*(1.-smoothstep(0.2,0.5,pa/uWft.x)), cl=smoothstep(log2(uWtq.x),log2(uWtq.y),log2(q)); // ((v129) from as far as threads can't be seen from, none are worked out, and of the two kinds only the one that q asks for)
   if(fd>0.){ mediump float Ns=0., Nd=0., Ng=0., Ne=0.; for(int i=0;i<2;i++){ mediump float wi=i==0 ? 1.-fk : fk; if(wi<0.02) continue; float an=0.3927*(k0+float(i)); vec2 d=vec2(cos(an),sin(an)), p=vec2(dot(X.xz,vec2(-d.y,d.x))/uWft.x,(dot(X.xz,d)-X.y-0.03*tm)/(21.*uWft.x)); float z=float(i)*3.7+71.;
       mediump float b0=nz2(vec3(p*vec2(0.25,0.5),z+11.)).x, b1=b0; if(cl>0.) b1=nz2(vec3(p*vec2(0.25,0.5)+vec2(0.1,0.),z+11.)).x; p.x+=2.*b0; mediump float u0=nz2(vec3(p,z)).x, u1=u0; if(cl<1.) u1=nz2(vec3(p+vec2(0.2,0.),z)).x; Ns+=wi*(u0-0.5); Nd+=wi*(u1-u0); Ng+=wi*(b0-0.5); Ne+=wi*(b1-b0); }
     mediump float hd=-0.25*(t-g.a)*dot(v,n0)/c1;
