@@ -766,6 +766,10 @@ it stays a hard white dot however much it is dimmed.
 the waves' steepness times 120 for each metre, which fits waves of five centimetres; the pool's waves are longer and low, so their slope changes far more slowly, and the guess was many times too wide. The slope of the drawn water is known at every dot, so
 the flash is now as wide as that slope changes from one dot to the next, and never narrower than the sun (half a degree). `K.gltS` 1; 0: the guess alone.
 
+**The small waves' flashes were too soft (v139).** Turned right, the gravel stream's pool lies towards a low sun, and a third of it was cream patches like crumpled foil. The sun is so bright that even the faint rim of a flash is white, so a flash drawn as a
+soft spot comes out several times too large. The spots are a quarter as wide in slope now, the finest ripples steeper and the flashes a third brighter (`K.spkD` [0.28, 0.55, 0.004, 0.8]; [0.28, 0.38, 0.016, 0.6] = as before): thin bent glints of a few
+millimetres, more of them where the water is quick.
+
 ### Forest creek stands in open shade (v133)
 
 On the owner's film of the creek between ferns hardly any sun reaches the ground. Steep water is 120, 140, 126, wet stones are brown and grey, and nothing is blue but the white in the front drop (124, 130, 134).
