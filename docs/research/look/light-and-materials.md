@@ -742,6 +742,26 @@ water take 16, 39 and 44 % of its middle and 38, 42 and 20 % lower down.
   in the next. Two sizes of ripple, one turned against the other, stronger and weaker over patches seven waves wide, do that.
 - **Look at a pool from where the sun is mirrored,** 46 degrees down and towards the sun: that is where such faults show.
 
+### From near, a wave flashes by itself (v134)
+
+The sun's flashes come from two sources. Waves large enough to draw flash along their crests, in long bent lines (`glt`). For
+those too small to draw, only the share that happens to mirror the sun is worked out, in grains of 5.5 mm (`spk`), and where
+that works the drawn flashes are taken away. Seen from two metres a grain is several dots of the picture wide, and the gravel
+stream's front pool looked strewn with chopped straw. With `K.spk` at 0 the same water, near by, looked more like film
+1215761. So it goes by what a dot of the picture covers: under 1.2 mm of water only drawn waves flash, over 3 mm the
+statistics alone, blended between (`K.spkN` [0.0012, 0.003]; [0, 0] = as before).
+
+Grains of one size also look strewn in fast water. The finest waves come in two sizes now, 5.5 and 14 mm, stronger and weaker
+in patches at every speed and not only in still pools (`K.spkB` 2.6; 0 = as before).
+
+In front of a sunken stone in that pool the flashes were a grid of single white and black dots, in version 133 too. It was
+neither shade nor a dry spot: a test view of both was even there. It came from the finest ripples of running water (`fineW`),
+which were drawn in full down to nine dots a wave and in part down to three. Seen at a slant they fade by the direction of their
+slope, so those across the view stayed in the picture at three dots, and the sun, half a degree wide, met one dot and missed the
+next. They fade between 15 and 6 dots a wave now (`K.swT` [0.15, 0.4]; [0.25, 0.7] = as before), and what is no longer drawn
+counts as roughness, as before. Two other cures did not help: a flash as wide as the slope changes within a dot is so bright that
+it stays a hard white dot however much it is dimmed.
+
 ### Forest creek stands in open shade (v133)
 
 On the owner's film of the creek between ferns hardly any sun reaches the ground. Steep water is 120, 140, 126, wet stones are brown and grey, and nothing is blue but the white in the front drop (124, 130, 134).
@@ -749,6 +769,34 @@ On the owner's film of the creek between ferns hardly any sun reaches the ground
 - Ours had a sun of full strength in patches and a shade as blue as clear sky (`ambT` [0.86, 1, 1.3]). Blue shade on wet stone and on the bed makes the water blue. With a nearly grey shade ([1, 1, 1.05]) and less sun (`sunK` 0.8 for 1.12) the water is that of the film.
 - The hillside is thick with sword fern there, one plant beside the next, so that little soil shows. 49 more ferns, and fallen leaves that are smaller and mostly brown.
 - A pale boulder that stood on the bank's edge filled a sixth of the first view. A stone before the eye must be small and low, or it is what the picture is about.
+
+### Small creek just after rain (v134)
+
+Film [41600391](https://www.pexels.com/video/41600391/), the one the scene is judged by, was taken under cloud, just after rain. Percentiles of its brightness (5, 25, 50, 75, 95 %): 18, 45, 78, 145, 216. Its dark
+rock is 36, 31, 27, its lit rock 98, 91, 82, its white 205, 208, 211. Ours stood in a sunny morning, on round pale blocks.
+
+- **All of the rock is wet, nearly black, with a silver sheen where it faces the sky.** `K.rain` (0 to 1; 0 = off) wets all rock but a few steep faces in the lee, and the film of water on it mirrors the sky. With the grain and the
+  relief of v122's film (`wgl` [4, 0.25, 0.004, 9]) the sheen broke into hard white chips, like snow: the last number says how steep the film lies over the stone's own relief, and nine times was meant for the fine grain of a scan. With
+  [1.7, 0.1, 0.004, 1.2] whole faces shine, grey and soft, as in the film.
+- **What the film mirrors has to be soft.** Under leaves it mirrored small bright holes between dark leaves, sharp to the dot: that sheen looked like peeling paint. Under cloud there are no such holes, and rain roughens the film. With `K.rain` it mirrors
+  soft light, more of it from high up. Moss has no film at all, it holds its water between the leaves; with one it was strewn with blue specks of sky. The pools mirror a grey sky too (`MIRROR_TURNED`): the panorama's blue lay on the front pool as a violet patch.
+- **The sheen ends at the waterline.** Between a wet cell of the water's grid and a dry one the depth is blended, and on a steep face that blend reaches far up: a row of white teeth, one for each cell. The level of the water beside the face decides there.
+- **Schist breaks into plates.** `layerLook` in the scene file draws it dot by dot: layers that lean with the ground, plates of two sizes broken off along them, each a little lighter or darker. What did not work, in this order: a direction of the
+  layers that turns from place to place, times the place itself (upright lines; the bend has to be a height that is added); plates of one thickness (masonry; the thickness changes, the joints slant, half of the cracks are shut); cracks that
+  run on over a whole block (wood grain, contour lines; they are short now, and every plate leans its own way).
+- **One great boulder is another rock**, a pale gneiss worn round, without plates. In the film it stands among the black slabs and gives them their scale.
+- `LAYERED_BY_MARK` draws a scene's own rock only where the scene says rock (roughness 0.2 to 0.4 in its colour map), so stones, gravel, soil and moss keep their scans.
+- **Light:** no sun to speak of (`sunK` 0.45), a white sky (`ambT` [1, 0.99, 0.98], `ambK` 3.8), next to no beams, thinner moss (`moss` 0.45).
+- **The dead root** by the fall has ribs along it and a sawn-looking end with rings (`gn`, `cut` in the plant list), like the one that stands in the film's fall. A smooth tube looked like rubber.
+
+### Torn water in open shade is blue (v134)
+
+The gravel stream's riffle had the right shares of white, grey and clear beside the owner's photo [cobble-riffle-sharp](../films/our-own/README.md), but its greys were neutral: red to blue 122, 125, 128 of 255 in the upper riffle, where the photo has
+94, 102, 112. There the greys are thousands of small tilted faces that send back open sky, and the camera is set for the sun, so they come out blue while the points in the sun stay white (215, 214, 215).
+
+- **A bluer sky in the water's mirror did next to nothing** (a tenth of one step in 255): hardly any of that grey is smooth mirror.
+- **The shade on torn water does it:** `whtS`, how much of the sky's tint white water gives up, from 0.2 to -1 gives 119, 125, 134. At -2.2 it is 116, 125, 139, nearer in number, but the riffle turns violet beside the photo.
+- **On a real graphics card -1 was too blue, so it is -0.4.** Measured there over all of the riffle: 1.14 times as much blue as red with -1, 1.06 with 0.2, 1.10 in the photo; among the light dots alone 1.10, 1.04 and 1.00. Half way fits both best.
 
 ### Straight dark bars on wet rock (v132)
 
