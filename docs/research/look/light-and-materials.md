@@ -940,6 +940,19 @@ What the film has and ours had not:
 - **When it is drawn:** at once when a scene opens, and again two seconds after dug or piled ground has come to rest. A phone draws it in eight strips, one a picture. The number of dots is that of the panorama before: 1024 x 1024 on a phone, 2048 x 2048 else.
 - `K.prb = 0`: the shared forest, as before.
 
+### Rock that holds up from near (v138)
+
+- **Five faults, one cause.** Crumpled cloth at Ledge falls, clay at Rock slide, melted slate in Small creek: rock seen from nearer than its pictures were made for. A scan of 2.6 m in 1024 dots has a dot for each 2.5 mm; from half a metre the picture
+  has three to eight dots for each of them, and what lies between is blended. Blended slopes are smooth, so the light rolls over the rock as over cloth.
+- **The same scan once more, 5.3 times smaller,** laid over it where the first one runs out of dots: its tones multiply and its slopes add. Broken rock looks much the same at a fifth of the size, down to the grain. 5.3 and not 5, so that the two never line up.
+  It fades in between a dot and three dots of the picture for each dot of the scan, so nothing changes from further off. `K.scN`: how much smaller, how strong the tones, the slopes, where it starts; last number 0: as before.
+- An older way to do this (v79) read slopes from the channels where the lean scan keeps something else. That was part of the cloth.
+- **Slate splits along one plane.** Small creek's layers were folded by a quarter of a metre, and where the camera looked along a slope that lay almost in the layer, the bands swirled as if melted. Now they bend by a tenth, and a face that lies along its layers
+  shows one tone instead of bands. The boulder in the creek is a piece of its own: one direction of layers, no seam through it.
+- **Stones lie on a bank, not in it.** Garden falls' shore stones stood on the level of the shore, and the bank rose over them. What still showed was tops a centimetre high, which ran together into one pale sheet with ragged edges. They lie on the ground that
+  is there now, a fifth sunk in, and only what stands out is painted as stone. No gravel on the blocks either.
+- **White lines in a net are mortar.** Quartz in dark rock runs straight through the block in one direction, one or two veins, in two blocks out of five.
+
 ### Leaves on a bed lie where the water is slow (v138)
 
 - Spring pool's outflow had a yellow marble on its bed at high flow: sunken leaves painted wherever the soil's colour was brown, in the run too.
