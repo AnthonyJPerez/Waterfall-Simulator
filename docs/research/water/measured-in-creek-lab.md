@@ -379,7 +379,9 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
 - **At the highest flow the foot was still a quilt** of mounds, all as wide as each other, with grey lace on them (after v132; Rock shoals at 480 L/s, Small creek, Rock slide at 160). Three causes:
   - What heaves white water came in one size: one noise for the push of the landing water, one for the lift of the bubbles, one, three cells wide, for the uneven weight of the air. In 5451130, a wide ledge at high flow, humps
     of all widths lie across each other. Each is now three or four widths, half of the one before, and the uneven weight only up to what the water is deep enough for (`wvE`, 0: as before).
-  - Torn foam showed grey water in its gaps although the bubbles under it were white. Foam is dark only against clear water; over a cloud its gaps are as white as the cloud (`foB`, 0: as before).
+  - Torn foam showed grey water in its gaps although the bubbles under it were white. Foam is dark only against clear water; over a cloud its gaps are as white as the cloud (`foB`, 0: as before). Not all of
+    it: with all of the dark gone (1) the middle of a heap is smooth as cream. Contrast at 1, 2, 4 and 8 dots there, film 5451130: 0.05, 0.06, 0.07, 0.08. Rock shoals at 480 L/s: 0.08, 0.09, 0.09, 0.09 with `foB` 0, 0.05, 0.06, 0.06, 0.06 with 0.45,
+    0.04, 0.05, 0.05, 0.05 with 1. Small creek at 160 L/s: 0.07 to 0.10, 0.05 to 0.08, 0.04 to 0.07. By number 0.3 is nearest, but there grey speckle still shows from near.
   - The bubbles were torn too little to open dark windows further out. In 5451130 the foot is a closed white for about the height of the fall, with windows of grey-green water beyond that, which grow with the distance.
     The spread is 2.2 away from a landing and 1.4 at it now. Contrast by the width of the lumps (2, 4, 8, 16, 32 dots): Rock shoals 0.021, 0.028, 0.034, 0.034, 0.033 before, 0.024, 0.034, 0.041, 0.040, 0.035 now; the film, drawn as
     large as ours, 0.021, 0.023, 0.025, 0.027, 0.032 left of its foot.
