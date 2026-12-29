@@ -61,6 +61,7 @@ page counts, and `CHANGELOG.md` and the code count above both.
 | [stress-test-spec.md](engines/stress-test-spec.md), [stress-test-results.md](engines/stress-test-results.md) | The same water in five engines, scored by known answers | record, 19 and 20 Dec 2026 |
 | [cost-of-our-own-engine.md](engines/cost-of-our-own-engine.md) | What owning the engine costs | record, 19 Dec 2026 |
 | [three-js-releases.md](engines/three-js-releases.md) | What each new three.js release has for us, and the verdicts | current, 27 Dec 2026 |
+| [three-js-effects.md](engines/three-js-effects.md) | Effects in three.js that we do not have: what to add, in which order, and what not | current, 29 Dec 2026 |
 | [library-releases.md](engines/library-releases.md) | The same for every other library and tool, with our versions | current, 27 Dec 2026 |
 | [three-js-practices.md](engines/three-js-practices.md), [three-js-move.md](engines/three-js-move.md) | What three.js does that we did not, and how the two share a device | record, 1 and 20 Dec 2026 |
 | [mobile-water-document.md](engines/mobile-water-document.md) | An outside design for water on phones, against ours | record, 27 Nov 2026 |
@@ -81,6 +82,7 @@ They need Python with numpy; those in `film/` and `falling-sheet-picture.py` als
 - [scripts/film/](scripts/film/) measure a film: currents, speed by height, how long a pattern lives, shares of white, grey and clear. Give them a picture sequence of ours in the same way.
   `remove-private-data.py` there takes the hidden data out of a photo (needs nothing else) or a video (needs ffmpeg).
 - [scripts/sound/](scripts/sound/) fetch free recordings, make the page's sounds from them, and measure a recording or a film's sound (numpy, scipy, ffmpeg).
+- [scripts/light/](scripts/light/) reckon how much light the ground of a scene sends back onto itself, from kept water's height map (numpy).
 - [scripts/known-answers/](scripts/known-answers/) print the numbers that the pages quote, from the formulas.
 
 ## Adding research
