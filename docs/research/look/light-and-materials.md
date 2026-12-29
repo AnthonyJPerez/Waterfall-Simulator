@@ -1003,6 +1003,26 @@ What the film has and ours had not:
 - **What reads as stone:** plates with one level face and upright edges, a dark open joint between them, and a step where the wall would be tall (`plates` in Ledge falls). The scan is matt, its light and dark evened out over 30 cm (`broken_*.webp`).
 - Dry rock lighter than about 180 of 255 reads as snow. The bank beyond the plot is 96 to 105 in the photo, much darker than the boulders in the river.
 
+### The picture has a camera's shade and light (v139)
+
+- **Every picture of ours was flatter than its film:** shade that was not dark enough and light that was not bright enough. Light in the whole picture, of 255, at 5, 10, 25, 50, 75, 90 and 98 % (ours with bounced light, before the curve; films cut to the
+  same upright shape where they are wide):
+
+| Scene | ours | film or photo | ours with the best curve |
+|---|---|---|---|
+| Ledge falls | 16, 21, 37, 66, 108, 160, 186 | 13, 20, 38, 82, 141, 197, 237 | 12, 18, 40, 83, 143, 201, 222 |
+| Small creek | 18, 26, 49, 84, 119, 150, 180 | 18, 26, 46, 80, 146, 200, 229 | 12, 20, 49, 98, 145, 182, 210 |
+| Dribbly stream | 22, 26, 35, 49, 69, 99, 158 | 14, 18, 32, 52, 80, 141, 235 | 17, 22, 33, 53, 83, 126, 196 |
+| Spring pool | 20, 26, 39, 63, 103, 147, 192 | 12, 23, 44, 92, 136, 179, 238 | 17, 25, 44, 79, 137, 190, 227 |
+
+- **One curve cures all four.** Light L becomes L (L + 0.04) / (L + 0.15), times a constant, before the tone curve that was there (ACES): steep in the shade, straight in the light, as a camera's is. Fitted over all four scenes at once, with one free exposure
+  each, the summed error falls from 0.066 to 0.018, and all ask for 1.3 to 1.4 times the light. So it is one setting, `K.crv`, and no scene has its own.
+- **Its toe stays open.** L (L / (L + 0.2))^0.5 fits just as well (0.018), but sends the darkest shade towards nothing: a wall of rock in the shade in Ledge falls became a black shape. With the 0.04 the deepest shade keeps half its light. It also needs no
+  power, which a phone's chip is slow at.
+- **The light that stays as it is lies at 0.087** (about a third of the way up in the finished picture), a little lower than the fit says: at 1.4 times the light pale rock in the sun came near white, and it is 174 in the owner's photo of the gorge.
+- Colour is kept: all three parts are multiplied by the same number. The limits on sunlit foam (`whC`, `whF`) are meant for the finished picture, so they go backwards through the curve first (`uncurve`).
+- **Tried and dropped: more contrast (`con`).** Above 1 it crushes the blacks and leaves the middle where it is.
+
 ### Leaves on a bed lie where the water is slow (v138)
 
 - Spring pool's outflow had a yellow marble on its bed at high flow: sunken leaves painted wherever the soil's colour was brown, in the run too.
