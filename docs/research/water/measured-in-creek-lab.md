@@ -836,7 +836,7 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   wave law.
 - **Failed:** ripples as plain waves in round patches placed by chance (stamps on the water); a few plain waves (evenly spaced lines); fine ripples as height lines of a hump (fans like fingerprints, and most of the water bare); humps of 4 mm (frosted glass); a new random step in each frame for floating things (jitter).
 
-### Ripples too fine to draw, and ripples made by eddies (`ruf`, for version 137)
+### Ripples too fine to draw, and ripples made by eddies (`ruf`, for version 138)
 
 - **What was wrong:** in flood the slow deep pool in front of the gravel stream mirrored the sun in wide smooth lobes, like chrome, and Spring pool's outflow swirled like marble. In 41695293, 8282740 and 4825183 pools below ledges and riffles are covered with fine ripples
   and short flashes, and only calm bays stay smooth.
@@ -846,9 +846,14 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   That is a mean slope of 1.3 k for waves of 3 to 4.5 cm and 0.7 k for those of 1.1 cm, k in m²/s². A first rule with a threshold at full strength was over three times too steep.
 - **Where it acts:** share of the slow pools (Froude under 0.4, deeper than 5 cm) with strong eddies: gravel stream in flood 35%, Rock shoals 26, Ledge falls 21, Small creek 15, Spring pool and Garden falls 3, Dribbly stream none, because falls that land make no eddies in the solver's map.
   Dots that change by more than 8 of 255: gravel stream 7.4%, in its front pool 24 to 41, Small creek 0.5, Ledge falls 0.2.
+- **What it did not cure,** looked at on a real graphics card in motion: the glare of the front pool broke up a little (half of its white in patches over 156 dots, 268 before; 8.2% of the pool white, 8.7 before), and Spring pool's outflow stayed as it was.
+  Both had other causes:
+  - *The glare like chrome* was the sun flashes themselves. A flash had the width of the wave it sits on, and how strongly it is stretched depended on how far off it is, so near the eye it grew into a cream lobe with a clean edge. A facet that mirrors the sun is as wide as the
+    sun's disc (and the finest ripples) lets it be: the slope between its two edges, over the bend of the wave. Now it is that width, and the light in it is the same. White in the lower third of the picture 5.2 to 5.3%, 6.4 before, in needles and points.
+  - *The marble in Spring pool's outflow* is not in the water at all: with every bend of the view switched off it stayed. It is the fallen leaves painted on the bed under the fast water. A current of 0.2 to 0.35 m/s carries leaves away. Not cured here.
 - `K.ruf` = [0, 0, 0, 0] brings all of it back as it was.
 
-### What calm water mirrors is searched for in even steps (`mirT`, for version 137)
+### What calm water mirrors is searched for in even steps (`mirT`, for version 138)
 
 - **What was wrong:** leaves, fern blades and trunks behind a calm pool came back from the water as blocks and bands with level edges.
 - **Why:** the search along the mirrored ray took twelve looks, each 1.45 times as far as the one before. Far out they lie 50 to 100 dots of the picture apart. A blade between two looks was missed, and a look that saw a leaf up to half its
@@ -859,6 +864,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **Its cost:** the first way made a picture 6 to 17% dearer on a desktop card (0.12 to 0.20 ms), all of it the search. Counted outside the page on the saved maps of two real pictures, looks for each dot of water that searches, at the scene and at
   the small map: gravel stream in flood 5 and 75, Dribbly stream 3 and 72, with twelve looks 9 and 7 and no map. Nearly all looks went over empty water. The small map now also holds blocks of 32 and 128 dots, and an empty one is passed in
   one stride: 5 and 16, 3 and 10, with the same find in every dot. Part of that was given back for rays longer than 768 dots, which had been stepped more coarsely than two dots: 6 and 18, 3 and 11, and another find in 1% of the gravel stream's dots. Blocks 8 times as wide in place of 4 and 16 needed 20 and 14; five sizes, each twice as wide as the one before, 14 and 9. **Not a gain:** starting the search a hand's breadth along the ray.
+- **Fewer looks were not cheaper.** Timed on the same card, the search with 16 to 20 looks cost what it did with 75: 0.13 ms in Dribbly stream and 0.24 in the gravel stream more than twelve looks, all of it in the big pass; the small maps take 0.01 and 0.02. The likely reason, not measured: a card
+  works on dots in groups and a group waits for its longest ray. So the longest rays count, not the mean.
 
 ### Ragged dark patches in the mirror of rippled water: cause known, not cured
 
@@ -987,6 +994,27 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   two cells of five, like granola; soil between the clods as dark as a hole, like terrazzo; lumps each of one light all over, like wet pebbles. So grains of 1.5 and 3 mm, up to half lighter and darker, lie on the lumps now, and a second,
   finer bend makes their outlines uneven.
 - **Still open:** from near, the ground of a breaking dam sinks in steps, about every 0.6 s, at most 6 dots at once.
+
+## When the flow changes: floods, dropped boulders, dams (for version 138)
+
+Found by filming three things that happen (`tools/demo.js`): the gravel stream going from 330 to 2640 L/s in a few seconds, a boulder of 36 cm dropped on Ledge falls' edge, a dam piled across Dribbly stream and
+notched. In still water levels none of these faults show.
+
+- **A flood has to run brown** (`K.silt` [2, 0.7, 40], `window.FLOOD` = 0 as before). A bed holds silt as deep as its usual flow leaves it alone, about 0.2 kg in a square metre (Lambert and Walling 1988). Past 1.25 to
+  3 times the flow that the bed is used to it goes, here and upstream, so the water also comes in cloudy. The bed gets used to a new flow in 40 s and forgets a flood in a quarter of an hour. The gravel stream is brown after
+  1 s and opaque with white on top after 2.5, as in nps-zion-flood-over-weir and 27968997. Spring pool's water comes out of the ground and stays clear.
+- **Its front is a jump on the move** (`window.SURGE` = 0 as before). Only a jump that stands made foam. The front's speed follows from the water on both sides (what flows in less what flows out, over the difference in depth), and the water ahead
+  runs into it at that speed less its own. In steady water the speed is 0, so nothing else changes.
+- **Pale grey patches with cut edges over drowned boulders** were a few bubbles in thin muddy water: their colour was what is left of the mixture after the mud's part, divided by their share, and came out up to ten times
+  whiter than white. Found by leaving out one thing after the other on one kept moment (mirrors, glitter and foam changed nothing, no mud cured it).
+- **Boulders that a flood just covers throw spray** (`window.SPRAY` = 0 as before). Drops came only from stones that stood out of the water, found within a cell and a half; deep water never met that. Half the depth ahead is looked at now, where the stream
+  shoots (Froude number over 1 to 2).
+- **Plants stand in a flood** (`window.PLANT_DEEP` = 0 as before). They were left out once 5 cm of water stood at their root, so whole shrubs went between two pictures. Woody ones go under at 0.7 of their height now, and bend an eighth as much as a fern.
+- **A dropped boulder** has no ground under what hangs out over an edge: the height map filled that up to a pillar down to the pool. Its splash turns from glass to white rags between 25 cm and 1 m of water thrown (the Weber number of the throw is in the
+  thousands), rises only on sides where there is water, and the water is pushed off the whole foot (a quarter of it was lifted and ran off like a cloth). In 5 cm of water at 4.4 m/s the crown still flies low, 0.27 m high at 33 degrees, and hides behind the rock.
+- **The first water over fresh earth is brown, then clear** (`K.wash` [0.6, 8]; [0, 8] as before): 0.17 kg of fine grains from a square metre in about 8 s. **A dam darkens as it seeps** (`K.seep` 0.01 m/s; 0 as before): the wet line in
+  it falls 1 in 3 from the pool's level, so the far side darkens from its foot up.
+- **What looks like holes in a thin dam** is bare dark rock: the earth's coat on a steep ledge is 3 mm thick and goes first. Not cured; a dam laid 6 cm upstream of the ledge doesn't show it.
 
 ## Plants beside the water
 

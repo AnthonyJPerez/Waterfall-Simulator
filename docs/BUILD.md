@@ -35,6 +35,7 @@ To add a script, write the file and name it in `src/main.js`. What other files u
 | `npm run shaders` | opens all ten scenes with desktop and phone settings, and translates the shaders that `shaders/` lacks | Chrome, Playwright, naga |
 | `npm run scenes` | the same, but writes nothing and fails on a missing shader or any page or graphics error. Run it before a pull request | Chrome, Playwright |
 | `npm run shot -- desk out.png` | a picture of a scene (`tools/shot.js` lists the options); about 4 minutes for Desk fountain in software | Chrome, Playwright, naga for changed shaders |
+| `node tools/demo.js flash-flood --page dist/creek-lab.html --out films` | a short film of moving water from a shot in `tools/demos.json`: the scene, the flow over time, the camera's way, what is dropped, piled or dug and when. `--stills 0,3` draws only those seconds. Needs a real graphics card: in software one second of water takes minutes | Chrome, Playwright, ffmpeg |
 | `npm run looks` | measures each scene's picture and says what moved since the last release, and which known fault is back (see "Checking the look") | Chrome, Playwright, kept water; naga for changed shaders |
 | `npm run same` | runs each scene twice and says at which step, and in what, the two part | as above |
 | `npm run water` | fills scenes and keeps their running water for the two above | as above |
