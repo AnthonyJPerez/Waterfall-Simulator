@@ -496,6 +496,8 @@ In film 57400 (a fall of about the same size) closed froth lies where the water 
   in thick froth (a net of soap film from near). Half tones come from few layers sending back little light.
 - Two copies are carried along with the water and cross in 0.6 s. They share what is there as 1 - (1 - p)^w, so the cover stays the same while they cross.
 
+Froth lies on level water only (a slope under 0.6 to 1.4): it streaked the steep strand of Spring pool's outflow.
+
 `K.fro` = [3, 1.2, 0.42, 0.5]; first 0: as before. It fades where a dot of the picture is as wide as a bubble, and under falls whose foam is wide enough for the net.
 
 ## Riffles: where water tears its own surface
