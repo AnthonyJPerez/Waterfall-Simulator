@@ -762,6 +762,10 @@ next. They fade between 15 and 6 dots a wave now (`K.swT` [0.15, 0.4]; [0.25, 0.
 counts as roughness, as before. Two other cures did not help: a flash as wide as the slope changes within a dot is so bright that
 it stays a hard white dot however much it is dimmed.
 
+**How wide a flash is (v138).** Looking down into Dribbly stream's pool towards a low sun, a quarter of it was one white sheet. Taking the parts away one at a time, the gloss was fine and the drawn flashes (`glt`) were the sheet. Their width was guessed as
+the waves' steepness times 120 for each metre, which fits waves of five centimetres; the pool's waves are longer and low, so their slope changes far more slowly, and the guess was many times too wide. The slope of the drawn water is known at every dot, so
+the flash is now as wide as that slope changes from one dot to the next, and never narrower than the sun (half a degree). `K.gltS` 1; 0: the guess alone.
+
 ### Forest creek stands in open shade (v133)
 
 On the owner's film of the creek between ferns hardly any sun reaches the ground. Steep water is 120, 140, 126, wet stones are brown and grey, and nothing is blue but the white in the front drop (124, 130, 134).
