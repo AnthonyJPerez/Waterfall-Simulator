@@ -192,6 +192,30 @@ In microseconds on a desktop graphics card at 30 pictures a second, before and a
 Where those two reads stand, inside the ifs or ahead of them, makes no difference. The water in the air stayed the same within 1%
 in Small creek, Garden falls and Dribbly stream. In Desk fountain it is 3% more at 30 pictures a second than it was, and closer to the count at 60: 70,500 beside 71,500, before 68,500.
 
+### A heap of stones and logs
+Loose stones and logs are looked for dot by dot: a ray is followed into each one's own space (`BD.draw` in `18-look.js`). Because each of them says itself how far away it is, the chip can't leave out the ones that lie hidden,
+as it does with triangles. In a heap of 20 logs and 120 pebbles in Ledge falls that was dear: 2.4 dots were looked at for every dot of the picture, and 0.87 were worked out in full, though only 0.34 of the picture shows a stone or a log. Three things cut that:
+
+- **A tight frame round each** (`FRAME`): the smallest of eight rectangles, each turned a little further. The upright one round a log that lay askew was four times as big as the log. Beside the eye, or with one end behind it, no such
+  frame holds: there it is the whole picture. (Up to version 131 such a log wasn't drawn at all, and stones close to the eye lost dots at their rims.) Nearer than twice its radius it is left out, or it would hide everything.
+- **What is in front** (`BD.pH`, half the picture's size, blend `min`): the nearest thing there surely is in each four dots, from a simple shape a little inside each stone and log, without the noise that makes bark. The search
+  stops there, or at the ground. The shape is drawn in by one dot, so that it holds for all four.
+- **No search for the sun** (`bd_sun`, 24 look-ups) where a side faces away from it and nothing wet could glint.
+
+Together 0.44 of the picture is worked out in full instead of 0.87, with half the steps along the rays.
+
+`window.BD_HULL = 0`, also while the page runs, goes back to the old way. `window.BD_HULL = 2` puts a frame as large as the picture round each and looks for all of them: nothing can be cut off, so a new shape can be
+checked against it, best from many places among the things. That found two faults that the views of the scenes did not show:
+
+- The search stops a dot's width before it touches, a dot as large as it is at the thing's middle. So the near end of a long log is drawn wider than the log and needs a wider frame.
+- Where a ray creeps along a surface the search gave up after 44 steps, and what lay behind was already taken for hidden: a hole at the rim. It may now take 200. From 48 places among the things, 2,734 dots of 12 million
+  were lost with 44 steps, 23 with 128 and none with 200, for 0.8% more steps in all.
+
+The old frames also cut off some shadows where a ledge steps down: 282 dots of a picture of 360 x 692 were off by more than 0.01, the worst by 0.41. The new ones look for lower ground along the whole shadow and a little
+beyond it, for a pebble at a ledge's edge throws only the rim of its shadow onto the step below. None is off by more than 0.0005 now.
+
+What gave nothing: a program for logs and one for stones (each needs as many registers as both together), and leaving the bark's fine noise out nearer to the surface.
+
 ### The water moves while the picture is drawn
 A phone's chip can compute and draw at the same time. Measured on one with an Arm Mali chip: 8.9 ms of drawing and 2.8 ms of water steps took 9.4 ms together. Up to version 129 it did one after the other, because each picture
 was drawn from the very textures that the next water was written into, and some of the water's own steps were drawings. A step waits for **all** drawing sent before it as soon as it touches one texture or buffer that a drawing uses,
