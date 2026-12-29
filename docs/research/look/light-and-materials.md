@@ -689,3 +689,97 @@ Of the dots of a picture where green is the strongest colour, how much red and b
 - So the neutral rule of v106 is right for the sun's light and wrong for the sky's. Foam, sheets and drops lose 85 % of the sun's tint (`whtN`) and only 20 % of the sky's (`whtS`).
 - **What did not help:** halving the light on the cloud alone took 4 of 255 off Forest creek's white foot, and the falling water in front of it adds 3. The foam on top makes nearly all of it: with the foam at a quarter of its light the same
   place went from 161, 157, 144 to 115, 109, 91.
+
+## Worn gneiss with a notch: Rock slide's rock (v131)
+
+Film [128640](https://www.pexels.com/video/128640/) again. Median colour, 0 to 255:
+
+| Place | median | darkest tenth | brightest tenth |
+|---|---|---|---|
+| big slab at the left, in the sun | 164, 152, 141 | 110, 98, 86 | 210, 199, 188 |
+| the same, its upper part | 146, 136, 124 | | |
+| near slab at the lower right | 166, 153, 139 | | |
+| rock behind the fall's thin sheet | 109, 91, 76 | | |
+| ochre rock beside the fall | 114, 94, 68 | | |
+| hollow under the slab's lip | 4, 3, 2 | | |
+| the wood behind | 5, 4, 5 | | |
+| pool in front, in the sun | 140, 114, 70 | | |
+
+What the film has and ours had not:
+
+- **One plane.** The left bank is a single slab that leans toward the viewer at 40 to 45 degrees beside the fall and at 20 near the viewer. Ours was three round humps, one behind the other: a bank whose height grows as 1 - exp(-u / 0.6 m) from the
+  water's edge is a pillow, whatever is painted on it. Now it is a ruled surface with a lip rounded over 10 to 17 cm (`slabTop`, `slabFoot` in 17-scene-rock-slide.js).
+- **A dark hollow under the lip.** A grid of heights can't hang over. So the upright face under the lip is drawn as dark as the hollow would be (`hollow`), worked out from the place's own height in the ground's shader. Painted into the colour map,
+  which is laid on from above, the same dark ended in spikes: one step of the map is a hand's height on a steep face.
+- **A crack right before the eye** is worked out dot by dot on ground that knows nothing of it (`crackN`). As a groove its far side was an upright face one step of the map wide, and a line that is straight on the map ran up and down that face from step
+  to step: a row of teeth. Two things made such a face there: the crack of a block farther back, which ran on under the slab (`c*=1.-w` ends it), and the slab's own ledge, 12 cm in 4 cm. The ledge is 24 cm wide now, a slope the map can hold.
+- **Cracks that are black.** They lie at the foot of each sheet's broken edge and are read sharp from the colour map, because a steep face takes its colour from a blurred copy.
+- **Layers with a direction.** Gneiss is thin layers of dark and pale minerals, all lying one way through the hill. A photo scan of rock, laid on in tiles, has no direction, and it hid the streaks that were painted under it. `layerLook` draws
+  them dot by dot in space, in place of half the scan (`LAYERED` 0.5). Four patterns were tried before one looked like stone:
+  1. Dashes four times as long as wide, and wavy: hair, or wood.
+  2. Dark flakes cut out of a pale ground by a threshold: camouflage. Every blot had the same dark and the same hard edge.
+  3. The same flakes where a face lies along the layers: large flat blotches, like lichen. The layers now lean away from the viewer across every slab, so no face lies along them.
+  4. What stayed: shreds of four sizes (2.7, 1.1, 0.5 and 0.2 cm thick, three times as long) added together, so that no two share an edge, with tone that runs through all greys, more shreds in some patches than in others, and a centimetre of
+     relief that the sun draws. A size finer than a dot of the picture fades out.
+  5. Seen on the finished page: number 4 was worked out from two directions, across the layers and along their dip. A face that holds the third direction in space sees every shred drawn out over its whole length, as brushed fur. The shreds are now flat
+     lenses with three sizes in space (`noised3`), and on steep faces, which the film shows weathered, the layers are half as strong and broad tones take over.
+  6. From near it was sandpaper: a grain of 2 mm seen with dots of 3 mm is a pepper of single dots. Each size is there in full where two dots fit in a cell of it and gone where only one does.
+  A pattern can be judged in two seconds in numpy, drawn at the film's own scale beside a cut from the film. That found 4; five-minute pictures of the whole scene found only what was wrong with 1 to 3.
+- **The light.** The sun stands high and a little to the side, so the slab is lit evenly and only cracks and hollows are black. With the sun behind the rock every face the viewer sees was in shade.
+
+### Rock shoals' ledges, Garden falls' pool floor, leaves seen edge-on (v131)
+
+- **Beds come down with the water.** Film [5580682](https://www.pexels.com/video/5580682/) has no wall beside its pool: each bed ends somewhere else, a hand or two above the next. Ours ran as high as the main ledge on both sides, straight along the
+  stream, and in a wide window the pool was a built basin. The phone's upright picture never showed it, so a scene is looked at in a wide window too.
+- **A floor of stones is read by its largest stones.** Garden falls' pool floor was 65, 58, 38 of 255 and read as brown gravel; the owner's film of the place has 94, 101, 98 and single grey-green stones as big as a loaf. The cobbles are now from fist
+  to loaf size and flat.
+- **A flat leaf card seen edge-on is a line of beads.** What is left of it is thinner than a dot and is hit or missed by chance. Within 5 degrees of that it fades, and from 20 degrees on
+  the gaps between its leaflets close, so that it narrows to one slim leaf (`window.EDGE_ON`).
+
+### Corner shading that is cut before it is averaged (v131)
+
+- The shading in corners looks in four directions, a different one for each dot of a block of four, and at rest in two steps of depth. On a slope a single direction sees more than its share, up to 1.6 times the mean, and the one across it less. The excess was cut
+  at 1 dot by dot, so the mean of the four came out too low: 0.86 on a slope of 60 degrees where 0.99 is right. While the ground is redrawn only half of the looks are taken, and the whole picture dimmed for a moment, by 2 to 5 of 100.
+- Rule: a cut that makes values one-sided comes after the averaging.
+
+### Foam in the sun has light and dark in it (v131)
+
+- **The foot of a sunlit fall was flat white.** Not because there was too much white, but because nothing in it was grey. Brightness inside the foam at a fall's foot, films and ours scaled to the same size (0 to 255; the darkest 5 % up to
+  the brightest 2 %):
+
+| Picture | 5 % | 25 % | 50 % | 75 % | 98 % |
+|---|---|---|---|---|---|
+| film [5451130](https://www.pexels.com/video/5451130/), wide ledge | 148 | 190 | 213 | 223 | 231 |
+| film 128640, granite slide | 92 | 171 | 213 | 234 | 247 |
+| film [5580682](https://www.pexels.com/video/5580682/), middle fall | 102 | 182 | 219 | 242 | 253 |
+| film 5580682, right fall | 98 | 159 | 199 | 226 | 253 |
+| Ledge falls, version 130 | 126 | 207 | 227 | 240 | 248 |
+| Ledge falls now | 100 | 192 | 214 | 229 | 243 |
+
+- **Less light on the whole picture is not the cure.** At half the exposure the foot stayed flat, only darker: 36, 164, 218, 234, 243. Neither is a softer shoulder in the tone curve: it turned white to grey and brought no form back. Nor does
+  the foam's relief alone (`foN` 0, `swellH` 0.3): it moved the median by 1.
+- **Two things made it flat.** Taken apart layer by layer, the median was 227 with everything, 225 without drops, 225 without the falling sheet, and still 197 with the foam's own light off: the bubbles under the foam are nearly as bright as
+  the foam, so a gap in the foam shows white too. And the sun on both was up to 4 times full white, where the tone curve is level and the patterns in the foam, which were there all the time, are lost.
+- **So a limit, the same for every scene:** `whC` 1.8 is the most that the sun on foam and on the bubbles under it may be in the finished picture, 1 being full white. A camera that is set for sunlit water does the same. And `foC` widens
+  the span of the foam's own patterns: [exponent on clumps and grain, scale, exponent on relief, on or off].
+- **The limit goes by the sun that reaches a spot, not by the scene's sun.** For a whole scene it was wrong: Dribbly stream's foam lies in a patch of sun and fell from 186 to 154 (now 163; film 57400 about 175), and Forest creek's water turned bluer,
+  because less of its light was the sun's. Light from the sky is not touched.
+
+- **And a least.** Rock slide's picture is set by its pale rock, and its sun stood at 1.5 times full white where the other nine have 3.4 to 12. Its rock was right and its foam grey: 171 in the middle at the fall's foot, film 128640 has 221. Granite sends back about a
+  third of the light and dense foam two to three times that, and on the film foam is 2.4 to 2.8 times as bright as the slab beside it (in light, not in 0 to 255); ours was 1.1 times. So white water in full sun gets at least `whF` 3.2 in every scene, under the same
+  limit. Light inside the foam at 5, 25, 50, 75, 98 %: film 146, 199, 221, 236, 248; before 127, 152, 171, 185, 202; now 133, 166, 187, 201, 219. A higher limit (`whC` 2.4) gives 197 in the middle but takes the greys out of the foam elsewhere.
+
+### A leaf that goes over a fall (v131)
+
+- **A floating leaf was a point on the map of the water.** At an edge the water's surface drops a hand's breadth within one cell of the map, so the leaf was hidden there (it would have been drawn on edge) and turned up in the lower pool in
+  the next picture. To the eye it went through a portal.
+- **Now it has a height and a speed of its own.** As long as the water under it sinks no faster than a thing falls, it lies on the water. Where the water drops away faster, it falls: with the pace it had at the edge, at 9.81 m/s2, as the water
+  round it does, and turned along its path. Dribbly stream's 9 cm take 0.14 seconds, four pictures at 30 a second (measured: landing at 1.2 m/s).
+- **What it does below depends on how fast it lands.** Off a step of less than 6 cm (1.1 m/s) it stays on top. Off more it goes down with the jet, for a tenth of a second to a second and a half, and comes up a little further on. On wet stone it slides on.
+- **A leaf is wider than a thin stream is deep:** its rim and stem drag over the bed where the water is under 15 mm, so it goes slower than the water there, and under 6 mm it can stay caught.
+- It is worked out for each leaf from the water itself, so it holds in every scene that has floating leaves (`leafN`), and for a dam that breaks.
+
+### A falling sheet has the pool's own colour (v131)
+
+- A sheet tinted what lies behind it ten times as strongly as the same water does in a pool. Nobody saw it in clear water. In Rock shoals' amber water the thick foot of a fall, 10 cm on a slanting look, became a yellow block with hard corners
+  before white foam (195, 174, 124 of 255). With the pool's own strength (`sheetK` 1) it is 204, 196, 180 there. Ledge falls and its green pool don't change to the eye.

@@ -216,15 +216,15 @@ float plantsAt(vec2 p, out float id, out float m, out float gb){
   if(a>=b){ id=i1; m=m1; return a; }
   id=fract(i2+0.37); m=m2; return b;
 }
-${CK.WORN_GLSL}// the pool's bottom, as in the owner's garden-fall: worn cobbles a hand to a forearm long, some lying free and some half sunk, on fine gravel of many kinds with white chips in it.
+${CK.WORN_GLSL}// the pool's bottom, as in the owner's garden-fall: worn cobbles from a fist to a big loaf ((v131) until v130 half that: they read as gravel), some lying free and some half sunk, on fine gravel of many kinds with white chips in it.
 // height; id: which stone; ed: 0 at its middle, 1 at its edge; big: 1 on a cobble
 float poolPeb(vec2 p, out float id, out float ed, out float big){
   vec2 pw=p+0.008*vec2(noise(p*23.),noise(p*23.+19.));
   vec3 s=voronoi(pw*52.); float q=clamp((s.z-0.02)/0.36,0.,1.), h=0.0055*sqrt(q*(2.-q))*(0.5+fract(s.y*5.3)); id=s.y; ed=1.-q; big=0.;
   vec3 v=voronoi(pw*23.+7.); if(fract(v.y*9.1)<0.42){ q=clamp((v.z-0.05)/0.34,0.,1.); float k=0.013*(0.5+0.9*fract(v.y*5.7))*sqrt(q*(2.-q)); if(k>h){ h=k; id=v.y; ed=1.-q; } }
-  vec2 g=p/0.33+vec2(2.3,6.1), n0=floor(g); float best=0.;
-  for(int k=0;k<9;k++){ vec2 n=n0+vec2(float(k-(k/3)*3)-1.,float(k/3)-1.); float e=hash12(n+vec2(7.3,1.9)); if(e>0.84) continue; vec2 c=(n+0.5+0.62*(hash22(n+vec2(3.1,8.4))-0.5)-vec2(2.3,6.1))*0.33, d=p-c; if(dot(d,d)>0.075) continue;
-    float f=hash12(n+vec2(4.9,2.7)), R=mix(0.075,0.205,f), a=e*47., ca=cos(a), sa=sin(a); d=vec2(ca*d.x+sa*d.y,-sa*d.x+ca*d.y); float t=R*mix(0.42,0.75,fract(e*17.3)), u=worn(d,vec2(R,R*mix(0.60,0.92,fract(e*31.7))),t,fract(e*7.9+f))-t*0.35*fract(e*53.1);
+  vec2 g=p/0.46+vec2(2.3,6.1), n0=floor(g); float best=0.;
+  for(int k=0;k<9;k++){ vec2 n=n0+vec2(float(k-(k/3)*3)-1.,float(k/3)-1.); float e=hash12(n+vec2(7.3,1.9)); if(e>0.84) continue; vec2 c=(n+0.5+0.62*(hash22(n+vec2(3.1,8.4))-0.5)-vec2(2.3,6.1))*0.46, d=p-c; if(dot(d,d)>0.13) continue;
+    float f=hash12(n+vec2(4.9,2.7)), R=mix(0.10,0.31,f), a=e*47., ca=cos(a), sa=sin(a); d=vec2(ca*d.x+sa*d.y,-sa*d.x+ca*d.y); float t=min(R*mix(0.42,0.75,fract(e*17.3)),0.12), u=worn(d,vec2(R,R*mix(0.60,0.92,fract(e*31.7))),t,fract(e*7.9+f))-t*0.35*fract(e*53.1);
     if(u>max(best,h)){ best=u; id=fract(e*7.9+f); ed=smoothstep(0.55,0.,u/t); big=1.; } }
   return max(h,best); }
 // metres outside the gully that holds the water: it opens downstream, from the spring's 1.2 m to 2.1 at the main ledge
@@ -314,9 +314,9 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   // pebbles
   float pi0, pe0, pb0, pbH=poolPeb(x,pi0,pe0,pb0)-0.22+0.05*fbm(x*2.,3); float pr=fract(pi0*13.1), pu=fract(pi0*31.7);
   // cobbles: slate grey, plum brown, olive, buff, a few rust red; the gravel the same, with white chips. All a little brown with algae
-  vec3 peb= pr<0.30 ? vec3(0.150,0.152,0.158) : pr<0.54 ? vec3(0.170,0.115,0.098) : pr<0.72 ? vec3(0.158,0.150,0.092) : pr<0.93 ? vec3(0.262,0.212,0.150) : vec3(0.205,0.108,0.076);
-  if(pb0<0.5) peb=mix(vec3(0.185,0.160,0.128),peb*(0.75+0.6*pu),0.4); else peb*=0.75+0.6*pu; // (the gravel's single stones come from a scan of river gravel, laid over this)
-  peb*=(0.72+0.5*fbm(x*mix(23.,11.,pb0)+pi0*40.,4))*(0.92+0.16*noise(x*150.))*mix(1.,0.42,pe0*(pb0>0.5 ? 0.8 : 1.)); peb*=vec3(1.,0.96,0.84);
+  vec3 peb= pr<0.36 ? vec3(0.225,0.238,0.232) : pr<0.50 ? vec3(0.225,0.165,0.145) : pr<0.76 ? vec3(0.225,0.232,0.172) : pr<0.94 ? vec3(0.330,0.285,0.220) : vec3(0.250,0.140,0.100); // ((v131) lighter, and more of it grey-green: in the owner's film the floor is 94, 101, 98 as shown, ours was 65, 58, 38)
+  if(pb0<0.5) peb=mix(vec3(0.225,0.212,0.180),peb*(0.75+0.6*pu),0.4); else peb*=0.75+0.6*pu; // (the gravel's single stones come from a scan of river gravel, laid over this)
+  peb*=(0.72+0.5*fbm(x*mix(23.,11.,pb0)+pi0*40.,4))*(0.92+0.16*noise(x*150.))*mix(1.,0.42,pe0*(pb0>0.5 ? 0.8 : 1.)); peb*=vec3(1.,0.99,0.93);
   float isPool=smoothstep(0.03,-0.05,p.y)*step(3.7,x.x)*(1.-onB)*smoothstep(0.07,0.03,p.y-pbH); // (what stands out of the gravel is rock: low blocks had cobbles painted on their tops)
   vec3 a=mix(slab,peb,isPool);
   // garden ground: mulch and ground cover, plus moss creeping on boulders
