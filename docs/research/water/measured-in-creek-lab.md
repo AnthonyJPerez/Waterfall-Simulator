@@ -67,6 +67,10 @@
   2 u*² / g. Over a stream's cobbles the same rule gives 0.02 to 0.04. Ours are drawn with about 0.08 at 0.5 m/s, because `glitT` was chosen for the width of the sun's glints, which also come from waves too fine to draw. A pool under a fall
   is rougher than a flume, but we have found no measurement of one.
 
+- **The same for running water** (`wvF`'s second number, 6; 0: as before; for version 134). Its short waves (humps of 4.5 and 3 cm) and fine ripples (1 cm) come from another rule, `swF`, and still bent the sight fully. A ripple 1 cm wide with a
+  slope of 0.3 gathers light 2 cm below it, so over a hand of water it drew closed rings, one inside the other like the lines of a map: in the gap of Spring pool, and at the edge of every stone under a fast run. They were found by
+  switching off dimples, held ripples and fine ripples one after another. Now they follow the same law, and what they mirror stays.
+
 ### A falling sheet tears from below (`und`, for version 129)
 
 - **What was wrong:** under Ledge falls' lip hung a clear green block with a flat top, hardly white until more than halfway down. In 358693 the sheet is torn into white and green strands within a hand's
