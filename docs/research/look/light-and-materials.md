@@ -750,6 +750,22 @@ On the owner's film of the creek between ferns hardly any sun reaches the ground
 - The hillside is thick with sword fern there, one plant beside the next, so that little soil shows. 49 more ferns, and fallen leaves that are smaller and mostly brown.
 - A pale boulder that stood on the bank's edge filled a sixth of the first view. A stone before the eye must be small and low, or it is what the picture is about.
 
+### Small creek just after rain (v134)
+
+Film [41600391](https://www.pexels.com/video/41600391/), the one the scene is judged by, was taken under cloud, just after rain. Percentiles of its brightness (5, 25, 50, 75, 95 %): 18, 45, 78, 145, 216. Its dark
+rock is 36, 31, 27, its lit rock 98, 91, 82, its white 205, 208, 211. Ours stood in a sunny morning, on round pale blocks.
+
+- **All of the rock is wet, nearly black, with a silver sheen where it faces the sky.** `K.rain` (0 to 1; 0 = off) wets all rock but a few steep faces in the lee, and the film of water on it mirrors the sky. With the grain and the
+  relief of v122's film (`wgl` [4, 0.25, 0.004, 9]) the sheen broke into hard white chips, like snow: the last number says how steep the film lies over the stone's own relief, and nine times was meant for the fine grain of a scan. With
+  [1.7, 0.1, 0.004, 1.2] whole faces shine, grey and soft, as in the film.
+- **Schist breaks into plates.** `layerLook` in the scene file draws it dot by dot: layers that lean with the ground, plates of two sizes broken off along them, each a little lighter or darker. What did not work, in this order: a direction of the
+  layers that turns from place to place, times the place itself (upright lines; the bend has to be a height that is added); plates of one thickness (masonry; the thickness changes, the joints slant, half of the cracks are shut); cracks that
+  run on over a whole block (wood grain, contour lines; they are short now, and every plate leans its own way).
+- **One great boulder is another rock**, a pale gneiss worn round, without plates. In the film it stands among the black slabs and gives them their scale.
+- `LAYERED_BY_MARK` draws a scene's own rock only where the scene says rock (roughness 0.2 to 0.4 in its colour map), so stones, gravel, soil and moss keep their scans.
+- **Light:** no sun to speak of (`sunK` 0.45), a white sky (`ambT` [1, 0.99, 0.98], `ambK` 3.8), next to no beams, thinner moss (`moss` 0.45).
+- **The dead root** by the fall has ribs along it and a sawn-looking end with rings (`gn`, `cut` in the plant list), like the one that stands in the film's fall. A smooth tube looked like rubber.
+
 ### Straight dark bars on wet rock (v132)
 
 Under Rock slide's back slab dark wet streaks stood side by side like the teeth of a comb, 70 dots high and evenly spaced. How high the water has wetted a place is kept for each cell of the water's grid, seen from above. An upright face stands over a
