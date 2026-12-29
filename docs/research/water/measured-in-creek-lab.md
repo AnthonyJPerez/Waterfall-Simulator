@@ -836,14 +836,15 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   wave law.
 - **Failed:** ripples as plain waves in round patches placed by chance (stamps on the water); a few plain waves (evenly spaced lines); fine ripples as height lines of a hump (fans like fingerprints, and most of the water bare); humps of 4 mm (frosted glass); a new random step in each frame for floating things (jitter).
 
-### What calm water mirrors is searched for in even steps (`mirT`, for version 137)
+### What calm water mirrors, searched for in even steps (`mirT`, tried for version 137, off)
 
 - **What was wrong:** leaves, fern blades and trunks behind a calm pool came back from the water as blocks and bands with level edges.
 - **Why:** the search along the mirrored ray took twelve looks, each 1.45 times as far as the one before. Far out they lie 50 to 100 dots of the picture apart. A blade between two looks was missed, and a look that saw a leaf up to half its
   distance in front of the ray counted as a find, so each look drew the leaf once more. Refining the find by halves could not mend that. Asking for a find nearer to the ray made the blocks smaller and no more.
 - **Cure:** steps of two dots up the picture, and a find must lie as near to the ray as the step was long. In Dribbly stream's pond whole blades and leaves stand on their heads now, as they should. 40 or 64 even steps over the whole way were
   still too few for thin blades (beads on a string). A small map of the nearest thing in every block of 8 dots (`pNear`) says where the ray has nothing to meet, so only blocks with something near the ray are looked at closely.
-- `K.mirT` = [0, 0.03] brings the old search back, dot for dot.
+- **Off for now:** on a desktop card it adds 6 to 15 % to a picture's time, and a second way of searching (14 to 24 looks a dot in place of 74 to 80) was no cheaper there. `K.mirT` = [0, 0.03], the old search dot for dot, is the setting
+  until a cheaper way is found; [1, 0.03] turns the even steps on.
 
 ### Bubbles on a pool lie in rafts of all sizes (`bubJ`, for version 137)
 
