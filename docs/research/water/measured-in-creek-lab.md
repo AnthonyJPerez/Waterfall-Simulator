@@ -36,6 +36,10 @@
 - **The first centimetres of a fall are as clear as the pool behind them** (`veilC`, version 118). In front of a pool deeper than 10 to 17 cm the lip hid 92 % of the rock behind it under one blue-green
   tone, whatever the water. It now lets through exp(-1.5 σ D) for a pool D deep: 85 to 93 % for 30 cm of Small creek's water. Most of the blue-green was the mirror, though: open sky, even in a gorge, and
   small waves that added up to 0.38 of it where still water mirrors 0.05. It now mirrors the rock it faces, and the waves add in step with what the slope mirrors.
+- **A fall mirrors its surroundings blurred** (`mrS`, version 132; [0, 0]: as before). The sky in it was blurred over a cone (rms slope 0.3), the rock beside the lip was not: one ray, as in a pane of glass. With four rocks
+  dropped at Ledge falls' lip the outline of one of them stood in the white fall as a clear patch with stepped edges, 25 x 45 dots, that came and went with the slope of the water. The mirror is now four rays, each tilted by
+  0.2 and by the fall's own running pattern, and a rock that a ray only just passes counts in part. **Not the cause,** though each changed the patch: missing pieces of water, the rule for deep pools behind the lip, the
+  direction the water leaves in. **Failed:** a soft limit for one ray. The outline of a mirrored rock is sharp by itself.
 - **Water keeps its speed along an edge when it falls over it** (`LIP_V`, version 121; 0: as before). No rock stops that part of its motion, only the part across the edge changes with the depth at the
   brink. The launch kept 30% of it, so water that came over a corner aslant fell square to each of the two sides. At the end of Garden falls' front ledge that was two bundles with bare rock between
   them, thrown sideways at 0.4 to 0.8 m/s: the sheet was 55 cm wide just under its edge and 70 cm just above the pool, 40 cm lower. Now it is 44 cm wide at both heights, one curtain, as such sheets are in films 5080650 and 31201866.
@@ -566,6 +570,10 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   fine streaks was chalk over the moss of Forest creek's standing stone (3.4% white where the wet rock has 0.1) and down Rock shoals' red block (9.8% against 0.7); light gathered into fine lines in the rock's
   own colour looked like grooves, corrugated iron on the red block, and shimmered at 15 pictures a second. On film 2774017 thin water runs in a few threads in the hollows of the rock, and the wet rock beside them
   shines in broad patches.
+- **Ragged dark patches with a rim of light dots on calm water** (gravel stream, under the boulders): the mirror looks along a ray in 12 steps, each 1.45 times the last, and the last one ends about where the far trees stand. In one dot it ended just behind a leaf and mirrored the forest,
+  in the next just before one and mirrored the sky. What the last look sees is now mirrored either way (`K.mirE` 1, 0: as before).
+- **What the film on wet rock costs** (gravel stream, desktop graphics card, 720 x 1388, view still, microseconds, three rounds in turns): the whole film 123, of that the mirrored sky 65, the threads 35, the film's waves 19, shade and light thrown back by the ground 10. Looking up threads and waves only
+  where they can show saved nothing, so that was dropped. The sky was read the way a clear pool mirrors it, as a sharp picture mixed with a blurred one, and once more under each thread. Ripples finer than a dot blur it anyway, so one look at the blurred sky does (`sSky1`, for version 132).
 - **Only millimetres look like a film** (`flD`: from 12 to 30 mm it goes back to deep water's look; first number 0: as before; for version 131). Whether water clings to steep rock is a matter of its slope and speed, and
   7 to 11 cm at 1.0 to 1.7 m/s pass that test too. They were drawn as a clear film without waves, sparkle or mirror of their own, and looked like dry rock. How far water covers the rock still goes by the slope alone.
 - **Ripples in a film go by the width of a dot as it lies on the rock** (`flD`, third number; for version 131). On the side of a rock seen along its face a dot is several times wider across the flow than it is on a face seen
@@ -655,6 +663,24 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 
 ## Stones and logs
 
+- **Water at loose logs and stones looked clipped** (Ledge falls with logs jammed below the fall): a flat white plane that ended at each log in a hard line, dry wood right above it. The solver's surface knows nothing of a loose body's own shape, and five things were
+  missing; `K.wsh` [1, 1, 1] (run-up by speed, by eddies, bubbles only in front; 0 = as before) and `K.edgL` 1 hold the cures, the same in every scene:
+  - *Water climbs what stands in its way.* By its speed against that side, U^2 / 2g, and by its eddies, 1.3 k / g on average and twice that in gusts, never less than the 3 mm that water clings up a wet side. Where that is more than the log stands out, tongues run over the
+    top and down the far side. Below Ledge falls' fall the solver's k is 0 at the logs, because it counts jumps, not falls that land. But bubbles that rise at 0.25 m/s stay under only where eddies are as fast (k = 1.5 w^2 = 0.09 m2/s2): that throws the foam up 1 to 3 cm,
+    on logs 4.4 cm thick that stand out by about 2.
+  - *The cloud of bubbles was as thick over a log a finger under water as over the pool's floor.* Only what lies in front of the log counts now.
+  - *The small waves count.* They are drawn on top of the solver's level; a wash measured without them hung as a white band above a dark one.
+  - *Outlines.* On a phone the edge smoothing left out every dot of water and everything loose in it, to save time, so logs had stair-stepped outlines. Where the distance jumps it now smooths there too; the line where a log stands in the water fades over two dots.
+  - *What the water bends into view.* Beside a log the water's bent look picked up the log's dry side, dots of it in a line along the wood. Only what lies under the surface counts now.
+    How far the look is bent went by the depth of the pool, 40 cm, also over a log a finger's width under the surface. So it looked past the log onto the pool's floor, and the log ended where it dipped in. It goes by the water in front of what is seen now.
+  - *Foam on top was as thick over a log as over the pool.* It is a layer of bubbles of up to 15 mm, and over a log that comes up under it there is room for no more than the water is deep. White water sliding over a log thins out to clear at its edge.
+  - *Only over what the solved water knows nothing of.* The last three cures first held for all that lies under the surface, and took white from the foot of Rock shoals' falls at 480 L/s: dots above 200 of 255 in the 100 rows
+    there fell from 44.6 to 35.1%, with dark lines along the crests, because the rock wall right behind the fall counted as a log. Now what is seen has to stand free of the solved bed by a tenth to a third of the water's depth
+    (`LSO` in the water's shader). The bed is also read one cell further along the sight, because the drawn face of a steep rock stands up to a cell in front of the solved one; without that a comb of upright lines showed. 44.6% again.
+  - *No white on the wood.* Foam drawn on it, even in patches that thin out into lace, looked like snow or bandages, boiled in place (85% of it changed in 1/15 s) and glowed on twigs in clear pools. A film of 5 mm full of bubbles sends back 2% of the light and one of 2 cm 8%: wood
+    in white water is dark and shines, as in 41600391, and the white is in the water that goes round it. What shows the film are its glints: it lies smooth over the grain of the wood, with
+    ripples a centimetre wide that run round the log at the water's own speed, and nothing glints below the surface.
+  - In film (41600391, ledge-between-logs, Pexels 1722698 and 5596921) logs in white water are dark, wet and shining, with no straight waterline.
 - **A riffle needs stones that stand out of it** (41695293, nps-rocky-mountain-riffle). 24 round ones, 20 to 27 cm across and 2 to 6 cm out of the water by plan, one in three of every four squares of
   a 55 cm grid, slow the gravel stream from 0.415 to 0.370 m/s (flow over cross-section, 32 L/s) and leave 55% of it over a Froude number of 0.41. 14 stones look scattered and slow it almost
   as much (0.377). Cones with flat cuts looked like thimbles: a stream wears stones round (`RIFFLE_ROCKS`).
@@ -724,6 +750,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
     the sunlit top of the dam 24.
     How much of the bed still shows (1 all, 0 none) with a hundredth, a quarter of that, an eighth, a tenth and a sixteenth: 60 s after the dam was laid 0.07, 0.12, 0.29, 0.34, 0.58; light of the sunlit mud 12.7, 12.3, 10.7, 9.9, 7.8, the dam's own sunlit earth 15.
     So little silt is thin in a big stream: a heap washed away in the gravel stream's flood leaves only a veil.
+- **What a dropped rock stirs up.** Stirring the water over a river's bed by hand lifts 166 g of fine grains from a square metre, scraping the bed's surface 239 g, digging in it 402 g ([Lambert and Walling 1988](https://iahs.info/uploads/dms/6684.263-276-159-Lambert.pdf)); 230 streams in
+  England and Wales hold 181 g in the top layer (median, a tenth of them under 26; [a survey of agricultural streams](https://core.ac.uk/download/33449885.pdf)). A stone of 6 cm lifted 7 g here, which was a wisp until clouds of mud began to mix with clear water, and then nothing. Now it lifts 25 to 30 g, a stone of 40 cm most of what lies there (`K.mudR` 1.6, 0.4: as before).
 - **A dropped stone's cloud** needs a tenth of the silt that loose earth has. With a hundredth it hid nothing. Now a pale wisp shows after 1 and 2 s (at most 54 steps of 255) and is gone after 5.
 - **A cloud of mud has wisps at its rim,** because the stream's own eddies push it about, as wide as the water is deep (`eddyV`). Spread evenly, as before, the same mud over the same time looked sprayed on.
 - **What earth looks like:** it is painted over the colour map with a roughness of 1 as its mark, and the ground's shader draws clods of 20 mm, crumbs of 7 and grit of 3 there. Before, the scene's rule for steep ground painted it,
