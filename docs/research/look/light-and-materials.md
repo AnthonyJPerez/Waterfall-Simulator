@@ -955,6 +955,14 @@ What the film has and ours had not:
   is there now, a fifth sunk in, and only what stands out is painted as stone. No gravel on the blocks either.
 - **White lines in a net are mortar.** Quartz in dark rock runs straight through the block in one direction, one or two veins, in two blocks out of five.
 
+### Moss right before the eye is shoots (v138)
+
+- Dribbly stream's near stones were a pastel wash that filled a quarter of the picture when the view was turned. Half of it was the lens, which blurs what is near (`focN` 0.8, now 0.35: a stone 40 cm away is soft, not a cloud). The other half was the moss: its scan has a
+  dot for each 1.6 mm and the picture there one for each half millimetre.
+- On film 57400 such moss is points of light, two to five millimetres apart, over dark. So nearer than about a millimetre a dot it is drawn shoot by shoot: a cone round a point in each cell of space, in two sizes, longer the way the stone looks than wide. The
+  tips are yellow-green, what lies between them a tenth as bright. Drawn from smooth noise it had looked like lichen: blots with flat tops. `K.mosH`; `[0, 0]`: the scan alone.
+- The scene's moss was also twice as bright as the film's (the middle dot 125, 133, 84 in the shade against 48, 51, 27, most of it moss in the shade there too).
+
 ### Leaves on a bed lie where the water is slow (v138)
 
 - Spring pool's outflow had a yellow marble on its bed at high flow: sunken leaves painted wherever the soil's colour was brown, in the run too.
