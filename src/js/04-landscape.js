@@ -277,15 +277,15 @@ void main(){ vec4 e=texelFetch(uE,ivec2(gl_FragCoord.xy),0); vec2 p=vUV*uDomain,
   float t=uEa.y*V*V/pow(max(D,0.003),0.3333)*uEa.z, t0=0.047*clamp(1.+dot(v,g)/uEb.y,0.15,1.6), a=uEb.w*pow(max(t-t0,0.),1.5)*uEa.w/uEb.x; if(a<=0.) return;
   a=min(a*min(1.,x/0.006),0.4*x/(abs(v.x)+abs(v.y))); o=vec4(a*v/uEa.x,a/uEa.x,0.); }`);
     // what comes in, goes out and slides
-    pEaM = E.program(EAH + `void main(){ ivec2 c=ivec2(gl_FragCoord.xy), N=textureSize(uE,0)-1; vec4 e=texelFetch(uE,c,0), q=texelFetch(uQ,c,0); float k0=uM==1 ? 0. : 1., k2=uM==2 ? 0. : 1., b=texelFetch(uB,c,0).r+k0*e.w, D=texelFetch(uS,c,0).x, m=-k2*(abs(q.x)+abs(q.y)), dx=uEb.x/uEa.x, hc=1./(16.19*uEa.z*uEa.x);
+    pEaM = E.program(EAH + `void main(){ ivec2 c=ivec2(gl_FragCoord.xy), N=textureSize(uE,0)-1; vec4 e=texelFetch(uE,c,0), q=texelFetch(uQ,c,0); float k0=uM==1 || uM==3 ? 0. : 1., k2=uM>1 ? 0. : 1., b=texelFetch(uB,c,0).r+k0*e.w, D=texelFetch(uS,c,0).x, m=-k2*(abs(q.x)+abs(q.y)), dx=uEb.x/uEa.x, hc=1./(16.19*uEa.z*uEa.x);
   for(int k=0;k<4;k++){ ivec2 i=k==0 ? ivec2(1,0) : k==1 ? ivec2(-1,0) : k==2 ? ivec2(0,1) : ivec2(0,-1), n=c+i; if(any(lessThan(n,ivec2(0)))||any(greaterThan(n,N))) continue;
     vec4 f=texelFetch(uE,n,0); m+=k2*max(-dot(texelFetch(uQ,n,0).xy,vec2(i)),0.);
-    float d=b-texelFetch(uB,n,0).r-k0*f.w, t=uM==2 || max(D,texelFetch(uS,n,0).x)*uEa.x>0.003 ? uEb.y : uEb.z, y=0.15*max(abs(d)-t*dx,0.); m+=d>0. ? -min(y,0.12*max(e.x-hc,0.)) : min(y,0.12*max(f.x-hc,0.)); }
-  float x=max(e.x+m,0.), g=x-e.x; o=vec4(x,e.y+g,k0*e.z+k2*max(-g,0.),k0*e.w+g); }`); // (uM 1: the first round of a step)
+    float d=b-texelFetch(uB,n,0).r-k0*f.w, t=uM>1 || max(D,texelFetch(uS,n,0).x)*uEa.x>0.003 ? uEb.y : uEb.z, y=0.15*max(abs(d)-t*dx,0.); m+=d>0. ? -min(y,0.12*max(e.x-hc,0.)) : min(y,0.12*max(f.x-hc,0.)); }
+  float x=max(e.x+m,0.), g=x-e.x; o=vec4(x,e.y+g,(uM==1 ? 0. : e.z)+k2*max(-g,0.),k0*e.w+g); }`); // (uM 1: the first round of a step, 3: the first where earth only slides)
     pEaB = E.program(EAH + `void main(){ ivec2 c=ivec2(gl_FragCoord.xy); o=vec4(texelFetch(uB,c,0).r+texelFetch(uE,c,0).w,0.,0.,1.); }`);
-    // into the ground itself, smoothly between the cells, and the count begins anew
+    // into the ground itself, smoothly between the cells, all of it or a share (uEb.x), and the count goes on from what is left
     pEaT = E.program(EAH + `void main(){ vec2 M=vec2(textureSize(uE,0)), p=vUV*M-0.5, i=floor(p), f=p-i; ivec2 a=ivec2(i), N=ivec2(M)-1; ivec2 k0=clamp(a,ivec2(0),N), k1=clamp(a+1,ivec2(0),N);
-  o=vec4(texelFetch(uFine,ivec2(gl_FragCoord.xy),0).r+mix(mix(texelFetch(uE,k0,0).y,texelFetch(uE,ivec2(k1.x,k0.y),0).y,f.x),mix(texelFetch(uE,ivec2(k0.x,k1.y),0).y,texelFetch(uE,k1,0).y,f.x),f.y),0.,0.,1.); }`);
+  o=vec4(texelFetch(uFine,ivec2(gl_FragCoord.xy),0).r+uEb.x*mix(mix(texelFetch(uE,k0,0).y,texelFetch(uE,ivec2(k1.x,k0.y),0).y,f.x),mix(texelFetch(uE,ivec2(k0.x,k1.y),0).y,texelFetch(uE,k1,0).y,f.x),f.y),0.,0.,1.); }`);
     // ((v130) its colour, over the scene's own: brown crumbs, and no moss, leaves or layers of old clay on fresh earth. In the colour map's fourth number, how rough it is, earth has 1, which tells 18-look.js (uErt))
     pEaC = E.program(EAH + `float th(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
 float tn(vec2 x){ vec2 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(th(i),th(i+vec2(1,0)),f.x),mix(th(i+vec2(0,1)),th(i+vec2(1,1)),f.x),f.y); }
@@ -294,7 +294,7 @@ void main(){ vec2 M=vec2(textureSize(uE,0)), p=vUV*M-0.5, i=floor(p), f=p-i, m=v
   float n=0.5*tn(m*9.+3.)+0.3*tn(m*31.)+0.2*tn(m*83.); vec3 c=mix(vec3(0.041,0.0312,0.0195),vec3(0.094,0.0716,0.0448),smoothstep(0.25,0.75,n)); /* (brown forest soil, about Munsell 10YR 3/2 to 4/3) */
   vec2 t=1./vec2(textureSize(uFine,0)), g=vec2(texture(uFine,vUV+vec2(t.x,0.)).r-texture(uFine,vUV-vec2(t.x,0.)).r,texture(uFine,vUV+vec2(0.,t.y)).r-texture(uFine,vUV-vec2(0.,t.y)).r)/(2.*t*uDomain); float st=smoothstep(0.64,0.5,1./sqrt(1.+dot(g,g)))*(1.-smoothstep(0.004,0.008,x)); // (what sticks to rock steeper than 50 to 60 degrees, up to 4 mm, only sets a mark of its own, uM 1: there the rock keeps its colour, and 18-look.js draws smears on it)
   if(uM==1 && w*st<0.5) discard; o=uM==1 ? vec4(0.,0.,0.,0.955) : vec4(sqrt(c),1.)*w*(1.-st); }`);
-    pEaZ = E.program(EAH + `void main(){ vec4 e=texelFetch(uE,ivec2(gl_FragCoord.xy),0); o=vec4(e.x,0.,e.zw); }`);
+    pEaZ = E.program(EAH + `void main(){ vec4 e=texelFetch(uE,ivec2(gl_FragCoord.xy),0); o=vec4(e.x,e.y*(1.-uEb.x),e.zw); }`);
     // 16 x 16 fields to read back: the most the ground has changed, the most loose earth, the most that is on its way, and how much was washed out on average
     pEaR = E.program(EAH + `void main(){ vec2 T=vec2(textureSize(uE,0))/16.; vec2 b=floor(gl_FragCoord.xy)*T; vec4 m=vec4(0.); for(int j=0;j<24;j++) for(int i=0;i<24;i++){ ivec2 c=ivec2(b+(vec2(float(i),float(j))+0.5)*T/24.); vec4 e=texelFetch(uE,c,0); m=vec4(max(m.xyz,vec3(abs(e.y),e.x,texelFetch(uQ,c,0).z)),m.w+e.z/576.); }
   o=m; }`);
@@ -303,17 +303,30 @@ void main(){ vec2 M=vec2(textureSize(uE,0)), p=vUV*M-0.5, i=floor(p), f=p-i, m=v
     if (!eaA) { const t = () => E.tex(SW, SH, { fmt: 'rgba32f', nearest: true }); eaA = t(); eaB = t(); eaQ = t(); eaS = E.tex(16, 16, { fmt: 'rgba32f', nearest: true }); }
     if (!eaBd) eaBd = E.tex(SW, SH, { fmt: 'r32f' }); if (!eaOn) { E.clear(eaA); eaOn = true; }
     E.pass(pEaO, { uE: eaA, uBrush: [op[1], op[2], op[3], op[4]], uDomain: cfg.domain, uM: m }, eaB); const t = eaA; eaA = eaB; eaB = t; if (pile) eaNew = 120; };
-  const earthLook = () => { eaDue = false; eaAge = 0; E.pass(pEaT, { uE: eaA, uFine: L.terr }, L.terr2); let t = L.terr; L.terr = L.terr2; L.terr2 = t; E.pass(pEaZ, { uE: eaA }, eaB); t = eaA; eaA = eaB; eaB = t; L.rebake(true); L.terrVer = (L.terrVer || 0) + 1; };
+  const earthTake = k => { E.pass(pEaT, { uE: eaA, uFine: L.terr, uEb: [k, 0, 0, 0] }, L.terr2); let t = L.terr; L.terr = L.terr2; L.terr2 = t; E.pass(pEaZ, { uE: eaA, uEb: [k, 0, 0, 0] }, eaB); t = eaA; eaA = eaB; eaB = t; L.terrVer = (L.terrVer || 0) + 1; };
+  // ((v138) Earth that washes out or slides was shown in steps of 3 mm or more, half a second apart, which made a breaking dam look like a film with pictures left out. Now each picture takes over a share of what
+  // waits, a seventh of a second's worth, as long as that shows (eaP: the most that waits anywhere, metres; eaBox: where), and light and colour are made anew only there. At the end the whole ground once.
+  // window.EARTH_EASE = 0: in steps, as before)
+  let eaP = 0, eaBox = null, eaWas = null, eaLag = 0; const EASE = window.EARTH_EASE !== 0;
+  const earthLook = () => { eaDue = false; eaAge = 0; eaP = 0; eaBox = eaWas = null; earthTake(1); L.rebake(true); };
+  const earthEase = dt => { if (!eaOn) { eaP = 0; eaLag = 0; return; } if (!eaBox) return; const rt = dt * Math.sqrt(eaU); if (eaP < 4e-4) { if (eaLag > 0 && (eaLag -= rt) <= 0) earthLook(); return; }
+    const k = 1 - Math.exp(-rt / 0.15); eaP *= 1 - k; earthTake(k); L.rebake(true, eaBox); eaLag = 1; };
+  // what was just heaped up comes to rest: 75 rounds a second for a second and a half, a few in each picture, so that a heap slides under the hand and not in jerks
+  const earthSlide = dt => { if (!eaOn || !(eaNew > 0)) return; const n = Math.max(1, Math.min(6, Math.round(dt * Math.sqrt(eaU) * 75))), d = EAR[0]; eaNew -= n;
+    const U = { uS: L.state.a, uB: L.simB, uQ: eaQ, uEa: [eaU, 0, 1 / (1.65 * 9.81 * d), 0], uEb: [cfg.domain[0] * eaU / SW, EAR[1], EAR[2], 0], uDomain: cfg.domain };
+    for (let i = 0; i < n; i++) { E.pass(pEaM, Object.assign({ uE: eaA, uM: i ? 2 : 3 }, U), eaB); const t = eaA; eaA = eaB; eaB = t; }
+    E.pass(pEaB, { uE: eaA, uB: L.simB }, eaBd); E.copy(eaBd, L.simB); eaP = Math.max(eaP, 1e-3); };
   // after the water's steps; dt: the solver's time
-  const earthTick = dt => { if (!eaOn) return; eaT += dt * Math.sqrt(eaU); if (eaT < 0.2) return; const n = Math.min(3, Math.ceil(eaT / 0.26)), h = Math.min(eaT, 0.75) / n, d = EAR[0], ns = Math.pow(d, 1 / 6) / 21.1; eaAge += eaT; L.earthLen = eaT; eaT = 0;
+  const earthTick = dt => { if (L.onWork) L.onWork(); earthFlow(dt); if (EASE) { earthSlide(dt); earthEase(dt); } };
+  const earthFlow = dt => { if (!eaOn) return; eaT += dt * Math.sqrt(eaU); if (eaT < 0.2) return; const n = Math.min(3, Math.ceil(eaT / 0.26)), h = Math.min(eaT, 0.75) / n, d = EAR[0], ns = Math.pow(d, 1 / 6) / 21.1; eaAge += eaT; L.earthLen = eaT; eaT = 0;
     const U = { uS: L.state.a, uB: L.simB, uEa: [eaU, 9.81 * ns * ns, 1 / (1.65 * 9.81 * d), h], uEb: [cfg.domain[0] * eaU / SW, EAR[1], EAR[2], 8 * Math.sqrt(1.65 * 9.81 * d * d * d) / 0.65], uDomain: cfg.domain };
     for (let i = 0; i < n; i++) { E.pass(pEaQ, Object.assign({ uE: eaA }, U), eaQ); E.pass(pEaM, Object.assign({ uE: eaA, uQ: eaQ, uM: i ? 0 : 1 }, U), eaB); const t = eaA; eaA = eaB; eaB = t; }
-    if (eaNew > 0) { eaNew -= 15; for (let i = 0; i < 15; i++) { E.pass(pEaM, Object.assign({ uE: eaA, uQ: eaQ, uM: 2 }, U), eaB); const t = eaA; eaA = eaB; eaB = t; } }
+    if (!EASE && eaNew > 0) { eaNew -= 15; for (let i = 0; i < 15; i++) { E.pass(pEaM, Object.assign({ uE: eaA, uQ: eaQ, uM: 2 }, U), eaB); const t = eaA; eaA = eaB; eaB = t; } }
     E.pass(pEaB, { uE: eaA, uB: L.simB }, eaBd); E.copy(eaBd, L.simB);
-    if (eaDue && eaAge > 0.5) earthLook();
+    if (!EASE && eaDue && eaAge > 0.5) earthLook();
     if (eaAsk) return; eaAsk = true; E.pass(pEaR, { uE: eaA, uQ: eaQ }, eaS);
-    E.read(eaS, 16, 16, b => { eaAsk = false; let top = 0, left = 0; const w = [], mud = []; for (let i = 0; i < 256; i++) { top = Math.max(top, b[4 * i]); left = Math.max(left, b[4 * i + 1]); if (b[4 * i + 2] > 0) w.push([(i % 16 + 0.5) / 16 * cfg.domain[0], ((i >> 4) + 0.5) / 16 * cfg.domain[1], b[4 * i + 2] / h]); if (b[4 * i + 3] > 0) mud.push([(i % 16 + 0.5) / 16 * cfg.domain[0], ((i >> 4) + 0.5) / 16 * cfg.domain[1], b[4 * i + 3]]); }
-      L.earth = { change: top, left, moving: w, mud }; if (L.onEarth) L.onEarth(L.earth); if (top * eaU > 0.003) eaDue = true; if (left * eaU < 1e-4 && top <= 0) eaOn = false; }, () => { eaAsk = false; }); };
+    E.read(eaS, 16, 16, b => { eaAsk = false; let top = 0, left = 0; const w = [], mud = [], bx = [16, 16, -1, -1]; for (let i = 0; i < 256; i++) { top = Math.max(top, b[4 * i]); if (b[4 * i] * eaU > 1e-4) { const x = i % 16, z = i >> 4; bx[0] = Math.min(bx[0], x); bx[1] = Math.min(bx[1], z); bx[2] = Math.max(bx[2], x); bx[3] = Math.max(bx[3], z); } left = Math.max(left, b[4 * i + 1]); if (b[4 * i + 2] > 0) w.push([(i % 16 + 0.5) / 16 * cfg.domain[0], ((i >> 4) + 0.5) / 16 * cfg.domain[1], b[4 * i + 2] / h]); if (b[4 * i + 3] > 0) mud.push([(i % 16 + 0.5) / 16 * cfg.domain[0], ((i >> 4) + 0.5) / 16 * cfg.domain[1], b[4 * i + 3]]); }
+      L.earth = { change: top, left, moving: w, mud }; if (L.onEarth) L.onEarth(L.earth); if (top * eaU > 0.003) eaDue = true; if (EASE) { eaP = top * eaU; const c = cfg.domain, d = 0.25; if (bx[2] >= 0) { const n = [(bx[0] - d) / 16 * c[0], (bx[1] - d) / 16 * c[1], (bx[2] + 1 + d) / 16 * c[0], (bx[3] + 1 + d) / 16 * c[1]], o = eaWas || n; eaWas = n; eaBox = n.map((v, i) => i < 2 ? Math.min(v, o[i]) : Math.max(v, o[i])); } } if (left * eaU < 1e-4) { if (top <= 0) eaOn = false; else if (EASE && !(eaLag > 0)) eaLag = 1e-3; } }, () => { eaAsk = false; }); };
   L.earthMap = () => eaOn ? eaA : null;
   // (v64) one edit of the ground, an op (the ground tools' log entries, see the playable's ED): ['d', x, z, r, amt, seed]
   // is the edit L.edit always made (a dug hollow, amt < 0, or a dropped rock, amt > 0); ['p'|'k'|'m', x, z, r, amt, sx,
@@ -368,8 +381,8 @@ ${SEAT}    o=vec4(uBrush.x,z0+sz/sw+0.3*uBrush.w,uBrush.y,uBrush.z); } }`);
   };
   const readRocks = () => { const ask = ++rkAsk, n = Math.min(rkN, RKN), done = a => { L.rocks = a; L.rocksN = n; L.rocksVer = (L.rocksVer || 0) + 1; };
     if (!n) { if (L.rocksN) done(null); } else E.read(rkA, RKN, 1, b => { if (ask === rkAsk) done(Float32Array.from(b)); }); };
-  L.op = function (op, onBase) {
-    mkEdit(); if (!onBase && eaOn) earthLook(); const src = onBase ? L.base : L.terr; if (!onBase) earthOp(op);
+  L.op = function (op, onBase, more) { // (more: not the first of a batch)
+    mkEdit(); if (!onBase && eaOn && !more) { earthTake(1); eaP = 0; } const src = onBase ? L.base : L.terr; if (!onBase) earthOp(op);
     if (op[0] === 'd' && op[4] > 0) layRock(op, onBase, src);
     if (op[0] === 'd') E.pass(pEdit, { uFine: src, uBrush: [op[1], op[2], op[3], op[4]], uSeed: op[5] || 0, uDomain: cfg.domain, uTime: 0, uFlow: 1 }, L.terr2);
     else E.pass(pTool, { uFine: src, uBrush: [op[1], op[2], op[3], op[4]], uTool: [TOOLN[op[0]], op[5] || 0, op[6] || 0, 0], uDomain: cfg.domain }, L.terr2);
@@ -381,6 +394,11 @@ ${SEAT}    o=vec4(uBrush.x,z0+sz/sw+0.3*uBrush.w,uBrush.y,uBrush.z); } }`);
     L.terr2 = old; if (onBase) L.base = t; else L.terr = t;
     L.terrVer = (L.terrVer || 0) + 1; // ((v67) three.js's copy of the ground follows)
   };
+  // ((v138) a tool that works for as long as it is held changes the ground in every picture: L.grow takes that picture's ops, each with that picture's amount, and makes light and colour anew only round
+  // them; L.grown, once the hand has lifted, everywhere (a heap shades ground farther off))
+  L.grow = function (ops) { if (!ops.length) return; const b = [1e9, 1e9, -1e9, -1e9]; ops.forEach((o, i) => { L.op(o, false, i > 0); const r = 1.6 * o[3] + 0.13; b[0] = Math.min(b[0], o[1] - r); b[1] = Math.min(b[1], o[2] - r); b[2] = Math.max(b[2], o[1] + r); b[3] = Math.max(b[3], o[2] + r); });
+    if (eaBox) { b[0] = Math.min(b[0], eaBox[0]); b[1] = Math.min(b[1], eaBox[1]); b[2] = Math.max(b[2], eaBox[2]); b[3] = Math.max(b[3], eaBox[3]); } L.rebake(false, b); if (L.onGrow) L.onGrow(ops); };
+  L.grown = () => L.rebake();
   L.edit = function (x, z, r, amt, seed) {
     L.op(['d', x, z, r, amt, seed || 0]);
     L.rebake();
@@ -402,11 +420,12 @@ ${SEAT}    o=vec4(uBrush.x,z0+sz/sw+0.3*uBrush.w,uBrush.y,uBrush.z); } }`);
   };
   // (v64) the fine ground read back as heights (one float per texel, row 0 at z = 0), for the tests and the harness
   L.readTerr = function () { return new Promise((res, rej) => E.read(L.terr, TW, TH, b => { const h = new Float32Array(TW * TH); for (let i = 0; i < h.length; i++) h[i] = b[i * 4]; res({ h, TW, TH }); }, rej)); };
-  L.rebake = function (keepBed) { // (keepBed: washed earth has changed the water's bed already)
+  L.rebake = function (keepBed, box) { // (keepBed: washed earth has changed the water's bed already; box: only there, x0, z0, x1, z1)
+    let sc; if (box) { const x = Math.max(0, Math.floor(box[0] / cfg.domain[0] * TW)), y = Math.max(0, Math.floor(box[1] / cfg.domain[1] * TH)); sc = [x, y, Math.min(TW, Math.ceil(box[2] / cfg.domain[0] * TW)) - x, Math.min(TH, Math.ceil(box[3] / cfg.domain[1] * TH)) - y]; if (!(sc[2] > 0 && sc[3] > 0)) return; }
     if (!keepBed) E.pass(pDown, { uFine: L.terr, uSimTexel: [1 / SW, 1 / SH], uDomain: cfg.domain }, L.simB);
-    E.pass(pBakeAlb, { uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, L.alb);
-    if (eaOn && pEaC) for (const m of [0, 1]) E.draw({ p: pEaC, U: { uE: eaA, uFine: L.terr, uM: m, uEa: [eaU, 0, 0, 0], uDomain: cfg.domain }, target: L.alb, blend: m ? 'dist' : 'cover' });
-    E.pass(pBakeN, { uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, L.nrm);
+    E.draw({ p: pBakeAlb, U: { uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, target: L.alb, sc });
+    if (eaOn && pEaC) for (const m of [0, 1]) E.draw({ p: pEaC, U: { uE: eaA, uFine: L.terr, uM: m, uEa: [eaU, 0, 0, 0], uDomain: cfg.domain }, target: L.alb, blend: m ? 'dist' : 'cover', sc });
+    E.draw({ p: pBakeN, U: { uTerr: L.terr, uTT: [1 / TW, 1 / TH], uDomain: cfg.domain, uTime: 0 }, target: L.nrm, sc });
     if (/#define TEX_LOD/.test(cfg.glsl)) { E.genMips(L.alb); E.genMips(L.nrm); }
     readRocks();
   };

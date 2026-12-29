@@ -3946,6 +3946,41 @@ void main(){ ${QUAD}
       SPL.warm = (U, G) => { SPL.ready = true; const a = spA(); E.pass(SPL.pM, Object.assign({ uState: L.state.a, uSimB: L.simB, uAir: L.air ? L.air.a : L.simB, uAo: L.air ? 1 : 0 }, a), SPL.m); L.rockShape(0, 0, 1, 0); L.splashWarm(SPL.m);
         if (SPL.pW) E.pass(SPL.pW, Object.assign({ uWv: S.wv.a, uState: L.state.a, uSimB: L.simB, uSpM: SPL.m, uSN: [SW, SH], uSpK: 0 }, a), S.wv.b);
         SPL.fall = { t: L.time, r: 1e-4, a: 1e-4 }; SPL.H = 0; SPL.rock(U); SPL.fall = null; SPL.draw(U, G, 6); }; }
+    L.onGrow = ops => { for (const o of ops) if (o[0] === 'p' || o[0] === 'd' && o[4] < 0) S.stir(o[1], o[2], o[3], Math.abs(o[4])); }; // ((v138) what falls into the water, or is dug under it, clouds it)
+    // ---- ((v138) earth on the move. What Pile heaps up falls from the hand: grains and clods drop a forearm's height onto the heap as it grows, hop, and roll a little way down its side; round a hole that is
+    // being dug, crumbs of its rim roll in. GRN.h keeps what was let go in the last second and a half, a column for each picture: x, z, the tool's radius, when; its number, how many, 1 Pile or 2 Dig. Where
+    // each bit is follows from that in the vertex shader, on the ground as it is now. PLAY.work: the tool at work, if any. window.GRAINS = 0: none)
+    const GRN = window.GRAINS === 0 ? null : { N: 48, M: 24, a: new Float32Array(48 * 8), i: 0, till: -1, last: -1 };
+    if (GRN) {
+      GRN.h = E.tex(GRN.N, 2, { fmt: 'rgba32f', nearest: true });
+      GRN.p = E.program(HEAD + `
+in vec2 vQ; in vec3 vP; flat in vec4 vK; out vec4 o; // vK: its size, shade, two random numbers
+void main(){ float n=noise3(vec3(vQ*1.6,vK.z*50.)), m=noise3(vec3(vQ*5.,vK.w*50.+20.)), e=0.6+0.4*n+0.32*(m-0.3), l=length(vQ); if(l>e) discard; float z=sqrt(max(1.-l*l/(e*e),0.)); vec3 b=vec3(noise3(vec3(vQ*4.5,vK.w*50.)),noise3(vec3(vQ*4.5,vK.w*50.+9.)),0.5)-0.5;
+  vec3 N=normalize(uCam[0]*(vQ.x/e+1.8*b.x)+uCam[1]*(vQ.y/e+1.8*b.y)-uCam[2]*(z+0.15)), al=mix(vec3(0.055,0.033,0.0205),vec3(0.115,0.072,0.046),vK.y)*(0.45+1.1*m), rd=sRay(gl_FragCoord.xy); float t=length(vP-uEye);
+  if(uLt2.w>0.5) gAmb=sAmb(N)*pow(sVis2(vP.xz).x,uLt2.y);
+  vec3 c=al*(SUN_COL*max(dot(N,SUN_DIR),0.)*(uLt2.w>0.5 ? sSun1(vP) : 1.)*sCanopy(vP)+AMB_COL*(0.7+0.3*N.y)+(AMB0*1.2+SUN0*0.16)*(0.5-0.5*N.y)*0.2);
+  o=vec4(applyFog(c,rd,t),t); }`, HEAD + `
+uniform sampler2D uGh, uState, uSimB; uniform vec4 uGt; out vec2 vQ; out vec3 vP; flat out vec4 vK; // uGt: now, bits in a column
+float gh(vec2 p){ return textureLod(uTerr,clamp(p/uDomain,0.,1.),0.).r; }
+void main(){ ${QUAD}
+  int id=gl_VertexID/6, M=int(uGt.y), k=id/M, j=id-k*M; vec4 a=texelFetch(uGh,ivec2(k,0),0), b=texelFetch(uGh,ivec2(k,1),0); gl_Position=vec4(2.,2.,2.,1.); vQ=Q[gl_VertexID-6*id]; vP=vec3(0.); vK=vec4(0.); if(float(j)>=b.y) return;
+  float s=b.x*0.618+float(j)*7.31, h0=hash12(vec2(s,1.7)), h1=hash12(vec2(s,5.3)), h2=hash12(vec2(s,9.1)), h3=hash12(vec2(s,13.7)), h4=hash12(vec2(s,17.9)), h5=hash12(vec2(s,23.3)), u=sqrt(UNIT), t=(uGt.x-a.w)*u-0.033*h5; if(t<=0.) return; /* (t: seconds) */
+  bool dig=b.z>1.5; float an=6.28318*h0, z=min(a.z*mix(0.018,0.1,h2*h2*h2*h2),0.04/UNIT)*(dig ? 0.6 : 1.), ro=dig ? 0.75+0.35*h1 : sqrt(1.-pow(1.-h1,0.3333)); vec2 p=a.xy+a.z*ro*vec2(cos(an),sin(an));
+  float H=dig ? 0. : 0.2+0.2*h3, T=sqrt(2.*H/9.81), y, v=0.; // (metres, seconds; the least fall takes the fifth of a second that the heap waits before it grows)
+  if(t<T){ y=gh(p)+(H-4.905*t*t)/UNIT+z; v=9.81*t; }
+  else { float q=t-T, d=0.1*a.z, hp=0.05*H*h4, w=sqrt(19.62*hp); vec2 g=vec2(gh(p+vec2(d,0.))-gh(p-vec2(d,0.)),gh(p+vec2(0.,d))-gh(p-vec2(0.,d)))/(2.*d); float sl=length(g);
+    p-=g/max(sl,1e-3)*a.z*(0.15+0.6*h4)*smoothstep(0.15,0.7,sl)*(1.-exp(-3.5*q)); y=gh(p)+0.3*z+max(w*q-4.905*q*q,0.)/UNIT; z*=1.-smoothstep(0.55,1.05,q); }
+  float hw=textureLod(uState,p/uDomain,0.).x; if(hw*UNIT>0.004) z*=smoothstep(-0.5,0.5,(y-hw-textureLod(uSimB,p/uDomain,0.).x)/max(z,1e-4)); /* (what falls into the water is gone, but for the cloud it makes) */
+  z*=smoothstep(0.,0.05,t); if(z<=0.||any(lessThan(p,vec2(0.)))||any(greaterThan(p,uDomain))) return;
+  vP=vec3(p.x,y,p.y); vK=vec4(z,h4*0.8+0.2*h1,h0,h3); vec3 e=sView(vP); if(e.z<0.05) return; vec2 up=vec2(uCam[0].y,uCam[1].y); up=normalize(up+vec2(0.,1e-4));
+  e.xy+=vec2(up.y,-up.x)*vQ.x*z+up*vQ.y*(z+0.0012*v/UNIT); gl_Position=vec4(e.x/uFov*2.*uRes.y/uRes.x,e.y/uFov*2.,(e.z/S_ZF*2.-1.)*e.z,e.z); }`);
+      const put = () => E.put({ texture: GRN.h.g }, GRN.a, { bytesPerRow: 16 * GRN.N, rowsPerImage: 2 }, [GRN.N, 2]);
+      L.onWork = () => { const w = window.PLAY && window.PLAY.work, t = L.time, u = Math.sqrt(cfg.unit || 1), kd = w ? w.tool === 'pile' ? 1 : w.tool === 'dig' ? 2 : 0 : 0; // (once a picture, after the water's steps)
+        if (t < GRN.last) { GRN.last = GRN.till = -1; } if (!kd || w.rate === undefined || (t - GRN.last) * u < 1 / 32) return;
+        const i = GRN.i++ % GRN.N, n = Math.round(GRN.M * (kd === 1 ? Math.min(1, 0.35 + 2 * (w.age || 0)) : 0.4 * Math.min(1, 3 * (w.age || 0))));
+        GRN.a.set([w.x, w.z, w.r, t], 4 * i); GRN.a.set([GRN.i % 4096, n, kd, 0], 4 * (GRN.N + i)); GRN.last = t; GRN.till = t + 1.6 / u; put(); };
+      GRN.draw = (U, target) => { const t = L.time; if (t > GRN.till) return; E.draw({ p: GRN.p, U: Object.assign({}, U, { uGh: GRN.h, uGt: [t, GRN.M, 0, 0], uState: L.state.a, uSimB: L.simB }), target, depth: 'less', depthWrite: true, count: 6 * GRN.N * GRN.M }); };
+    }
     // ---- ((v103) see patch103wb.js) the Pour tool's stream. Where it is poured from is kept every POR.dt seconds (POR.h, a row of 32: x, y, z, how much), so each piece of water, drawn by its age, knows its place
     const POR = window.POUR2 === 0 || !SPL || L.core !== 'new' ? null : { pend: null, h: E.tex(32, 1, { fmt: 'rgba32f', nearest: true }), a: new Float32Array(128), dt: 0.04 / Math.sqrt(cfg.unit || 1), k: -1, end: -1e9, on: 0, push: [0, 0, 1, 0], S: null, ring: null }; S.por = POR;
     if (POR) { const u = cfg.unit || 1, W = cfg.domain[0] * u, w = W / 0.9, G = 9.81, rt = Math.sqrt(u);
@@ -4324,6 +4359,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
       const lfU = S.lf && PlantKit.tex && lfc.length === 3 && !(K.dbg & 1) && !uwFull() ? Object.assign({ uLf: S.lf.a, uState: wDr, uSimB: L.simB, uRip: wavOn ? S.wv.a : rip0, uRipN: wavOn ? K.wv : 0, uLC0: lfc[0].slice(0, 4), uLC1: lfc[1].slice(0, 4), uLC2: lfc[2].slice(0, 4), uPC: PlantKit.tex.col, uPN: PlantKit.tex.nrm, uShp: K.aaN > 0 ? K.shp : 1, uPK: [K.plB, K.plN, K.plT, K.plG], uPlS: K.plS, uPlM: K.plM, uPlR: K.plR, uBark: K.bark, uSnC: sunC }, U) : null;
       if (lfU) E.draw({ p: pLf, U: { ...lfU, uLph: 0 }, target: hiW ? [E.hdr, HI.ax] : E.hdr, depth: 'less', depthWrite: false, blend: 'premul', count: 6 * LFN }); // ((v98b); (v129) laid over the water by how much of each dot they cover: their edges were staircases)
       if (K.bub > 0 && !(K.dbg & 64) && !uwFull()) E.draw({ p: pBub, U: Object.assign({ uAir: L.airTex(), uBubC: K.bubC, uBubF: K.bubF, uBubS: K.bubS, uBubQ: K.bubQ, uBubM: K.bubM, uBub: S.bub.a, uState: wDr, uSimB: L.simB, uBW: BW, uRMin: K.bubRMin, uBubA: K.bubA, uRip: S.rip ? S.rip.a : wavOn ? S.wv.a : rip0, uRipN: S.rip && K.rip > 0 ? 1 : wavOn ? K.wv : 0 }, U, WHT), target: hiW ? [E.hdr, HI.ax] : E.hdr, depth: 'less', blend: 'premul', count: 6 * BW * BH }); // ((v72) the floating bubbles; SIMPLE_K.dbg 64 hides them)
+      if (GRN) GRN.draw(U, E.hdr);
       if (SPL && SPL.fall) SPL.rock(U); const spOn = SPL && SPL.live(), prOn = POR && POR.live(); // ((v103))
       const P = cur.P, src = !uwFull() && P && P.simpleSrc && P.simpleSrc();
       if (src && !(K.dbg & 2)) {
