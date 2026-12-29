@@ -226,7 +226,11 @@ void main(){ ivec2 N=textureSize(uFine,0); ivec2 c=ivec2(gl_FragCoord.xy); float
     vec2 q=p/uBrush.z; h+=uBrush.w*w*(0.75+0.5*(0.65*tn(q*3.)+0.35*tn(q*7.+5.3)));
   } else if(uTool.x<2.5){
     ivec2 s=clamp(ivec2(floor(uTool.yz/uDomain*vec2(N))),ivec2(0),N-1); float h0=texelFetch(uFine,s,0).r;
-    h=mix(h,h0,uBrush.w*w);
+    // (what it fills up is pressed earth, and stands no steeper than uTool.w over what lies beside it, 58 degrees: a level begun on top of a log or a ledge stood in the air before it as an upright slab)
+    float t=mix(h,h0,uBrush.w*w); if(t>h && uTool.w>0.){ float dx=uDomain.x/float(N.x), m=1e9;
+      for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ if(i==0&&j==0) continue; m=min(m,texelFetch(uFine,clamp(c+ivec2(i,j),ivec2(0),N-1),0).r+uTool.w*dx*sqrt(float(i*i+j*j))); }
+      t=max(h,min(t,m)); }
+    h=t;
   } else {
     int st=max(1,int(floor(uBrush.z/uDomain.x*float(N.x)*0.25/3.+0.5))); float a=0., ws=0.;
     for(int j=-3;j<=3;j++) for(int i=-3;i<=3;i++){ float g=exp(-float(i*i+j*j)*0.18); a+=g*texelFetch(uFine,clamp(c+ivec2(i,j)*st,ivec2(0),N-1),0).r; ws+=g; }
@@ -337,6 +341,7 @@ void main(){ vec2 M=vec2(textureSize(uE,0)), p=vUV*M-0.5, i=floor(p), f=p-i, m=v
   // itself (L.terr), or onto the kept ground the undo starts from (L.base). Nothing is re-baked: L.rebake, once, after
   // the last op of a batch
   const TOOLN = { p: 1, k: 2, m: 3 };
+  L.fillK = window.FILL_SLOPE ?? 1.6; // (how steep Flatten may leave what it fills up, as a rise over a run: 58 degrees, a little more than the 50 that loose earth keeps (EAR), for this is pressed firm; window.FILL_SLOPE = 0: any slope, as before)
   // ((v104) see patch104wc.js) small stones fill the narrow gaps beside a rock that has landed. uCk: the corner of the part looked at and the reach s, in texels
   const CKN = TW > 1600 ? 512 : 256; let pCkD = null, pCkE = null, pCkF = null, ckA = null, ckB = null;
   const ckHead = `#version 300 es
@@ -388,7 +393,7 @@ ${SEAT}    o=vec4(uBrush.x,z0+sz/sw+0.3*uBrush.w,uBrush.y,uBrush.z); } }`);
     mkEdit(); if (!onBase && eaOn && !more) { earthTake(1); eaP = 0; } const src = onBase ? L.base : L.terr; if (!onBase) earthOp(op);
     if (op[0] === 'd' && op[4] > 0) layRock(op, onBase, src);
     if (op[0] === 'd') E.pass(pEdit, { uFine: src, uBrush: [op[1], op[2], op[3], op[4]], uSeed: op[5] || 0, uDomain: cfg.domain, uTime: 0, uFlow: 1 }, L.terr2);
-    else E.pass(pTool, { uFine: src, uBrush: [op[1], op[2], op[3], op[4]], uTool: [TOOLN[op[0]], op[5] || 0, op[6] || 0, 0], uDomain: cfg.domain }, L.terr2);
+    else E.pass(pTool, { uFine: src, uBrush: [op[1], op[2], op[3], op[4]], uTool: [TOOLN[op[0]], op[5] || 0, op[6] || 0, op[0] === 'k' ? L.fillK : 0], uDomain: cfg.domain }, L.terr2);
     let t = L.terr2, old = src;
     if (op[0] === 'd' && op[4] > 0 && window.CHINK !== 0) { // ((v104) see patch104wc.js)
       mkChink(); const tx = TW / cfg.domain[0], sN = Math.max(2, Math.min(0.5 * op[3] * tx, 0.24 * CKN)), U = { uFine: t, uOldG: src, uBrush: [op[1], op[2], op[3], op[4]], uDomain: cfg.domain, uCk: [Math.round(op[1] * tx) - CKN / 2, Math.round(op[2] * tx) - CKN / 2, sN, 0] };
