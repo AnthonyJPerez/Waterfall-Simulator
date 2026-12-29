@@ -754,6 +754,14 @@ statistics alone, blended between (`K.spkN` [0.0012, 0.003]; [0, 0] = as before)
 Grains of one size also look strewn in fast water. The finest waves come in two sizes now, 5.5 and 14 mm, stronger and weaker
 in patches at every speed and not only in still pools (`K.spkB` 2.6; 0 = as before).
 
+In front of a sunken stone in that pool the flashes were a grid of single white and black dots, in version 133 too. It was
+neither shade nor a dry spot: a test view of both was even there. It came from the finest ripples of running water (`fineW`),
+which were drawn in full down to nine dots a wave and in part down to three. Seen at a slant they fade by the direction of their
+slope, so those across the view stayed in the picture at three dots, and the sun, half a degree wide, met one dot and missed the
+next. They fade between 15 and 6 dots a wave now (`K.swT` [0.15, 0.4]; [0.25, 0.7] = as before), and what is no longer drawn
+counts as roughness, as before. Two other cures did not help: a flash as wide as the slope changes within a dot is so bright that
+it stays a hard white dot however much it is dimmed.
+
 ### Forest creek stands in open shade (v133)
 
 On the owner's film of the creek between ferns hardly any sun reaches the ground. Steep water is 120, 140, 126, wet stones are brown and grey, and nothing is blue but the white in the front drop (124, 130, 134).
