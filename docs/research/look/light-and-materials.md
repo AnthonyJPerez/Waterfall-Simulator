@@ -928,6 +928,28 @@ What the film has and ours had not:
   counts as a wall. On a bare plane, worked out in numbers: 0.996 of its light in place of 0.846 beyond 8 units, and a quarter of the spread from dot to dot.
 - `K.aoW` is how many dots apart the lean is taken; 0: as before.
 
+### The next five, and what was left of the first (v137)
+
+- **A wood is many thin trunks, not a few broad ones.** Behind Rock shoals, Garden falls and Small creek stood trunks 30 to 60 cm thick, 2 to 6 m from the eye: smooth boards of one tone, with leaves the size of a hand before them. In film
+  [5080650](https://www.pexels.com/video/5080650/) the wood behind a small fall is some sixty trunks 10 to 25 cm thick at every depth up to 20 m, grey-brown, with dead twigs down to the ground, and the light comes through in flecks. Now there are about 90
+  (kind `pole`): dead twigs in whorls, a few with green boughs, dark conifers behind them. A twig that is a dot wide is one flat strip that faces the eye and is lit as if it were round: a fifth of a tube's triangles.
+- **Undergrowth in the shade has small leaves,** 4 to 5 cm, each darker or lighter by itself (`scrub`, option `fine`). Leaves of 8 cm in one tone read as discs of paper.
+- **Rock slide's bush was two pictures of hanging boughs,** seen from 3 m: a wall printed with leaves. Film [2920545](https://www.pexels.com/video/2920545/) has a dark slope with single lit leaves, dry red-brown shrubs and depth. The same kinds of plant as
+  above, with half-bare shrubs (`dry`) and ferns, take its place; Small creek's curtain of the same pictures is now boughs.
+- **A clear pool is brown and stony, not pale.** Spring pool was a funnel of nearly white sand: every patch of sun on it shone milky turquoise. Film [6406672](https://www.pexels.com/video/6406672/), clear water over a bed of the same depth, has golden brown silt, worn flat
+  stones with algae on them and dark gaps. The pool now has a flat floor, sides of stones, golden sand (the blue in it 0.6 of the red), and worn boulders whose sides lean out. With sand half as bright the pool looked murky: the floor needs sun on about 40 % of it.
+- **Stray dots of far-off rock round grass** came from the wind, not from the ground's picture: none in the first second, there after twenty, and neither the lens nor the averaging changed them. Wind moves leaves in the finished picture. A leaf took a rim of 1.7 dots of ground along, and the gap it left was filled from the place as far away as the leaf had moved; before the edge of a sunlit rock both lie on the wrong side of the edge. Now a leaf takes only itself along, and each view notes once where the nearest bare ground lies, right beside the leaf (`K.wndB`, 0: as before). To find such a fault: look at 1, 2, 4, 8 and 20 seconds, one still can miss it.
+- **Dead wood in the rain is nearly black, and it tapers.** Small creek's dead root was fir bark on a pipe with a sawn end. In film [41600391](https://www.pexels.com/video/41600391/) it is dark and wet, cracked along its length, thick and knotty at the foot, thin
+  at the top, with a broken red-brown end. It has the scan of bare wood now, darkened, a ragged break, and stubs of side roots. The slate behind it was folded half a metre up and down within a metre, like waves drawn with a comb; half as much looks like the
+  film's right bank.
+- **A gravel bank has a thicket behind it.** In the owner's photo cobble-riffle-sharp the far bank is alder and willow, twigs to the ground, with flood wood in the bend: tangles of grey sticks with a few logs through them (kind `wrack`). Ours was a wall of leaves
+  of one size. Its stones, and Forest creek's, had more blue than red: in blue shade they were violet. The photo's grey stones are 85, 82, 79.
+- **Leaves on the far pond.** Dribbly stream's water beyond the plot stopped at a level line where the floating leaves ended. It now has two layers of leaves of 3 to 5 cm, thickest along the shore (`OUT_FLOAT`), on a still surface.
+- **Land beyond the plot reads its own plane there too.** Turning the view in Dribbly stream had become 0.18 ms dearer in version 136, nearly all of it the new far bank: its height was asked for dozens of times a dot. From 12 cm beyond the plot on the slope is now
+  taken once, as in Ledge falls (`FLAT_OUT`, with `FLAT_FROM` for a scene of another size).
+- **Bark has strands within its strips:** splits and fibres 1 to 3 mm wide, a tone for each plate (`K.bark`).
+- **Rock shoals' pool is olive, not orange.** Colour strength of what is neither white nor grey in the lower half: film [5580682](https://www.pexels.com/video/5580682/) 48 %, version 135 66 %, version 136 59 %. The water took too little red away, and its pebbles were red.
+
 ### Five things that looked least real (v136)
 
 Every scene's first view was laid beside its film, and the worst parts were cured one by one.
