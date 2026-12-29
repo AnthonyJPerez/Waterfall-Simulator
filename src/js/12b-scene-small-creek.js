@@ -108,6 +108,7 @@ ${CK.ROCK_GLSL}
 // (v134) schist from near, dot by dot in space, as in film 41600391: plates three to twelve centimetres thick, folded a little, each cut across by joints of its own into pieces that lean each another way, so
 // that wet faces catch the sky one by one. Across the plates a face is a stack of broken ends with dark cracks; along them it is smooth and steps down from plate to plate. px: metres a dot covers; w: height;
 // dn: which way the relief leans
+#define MIRROR_TURNED vec4(1.02,1.,0.98,0.75) // ((v134) under cloud the pools mirror a grey sky, not the panorama's blue between the trees)
 #define LAYERED 0.25
 #define LAYERED_BY_MARK
 ${E.GLSL_WHOLE}
