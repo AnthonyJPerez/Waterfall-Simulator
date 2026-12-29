@@ -1061,3 +1061,28 @@ Every scene's first view was laid beside its film, and the worst parts were cure
 
 - A sheet tinted what lies behind it ten times as strongly as the same water does in a pool. Nobody saw it in clear water. In Rock shoals' amber water the thick foot of a fall, 10 cm on a slanting look, became a yellow block with hard corners
   before white foam (195, 174, 124 of 255). With the pool's own strength (`sheetK` 1) it is 204, 196, 180 there. Ledge falls and its green pool don't change to the eye.
+
+### Bounced light (v139)
+
+- **What was missing.** Sun and sky were worked out for every place, what the ground sends back was not. It was an even guess (`bncK`: a third of what a hollow of the place's own colour would return) and, since version 125, for steep faces only,
+  the light of four strips of ground before them. On Ledge falls' bare ground an exact sum gives a third of all light on steep shaded rock, up to half for the top tenth
+  ([three-js-effects.md](../engines/three-js-effects.md), "Measured").
+- **How it works.** A small map from above (192 places wide on a phone, 288 on a desktop, 4 to 9 cm each) holds what each place sends out: its colour, times sun and sky there. From every place 64 or 128 rays go out all round until the ground stops them;
+  plants on the way take a share and send back green. What arrives is kept in four numbers a colour, so that a surface can ask for the light on the side it faces. Water counts as the bed under it, darkened, plus a twentieth of the sky. Foam has its
+  own light, as before (`whL`).
+- **When.** Everything at once when a scene opens, two bounces. Then 16 pictures of 4 or 8 rays each, after the ground, the sun or a setting has changed, 4 and 15 seconds after the flow has, and once 10 seconds after a scene has opened. A run that ends lets the kept ground go over with its rounds.
+- **Four numbers that fit ground.** The usual choice, the first two bands of spherical harmonics, treats all ways to face alike. Ground faces up. Fitted to that, with a weight of 0.03 for what looks down, the error on level ground halves: exact 0.070, usual
+  0.109, fitted 0.090; on slopes 0.111, 0.127, 0.114; on steep rock 0.181, 0.174, 0.167; on undersides 0.436, 0.459, 0.509 ([basis.py](../scripts/light/basis.py); the numbers are from 700 places of Ledge falls, against 1024 rays with short steps).
+- **The room for it.** The ground's shader reads 16 textures, the most there may be. So the three maps lie under the sun map in the same texture (`uSunA` says where), and every reader of `uSunH` has to scale its height by `uSunA.x`.
+- **What it changes.** The same moment with the new and the old light, phone settings, light of the darkest tenth of the dots: Forest creek +22%, Rock slide +16%, Garden falls +15%, Small creek +12%, Ledge falls +9%, Gravel stream +8%, Spring pool +7%,
+  Dribbly stream, Rock shoals and Desk fountain +4%. The brightest tenth: -1 to +4% (Gravel stream -7%, whose water glittered less in the second picture). More than brightness it is place and colour: warm above dead leaves and sunlit stone, green under ferns, dark where nothing sunlit is near. Take the dots by the mean of both
+  pictures: chosen from the old one alone, water that moved makes the gain look three times as large.
+- **Beside films.** Light at the darkest 5 hundredths as a share of the middle dot ([shade.py](../scripts/light/shade.py)), film and ours: Small creek 0.09, 0.07; Rock shoals 0.16, 0.17; Gravel stream 0.15, 0.20; Forest creek 0.05, 0.08; Garden falls 0.09, 0.18;
+  Dribbly stream 0.09, 0.30. The shade in the last two is paler than in their films with either light, so the cause is elsewhere (not looked into).
+- **Off:** `bl` 0 (`window.BOUNCE = 0` before the page loads: the maps are not made either).
+
+### Cracks that are not black (v139)
+
+- **Cracks.** A crack or a hollow under a slab lost 94 to 96% of its light, twice or three times over where the marks overlapped, and stood as a black line with a hard edge. In films 2920545 and 3788550 the darkest hundredth of a cracked slab has 0.04 and 0.14
+  of the light of the stone round it, the darkest three hundredths 0.11 and 0.23. Ours: 0.02 and 0.03 before, 0.06 and 0.09 now (`crk` 0.85, and the largest of the marks, not their product).
+- **Off:** `crk` 0.
