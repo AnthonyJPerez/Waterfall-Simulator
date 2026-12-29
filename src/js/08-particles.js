@@ -735,7 +735,7 @@ fn hi(t: texture_2d<f32>, uv: vec2<f32>) -> f32 { let n = vec2<i32>(textureDimen
     return EV; };
   P.splatImpact = function () {
     const ev = evList();
-    E.draw({ p: pImp, index: ev ? ev.a : undefined, U: { uPos: A.pos, uVel: A.vel, uAux: A.aux, uDomain: L.cfg.domain, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uMdM: L.mudMap || L.state.a, uMdO: L.mudMap ? 1 : 0 }, target: P.impact, clear: [0, 0, 0, 0], blend: 'add', topology: 'points', count: P.count * 4 });
+    E.draw({ p: pImp, index: ev ? ev.a : undefined, U: { uPos: A.pos, uVel: A.vel, uAux: A.aux, uDomain: L.cfg.domain, uState: L.state.a, uSimB: L.simB, uTerr: L.terr, uMdM: L.mudMap || L.state.a, uMdO: L.mudMap ? 1 : 0 }, target: P.impact, clear: [0, 0, 0, 0], blend: 'add', topology: 'points', count: P.count * 4, pts: ['vec4<f32>(vW, vM, 1.0, 1.0)'] });
     L.impact = P.impact; L.impactK = cfg.impactK ?? (0.25 * (512 * 512) / P.count); L.impStamp = (L.impStamp || 0) + 1;
     if (FCP && FCP.on()) FCP.land(false, ev && ev.b); // (v66) landings into the grid, births off the accounts
   };
@@ -890,7 +890,7 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
         FCS.flush = false; FCS.dirty = true; },
       // once a frame, after the steps: landings and births summed per cell, then into the grid and off the accounts
       land(all, ev) { if (!all && !FCS.dirty) return; FCS.dirty = false; progs(); LF.more(); // (landings counted once, whatever calls this; what is left of the last ones goes in first)
-        E.draw({ p: FCS.depP, index: ev || undefined, U: { uPos: A.pos, uVel: A.vel, uVol: A.vol, uAux: A.aux, uState: L.state.a, uBed: L.simB, uSN: SN, uAll: all ? 1 : 0, uSplit: window.FALLS_SPLIT === 0 ? 0 : 1, uPocket: window.FALLS_POCKET === 0 ? 0 : 1, uDomain: L.cfg.domain, uCurt: LF.curtain ? 1 : 0, uCurF: window.CURF === 0 ? 0 : 1, uCT: LF.cur }, target: [LF.dep, LF.curA, LF.hit], clear: [0, 0, 0, 0], blend: 'add', topology: 'points', count: P.count * 4 }); LF.hitN++; // ((v70) uCurt, curA: the curtain // ((v69) uSplit: landings split forward and back; window.FALLS_SPLIT = 0 for v66's)
+        E.draw({ p: FCS.depP, index: ev || undefined, U: { uPos: A.pos, uVel: A.vel, uVol: A.vol, uAux: A.aux, uState: L.state.a, uBed: L.simB, uSN: SN, uAll: all ? 1 : 0, uSplit: window.FALLS_SPLIT === 0 ? 0 : 1, uPocket: window.FALLS_POCKET === 0 ? 0 : 1, uDomain: L.cfg.domain, uCurt: LF.curtain ? 1 : 0, uCurF: window.CURF === 0 ? 0 : 1, uCT: LF.cur }, target: [LF.dep, LF.curA, LF.hit], clear: [0, 0, 0, 0], blend: 'add', topology: 'points', count: P.count * 4, pts: ['vD', 'vC', 'vE'] }); LF.hitN++; // ((v70) uCurt, curA: the curtain // ((v69) uSplit: landings split forward and back; window.FALLS_SPLIT = 0 for v66's)
         LF.deposit(); FCS.flush = true; },
       reset() { for (const t of [A.vol, B.vol]) E.clear(t); FCS.flush = false; FCS.steps = 0; },
     };
