@@ -928,6 +928,18 @@ What the film has and ours had not:
   counts as a wall. On a bare plane, worked out in numbers: 0.996 of its light in place of 0.846 beyond 8 units, and a quarter of the spread from dot to dot.
 - `K.aoW` is how many dots apart the lean is taken; 0: as before.
 
+### Water mirrors the wood that stands round it (v138)
+
+- **What the mirror could not find it took from another wood.** A mirrored ray is followed through the finished picture. Rays that leave the picture, or run behind a boulder, find nothing there, and got the one forest panorama that all scenes share. On
+  calm water that shows: a torn hole beside Spring pool's left boulder, a blue patch with a foreign fern in it, a level edge with a corner where the picture ends.
+- **So each scene draws its own panorama once,** from a point just over its water: ground, stones and plants, all the way round, with the forest behind them. It is laid out like the forest panorama (an octahedron unfolded, zenith in the middle), with six
+  blurred copies for ripples and rough films, so nothing that reads it had to change.
+- **A panorama is right for one point only.** Seen from a metre further on, a trunk two metres away stands elsewhere. The panorama keeps how far each thing is, and a point of water asks where its ray crosses a ball of that size, twice. (Usual in games as
+  "parallax corrected" cube maps, there with a box drawn by hand; here the distance of each dot stands in for the box.)
+- **The bank that was guessed is gone.** Four looks at the ground's height along the ray darkened the mirror where a bank would stand. The panorama has the bank itself, so these looks are left out.
+- **When it is drawn:** at once when a scene opens, and again two seconds after dug or piled ground has come to rest. A phone draws it in eight strips, one a picture. The number of dots is that of the panorama before: 1024 x 1024 on a phone, 2048 x 2048 else.
+- `K.prb = 0`: the shared forest, as before.
+
 ### The next five, and what was left of the first (v137)
 
 - **A wood is many thin trunks, not a few broad ones.** Behind Rock shoals, Garden falls and Small creek stood trunks 30 to 60 cm thick, 2 to 6 m from the eye: smooth boards of one tone, with leaves the size of a hand before them. In film
