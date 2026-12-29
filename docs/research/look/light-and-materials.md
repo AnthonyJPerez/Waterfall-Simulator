@@ -690,6 +690,34 @@ Of the dots of a picture where green is the strongest colour, how much red and b
 - **What did not help:** halving the light on the cloud alone took 4 of 255 off Forest creek's white foot, and the falling water in front of it adds 3. The foam on top makes nearly all of it: with the foam at a quarter of its light the same
   place went from 161, 157, 144 to 115, 109, 91.
 
+### The pool made anew (v132)
+
+Springs in the volcanic country of Oregon are the model: pale sand, water so clear that the bed looks near, turquoise where it is deep, and sand that boils where the water wells up
+(https://sunset.com/travel/northwest/eternal-springs, https://home.wgnhs.wisc.edu/water/springs/).
+
+- **Clear water over pale sand is turquoise by itself.** Water takes 0.35 to 0.6 of the red in a metre, 0.06 of the green and 0.02 of the blue. Light goes down and up again, so over 60 cm of it white sand sends back about half its red and nearly all its
+  green and blue. No dye is needed (`watS` near [1.2, 0.7, 0.35] on the scene's own `WATER_SIGMA`), and in the shallows by the lip the sand is its own colour. The milky look of the first tries was haze and beams laid over two metres of air, not the water.
+- **When sand boils.** 0.5 L/s through a vent of 8.5 cm radius rises at 2.2 cm a second. Grains of 0.2 mm begin to lift at 0.3 mm a second and sink at about 2.2 cm a second, so they hang there, roll outward and fall back. The rule in the shader asks how fast the water
+  rises: under 1.5 cm a second the bed lies still, at 7 it boils in full (`window.BOIL = 0`: never).
+- **Roots of smooth round tubes look like tentacles or sausages.** Hung free and drawn to a point they were tentacles; run along the bank as thick as an arm and into the ground again they were sausages, because no bark, no side root and no soil joined them to
+  what they lay on. They are gone. The foot of the old redcedar shows roots enough, and ferns hang over the bank where they were.
+- **One sees a surface by what lies on it and what ends at it.** From above, at 29 degrees, the first pool read as a glowing slope or a chute of white water. Water seen from there mirrors 5 %, and bright sand outshines that. Three things cured it: the eye is
+  lower (18 degrees to the middle of the pool, where water mirrors 18 %, and the waterline along the bank is a line), the leaf shade lies over the pool's far half, so that there is something dark to mirror on, and 44 leaves are afloat (`leafN`). The leaves do most.
+- **A spring keeps its sand clean only where it moves it.** With pale sand all over the bowl, its steep sunlit side by the lip was still taken for white water running down, streaked by the light the ripples gather. Now the sand is pale for about 30 cm round
+  each vent, and silt, needles and leaves lie beyond. The pool is dark from first sight, its springs glow in it, and the leaves stand out against it.
+- **Blue in the deep part was mostly the shade's light.** Under trees the shade is lit through leaves and is not the open sky's blue. With `ambT` [0.92, 0.98, 1.05] the deep sand looked dyed; it is [1.02, 1.0, 0.90] now, and `watS` went from [1.1, 0.75, 0.5] to
+  [0.7, 0.6, 0.5]. Worked out for the water alone that leaves 0.8 of the red against the blue half a metre down. Measured in the picture on a PC it is 0.48 to 0.64 at 43 to 51 cm (0.24 to 0.28 before; pure water 0.71 to 0.75): still bluer than pure water, but
+  nothing looks dyed.
+- **The water has to be seen leaving.** The lip was two stones just under the surface, and the spring crept over them as a grey film. Now the two stand 15 cm apart and out of the water: 1.5 L/s runs through 3 cm deep (weir: 1.7 x width x depth^1.5) and falls 13 cm.
+
+### Straight dark bars on wet rock (v132)
+
+Under Rock slide's back slab dark wet streaks stood side by side like the teeth of a comb, 70 dots high and evenly spaced. How high the water has wetted a place is kept for each cell of the water's grid, seen from above. An upright face stands over a
+single row of cells, so each cell drew its own level as one straight bar down the face. On faces steeper than about 60 degrees the place that is looked up now wanders by up to two cells with the height (`gStp` in `sWet`), and the bars are uneven stains, as
+on film 128640's wet wall.
+The first version of this wandering used four of the common noises and made the ground's shader 2.7 % longer in every scene, which a PC pays for when a scene first opens. It now asks once for each size and gets both
+directions out of the same whole numbers (`nI3b` in `E.GLSL_WHOLE`), and so do the ragged edges of wet rock (`nI3`). Three quarters of the ground's shader, written out in full, is random numbers of the older kind.
+
 ## Worn gneiss with a notch: Rock slide's rock (v131)
 
 Film [128640](https://www.pexels.com/video/128640/) again. Median colour, 0 to 255:
@@ -724,6 +752,9 @@ What the film has and ours had not:
   5. Seen on the finished page: number 4 was worked out from two directions, across the layers and along their dip. A face that holds the third direction in space sees every shred drawn out over its whole length, as brushed fur. The shreds are now flat
      lenses with three sizes in space (`noised3`), and on steep faces, which the film shows weathered, the layers are half as strong and broad tones take over.
   6. From near it was sandpaper: a grain of 2 mm seen with dots of 3 mm is a pepper of single dots. Each size is there in full where two dots fit in a cell of it and gone where only one does.
+  7. It made turning the view 15 % dearer on a desktop card, and the first opening of the scene 3 s longer (v131 beside v130). (v132) Its random numbers now come from whole numbers, which give the same stone on every chip by themselves and all
+     corners of a cell at once; a size that no dot of the picture can show is not worked out; and ground that is not this rock leaves before the pattern begins. The rock is the same in kind (medians within 5 of 255, the same spread), its
+     shreds lie in other places.
   A pattern can be judged in two seconds in numpy, drawn at the film's own scale beside a cut from the film. That found 4; five-minute pictures of the whole scene found only what was wrong with 1 to 3.
 - **The light.** The sun stands high and a little to the side, so the slab is lit evenly and only cracks and hollows are black. With the sun behind the rock every face the viewer sees was in shade.
 
