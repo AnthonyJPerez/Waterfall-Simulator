@@ -836,6 +836,18 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   wave law.
 - **Failed:** ripples as plain waves in round patches placed by chance (stamps on the water); a few plain waves (evenly spaced lines); fine ripples as height lines of a hump (fans like fingerprints, and most of the water bare); humps of 4 mm (frosted glass); a new random step in each frame for floating things (jitter).
 
+### Ripples too fine to draw, and ripples made by eddies (`ruf`, for version 137)
+
+- **What was wrong:** in flood the slow deep pool in front of the gravel stream mirrored the sun in wide smooth lobes, like chrome, and Spring pool's outflow swirled like marble. In 41695293, 8282740 and 4825183 pools below ledges and riffles are covered with fine ripples
+  and short flashes, and only calm bays stay smooth.
+- **Why, three parts:** (1) the slope of ripples too fine to draw went to the waves of 3 to 16 cm, which stood too high and smooth; it now blurs the mirror instead (`ruf` first and second). (2) Where water speeds up over an edge it kept a riffle's ripples; they are now pulled long
+  and flat as the finer waves already were (third). (3) Ripples came from the current alone, and at a Froude number of 0.05 to 0.18 there were none, though eddies from the riffle upstream drift through (fourth).
+- **How high eddies lift the surface:** one of width l has q² = (0.16 l / L)^(2/3) k of their strength k, L = 4 cm, and lifts the water by q² / (2 (g + s kl² / rho)) ([Brocchini and Peregrine 2001](https://data-ww3.ifremer.fr/BIB/Brocchini_Peregrine_JFM2001.pdf)); 0.63 of k reaches the surface.
+  That is a mean slope of 1.3 k for waves of 3 to 4.5 cm and 0.7 k for those of 1.1 cm, k in m²/s². A first rule with a threshold at full strength was over three times too steep.
+- **Where it acts:** share of the slow pools (Froude under 0.4, deeper than 5 cm) with strong eddies: gravel stream in flood 35%, Rock shoals 26, Ledge falls 21, Small creek 15, Spring pool and Garden falls 3, Dribbly stream none, because falls that land make no eddies in the solver's map.
+  Dots that change by more than 8 of 255: gravel stream 7.4%, in its front pool 24 to 41, Small creek 0.5, Ledge falls 0.2.
+- `K.ruf` = [0, 0, 0, 0] brings all of it back as it was.
+
 ### What calm water mirrors is searched for in even steps (`mirT`, for version 137)
 
 - **What was wrong:** leaves, fern blades and trunks behind a calm pool came back from the water as blocks and bands with level edges.
