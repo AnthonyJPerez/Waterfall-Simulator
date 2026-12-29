@@ -346,8 +346,13 @@ main lips within 3% (Forest creek 10, Desk fountain 8, both with small flows). T
   less. The air map taken in four quarter steps a picture brings back a bit more than half of the light. Each step reads the map between its cells, which smears it by f (1 - f) cells squared (f: how far between two), so four short steps
   spread the air further than one long one. And bubbles rise 5 cm in a quarter of a second, more than a thin cloud is deep: in one long step such a cloud left as a whole, in short ones what stays is stirred down again and lasts.
   Worked out for the mean water of Garden falls (steady landings, 2.4 s) both together looked like the whole cure. **Failed in real runs:** given the smear of its short steps and with the rise in pieces of 1/60 s
-  (`window.AIR_EVEN` 1, off) a long step left the rim as dark as before, 15.7 of 255 below 60 pictures a second against 15.8 without. Two real half steps give 12.1, four real quarter steps 6.6. What lands is not the rest: 15 pictures a second
-  bring 0.97 to 0.99 of the water of 60. Still open.
+  a long step left the rim as dark as before, 15.7 of 255 below 60 pictures a second against 15.8 without. Two real half steps give 12.1, four real quarter steps 6.6. What lands is not the rest: 15 pictures a second bring 0.97 to 0.99 of the
+  water of 60.
+  **The cause of that half:** one step and four quarter steps from the same moment, 30 pictures long, with one part of the step switched off at a time (Ledge falls at 312 L/s). Eddies stir each cell with four places round *the cell*, not round
+  the place its water came from. That holds the bubbles back by the way the water ran times the share stirred in, and in a step of 1/15 s both are four times as much. Where 0.3 to 0.6 and 0.6 to 0.85 of the surface is closed at 60 (mean 0.419
+  and 0.728), one step gave 0.392 and 0.684. With the four places moved up the stream until a long step holds back just as much as its short ones (`window.AIR_EVEN`, for version 135; 0: as before) it gives 0.416 and 0.721, in one pass.
+  **Not taken:** the four places where the water came from, at every rate. That is the exact way, but at 60 it closes 0.516 in place of 0.419: bubbles would have to rise faster again to match the films. Tracing the way back in four pieces and the
+  smear of short steps give nothing (0.389, 0.386). What is left of the darker rim at 15 is still open.
 - **Stones beside falls stayed dry, so pale.** Every fourth picture on a phone, every second on a computer, the page looks which drops will land on stone before its next look. A drop that lives a tenth of a second is mostly born and gone
   between two looks at 15 pictures a second (0.27 s apart). Of drops that live L seconds a look every T finds the share L / T, so each that is found counts T / L times, at most 8. The place where it lands is now found within
   a centimetre or two; the steps along its way were 13 cm long. That alone brought little (6.8% of the dry ground with splash marks at 15, 10.4 at 60): four looks a second meet few drops, whatever each counts for. So now the page looks by the clock,
