@@ -182,9 +182,11 @@
   So height alone must not whiten a small fall.
 - **A lip of natural rock is not smooth steel.** Its last 15 cm stir up the lowest 8 mm by about 0.15 of the speed (1.5 shear speeds: Nezu and Nakagawa 1993), and Horeni's length does the rest:
   Ledge falls stays clear for a tenth to a sixth of its height at 14 L/s for each metre, for a third at four times that. With a tenth of the speed the strip was too tall and dark beside 358693.
-- **Falling water spreads until it is as wide as the sheet is thick** (`K.pcW` [0.5, 0.15], first 0 = off). Each piece of a fall was drawn as a thread 2 to 5 mm wide at any age. Where the edge of Rock slide's ledge steps back by
+- **Falling water spreads until it is as wide as the sheet is thick** (`K.pcW` [0.5, 0.15, 1.5], first 0 = off). Each piece of a fall was drawn as a thread 2 to 5 mm wide at any age. Where the edge of Rock slide's ledge steps back by
   15 cm, the water on its two sides leaves at 0.4 and 0.7 m/s along the edge, and at 160 L/s a ragged slit with dark rock in it ran down between the two streams. But the sheet is 7 to 10 cm thick there: drawn apart by 12 cm in
   0.35 s it gets thinner, it doesn't open. A piece now grows sideways at 0.15 of its speed (a jet's eddies), up to half the sheet's thickness each way, with the same water in it.
+  - Such pieces lie many deep over each other: at the highest flow the falling sheets cost 2 to 3.5 times as much to draw (0.04 to 0.10 ms in Rock slide, 0.14 in Ledge falls, on a desktop card). So only as many are drawn as cover
+    1.5 times the threads' dots, and each carries the water of those left out (third number). The picture is nearly that of all pieces; the slit shows a little more.
   - Failed: a speed that changes smoothly along the edge instead of from cell to cell (its spread within 2 cm went from 0.34 to 0.10 m/s). The slit stayed or became two, because water of many speeds is what fills it.
   - Not the cause: how the layers are laid over each other (`K.seam`, `K.shD`, `K.mrS`, `K.veilC`, `K.bnd`).
 - **Holes belong to water that comes off a landing.** 0.75 exp(−thickness / 10.6 mm) of it in the lab films. A sheet off a pool has three tenths of that. A hole is never bare: a fifth of the sheet,
@@ -301,10 +303,13 @@ All ten scenes at their highest flow, mean picture of seconds 14 to 20 (after v1
 main lips within 3% (Forest creek 10, Desk fountain 8, both with small flows). The look differed in two ways, both counted in pictures again:
 
 - **Foam reached less far down the pools.** A cell of the foam map took foam only from where its water stood at the end of a picture. In 1/15 s water runs six cells, so much of it passed through the white at a fall's foot between two pictures and
-  came out clear. It now looks at up to five places along its way, one and a half cells apart (`K.foP`, 0 = the old way). At 60 pictures a second the way is mostly shorter than that, and nothing changes.
+  came out clear: so we thought. Looking at up to five places along its way changed nothing that the PC could measure (blocks darker by 15 at 15 pictures a second: Garden falls 4.5 and then 5.8%, Small creek 3.6 and 3.4), so that rule is out again.
+  Still open.
 - **Stones beside falls stayed dry, so pale.** Every fourth picture on a phone, every second on a computer, the page looks which drops will land on stone before its next look. A drop that lives a tenth of a second is mostly born and gone
   between two looks at 15 pictures a second (0.27 s apart). Of drops that live L seconds a look every T finds the share L / T, so each that is found counts T / L times, at most 8. The place where it lands is now found within
-  a centimetre or two; the steps along its way were 13 cm long.
+  a centimetre or two; the steps along its way were 13 cm long. That alone brought little (6.8% of the dry ground with splash marks at 15, 10.4 at 60): four looks a second meet few drops, whatever each counts for. So now the page looks by the clock,
+  15 times a second on a phone and 30 on a computer (`window.WET_LOOK = 0`: by pictures, as before). Garden falls, mean of seconds 2 to 6: ground cells hit 2839 at 60 pictures a second, 1659 and now 3013 at 15; splash marks on 3.90, 3.16 and now 3.95% of
+  the dry ground.
 
 ## Rock slide has falling water like the other scenes
 
@@ -726,7 +731,7 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
     in white water is dark and shines, as in 41600391, and the white is in the water that goes round it. What shows the film are its glints: it lies smooth over the grain of the wood, with
     ripples a centimetre wide that run round the log at the water's own speed, and nothing glints below the surface.
   - *Four centimetres of white water hide the wood.* Counting the bubbles in front of a log by its share of the cloud's depth left a log 1 to 5 cm under white water, in a pool of 50 cm, as a grey patch with a sharp edge, however thick the
-    white. But water with a fifth of its volume in bubbles of 2 mm sends back a third of the light from 1.5 cm and most of it from 5. From 1 cm down on more of them count, at 4 cm all (`K.wsN`, metres; 0 = by its share of the depth alone).
+    white. But water with a fifth of its volume in bubbles of 2 mm sends back a third of the light from 1.5 cm and most of it from 5. From 6 mm down on more of them count, at 3 cm all (4 left a grey patch over shallow ones; `K.wsN`, metres; 0 = by its share of the depth alone).
     A round log's sides lie deeper than its back, so its outline goes first. In clear water nothing changes.
   - Failed: a blurred outline, the mean of nine looks round about. The looks showed as steps, or as grain when turned from dot to dot.
   - In film (41600391, ledge-between-logs, Pexels 1722698 and 5596921) logs in white water are dark, wet and shining, with no straight waterline.
