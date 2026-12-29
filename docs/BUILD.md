@@ -38,6 +38,7 @@ To add a script, write the file and name it in `src/main.js`. What other files u
 | `npm run looks` | measures each scene's picture and says what moved since the last release, and which known fault is back (see "Checking the look") | Chrome, Playwright, kept water; naga for changed shaders |
 | `npm run same` | runs each scene twice and says at which step, and in what, the two part | as above |
 | `npm run water` | fills scenes and keeps their running water for the two above | as above |
+| `npm run thumbs` | takes the picture of each scene for the picker, into `assets/thumbs/` (see "The controls") | a real graphics card, Chrome, Playwright |
 | `npm run newest` | every library and outside tool, our version and the newest one; fails when there is a new one that nobody has looked at | network, git, curl |
 
 `npm ci` fetches the packages, Playwright among them. `CREEK_CHROME` names another Chrome, `CREEK_GPU=hw` uses the real graphics card (the default on
@@ -103,7 +104,7 @@ with a changed shader and an old `shaders/` stops with "this shader is not in th
 2. `npm run shaders` when done, and commit `shaders/` together with the change.
 
 That opens each scene as a desktop, as a phone and as a phone at the quality Sharp, makes one small edit to its ground and changes the core there
-and back (the button "Core"). A shader the page first makes later than that is not found, so make every shader when its scene opens. (`E.later()` is the exception: it makes a shader at its first draw. The look under water uses it, and makes all of its shaders at once while the page is built.)
+and back ("Water solver" in the settings). A shader the page first makes later than that is not found, so make every shader when its scene opens. (`E.later()` is the exception: it makes a shader at its first draw. The look under water uses it, and makes all of its shaders at once while the page is built.)
 
 To read the four texels round a point at once (`textureGather`), a shader writes `CORNERS_R(t, p)`, `CORNERS_G(t, p)` or `CORNERS_B(t, p)`, for the red, the green or the blue channel. naga's
 GLSL reader doesn't know that call, so `corners` in `tools/lib/convert.js` puts it into the finished WGSL.
@@ -286,6 +287,22 @@ itself, with the time say, would lag by four pictures on average and at most abo
 
 Timed on a phone, Ledge falls at 720 wide, page running, a picture every: 51 ms with the view still, 89 turning with all of it painted anew, 70 as it is now; it was quicker in each of five rounds. Of the ground's 37 ms in such a picture 23
 are left: about 5 for the plants, 7 for the dots painted anew, 1 for `pRe`, 2 for the hollows' shade, the rest for sky, rings and what is only handed on.
+
+## The controls
+
+`src/index.html` holds them, `src/css/page.css` places them, `19-play.js` runs them. What they are built on:
+
+- **Every tool is one tap away, and as wide as a thumb.** On a phone held upright the dock has two rows of five, each button about 70 x 60 (on a 412-wide screen; before version 138 they were 38 to 68 x 38, one line of text each). The order says what
+  belongs together: the camera's two, the four that shape the ground, the four that add something. Size, flow, flood and undo stand in the row above. All else is in the settings or in the scene picker, so that the scene keeps the room.
+- **The pictures on the ground tools show what the ground does**, not the hand tool: a hollow, a mound, a level line, a jagged line over an even one.
+- **The ring** (`paintRing`) shows where a tool works and how wide, at its true size: the ground tools' radius, a rock's own, half a log, a handful of pebbles. During a stroke it uses the stroke's own answer (`pick`) and costs nothing more. A mouse that only passes over
+  asks once a picture. A finger can't point without touching, so after a choice of tool or size the ring shows in the middle of the view for 1.6 seconds. It is a flat circle at the height of the spot, so on a steep bank it floats a little at its sides.
+- **No blur behind the panels on a phone** (`--glass`): the chip would blur the running water behind them anew for each picture. The panels are darker there instead.
+- **A button's words are its last child**, beside its picture. Set `b.lastElementChild.textContent`, not the button's own text, or the picture goes.
+- The page's own screenshot can't show the water without a graphics card, but the controls can be looked at by themselves in any browser.
+
+**The scenes' pictures** (`assets/thumbs/`) are the scenes' own upright opening views. When scenes have changed, `npm run thumbs` takes them again, on a real card: about a minute a scene there. Software draws duller colours. They are three wide to four high; a wide screen
+shows all of that, a phone cuts a wider piece out of it, and `background-position` in `src/css/thumbs.css` says which height matters. `npm run check` fails for a scene without one.
 
 ## Checking the look
 

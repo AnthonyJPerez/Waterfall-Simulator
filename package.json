@@ -11,6 +11,7 @@
     "scenes": "node tools/shaders.js --check",
     "shot": "node tools/shot.js",
     "water": "node tools/water.js",
+    "thumbs": "node tools/thumbs.js",
     "looks": "node tools/looks.js",
     "same": "node tools/same.js",
     "newest": "node tools/newest.js",
