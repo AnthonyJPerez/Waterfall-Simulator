@@ -969,6 +969,17 @@ What the film has and ours had not:
 - On film 57400 such moss is points of light, two to five millimetres apart, over dark. So nearer than about a millimetre a dot it is drawn shoot by shoot: a cone round a point in each cell of space, in two sizes, longer the way the stone looks than wide. The
   tips are yellow-green, what lies between them a tenth as bright. Drawn from smooth noise it had looked like lichen: blots with flat tops. `K.mosH`; `[0, 0]`: the scan alone.
 - The scene's moss was also twice as bright as the film's (the middle dot 125, 133, 84 in the shade against 48, 51, 27, most of it moss in the shade there too).
+- **Dots of one size are no moss (v139).** On the desktop card the points read as a spotted skin: round, bright, evenly spread. On the film the light gathers in tufts of 5 to 15 mm, uneven, with darker ground between them, and each tuft is a star of shoots that spread
+  from its middle. So the cells are tufts now (90 to the metre, smaller ones of 4 mm between them, both bent a little so that no row shows), each as high as its own random number says, and its brightness goes in rays by the direction from its middle (a noise read
+  on the unit ball, with an offset for each tuft). Relief is a quarter less: with more, a sunny side looked like crumbled clay. Between the tufts lies
+  the brown of last year's shoots: on the film moss in the shade is as red as it is green (48, 51, 27 of 255), ours was 41, 55, 20.
+
+### Cracks are drawn dot by dot, and their lips catch light (v139)
+
+- Rock slide's cracks were painted into the ground's map, whose cells are 6 mm wide. In a wide window they were black bands with steps like teeth. Each dot now works out how far it lies from the crack's own line (`cracks` in the scene's file), so the edge is as
+  sharp as the picture, and nothing black is left in the map.
+- They were also black from lip to lip. A crack narrows on its way down: the light reaches its lips and leaves only the middle dark (film 2920545). So the dark runs from nothing at the lip to full at a third of the width.
+- **Tried and dropped: scars where thin scales came off the slab.** Drawn as a noise cut at one height, with a dark line at the rim, they looked like scribbles with a pen, also with a noise that has corners. A rim that closes on itself reads as a drawn line, not as an edge.
 
 ### Leaves on a bed lie where the water is slow (v138)
 

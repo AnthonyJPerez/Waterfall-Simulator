@@ -661,8 +661,8 @@ uniform sampler2D uMRock, uMMoss, uMLeaf, uMGrav; uniform float uShp; /* ((v120)
 // uMat3.x: litter where the ground is brown
 ${E.GLSL_WHOLE}
 // ((v138) moss shoots: a cone round a point in each cell of space, as long again as wide the way n looks, the tallest of the eight nearest. x: how high (0 to 1), yzw: its slope
-vec4 shoots(vec3 x, vec3 n){ vec3 i=floor(x), f=x-i; vec4 lo, hi; cell3(i,lo,hi); vec4 b=vec4(0.); for(int k=0;k<8;k++){ int m=k&3; vec4 l=k<4 ? lo : hi; float r= m==0 ? l.x : m==1 ? l.y : m==2 ? l.z : l.w;
-  vec3 d=f-vec3(float(k&1),float((k>>1)&1),float(k>>2))-(fract(r*vec3(13.7,37.1,71.3))-0.5)*0.8; d-=0.55*n*dot(d,n); float e=length(d)+1e-4, h=0.55+0.45*fract(r*91.7)-1.15*e; if(h>b.x) b=vec4(h,-1.15*d/e); } return b; }
+vec4 shoots(vec3 x, vec3 n, out float id){ vec3 i=floor(x), f=x-i; vec4 lo, hi; cell3(i,lo,hi); vec4 b=vec4(0.); id=0.; for(int k=0;k<8;k++){ int m=k&3; vec4 l=k<4 ? lo : hi; float r= m==0 ? l.x : m==1 ? l.y : m==2 ? l.z : l.w;
+  vec3 d=f-vec3(float(k&1),float((k>>1)&1),float(k>>2))-(fract(r*vec3(13.7,37.1,71.3))-0.5)*0.8; d-=0.55*n*dot(d,n); float e=length(d)+1e-4, h=0.55+0.45*fract(r*91.7)-0.80*e; if(h>b.x){ b=vec4(h,-d); id=r; } } return b; }
 float fbI3(vec3 p, int oct){ float s=0., a=0.5; for(int i=0;i<6;i++){ if(i>=oct) break; s+=a*nI3(p); p=p*2.02+vec3(1.7,9.2,3.1); a*=0.5; } return s; }
 float barkH(vec2 p){
   p.y+=0.007*(nI(vec2(p.x*13.,p.y*20.))-0.5)+0.003*(nI(p*vec2(55.,80.)+7.)-0.5);
@@ -939,10 +939,12 @@ ${/#define LAYERED_BY_MARK/.test(cfg.glsl) ? '      }' : `      { vec3 a0=textur
       float me=kM+(m.a-0.5)*0.8+(0.5-c.a)*0.3; if(uMosN>0. && gr<0.5){ vec3 a4=textureLod(uAlb,P.xz/uDomain,4.).rgb; a4*=a4; float kb=smoothstep(0.03,0.32,(a4.g-max(a4.r*0.95,a4.b))/(max(a4.r,max(a4.g,a4.b))+1e-4)), e4=4.*kb*(1.-kb); vec2 g4=nI3b(Pm*160.); me+=e4*(0.45*(kb-kM)+0.75*(0.6*g4.x+0.4*nI3(Pm*370.)-0.5)); } float w=mix(smoothstep(0.3,0.7,kM+(m.a-c.a)*0.5),smoothstep(0.44,0.54,me),uMossE); tone*=1.-0.45*uMossE*(1.-w)*smoothstep(0.26,0.44,me);
       m.rgb*=mix(1.,mix(0.55,1.,smoothstep(0.15,0.55,kM)),uMossE); /* (where moss is thin only the tops of the tile's cushions stand out, its brightest parts: a small young cushion is dark) */
       c=mix(c,m,w); gFilm=1.-w; gMos=w; dn=mix(dn,dt*0.014,w); { vec3 mt3=mix(vec3(0.05,0.066,0.014),alb,uMat.z); tone=mix(tone,mix(mt3,vec3(dot(mt3,vec3(0.2126,0.7152,0.0722))),0.22),w); }
-      if(uMosH.x>0. && w>0.01){ float fm=uMosH.x*w*(1.-smoothstep(uMosH.y,uMosH.y*2.5,px)); if(fm>0.01){ // ((v138) moss right before the eye is shoots of two to five millimetres, lit at their tips, with the dark between them (film 57400). The scan has a dot
+      if(uMosH.x>0. && w>0.01){ float fm=uMosH.x*w*(1.-smoothstep(uMosH.y,uMosH.y*2.5,px)); if(fm>0.01){ // ((v139) moss right before the eye is tufts of 5 to 15 mm with smaller ones between them, their shoots spread from the middle like a star, yellow-green where they stand up and nearly black between them (film 57400; even round tips of one size read as a spotted skin). The scan has a dot
         // for each 1.6 mm, so it was a pale wash there. K.mosH: how much, nearer than how many metres a dot (gone at 2.5 times that); 0: as before)
-        vec3 q=vec3(0.80*Pm.x+0.60*Pm.z,Pm.y,0.80*Pm.z-0.60*Pm.x), nq=vec3(0.80*n1.x+0.60*n1.z,n1.y,0.80*n1.z-0.60*n1.x); vec4 s1=shoots(q*230.,nq), s2=shoots(q*520.+7.3,nq); float tf=nI3(q*47.+3.), up=0.62*s1.x+0.38*s2.x, t=clamp(up*1.45-0.20+0.70*(tf-0.5),0.,1.); vec3 gd=0.42*(0.62*s1.yzw+0.38*s2.yzw);
-        c.rgb=mix(c.rgb,mix(vec3(0.10,0.13,0.11),vec3(1.75,1.55,1.05),t*sqrt(t))*mix(0.6,1.25,nI3(q*13.)),fm); dn=mix(dn,-vec3(0.80*gd.x-0.60*gd.z,gd.y,0.80*gd.z+0.60*gd.x),0.85*fm); } } } // ((v121) moss a little greyer: its saturation as shown was 0.65 to 0.77, 0.40 to 0.50 in the film creek-through-ferns. 0.22 at 0: as before)
+        vec3 q=vec3(0.80*Pm.x+0.60*Pm.z,Pm.y,0.80*Pm.z-0.60*Pm.x), nq=vec3(0.80*n1.x+0.60*n1.z,n1.y,0.80*n1.z-0.60*n1.x); float i1, i2; vec2 w1=nI3b(q*90.), w2=nI3b(q*31.+3.); vec3 qw=q+0.004*(vec3(w1,w2.x)-0.5);
+        vec4 s1=shoots(qw*90.,nq,i1), s2=shoots(qw*240.+7.3,nq,i2); float r1=nI3(normalize(s1.yzw+1e-4)*4.5+41.*i1), r2=nI3(normalize(s2.yzw+1e-4)*3.2+41.*i2), tf=w2.y;
+        float t=clamp(0.66*s1.x+0.46*s2.x*(0.35+0.65*s1.x)+0.62*(r1-0.5)+0.55*(r2-0.5)+0.45*(tf-0.5)-0.12,0.,1.); vec3 gd=0.34*s1.yzw+0.26*s2.yzw;
+        c.rgb=mix(c.rgb,mix(vec3(0.22,0.175,0.13),vec3(1.62,1.37,1.02),t*t*(1.5-0.5*t))*mix(0.7,1.2,nI3(q*13.)),fm); dn=mix(dn,-vec3(0.80*gd.x-0.60*gd.z,gd.y,0.80*gd.z+0.60*gd.x),0.85*fm); } } } // ((v121) moss a little greyer: its saturation as shown was 0.65 to 0.77, 0.40 to 0.50 in the film creek-through-ferns. 0.22 at 0: as before)
     if(uSand>0.){ float kS=uSand*(1.-kM)*(uMat2.z>0.5 ? flat_*smoothstep(0.86,0.95,nb.y) : smoothstep(0.66,0.8,nb.y))*smoothstep(0.86,0.97,ab.a); // ((v80) bare sand: fine-grained, almost without relief; (v112) up to as steep as sand stands, 34 to 40 degrees: Spring pool's mounds of it had the rock's pattern)
       c=mix(c,vec4(vec3(0.92+0.16*noise3(Pm*vec3(110.,1.,110.))),0.5),kS); dn*=1.-0.9*kS; }
     if(uLogB.w>1.5) gFilm*=1.-0.7*kW; // ((v126) wet wood shines little: its fibre lit up in short level dashes)
