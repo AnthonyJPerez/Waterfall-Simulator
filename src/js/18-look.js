@@ -4006,9 +4006,9 @@ void main(){ ${QUAD}
       GRN.p = E.program(HEAD + `
 in vec2 vQ; in vec3 vP; flat in vec4 vK; out vec4 o; // vK: its size, shade, two random numbers
 void main(){ float n=noise3(vec3(vQ*1.6,vK.z*50.)), m=noise3(vec3(vQ*5.,vK.w*50.+20.)), e=0.6+0.4*n+0.32*(m-0.3), l=length(vQ); if(l>e) discard; float z=sqrt(max(1.-l*l/(e*e),0.)); vec3 b=vec3(noise3(vec3(vQ*4.5,vK.w*50.)),noise3(vec3(vQ*4.5,vK.w*50.+9.)),0.5)-0.5;
-  vec3 N=normalize(uCam[0]*(vQ.x/e+1.8*b.x)+uCam[1]*(vQ.y/e+1.8*b.y)-uCam[2]*(z+0.15)), al=mix(vec3(0.055,0.033,0.0205),vec3(0.115,0.072,0.046),vK.y)*(0.45+1.1*m), rd=sRay(gl_FragCoord.xy); float t=length(vP-uEye);
+  vec3 N=normalize(uCam[0]*(vQ.x/e+1.8*b.x)+uCam[1]*(vQ.y/e+1.8*b.y)-uCam[2]*(z+0.15)), al=mix(vec3(0.040,0.0225,0.0130),vec3(0.082,0.0480,0.0280),vK.y)*(0.45+1.1*m), rd=sRay(gl_FragCoord.xy); float t=length(vP-uEye);
   if(uLt2.w>0.5) gAmb=sAmb(N)*pow(sVis2(vP.xz).x,uLt2.y);
-  vec3 c=al*(SUN_COL*max(dot(N,SUN_DIR),0.)*(uLt2.w>0.5 ? sSun1(vP) : 1.)*sCanopy(vP)+AMB_COL*(0.7+0.3*N.y)+(AMB0*1.2+SUN0*0.16)*(0.5-0.5*N.y)*0.2);
+  vec3 c=al*(SUN_COL*max(dot(N,SUN_DIR),0.)*(uLt2.w>0.5 ? sSun1(vP) : 1.)*sCanopy(vP)+AMB_COL*(0.6+0.3*N.y)+(AMB0*1.2+SUN0*0.16)*(0.5-0.5*N.y)*0.2);
   o=vec4(applyFog(c,rd,t),t); }`, HEAD + `
 uniform sampler2D uGh, uState, uSimB; uniform vec4 uGt; out vec2 vQ; out vec3 vP; flat out vec4 vK; // uGt: now, bits in a column
 float gh(vec2 p){ return textureLod(uTerr,clamp(p/uDomain,0.,1.),0.).r; }
