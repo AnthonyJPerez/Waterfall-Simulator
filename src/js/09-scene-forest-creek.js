@@ -195,7 +195,7 @@ ${CK.FOREST_SKY}
 float canopyQ(vec2 q){ return 1.; }
 vec3 applyFog(vec3 c, vec3 rd, float t){ return mix(c, vec3(0.5,0.58,0.6), 1.-exp(-t*0.02)); }
 // worn stones of many kinds, as the ice left them: grey granite, buff, brown, dark and greenish
-vec3 stoneCol(float t, float u){ vec3 c= t<0.44 ? vec3(1.02,1.,1.03) : t<0.62 ? vec3(1.14,1.,0.84) : t<0.74 ? vec3(1.27,1.,0.76) : t<0.84 ? vec3(0.96,1.,0.96) : vec3(1.02,1.,1.04); return c*(t<0.84 ? mix(0.13,0.27,u) : mix(0.06,0.11,u)); }
+vec3 stoneCol(float t, float u){ vec3 c= t<0.44 ? vec3(1.01,1.,0.95) : t<0.62 ? vec3(1.14,1.,0.84) : t<0.74 ? vec3(1.27,1.,0.76) : t<0.84 ? vec3(0.96,1.,0.96) : vec3(1.01,1.,0.96); return c*(t<0.84 ? mix(0.13,0.27,u) : mix(0.06,0.11,u)); }
 void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd){
   vec2 x=p.xz; float up=outW(x), id, sid, pid, pe, cr, kd, mo; float hb=stones(x,id,kd,mo), hs=strewn(x,sid,cr), hp=paved(x,pid,pe), onB=step(p.y,hb+0.010);
   // the bed: gravel and brown silt
@@ -204,7 +204,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   // the banks: dark soil and needles, where leaves lie
   float soil=smoothstep(0.02,0.16,up+0.10*(fbm(x*6.,3)-0.5)); a=mix(a,mix(vec3(0.138,0.098,0.066),vec3(0.076,0.054,0.038),noise(x*38.))*(0.7+0.6*fbm(x*4.3,3)),soil); rough=mix(rough,n.y>0.72 ? 0.8 : 0.25,step(0.5,soil)); // (leaves slide off a steep bank: bare soil there)
   if(cr>0.01){ vec3 st=stoneCol(fract(sid*7.3),fract(sid*31.7))*(0.74+0.5*fbm(x*13.+sid*9.,4))*(0.9+0.2*noise(x*170.)); float k=smoothstep(0.,0.25,cr); a=mix(a,st,k); rough=mix(rough,0.3,step(0.5,k)); }
-  if(onB>0.5){ float u=fract(id*13.7); a= kd<0.1 ? vec3(0.225,0.230,0.220)*(0.8+0.4*u) : kd<0.5 ? vec3(0.255,0.236,0.190)*(0.9+0.2*u) : kd<1.5 ? vec3(0.225,0.172,0.108)*(0.8+0.4*u) : kd<2.5 ? vec3(0.092,0.088,0.090)*(0.8+0.5*u) : vec3(0.125,0.128,0.120);
+  if(onB>0.5){ float u=fract(id*13.7); a= kd<0.1 ? vec3(0.225,0.230,0.220)*(0.8+0.4*u) : kd<0.5 ? vec3(0.255,0.236,0.190)*(0.9+0.2*u) : kd<1.5 ? vec3(0.225,0.172,0.108)*(0.8+0.4*u) : kd<2.5 ? vec3(0.091,0.090,0.087)*(0.8+0.5*u) : vec3(0.125,0.128,0.120);
     a*=0.62+0.76*fbm(x*9.+id*40.,4); a*=0.86+0.28*noise(x*130.); rough=0.2; }
   // thick moss: yellow-green on the cushions, brown and dark between them; a thin one on the shady side of logs and soil
   float cu=cushion(x), th=smoothstep(0.62,0.72,fbm(x*2.3+9.,4))*smoothstep(0.12,0.4,up)*(1.-onB)*step(cr,0.01), m=max(onB*mo,0.75*th);

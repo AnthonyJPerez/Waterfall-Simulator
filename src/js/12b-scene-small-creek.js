@@ -120,7 +120,7 @@ vec4 pieces(vec3 q, float L, vec3 n, vec3 l, vec2 k, float s, float w, out float
   vec3 d=on*(1.-smoothstep(0.25*w,w,e)); c=max(d.y,max(d.x,d.z)); } return vec4((r.x-0.5)*A+(r.y-0.5)*B+(r.z-0.5)*l,r.w); }
 vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*110.,0.,1.), fc=clamp(2.-px*240.,0.,1.);
   vec2 bo=(q.xz-vec2(3.96,4.36))/vec2(0.92,0.80); float gn=smoothstep(1.25,1.0,dot(bo,bo)); // (the great boulder is another rock: gneiss, worn round, with no plates)
-  vec3 b1=nI2(q.xz*0.9+5.), b2=nI2(q.xz*3.1+19.), l=normalize(vec3(0.30+0.50*0.9*b1.y,1.,-0.25+0.50*0.9*b1.z)); float L=q.y+0.30*q.x-0.25*q.z+0.50*b1.x+0.03*b2.x, sn=length(cross(n,l)), st=smoothstep(0.25,0.75,sn); vec3 p=vec3(q.x,L,q.z);
+  vec3 b1=nI2(q.xz*0.9+5.), b2=nI2(q.xz*3.1+19.), l=normalize(vec3(0.30+0.26*0.9*b1.y,1.,-0.25+0.26*0.9*b1.z)); float L=q.y+0.30*q.x-0.25*q.z+0.26*b1.x+0.022*b2.x, sn=length(cross(n,l)), st=smoothstep(0.25,0.75,sn); vec3 p=vec3(q.x,L,q.z);
   float ca=0., cb=0.; vec4 A=vec4(0.,0.,0.,0.5), B=A; if(gn<1.) A=pieces(q,L,n,l,vec2(3.2,9.),3.,0.010+px,ca); if(gn<1. && fb>0.) B=mix(B,pieces(q,L,n,l,vec2(9.,30.),11.,0.005+px,cb),fb); cb*=fb; ca*=0.25+0.75*smoothstep(0.15,0.55,sn); /* (a face that lies along the layers cuts them like a map its contour lines: hardly any crack shows there) */
   vec4 a=noised3(p*vec3(9.,17.,9.)+3.), c=vec4(0.5,0.,0.,0.); if(fc>0.) c=mix(c,noised3(p*vec3(60.,130.,60.)+1.),fc);
   float sa=a.x>0.5 ? -1. : 1., ha=1.-2.*abs(a.x-0.5), big=nI3(q*vec3(1.9,2.6,1.9)+11.), pl=(1.-gn)*(0.30+0.70*smoothstep(0.35,0.65,nI3(q*vec3(1.4,1.1,1.4)+29.))); // (pl: some blocks are nearly whole, others fall apart)
@@ -226,11 +226,14 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   const lips = [];
   for (const s of FALLS) for (let t = -0.7; t <= 0.7; t += 0.1) for (const d of [0, DROP(s)]) lips.push([s[0] + s[1] * t + d, s[5] + t]);
   // a dead root that the last flood left standing before the fall, as in film 41600391 (height 0 is the scene's own zero)
-  const gray = [0.42, 0.41, 0.45], wood = [
-    [[5.06, 0.02, 3.70, 0.050], [5.00, 0.17, 3.66, 0.046], [4.95, 0.33, 3.57, 0.043], [4.90, 0.47, 3.52, 0.040], [4.88, 0.58, 3.44, 0.035], [4.90, 0.65, 3.36, 0.027]],
-    [[5.03, 0.04, 3.66, 0.044], [5.02, 0.20, 3.53, 0.040], [4.99, 0.34, 3.41, 0.037], [4.94, 0.49, 3.36, 0.034], [4.90, 0.64, 3.29, 0.030], [4.88, 0.73, 3.18, 0.025], [4.90, 0.75, 3.07, 0.018]],
-    [[5.08, 0.04, 3.70, 0.036], [5.17, 0.12, 3.80, 0.029], [5.28, 0.15, 3.90, 0.021], [5.37, 0.12, 3.96, 0.012]]
-  ].map((p, i) => ['root', p[0][0], p[0][2], 1, 0, { p: p.map(q => [q[0], q[1], q[2], q[3] * (i < 2 ? 1.45 : 1.2)]), air: 1, dry: 1, c: gray, gn: 0.2, cut: i < 2 }, 0, 1e-6]);
+  // ((v137) thin at the top, thick and knotty at the foot, with stubs of broken side roots; it was as thick as a pipe all the way up)
+  const gray = [0.092, 0.077, 0.066], wood = [
+    [[5.06, 0.02, 3.70, 0.092], [5.00, 0.15, 3.67, 0.066], [4.96, 0.30, 3.57, 0.054], [4.90, 0.42, 3.54, 0.050], [4.86, 0.55, 3.45, 0.040], [4.89, 0.63, 3.37, 0.033]],
+    [[5.03, 0.03, 3.62, 0.084], [5.03, 0.17, 3.52, 0.058], [4.98, 0.32, 3.42, 0.046], [4.95, 0.47, 3.40, 0.043], [4.89, 0.62, 3.32, 0.036], [4.88, 0.73, 3.21, 0.029], [4.91, 0.76, 3.08, 0.020]],
+    [[5.08, 0.04, 3.70, 0.050], [5.17, 0.12, 3.80, 0.036], [5.28, 0.15, 3.90, 0.025], [5.37, 0.12, 3.96, 0.013]],
+    [[4.96, 0.30, 3.57, 0.034], [5.00, 0.37, 3.64, 0.026], [5.02, 0.42, 3.72, 0.017]],
+    [[4.96, 0.43, 3.41, 0.028], [5.01, 0.50, 3.37, 0.020], [5.05, 0.53, 3.30, 0.013]]
+  ].map(p => ['root', p[0][0], p[0][2], 1, 0, { p, air: 1, dry: 1, c: gray, gn: 0.26, cut: 1 }, 0, 1e-6]);
   SCENES.brookWide = { setup, release };
   return { lps, chan, lips, wood };
 })();
