@@ -1019,7 +1019,11 @@ notched. In still water levels none of these faults show.
   thousands), rises only on sides where there is water, and the water is pushed off the whole foot (a quarter of it was lifted and ran off like a cloth). In 5 cm of water at 4.4 m/s the crown still flies low, 0.27 m high at 33 degrees, and hides behind the rock.
 - **The first water over fresh earth is brown, then clear** (`K.wash` [0.6, 8]; [0, 8] as before): 0.17 kg of fine grains from a square metre in about 8 s. **A dam darkens as it seeps** (`K.seep` 0.01 m/s; 0 as before): the wet line in
   it falls 1 in 3 from the pool's level, so the far side darkens from its foot up.
-- **What looks like holes in a thin dam** is bare dark rock: the earth's coat on a steep ledge is 3 mm thick and goes first. Not cured; a dam laid 6 cm upstream of the ledge doesn't show it.
+- **Dark holes with cut edges in a piled dam** were bare rock: the earth's coat over the edge of a ledge is 3 mm thick, and what is that thin on steep rock is drawn as smears with the rock between them. Where the earth 2.5 cells around is more than 1 to 2 cm
+  thick on average it is painted whole now.
+- **More water has to look heavier, not clearer** (`K.scr` 0.5; 0 as before). In film 358693 a full fall is a thick green body with a torn white face; Ledge falls at 312 L/s and Small creek at 160 showed every stone of the wall behind. A sheet that comes
+  down turbulent (4 q / nu over 2000 to 8000) is rippled on both faces, and each ripple turns the view by a third of its slope. With a slope of 0.5 a wall half a metre behind is spread over a hand's breadth: nine looks at the scene behind in place of one.
+  A slope of 1 looks the same. Where the wall is right behind the sheet it still shows.
 
 ## Plants beside the water
 
