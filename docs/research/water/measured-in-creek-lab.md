@@ -165,6 +165,25 @@
   pale stone beside the fall (a second stone agrees to within 0.7 dots, but for 1.4 dots up and down at the very end), the light along the edge, strings half as wide as the fall is high, is 0.85, 0.75, 0.76, 0.80 and 0.83 like itself
   after 0.1, 0.3, 0.5, 1 and 2 s; a quarter as wide 0.65 to 0.50, an eighth 0.38 to 0.24. So there are two parts: one that stays for as long as the film lasts, and one that is new after a tenth of a second. Little lies between.
   Ours at Garden falls, 34 L/s: 0.96 after 0.1 s and 0.90 after 2 s in the left fall, 0.78 and 0.08 in the right one. Take the camera's own movement out before reading any likeness from a film held in the hand.
+- **Then the water itself still stood elsewhere every quarter of a second** (`bnF`, for version 135). The rules above were about the white marks and how many bubbles a string holds. How thick each piece of falling water hangs came
+  from an older pattern: noise 5 and 1.5 cm wide in every scene, all new after a quarter to half a second. With only the amount of water drawn, Dribbly stream's fall at 2 L/s showed three or four broad columns that stood
+  in other places a tenth of a second later, while the strings' own pattern stood still under them. The whole picture (not the mean over the height) in bands of width, likeness in place after 0.1, 0.5 and 1 s (ours: after 0.1 and 0.5 s, with leaves falling through the picture, which take some off):
+
+  | width, in fall heights | film 57400 | gorge-ledge | ours before |
+  |---|---|---|---|
+  | 1/5 to 1/20 | 0.95, 0.93, 0.92 | 0.98, 0.95, 0.95 | 0.47, 0.55 |
+  | 1/12 to 1/50 | 0.79, 0.73, 0.72 | 0.87, 0.82, 0.81 | 0.33, 0.29 |
+  | 1/37 to 1/150 | 0.49, 0.38, 0.35 | 0.35, 0.30, 0.29 | 0.15, 0.10 |
+
+  The films lose a little at once and then stay level for two seconds: part of the light is fine marks that run, the rest hangs from the edge. In 57400 that holds for 41% of even the finest light and dark.
+  Now three quarters of the thickness go by the strings that stand still (`bnF`'s third number). By a model of the edge the spread is the same: 0.76 of the mean by the strings, 0.72 by the old pattern. With it, 0.1 of the marks that rush
+  down stays (`bnW`'s second number, it was 0.4), 0.4 of the finest marks stand still too (`bnF`'s second), and there are strings down to a tenth of the flow's depth (`bnF`'s first, 0.3; at 0.5 they end at a quarter).
+  In Dribbly stream at 2 L/s the middling band is 0.51 like itself where it was 0.33, the broad one 0.71 where it was 0.47. The light along the edge of Ledge falls at 312 L/s is 0.95, 0.92 and 0.91 like itself after 0.1, 0.2 and 0.3 s.
+- **How strong, once more:** with the thickness added, the old strength was too much. Light along the edge of Ledge falls at 312 L/s, its swing in 255: gorge-ledge 20.3 by this measure (`bnd` 1.7 and 0.6 before: 18 to 20), with `bnd`
+  [60, 1, 1.7, 0.9] 25 to 28, and [60, 1, 1, 0.45] 18 to 22. Fewer sizes of string make it stronger, not weaker (30), because one size then stands alone. Light and dark in Dribbly stream, widths 1/50 to 1/12, 1/20 to 1/5 and
+  1/8 to 1/2 of the height: 0.088, 0.098, 0.142; film 57400 0.089, 0.117, 0.150.
+- **Not reached yet:** in the whole picture Ledge falls' middling band is still only 0.3 like itself, its broad one 0.7 (gorge-ledge 0.87 and 0.98). So something beside the strings still redraws the sheet from picture to picture there.
+  As before: `bnF: [0.5, 0, 0]`, `bnd: [60, 1, 1.7, 0.6]`, `bnW: [0.6, 0.4, 1.2, 0.96]`.
 
 ### A trickle breaks into uneven drops (`chO`, for version 134)
 
