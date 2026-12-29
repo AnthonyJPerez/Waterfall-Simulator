@@ -492,6 +492,11 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   add up to a grey and white grain, from near they are waves, which the page draws one by one. So the layer is gone where a dot is under 5 mm, and from 8 mm on all of it stands. Failed: leaving it near the eye where the water is 2.4 times as torn
   (clean at Rock shoals' front stone, but Forest creek kept blue-white tufts like fur), counting only a fifth
   of the bed's friction (the patches stayed, it is not friction that tears the water there), and any one threshold for near and far (the PC tried five: the patches went only together with the riffle's gain).
+- **On steep water the size of a dot goes by the water's own slope** (third number of `fcG`, 0: as if all water were level; from a slope of 0.6 on, all of it at 1.1). Ledge falls at 312 L/s had a smooth white patch, 22 by 17 dots, at its
+  lip, where 6 to 13 cm of water bend over a stone that stands in the edge. Taken apart layer by layer it was the glitter: neither foam on top, nor the veil of bubbles, nor air from the pool below. The eye looks along that water at 6 degrees, so
+  a dot covers 8.7 mm of it where it is level, but as little as 2.8 where it turns its face to the eye. Light at the patch 155 of 255 before, 97 now, 95 without any glitter; 0.03% of the picture's dots change. Rock shoals at 480 L/s: 0.07%.
+  Failed: the depth of the water that comes over the edge in place of the map's at that place (the patch stayed); and the slope of all water, gentle too: worked out on kept water of the gravel stream it takes 19% of the glitter where the
+  riffle is torn most, for there the slopes are the lumps that the glitter stands for. From 0.6 on it takes 2%.
 - **The bed under water, looked at between four dots of its picture** (`K.bdS` 0.3; 0: as before). Water bends the sight, so each dot of water reads the bed's picture at another place. It took the nearest whole dot there, and stones under water got edges like
   stairs, torn on by a dot here and there. Now it takes the four round that place, each by its share, but at least 0.3 of the next one: without that, still water, which reads near whole dots, keeps its stairs. Dots in front of the surface are left out, so nothing dry
   smears into the water.
