@@ -293,7 +293,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   const FLOW_TOP = window.FLOW_TOP || 4, flowOf = p => p <= 1 ? p : Math.pow(FLOW_TOP, p - 1), placeOf = f => f <= 1 ? f : 1 + Math.log(f) / Math.log(FLOW_TOP);
   const flowSaid = () => { const q = cur.def.lps && cur.def.lps(cur.L.flow); return q == null ? '' : 'Flow: ' + q.toFixed(q < 3 ? 2 : q < 100 ? 1 : 0) + ' litres a second.'; };
   $('flow').addEventListener('input', e => { if (cur && flowWas == null) flowWas = fr ? fr.base : cur.L.flow; if (fr) endFreshet(false); if (cur) { cur.L.flow = flowOf(+e.target.value); if (cur.def.lps) say(flowSaid(), 1500); } });
-  $('flow').addEventListener('change', () => { if (cur && ED && flowWas != null && Math.abs(flowWas - cur.L.flow) > 1e-6) did('flow', flowWas); flowWas = null; }); // ((v138) let go: one step for Undo)
+  $('flow').addEventListener('change', () => { if (cur && ED && flowWas != null && Math.abs(flowWas - cur.L.flow) > 1e-6) did('flow', flowWas); flowWas = null; }); // ((v139) let go: one step for Undo)
   const ptrs = new Map(); let rockAt = null, rockLeft = 0; let mode = '', act = null, pending = null, tapped = null, g0 = null, raked = null; // (tapped: a touch of Pour or a ground tool that hasn't found its spot yet: its own answer is waited for, since the last one may be the ring's, from the middle of the view)
   window.CREEK_BUSY = () => mode === 'tool' || works.length > 0; // ((v84) a ground tool is held)
   function ndcOf(x, y) { const r = canvas.getBoundingClientRect(); return [((x - r.left) / r.width - 0.5) * (r.width / r.height), 0.5 - (y - r.top) / r.height]; }
@@ -351,7 +351,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   let brushK = 1;
   const sizeBtns = [...document.querySelectorAll('#size button')], undoBtn = $('undo');
   // ---------- the ring on the ground: where the tool in the hand works, and how wide ----------
-  // A line round the spot, lying on the ground or on the water over it (L.reach). While a stroke or a tap is under way it stands where that lands. A mouse that only passes over the scene
+  // A line round the spot, lying on the ground for the ground tools, also under water, and for the rest on the water where there is any (L.reach). While a stroke or a tap is under way it stands where that lands. A mouse that only passes over the scene
   // asks for its own spot, and thin lines show what the tool would do there: the heap it would raise, the hollow, the level, the smoothed ground. A finger can't point without
   // touching, so after a choice of tool or size all that shows in the middle of the view for a moment, the lines rising and falling as the ground would (ringFor)
   let hover = null, ringMs = 0, ringAsk = 0, ringTill = 0, ringFrom = 0; const ring = $('ring'), ringP = [...ring.children], midView = () => [cssW / 2, 0.45 * cssH];
@@ -360,8 +360,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   const reach = t => { const k = cur.def.rock; return GROUND[t] ? k * BRUSH[brushK].k : t === 'rock' ? 1.05 * k * RKK() : t === 'log' ? 10 * LOG_R[brushK] * k : 6.4 * PEB_R[brushK] * k; };
   function paintRing(view) {
     const now = performance.now(), L = cur.L, busyNow = mode === 'tool' || works.length > 0; let show = SIZED(tool) && !DV.on && window.TOOL_RING !== 0;
-    if (show && !busyNow && !pending && !tapped && (hover || ringAsk > 0 || now < ringTill)) cur.water.pick(view, ndcOf(...(hover || midView())));
-    const r = show ? reach(tool) : 0; if (show) L.reach(r); // (nothing, unless something was picked in this picture)
+    if (show && !busyNow && !pending && !tapped && (hover || ringAsk > 0 || now < ringTill)) cur.water.pick(view, ndcOf(...(hover || midView())), false, !!GROUND[tool]);
+    const r = show ? reach(tool) : 0; if (show) L.reach(r, !!GROUND[tool]); // (nothing, unless something was picked in this picture)
     const R = L.reached, fresh = show && R && now - R.t < 400 && Math.abs(R.r - r) < 0.01 * r;
     if (ringAsk > 0) { if (fresh) { ringAsk = 0; ringFrom = now; ringTill = now + ringMs; } else ringAsk--; }
     show = !!fresh; let ghost = false;
@@ -388,7 +388,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // built again from the saved strokes (on the next visit) is the ground the player made, texel for texel.
   //   stroke: [kind, r, amount, extra, points, times] kind d dig, r rock, p pile, k pack, m smooth; r and amount as used;
   //   extra: the rock's seed, or Pack's first spot [x, z] (units of 0.1 mm), else 0; points: x0, z0, x1, z1, ... in
-  //   units of 0.1 mm (whole numbers); times ((v138) held strokes only): how many times the amount went in at each point.
+  //   units of 0.1 mm (whole numbers); times ((v139) held strokes only): how many times the amount went in at each point.
   //   Dig and Pile only add, so many small amounts at one point are one large one; Pack and Smooth are done that many times
   // Undo: the ground before the oldest of the last UNDO strokes is kept on the GPU (L.base, ED.baseAt strokes in);
   // taking back the newest stroke copies it back and draws the strokes after it again, then bakes once. One kept
@@ -404,7 +404,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     return out;
   }
   const opsIn = s => s[5] && (s[0] === 'k' || s[0] === 'm') ? s[5].reduce((n, v) => n + v, 0) : s[4].length / 2, nOps = () => ED ? ED.strokes.reduce((n, s) => n + opsIn(s), 0) : 0;
-  // (v138) Undo takes back the other actions too, in the order they were done: a new setting of the flow, a flood that is on its way or passing, and "Start this scene over".
+  // (v139) Undo takes back the other actions too, in the order they were done: a new setting of the flow, a flood that is on its way or passing, and "Start this scene over".
   // acts: [{ k 'flow' | 'flood' | 'over', at: how many strokes there were then, was: the flow before, or all that starting over took away }], for this visit only. Poured water has run off
   let acts = [], flowWas = null;
   const lastAct = () => { const a = acts[acts.length - 1]; return ED && a && a.at >= ED.strokes.length ? a : null; };
@@ -416,7 +416,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     else { cur.L.regen(); acts = a.was.acts; relay(a.was.ED); putBack(); GOALS.enter(name); save(); refill(); word = 'Your changes to this scene are back. The water is refilling.'; }
     paintUndo(); say(word, 4000); return true; }
   function paintUndo() { undoBtn.disabled = !(falling && falling.cur === cur || works.length || ED && ED.strokes.length > ED.baseAt || lastAct()); }
-  // (v138) that there is something to take back shows on the button, and the first change on this device is followed by a word on it
+  // (v139) that there is something to take back shows on the button, and the first change on this device is followed by a word on it
   let undoSaid = false; try { undoSaid = !!localStorage.getItem('creeklab-undo-said'); } catch (e) {}
   function undoTold(quiet) { undoBtn.classList.remove('new'); void undoBtn.offsetWidth; undoBtn.classList.add('new'); if (undoSaid || quiet) return; undoSaid = true; try { localStorage.setItem('creeklab-undo-said', '1'); } catch (e) {} say('Undo, at the lower right, takes back your last change.', 5000); }
   // a scripted stroke's dab at world spot (x, z). It bakes once, at its end (PLAY.stroke)
@@ -429,8 +429,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     L.op(opsOf(stroke, stroke[4].length / 2 - 1)[0]); if ((t === 'dig' || t === 'pile') && cur.S && cur.S.stir) cur.S.stir(x, z, stroke[1], Math.abs(stroke[2])); // ((v104))
     cur.edited = true; GOALS.touch();
   }
-  // ---------- (v138) a ground tool in the hand ----------
-  // Up to version 137 a dab changed the ground by a full step eleven times a second, 1.7 brush radii of height in a second: a click was over before it could be seen, and a heap grew in jerks.
+  // ---------- (v139) a ground tool in the hand ----------
+  // Up to version 138 a dab changed the ground by a full step eleven times a second, 1.7 brush radii of height in a second: a click was over before it could be seen, and a heap grew in jerks.
   // Now the ground changes a little with every picture for as long as the tool is held. It starts gently, so there is time to see where it works and to let go, and
   // runs out softly. A tap does what 0.25 s at full speed do, about as much as one dab did, spread over half a second. All by the picture's own time (advance's
   // dt), so that 15 and 60 pictures a second, and a film drawn slowly, come out alike. A stroke, from touching to lifting, is one step for Undo.
@@ -445,7 +445,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   function hold(t, x, z, y = null) { // (the hand is at world spot (x, z), y high, with tool t; called before each picture's advance)
     if (!cur || busy || !GROUND[t]) return; let w = works[works.length - 1];
     if (!w || !w.held || w.t !== t) {
-      if (w && w.t !== t) endStroke(); while (works.length > 4) finish(works[0]); if (!cur.L.base) cur.L.keep(); if (falling) landRock();
+      if (w && w.t !== t) endStroke(); while (works.length > 4) finish(works[0]); if (!cur.L.base) cur.L.keep(); if (falling) landRock(); if (!works.length) cur.L.held(true);
       const r = q(cur.def.rock * BRUSH[brushK].k, Q4); w = { t, r, x, y, z, at: [x, z], age: 0, held: true, out: RUNOUT, owe: 0, way: 0, s: [GROUND[t], r, HAND[t].unit, t === 'pack' ? [Math.round(x * Q4), Math.round(z * Q4)] : 0, [], []] }; works.push(w); paintUndo();
     } else w.way += Math.hypot(x - w.x, z - w.z);
     w.x = x; w.y = y; w.z = z;
@@ -472,7 +472,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // rate: how fast the middle rises (Dig: sinks, below 0); Pack and Smooth: the share of the way a second
   let work = null;
   function workOn(dt) {
-    work = null; if (!works.length) return; const ops = [];
+    work = null; if (!works.length) { cur.L.held(false); return; } const ops = [];
     for (const w of [...works]) { const h = HAND[w.t], a = w.age; let sec = 0, v = 0; w.age = a + dt;
       if (w.held || a < w.least) { const b = w.held ? w.age : Math.min(w.age, w.least); sec = doneBy(h, b) - doneBy(h, a); v = speedAt(h, b); w.v = v; }
       else { const o = Math.min(dt, w.out); sec = (w.v || 0) * o * (w.out - o / 2) / RUNOUT; w.out -= o; v = (w.v || 0) * w.out / RUNOUT; }
@@ -1043,7 +1043,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   function advance(dt) { E.turn('water'); try { return move(dt); } finally { E.turn(''); } }
   function move(dt) {
     if (falling && (falling.cur !== cur || cur.L.time >= falling.t1)) landRock(); // ((v103))
-    workOn(dt); // ((v138) the ground, where a tool is at work)
+    workOn(dt); // ((v139) the ground, where a tool is at work)
     const L = cur.L, def = cur.def, simDt = def.simDt * L.dtK;
     // simulate in fixed steps, 1/10 s of water at most (frame), so a slow frame cannot spiral
     const was = acc; acc += dt * (def.speed || 1); let n = Math.floor(acc / simDt); const cap = Math.ceil(0.1 * (def.speed || 1) / simDt); /* ((v96) all of the frame's time, so that the water keeps its real speed. (v124) In every quality: with 22 to 34 steps at most the water of Dribbly stream ran at less than half its speed on a card that draws 15 pictures a second, and the drops fell faster than the water they came from) */ if (n > cap) { n = cap; acc = 0; } else acc -= n * simDt;
@@ -1106,10 +1106,10 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
     } else if (pending && rockAt) { // ((v105) a handful of pebbles, a log)
       const hit = cur.water.pick(view, ndcOf(rockAt[0], rockAt[1]), true);
       if (hit) { loose(pending, hit[0], hit[2], true); pending = null; rockAt = null; } else if (--rockLeft <= 0) { pending = null; rockAt = null; }
-    } else if (GROUND[tool] && (mode === 'tool' && act || tapped)) { // (v138) a ground tool is held, or was tapped and is still waiting for its spot (as a rock does)
-      const p = tapped ? tapped.at : act, hit = cur.water.pick(view, ndcOf(p[0], p[1]), !!tapped);
+    } else if (GROUND[tool] && (mode === 'tool' && act || tapped)) { // (v139) a ground tool is held, or was tapped and is still waiting for its spot (as a rock does)
+      const p = tapped ? tapped.at : act, hit = cur.water.pick(view, ndcOf(p[0], p[1]), !!tapped, true);
       if (hit) { hold(tool, hit[0], hit[2], hit[1]); tapped = null; if (mode !== 'tool') handUp();
-        const w = works[works.length - 1], h = w && HAND[w.t], u = L.cfg.unit || 1; if (w && w.age >= h.wait) { const d = 2 * w.r * u, side = heardAt(view, hit)[1], deep = (hit[3] || 0) * u; if (tool === 'smooth') raked = [1.5, 1, side, 0.6 * Math.min(1, 2 * deep / d), now + 200]; else WaterSound.work(tool, d, side, deep); }
+        const w = works[works.length - 1], h = w && HAND[w.t], u = L.cfg.unit || 1; if (w && w.age >= h.wait) { const d = 2 * w.r * u, side = heardAt(view, hit)[1], deep = (L.reached ? L.reached.deep : 0) * u; if (tool === 'smooth') raked = [1.5, 1, side, 0.6 * Math.min(1, 2 * deep / d), now + 200]; else WaterSound.work(tool, d, side, deep); }
       } else if (tapped && --tapped.left <= 0) tapped = null;
     } else if (mode === 'tool' && act || tapped) { // (Pour)
       const p = tapped ? tapped.at : act, hit = cur.water.pick(view, ndcOf(p[0], p[1]), !!tapped);
@@ -1187,7 +1187,7 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
         get ground() { return ED && { strokes: ED.strokes.length, baseAt: ED.baseAt, ops: nOps(), goals: ED.goals.slice(), stroke: works.length > 0 }; },
         stroke(t, pts) { if (!cur || busy) return false; if (t === 'pebbles' || t === 'log') { loose(t, pts[0][0], pts[0][1], !!pts[0][2]); return true; } if (t === 'rock') { seed = (seed * 7.13 + 0.37) % 1; dropRock(pts[0][0], pts[0][1], cur.def.rock * RKK() * (0.8 + 0.5 * seed), ROCKH(seed) * cur.def.rock * RKK(), seed, !!(pts[0][2])); return true; }
           endStroke(); for (const p of pts) dab(t, p[0], p[1]); cur.L.rebake(); { const s = stroke; stroke = null; commit(s); } return true; },
-        // (v138) hold(tool, x, z, y) before each advance() holds a ground tool at a world spot, on the same code as a finger; hold(null) lets go; work: what it is doing
+        // (v139) hold(tool, x, z, y) before each advance() holds a ground tool at a world spot, on the same code as a finger; hold(null) lets go; work: what it is doing
         hold(t, x, z, y) { if (t) hold(t, x, z, y); else handUp(); }, get work() { return work; },
         loopTick(sec) { freshetTick(sec / (cur.def.speed || 1)); GOALS.tick(); }, // (v66) (tests) the loop's freshet and goals, after `sec` s of water steps
         async simOnly(sec, chunk) { const L = cur.L, def = cur.def, simDt = def.simDt * L.dtK; let n = Math.round(sec * (def.speed || 1) / simDt); chunk = chunk || 40;
