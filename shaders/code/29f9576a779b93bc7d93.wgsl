@@ -39,16 +39,11 @@ struct FragmentOutput {
 }
 
 const ROT: mat2x2<f32> = mat2x2<f32>(vec2<f32>(0.8f, 0.6f), vec2<f32>(-0.6f, 0.8f));
-const X0_: f32 = 3f;
-const X1_: f32 = 3.45f;
-const TOP: f32 = 1.55f;
-const CZ: f32 = 2.38f;
-const PLV: f32 = 0.5f;
-const SZ: f32 = 2f;
-const SUN0_: vec3<f32> = vec3<f32>(4f, 3.7f, 3.2f);
-const AMB0_: vec3<f32> = vec3<f32>(0.3f, 0.38f, 0.48f);
-const WSG0_: vec3<f32> = vec3<f32>(0.35f, 0.39f, 0.64f);
-const WSC0_: vec3<f32> = vec3<f32>(0.05f, 0.046f, 0.028f);
+const NB: i32 = 56i;
+const SUN0_: vec3<f32> = vec3<f32>(4.3f, 3.9f, 3.1f);
+const AMB0_: vec3<f32> = vec3<f32>(0.26f, 0.33f, 0.4f);
+const WSG0_: vec3<f32> = vec3<f32>(0.5f, 0.25f, 0.45f);
+const WSC0_: vec3<f32> = vec3<f32>(0.02f, 0.03f, 0.022f);
 
 @group(0) @binding(0) 
 var<uniform> global: UB;
@@ -90,7 +85,7 @@ var uLs: texture_2d<f32>;
 var uHis: texture_2d<f32>;
 @group(1) @binding(25) 
 var uHis_s: sampler;
-var<private> gAmb: vec3<f32> = vec3<f32>(0.3f, 0.38f, 0.48f);
+var<private> gAmb: vec3<f32> = vec3<f32>(0.26f, 0.33f, 0.4f);
 var<private> gSkyR: f32 = 0.002f;
 var<private> gSun: f32 = 1f;
 var<private> gPr: vec3<f32> = vec3(0f);
@@ -672,7 +667,7 @@ fn skyColor(rd: vec3<f32>) -> vec3<f32> {
     sunSide = (0.6f + (0.6f * max(dot(_e44, normalize(_e45.xz)), 0f)));
     let _e54 = sky;
     base = _e54;
-    if false {
+    if true {
         {
             let _e70 = rd_1;
             let _e76 = nI3_(((_e70 * 38f) + vec3(3f)));
@@ -829,7 +824,7 @@ fn skyColor(rd: vec3<f32>) -> vec3<f32> {
     let _e553 = sd;
     let _e561 = tree;
     let _e564 = open;
-    c_5 = (_e540 + ((((vec3<f32>(0.6f, 0.555f, 0.48000002f) * pow(_e545, 200f)) + ((vec3<f32>(1f, 0.9f, 0.7f) * pow(_e553, 5f)) * 0.25f)) * (1f - _e561)) * _e564));
+    c_5 = (_e540 + ((((vec3<f32>(0.64500004f, 0.58500004f, 0.465f) * pow(_e545, 200f)) + ((vec3<f32>(1f, 0.9f, 0.7f) * pow(_e553, 5f)) * 0.25f)) * (1f - _e561)) * _e564));
     let _e567 = c_5;
     return _e567;
 }
@@ -844,93 +839,66 @@ fn applyFog(c_6: vec3<f32>, rd_2: vec3<f32>, t: f32) -> vec3<f32> {
     t_1 = t;
     let _e6 = c_7;
     let _e12 = t_1;
-    return mix(_e6, vec3<f32>(0.55f, 0.62f, 0.7f), vec3((1f - exp((-(_e12) * 0.012f)))));
+    return mix(_e6, vec3<f32>(0.5f, 0.58f, 0.6f), vec3((1f - exp((-(_e12) * 0.02f)))));
 }
 
 fn sBfW(p_2: vec2<f32>) -> f32 {
     var p_3: vec2<f32>;
-    var c_8: vec2<f32>;
-    var od: vec2<f32>;
-    var oa: f32;
-    var D_1: f32;
-    var k_4: f32;
+    var a_4: f32;
+    var z: f32;
     var h_5: f32 = 0f;
-    var local: vec2<f32>;
-    var tg: vec2<f32>;
     var i_9: i32 = -3i;
+    var b_5: f32;
 
     p_3 = p_2;
-    {
-        let _e6 = p_3;
-        let _e9 = global.uDomain;
-        c_8 = clamp(_e6, vec2(0f), _e9);
-        let _e12 = p_3;
-        let _e13 = c_8;
-        od = abs((_e12 - _e13));
-        let _e17 = od;
-        let _e19 = od;
-        oa = max(_e17.x, _e19.y);
-        let _e23 = global.uDomain;
-        let _e25 = global.uDomain;
-        D_1 = min(_e23.x, _e25.y);
-        let _e29 = oa;
-        if (_e29 > 0f) {
-            {
-                let _e34 = D_1;
-                let _e36 = oa;
-                k_4 = smoothstep(0f, (0.15f * _e34), _e36);
-                let _e41 = od;
-                let _e43 = od;
-                if (_e41.x > _e43.y) {
-                    local = vec2<f32>(0f, 1f);
-                } else {
-                    local = vec2<f32>(1f, 0f);
+    let _e6 = p_3;
+    if (_e6.x < 0f) {
+        {
+            let _e10 = p_3;
+            a_4 = -(_e10.x);
+            let _e14 = p_3;
+            let _e17 = global.uDomain;
+            z = clamp(_e14.y, 0f, _e17.y);
+            loop {
+                let _e25 = i_9;
+                if !((_e25 <= 3i)) {
+                    break;
                 }
-                let _e53 = local;
-                let _e56 = D_1;
-                let _e58 = k_4;
-                tg = (((_e53 * 0.022f) * _e56) * _e58);
-                let _e61 = c_8;
-                let _e62 = tg;
-                let _e65 = p_3;
-                let _e67 = D_1;
-                let _e73 = noise(((_e65 * (6f / _e67)) + vec2(9f)));
-                c_8 = (_e61 + ((_e62 * 4f) * (_e73 - 0.5f)));
-                loop {
-                    let _e80 = i_9;
-                    if !((_e80 <= 3i)) {
-                        break;
-                    }
-                    let _e87 = h_5;
-                    let _e88 = c_8;
-                    let _e89 = tg;
-                    let _e90 = i_9;
-                    let _e94 = global.uDomain;
-                    let _e96 = textureSample(uTerr, uTerr_s, ((_e88 + (_e89 * f32(_e90))) / _e94));
-                    let _e99 = i_9;
-                    h_5 = (_e87 + (_e96.x * (4f - abs(f32(_e99)))));
-                    continuing {
-                        let _e84 = i_9;
-                        i_9 = (_e84 + 1i);
-                    }
+                let _e32 = h_5;
+                let _e34 = z;
+                let _e35 = i_9;
+                let _e39 = a_4;
+                let _e47 = global.uDomain;
+                let _e49 = textureSample(uTerr, uTerr_s, (vec2<f32>(0.3f, (_e34 + ((f32(_e35) * 0.06f) * min((_e39 * 2f), 1f)))) / _e47));
+                let _e52 = i_9;
+                h_5 = (_e32 + (_e49.x * (4f - abs(f32(_e52)))));
+                continuing {
+                    let _e29 = i_9;
+                    i_9 = (_e29 + 1i);
                 }
-                let _e105 = h_5;
-                let _e109 = D_1;
-                let _e111 = k_4;
-                let _e114 = p_3;
-                let _e116 = D_1;
-                let _e122 = noise(((_e114 * (7f / _e116)) + vec2(3.3f)));
-                let _e125 = p_3;
-                let _e127 = D_1;
-                let _e133 = noise(((_e125 * (19f / _e127)) + vec2(8.1f)));
-                return ((_e105 / 16f) + (((0.03f * _e109) * _e111) * (((0.65f * _e122) + (0.35f * _e133)) - 0.5f)));
             }
+            let _e58 = h_5;
+            h_5 = (_e58 / 16f);
+            let _e63 = a_4;
+            let _e69 = a_4;
+            let _e74 = p_3;
+            let _e80 = noise(((_e74 * 1.1f) + vec2(3f)));
+            let _e86 = p_3;
+            let _e92 = noise(((_e86 * 3.1f) + vec2(7f)));
+            b_5 = ((((1.95f + (0f * _e63)) + (0.55f * smoothstep(0.2f, 3.5f, _e69))) + (0.22f * (_e80 - 0.5f))) + (0.12f * (_e92 - 0.5f)));
+            let _e98 = h_5;
+            let _e99 = h_5;
+            let _e101 = p_3;
+            let _e104 = noise((_e101 * 2.3f));
+            let _e109 = b_5;
+            let _e113 = a_4;
+            return mix(_e98, max((_e99 + (0.12f * (_e104 - 0.5f))), _e109), smoothstep(0f, 0.35f, _e113));
         }
     }
-    let _e140 = p_3;
-    let _e141 = global.uDomain;
-    let _e143 = textureSample(uTerr, uTerr_s, (_e140 / _e141));
-    return _e143.x;
+    let _e116 = p_3;
+    let _e117 = global.uDomain;
+    let _e119 = textureSample(uTerr, uTerr_s, (_e116 / _e117));
+    return _e119.x;
 }
 
 fn sCanopy(p_4: vec3<f32>) -> f32 {
@@ -942,9 +910,9 @@ fn sCanopy(p_4: vec3<f32>) -> f32 {
     let _e8 = global.uSunD;
     let _e11 = p_5;
     let _e15 = global.uSunD;
-    q = (_e6.xz + ((_e8.xz * (30f - _e11.y)) / vec2(_e15.y)));
+    q = (_e6.xz + ((_e8.xz * (9f - _e11.y)) / vec2(_e15.y)));
     let _e21 = q;
-    let _e30 = textureSample(uCookie, uCookie_s, ((_e21 - vec2<f32>(-60f, -60f)) / vec2<f32>(140f, 140f)));
+    let _e30 = textureSample(uCookie, uCookie_s, ((_e21 - vec2<f32>(-30f, -30f)) / vec2<f32>(60f, 60f)));
     return _e30.x;
 }
 
@@ -986,11 +954,11 @@ fn skyTile(uv: vec2<f32>, t_2: vec3<f32>) -> vec3<f32> {
 fn skyLevel(uv_2: vec2<f32>, i_10: i32) -> vec3<f32> {
     var uv_3: vec2<f32>;
     var i_11: i32;
+    var local: vec3<f32>;
     var local_1: vec3<f32>;
     var local_2: vec3<f32>;
     var local_3: vec3<f32>;
     var local_4: vec3<f32>;
-    var local_5: vec3<f32>;
 
     uv_3 = uv_2;
     i_11 = i_10;
@@ -998,78 +966,78 @@ fn skyLevel(uv_2: vec2<f32>, i_10: i32) -> vec3<f32> {
     if (_e4 <= 1i) {
         let _e7 = uv_3;
         let _e12 = skyTile(_e7, vec3<f32>(0f, 0f, 512f));
-        local_5 = _e12;
+        local_4 = _e12;
     } else {
         let _e13 = i_11;
         if (_e13 == 2i) {
             let _e16 = uv_3;
             let _e21 = skyTile(_e16, vec3<f32>(512f, 0f, 256f));
-            local_4 = _e21;
+            local_3 = _e21;
         } else {
             let _e22 = i_11;
             if (_e22 == 3i) {
                 let _e25 = uv_3;
                 let _e30 = skyTile(_e25, vec3<f32>(512f, 256f, 128f));
-                local_3 = _e30;
+                local_2 = _e30;
             } else {
                 let _e31 = i_11;
                 if (_e31 == 4i) {
                     let _e34 = uv_3;
                     let _e39 = skyTile(_e34, vec3<f32>(640f, 256f, 64f));
-                    local_2 = _e39;
+                    local_1 = _e39;
                 } else {
                     let _e40 = i_11;
                     if (_e40 == 5i) {
                         let _e43 = uv_3;
                         let _e48 = skyTile(_e43, vec3<f32>(704f, 256f, 32f));
-                        local_1 = _e48;
+                        local = _e48;
                     } else {
                         let _e49 = uv_3;
                         let _e54 = skyTile(_e49, vec3<f32>(736f, 256f, 32f));
-                        local_1 = _e54;
+                        local = _e54;
                     }
-                    let _e56 = local_1;
-                    local_2 = _e56;
+                    let _e56 = local;
+                    local_1 = _e56;
                 }
-                let _e58 = local_2;
-                local_3 = _e58;
+                let _e58 = local_1;
+                local_2 = _e58;
             }
-            let _e60 = local_3;
-            local_4 = _e60;
+            let _e60 = local_2;
+            local_3 = _e60;
         }
-        let _e62 = local_4;
-        local_5 = _e62;
+        let _e62 = local_3;
+        local_4 = _e62;
     }
-    let _e64 = local_5;
+    let _e64 = local_4;
     return _e64;
 }
 
-fn skyRefl(d_7: vec3<f32>, a_4: f32) -> vec3<f32> {
+fn skyRefl(d_7: vec3<f32>, a_5: f32) -> vec3<f32> {
     var d_8: vec3<f32>;
-    var a_5: f32;
-    var c_9: f32 = 1f;
+    var a_6: f32;
+    var c_8: f32 = 1f;
     var s: f32 = 0f;
     var uv_4: vec2<f32>;
     var lod: f32;
     var i_12: i32;
     var f_7: f32;
-    var c_10: vec3<f32>;
+    var c_9: vec3<f32>;
+    var local_5: vec3<f32>;
     var local_6: vec3<f32>;
-    var local_7: vec3<f32>;
     var t1_: vec3<f32>;
     var t2_: vec3<f32>;
     var tpr: f32;
     var s_1: vec3<f32>;
-    var local_8: vec3<f32>;
+    var local_7: vec3<f32>;
 
     d_8 = d_7;
-    a_5 = a_4;
+    a_6 = a_5;
     {
-        let _e10 = c_9;
+        let _e10 = c_8;
         let _e11 = d_8;
         let _e14 = s;
         let _e15 = d_8;
-        let _e19 = c_9;
+        let _e19 = c_8;
         let _e20 = d_8;
         let _e23 = s;
         let _e24 = d_8;
@@ -1080,7 +1048,7 @@ fn skyRefl(d_7: vec3<f32>, a_4: f32) -> vec3<f32> {
     let _e33 = d_8;
     let _e34 = skyUV(_e33);
     uv_4 = _e34;
-    let _e36 = a_5;
+    let _e36 = a_6;
     lod = log2((max(_e36, 0.00001f) / 0.01f));
     let _e43 = lod;
     if (_e43 >= 1f) {
@@ -1095,32 +1063,32 @@ fn skyRefl(d_7: vec3<f32>, a_4: f32) -> vec3<f32> {
             let _e57 = uv_4;
             let _e58 = i_12;
             let _e59 = skyLevel(_e57, _e58);
-            c_10 = _e59;
+            c_9 = _e59;
             let _e61 = i_12;
             let _e64 = f_7;
             if ((_e61 >= 6i) || (_e64 < 0.001f)) {
-                let _e68 = c_10;
-                local_6 = _e68;
+                let _e68 = c_9;
+                local_5 = _e68;
             } else {
-                let _e69 = c_10;
+                let _e69 = c_9;
                 let _e70 = uv_4;
                 let _e71 = i_12;
                 let _e74 = skyLevel(_e70, (_e71 + 1i));
                 let _e75 = f_7;
-                local_6 = mix(_e69, _e74, vec3(_e75));
+                local_5 = mix(_e69, _e74, vec3(_e75));
             }
-            let _e79 = local_6;
+            let _e79 = local_5;
             return _e79;
         }
     }
     let _e80 = d_8;
     let _e81 = d_8;
     if (abs(_e81.y) < 0.9f) {
-        local_7 = vec3<f32>(0f, 1f, 0f);
+        local_6 = vec3<f32>(0f, 1f, 0f);
     } else {
-        local_7 = vec3<f32>(1f, 0f, 0f);
+        local_6 = vec3<f32>(1f, 0f, 0f);
     }
-    let _e95 = local_7;
+    let _e95 = local_6;
     t1_ = normalize(cross(_e80, _e95));
     let _e99 = d_8;
     let _e100 = t1_;
@@ -1136,22 +1104,22 @@ fn skyRefl(d_7: vec3<f32>, a_4: f32) -> vec3<f32> {
     let _e125 = textureDimensions(uSky0_, 0i);
     tpr = ((max(length((_e109 - _e110)), length((_e119 - _e120))) * f32(vec2<i32>(_e125).x)) * 100f);
     let _e133 = uv_4;
-    let _e135 = a_5;
+    let _e135 = a_6;
     let _e137 = tpr;
     let _e142 = textureSampleLevel(uSky0_, uSky0_s, _e133, max(log2(((4f * _e135) * _e137)), 0f));
     s_1 = _e142.xyz;
     let _e145 = lod;
     if (_e145 <= 0f) {
         let _e148 = s_1;
-        local_8 = _e148;
+        local_7 = _e148;
     } else {
         let _e149 = s_1;
         let _e150 = uv_4;
         let _e152 = skyLevel(_e150, 1i);
         let _e153 = lod;
-        local_8 = mix(_e149, _e152, vec3(_e153));
+        local_7 = mix(_e149, _e152, vec3(_e153));
     }
-    let _e157 = local_8;
+    let _e157 = local_7;
     return _e157;
 }
 
@@ -1198,42 +1166,28 @@ fn sLeaf(P: vec3<f32>) -> f32 {
     return (0.05f + (0.95f * smoothstep((_e70.y - _e72.z), (_e75.y + _e77.z), _e80)));
 }
 
-fn sOut(x_12: f32, k_5: f32) -> f32 {
-    var x_13: f32;
-    var k_6: f32;
-
-    x_13 = x_12;
-    k_6 = k_5;
-    let _e5 = k_6;
-    let _e9 = x_13;
-    return (1f - (_e5 * (1f - smoothstep(-0.5f, 0.7f, _e9))));
-}
-
 fn sShade(P_2: vec3<f32>) -> f32 {
     var P_3: vec3<f32>;
-    var c_11: f32;
-    var local_9: f32;
+    var c_10: f32;
+    var local_8: f32;
 
     P_3 = P_2;
     let _e4 = P_3;
     let _e5 = sCanopy(_e4);
-    c_11 = _e5;
+    c_10 = _e5;
     let _e7 = global.uCan;
     if (_e7.x > 0f) {
-        let _e11 = c_11;
+        let _e11 = c_10;
         let _e12 = P_3;
         let _e13 = sLeaf(_e12);
         let _e14 = global.uCan;
-        local_9 = mix(_e11, _e13, _e14.x);
+        local_8 = mix(_e11, _e13, _e14.x);
     } else {
-        let _e17 = c_11;
-        local_9 = _e17;
+        let _e17 = c_10;
+        local_8 = _e17;
     }
-    let _e19 = local_9;
-    let _e20 = P_3;
-    let _e24 = P_3;
-    let _e30 = sOut(min(_e20.x, (1.6f * (5.5f - _e24.z))), 0.9f);
-    return (_e19 * _e30);
+    let _e19 = local_8;
+    return (_e19 * 1f);
 }
 
 fn sMapUV(p_6: vec2<f32>) -> vec2<f32> {
@@ -1248,27 +1202,27 @@ fn sMapUV(p_6: vec2<f32>) -> vec2<f32> {
 
 fn sMapIn(u_3: vec2<f32>) -> f32 {
     var u_4: vec2<f32>;
-    var b_5: vec2<f32>;
+    var b_6: vec2<f32>;
 
     u_4 = u_3;
     let _e2 = u_4;
     let _e4 = u_4;
-    b_5 = min(_e2, (vec2(1f) - _e4));
-    let _e11 = b_5;
-    let _e13 = b_5;
+    b_6 = min(_e2, (vec2(1f) - _e4));
+    let _e11 = b_6;
+    let _e13 = b_6;
     return smoothstep(0f, 0.04f, min(_e11.x, _e13.y));
 }
 
 fn sSun(P_4: vec3<f32>) -> f32 {
     var P_5: vec3<f32>;
     var u_5: vec2<f32>;
-    var k_7: f32;
+    var k_4: f32;
     var tx_1: vec2<f32>;
     var d_10: f32;
     var r: f32;
     var s_2: f32 = 0f;
     var i_13: i32 = 0i;
-    var a_6: f32;
+    var a_7: f32;
     var h_6: vec2<f32>;
 
     P_5 = P_4;
@@ -1277,8 +1231,8 @@ fn sSun(P_4: vec3<f32>) -> f32 {
     u_5 = _e8;
     let _e10 = u_5;
     let _e11 = sMapIn(_e10);
-    k_7 = _e11;
-    let _e13 = k_7;
+    k_4 = _e11;
+    let _e13 = k_4;
     if (_e13 <= 0f) {
         return 1f;
     }
@@ -1298,10 +1252,10 @@ fn sSun(P_4: vec3<f32>) -> f32 {
         }
         {
             let _e52 = i_13;
-            a_6 = ((f32(_e52) * 2.3999631f) + 0.6f);
+            a_7 = ((f32(_e52) * 2.3999631f) + 0.6f);
             let _e59 = u_5;
-            let _e60 = a_6;
-            let _e62 = a_6;
+            let _e60 = a_7;
+            let _e62 = a_7;
             let _e65 = i_13;
             let _e73 = r;
             let _e75 = tx_1;
@@ -1322,7 +1276,7 @@ fn sSun(P_4: vec3<f32>) -> f32 {
         }
     }
     let _e111 = s_2;
-    let _e114 = k_7;
+    let _e114 = k_4;
     return mix(1f, (_e111 / 8f), _e114);
 }
 
@@ -1338,35 +1292,32 @@ fn sVis2_(p_8: vec2<f32>) -> vec2<f32> {
     let _e11 = textureSampleLevel(uSunH, uSunH_s, _e9, 0f);
     let _e13 = u_6;
     let _e14 = sMapIn(_e13);
-    let _e17 = p_9;
-    let _e21 = p_9;
-    let _e27 = sOut(min(_e17.x, (1.6f * (5.5f - _e21.y))), 0.76f);
-    return (mix(vec2(1f), _e11.zw, vec2(_e14)) * _e27);
+    return (mix(vec2(1f), _e11.zw, vec2(_e14)) * 1f);
 }
 
 fn sAmb(n_4: vec3<f32>) -> vec3<f32> {
     var n_5: vec3<f32>;
-    var local_10: vec3<f32>;
+    var local_9: vec3<f32>;
 
     n_5 = n_4;
     let _e5 = global.uLt2_;
     if (_e5.x > 0.5f) {
         let _e9 = n_5;
         let _e16 = skyIrr(normalize((_e9 + vec3<f32>(0f, 0.6f, 0f))));
-        local_10 = ((_e16 * 0.6f) * vec3<f32>(1.0714287f, 1.0555555f, 1.0909091f));
+        local_9 = ((_e16 * 0.6f) * vec3<f32>(0.9285714f, 0.9166667f, 0.90909094f));
     } else {
         let _e26 = n_5;
-        local_10 = (AMB0_ * (0.7f + (0.3f * _e26.y)));
+        local_9 = (AMB0_ * (0.7f + (0.3f * _e26.y)));
     }
-    let _e32 = local_10;
+    let _e32 = local_9;
     return _e32;
 }
 
 fn prbDir(d_11: vec3<f32>) -> vec3<f32> {
     var d_12: vec3<f32>;
     var p_10: vec3<f32>;
-    var b_6: f32;
-    var c_12: f32;
+    var b_7: f32;
+    var c_11: f32;
     var R: f32;
     var e_1: vec3<f32>;
     var i_14: i32 = 0i;
@@ -1383,10 +1334,10 @@ fn prbDir(d_11: vec3<f32>) -> vec3<f32> {
     p_10 = (_e17 - _e18.xyz);
     let _e22 = p_10;
     let _e23 = d_12;
-    b_6 = dot(_e22, _e23);
+    b_7 = dot(_e22, _e23);
     let _e26 = p_10;
     let _e27 = p_10;
-    c_12 = dot(_e26, _e27);
+    c_11 = dot(_e26, _e27);
     let _e30 = global.uPrb;
     R = _e30.w;
     let _e33 = d_12;
@@ -1399,19 +1350,19 @@ fn prbDir(d_11: vec3<f32>) -> vec3<f32> {
         {
             let _e44 = p_10;
             let _e45 = d_12;
-            let _e46 = b_6;
-            let _e47 = b_6;
-            let _e49 = c_12;
+            let _e46 = b_7;
+            let _e47 = b_7;
+            let _e49 = c_11;
             let _e51 = R;
             let _e52 = R;
-            let _e58 = b_6;
+            let _e58 = b_7;
             e_1 = normalize((_e44 + (_e45 * max((sqrt(max((((_e46 * _e47) - _e49) + (_e51 * _e52)), 0f)) - _e58), 0.01f))));
             let _e65 = i_14;
             if (_e65 < 2i) {
                 let _e68 = e_1;
                 let _e69 = skyUV(_e68);
                 let _e71 = textureSampleLevel(uSky0_, uSky0_s, _e69, 1.5f);
-                let _e74 = c_12;
+                let _e74 = c_11;
                 R = max(_e71.w, (1.02f * sqrt(_e74)));
             }
         }
@@ -1424,52 +1375,63 @@ fn prbDir(d_11: vec3<f32>) -> vec3<f32> {
     return _e78;
 }
 
-fn sSky(d_13: vec3<f32>, a_7: f32) -> vec3<f32> {
+fn sSky(d_13: vec3<f32>, a_8: f32) -> vec3<f32> {
     var d_14: vec3<f32>;
-    var a_8: f32;
-    var c_13: vec3<f32>;
+    var a_9: f32;
+    var c_12: vec3<f32>;
+    var local_10: f32;
 
     d_14 = d_13;
-    a_8 = a_7;
-    let _e8 = global.uLt2_;
-    if (_e8.x > 0.5f) {
+    a_9 = a_8;
+    let _e10 = global.uLt2_;
+    if (_e10.x > 0.5f) {
         {
-            let _e12 = d_14;
-            let _e13 = prbDir(_e12);
-            let _e14 = a_8;
-            let _e15 = skyRefl(_e13, _e14);
-            let _e18 = global.uLt;
-            c_13 = ((_e15 * 1.5f) * _e18.z);
-            let _e22 = c_13;
-            let _e24 = c_13;
-            let _e26 = c_13;
-            let _e28 = c_13;
-            return (_e22 / vec3((1f + (max(_e24.x, max(_e26.y, _e28.z)) / 6f))));
+            let _e14 = d_14;
+            let _e15 = prbDir(_e14);
+            let _e16 = a_9;
+            let _e17 = skyRefl(_e15, _e16);
+            let _e20 = global.uLt;
+            c_12 = ((_e17 * 1.5f) * _e20.z);
+            let _e24 = c_12;
+            let _e25 = c_12;
+            let _e36 = global.uPrb;
+            if (_e36.w > 0f) {
+                local_10 = 0f;
+            } else {
+                local_10 = 0.75f;
+            }
+            let _e43 = local_10;
+            c_12 = mix(_e24, (dot(_e25, vec3<f32>(0.3f, 0.6f, 0.1f)) * vec3<f32>(1.02f, 1f, 0.98f)), vec3(_e43));
+            let _e46 = c_12;
+            let _e48 = c_12;
+            let _e50 = c_12;
+            let _e52 = c_12;
+            return (_e46 / vec3((1f + (max(_e48.x, max(_e50.y, _e52.z)) / 6f))));
         }
     }
-    let _e37 = d_14;
-    let _e38 = skyColor(_e37);
-    return _e38;
+    let _e61 = d_14;
+    let _e62 = skyColor(_e61);
+    return _e62;
 }
 
-fn sFog(c_14: vec3<f32>, rd_4: vec3<f32>, t_4: f32) -> vec3<f32> {
-    var c_15: vec3<f32>;
+fn sFog(c_13: vec3<f32>, rd_4: vec3<f32>, t_4: f32) -> vec3<f32> {
+    var c_14: vec3<f32>;
     var rd_5: vec3<f32>;
     var t_5: f32;
     var f_8: vec3<f32>;
     var local_11: vec3<f32>;
 
-    c_15 = c_14;
+    c_14 = c_13;
     rd_5 = rd_4;
     t_5 = t_4;
-    let _e10 = c_15;
+    let _e10 = c_14;
     let _e11 = rd_5;
     let _e12 = t_5;
     let _e13 = applyFog(_e10, _e11, _e12);
     f_8 = _e13;
     let _e15 = global.uLt2_;
     if (_e15.w > 0.5f) {
-        let _e19 = c_15;
+        let _e19 = c_14;
         let _e20 = f_8;
         let _e21 = global.uLt;
         let _e25 = t_5;
@@ -1487,7 +1449,7 @@ fn row4_(j: f32, y_1: vec4<f32>) -> vec4<f32> {
     var y_2: vec4<f32>;
     var i_15: vec4<f32>;
     var f_9: vec4<f32>;
-    var b_7: vec4<u32>;
+    var b_8: vec4<u32>;
 
     j_1 = j;
     y_2 = y_1;
@@ -1502,10 +1464,10 @@ fn row4_(j: f32, y_1: vec4<f32>) -> vec4<f32> {
     f_9 = ((_e11 * _e12) * (vec4(3f) - (2f * _e16)));
     let _e21 = j_1;
     let _e27 = i_15;
-    b_7 = ((vec4((u32(i32(_e21)) * 2376512323u)) + (vec4<u32>(vec4<i32>(_e27)) * vec4(3625334849u))) + vec4<u32>(0u, 1706879876u, 3407524639u, 819422883u));
-    let _e41 = b_7;
+    b_8 = ((vec4((u32(i32(_e21)) * 2376512323u)) + (vec4<u32>(vec4<i32>(_e27)) * vec4(3625334849u))) + vec4<u32>(0u, 1706879876u, 3407524639u, 819422883u));
+    let _e41 = b_8;
     let _e42 = rnd4_(_e41);
-    let _e43 = b_7;
+    let _e43 = b_8;
     let _e47 = rnd4_((_e43 + vec4(3625334849u)));
     let _e48 = f_9;
     return mix(_e42, _e47, _e48);
@@ -1521,7 +1483,7 @@ fn furrow(u_7: f32, y_3: f32, n_6: f32, len: f32, off: f32, open_1: f32, wd: f32
     var wd_1: f32;
     var rag_1: f32;
     var px_2: f32;
-    var x_14: f32;
+    var x_12: f32;
     var i0_: f32;
     var best: f32 = 0f;
     var sl: f32 = 0f;
@@ -1529,7 +1491,7 @@ fn furrow(u_7: f32, y_3: f32, n_6: f32, len: f32, off: f32, open_1: f32, wd: f32
     var lo_2: f32 = -9f;
     var hi_2: f32 = 9f;
     var m: f32;
-    var k_8: i32 = -1i;
+    var k_5: i32 = -1i;
     var i_16: f32;
     var q_3: vec4<f32>;
     var at: f32;
@@ -1550,21 +1512,21 @@ fn furrow(u_7: f32, y_3: f32, n_6: f32, len: f32, off: f32, open_1: f32, wd: f32
     px_2 = px_1;
     let _e18 = u_8;
     let _e19 = n_7;
-    x_14 = (_e18 * _e19);
-    let _e22 = x_14;
+    x_12 = (_e18 * _e19);
+    let _e22 = x_12;
     i0_ = floor(_e22);
     let _e29 = i0_;
     id = _e29;
     let _e36 = n_7;
     m = (0.8f / _e36);
     loop {
-        let _e41 = k_8;
+        let _e41 = k_5;
         if !((_e41 <= 1i)) {
             break;
         }
         {
             let _e48 = i0_;
-            let _e49 = k_8;
+            let _e49 = k_5;
             i_16 = (_e48 + f32(_e49));
             let _e53 = i_16;
             let _e54 = n_7;
@@ -1585,7 +1547,7 @@ fn furrow(u_7: f32, y_3: f32, n_6: f32, len: f32, off: f32, open_1: f32, wd: f32
             let _e102 = open_2;
             let _e105 = q_3;
             op = smoothstep((_e99 - 0.1f), (_e102 + 0.12f), _e105.w);
-            let _e109 = x_14;
+            let _e109 = x_12;
             let _e110 = at;
             d_15 = (_e109 - _e110);
             let _e113 = d_15;
@@ -1641,15 +1603,15 @@ fn furrow(u_7: f32, y_3: f32, n_6: f32, len: f32, off: f32, open_1: f32, wd: f32
             }
         }
         continuing {
-            let _e45 = k_8;
-            k_8 = (_e45 + 1i);
+            let _e45 = k_5;
+            k_5 = (_e45 + 1i);
         }
     }
     let _e190 = best;
     let _e191 = sl;
     let _e192 = id;
     let _e193 = n_7;
-    let _e198 = x_14;
+    let _e198 = x_12;
     let _e199 = lo_2;
     let _e201 = hi_2;
     let _e202 = lo_2;
@@ -1663,7 +1625,7 @@ fn cedarBark(u_9: f32, p_11: vec3<f32>, px_3: f32, T: vec3<f32>, dn: ptr<functio
     var px_4: f32;
     var T_1: vec3<f32>;
     var y_5: f32;
-    var c_16: vec4<f32>;
+    var c_15: vec4<f32>;
     var w_2: vec4<f32>;
     var f3_: f32;
     var rg: f32;
@@ -1672,19 +1634,19 @@ fn cedarBark(u_9: f32, p_11: vec3<f32>, px_3: f32, T: vec3<f32>, dn: ptr<functio
     var f2_: f32;
     var f4_: f32;
     var F: vec4<f32> = vec4(0.5f);
-    var x_15: f32;
+    var x_13: f32;
     var i_17: f32;
     var f_10: f32;
     var h_7: vec2<f32>;
     var M: f32 = 0.5f;
     var sp: f32 = 0f;
     var f5_: f32;
-    var x_16: f32;
+    var x_14: f32;
     var i_18: f32;
     var f_11: f32;
     var e_3: f32;
-    var a_9: vec4<f32>;
-    var b_8: vec4<f32>;
+    var a_10: vec4<f32>;
+    var b_9: vec4<f32>;
     var q_4: vec4<f32>;
     var ce: f32;
     var fr: f32;
@@ -1701,7 +1663,7 @@ fn cedarBark(u_9: f32, p_11: vec3<f32>, px_3: f32, T: vec3<f32>, dn: ptr<functio
     var hgt: f32;
     var g_2: f32;
     var gr: f32;
-    var k_9: vec3<f32>;
+    var k_6: vec3<f32>;
 
     u_10 = u_9;
     p_12 = p_11;
@@ -1711,13 +1673,13 @@ fn cedarBark(u_9: f32, p_11: vec3<f32>, px_3: f32, T: vec3<f32>, dn: ptr<functio
     y_5 = _e9.y;
     let _e12 = p_12;
     let _e21 = noised3_(((_e12 * vec3<f32>(150f, 9f, 150f)) + vec3(1.3f)));
-    c_16 = _e21;
+    c_15 = _e21;
     let _e23 = p_12;
     let _e32 = noised3_(((_e23 * vec3<f32>(7f, 3f, 7f)) + vec3(3.1f)));
     w_2 = _e32;
     let _e36 = px_4;
     f3_ = smoothstep(0.9f, 0.4f, (_e36 * 150f));
-    let _e43 = c_16;
+    let _e43 = c_15;
     let _e45 = f3_;
     rg = (0.55f * (mix(0.5f, _e43.x, _e45) - 0.5f));
     let _e51 = u_10;
@@ -1743,10 +1705,10 @@ fn cedarBark(u_9: f32, p_11: vec3<f32>, px_3: f32, T: vec3<f32>, dn: ptr<functio
     if (_e100 > 0f) {
         {
             let _e103 = u_10;
-            x_15 = (_e103 * 200f);
-            let _e107 = x_15;
+            x_13 = (_e103 * 200f);
+            let _e107 = x_13;
             i_17 = floor(_e107);
-            let _e110 = x_15;
+            let _e110 = x_13;
             let _e111 = i_17;
             f_10 = (_e110 - _e111);
             let _e114 = f_10;
@@ -1778,10 +1740,10 @@ fn cedarBark(u_9: f32, p_11: vec3<f32>, px_3: f32, T: vec3<f32>, dn: ptr<functio
     if (_e183 > 0f) {
         {
             let _e186 = u_10;
-            x_16 = (_e186 * 88f);
-            let _e190 = x_16;
+            x_14 = (_e186 * 88f);
+            let _e190 = x_14;
             i_18 = floor(_e190);
-            let _e193 = x_16;
+            let _e193 = x_14;
             let _e194 = i_18;
             f_11 = (_e193 - _e194);
             let _e197 = f_11;
@@ -1794,7 +1756,7 @@ fn cedarBark(u_9: f32, p_11: vec3<f32>, px_3: f32, T: vec3<f32>, dn: ptr<functio
             let _e221 = y_5;
             let _e226 = y_5;
             let _e230 = row4_(((_e207 - (floor((_e207 / 88f)) * 88f)) + 1201f), vec4<f32>((_e215 * 2.9f), (_e218 * 13f), ((_e221 * 0.9f) + 7f), (_e226 * 41f)));
-            a_9 = _e230;
+            a_10 = _e230;
             let _e232 = i_18;
             let _e234 = (_e232 + 1f);
             let _e242 = y_5;
@@ -1802,9 +1764,9 @@ fn cedarBark(u_9: f32, p_11: vec3<f32>, px_3: f32, T: vec3<f32>, dn: ptr<functio
             let _e248 = y_5;
             let _e253 = y_5;
             let _e257 = row4_(((_e234 - (floor((_e234 / 88f)) * 88f)) + 1201f), vec4<f32>((_e242 * 2.9f), (_e245 * 13f), ((_e248 * 0.9f) + 7f), (_e253 * 41f)));
-            b_8 = _e257;
-            let _e259 = a_9;
-            let _e260 = b_8;
+            b_9 = _e257;
+            let _e259 = a_10;
+            let _e260 = b_9;
             let _e261 = e_3;
             q_4 = mix(_e259, _e260, vec4(_e261));
             let _e267 = q_4;
@@ -1813,10 +1775,10 @@ fn cedarBark(u_9: f32, p_11: vec3<f32>, px_3: f32, T: vec3<f32>, dn: ptr<functio
             let _e280 = f5_;
             M = mix(0.5f, (((0.5f * _e267.x) + (0.3f * _e271.y)) + (0.2f * _e276.w)), _e280);
             let _e282 = f_11;
-            let _e286 = a_9;
+            let _e286 = a_10;
             ce = abs(((_e282 - 0.5f) - (0.5f * (_e286.x - 0.5f))));
             let _e296 = ce;
-            let _e300 = a_9;
+            let _e300 = a_10;
             let _e304 = f5_;
             sp = ((smoothstep(0.16f, 0.03f, _e296) * smoothstep(0.42f, 0.62f, _e300.z)) * _e304);
         }
@@ -1877,7 +1839,7 @@ fn cedarBark(u_9: f32, p_11: vec3<f32>, px_3: f32, T: vec3<f32>, dn: ptr<functio
     let _e449 = f2_;
     let _e453 = F;
     let _e456 = f4_;
-    let _e462 = c_16;
+    let _e462 = c_15;
     let _e471 = f3_;
     (*dn) = ((_e438 * ((((0.0055f * _e440.y) * 1.1f) + ((0.001f * _e446.y) * _e449)) + (((0.0007f * _e453.y) * _e456) * 0.35f))) + (((_e462.yzw * vec3<f32>(150f, 9f, 150f)) * 0.0011f) * _e471));
     let _e474 = (*dn);
@@ -1898,9 +1860,9 @@ fn cedarBark(u_9: f32, p_11: vec3<f32>, px_3: f32, T: vec3<f32>, dn: ptr<functio
     let _e520 = tn;
     gr = smoothstep(0.3f, 0.62f, ((0.62f * _e517) + (0.38f * _e520)));
     let _e533 = gr;
-    k_9 = mix(vec3<f32>(0.12f, 0.072f, 0.047f), vec3<f32>(0.13f, 0.106f, 0.08f), vec3(_e533));
-    let _e537 = k_9;
-    let _e541 = c_16;
+    k_6 = mix(vec3<f32>(0.12f, 0.072f, 0.047f), vec3<f32>(0.13f, 0.106f, 0.08f), vec3(_e533));
+    let _e537 = k_6;
+    let _e541 = c_15;
     let _e543 = f3_;
     let _e549 = F;
     let _e554 = f4_;
@@ -1908,16 +1870,16 @@ fn cedarBark(u_9: f32, p_11: vec3<f32>, px_3: f32, T: vec3<f32>, dn: ptr<functio
     let _e566 = sp;
     let _e572 = tn;
     let _e578 = lf;
-    k_9 = (_e537 * ((((((0.7f + (0.6f * mix(0.5f, _e541.x, _e543))) * (1f + ((0.9f * (_e549.x - 0.5f)) * _e554))) * (0.45f + (1.1f * _e560))) * (1f - (0.62f * _e566))) * (0.86f + (0.28f * _e572))) * (1f - (0.35f * _e578))));
-    let _e583 = k_9;
+    k_6 = (_e537 * ((((((0.7f + (0.6f * mix(0.5f, _e541.x, _e543))) * (1f + ((0.9f * (_e549.x - 0.5f)) * _e554))) * (0.45f + (1.1f * _e560))) * (1f - (0.62f * _e566))) * (0.86f + (0.28f * _e572))) * (1f - (0.35f * _e578))));
+    let _e583 = k_6;
     let _e591 = dp;
     let _e596 = fq;
-    k_9 = mix(_e583, vec3<f32>(0.075f, 0.034f, 0.02f), vec3(((0.8f * smoothstep(0.12f, 0.5f, _e591)) * (1f - (0.35f * _e596)))));
-    let _e602 = k_9;
+    k_6 = mix(_e583, vec3<f32>(0.075f, 0.034f, 0.02f), vec3(((0.8f * smoothstep(0.12f, 0.5f, _e591)) * (1f - (0.35f * _e596)))));
+    let _e602 = k_6;
     let _e609 = dp;
     let _e613 = fq;
-    k_9 = mix(_e602, vec3<f32>(0.022f, 0.011f, 0.007f), vec3((smoothstep(0.45f, 0.95f, _e609) * (1f - (0.75f * _e613)))));
-    let _e619 = k_9;
+    k_6 = mix(_e602, vec3<f32>(0.022f, 0.011f, 0.007f), vec3((smoothstep(0.45f, 0.95f, _e609) * (1f - (0.75f * _e613)))));
+    let _e619 = k_6;
     let _e620 = hgt;
     return vec4<f32>(_e619.x, _e619.y, _e619.z, _e620);
 }
@@ -1925,9 +1887,9 @@ fn cedarBark(u_9: f32, p_11: vec3<f32>, px_3: f32, T: vec3<f32>, dn: ptr<functio
 fn mossOn(p_13: vec3<f32>, px_5: f32, dn_1: ptr<function, vec3<f32>>) -> vec4<f32> {
     var p_14: vec3<f32>;
     var px_6: f32;
-    var a_10: vec4<f32>;
-    var b_9: vec4<f32>;
-    var c_17: vec4<f32>;
+    var a_11: vec4<f32>;
+    var b_10: vec4<f32>;
+    var c_16: vec4<f32>;
     var d_16: vec4<f32>;
     var f2_1: f32;
     var f3_1: f32;
@@ -1935,19 +1897,19 @@ fn mossOn(p_13: vec3<f32>, px_5: f32, dn_1: ptr<function, vec3<f32>>) -> vec4<f3
     var h_8: f32;
     var e_4: f32;
     var y_6: f32;
-    var k_10: vec3<f32>;
+    var k_7: vec3<f32>;
 
     p_14 = p_13;
     px_6 = px_5;
     let _e5 = p_14;
     let _e11 = noised3_(((_e5 * 31f) + vec3(4f)));
-    a_10 = _e11;
+    a_11 = _e11;
     let _e13 = p_14;
     let _e19 = noised3_(((_e13 * 83f) + vec3(1.7f)));
-    b_9 = _e19;
+    b_10 = _e19;
     let _e21 = p_14;
     let _e27 = noised3_(((_e21 * 210f) + vec3(8.1f)));
-    c_17 = _e27;
+    c_16 = _e27;
     let _e29 = p_14;
     let _e35 = noised3_(((_e29 * 480f) + vec3(2.3f)));
     d_16 = _e35;
@@ -1957,18 +1919,18 @@ fn mossOn(p_13: vec3<f32>, px_5: f32, dn_1: ptr<function, vec3<f32>>) -> vec4<f3
     f3_1 = smoothstep(0.9f, 0.45f, (_e46 * 210f));
     let _e53 = px_6;
     f4_1 = smoothstep(0.9f, 0.45f, (_e53 * 480f));
-    let _e58 = a_10;
-    let _e64 = b_9;
+    let _e58 = a_11;
+    let _e64 = b_10;
     let _e70 = f2_1;
-    let _e73 = c_17;
+    let _e73 = c_16;
     let _e79 = f3_1;
     let _e82 = d_16;
     let _e88 = f4_1;
     (*dn_1) = (((((_e58.yzw * 31f) * 0.01f) + (((_e64.yzw * 83f) * 0.005f) * _e70)) + (((_e73.yzw * 210f) * 0.004f) * _e79)) + (((_e82.yzw * 480f) * 0.0018f) * _e88));
-    let _e92 = a_10;
-    let _e97 = b_9;
+    let _e92 = a_11;
+    let _e97 = b_10;
     let _e99 = f2_1;
-    let _e105 = c_17;
+    let _e105 = c_16;
     let _e107 = f3_1;
     let _e113 = d_16;
     let _e115 = f4_1;
@@ -1980,51 +1942,51 @@ fn mossOn(p_13: vec3<f32>, px_5: f32, dn_1: ptr<function, vec3<f32>>) -> vec4<f3
     y_6 = _e132;
     let _e146 = y_6;
     let _e149 = e_4;
-    k_10 = mix(vec3<f32>(0.01f, 0.016f, 0.004f), mix(vec3<f32>(0.07f, 0.105f, 0.022f), vec3<f32>(0.135f, 0.15f, 0.036f), vec3(_e146)), vec3(_e149));
-    let _e153 = k_10;
+    k_7 = mix(vec3<f32>(0.01f, 0.016f, 0.004f), mix(vec3<f32>(0.07f, 0.105f, 0.022f), vec3<f32>(0.135f, 0.15f, 0.036f), vec3(_e146)), vec3(_e149));
+    let _e153 = k_7;
     let _e154 = h_8;
     return vec4<f32>(_e153.x, _e153.y, _e153.z, _e154);
 }
 
-fn fourth(c_18: vec2<i32>, a_11: f32) -> f32 {
-    var c_19: vec2<i32>;
-    var a_12: f32;
+fn fourth(c_17: vec2<i32>, a_12: f32) -> f32 {
+    var c_18: vec2<i32>;
+    var a_13: f32;
 
-    c_19 = c_18;
-    a_12 = a_11;
-    let _e5 = c_19;
-    let _e17 = c_19;
-    let _e22 = c_19;
-    let _e24 = c_19;
-    let _e34 = a_12;
+    c_18 = c_17;
+    a_13 = a_12;
+    let _e5 = c_18;
+    let _e17 = c_18;
+    let _e22 = c_18;
+    let _e24 = c_18;
+    let _e34 = a_13;
     return fract((((52.982918f * fract(dot(vec2<f32>((_e5 >> vec2(1u))), vec2<f32>(0.06711056f, 0.00583715f)))) + (0.25f * f32(((_e17.x & 1i) + (2i * ((_e22.x ^ _e24.y) & 1i)))))) + _e34));
 }
 
-fn mean4_(v_2: f32, c_20: vec2<i32>) -> f32 {
+fn mean4_(v_2: f32, c_19: vec2<i32>) -> f32 {
     var v_3: f32;
-    var c_21: vec2<i32>;
-    var a_13: f32;
+    var c_20: vec2<i32>;
+    var a_14: f32;
     var local_13: f32;
 
     v_3 = v_2;
-    c_21 = c_20;
+    c_20 = c_19;
     let _e6 = v_3;
-    let _e8 = c_21;
+    let _e8 = c_20;
     let _e14 = v_3;
     let _e15 = dpdxFine(_e14);
-    a_13 = (_e6 + ((0.5f - f32((_e8.x & 1i))) * _e15));
-    let _e19 = a_13;
-    let _e21 = c_21;
-    let _e27 = a_13;
+    a_14 = (_e6 + ((0.5f - f32((_e8.x & 1i))) * _e15));
+    let _e19 = a_14;
+    let _e21 = c_20;
+    let _e27 = a_14;
     let _e28 = dpdyFine(_e27);
-    a_13 = (_e19 + ((0.5f - f32((_e21.y & 1i))) * _e28));
+    a_14 = (_e19 + ((0.5f - f32((_e21.y & 1i))) * _e28));
     let _e31 = global.uWin;
     let _e34 = global.uWin;
     if ((fract(_e31.x) + fract(_e34.y)) > 0f) {
         let _e40 = v_3;
         local_13 = _e40;
     } else {
-        let _e41 = a_13;
+        let _e41 = a_14;
         local_13 = _e41;
     }
     let _e43 = local_13;
@@ -2033,7 +1995,7 @@ fn mean4_(v_2: f32, c_20: vec2<i32>) -> f32 {
 
 fn plSun(P_6: vec3<f32>) -> f32 {
     var P_7: vec3<f32>;
-    var z: vec2<i32>;
+    var z_1: vec2<i32>;
     var u_11: vec2<f32>;
     var e_5: f32;
     var y_7: f32;
@@ -2042,7 +2004,7 @@ fn plSun(P_6: vec3<f32>) -> f32 {
     var t_6: f32;
     var s_3: f32 = 0f;
     var i_19: i32 = 0i;
-    var a_14: f32;
+    var a_15: f32;
 
     P_7 = P_6;
     let _e13 = global.uLsK;
@@ -2050,7 +2012,7 @@ fn plSun(P_6: vec3<f32>) -> f32 {
         return 1f;
     }
     let _e19 = textureDimensions(uLs, 0i);
-    z = vec2<i32>(_e19);
+    z_1 = vec2<i32>(_e19);
     let _e22 = P_7;
     let _e24 = global.uSunD;
     let _e26 = global.uSunD;
@@ -2064,13 +2026,13 @@ fn plSun(P_6: vec3<f32>) -> f32 {
         return 1f;
     }
     let _e53 = global.uLsR;
-    let _e55 = z;
+    let _e55 = z_1;
     e_5 = (_e53.z / f32(_e55.x));
     let _e60 = P_7;
     let _e65 = e_5;
     y_7 = ((_e60.y + 0.012f) + (1.5f * _e65));
     let _e69 = u_11;
-    let _e70 = z;
+    let _e70 = z_1;
     let _e75 = textureLoad(uLs, vec2<i32>((_e69 * vec2<f32>(_e70))), 0i);
     let _e77 = y_7;
     d_17 = (_e75.x - _e77);
@@ -2090,14 +2052,14 @@ fn plSun(P_6: vec3<f32>) -> f32 {
         {
             let _e117 = t_6;
             let _e118 = i_19;
-            a_14 = (_e117 + (f32(_e118) * 2.3999631f));
+            a_15 = (_e117 + (f32(_e118) * 2.3999631f));
             let _e124 = u_11;
-            let _e125 = z;
-            let _e128 = a_14;
-            let _e130 = a_14;
+            let _e125 = z_1;
+            let _e128 = a_15;
+            let _e130 = a_15;
             let _e133 = r_1;
             let _e135 = i_19;
-            let _e147 = z;
+            let _e147 = z_1;
             let _e153 = textureLoad(uLs, clamp(vec2<i32>(((_e124 * vec2<f32>(_e125)) + ((vec2<f32>(cos(_e128), sin(_e130)) * _e133) * sqrt(((f32(_e135) + 0.5f) / 6f))))), vec2(0i), (_e147 - vec2(1i))), 0i);
             let _e155 = y_7;
             if (_e153.x > _e155) {
@@ -2114,19 +2076,19 @@ fn plSun(P_6: vec3<f32>) -> f32 {
     return (1f - (_e161 / 6f));
 }
 
-fn reMark(c_22: vec4<f32>, m_1: bool) -> vec4<f32> {
-    var c_23: vec4<f32>;
+fn reMark(c_21: vec4<f32>, m_1: bool) -> vec4<f32> {
+    var c_22: vec4<f32>;
     var m_2: bool;
     var u_12: u32;
 
-    c_23 = c_22;
+    c_22 = c_21;
     m_2 = m_1;
     let _e6 = global.uHk;
     if (_e6.w <= 0f) {
-        let _e10 = c_23;
+        let _e10 = c_22;
         return _e10;
     }
-    let _e11 = c_23;
+    let _e11 = c_22;
     u_12 = (pack2x16float(vec2<f32>(_e11.x, 0f)) & 65534u);
     let _e19 = m_2;
     if _e19 {
@@ -2134,7 +2096,7 @@ fn reMark(c_22: vec4<f32>, m_1: bool) -> vec4<f32> {
         u_12 = (_e20 | 1u);
     }
     let _e23 = u_12;
-    let _e26 = c_23;
+    let _e26 = c_22;
     let _e27 = _e26.yzw;
     return vec4<f32>(unpack2x16float(_e23).x, _e27.x, _e27.y, _e27.z);
 }
@@ -2150,19 +2112,22 @@ fn reMir(r_2: f32) -> bool {
 fn reUse(P_8: vec3<f32>) -> vec4<f32> {
     var P_9: vec3<f32>;
     var m_3: f32 = 0f;
+    var h_9: f32 = 0f;
+    var th: vec3<f32> = vec3(0f);
     var s_4: vec2<f32> = vec2(0f);
     var f_12: vec2<f32>;
-    var a_15: vec4<f32> = vec4(0f);
-    var b_10: vec4<f32>;
-    var c_24: vec4<f32>;
+    var a_16: vec4<f32> = vec4(0f);
+    var b_11: vec4<f32>;
+    var c_23: vec4<f32>;
     var d_18: vec4<f32>;
     var q_5: vec2<i32>;
     var i_20: vec2<i32>;
-    var D_2: vec3<f32>;
+    var D_1: vec3<f32>;
     var e_6: vec3<f32>;
     var L: f32;
     var px_7: f32;
-    var k_11: i32;
+    var k_8: i32;
+    var k_9: vec4<f32>;
     var w0_: vec2<f32>;
     var w1_: vec2<f32>;
     var w2_: vec2<f32>;
@@ -2180,118 +2145,186 @@ fn reUse(P_8: vec3<f32>) -> vec4<f32> {
     if (_e13.x < 0.5f) {
         return vec4(0f);
     }
-    let _e24 = s_4;
-    f_12 = _e24;
-    let _e29 = a_15;
-    b_10 = _e29;
-    let _e31 = a_15;
-    c_24 = _e31;
-    let _e33 = a_15;
-    d_18 = _e33;
-    let _e35 = gl_FragCoord_1;
-    q_5 = (vec2<i32>(_e35.xy) / vec2(8i));
-    let _e42 = q_5;
-    i_20 = _e42;
-    let _e44 = P_9;
-    let _e45 = global.uHEye;
-    D_2 = (_e44 - _e45);
-    let _e48 = D_2;
-    let _e50 = global.uHCam[0];
-    let _e52 = D_2;
-    let _e54 = global.uHCam[1];
-    let _e56 = D_2;
-    let _e58 = global.uHCam[2];
-    e_6 = vec3<f32>(dot(_e48, _e50), dot(_e52, _e54), dot(_e56, _e58));
-    let _e62 = D_2;
-    L = length(_e62);
-    let _e65 = L;
-    let _e66 = global.uHk;
-    let _e69 = global.uRes;
-    px_7 = ((_e65 * _e66.y) / _e69.y);
-    let _e73 = q_5;
+    let _e29 = s_4;
+    f_12 = _e29;
+    let _e34 = a_16;
+    b_11 = _e34;
+    let _e36 = a_16;
+    c_23 = _e36;
+    let _e38 = a_16;
+    d_18 = _e38;
+    let _e40 = gl_FragCoord_1;
+    q_5 = (vec2<i32>(_e40.xy) / vec2(8i));
+    let _e47 = q_5;
+    i_20 = _e47;
+    let _e49 = P_9;
+    let _e50 = global.uHEye;
+    D_1 = (_e49 - _e50);
+    let _e53 = D_1;
+    let _e55 = global.uHCam[0];
+    let _e57 = D_1;
+    let _e59 = global.uHCam[1];
+    let _e61 = D_1;
+    let _e63 = global.uHCam[2];
+    e_6 = vec3<f32>(dot(_e53, _e55), dot(_e57, _e59), dot(_e61, _e63));
+    let _e67 = D_1;
+    L = length(_e67);
+    let _e70 = L;
+    let _e71 = global.uHk;
+    let _e74 = global.uRes;
+    px_7 = ((_e70 * _e71.y) / _e74.y);
     let _e78 = q_5;
-    let _e80 = q_5;
-    let _e87 = global.uHk;
-    let _e93 = q_5;
-    let _e99 = global.uHk;
-    k_11 = ((((_e73.x & 1i) + (2i * ((_e78.x ^ _e80.y) & 1i))) + i32(_e87.z)) + i32((4f * fract((52.982918f * fract(dot((vec2<f32>((_e93 / vec2(2i))) + vec2((5.588238f * floor((_e99.z * 0.25f))))), vec2<f32>(0.06711056f, 0.00583715f))))))));
-    let _e118 = k_11;
-    let _e123 = e_6;
-    if (((_e118 & 3i) != 0i) && (_e123.z > 0.0001f)) {
+    let _e83 = q_5;
+    let _e85 = q_5;
+    let _e92 = global.uHk;
+    let _e98 = q_5;
+    let _e104 = global.uHk;
+    k_8 = ((((_e78.x & 1i) + (2i * ((_e83.x ^ _e85.y) & 1i))) + i32(_e92.z)) + i32((4f * fract((52.982918f * fract(dot((vec2<f32>((_e98 / vec2(2i))) + vec2((5.588238f * floor((_e104.z * 0.25f))))), vec2<f32>(0.06711056f, 0.00583715f))))))));
+    let _e123 = k_8;
+    let _e128 = e_6;
+    if (((_e123 & 3i) != 0i) && (_e128.z > 0.0001f)) {
         {
-            let _e128 = e_6;
-            let _e130 = e_6;
-            let _e132 = global.uHk;
-            let _e137 = global.uRes;
-            let _e141 = global.uRes;
-            s_4 = (((_e128.xy / vec2((_e130.z * _e132.y))) * _e137.y) + (0.5f * _e141));
-            let _e144 = s_4;
+            let _e133 = e_6;
+            let _e135 = e_6;
+            let _e137 = global.uHk;
+            let _e142 = global.uRes;
+            let _e146 = global.uRes;
+            s_4 = (((_e133.xy / vec2((_e135.z * _e137.y))) * _e142.y) + (0.5f * _e146));
             let _e149 = s_4;
-            let _e150 = global.uRes;
-            if (all((_e144 > vec2(2f))) && all((_e149 < (_e150 - vec2(2f))))) {
+            let _e154 = s_4;
+            let _e155 = global.uRes;
+            if (all((_e149 > vec2(2f))) && all((_e154 < (_e155 - vec2(2f))))) {
                 {
-                    let _e157 = s_4;
-                    i_20 = vec2<i32>(floor((_e157 - vec2(0.5f))));
-                    let _e163 = s_4;
-                    let _e167 = i_20;
-                    f_12 = ((_e163 - vec2(0.5f)) - vec2<f32>(_e167));
-                    let _e170 = i_20;
-                    let _e172 = textureLoad(uHis, _e170, 0i);
-                    a_15 = _e172;
-                    let _e173 = i_20;
-                    let _e179 = textureLoad(uHis, (_e173 + vec2<i32>(1i, 0i)), 0i);
-                    b_10 = _e179;
-                    let _e180 = i_20;
-                    let _e186 = textureLoad(uHis, (_e180 + vec2<i32>(0i, 1i)), 0i);
-                    c_24 = _e186;
-                    let _e187 = i_20;
-                    let _e193 = textureLoad(uHis, (_e187 + vec2<i32>(1i, 1i)), 0i);
-                    d_18 = _e193;
-                    let _e194 = a_15;
-                    let _e196 = b_10;
-                    let _e198 = f_12;
-                    let _e201 = c_24;
-                    let _e203 = d_18;
-                    let _e205 = f_12;
-                    let _e208 = f_12;
-                    let _e211 = L;
-                    let _e215 = L;
-                    let _e218 = px_7;
-                    let _e222 = a_15;
-                    let _e224 = b_10;
-                    let _e227 = c_24;
-                    let _e229 = d_18;
-                    let _e233 = a_15;
-                    let _e235 = b_10;
-                    let _e238 = c_24;
-                    let _e240 = d_18;
-                    let _e246 = L;
-                    let _e249 = px_7;
-                    if ((abs((mix(mix(_e194.w, _e196.w, _e198.x), mix(_e201.w, _e203.w, _e205.x), _e208.y) - _e211)) < ((0.004f * _e215) + (1.5f * _e218))) && ((max(max(_e222.w, _e224.w), max(_e227.w, _e229.w)) - min(min(_e233.w, _e235.w), min(_e238.w, _e240.w))) < ((0.06f * _e246) + (4f * _e249)))) {
+                    let _e162 = s_4;
+                    i_20 = vec2<i32>(floor((_e162 - vec2(0.5f))));
+                    let _e168 = s_4;
+                    let _e172 = i_20;
+                    f_12 = ((_e168 - vec2(0.5f)) - vec2<f32>(_e172));
+                    let _e175 = i_20;
+                    let _e177 = textureLoad(uHis, _e175, 0i);
+                    a_16 = _e177;
+                    let _e178 = i_20;
+                    let _e184 = textureLoad(uHis, (_e178 + vec2<i32>(1i, 0i)), 0i);
+                    b_11 = _e184;
+                    let _e185 = i_20;
+                    let _e191 = textureLoad(uHis, (_e185 + vec2<i32>(0i, 1i)), 0i);
+                    c_23 = _e191;
+                    let _e192 = i_20;
+                    let _e198 = textureLoad(uHis, (_e192 + vec2<i32>(1i, 1i)), 0i);
+                    d_18 = _e198;
+                    let _e199 = a_16;
+                    let _e201 = b_11;
+                    let _e203 = f_12;
+                    let _e206 = c_23;
+                    let _e208 = d_18;
+                    let _e210 = f_12;
+                    let _e213 = f_12;
+                    let _e216 = L;
+                    let _e220 = L;
+                    let _e223 = px_7;
+                    let _e227 = a_16;
+                    let _e229 = b_11;
+                    let _e232 = c_23;
+                    let _e234 = d_18;
+                    let _e238 = a_16;
+                    let _e240 = b_11;
+                    let _e243 = c_23;
+                    let _e245 = d_18;
+                    let _e251 = L;
+                    let _e254 = px_7;
+                    if ((abs((mix(mix(_e199.w, _e201.w, _e203.x), mix(_e206.w, _e208.w, _e210.x), _e213.y) - _e216)) < ((0.004f * _e220) + (1.5f * _e223))) && ((max(max(_e227.w, _e229.w), max(_e232.w, _e234.w)) - min(min(_e238.w, _e240.w), min(_e243.w, _e245.w))) < ((0.06f * _e251) + (4f * _e254)))) {
                         m_3 = 1f;
                     }
-                    let _e255 = global.uHk;
-                    if (_e255.w > 0f) {
+                    let _e260 = global.uHk;
+                    if (_e260.w > 0f) {
                         {
-                            let _e259 = a_15;
-                            let _e261 = reMir(_e259.x);
-                            if _e261 {
+                            let _e264 = a_16;
+                            let _e266 = reMir(_e264.x);
+                            if _e266 {
                                 m_3 = 0f;
                             }
-                            let _e263 = b_10;
-                            let _e265 = reMir(_e263.x);
-                            if _e265 {
+                            let _e268 = b_11;
+                            let _e270 = reMir(_e268.x);
+                            if _e270 {
                                 m_3 = 0f;
                             }
-                            let _e267 = c_24;
-                            let _e269 = reMir(_e267.x);
-                            if _e269 {
+                            let _e272 = c_23;
+                            let _e274 = reMir(_e272.x);
+                            if _e274 {
                                 m_3 = 0f;
                             }
-                            let _e271 = d_18;
-                            let _e273 = reMir(_e271.x);
-                            if _e273 {
+                            let _e276 = d_18;
+                            let _e278 = reMir(_e276.x);
+                            if _e278 {
                                 m_3 = 0f;
+                            }
+                        }
+                    }
+                    let _e280 = m_3;
+                    if (_e280 < 0.5f) {
+                        {
+                            let _e283 = a_16;
+                            let _e285 = b_11;
+                            let _e287 = c_23;
+                            let _e289 = d_18;
+                            let _e292 = L;
+                            let _e297 = L;
+                            let _e300 = px_7;
+                            k_9 = step(abs((vec4<f32>(_e283.w, _e285.w, _e287.w, _e289.w) - vec4(_e292))), vec4(((0.004f * _e297) + (3f * _e300))));
+                            let _e306 = global.uHk;
+                            if (_e306.w > 0f) {
+                                {
+                                    let _e310 = a_16;
+                                    let _e312 = reMir(_e310.x);
+                                    if _e312 {
+                                        k_9.x = 0f;
+                                    }
+                                    let _e315 = b_11;
+                                    let _e317 = reMir(_e315.x);
+                                    if _e317 {
+                                        k_9.y = 0f;
+                                    }
+                                    let _e320 = c_23;
+                                    let _e322 = reMir(_e320.x);
+                                    if _e322 {
+                                        k_9.z = 0f;
+                                    }
+                                    let _e325 = d_18;
+                                    let _e327 = reMir(_e325.x);
+                                    if _e327 {
+                                        k_9.w = 0f;
+                                    }
+                                }
+                            }
+                            let _e330 = k_9;
+                            let _e332 = f_12;
+                            let _e336 = f_12;
+                            let _e340 = f_12;
+                            let _e343 = f_12;
+                            let _e348 = f_12;
+                            let _e351 = f_12;
+                            let _e354 = f_12;
+                            let _e356 = f_12;
+                            k_9 = (_e330 * vec4<f32>(((1f - _e332.x) * (1f - _e336.y)), (_e340.x * (1f - _e343.y)), ((1f - _e348.x) * _e351.y), (_e354.x * _e356.y)));
+                            let _e361 = k_9;
+                            h_9 = dot(_e361, vec4(1f));
+                            let _e365 = h_9;
+                            if (_e365 > 0.35f) {
+                                {
+                                    m_3 = 1f;
+                                    let _e369 = a_16;
+                                    let _e371 = k_9;
+                                    let _e374 = b_11;
+                                    let _e376 = k_9;
+                                    let _e380 = c_23;
+                                    let _e382 = k_9;
+                                    let _e386 = d_18;
+                                    let _e388 = k_9;
+                                    let _e392 = h_9;
+                                    th = (((((_e369.xyz * _e371.x) + (_e374.xyz * _e376.y)) + (_e380.xyz * _e382.z)) + (_e386.xyz * _e388.w)) / vec3(_e392));
+                                }
+                            } else {
+                                h_9 = 0f;
                             }
                         }
                     }
@@ -2299,107 +2332,112 @@ fn reUse(P_8: vec3<f32>) -> vec4<f32> {
             }
         }
     }
-    let _e275 = m_3;
-    let _e276 = m_3;
-    let _e279 = gl_FragCoord_1;
-    let _e287 = m_3;
-    let _e288 = dpdxFine(_e287);
-    m_3 = min(_e275, (_e276 + ((1f - (2f * f32((i32(_e279.x) & 1i)))) * _e288)));
-    let _e292 = m_3;
-    let _e293 = m_3;
-    let _e296 = gl_FragCoord_1;
-    let _e304 = m_3;
-    let _e305 = dpdyFine(_e304);
-    m_3 = min(_e292, (_e293 + ((1f - (2f * f32((i32(_e296.y) & 1i)))) * _e305)));
-    let _e309 = m_3;
-    if (_e309 < 0.5f) {
+    let _e396 = m_3;
+    let _e397 = m_3;
+    let _e400 = gl_FragCoord_1;
+    let _e408 = m_3;
+    let _e409 = dpdxFine(_e408);
+    m_3 = min(_e396, (_e397 + ((1f - (2f * f32((i32(_e400.x) & 1i)))) * _e409)));
+    let _e413 = m_3;
+    let _e414 = m_3;
+    let _e417 = gl_FragCoord_1;
+    let _e425 = m_3;
+    let _e426 = dpdyFine(_e425);
+    m_3 = min(_e413, (_e414 + ((1f - (2f * f32((i32(_e417.y) & 1i)))) * _e426)));
+    let _e430 = m_3;
+    if (_e430 < 0.5f) {
         return vec4(0f);
     }
-    let _e314 = f_12;
-    let _e316 = f_12;
-    let _e319 = f_12;
-    w0_ = (_e314 * (vec2(-0.75f) + (_e316 * (vec2(1.5f) - (0.75f * _e319)))));
-    let _e329 = f_12;
-    let _e330 = f_12;
-    let _e334 = f_12;
-    w1_ = (vec2(1f) + ((_e329 * _e330) * (vec2(-2.25f) + (1.25f * _e334))));
-    let _e342 = f_12;
-    let _e344 = f_12;
-    let _e347 = f_12;
-    w2_ = (_e342 * (vec2(0.75f) + (_e344 * (vec2(1.5f) - (1.25f * _e347)))));
-    let _e356 = f_12;
-    let _e357 = f_12;
-    let _e361 = f_12;
-    w3_ = ((_e356 * _e357) * (vec2(-0.75f) + (0.75f * _e361)));
-    let _e367 = w1_;
-    let _e368 = w2_;
-    w_3 = (_e367 + _e368);
-    let _e371 = i_20;
-    let _e376 = w2_;
-    let _e377 = w_3;
-    let _e380 = global.uRes;
-    t_7 = (((vec2<f32>(_e371) + vec2(0.5f)) + (_e376 / _e377)) / _e380);
-    let _e383 = i_20;
-    let _e388 = global.uRes;
-    t0_ = ((vec2<f32>(_e383) - vec2(0.5f)) / _e388);
-    let _e391 = i_20;
-    let _e396 = global.uRes;
-    t3_ = ((vec2<f32>(_e391) + vec2(2.5f)) / _e396);
-    let _e399 = w_3;
-    let _e401 = w0_;
-    let _e404 = w0_;
-    let _e406 = w_3;
-    let _e409 = w3_;
-    let _e411 = w_3;
-    let _e414 = w_3;
-    let _e416 = w3_;
-    g_3 = vec4<f32>((_e399.x * _e401.y), (_e404.x * _e406.y), (_e409.x * _e411.y), (_e414.x * _e416.y));
-    let _e421 = w_3;
-    let _e423 = w_3;
-    o = (_e421.x * _e423.y);
-    let _e427 = t_7;
-    let _e429 = textureSampleLevel(uHis, uHis_s, _e427, 0f);
-    let _e431 = o;
-    let _e433 = t_7;
-    let _e435 = t0_;
-    let _e439 = textureSampleLevel(uHis, uHis_s, vec2<f32>(_e433.x, _e435.y), 0f);
-    let _e441 = g_3;
-    let _e445 = t0_;
-    let _e447 = t_7;
-    let _e451 = textureSampleLevel(uHis, uHis_s, vec2<f32>(_e445.x, _e447.y), 0f);
-    let _e453 = g_3;
-    let _e457 = t3_;
-    let _e459 = t_7;
-    let _e463 = textureSampleLevel(uHis, uHis_s, vec2<f32>(_e457.x, _e459.y), 0f);
-    let _e465 = g_3;
-    let _e469 = t_7;
-    let _e471 = t3_;
-    let _e475 = textureSampleLevel(uHis, uHis_s, vec2<f32>(_e469.x, _e471.y), 0f);
-    let _e477 = g_3;
-    r_4 = (((((_e429.xyz * _e431) + (_e439.xyz * _e441.x)) + (_e451.xyz * _e453.y)) + (_e463.xyz * _e465.z)) + (_e475.xyz * _e477.w));
-    let _e482 = r_4;
-    let _e483 = o;
-    let _e484 = g_3;
-    let _e487 = g_3;
-    let _e490 = g_3;
-    let _e493 = g_3;
-    let _e498 = a_15;
-    let _e500 = b_10;
-    let _e503 = c_24;
-    let _e505 = d_18;
-    let _e509 = a_15;
-    let _e511 = b_10;
-    let _e514 = c_24;
-    let _e516 = d_18;
-    let _e520 = clamp((_e482 / vec3(((((_e483 + _e484.x) + _e487.y) + _e490.z) + _e493.w))), min(min(_e498.xyz, _e500.xyz), min(_e503.xyz, _e505.xyz)), max(max(_e509.xyz, _e511.xyz), max(_e514.xyz, _e516.xyz)));
-    return vec4<f32>(_e520.x, _e520.y, _e520.z, 1f);
+    let _e435 = h_9;
+    if (_e435 > 0f) {
+        let _e438 = th;
+        return vec4<f32>(_e438.x, _e438.y, _e438.z, 1f);
+    }
+    let _e444 = f_12;
+    let _e446 = f_12;
+    let _e449 = f_12;
+    w0_ = (_e444 * (vec2(-0.75f) + (_e446 * (vec2(1.5f) - (0.75f * _e449)))));
+    let _e459 = f_12;
+    let _e460 = f_12;
+    let _e464 = f_12;
+    w1_ = (vec2(1f) + ((_e459 * _e460) * (vec2(-2.25f) + (1.25f * _e464))));
+    let _e472 = f_12;
+    let _e474 = f_12;
+    let _e477 = f_12;
+    w2_ = (_e472 * (vec2(0.75f) + (_e474 * (vec2(1.5f) - (1.25f * _e477)))));
+    let _e486 = f_12;
+    let _e487 = f_12;
+    let _e491 = f_12;
+    w3_ = ((_e486 * _e487) * (vec2(-0.75f) + (0.75f * _e491)));
+    let _e497 = w1_;
+    let _e498 = w2_;
+    w_3 = (_e497 + _e498);
+    let _e501 = i_20;
+    let _e506 = w2_;
+    let _e507 = w_3;
+    let _e510 = global.uRes;
+    t_7 = (((vec2<f32>(_e501) + vec2(0.5f)) + (_e506 / _e507)) / _e510);
+    let _e513 = i_20;
+    let _e518 = global.uRes;
+    t0_ = ((vec2<f32>(_e513) - vec2(0.5f)) / _e518);
+    let _e521 = i_20;
+    let _e526 = global.uRes;
+    t3_ = ((vec2<f32>(_e521) + vec2(2.5f)) / _e526);
+    let _e529 = w_3;
+    let _e531 = w0_;
+    let _e534 = w0_;
+    let _e536 = w_3;
+    let _e539 = w3_;
+    let _e541 = w_3;
+    let _e544 = w_3;
+    let _e546 = w3_;
+    g_3 = vec4<f32>((_e529.x * _e531.y), (_e534.x * _e536.y), (_e539.x * _e541.y), (_e544.x * _e546.y));
+    let _e551 = w_3;
+    let _e553 = w_3;
+    o = (_e551.x * _e553.y);
+    let _e557 = t_7;
+    let _e559 = textureSampleLevel(uHis, uHis_s, _e557, 0f);
+    let _e561 = o;
+    let _e563 = t_7;
+    let _e565 = t0_;
+    let _e569 = textureSampleLevel(uHis, uHis_s, vec2<f32>(_e563.x, _e565.y), 0f);
+    let _e571 = g_3;
+    let _e575 = t0_;
+    let _e577 = t_7;
+    let _e581 = textureSampleLevel(uHis, uHis_s, vec2<f32>(_e575.x, _e577.y), 0f);
+    let _e583 = g_3;
+    let _e587 = t3_;
+    let _e589 = t_7;
+    let _e593 = textureSampleLevel(uHis, uHis_s, vec2<f32>(_e587.x, _e589.y), 0f);
+    let _e595 = g_3;
+    let _e599 = t_7;
+    let _e601 = t3_;
+    let _e605 = textureSampleLevel(uHis, uHis_s, vec2<f32>(_e599.x, _e601.y), 0f);
+    let _e607 = g_3;
+    r_4 = (((((_e559.xyz * _e561) + (_e569.xyz * _e571.x)) + (_e581.xyz * _e583.y)) + (_e593.xyz * _e595.z)) + (_e605.xyz * _e607.w));
+    let _e612 = r_4;
+    let _e613 = o;
+    let _e614 = g_3;
+    let _e617 = g_3;
+    let _e620 = g_3;
+    let _e623 = g_3;
+    let _e628 = a_16;
+    let _e630 = b_11;
+    let _e633 = c_23;
+    let _e635 = d_18;
+    let _e639 = a_16;
+    let _e641 = b_11;
+    let _e644 = c_23;
+    let _e646 = d_18;
+    let _e650 = clamp((_e612 / vec3(((((_e613 + _e614.x) + _e617.y) + _e620.z) + _e623.w))), min(min(_e628.xyz, _e630.xyz), min(_e633.xyz, _e635.xyz)), max(max(_e639.xyz, _e641.xyz), max(_e644.xyz, _e646.xyz)));
+    return vec4<f32>(_e650.x, _e650.y, _e650.z, 1f);
 }
 
 fn main_1() {
     var tz: vec2<f32>;
     var ux: vec2<f32>;
     var uy: vec2<f32>;
-    var c_25: vec4<f32>;
+    var c_24: vec4<f32>;
     var px_8: vec3<f32>;
     var py: vec3<f32>;
     var lod_1: f32;
@@ -2440,7 +2478,7 @@ fn main_1() {
     var d1_: vec3<f32> = vec3(0f);
     var d2_: vec3<f32> = vec3(0f);
     var pd: f32;
-    var k_12: vec4<f32>;
+    var k_10: vec4<f32>;
     var Tu: vec3<f32>;
     var w_4: vec4<f32>;
     var a1_: vec3<f32>;
@@ -2479,7 +2517,7 @@ fn main_1() {
     let _e55 = ux;
     let _e56 = uy;
     let _e57 = textureSampleGrad(uPC, uPC_s, _e54, _e55, _e56);
-    c_25 = _e57;
+    c_24 = _e57;
     let _e59 = vP_1;
     let _e60 = dpdx(_e59);
     px_8 = _e60;
@@ -2498,7 +2536,7 @@ fn main_1() {
     let _e87 = vU_1;
     let _e89 = lod_1;
     let _e93 = textureSampleLevel(uPC, uPC_s, _e87, max(0f, (_e89 - 0.9f)));
-    c_25.w = _e93.w;
+    c_24.w = _e93.w;
     let _e95 = vH_1;
     if (_e95.y > -0.5f) {
         {
@@ -2511,14 +2549,14 @@ fn main_1() {
             let _e110 = gv;
             let _e111 = gv;
             eo = (abs(dot(_e103, normalize((_e104 - _e105)))) * inverseSqrt(max(dot(_e110, _e111), 0.000000000000000000000000000001f)));
-            let _e119 = c_25;
-            let _e123 = c_25;
+            let _e119 = c_24;
+            let _e123 = c_24;
             let _e129 = eo;
             let _e135 = eo;
-            c_25.w = (mix(_e119.w, smoothstep(0.12f, 0.4f, _e123.w), (1f - smoothstep(0.2f, 0.4f, _e129))) * smoothstep(0.02f, 0.09f, _e135));
+            c_24.w = (mix(_e119.w, smoothstep(0.12f, 0.4f, _e123.w), (1f - smoothstep(0.2f, 0.4f, _e129))) * smoothstep(0.02f, 0.09f, _e135));
         }
     }
-    let _e138 = c_25;
+    let _e138 = c_24;
     let _e142 = lod_1;
     if ((_e138.w * (1f + (0.1f * _e142))) < 0.45f) {
         discard;
@@ -2732,9 +2770,9 @@ fn main_1() {
                         let _e585 = px_8;
                         let _e587 = py;
                         pd = (max(length(_e585), length(_e587)) * 1f);
-                        let _e593 = c_25;
+                        let _e593 = c_24;
                         let _e597 = pow(_e593.xyz, vec3(2.2f));
-                        k_12 = vec4<f32>(_e597.x, _e597.y, _e597.z, 0.6f);
+                        k_10 = vec4<f32>(_e597.x, _e597.y, _e597.z, 0.6f);
                         let _e604 = ced;
                         if _e604 {
                             {
@@ -2755,7 +2793,7 @@ fn main_1() {
                                 let _e637 = Tu;
                                 let _e638 = Tu;
                                 let _e645 = cedarBark(clamp(((_e619.x - 3337f) / 254f), 0f, 1f), _e628, _e629, (_e630 * (sign(dot(_e631, cross(_e632, _e633))) * inverseSqrt(max(dot(_e637, _e638), 0.00000000000000000001f)))), (&d1_));
-                                k_12 = _e645;
+                                k_10 = _e645;
                             }
                         }
                         let _e646 = mc;
@@ -2776,16 +2814,16 @@ fn main_1() {
                             w_4.z = _e682.z;
                             let _e691 = sc;
                             let _e695 = w_4;
-                            let _e702 = k_12;
+                            let _e702 = k_10;
                             mk = smoothstep(0.44f, 0.52f, (((_e691 - 0.02f) + (0.55f * (_e695.w - 0.5f))) - (0.2f * (_e702.w - 0.5f))));
                         }
-                        let _e709 = k_12;
+                        let _e709 = k_10;
                         let _e711 = w_4;
                         let _e713 = mk;
                         let _e718 = pow(mix(_e709.xyz, _e711.xyz, vec3(_e713)), vec3(0.4545f));
-                        c_25.x = _e718.x;
-                        c_25.y = _e718.y;
-                        c_25.z = _e718.z;
+                        c_24.x = _e718.x;
+                        c_24.y = _e718.y;
+                        c_24.z = _e718.z;
                         let _e725 = d1_;
                         let _e726 = d2_;
                         let _e727 = mk;
@@ -2804,13 +2842,13 @@ fn main_1() {
                     }
                 } else {
                     {
-                        let _e745 = c_25;
+                        let _e745 = c_24;
                         let _e747 = mc;
                         let _e748 = mk;
                         let _e750 = mix(_e745.xyz, _e747, vec3(_e748));
-                        c_25.x = _e750.x;
-                        c_25.y = _e750.y;
-                        c_25.z = _e750.z;
+                        c_24.x = _e750.x;
+                        c_24.y = _e750.y;
+                        c_24.z = _e750.z;
                         let _e757 = m_4;
                         let _e758 = um;
                         let _e759 = ux;
@@ -2856,7 +2894,7 @@ fn main_1() {
     let _e831 = dB;
     let _e832 = n_8;
     n_8 = normalize(((_e805 + ((((_e806 * ((_e807.x * 2f) - 1f)) - (_e814 * ((_e815.y * 2f) - 1f))) * _e823) * _e825.y)) - (_e829 - (_e830 * dot(_e831, _e832)))));
-    let _e838 = c_25;
+    let _e838 = c_24;
     let _e843 = vT_1;
     let _e845 = global.uPK;
     let _e850 = gap;

@@ -601,6 +601,12 @@ vec4 reUse(vec3 P){ if(uHk.x<0.5) return vec4(0.); float m=0.; vec2 s=vec2(0.), 
   vec3 r=textureLod(uHis,t,0.).rgb*o+textureLod(uHis,vec2(t.x,t0.y),0.).rgb*g.x+textureLod(uHis,vec2(t0.x,t.y),0.).rgb*g.y+textureLod(uHis,vec2(t3.x,t.y),0.).rgb*g.z+textureLod(uHis,vec2(t.x,t3.y),0.).rgb*g.w;
   return vec4(clamp(r/(o+g.x+g.y+g.z+g.w),min(min(a.rgb,b.rgb),min(c.rgb,d.rgb)),max(max(a.rgb,b.rgb),max(c.rgb,d.rgb))),1.); }
 `;
+    // ((v139) A leaf is a few dots wide, so of the four old dots round a point some show what lies behind it, and only 16 % of Ledge falls' plant dots and 30 % of Forest creek's could be taken over. A leaf's dot takes what it
+    // can from those of the four that lie as far off as it does, if they make up more than a third (uHk.w keeps mirrors out, as for the ground). window.GROUND_THIN = 0: only where all four fit, as before)
+    const REUSE_PL = window.GROUND_THIN === 0 ? REUSE : REUSE.replace('if(reMir(d.r)) m=0.; } } }', () => `if(reMir(d.r)) m=0.; }
+    if(m<0.5){ vec4 k=step(abs(vec4(a.a,b.a,c.a,d.a)-L),vec4(0.004*L+3.*px)); if(uHk.w>0.){ if(reMir(a.r)) k.x=0.; if(reMir(b.r)) k.y=0.; if(reMir(c.r)) k.z=0.; if(reMir(d.r)) k.w=0.; }
+      k*=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y); h=dot(k,vec4(1.)); if(h>0.35){ m=1.; th=(a.rgb*k.x+b.rgb*k.y+c.rgb*k.z+d.rgb*k.w)/h; } else h=0.; } } }`)
+      .replace('float m=0.; vec2 s', 'float m=0., h=0.; vec3 th=vec3(0.); vec2 s').replace('if(m<0.5) return vec4(0.);', 'if(m<0.5) return vec4(0.); if(h>0.) return vec4(th,1.);');
     // ((v135) a scene whose ground beyond the plot has blocks of its own (FLAT_OUT in its text): these two ask for the height some thirty times, so they get the slope without the blocks,
     // and the ground's shader leans its light by outLean, once)
     const FLAT = h => /FLAT_OUT/.test(cfg.glsl) ? h.replace('#version 300 es', '#version 300 es\n#define FLAT_OUT') : h;
@@ -1097,7 +1103,7 @@ void main(){ int i=gl_VertexID*2; ivec2 c=ivec2(i%1024,i/1024); vec4 a=texelFetc
   vec2 q=vec2(mod(b.z,4096.),floor(b.z/4096.))/4095.*2.-1.; vec3 n=vec3(q.x,1.-abs(q.x)-abs(q.y),q.y); if(n.y<0.) n.xz=(1.-abs(n.zx))*vec2(n.x<0. ? -1. : 1.,n.z<0. ? -1. : 1.); n=normalize(n); vec3 pq=a.xyz; plLean(pq,n,h.w,ph,floor(b.x)); vP=h.xyz+pq; vN=n;
   vT=vec3(mod(b.w,256.),mod(floor(b.w/256.),256.),floor(b.w/65536.))/255.*2.;
   gl_Position=h.w>0.5 ? (uTop>2.5 ? sPano(vP) : uTop>1.5 ? sDisc(vP) : sProj(vP)) : vec4(2.,2.,2.,1.); gl_Position.z=min(gl_Position.z,0.9999*gl_Position.w); }`;
-    const pPlant = E.program(PLANT_FS.replace(/void main\(\)\{(?![\s\S]*void main\(\)\{)/, () => REUSE + 'void main_(){').replace('float gap=mix(1.,', () => 'vec4 hs=reUse(vP); if(hs.a>0.5){ o=vec4(hs.rgb,-length(vP-uEye)); return; }\n  float gap=mix(1.,') + '\nvoid main(){ main_(); o=reMark(o,false); }', PLANT_VS);
+    const pPlant = E.program(PLANT_FS.replace(/void main\(\)\{(?![\s\S]*void main\(\)\{)/, () => REUSE_PL + 'void main_(){').replace('float gap=mix(1.,', () => 'vec4 hs=reUse(vP); if(hs.a>0.5){ o=vec4(hs.rgb,-length(vP-uEye)); return; }\n  float gap=mix(1.,') + '\nvoid main(){ main_(); o=reMark(o,false); }', PLANT_VS);
     // ((v139) which leaf is in front, before any is worked out: much of what was worked out for plants was then hidden by a leaf drawn later (in Forest creek 0.70 of the picture's dots for the 0.46 that are seen, in Ledge falls 0.50 for 0.30).
     // Only how far off they are, a hair too far (bias), and only where a leaf is for certain, so that pPlant finds its own front dots nearer than this and nothing is left out. For pictures drawn as a whole:
     // a strip of one is too little to pay for all the corners a second time. window.PLANT_PRE = 0: as before)
