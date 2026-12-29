@@ -816,20 +816,32 @@ the same look. Ledge falls' `chips` is written the same way.
 Ledge falls after two of the owner's own photos, [gorge-ledge-sharp](../films/our-own/gorge-ledge-sharp.jpg) and [gorge-ledge-wide-blurred](../films/our-own/gorge-ledge-wide-blurred.jpg): water between two great grey boulders at noon, a slope of
 broken rock and brown earth on the left, dark conifers, a piece of blue sky. Medians there: boulder in the sun 174, 174, 172, its wet foot 124, 123, 122, shade between blocks 22, 23, 25, conifers 28, 34, 30, sky 102, 153, 240, pool 78, 94, 74.
 
-- **Rock without layers breaks in facets, and a facet is told by its tone and its lean, not by its outline.** `chips` in the scene file cuts space by three askew families of planes, each broken off at the one before it, in three sizes (40, 15 and 5 cm);
-  every piece has a shade and a slope of its own. What did not work: steps in the slope of a noise (oval spots, like a leopard's); a thin dark line round every piece (paving stones). Tone steps between pieces
-  stay small (a tenth or so); with twice as much the faces looked cut from glass.
-- **Flat tops are worn.** The small pieces belong on steep faces; on top of a slab they looked like roof shingles.
-- **What the photo's slabs have is long cracks with dry, nearly black moss in tufts along them.** Three families of planes 60 cm apart, open for a stretch and shut for the next (`joint`), wide and narrow by turns; the moss is noise that needs a crack within 4.5 cm.
-  Where the cracks run is chance, so of 120 numbers for each family one was picked with cracks over the slab right before the eye: a plain slab there was a sixth of the phone's picture without a thing on it.
-- **A dark band where water has stood and splashed**, a hand or two high on steep rock with a fringed upper edge, next to nothing on flat tops. Painted into the colour map it made upright combs on steep faces; it is drawn dot by dot now.
-- **The gorge goes on beyond the plot.** `OUT_GROUND` gives the ground outside a shape: two slopes with fallen blocks. The ground's shader and the water's ask for that height some thirty times a dot, so with `FLAT_OUT` in a scene's text they get the slope without the
-  blocks, and `outLean` tilts the light by them once. The mesh's cells grow beyond the plot (0.26 m at 2 m, 0.56 at 5 m), so small blocks end at 3 m and all of them at 9: further out they were rows of black and white dots.
-- **The sky and the far wood are drawn, not photographed** (`OWN_SKY`, `ownSky`): blue, with three rows of conifers whose boughs come from noise, and an open V upstream. The water still mirrors the photographed panorama.
-- **Conifers 4 to 8 m high near by are the kit's saplings**, which keep their boughs down to the ground; the kit's big trees show only bare trunks at that distance.
+- **Such rock can't be drawn from tones.** A first try cut space into pieces by three askew families of planes in three sizes, each with a shade of its own. On a phone's picture made small it passed; at full size it was folded paper: flat tints with straight
+  borders, see-through where they crossed. Its contrast between neighbouring dots was 3 % of its light, the photo's 12 %. What tells a facet is the light on it, a hard broken edge, grain and cracks. **Judge rock at the size the viewer sees.**
+- **A scan of real broken rock does it, if its slopes are kept.** Two scans from Poly Haven are laid into one tile of 2.6 m: a cliff of broken marble (Marble Cliff 06, 8 m wide in nature, so its facets come at a third of their size) and a pale slab with fine
+  cracks (Marble Rock 02, twice each way). The page used to work a scan's slopes out of its heights, which rounds every edge; this tile holds the slopes themselves, out of the scans' normal maps, in two of its four channels
+  (`SCAN_LEAN`; the grey takes one, for the rock has hardly a colour of its own). It costs two looks fewer for each direction the scan is laid on from.
+  Contrast by size on the boulder, 1 to 16 dots, each step double, in % of its light: photo 12.5, 13, 12.5, 12.5, 15; ours 11, 13.5, 14.5, 14, 15.5, with its colour taken to the power of 0.8 (`matC`).
+- **Only what a scan can't know is drawn on top** (`layerLook`): grain of 15 and 5 mm for near views; dry, nearly black moss, only where the scan's own cracks are deep; the band at the waterline.
+- **A dark band where water has stood and splashed**, a few centimetres to a hand high on steep rock, nearly black with a ragged edge that follows the scan's cracks, next to nothing on flat tops. Painted into the colour map it made upright combs on steep
+  faces; it is drawn dot by dot now.
+- **The wall behind a fall is dark.** Where water always runs, rock is brown to black with algae and minerals, and that is why the strings of water stand out on the photo. With a wall as pale as the boulders the fall lost half of its white
+  (dots over 170: 13 % in place of 27 % at 312 L/s), though its water was the same.
+- **Banks near the eye are great leaning blocks** (`block`, as on the slopes beyond the plot). Lumps from a net of cells were crumpled paper from two metres.
+- **The gorge goes on beyond the plot.** `OUT_GROUND` gives the ground outside a shape: two slopes with fallen blocks. With `FLAT_OUT` in a scene's text the shaders get
+  the slope without the blocks, and `outLean` tilts the light by them once. The mesh's cells grow beyond the plot (0.26 m at 2 m, 0.56 at 5 m), so small blocks end at 3 m and all of them at 9: further out they were rows of black and white dots.
+- **The sky and the far wood are drawn, not photographed** (`OWN_SKY`, `ownSky`): blue, with three rows of conifers, broad-leaved trees between them, and an open V upstream. Smooth cones were flat black spikes; what makes them trees is an edge torn along the boughs (noise three times finer up and down than across), flecks of light in clumps, and a
+  farther row that is paler and bluer. The water still mirrors the photographed panorama, turned toward the green of rock and trees (`MIRROR_TURNED`): its bright blue lay in streaks along the shaded slab.
+- **Conifers 4 to 8 m high near by are the kit's saplings**, which keep their boughs down to the ground; the kit's big trees show only bare trunks at that distance. `*full` gives them twice the boughs and a shaded trunk: they stood against the sky as orange poles.
 - **The trunk across the far end of the upper pool hides where the creek comes from.** With bark and moss it was a level green bar at the horizon of the view; bleached wood without bark (`dry` in its plant line) reads as a fallen trunk, as the one in the photo.
-- **Light:** a sun ahead of the viewer's right shoulder, white, with hardly any haze or beams. The picture's medians now: boulder 154, 156, 155, near slab 177, 176, 168, sky 94, 156, 220, conifers 24, 29, 14, pool 75, 96, 88, foam 199, 203, 205.
-- **Costs:** cracks and the wet band are worked out only near a crack and near the water. The same picture, dot for dot.
+- **A pale wall made the smooth part of the sheet milky.** Seen from the right, the upper third of the fall was one white patch without strings: the sheet is still whole there and showed the sunlit wall behind it. With the dark wall it is glass with strings again. (Leaving out
+  the sun's mirror where the sheet is even was tried too: it changed nothing about the patch and took some light off the strings.)
+- **Leaf shade takes a fall's white away.** With the shade of leaves over the scene (`canK` 0.5) 5 % of the fall's dots were brighter than 170, without it 23 %. It is off here: an open gorge.
+- **Turning the view cost twice as much ground as before**, 1.03 ms in place of 0.52 on a PC. A dot of the land beyond the plot asked for the land's height up to 54 times: for its slope over three widths, for the hollows round it, and for the blocks. It takes the
+  slope from four looks now and reads the plane through them (`gPl` in the ground's shader). The rows of the far wood are worked out from the front to the back, no farther than the first that covers the dot, and a tree that can't reach the dot is passed over before its noises.
+  Moss in thin washes tinted the pale rock green and violet; it is off (`moss` 0), which saves six noises.
+- **Light:** a white sun behind the viewer's right shoulder, with hardly any haze or beams. Medians of our first view at 720 x 1388, beside the photo's: boulder 158, 161, 160 (174, 174, 172), near slab 143, 139, 130 (173, 166, 168), step on the right 173, 169, 168 (165, 159, 159), sky 94, 156, 220 (102, 153, 240),
+  conifers 26, 32, 17 (28, 34, 30), pool 78, 101, 94 (78, 94, 74), foam 205, 210, 212 (176, 185, 182, its brightest 224 to 229).
 
 ### Straight dark bars on wet rock (v132)
 

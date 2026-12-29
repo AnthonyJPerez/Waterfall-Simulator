@@ -18,9 +18,9 @@ struct UB {
     uWatS: vec3<f32>,
     uWatC: vec3<f32>,
     uCan: vec4<f32>,
-    uSp: vec4<f32>,
-    uSq: vec4<f32>,
-    uJet: f32,
+    uPq: vec4<f32>,
+    uPr: vec4<f32>,
+    uPt: vec4<f32>,
     uAl: f32,
     uDf: vec2<f32>,
     uCk: vec4<f32>,
@@ -1012,15 +1012,18 @@ fn sSky(d_9: vec3<f32>, a_5: f32) -> vec3<f32> {
             let _e17 = global.uLt;
             c_7 = ((_e14 * 1.5f) * _e17.z);
             let _e21 = c_7;
-            let _e23 = c_7;
-            let _e25 = c_7;
-            let _e27 = c_7;
-            return (_e21 / vec3((1f + (max(_e23.x, max(_e25.y, _e27.z)) / 6f))));
+            let _e22 = c_7;
+            c_7 = mix(_e21, (dot(_e22, vec3<f32>(0.3f, 0.6f, 0.1f)) * vec3<f32>(0.86f, 1.02f, 0.98f)), vec3(0.92f));
+            let _e36 = c_7;
+            let _e38 = c_7;
+            let _e40 = c_7;
+            let _e42 = c_7;
+            return (_e36 / vec3((1f + (max(_e38.x, max(_e40.y, _e42.z)) / 6f))));
         }
     }
-    let _e36 = d_10;
-    let _e37 = skyColor(_e36);
-    return _e37;
+    let _e51 = d_10;
+    let _e52 = skyColor(_e51);
+    return _e52;
 }
 
 fn thru(p_8: vec2<f32>) -> vec3<f32> {

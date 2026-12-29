@@ -1879,6 +1879,7 @@ fn terrainMaterial(p_24: vec3<f32>, n_6: vec3<f32>, alb: ptr<function, vec3<f32>
     var grit: vec3<f32>;
     var soil: f32;
     var cg: f32;
+    var wall: f32;
     var local_6: f32;
     var g_3: vec3<f32>;
 
@@ -1960,149 +1961,148 @@ fn terrainMaterial(p_24: vec3<f32>, n_6: vec3<f32>, alb: ptr<function, vec3<f32>
     let _e248 = lipX(_e246.y);
     sill = (((1f - _e238) * step(_e240, 0.05f)) * step(_e244.x, (_e248 + 0.3f)));
     let _e254 = a_9;
-    let _e265 = x_18;
-    let _e267 = lipX(_e265.y);
-    let _e268 = x_18;
-    let _e276 = x_18;
-    let _e280 = fbm((_e276 * 9f), 4i);
-    let _e285 = sill;
-    let _e288 = p_25;
-    a_9 = mix(_e254, (mix(vec3<f32>(0.2f, 0.165f, 0.105f), vec3<f32>(0.62f, 0.545f, 0.44f), vec3(smoothstep(0.32f, 0.04f, (_e267 - _e268.x)))) * (0.6f + (0.8f * _e280))), vec3(((0.75f * _e285) * step(0.02f, _e288.y))));
-    let _e294 = a_9;
-    let _e301 = x_18;
-    let _e304 = id_5;
-    let _e310 = fbm(((_e301 * 7f) + vec2((_e304 * 9f))), 4i);
-    let _e315 = under;
-    let _e317 = onB;
-    a_9 = mix(_e294, (vec3<f32>(0.2f, 0.19f, 0.1f) * (0.65f + (0.7f * _e310))), vec3(((0.72f * _e315) * _e317)));
-    let _e321 = up_4;
-    let _e324 = x_18;
-    let _e326 = x_18;
-    let _e328 = lipX(_e326.y);
-    let _e331 = onB;
-    if (((_e321 < 0.05f) && (_e324.x > _e328)) && (_e331 < 0.5f)) {
+    let _e261 = x_18;
+    let _e265 = fbm((_e261 * 9f), 4i);
+    let _e270 = sill;
+    let _e273 = p_25;
+    let _e279 = x_18;
+    let _e281 = lipX(_e279.y);
+    let _e282 = x_18;
+    a_9 = mix(_e254, (vec3<f32>(0.2f, 0.165f, 0.105f) * (0.6f + (0.8f * _e265))), vec3((((0.75f * _e270) * step(0.02f, _e273.y)) * smoothstep(0.04f, 0.32f, (_e281 - _e282.x)))));
+    let _e289 = a_9;
+    let _e296 = x_18;
+    let _e299 = id_5;
+    let _e305 = fbm(((_e296 * 7f) + vec2((_e299 * 9f))), 4i);
+    let _e310 = under;
+    let _e312 = onB;
+    a_9 = mix(_e289, (vec3<f32>(0.2f, 0.19f, 0.1f) * (0.65f + (0.7f * _e305))), vec3(((0.72f * _e310) * _e312)));
+    let _e316 = up_4;
+    let _e319 = x_18;
+    let _e321 = x_18;
+    let _e323 = lipX(_e321.y);
+    let _e326 = onB;
+    if (((_e316 < 0.05f) && (_e319.x > _e323)) && (_e326 < 0.5f)) {
         {
-            let _e335 = x_18;
-            let _e336 = poolBed(_e335, (&pid), (&pe));
-            ph = _e336;
-            let _e338 = pid;
-            pr = fract((_e338 * 13.1f));
-            let _e343 = pr;
-            if (_e343 < 0.35f) {
+            let _e330 = x_18;
+            let _e331 = poolBed(_e330, (&pid), (&pe));
+            ph = _e331;
+            let _e333 = pid;
+            pr = fract((_e333 * 13.1f));
+            let _e338 = pr;
+            if (_e338 < 0.35f) {
                 local_3 = vec3<f32>(0.3f, 0.285f, 0.24f);
             } else {
-                let _e350 = pr;
-                if (_e350 < 0.65f) {
+                let _e345 = pr;
+                if (_e345 < 0.65f) {
                     local_2 = vec3<f32>(0.2f, 0.195f, 0.175f);
                 } else {
-                    let _e357 = pr;
-                    if (_e357 < 0.85f) {
+                    let _e352 = pr;
+                    if (_e352 < 0.85f) {
                         local_1 = vec3<f32>(0.27f, 0.21f, 0.14f);
                     } else {
                         local_1 = vec3<f32>(0.38f, 0.36f, 0.31f);
                     }
-                    let _e369 = local_1;
-                    local_2 = _e369;
+                    let _e364 = local_1;
+                    local_2 = _e364;
                 }
-                let _e371 = local_2;
-                local_3 = _e371;
+                let _e366 = local_2;
+                local_3 = _e366;
             }
-            let _e373 = local_3;
-            peb = _e373;
-            let _e375 = peb;
-            let _e383 = x_18;
-            let _e386 = pid;
-            let _e392 = fbm(((_e383 * 21f) + vec2((_e386 * 40f))), 3i);
-            let _e400 = pe;
-            a_9 = (((_e375 * vec3<f32>(0.66f, 0.66f, 0.5f)) * (0.75f + (0.4f * _e392))) * (0.5f + (0.5f * smoothstep(1f, 0.7f, _e400))));
-            let _e405 = a_9;
-            let _e412 = x_18;
-            let _e419 = fbm(((_e412 * 9f) + vec2(4f)), 4i);
-            let _e425 = p_25;
-            a_9 = mix(_e405, (vec3<f32>(0.56f, 0.505f, 0.425f) * (0.7f + (0.6f * _e419))), vec3(smoothstep(0f, 0.05f, _e425.y)));
+            let _e368 = local_3;
+            peb = _e368;
+            let _e370 = peb;
+            let _e378 = x_18;
+            let _e381 = pid;
+            let _e387 = fbm(((_e378 * 21f) + vec2((_e381 * 40f))), 3i);
+            let _e395 = pe;
+            a_9 = (((_e370 * vec3<f32>(0.66f, 0.66f, 0.5f)) * (0.75f + (0.4f * _e387))) * (0.5f + (0.5f * smoothstep(1f, 0.7f, _e395))));
+            let _e400 = a_9;
+            let _e407 = x_18;
+            let _e414 = fbm(((_e407 * 9f) + vec2(4f)), 4i);
+            let _e420 = p_25;
+            a_9 = mix(_e400, (vec3<f32>(0.4f, 0.39f, 0.39f) * (0.7f + (0.6f * _e414))), vec3(smoothstep(0f, 0.05f, _e420.y)));
         }
     }
-    let _e431 = onB;
-    let _e434 = onS;
-    let _e439 = up_4;
-    dry = (((1f - _e431) * (1f - _e434)) * smoothstep(-0.02f, 0.06f, _e439));
-    let _e443 = x_18;
-    let _e446 = voronoi((_e443 * 42f));
-    gv = _e446;
-    let _e448 = gv;
-    g2_ = fract((_e448.y * 9.7f));
-    let _e454 = g2_;
-    if (_e454 < 0.4f) {
+    let _e426 = onB;
+    let _e429 = onS;
+    let _e434 = up_4;
+    dry = (((1f - _e426) * (1f - _e429)) * smoothstep(-0.02f, 0.06f, _e434));
+    let _e438 = x_18;
+    let _e441 = voronoi((_e438 * 42f));
+    gv = _e441;
+    let _e443 = gv;
+    g2_ = fract((_e443.y * 9.7f));
+    let _e449 = g2_;
+    if (_e449 < 0.4f) {
         local_5 = vec3<f32>(0.3f, 0.29f, 0.275f);
     } else {
-        let _e461 = g2_;
-        if (_e461 < 0.7f) {
+        let _e456 = g2_;
+        if (_e456 < 0.7f) {
             local_4 = vec3<f32>(0.21f, 0.205f, 0.2f);
         } else {
             local_4 = vec3<f32>(0.34f, 0.3f, 0.25f);
         }
-        let _e473 = local_4;
-        local_5 = _e473;
+        let _e468 = local_4;
+        local_5 = _e468;
     }
-    let _e475 = local_5;
-    let _e480 = gv;
-    grit = (_e475 * (0.55f + (0.45f * smoothstep(0.6f, 0.3f, _e480.x))));
-    let _e487 = a_9;
-    let _e488 = grit;
-    let _e489 = dry;
-    a_9 = mix(_e487, _e488, vec3(_e489));
-    let _e492 = dry;
-    let _e495 = up_4;
-    let _e497 = x_18;
-    let _e501 = fbm((_e497 * 2.1f), 3i);
-    soil = (_e492 * smoothstep(0.55f, 1.1f, (_e495 + (0.5f * (_e501 - 0.45f)))));
-    let _e509 = a_9;
-    let _e518 = x_18;
-    let _e521 = noise((_e518 * 40f));
-    let _e524 = soil;
-    a_9 = mix(_e509, mix(vec3<f32>(0.13f, 0.088f, 0.052f), vec3<f32>(0.075f, 0.05f, 0.032f), vec3(_e521)), vec3(_e524));
-    let _e527 = a_9;
-    let _e534 = x_18;
-    let _e537 = noise((_e534 * 7f));
-    let _e541 = onB;
-    let _e542 = onS;
-    let _e546 = up_4;
-    let _e551 = n_7;
-    let _e558 = x_18;
-    let _e565 = fbm(((_e558 * 2.7f) + vec2(3f)), 3i);
-    let _e568 = x_18;
-    let _e572 = fbm((_e568 * 11f), 2i);
-    a_9 = mix(_e527, (vec3<f32>(0.055f, 0.095f, 0.022f) * (0.7f + (0.6f * _e537))), vec3((((max(_e541, _e542) * smoothstep(0.45f, 1.1f, _e546)) * smoothstep(0.62f, 0.86f, _e551.y)) * smoothstep(0.52f, 0.6f, ((0.6f * _e565) + (0.4f * _e572))))));
-    let _e580 = onB;
-    let _e584 = x_18;
-    let _e585 = up_4;
-    let _e586 = cragM(_e584, _e585);
-    cg = ((1f - _e580) * smoothstep(0.35f, 0.65f, _e586));
-    let _e590 = a_9;
-    let _e597 = x_18;
-    let _e600 = voronoi((_e597 * 2.3f));
-    let _e608 = cg;
-    a_9 = mix(_e590, (vec3<f32>(0.35f, 0.335f, 0.315f) * (0.75f + (0.5f * fract((_e600.y * 3.7f))))), vec3(_e608));
-    let _e611 = a_9;
-    (*alb) = _e611;
-    let _e612 = onB;
-    let _e613 = onS;
-    let _e616 = under;
-    let _e619 = cg;
-    if (max((max(_e612, _e613) * (1f - _e616)), _e619) > 0.5f) {
+    let _e470 = local_5;
+    let _e475 = gv;
+    grit = (_e470 * (0.55f + (0.45f * smoothstep(0.6f, 0.3f, _e475.x))));
+    let _e482 = a_9;
+    let _e483 = grit;
+    let _e484 = dry;
+    a_9 = mix(_e482, _e483, vec3(_e484));
+    let _e487 = dry;
+    let _e490 = up_4;
+    let _e492 = x_18;
+    let _e496 = fbm((_e492 * 2.1f), 3i);
+    soil = (_e487 * smoothstep(0.55f, 1.1f, (_e490 + (0.5f * (_e496 - 0.45f)))));
+    let _e504 = a_9;
+    let _e513 = x_18;
+    let _e516 = noise((_e513 * 40f));
+    let _e519 = soil;
+    a_9 = mix(_e504, mix(vec3<f32>(0.13f, 0.088f, 0.052f), vec3<f32>(0.075f, 0.05f, 0.032f), vec3(_e516)), vec3(_e519));
+    let _e523 = onB;
+    let _e527 = x_18;
+    let _e528 = up_4;
+    let _e529 = cragM(_e527, _e528);
+    cg = ((1f - _e523) * smoothstep(0.35f, 0.65f, _e529));
+    let _e533 = a_9;
+    let _e540 = x_18;
+    let _e543 = voronoi((_e540 * 2.3f));
+    let _e551 = cg;
+    a_9 = mix(_e533, (vec3<f32>(0.35f, 0.335f, 0.315f) * (0.75f + (0.5f * fract((_e543.y * 3.7f))))), vec3(_e551));
+    let _e554 = a_9;
+    (*alb) = _e554;
+    let _e556 = onB;
+    let _e558 = up_4;
+    let _e562 = x_18;
+    let _e564 = lipX(_e562.y);
+    let _e567 = x_18;
+    let _e571 = x_18;
+    let _e573 = x_18;
+    let _e575 = lipX(_e573.y);
+    let _e581 = p_25;
+    wall = (((((1f - _e556) * step(_e558, 0.05f)) * step((_e564 - 0.12f), _e567.x)) * step(_e571.x, (_e575 + 0.62f))) * step(0.02f, _e581.y));
+    let _e586 = onB;
+    let _e587 = onS;
+    let _e590 = under;
+    let _e593 = cg;
+    let _e595 = wall;
+    if (max(max((max(_e586, _e587) * (1f - _e590)), _e593), _e595) > 0.5f) {
         local_6 = 0.2f;
     } else {
         local_6 = 0.6f;
     }
-    let _e626 = local_6;
-    (*rough) = _e626;
-    let _e627 = x_18;
-    let _e631 = fbmd((_e627 * 30f), 3i);
-    g_3 = _e631;
-    let _e633 = n_7;
-    let _e634 = g_3;
-    let _e638 = g_3;
-    (*nd) = normalize((_e633 + (vec3<f32>(-(_e634.y), 0f, -(_e638.z)) * 0.02f)));
+    let _e602 = local_6;
+    (*rough) = _e602;
+    let _e603 = x_18;
+    let _e607 = fbmd((_e603 * 30f), 3i);
+    g_3 = _e607;
+    let _e609 = n_7;
+    let _e610 = g_3;
+    let _e614 = g_3;
+    (*nd) = normalize((_e609 + (vec3<f32>(-(_e610.y), 0f, -(_e614.z)) * 0.02f)));
     return;
 }
 

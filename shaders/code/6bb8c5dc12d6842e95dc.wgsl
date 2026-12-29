@@ -18,16 +18,11 @@ struct UB {
     uWatS: vec3<f32>,
     uWatC: vec3<f32>,
     uCan: vec4<f32>,
-    uPq: vec4<f32>,
-    uPr: vec4<f32>,
-    uPt: vec4<f32>,
-    uShutter: f32,
-    uDropA: f32,
-    uClr: f32,
 }
 
 struct FragmentOutput {
     @location(0) o: vec4<f32>,
+    @builtin(frag_depth) gl_FragDepth: f32,
 }
 
 const ROT: mat2x2<f32> = mat2x2<f32>(vec2<f32>(0.8f, 0.6f), vec2<f32>(-0.6f, 0.8f));
@@ -47,14 +42,10 @@ var uSky0_s: sampler;
 var uSkyB: texture_2d<f32>;
 @group(1) @binding(7) 
 var uSkyB_s: sampler;
-var<private> gAmb: vec3<f32> = vec3<f32>(0.3f, 0.38f, 0.48f);
 var<private> gSkyR: f32 = 0.002f;
-var<private> gSun: f32 = 1f;
-var<private> vQ_1: vec2<f32>;
-var<private> vLen_1: f32;
-var<private> vA_1: vec4<f32>;
-var<private> vD_1: f32;
+var<private> vUV_1: vec2<f32>;
 var<private> o: vec4<f32>;
+var<private> gl_FragDepth: f32;
 
 fn hash12_(p: vec2<f32>) -> f32 {
     var p_1: vec2<f32>;
@@ -661,82 +652,59 @@ fn sSky(d_7: vec3<f32>, a_3: f32) -> vec3<f32> {
             let _e17 = global.uLt;
             c_4 = ((_e14 * 1.5f) * _e17.z);
             let _e21 = c_4;
-            let _e23 = c_4;
-            let _e25 = c_4;
-            let _e27 = c_4;
-            return (_e21 / vec3((1f + (max(_e23.x, max(_e25.y, _e27.z)) / 6f))));
+            let _e22 = c_4;
+            c_4 = mix(_e21, (dot(_e22, vec3<f32>(0.3f, 0.6f, 0.1f)) * vec3<f32>(0.86f, 1.02f, 0.98f)), vec3(0.92f));
+            let _e36 = c_4;
+            let _e38 = c_4;
+            let _e40 = c_4;
+            let _e42 = c_4;
+            return (_e36 / vec3((1f + (max(_e38.x, max(_e40.y, _e42.z)) / 6f))));
         }
     }
-    let _e36 = d_8;
-    let _e37 = skyColor(_e36);
-    return _e37;
+    let _e51 = d_8;
+    let _e52 = skyColor(_e51);
+    return _e52;
 }
 
 fn main_1() {
-    var x_4: f32;
+    var q_1: vec2<f32>;
     var r2_: f32;
-    var a_5: f32;
-    var local_8: f32;
-    var ln: f32;
-    var c_5: vec3<f32>;
+    var local_8: vec3<f32>;
+    var d_9: vec3<f32>;
 
-    let _e16 = vQ_1;
-    let _e19 = vLen_1;
-    x_4 = max((abs(_e16.x) - _e19), 0f);
-    let _e24 = x_4;
-    let _e25 = x_4;
-    let _e27 = vQ_1;
-    let _e29 = vQ_1;
-    r2_ = ((_e24 * _e25) + (_e27.y * _e29.y));
-    let _e34 = r2_;
-    if (_e34 > 1f) {
-        discard;
-    }
-    let _e37 = vA_1;
-    let _e40 = r2_;
-    a_5 = (_e37.x * (1f - _e40));
-    let _e44 = global.uClr;
-    if (_e44 > 0f) {
-        let _e48 = vQ_1;
-        let _e53 = vQ_1;
-        local_8 = exp(((-14f * (_e48.y - 0.3f)) * (_e53.y - 0.3f)));
+    let _e3 = vUV_1;
+    q_1 = ((_e3 * 2f) - vec2(1f));
+    let _e10 = q_1;
+    let _e11 = q_1;
+    r2_ = dot(_e10, _e11);
+    let _e14 = r2_;
+    if (_e14 < 1f) {
+        let _e17 = q_1;
+        let _e20 = r2_;
+        let _e23 = q_1;
+        local_8 = vec3<f32>(_e17.x, sqrt((1f - _e20)), _e23.y);
     } else {
-        local_8 = 1f;
+        let _e26 = q_1;
+        let _e29 = q_1;
+        let _e32 = r2_;
+        local_8 = (vec3<f32>(_e26.x, 0f, _e29.y) / vec3(sqrt(_e32)));
     }
-    let _e61 = local_8;
-    ln = _e61;
-    let _e63 = a_5;
-    let _e67 = ln;
-    let _e70 = global.uClr;
-    a_5 = (_e63 * mix(1f, (0.3f + (0.9f * _e67)), _e70));
-    let _e73 = gAmb;
-    let _e74 = global.uAmbT;
-    let _e76 = global.uLt;
-    let _e81 = global.uSunT;
-    let _e83 = global.uLt;
-    let _e86 = gSun;
-    let _e95 = gSkyR;
-    let _e96 = sSky(vec3<f32>(0f, 1f, 0f), _e95);
-    c_5 = (((((_e73 * _e74) * _e76.y) * 1.1f) + ((((SUN0_ * _e81) * _e83.x) * _e86) * 0.22f)) + (_e96 * 0.15f));
-    let _e101 = c_5;
-    let _e105 = ln;
-    let _e108 = global.uClr;
-    c_5 = (_e101 * mix(1f, (0.55f + (0.9f * _e105)), _e108));
-    let _e111 = c_5;
-    let _e112 = a_5;
-    let _e113 = (_e111 * _e112);
-    let _e114 = a_5;
-    o = vec4<f32>(_e113.x, _e113.y, _e113.z, _e114);
+    let _e37 = local_8;
+    d_9 = _e37;
+    gSkyR = 0.004f;
+    let _e40 = d_9;
+    let _e41 = gSkyR;
+    let _e42 = sSky(_e40, _e41);
+    o = vec4<f32>(_e42.x, _e42.y, _e42.z, 54f);
+    gl_FragDepth = 1f;
     return;
 }
 
 @fragment 
-fn main(@location(0) vQ: vec2<f32>, @location(1) vLen: f32, @location(2) vA: vec4<f32>, @location(3) vD: f32) -> FragmentOutput {
-    vQ_1 = vQ;
-    vLen_1 = vLen;
-    vA_1 = vA;
-    vD_1 = vD;
+fn main(@location(0) vUV: vec2<f32>) -> FragmentOutput {
+    vUV_1 = vUV;
     main_1();
-    let _e9 = o;
-    return FragmentOutput(_e9);
+    let _e3 = o;
+    let _e5 = gl_FragDepth;
+    return FragmentOutput(_e3, _e5);
 }

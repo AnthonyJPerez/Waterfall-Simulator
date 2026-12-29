@@ -1836,6 +1836,70 @@ fn poolBed(p_22: vec2<f32>, id_4: ptr<function, f32>, ed: ptr<function, f32>) ->
     return _e89;
 }
 
+fn block(w: vec2<f32>, k_1: f32, s_5: f32, some: f32) -> vec3<f32> {
+    var w_1: vec2<f32>;
+    var k_2: f32;
+    var s_6: f32;
+    var some_1: f32;
+    var q_8: vec2<f32>;
+    var j_2: f32;
+    var i_18: vec2<f32>;
+    var f_4: vec2<f32>;
+    var h_5: vec2<f32>;
+    var g_3: vec2<f32>;
+    var e: f32;
+
+    w_1 = w;
+    k_2 = k_1;
+    s_6 = s_5;
+    some_1 = some;
+    let _e15 = w_1;
+    let _e17 = k_2;
+    q_8 = ((mat2x2<f32>(vec2<f32>(0.8f, 0.6f), vec2<f32>(-0.6f, 0.8f)) * _e15) * _e17);
+    let _e20 = q_8;
+    j_2 = floor(_e20.y);
+    let _e25 = q_8;
+    let _e28 = j_2;
+    let _e29 = s_6;
+    let _e31 = hash12_(vec2<f32>(_e28, _e29));
+    q_8.x = (_e25.x + (5f * _e31));
+    let _e34 = q_8;
+    let _e37 = j_2;
+    i_18 = vec2<f32>(floor(_e34.x), _e37);
+    let _e40 = q_8;
+    let _e41 = i_18;
+    f_4 = ((_e40 - _e41) - vec2(0.5f));
+    let _e47 = i_18;
+    let _e48 = s_6;
+    let _e53 = hash22_((_e47 + vec2((_e48 * 7f))));
+    h_5 = _e53;
+    let _e55 = i_18;
+    let _e56 = s_6;
+    let _e64 = hash22_(((_e55 + vec2((_e56 * 13f))) + vec2(3f)));
+    g_3 = _e64;
+    let _e66 = f_4;
+    let _e68 = h_5;
+    f_4 = abs((_e66 + (0.18f * (_e68 - vec2(0.5f)))));
+    let _e76 = f_4;
+    let _e80 = f_4;
+    let _e85 = g_3;
+    let _e92 = g_3;
+    let _e95 = f_4;
+    let _e97 = f_4;
+    e = (min((0.46f - _e76.x), ((0.46f - _e80.y) * (0.8f + (0.4f * _e85.y)))) - ((0.1f * _e92.x) * (_e95.x + _e97.y)));
+    let _e105 = h_5;
+    let _e109 = e;
+    let _e117 = q_8;
+    let _e118 = i_18;
+    let _e123 = g_3;
+    let _e130 = e;
+    let _e134 = h_5;
+    let _e138 = e;
+    let _e142 = some_1;
+    let _e144 = h_5;
+    return (vec3<f32>((((0.35f + (0.65f * _e105.x)) * clamp((_e109 * 7f), 0f, 1f)) + ((0.9f * dot(((_e117 - _e118) - vec2(0.5f)), (_e123 - vec2(0.5f)))) * step(0f, _e130))), _e134.y, smoothstep(0f, 0.03f, _e138)) * step((1f - _e142), fract((_e144.y * 7.3f))));
+}
+
 fn cragM(p_24: vec2<f32>, up_2: f32) -> f32 {
     var p_25: vec2<f32>;
     var up_3: f32;
@@ -1852,9 +1916,7 @@ fn crag(p_26: vec2<f32>, up_4: f32) -> f32 {
     var p_27: vec2<f32>;
     var up_5: f32;
     var m_2: f32;
-    var w: vec2<f32>;
-    var v_5: vec3<f32>;
-    var u_1: vec3<f32>;
+    var w_2: vec2<f32>;
 
     p_27 = p_26;
     up_5 = up_4;
@@ -1868,22 +1930,16 @@ fn crag(p_26: vec2<f32>, up_4: f32) -> f32 {
     }
     let _e12 = p_27;
     let _e14 = p_27;
-    let _e17 = noise((_e14 * 3.1f));
+    let _e17 = noise((_e14 * 2.1f));
     let _e18 = p_27;
-    let _e24 = noise(((_e18 * 3.1f) + vec2(9f)));
-    w = (_e12 + (0.1f * (vec2<f32>(_e17, _e24) - vec2(0.5f))));
-    let _e32 = w;
-    let _e35 = voronoi((_e32 * 2.3f));
-    v_5 = _e35;
-    let _e37 = w;
-    let _e43 = voronoi(((_e37 * 5.9f) + vec2(4f)));
-    u_1 = _e43;
-    let _e45 = m_2;
-    let _e48 = v_5;
-    let _e56 = v_5;
-    let _e62 = u_1;
-    let _e70 = u_1;
-    return (_e45 * ((0.1f + ((0.26f * fract((_e48.y * 7.3f))) * smoothstep(0f, 0.1f, _e56.z))) + ((0.1f * fract((_e62.y * 5.1f))) * smoothstep(0f, 0.12f, _e70.z))));
+    let _e24 = noise(((_e18 * 2.1f) + vec2(9f)));
+    w_2 = (_e12 + (0.16f * (vec2<f32>(_e17, _e24) - vec2(0.5f))));
+    let _e32 = m_2;
+    let _e35 = w_2;
+    let _e39 = block(_e35, 1.35f, 5f, 0.92f);
+    let _e43 = w_2;
+    let _e51 = block((_e43.yx + vec2(0.37f)), 3.1f, 6f, 0.75f);
+    return (_e32 * (0.04f + max((0.23f * _e39.x), (0.12f * _e51.x))));
 }
 
 fn genTerrain(p_28: vec2<f32>) -> f32 {
@@ -1902,7 +1958,7 @@ fn genTerrain(p_28: vec2<f32>) -> f32 {
     var hs: f32;
     var face: f32;
     var side: f32;
-    var h_5: f32;
+    var h_6: f32;
     var far: f32;
     var top_1: f32;
     var hill: f32;
@@ -2005,18 +2061,18 @@ fn genTerrain(p_28: vec2<f32>) -> f32 {
     let _e301 = face;
     let _e302 = side;
     let _e305 = up_6;
-    h_5 = mix(_e301, _e302, smoothstep(-0.06f, 0.08f, _e305));
-    let _e309 = h_5;
+    h_6 = mix(_e301, _e302, smoothstep(-0.06f, 0.08f, _e305));
+    let _e309 = h_6;
     let _e310 = p_29;
     let _e311 = up_6;
     let _e312 = scree(_e310, _e311, (&ls));
     let _e314 = x_18;
     let _e317 = up_6;
-    h_5 = (_e309 + (_e312 * step(4.3f, (_e314 + (3f * step(0f, _e317))))));
-    let _e324 = h_5;
+    h_6 = (_e309 + (_e312 * step(4.3f, (_e314 + (3f * step(0f, _e317))))));
+    let _e324 = h_6;
     let _e325 = p_29;
     let _e326 = fallRock(_e325, (&id_5));
-    h_5 = max(_e324, _e326);
+    h_6 = max(_e324, _e326);
     let _e330 = z_7;
     let _e332 = x_18;
     let _e338 = fbm(vec2<f32>((_e332 * 0.8f), 3f), 3i);
@@ -2029,28 +2085,28 @@ fn genTerrain(p_28: vec2<f32>) -> f32 {
     let _e370 = p_29;
     let _e377 = fbm(((_e370 * 2.6f) + vec2(9f)), 3i);
     top_1 = ((0.35f * _e367) + (0.22f * _e377));
-    let _e381 = h_5;
-    let _e382 = h_5;
+    let _e381 = h_6;
+    let _e382 = h_6;
     let _e387 = x_18;
     let _e392 = far;
     let _e395 = top_1;
     let _e400 = far;
-    h_5 = mix(_e381, max(_e382, (((0.42f + (0.5f * smoothstep(5f, 3f, _e387))) + (0.45f * _e392)) + _e395)), smoothstep(0f, 0.3f, _e400));
+    h_6 = mix(_e381, max(_e382, (((0.42f + (0.5f * smoothstep(5f, 3f, _e387))) + (0.45f * _e392)) + _e395)), smoothstep(0f, 0.3f, _e400));
     let _e405 = x_18;
     let _e410 = z_7;
     let _e414 = z_7;
     hill = (smoothstep(0.5f, 0f, _e405) * (1f - (smoothstep(1.3f, 1.6f, _e410) * smoothstep(4.7f, 4.4f, _e414))));
-    let _e420 = h_5;
-    let _e421 = h_5;
+    let _e420 = h_6;
+    let _e421 = h_6;
     let _e423 = top_1;
     let _e428 = hill;
-    h_5 = mix(_e420, max(_e421, (1.3f + _e423)), smoothstep(0f, 0.3f, _e428));
-    let _e431 = h_5;
+    h_6 = mix(_e420, max(_e421, (1.3f + _e423)), smoothstep(0f, 0.3f, _e428));
+    let _e431 = h_6;
     let _e432 = p_29;
     let _e433 = up_6;
     let _e434 = crag(_e432, _e433);
-    h_5 = (_e431 + _e434);
-    let _e436 = h_5;
+    h_6 = (_e431 + _e434);
+    let _e436 = h_6;
     return _e436;
 }
 

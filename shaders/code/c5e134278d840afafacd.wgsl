@@ -1028,11 +1028,11 @@ fn main_1() {
                     let _e590 = k_2;
                     let _e591 = l;
                     let _e592 = textureSampleLevel(uMRk, uMRk_s, _e590, _e591);
-                    e = _e592.xyz;
+                    e = _e592.xxx;
                     let _e595 = k_2;
                     let _e601 = l;
                     let _e606 = textureSampleLevel(uMRk, uMRk_s, ((_e595 * 0.17f) + vec2(0.37f)), max((_e601 - 2f), 0f));
-                    f_2 = _e606.xyz;
+                    f_2 = _e606.xxx;
                     let _e609 = c_9;
                     let _e610 = w_1;
                     let _e613 = e;
