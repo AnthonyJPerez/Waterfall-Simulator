@@ -1032,6 +1032,10 @@ notched. In still water levels none of these faults show.
   water in drops of a few millimetres can't be seen from 4 m. They fly at every angle up to nearly upright.
 - **A rock that is dropped wets from below** (`K.wmC` 1.5 m/s; 0 as before): water climbs dry stone at that speed, where the top of the boulder went from dry to dark between two pictures. What the splash rains on the stones round it darkens them in spots, most
   within 3.5 radii.
+- **Water over a drowned boulder clung to its back like wet cloth** (gravel stream at 2640 L/s, `window.FALLS_ALL` = 0 before the page loads as before): the gravel stream and Spring pool were built without falling water, because at their usual flow
+  nothing falls there. So no edge could let go of the water, whatever came over it: a flood, or a dam laid by hand. All ten scenes have it now, and one rule decides where water leaves the ground. In Spring pool the 13 cm between the two stones
+  of the outflow are a clear strand with white threads that ends in a small white patch, as in film 2774017, where a marbled jelly stood before.
+  Water is conserved: two seconds into the flood 430.2 L had left the ground, 381.1 had landed, 39.6 were in the air, 7.0 waited at an edge and 2.4 had come back.
 
 ## Plants beside the water
 

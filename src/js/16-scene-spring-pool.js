@@ -5,6 +5,7 @@
 // Scene-only: its own terrain, sources and material. No shared code is changed by this block.
 import { CK } from './07-creek-kit.js';
 import { Landscape } from './04-landscape.js';
+import { Pour } from './08-particles.js';
 import { SCENES } from './09-scene-forest-creek.js';
 (function () {
   const glsl = `
@@ -201,16 +202,21 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
     {c: [0.34, 0.33, 0.29], p: [[1.955, 1.15, 0.64, 0.049], [1.9, 0.98, 0.84, 0.047], [1.83, 0.8, 1.06, 0.045], [1.74, 0.64, 1.29, 0.042], [1.64, 0.53, 1.5, 0.039], [1.55, 0.46, 1.68, 0.036], [1.47, 0.39, 1.84, 0.032]]},
     {c: [0.34, 0.33, 0.29], p: [[1.85, 0.85, 1.0, 0.021], [1.9, 0.8, 1.14, 0.019], [2.0, 0.74, 1.26, 0.016], [2.07, 0.64, 1.36, 0.013]]},
   ];
-  let L = null;
+  let L = null, P = null, POURCFG = null;
   // (v63) the playable unloads the scene (its Landscape destroyed): the module lets go of it, so that a later visit
   // builds the scene again
-  function release() { L = null; }
+  function release() { L = null; P = null; POURCFG = null; }
   function setup() {
     if (L) return;
     const lo = window.LOWRES && !window.SHARP2K && !window.SHARP;
     L = Landscape({ fluxDamp: 0.999, mann: 0.03, momN: 2, domain: [4, 3], terrRes: lo ? [1024, 768] : [2048, 1536], simRes: [480, 360], dt: 0.0018, springs: { at: [[1.45, 1.28], [1.98, 1.72], [1.32, 1.82]], r: 0.05, z: 0.55, size: [1.7, 1.3, 1], q: 0.0015 }, glsl }); // (springs: where the vents are, ventP above, their radius, the water over them, how much wider the sand boils (for its looks) and their flow in m^3/s at the normal setting)
     L.simulate(window.WARM ?? 10, 0.0018);
-    window.LIVE_SCENE = { L, P: null };
+    // ((v139) falling water here too, see the gravel stream: the outflow falls 13 cm between its two stones. window.FALLS_ALL = 0: as before, none)
+    POURCFG = () => ({ impactV: [0.7, 2.2, 1.2], res: window.LOWRES ? [128, 128] : [384, 384], emitBox: [0.2, 0.2, 3.8, 2.8], defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.0 },
+      look: { fluidR: 0.006, dropA: 0.3, dropShutter: 1 / 120 } });
+    P = window.NOPART || window.FALLS_ALL === 0 ? null : Pour(L, POURCFG());
+    window.LIVE_SCENE = { L, P };
+    if (P) { window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(1.0, 1 / 120); return 'ok'; }; P.simulate(1.0, 1 / 120); }
   }
   SCENES.springWide = { setup, release, wood: WOOD.map(o => ['root', o.p[0][0], o.p[0][2], 1, 0, o, 0, 1e-6]) };
 })();
