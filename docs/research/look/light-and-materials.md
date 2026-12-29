@@ -1155,6 +1155,21 @@ Every scene's first view was laid beside its film, and the worst parts were cure
   pictures: chosen from the old one alone, water that moved makes the gain look three times as large.
 - **Beside films.** Light at the darkest 5 hundredths as a share of the middle dot ([shade.py](../scripts/light/shade.py)), film and ours: Small creek 0.09, 0.07; Rock shoals 0.16, 0.17; Gravel stream 0.15, 0.20; Forest creek 0.05, 0.08; Garden falls 0.09, 0.18;
   Dribbly stream 0.09, 0.30. The shade in the last two is paler than in their films with either light, so the cause is elsewhere (not looked into).
+- **On a graphics card.** No measurable cost, at 720 x 1388 and at 1920 x 1080, with the view still or turning, nor after a change of flow; opening Ledge falls took 10.2 seconds with it and 10.1 without. No blotches, edges or flicker. Side by side it is
+  plain to see only in Forest creek (shade +19%), then Garden falls (+13%) and Small creek (+8%); Ledge falls, Rock slide's darkest places, Dribbly stream and Rock shoals gain 1 to 2%.
+- **Is it too weak there? No.** For 900 shaded dots of the ground in view, the light from the map beside an exact sum over 256 rays with short steps from the same sources:
+
+  | Scene | Share of the shade's light that is bounced | Map against the exact sum | Shade against the old light, drawn | The same with the exact sum |
+  |---|---|---|---|---|
+  | Rock shoals | 6% | 0.91 | -2% | -1% |
+  | Dribbly stream | 6% | 1.02 | +1% | +1% |
+  | Ledge falls | 9% | 0.81 | +2% | +5% |
+  | Forest creek | 16% | 1.12 | +9% | +7% |
+
+  These scenes lie open to the sky, which gives the shade nearly all its light, and the old even guess was about right in amount. Their shade is not too dark beside film either (Rock shoals 0.17 against 0.16; Ledge falls 0.09, 0.06; Dribbly stream 0.30, 0.09). So the strength stays at 1.
+- **The map's stone is paler than the drawn stone.** The ground's shader draws all stone at 0.62 of its colour map (the old stone's tone) and wet stone at about 0.57 of that; the map does neither. Dry ground in Ledge falls: 0.145 in the map, 0.078 drawn; Forest creek about 0.12
+  and 0.04. The light that falls on both agrees within a tenth. The map was left as it is, because it is the one near real ground: our scans have 0.143 (creek gravel), 0.106 (moss) and 0.065 (forest floor). What light a hollow gets back depends on what real stone sends out; the drawn stone's
+  darker tone is made up for by the exposure. Taken from the drawn colour, the bounced light would be about half as strong. Wet stone (an eighth to a sixth of the ground in view) is the one part where the map is too bright.
 - **Off:** `bl` 0 (`window.BOUNCE = 0` before the page loads: the maps are not made either).
 
 ### Cracks that are not black (v139)
