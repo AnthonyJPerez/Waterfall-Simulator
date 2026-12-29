@@ -742,6 +742,18 @@ water take 16, 39 and 44 % of its middle and 38, 42 and 20 % lower down.
   in the next. Two sizes of ripple, one turned against the other, stronger and weaker over patches seven waves wide, do that.
 - **Look at a pool from where the sun is mirrored,** 46 degrees down and towards the sun: that is where such faults show.
 
+### From near, a wave flashes by itself (v134)
+
+The sun's flashes come from two sources. Waves large enough to draw flash along their crests, in long bent lines (`glt`). For
+those too small to draw, only the share that happens to mirror the sun is worked out, in grains of 5.5 mm (`spk`), and where
+that works the drawn flashes are taken away. Seen from two metres a grain is several dots of the picture wide, and the gravel
+stream's front pool looked strewn with chopped straw. With `K.spk` at 0 the same water, near by, looked more like film
+1215761. So it goes by what a dot of the picture covers: under 1.2 mm of water only drawn waves flash, over 3 mm the
+statistics alone, blended between (`K.spkN` [0.0012, 0.003]; [0, 0] = as before).
+
+Grains of one size also look strewn in fast water. The finest waves come in two sizes now, 5.5 and 14 mm, stronger and weaker
+in patches at every speed and not only in still pools (`K.spkB` 2.6; 0 = as before).
+
 ### Forest creek stands in open shade (v133)
 
 On the owner's film of the creek between ferns hardly any sun reaches the ground. Steep water is 120, 140, 126, wet stones are brown and grey, and nothing is blue but the white in the front drop (124, 130, 134).
