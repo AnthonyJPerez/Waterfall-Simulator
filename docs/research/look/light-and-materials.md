@@ -803,6 +803,10 @@ The gravel stream's riffle had the right shares of white, grey and clear beside 
 - Since v134 one drop carries the water of several where hundreds left the same cell. Drawn as wide as before, Desk fountain's threads came out a seventh thinner and dimmer at 0.56 L/s (12.7 dots against 15.0). A drop now tells the drawing how much it carries, and is
   drawn wider by `K.crw` for each half doubling (0: as before).
 
+### The wet sheen, cheaper (v135)
+
+While the view turned in Small creek, v134's rain and sheen took 0.11 ms of a PC's 1.88. Under rain the sheen no longer reads the sky's picture, which it threw away anyway, and the film's ripples lean by the slope of one noise instead of three noises (times 0.52, for the same spread).
+
 ### Straight dark bars on wet rock (v132)
 
 Under Rock slide's back slab dark wet streaks stood side by side like the teeth of a comb, 70 dots high and evenly spaced. How high the water has wetted a place is kept for each cell of the water's grid, seen from above. An upright face stands over a
