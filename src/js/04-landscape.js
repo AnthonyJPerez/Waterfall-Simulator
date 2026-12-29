@@ -309,20 +309,23 @@ void main(){ vec2 M=vec2(textureSize(uE,0)), p=vUV*M-0.5, i=floor(p), f=p-i, m=v
   const earthOp = op => { if (!EAR) return; const pile = op[0] === 'p'; if (!pile && !eaOn) return; const m = pile ? 1 : op[0] === 'k' ? 2 : op[0] === 'd' ? op[4] < 0 ? 3 : 4 : 0; if (!m) return;
     if (!eaA) { const t = () => E.tex(SW, SH, { fmt: 'rgba32f', nearest: true }); eaA = t(); eaB = t(); eaQ = t(); eaS = E.tex(16, 16, { fmt: 'rgba32f', nearest: true }); }
     if (!eaBd) eaBd = E.tex(SW, SH, { fmt: 'r32f' }); if (!eaOn) { E.clear(eaA); eaOn = true; }
-    E.pass(pEaO, { uE: eaA, uBrush: [op[1], op[2], op[3], op[4]], uDomain: cfg.domain, uM: m }, eaB); const t = eaA; eaA = eaB; eaB = t; if (pile) eaNew = 120; if (m === 1 || m === 3) L.earthAt = L.time; };
+    E.pass(pEaO, { uE: eaA, uBrush: [op[1], op[2], op[3], op[4]], uDomain: cfg.domain, uM: m }, eaB); const t = eaA; eaA = eaB; eaB = t; if (pile) { eaNew = 120; eaHeap++; eaCalm = false; } if (m === 1 || m === 3) L.earthAt = L.time; };
   const earthTake = k => { E.pass(pEaT, { uE: eaA, uFine: L.terr, uEb: [k, 0, 0, 0] }, L.terr2); let t = L.terr; L.terr = L.terr2; L.terr2 = t; E.pass(pEaZ, { uE: eaA, uEb: [k, 0, 0, 0] }, eaB); t = eaA; eaA = eaB; eaB = t; L.terrVer = (L.terrVer || 0) + 1; };
   // ((v138) Earth that washes out or slides was shown in steps of 3 mm or more, half a second apart, which made a breaking dam look like a film with pictures left out. Now each picture takes over a share of what
   // waits, a seventh of a second's worth, as long as that shows (eaP: the most that waits anywhere, metres; eaBox: where), and light and colour are made anew only there. At the end the whole ground once.
-  // window.EARTH_EASE = 0: in steps, as before)
-  let eaP = 0, eaBox = null, eaWas = null, eaLag = 0; const EASE = window.EARTH_EASE !== 0;
+  // window.EARTH_EASE = 0: in steps, as before.
+  // ((v139) Each such picture has the ground painted anew. What is less than a fifth of a millimetre nobody sees, so it waits for a later picture, a tenth of a second at most (eaWait). And after a heap the ground counted as sliding for
+  // 1.6 seconds, whether it slid or not: now only until a reading from after the last of the heap (eaHeap) says that nothing more comes down (eaCalm). window.EARTH_EYE: the fifth of a millimetre, in metres; 0: every
+  // picture, for the whole 1.6 seconds)
+  let eaP = 0, eaBox = null, eaWas = null, eaLag = 0, eaWait = 0, eaHeap = 0, eaCalm = false; const EASE = window.EARTH_EASE !== 0, EYE = window.EARTH_EYE ?? 2e-4;
   const earthLook = () => { eaDue = false; eaAge = 0; eaP = 0; eaBox = eaWas = null; earthTake(1); L.rebake(true); };
   const earthEase = dt => { if (!eaOn) { eaP = 0; eaLag = 0; return; } if (!eaBox) return; const rt = dt * Math.sqrt(eaU); if (eaP < 4e-4) { if (eaLag > 0 && (eaLag -= rt) <= 0) earthLook(); return; }
-    const k = 1 - Math.exp(-rt / 0.15), was = L.terrVer || 0; eaP *= 1 - k; earthTake(k); L.rebake(true, eaBox); movedAt(was, eaBox); eaLag = 1; };
+    eaWait += rt; const k = 1 - Math.exp(-eaWait / 0.15), was = L.terrVer || 0; if (k * eaP < EYE && eaWait < 0.1) return; eaWait = 0; eaP *= 1 - k; earthTake(k); L.rebake(true, eaBox); movedAt(was, eaBox); eaLag = 1; };
   // what was just heaped up comes to rest: 75 rounds a second for a second and a half, a few in each picture, so that a heap slides under the hand and not in jerks
   const earthSlide = dt => { if (!eaOn || !(eaNew > 0)) return; const n = Math.max(1, Math.min(6, Math.round(dt * Math.sqrt(eaU) * 75))), d = EAR[0]; eaNew -= n;
     const U = { uS: L.state.a, uB: L.simB, uQ: eaQ, uEa: [eaU, 0, 1 / (1.65 * 9.81 * d), 0], uEb: [cfg.domain[0] * eaU / SW, EAR[1], EAR[2], 0], uDomain: cfg.domain };
     for (let i = 0; i < n; i++) { E.pass(pEaM, Object.assign({ uE: eaA, uM: i ? 2 : 3 }, U), eaB); const t = eaA; eaA = eaB; eaB = t; }
-    E.pass(pEaB, { uE: eaA, uB: L.simB }, eaBd); E.copy(eaBd, L.simB); eaP = Math.max(eaP, 1e-3); };
+    E.pass(pEaB, { uE: eaA, uB: L.simB }, eaBd); E.copy(eaBd, L.simB); if (!eaCalm || !EYE) eaP = Math.max(eaP, 1e-3); };
   // after the water's steps; dt: the solver's time
   const earthTick = dt => { if (L.onWork) L.onWork(); earthFlow(dt); if (EASE) { earthSlide(dt); earthEase(dt); } };
   const earthFlow = dt => { if (!eaOn) return; eaT += dt * Math.sqrt(eaU); if (eaT < 0.2) return; const n = Math.min(3, Math.ceil(eaT / 0.26)), h = Math.min(eaT, 0.75) / n, d = EAR[0], ns = Math.pow(d, 1 / 6) / 21.1; eaAge += eaT; L.earthLen = eaT; eaT = 0;
@@ -331,9 +334,9 @@ void main(){ vec2 M=vec2(textureSize(uE,0)), p=vUV*M-0.5, i=floor(p), f=p-i, m=v
     if (!EASE && eaNew > 0) { eaNew -= 15; for (let i = 0; i < 15; i++) { E.pass(pEaM, Object.assign({ uE: eaA, uQ: eaQ, uM: 2 }, U), eaB); const t = eaA; eaA = eaB; eaB = t; } }
     E.pass(pEaB, { uE: eaA, uB: L.simB }, eaBd); E.copy(eaBd, L.simB);
     if (!EASE && eaDue && eaAge > 0.5) earthLook();
-    if (eaAsk) return; eaAsk = true; E.pass(pEaR, { uE: eaA, uQ: eaQ }, eaS);
+    if (eaAsk) return; eaAsk = true; const heap = eaHeap; E.pass(pEaR, { uE: eaA, uQ: eaQ }, eaS);
     E.read(eaS, 16, 16, b => { eaAsk = false; let top = 0, left = 0; const w = [], mud = [], bx = [16, 16, -1, -1]; for (let i = 0; i < 256; i++) { top = Math.max(top, b[4 * i]); if (b[4 * i] * eaU > 1e-4) { const x = i % 16, z = i >> 4; bx[0] = Math.min(bx[0], x); bx[1] = Math.min(bx[1], z); bx[2] = Math.max(bx[2], x); bx[3] = Math.max(bx[3], z); } left = Math.max(left, b[4 * i + 1]); if (b[4 * i + 2] > 0) w.push([(i % 16 + 0.5) / 16 * cfg.domain[0], ((i >> 4) + 0.5) / 16 * cfg.domain[1], b[4 * i + 2] / h]); if (b[4 * i + 3] > 0) mud.push([(i % 16 + 0.5) / 16 * cfg.domain[0], ((i >> 4) + 0.5) / 16 * cfg.domain[1], b[4 * i + 3]]); }
-      L.earth = { change: top, left, moving: w, mud }; if (L.onEarth) L.onEarth(L.earth); if (top * eaU > 0.003) eaDue = true; if (EASE) { eaP = top * eaU; const c = cfg.domain, d = 0.25; if (bx[2] >= 0) { const n = [(bx[0] - d) / 16 * c[0], (bx[1] - d) / 16 * c[1], (bx[2] + 1 + d) / 16 * c[0], (bx[3] + 1 + d) / 16 * c[1]], o = eaWas || n; eaWas = n; eaBox = n.map((v, i) => i < 2 ? Math.min(v, o[i]) : Math.max(v, o[i])); } } if (left * eaU < 1e-4) { if (top <= 0) eaOn = false; else if (EASE && !(eaLag > 0)) eaLag = 1e-3; } }, () => { eaAsk = false; }); };
+      L.earth = { change: top, left, moving: w, mud }; if (L.onEarth) L.onEarth(L.earth); if (top * eaU > 0.003) eaDue = true; if (EASE) { eaP = top * eaU; if (heap === eaHeap && eaP < 4e-4) eaCalm = true; const c = cfg.domain, d = 0.25; if (bx[2] >= 0) { const n = [(bx[0] - d) / 16 * c[0], (bx[1] - d) / 16 * c[1], (bx[2] + 1 + d) / 16 * c[0], (bx[3] + 1 + d) / 16 * c[1]], o = eaWas || n; eaWas = n; eaBox = n.map((v, i) => i < 2 ? Math.min(v, o[i]) : Math.max(v, o[i])); } } if (left * eaU < 1e-4) { if (top <= 0) eaOn = false; else if (EASE && !(eaLag > 0)) eaLag = 1e-3; } }, () => { eaAsk = false; }); };
   L.earthMap = () => eaOn ? eaA : null;
   // (v64) one edit of the ground, an op (the ground tools' log entries, see the playable's ED): ['d', x, z, r, amt, seed]
   // is the edit L.edit always made (a dug hollow, amt < 0, or a dropped rock, amt > 0); ['p'|'k'|'m', x, z, r, amt, sx,
