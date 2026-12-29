@@ -3837,7 +3837,7 @@ void main(){
         E.pass(WM.pU, { uWm: WM.m.a, uSp: WM.sp, uState: L.state.a, uSimB: L.simB, uRip: wavOn ? S.wv.a : rip0, uSN: [SW, SH], uWk: [rt, K.wmT, K.wmH / wu, wavOn ? K.wv : 0], uWs: [K.wmG / wu, (WM.now < 3 ? 8 : 1) * K.wmS * Math.min(1, 1.13e-4 / (cell * cell)), 20, K.wmR / wu], uSee: eaL() && K.seep > 0 ? [K.seep * rt / wdx / wu, 0.33 * wdx, 0.003 / wu] : [0, 0, 0], uEaT: eaL() ? L.earthMap() : L.state.a, uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow }, WM.m.b);
         WM.m.swap(); }; }
     // ---- ((v103) see patch103wa.js) a dropped rock: SPL.m what it falls into (depth, level, the current), measured before the ground rises
-    const SPL = window.SPLASH === 0 ? null : { t0: -1e9, end: -1e9, x: 0, z: 0, R: 1, U: 1, sd: 0, m: E.tex(2, 1, { fmt: 'rgba32f', nearest: true }), fall: null, NA: window.LOWRES ? 72 : 96, NT: 14, JR: 30, JA: 12, nDc: 1400 }; S.spl = SPL;
+    const SPL = window.SPLASH === 0 ? null : { t0: -1e9, end: -1e9, x: 0, z: 0, R: 1, U: 1, sd: 0, m: E.tex(2, 1, { fmt: 'rgba32f', nearest: true }), fall: null, NA: window.LOWRES ? 112 : 160, NT: 14, JR: 30, JA: 12, nDc: 5000 }; S.spl = SPL;
     if (SPL) { SPL.m.lazy = true;
       /* ((v138) which way the crown finds water to throw: 24 directions, for each the share of the full crown. Over a ledge's edge there is none beside the rock, and the crown hung in the air there as a glass hoop) */
       SPL.ms = E.tex(24, 1, { fmt: 'rgba16f', nearest: true }); SPL.ms.lazy = true;
@@ -3862,11 +3862,15 @@ in vec3 vP, vN, vT; in vec4 vC; out vec4 o; uniform sampler2D uG; uniform float 
 // (what is seen through it, as blurred as the lens will show it beside the water; and a rope of water squeezes a wide view into a narrow one)
 vec3 thru(vec2 p){ ivec2 M=ivec2(uRes)-1; vec4 g=texelFetch(uG,clamp(ivec2(p),ivec2(0),M),0); float r=clamp(abs(1./uDf.x-1./max(g.a,0.05))*uDf.y*uRes.y,0.,uRes.y*0.014)+uCk.y*0.0022*uRes.y; if(r<0.8) return min(g.rgb,vec3(20.)); vec3 c=min(g.rgb,vec3(4.)); for(int i=0;i<10;i++){ float a=2.39996*float(i)+0.4; c+=min(texelFetch(uG,clamp(ivec2(p+r*sqrt((float(i)+0.7)/10.)*vec2(cos(a),sin(a))),ivec2(0),M),0).rgb,vec3(4.)); } return c/11.; }
 void main(){
-  float e=0.44*noise3(vT)+0.32*noise3(vT*2.7+7.)+0.24*noise3(vT*7.3+3.)-vC.x; if(vC.w<0.01||e<0.) discard;
+  float e= vC.x>5. ? lace(vC.x-10.) : 0.44*noise3(vT)+0.32*noise3(vT*2.7+7.)+0.24*noise3(vT*7.3+3.)-vC.x; if(vC.w<0.01||e<0.) discard;
   if(uAl>0.5){ if(e<0.02||vC.w<0.4) discard; o=vec4(0.,0.,0.,length(vP-uEye)); return; }
   vec3 V=normalize(uEye-vP), Ng=normalize(vN); if(dot(Ng,V)<0.) Ng=-Ng;
   vec3 Tq=vT*vec3(1.,1.,mix(1.,0.22,uCk.y)), b=vec3(noise3(Tq*2.3+11.),noise3(Tq*2.3+29.),noise3(Tq*2.3+47.))+mix(0.6,0.35,uCk.y)*vec3(noise3(Tq*6.1+13.),noise3(Tq*6.1+31.),noise3(Tq*6.1+53.))-mix(0.8,0.675,uCk.y), N=normalize(Ng+mix(0.75,0.3,uCk.y)*b); if(dot(N,V)<0.02) N=normalize(N+V*(0.04-dot(N,V)));
   float cv=max(dot(N,V),0.06), rim=1.-smoothstep(0.,0.09,e), F=min(schlick(cv,0.02),mix(1.,0.3,uCk.y)), hp=vC.z*(1.+2.*rim)/max(cv,0.25);
+// a boulder's sheet (vC.x from 10 on): round holes open in it, one to a cell, and grow until only the strings between them are left, which break up in turn (as in the films)
+float lace(float q){ float n=26., b=9., a=9., id=0.; vec2 p=vec2(atan(vT.y,vT.x)/6.28318*n,vT.z*0.75)+0.5*vec2(noise3(vT*0.7+5.),noise3(vT*0.7+23.)), g=floor(p); p-=g;
+  for(int k=0;k<9;k++){ vec2 o=vec2(float(k-(k/3)*3)-1.,float(k/3)-1.), c=g+o; c.x=mod(c.x+n,n); vec2 h=hash22(c+vec2(3.1,57.)); float d=length(o+0.1+0.8*h-p); if(d<a){ b=a; a=d; id=fract(h.x*7.13+h.y); } else if(d<b) b=d; }
+  float w=mix(1.3,0.17,smoothstep(0.,1.,(q-0.2-0.3*id)/0.4)), z=smoothstep(0.65,1.2,q); return q>1.3 ? -1. : w-z*(0.08+0.4*noise3(vT*2.1+9.))-(b-a); }
   if(uLt2.w>0.5){ gSun=sCanopy(vP)*sSun(vP); gAmb=sAmb(vec3(0.,1.,0.))*mix(0.35,1.,sVis2(vP.xz).y); gSkyR=0.06; }
   vec3 tr=exp(-WATER_SIGMA*hp), tc=tr*(1.-F)*mix(1.,0.45+0.55*smoothstep(0.05,0.6,cv),uCk.y), rr=reflect(-V,N); rr.y=abs(rr.y); float al=mix(0.65,0.92,uCk.y); // (al: how much of what is drawn already gives way to the bent picture of what is behind; a solid stream's edges bend light from far aside, and look dark)
   vec3 Nb=N-(1.-uCk.y)*Ng; vec2 off=clamp(-vec2(dot(Nb,uCam[0]),dot(Nb,uCam[1]))*uCk.x,vec2(-60.),vec2(60.)); 
@@ -3882,10 +3886,10 @@ uniform sampler2D uSpM, uSpS, uState, uSimB; uniform vec4 uSp, uSq; // uSq: time
 #define SP_JA ${SPL.JA}
 vec3 spAt(vec3 o0, vec3 w, float t){ float k=0.5*sqrt(UNIT), e=(1.-exp(-k*t))/k; return o0+vec3(w.x*e,(w.y+9.81/k)*e-9.81*t/k,w.z*e); }
 vec4 gM; float gR, gU, gS, gT, gD, gJ, gA, gB, gK; // gK: ((v138) shallow water under a large round stone is squeezed out faster than the stone falls: when it has gone through the depth h, the ring where it touches runs outwards at U sqrt(R / 2h)); what it fell into; the rock's radius and speed; the time a wave takes over it; how long the crown is thrown; the depth in radii, capped
-bool spSet(){ gM=texelFetch(uSpM,ivec2(0),0); gA=texelFetch(uSpM,ivec2(1,0),0).x; gR=uSp.z; gU=uSp.w; gB=smoothstep(0.1,0.4,gR*UNIT); gK=mix(1.,clamp(sqrt(0.5*gR/max(gM.x,1e-4)),1.,1.8),gB); gS=sqrt(gR/9.81); gD=clamp(gM.x/(0.6*gR),0.,1.); gT=mix(0.6,1.2,gD)*gS; gJ=mix(0.8,1.15,smoothstep(0.02,0.12,gR*UNIT)); return gM.x*UNIT>=0.002; }
+bool spSet(){ gM=texelFetch(uSpM,ivec2(0),0); gA=texelFetch(uSpM,ivec2(1,0),0).x; gR=uSp.z; gU=uSp.w; gB=smoothstep(0.1,0.4,gR*UNIT); gK=mix(1.,clamp(sqrt(0.5*gR/max(gM.x,1e-4)),1.,1.5),gB); gS=sqrt(gR/9.81); gD=clamp(gM.x/(0.6*gR),0.,1.); gT=mix(0.6,1.2,gD)*gS; gJ=mix(0.8,1.15,smoothstep(0.02,0.12,gR*UNIT)); return gM.x*UNIT>=0.002; }
 // the crown's speed and start at angle az (one side a little higher than the other; its edge in fingers), x
-vec3 crW(vec2 e, float x, float j, out vec3 o0){ float lf=noise3(vec3(e*1.1+uSq.y*40.,7.3))-0.5, fg=noise3(vec3(e*5.5+uSq.y*40.,3.1))-0.5, f2=noise3(vec3(e*14.+uSq.y*40.,5.7))-0.5;
-  float q=0.4*fg+0.5*f2, sp=gU*mix(0.72,1.,smoothstep(0.02,0.12,gR*UNIT))*gK*(0.97-0.62*x)*(1.+0.2*lf)*(1.+exp(-6.*x)*q/(1.+3.5*abs(q))), el=mix(0.4+0.15*gB+0.4*x,0.95+0.42*x,gD)+j;
+vec3 crW(vec2 e, float x, float j, out vec3 o0){ float lf=noise3(vec3(e*1.1+uSq.y*40.,7.3))-0.5, fg=noise3(vec3(e*5.5+uSq.y*40.,3.1))-0.5, f2=noise3(vec3(e*mix(14.,9.,gB)+uSq.y*40.,5.7))-0.5;
+  float q=0.4*fg+0.5*f2, sp=gU*mix(0.72,1.,smoothstep(0.02,0.12,gR*UNIT))*gK*(0.97-0.62*x)*(1.+0.2*lf)*(1.+exp(-6.*x)*q/(1.+3.5*abs(q))), el=mix(0.4+0.25*gB+0.4*x,0.95+0.2*gB+(0.42-0.17*gB)*x,gD)+j;
   o0=vec3(uSp.xy+e*gR*(0.85+0.75*sqrt(x)),gM.y).xzy; return vec3(e.x*cos(el),sin(el),e.y*cos(el))*sp+0.6*vec3(gM.z,0.,gM.w); }
 float jD(){ return smoothstep(0.35,1.,(gM.x-0.7*uSq.z)/gR)*(1.-smoothstep(0.3,0.7,gA)); } // (a jet needs the hollow to close over the rock, evenly from all sides: not in the froth under a fall)
 `;
@@ -3894,7 +3898,7 @@ out vec3 vP, vN, vT; out vec4 vC; uniform float uJet;
 vec3 crP(float az, float x, float t){ vec3 o0; vec2 e=vec2(cos(az),sin(az)); vec3 w=crW(e,x,0.,o0); return spAt(o0,w,max(t-x*gT,0.)); }
 // how far a rock wall holds this part of the crown back. The rock that was dropped is ground too once it lies still, and reaches to about 1.2 of its own radius: a wall is what stands higher
 // than the water flies at 1.5 radii or farther out. Where it stands at 1.5 already, it is followed inwards to its foot, or to the rock that leans on it
-// ((v138) a boulder's splash: what throws it is thousands of times stronger than the water's skin, so its sheet is torn to white rags and drops as it rises, not a wall of glass like a pebble's. gB: how much of that, from a rock of 25 cm to one of a metre. sect: the share of the crown that way, see SPL.ms)
+// ((v139) a boulder's splash: a clear curtain at first like a pebble's, but what throws it is thousands of times stronger than the water's skin: holes open in it as it rises and grow until only a net of strings is left, which breaks into drops (films of stones thrown into a brook; up to v138 white rags, a flat sheet like torn paper). gB: how much of that, from a rock of 25 cm to one of a metre. sect: the share of the crown that way, see SPL.ms)
 float sect(float az){ float f=fract(az/6.28318+1.)*24.; int i=int(f); return mix(texelFetch(uSpS,ivec2(i%24,0),0).x,texelFetch(uSpS,ivec2((i+1)%24,0),0).x,fract(f)); }
 float held(float az, float x, float t){ vec3 p=crP(az,x,t); vec2 e=vec2(cos(az),sin(az)); float rp=dot(p.xz-uSp.xy,e), hi=max(p.y,gM.y+0.15*gR); if(rp<=1.02*gR) return 0.;
   float r0=1.5*gR, g0=textureLod(uSimB,clamp((uSp.xy+e*r0)/uDomain,0.,1.),0.).r, dr=0.12*gR, rw=1.02*gR; bool near=g0>hi; if(!near) dr=(rp-r0)/8.; if(dr<=0.) return 0.;
@@ -3909,7 +3913,7 @@ void main(){ int id=gl_VertexID/6, k=gl_VertexID-id*6; ivec2 c1=k==0?ivec2(0):k=
     // (column by column, its far side first, so that the near side is laid over it)
     vec2 tc=uEye.xz-uSp.xy; float af=atan(-tc.y,-tc.x), i2=float(i/2+c1.x), az=af+((i/2)*2==i ? 1. : -1.)*i2*6.28318/float(SP_NA), xm=min(1.,t/gT), v=float(j+c1.y)/float(SP_NT), x=xm*v*v*(1.6-0.6*v);
     vec3 p=crP(az,x,t), pa=crP(az+0.05,x,t), px=crP(az,min(x+0.03,1.),t); if(x>0.97) px=2.*p-crP(az,x-0.03,t); vec2 e=vec2(cos(az),sin(az)); float ga=max(t-x*gT,0.)/gT;
-    vN=cross(pa-p,px-p); if(dot(vN,vN)<1e-16) vN=vec3(e.x,0.,e.y); vT=vec3(e*3.4,x*3.6+17.*uSq.y)*mix(1.,2.4,gB); float sc=sect(az);
+    vN=cross(pa-p,px-p); if(dot(vN,vN)<1e-16) vN=vec3(e.x,0.,e.y); vT=vec3(e*3.4,x*3.6+17.*uSq.y)*(gB>0.5 ? 2.4 : 1.); float sc=sect(az);
     // ((v113) a rock wall in the way: the water stops at it (held) and what is left of its throw runs up the stone, about half as far. It went through the wall. Where the wall ends, one part
     // of the crown is stopped and the part next to it flies on: the sheet between them is drawn out over 14 degrees to either side, thins and tears into rags (tear), as its rim does.
     // From one point of the sheet to the next it was a fan of long flat triangles, and with those left out it ended in dead straight cuts)
@@ -3917,7 +3921,8 @@ void main(){ int id=gl_VertexID/6, k=gl_VertexID-id*6; ivec2 c1=k==0?ivec2(0):k=
       for(int k=1;k<4;k++){ float a=held(az-0.08*float(k),x,t), b=held(az+0.08*float(k),x,t); m+=a+b; tear=max(tear,(1.15-0.3*float(k))*smoothstep(0.25,1.2,max(abs(a-d),abs(b-d))/gR)); } d=m/7.; p.xz-=e*d; p.y+=min(0.5*d,0.6*gR)*x; } vP=p;
     { vec2 u=clamp(p.xz/uDomain,0.,1.); float lv=textureLod(uSimB,u,0.).r+max(textureLod(uState,u,0.).x,0.); if(lv>gM.y-0.8*gR) p.y=mix(p.y,min(p.y,lv-0.03*gR),smoothstep(0.62,1.,v)); vP=p; } // (its foot stays on the water, unless that is over a ledge)
     float out_=step(0.,min(min(p.x,p.z),min(uDomain.x-p.x,uDomain.y-p.z)));
-    vC=vec4(0.17+0.33*smoothstep(0.3,1.5,ga)*(1.2-x)+0.25*exp(-9.*x)*smoothstep(0.05,0.5,ga)+0.6*smoothstep(1.6,3.2,ga)+tear+0.8*(1.-sc)-gB*0.12*smoothstep(0.3,1.,ga)*(1.-smoothstep(1.4,2.6,ga)), big*(0.04+0.6*exp(-8.*x)*smoothstep(0.05,0.6,ga)+0.12*smoothstep(1.,2.4,ga))+gB*(0.4+0.45*smoothstep(0.,0.7,ga)), 1.6*gR/(1.+1.2*ga), sh*out_*step(0.02,sc)); }
+    vC=vec4(0.17+0.33*smoothstep(0.3,1.5,ga)*(1.2-x)+0.25*exp(-9.*x)*smoothstep(0.05,0.5,ga)+0.6*smoothstep(1.6,3.2,ga)+tear+0.8*(1.-sc), big*(0.04+0.6*exp(-8.*x)*smoothstep(0.05,0.6,ga)+0.12*smoothstep(1.,2.4,ga)), 1.6*gR/(1.+1.2*ga), sh*out_*step(0.02,sc));
+    if(gB>0.5) vC.x=10.2+0.4*smoothstep(0.2,1.9,ga+0.5*exp(-6.*x)+0.7*smoothstep(0.5,1.,x))+0.7*smoothstep(1.9,5.,ga)+tear+0.8*(1.-sc); if(gB>0.5) vC.y+=0.12+0.33*smoothstep(0.5,2.5,ga); }
   else { float dj=jD(), tj=t-2.1*gS; if(dj<0.05||tj<=0.) return; int i=id/SP_JR, j=id-i*SP_JR; float xm=min(1.,tj/(0.35*gS)), v=float(j+c1.y)/float(SP_JR), x=xm*v, w0=gJ*gU*dj*(1.-x);
     vec3 p0=jC(x,tj), p1=jC(x+0.04,tj); vec2 tc=uEye.xz-uSp.xy; float az=atan(-tc.y,-tc.x)+((i/2)*2==i ? 1. : -1.)*float(i/2+c1.x)*6.28318/float(SP_JA), dy=abs(p0.y-p1.y)/0.04/gR, ph=clamp(tj*4.905/(gJ*gU*dj),0.,1.); vec2 e=vec2(cos(az),sin(az));
     float lp=noise3(vec3(e*0.8+uSq.y*20.,x*7.))+0.5*noise3(vec3(e*1.7+uSq.y*31.,x*17.))-0.75, r=gR*sqrt(1.1*dj*(0.3+0.7*x)/(dy+0.7))*(1.+(0.9+1.1*ph)*lp)*smoothstep(-0.004,0.05,x); r+=0.55*gR*dj*exp(-max(p0.y-gM.y,0.)/(0.3*gR)); // (it stands on a cone of water)
@@ -3931,14 +3936,14 @@ void main(){
   ${QUAD}
   int id=gl_VertexID/6; vec2 q=Q[gl_VertexID%6]; gl_Position=vec4(2.,2.,2.,1.); vQ=vec2(0.); vLen=0.; vA=vec4(0.); vD=0.; if(!spSet()) return;
   float f=float(id), t, ga=1.; vec3 o0, w, h=hash33(vec3(f*0.731+uSq.y*91.7,f*0.137+3.1,uSq.y*37.3+0.7)), h2=hash33(h*71.3+vec3(1.7,f*0.011,5.1)); bool jet=id>=${SPL.nDc};
-  if(!jet){ float x=h.y*h.y*0.9, az=h.x*6.28318; if(f>=mix(420.,1400.,gB) || h2.z>max(0.25+0.75*gD,0.8*gB)*texelFetch(uSpS,ivec2(int(h.x*23.999),0),0).x) return; vec2 e=vec2(cos(az),sin(az)); w=crW(e,x,0.25*(h2.x-0.5),o0)*(0.85+0.35*h2.y); t=uSq.x-x*gT; ga=t/gT; if(ga<0.12+0.5*h2.x) return; } // (they come off the wall's edge as it tears)
+  if(!jet){ float x=h.y*h.y*0.9, az=h.x*6.28318; if(f>=mix(420.,5000.,gB) || h2.z>max(0.25+0.75*gD,0.8*gB)*texelFetch(uSpS,ivec2(int(h.x*23.999),0),0).x) return; vec2 e=vec2(cos(az),sin(az)); w=crW(e,x,0.25*(h2.x-0.5)+0.6*gB*fract(h.z*57.3+h2.y*13.7),o0)*(0.85+0.35*h2.y); /* ((v139) a boulder's fly at every angle up to nearly upright, so the last ones rain down half a second after the sheet has gone) */ t=uSq.x-x*gT; ga=t/gT; if(ga<mix(0.12+0.5*h2.x,0.15+2.4*h2.x*h2.x,gB)) return; } // (they come off the wall's edge as it tears)
   else { float x=pow(h.x,0.8), dj=jD(), w0=gJ*gU*dj*(1.-x), az=h.y*6.28318; if(w0<0.05*gU) return; vec2 e=vec2(cos(az),sin(az)); t=uSq.x-2.1*gS-0.35*gS*x; if(h2.x>1.6*clamp(t*4.905/w0,0.,1.)) return; // (the column breaks into drops as it slows)
     o0=vec3(uSp.x+e.x*gR*0.2,gM.y,uSp.y+e.y*gR*0.2); w=vec3(e.x*0.07*w0,w0*(0.92+0.16*h2.x),e.y*0.07*w0)+0.6*vec3(gM.z,0.,gM.w); w.xz+=0.16*w0*(h2.yz-0.5); }
   if(t<=0.) return; vec3 p=spAt(o0,w,t); vec2 uv=p.xz/uDomain; if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.)))) return;
   float lo=texture(uSimB,uv).r; lo+=max(textureLod(uState,uv,0.).x,0.); if(t>0.02*gS && p.y<lo-0.004/UNIT) return;
   vec3 p0=spAt(o0,w,max(t-uShutter,0.)), ev=sView(p), e0=sView(p0); if(ev.z<0.05) return;
   vec2 s1=0.5*uRes+uRes.y*(ev.xy/ev.z)/uFov, s0=0.5*uRes+uRes.y*(e0.xy/max(e0.z,0.05))/uFov, ax=s1-s0; float px=uRes.y/(ev.z*uFov), len=min(length(ax),uRes.y*0.15); vec2 dir=length(ax)>1e-3 ? normalize(ax) : vec2(0.,1.), pr=vec2(-dir.y,dir.x);
-  float rd=(0.0005+0.0036*pow(h.z,mix(5.,2.2,gB)))*clamp(sqrt(gR*UNIT/0.1),0.3,2.2)/UNIT, rad=rd*px, rp=max(rad,0.7), hl=0.5*len+rp; vLen=0.5*len/rp; vQ=vec2(q.x*(vLen+1.),q.y); vD=length(p-uEye);
+  float rd=mix((0.0005+0.0036*pow(h.z,5.))*clamp(sqrt(gR*UNIT/0.1),0.3,2.2),gR*UNIT*(0.004+0.07*pow(h.z,2.5)),gB) /* ((v139) a boulder throws up lumps as well as drops: a good part of the water it pushes aside. As drops of a few millimetres that was two litres of a hundred, and hardly to be seen) *//UNIT, rad=rd*px, rp=max(rad,0.7), hl=0.5*len+rp; vLen=0.5*len/rp; vQ=vec2(q.x*(vLen+1.),q.y); vD=length(p-uEye);
   vA=vec4(min(1.,rad*rad/(rp*rp))/(1.+len/(2.*rp))*min(2.*uDropA,1.),0.,0.,0.); gl_Position=vec4((0.5*(s0+s1)+dir*q.x*hl+pr*q.y*rp)/uRes*2.-1.,ev.z/S_ZF*2.-1.,1.);
 }`;
       SPL.CLR = CLR_FS; SPL.pS = E.program(HEAD + CLR_FS, HEAD + SPL_VS); SPL.pD = E.program(HEAD + DROP_FS, HEAD + SPD_VS); SPL.nD = SPL.nDc + 140;

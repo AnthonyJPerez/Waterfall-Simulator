@@ -1026,6 +1026,10 @@ notched. In still water levels none of these faults show.
   A slope of 1 looks the same. Where the wall is right behind the sheet it still shows.
 - **A flood's inflow stood as a glass hump at the picture's edge** (gravel stream, 15 cm high at 1320 L/s, PC's film): the water rose without speed in a box of 1.2 x 0.4 m and had to pile up before it ran off. A source that names a speed
   gives the water that momentum now, in every scene, and the gravel stream's comes in over its whole width, as fast as that much water runs through the depth there, never faster than its own waves. At 2640 L/s the surface is level.
+- **A boulder's splash is glass that tears, not white cloth.** The white rags of version 138 stood as one flat sheet like torn paper. Two slow films (a stone into a shallow brook, Pexels 4174020; a big rock into deep water, 4510319) show the order: a clear
+  wrinkled curtain, nearly upright; round holes open in it from below and grow until only a net of strings is left; the strings break into lumps and drops, which rain down for longer than the curtain stood; white only in the middle and where water lands again.
+  So the sheet starts clear (up to 8 cm long scales of its wrinkles), one hole a cell opens between a fifth and four fifths of its life, and the rest is strings. A good part of the water goes up as lumps, up to 7% of the rock's radius: the same
+  water in drops of a few millimetres can't be seen from 4 m. They fly at every angle up to nearly upright.
 
 ## Plants beside the water
 

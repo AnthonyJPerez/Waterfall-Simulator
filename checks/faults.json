@@ -126,6 +126,7 @@
     { "id": "vanishing-shrubs", "cured": "after v137", "scene": "braid", "what": "Whole shrubs on the bank vanish between two pictures as a flood reaches them", "eye": "flow turned from 330 to 2640 L/s, left bank, 6 to 10 seconds later. window.PLANT_DEEP = 0 brings it back" },
     { "id": "rock-on-a-pillar", "cured": "after v137", "scene": "falls", "what": "A large rock dropped on the edge of a fall stands on a pillar of stone down to the pool, with a row of dark slots in its face", "eye": "tools/demo.js boulder-on-a-fall, after the splash" },
     { "id": "earth-in-jumps", "cured": "after v137", "scene": "dribble", "what": "While Pile or Dig is held, the ground jumps by a centimetre eleven times a second, and the ground of a breaking dam sinks in steps twice a second", "eye": "Pile held on the lip for three seconds from near, then a notch dug into it. window.EARTH_EASE = 0 before the page loads brings the steps of the dam back" },
-    { "id": "inflow-hump", "cured": "after v138", "scene": "braid", "what": "In flood a clear glass hump stands where the stream comes in, at the far left edge of the picture", "eye": "1320 and 2640 L/s after 10 seconds, the far left end of the stream" }
+    { "id": "inflow-hump", "cured": "after v138", "scene": "braid", "what": "In flood a clear glass hump stands where the stream comes in, at the far left edge of the picture", "eye": "1320 and 2640 L/s after 10 seconds, the far left end of the stream" },
+    { "id": "paper-splash", "cured": "after v138", "scene": "falls", "what": "The splash of a boulder is one flat white sheet with grey flecks, like torn paper, that is gone within five pictures", "eye": "tools/demo.js boulder-on-a-fall, the half second after it lands" }
  ]
 }
