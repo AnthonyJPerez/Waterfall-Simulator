@@ -84,25 +84,29 @@ const vec4 blA[13]=vec4[13](vec4(1.62,2.36,0.34,0.25),vec4(1.05,2.34,0.21,0.16),
 // the stones in the lip, and one in front of it
 const vec4 slA[6]=vec4[6](vec4(2.62,1.690,0.150,0.098),vec4(2.70,1.350,0.10,0.074),vec4(2.60,1.745,0.105,0.075),vec4(2.62,1.265,0.10,0.066),vec4(2.96,1.63,0.085,0.062),vec4(2.90,1.37,0.055,0.045));
 const vec4 slB[6]=vec4[6](vec4(0.75,1.066,-0.22,0.16),vec4(-0.5,1.012,-0.20,-0.20),vec4(0.5,1.062,-0.1,0.2),vec4(0.2,1.050,-0.05,-0.2),vec4(0.9,0.885,0.05,0.1),vec4(0.3,0.892,0.1,0.0));
-const vec4 blB[13]=vec4[13](vec4(0.35,1.37,0.10,-0.16),vec4(2.4,1.24,0.05,-0.2),vec4(2.8,1.28,0.10,0.18),vec4(0.5,1.19,0.12,0.2),vec4(1.9,1.17,-0.06,-0.14),vec4(1.2,1.20,-0.05,0.16),vec4(0.7,0.97,0.1,-0.15),vec4(2.2,0.89,0.12,0.1),vec4(0.3,1.055,0.0,-0.1),vec4(1.5,0.985,-0.1,0.12),vec4(2.7,1.04,-0.05,-0.12),vec4(0.4,1.03,-0.04,0.1),vec4(1.7,1.17,0.12,0.));
+const vec4 blB[13]=vec4[13](vec4(0.35,1.37,0.10,-0.16),vec4(2.4,1.24,0.05,-0.2),vec4(2.8,1.28,0.10,0.18),vec4(0.5,1.19,0.12,0.2),vec4(1.9,1.17,-0.06,-0.14),vec4(1.2,1.20,-0.05,0.16),vec4(0.7,0.83,0.1,-0.15),vec4(2.2,0.77,0.12,0.1),vec4(0.3,1.055,0.0,-0.1),vec4(1.5,0.985,-0.1,0.12),vec4(2.7,1.04,-0.05,-0.12),vec4(0.4,1.03,-0.04,0.1),vec4(1.7,1.17,0.12,0.));
 float sminq(float a, float b, float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*0.25; }
 float hR(float a, float b){ return hash12(vec2(a*3.7+1.3,b*5.1+0.7)); }
-float mossRock(vec2 p, vec4 A, vec4 B, float s){ vec2 w=p-A.xy; if(dot(w,w)>2.6*A.z*A.z) return -9.; float ca=cos(B.x), sa=sin(B.x), m=A.w; vec2 q=vec2(ca*w.x+sa*w.y,-sa*w.x+ca*w.y);
-  q+=0.10*m*(vec2(noise(p*7.+s),noise(p*7.+s+17.))-0.5)+0.04*m*(vec2(noise(p*31.+s),noise(p*31.+s+9.))-0.5); q/=A.zw;
+float mossRock(vec2 p, vec4 A, vec4 B, float s, float wn){ // (wn: 0 a broken stone with steep sides, 1 a worn one: (v137) its sides lean out and run into each other)
+  vec2 w=p-A.xy; if(dot(w,w)>2.6*A.z*A.z) return -9.; float ca=cos(B.x), sa=sin(B.x), m=A.w; vec2 q=vec2(ca*w.x+sa*w.y,-sa*w.x+ca*w.y);
+  q+=(0.10+0.35*wn)*m*(vec2(noise(p*7.+s),noise(p*7.+s+17.))-0.5)+0.04*m*(vec2(noise(p*31.+s),noise(p*31.+s+9.))-0.5); q/=A.zw;
   float h=B.y+dot(w,B.zw);
-  for(int i=0;i<7;i++){ float fi=float(i), a=0.8976*(fi+0.65*hR(fi,s)), sl=m*mix(3.,9.,hR(fi+20.,s)); h=sminq(h,B.y+(0.98-0.16*hR(fi+40.,s)-dot(q,vec2(cos(a),sin(a))))*sl,0.16*m); }  // the sides
+  for(int i=0;i<7;i++){ float fi=float(i), a=0.8976*(fi+0.65*hR(fi,s)), sl=m*mix(mix(3.,1.5,wn),mix(9.,3.8,wn),hR(fi+20.,s)); h=sminq(h,B.y+(0.98-0.16*hR(fi+40.,s)-dot(q,vec2(cos(a),sin(a))))*sl,mix(0.16,0.55,wn)*m); }  // the sides
   for(int i=0;i<4;i++){ float fi=float(i), a=1.5708*(fi+0.8*hR(fi+60.,s))+0.5; h=sminq(h,B.y+(mix(0.30,0.72,hR(fi+80.,s))-dot(q,vec2(cos(a),sin(a))))*m*mix(0.3,1.1,hR(fi+90.,s)),0.08*m); }      // the breaks across its top
-  return h+0.09*m*(fbm(p*9.+s,3)-0.5)+0.02*m*(noise(p*60.+s)-0.5); }
+  return h+mix(0.09,0.30,wn)*m*(fbm(p*9.+s,3)-0.5)+0.02*m*(noise(p*60.+s)-0.5); }
 // the highest boulder at p; id: its own number, 0 to 1
-float shoreRock(vec2 p, out float id){ float h=-9.; id=0.; for(int i=0;i<NB;i++){ float b=mossRock(p,blA[i],blB[i],float(i)*3.1+1.7); if(b>h){ h=b; id=hash12(vec2(float(i),3.3)); } } return h; }
+float shoreRock(vec2 p, out float id){ float h=-9.; id=0.; for(int i=0;i<NB;i++){ float b=mossRock(p,blA[i],blB[i],float(i)*3.1+1.7,1.); if(b>h){ h=b; id=hash12(vec2(float(i),3.3)); } } return h; }
 // cobbles on the slopes round the bed, thicker towards the shore; the middle is sand
 float springStones(vec2 p, float u, out float id, out float core){
-  float a=looseStones(p+vec2(1.7,8.4),7.5,0.025,0.062,0.75,id,core)*smoothstep(0.52,0.80,u+0.35*(fbm(p*2.7+4.,3)-0.5)), i2, c2, b=0.8*looseStones(p*1.0+vec2(9.7,3.1),15.,0.012,0.03,0.6,i2,c2)*smoothstep(0.42,0.72,u+0.4*(fbm(p*3.3,3)-0.5));
-  if(b>a){ id=i2; core=c2; } return max(a,b)*smoothstep(1.02,0.90,u+0.10*smoothstep(1.2,0.7,p.x)); }
+  float a=looseStones(p+vec2(1.7,8.4),7.5,0.025,0.062,0.9,id,core)*smoothstep(0.30,0.62,u+0.5*(fbm(p*2.7+4.,3)-0.5)), i2, c2, b=0.8*looseStones(p*1.0+vec2(9.7,3.1),15.,0.012,0.03,0.6,i2,c2)*smoothstep(0.25,0.55,u+0.5*(fbm(p*3.3,3)-0.5));
+  if(b>a){ id=i2; core=c2; } a=max(a,b);
+  // ((v137) flat stones of 12 to 25 cm lie on the floor and up its sides, worn and brown with algae, as in clip 6406672)
+  float i3, c3, c=0.75*looseStones(p*vec2(1.,1.15)+vec2(4.3,2.2),3.6,0.055,0.120,0.86,i3,c3)*smoothstep(0.06,0.24,u+0.45*(fbm(p*1.9+8.,3)-0.5)); if(c>a){ id=i3; core=c3; a=c; }
+  return a*smoothstep(1.02,0.90,u+0.10*smoothstep(1.2,0.7,p.x)); }
 float genTerrain(vec2 p){
   float u=poolU(p);
   // the sand hole: flat in the middle, sides at the angle at which wet sand lies (35 degrees), a long ramp to the lip, where 10 cm of water are left
-  float s=clamp((u+0.05*(fbm(p*3.1,3)-0.5)-0.13)/0.90,0.,1.), out1=smoothstep(1.75,2.35,p.x)*smoothstep(0.62,0.28,abs(p.y-LIP.y)), bowl=BOTTOM+(CREST+0.035-0.135*out1-BOTTOM)*mix(s,s*s*(3.-2.*s),0.25);
+  float s=clamp((u+0.10*(fbm(p*2.3,3)-0.5)-0.27)/0.76,0.,1.) /* ((v137) a flat floor with stony sides. Even slopes down to one deepest place were a funnel) */, out1=smoothstep(1.75,2.35,p.x)*smoothstep(0.62,0.28,abs(p.y-LIP.y)), bowl=BOTTOM+(CREST+0.035-0.135*out1-BOTTOM)*mix(s,s*s*(3.-2.*s),0.35);
   bowl+=0.03*(fbm(p*2.5,3)-0.5)*smoothstep(1.,0.7,u)+0.004*(noise(p*40.)-0.5);    // humps
   // over each vent the sand is heaped into a low ring, a hand or two across, with a crater where the water comes up
   for(int i=0;i<3;i++){ float R=i==0 ? 0.13 : i==1 ? 0.10 : 0.075, r=length(p-ventP(i))*(1.+0.35*(noise(p*13.+float(i)*7.)-0.5))/R; bowl+=0.16*R*(exp(-(r-1.)*(r-1.)/0.10)-1.1*exp(-r*r/0.35)); }
@@ -122,7 +126,7 @@ float genTerrain(vec2 p){
   float rs, rc, run=runEl(p.x)-0.035*(1.-smoothstep(0.,rw,rd))-0.03*exp(-pow((p.x-2.88)/0.10,2.))+0.004*(noise(p*25.)-0.5)+0.7*looseStones(p+vec2(5.3,1.1),8.,0.022,0.055,0.6,rs,rc);
   float inRun=smoothstep(lx+0.004,lx+0.022,p.x)*(1.-smoothstep(rw,rw+0.20,rd));
   h=mix(h,min(h,run),inRun);
-  for(int i=0;i<6;i++) h=max(h,mossRock(p,slA[i],slB[i],float(i)*2.3+31.));
+  for(int i=0;i<6;i++) h=max(h,mossRock(p,slA[i],slB[i],float(i)*2.3+31.,0.35));
   // the spring sits in a hollow: the wood floor climbs 0.8 m towards the plot's edges (the runnel leaves through a cut)
   h+=edgeRise(p);
   // low ferns and scrub on the bank
@@ -152,14 +156,14 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   vec2 x=p.xz; float u=poolU(x);
   // (v132) the bed: pale clean sand, as the springs keep it, with a thin scatter of needles and bits of leaf that lies in the hollows and thickens to brown litter under the banks.
   // (v126 to v131: brown silt with pale patches, after clip Schwindebeck. Seen from the bank, through moving water and spots of sun, nothing in it could be told apart)
-  float leafK=0.; float fi1=fbm(x*3.1+3.,4), fi2=fbm(x*9.+1.,3); vec3 sand=mix(vec3(0.330,0.292,0.222),vec3(0.430,0.392,0.312),fi1)*(0.86+0.20*fi2)*(0.88+0.24*noise(x*190.));
+  float leafK=0.; float fi1=fbm(x*3.1+3.,4), fi2=fbm(x*9.+1.,3); vec3 sand=mix(vec3(0.300,0.262,0.150),vec3(0.420,0.368,0.222),fi1) /* ((v137) fine brown sand: the pale one shone milky blue in every spot of sun) */*(0.86+0.20*fi2)*(0.88+0.24*noise(x*190.));
   { float sh=u+0.45*(fbm(x*3.3+5.,4)-0.5)+0.10*(noise(x*23.)-0.5), vd=min(length(x-ventP(0)),min(length(x-ventP(1))+0.15,length(x-ventP(2))+0.10)), lit=max(smoothstep(0.66,0.98,sh),0.96*smoothstep(0.15,0.40,vd+0.30*(fbm(x*2.7+1.,4)-0.5)+0.06*(noise(x*19.)-0.5))), st=litterB(x*21.,0.055), s2=litterB(x*47.+7.,0.09), hol=smoothstep(0.50,0.66,fbm(x*2.1+7.,3));
     vec3 silt=mix(vec3(0.075,0.057,0.036),vec3(0.150,0.116,0.072),fbm(x*5.+3.,4))*(0.72+0.56*noise(x*150.));
     sand=mix(sand,sand*vec3(0.80,0.78,0.66),0.6*hol); sand=mix(sand,silt,0.92*lit); sand=mix(sand,vec3(0.040,0.028,0.018),0.75*st*max(lit,0.75*hol)); sand=mix(sand,vec3(0.22,0.17,0.10),0.5*s2*lit);
     leafK=smoothstep(0.50,0.60,fbm(x*2.6+9.,4)+0.10*(noise(x*24.)-0.5))*lit; }
   // (vd: the sand is clean and pale only as far as the springs keep it moving, about 30 cm round them. Beyond that lie silt, needles and leaves; all pale, the slopes by the lip read as white water running down)
   // the vents: washed sand, nearly white, with the heavy dark grains gathered in a ring round it
-  for(int i=0;i<3;i++){ float R=i==0 ? 0.13 : i==1 ? 0.10 : 0.075, r=(length(x-ventP(i))+0.05*(fbm(x*14.,3)-0.5))/R; sand=mix(sand,vec3(0.50,0.47,0.40)*(0.9+0.2*noise(x*160.)),smoothstep(1.25,0.75,r)); sand*=1.-0.38*exp(-(r-1.45)*(r-1.45)/0.03)*smoothstep(0.3,0.6,noise(x*17.)); leafK*=smoothstep(1.2,1.8,r); }
+  for(int i=0;i<3;i++){ float R=i==0 ? 0.13 : i==1 ? 0.10 : 0.075, r=(length(x-ventP(i))+0.05*(fbm(x*14.,3)-0.5))/R; sand=mix(sand,vec3(0.330,0.290,0.215)*(0.9+0.2*noise(x*160.)),smoothstep(1.25,0.75,r)); sand*=1.-0.38*exp(-(r-1.45)*(r-1.45)/0.03)*smoothstep(0.3,0.6,noise(x*17.)); leafK*=smoothstep(1.2,1.8,r); }
   // forest floor on the bank: leaves, moss
   vec3 lv=voronoi(x*70.+fbm(x*7.,2)*2.); float lt=fract(lv.y*9.1);
   vec3 lit= lt<0.45?vec3(0.1,0.068,0.038): lt<0.75?vec3(0.065,0.047,0.03): lt<0.92?vec3(0.13,0.093,0.048): vec3(0.14,0.12,0.055);
@@ -176,8 +180,8 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   stC=mix(stC,stC*vec3(0.42,0.46,0.34),smoothstep(CREST+0.09,CREST+0.03,p.y+0.03*(fbm(x*13.,3)-0.5)));
   { float mo=smoothstep(0.34,0.58,fbm(x*4.3+sid*7.,4)+0.42*(n.y-0.55)+0.8*(p.y-CREST-0.10)); mo*=smoothstep(CREST+0.045,CREST+0.10,p.y+0.05*(fbm(x*17.,3)-0.5)); stC=mix(stC,moss*0.9,mo); }
   a=mix(a,stC,stK);
-  { float si2, sc2; float s2=springStones(x,u,si2,sc2); vec3 c2=mix(vec3(0.052,0.047,0.038),vec3(0.115,0.104,0.084),fract(si2*7.3))*(0.7+0.6*fbm(x*9.+si2,4)); float k2=smoothstep(0.004,0.02,s2)*smoothstep(0.,0.25,sc2)*(1.-stK); a=mix(a,c2,k2); stK=max(stK,k2); }
-  { float r0=-9., sl=0.; for(int i=0;i<6;i++){ float r=mossRock(x,slA[i],slB[i],float(i)*2.3+31.); if(r>r0){ r0=r; sl=float(i)*0.27+0.13; } }   // the stones in the lip, and the ledge under them: dark and wet, algae where the water runs
+  { float si2, sc2; float s2=springStones(x,u,si2,sc2); vec3 c2=mix(vec3(0.072,0.064,0.044),vec3(0.205,0.176,0.118),fract(si2*7.3)*fract(si2*7.3))*(0.7+0.6*fbm(x*9.+si2,4)); c2=mix(c2,vec3(0.088,0.090,0.030)*(0.7+0.6*noise(x*70.)),0.75*smoothstep(0.42,0.62,fbm(x*7.+si2*5.,3)+0.25*(n.y-0.8))); float k2=smoothstep(0.004,0.02,s2)*smoothstep(0.,0.25,sc2)*(1.-stK); a=mix(a,c2,k2); stK=max(stK,k2); }
+  { float r0=-9., sl=0.; for(int i=0;i<6;i++){ float r=mossRock(x,slA[i],slB[i],float(i)*2.3+31.,0.35); if(r>r0){ r0=r; sl=float(i)*0.27+0.13; } }   // the stones in the lip, and the ledge under them: dark and wet, algae where the water runs
     float k=smoothstep(-0.012,0.004,r0+edgeRise(x)-p.y), led=(1.-smoothstep(GAPW+0.05,GAPW+0.12,abs(x.y-LIP.y)))*smoothstep(LIP.x-0.34,LIP.x-0.24,x.x)*(1.-smoothstep(LIP.x+0.06,LIP.x+0.12,x.x))*step(CREST-0.15,p.y);
     vec3 c=mix(vec3(0.105,0.100,0.090),vec3(0.185,0.176,0.158),fract(sl*7.3))*(0.7+0.6*fbm(x*11.+sl*9.,4)); a=mix(a,mix(vec3(0.070,0.066,0.054),vec3(0.060,0.072,0.036),smoothstep(0.4,0.65,fbm(x*8.,3)))*(0.7+0.6*fbm(x*23.,3)),led); a=mix(a,c,k); stK=max(stK,max(k,led)); }
   float lipK=0.;

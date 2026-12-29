@@ -103,6 +103,9 @@
   sheet, and tear the surface where it curves down so fast that nothing presses on it (gravity less V² times the curvature). Both rules are sound but had nothing to work with: what a fall that lands stirs up isn't in that map, only
   what jumps lose. By the law of the map (k^1.5 / D) such eddies would have come down to 0.02 m²/s² or less at the edge, so mostly glass is right for this pool. Eddies from landings would matter where a lip lies close behind a
   fall (Rock slide's hump at 160 L/s), but foam's life hangs on the same map (`AIR_MEET`), so they need a trial of their own.
+  **Cut through the kept water** (for version 137): on the last 14 cm the level falls from 62 to 54 cm at 78 L/s (3 to 6 cm deep, 0.7 to 1.2 m/s) and from 77 to 63 cm at 312 L/s (11 to 15 cm deep, 1.1 to 1.6 m/s). So the last 20 to 40 cm tilt
+  by 10 to 30 degrees towards the viewer, mirror 0.06 of the light where the pool behind mirrors 0.4, and one looks into the water; the hard line above is where the mirrored rock ends. **Tried, no visible change:** furrows drawn out along
+  the flow by the strings' own pattern, broad and fine, at 0.7 and 1.4 of their strength on the sheet. Water that mirrors so little hides them.
 
 ### Foam collapses sooner in hard stirred water (`AIR_MEET`, for version 129)
 
@@ -165,6 +168,29 @@
   pale stone beside the fall (a second stone agrees to within 0.7 dots, but for 1.4 dots up and down at the very end), the light along the edge, strings half as wide as the fall is high, is 0.85, 0.75, 0.76, 0.80 and 0.83 like itself
   after 0.1, 0.3, 0.5, 1 and 2 s; a quarter as wide 0.65 to 0.50, an eighth 0.38 to 0.24. So there are two parts: one that stays for as long as the film lasts, and one that is new after a tenth of a second. Little lies between.
   Ours at Garden falls, 34 L/s: 0.96 after 0.1 s and 0.90 after 2 s in the left fall, 0.78 and 0.08 in the right one. Take the camera's own movement out before reading any likeness from a film held in the hand.
+- **Then the water itself still stood elsewhere every quarter of a second** (`bnF`, for version 135). The rules above were about the white marks and how many bubbles a string holds. How thick each piece of falling water hangs came
+  from an older pattern: noise 5 and 1.5 cm wide in every scene, all new after a quarter to half a second. With only the amount of water drawn, Dribbly stream's fall at 2 L/s showed three or four broad columns that stood
+  in other places a tenth of a second later, while the strings' own pattern stood still under them. The whole picture (not the mean over the height) in bands of width, likeness in place after 0.1, 0.5 and 1 s (ours: after 0.1 and 0.5 s, with leaves falling through the picture, which take some off):
+
+  | width, in fall heights | film 57400 | gorge-ledge | ours before |
+  |---|---|---|---|
+  | 1/5 to 1/20 | 0.95, 0.93, 0.92 | 0.98, 0.95, 0.95 | 0.47, 0.55 |
+  | 1/12 to 1/50 | 0.79, 0.73, 0.72 | 0.87, 0.82, 0.81 | 0.33, 0.29 |
+  | 1/37 to 1/150 | 0.49, 0.38, 0.35 | 0.35, 0.30, 0.29 | 0.15, 0.10 |
+
+  The films lose a little at once and then stay level for two seconds: part of the light is fine marks that run, the rest hangs from the edge. In 57400 that holds for 41% of even the finest light and dark.
+  Now three quarters of the thickness go by the strings that stand still (`bnF`'s third number). By a model of the edge the spread is the same: 0.76 of the mean by the strings, 0.72 by the old pattern. With it, 0.1 of the marks that rush
+  down stays (`bnW`'s second number, it was 0.4), 0.4 of the finest marks stand still too (`bnF`'s second), and there are strings down to a tenth of the flow's depth (`bnF`'s first, 0.3; at 0.5 they end at a quarter).
+  In Dribbly stream at 2 L/s the middling band is 0.51 like itself where it was 0.33, the broad one 0.71 where it was 0.47. The light along the edge of Ledge falls at 312 L/s is 0.95, 0.92 and 0.91 like itself after 0.1, 0.2 and 0.3 s.
+- **How strong, once more:** with the thickness added, the old strength was too much. Light along the edge of Ledge falls at 312 L/s, its swing in 255: gorge-ledge 20.3 by this measure (`bnd` 1.7 and 0.6 before: 18 to 20), with `bnd`
+  [60, 1, 1.7, 0.9] 25 to 28, and [60, 1, 1, 0.45] 18 to 22. Fewer sizes of string make it stronger, not weaker (30), because one size then stands alone. Light and dark in Dribbly stream, widths 1/50 to 1/12, 1/20 to 1/5 and
+  1/8 to 1/2 of the height: 0.088, 0.098, 0.142; film 57400 0.089, 0.117, 0.150.
+- **The white seams ran over strings and gaps alike** (`veilR`, for version 135). In the whole picture Ledge falls' middling band was still only 0.3 like itself, its broad one 0.7 (gorge-ledge 0.87 and 0.98). Filmed on the PC with one layer left
+  out at a time: the seams and the fine pattern in the water's light both fall with it, so they pass by; neither alone is to blame, and without both the sheet is grey cloth. `veilR`'s third number ties the seams to the strings: they
+  gather where much water hangs and leave the gaps dark. At 2.5 (0.8 before) the light at Ledge falls, 312 L/s, a quarter of the fall wide, is 0.65 like itself after 0.1 s where it was 0.45, and the broad strings are stronger, 10.0 for 8.0.
+  That was with a fourth number of 0.5, which also made Dribbly stream's fall whiter (64% where it was 46, film 57). The fourth is 0.4: Dribbly stream at 2 L/s is 45, 58 and 71% white at 10, 50 and 90% of
+  the time (0.3: 39, 53, 66; film 53, 57, 61), and 0.42 of its broad pattern stays for the whole film (57400: 0.80).
+  As before: `veilR: [0.85, 0.8, 0.8, 0.33]`, `bnF: [0.5, 0, 0]`, `bnd: [60, 1, 1.7, 0.6]`, `bnW: [0.6, 0.4, 1.2, 0.96]`.
 
 ### A trickle breaks into uneven drops (`chO`, for version 134)
 
@@ -346,8 +372,22 @@ main lips within 3% (Forest creek 10, Desk fountain 8, both with small flows). T
   less. The air map taken in four quarter steps a picture brings back a bit more than half of the light. Each step reads the map between its cells, which smears it by f (1 - f) cells squared (f: how far between two), so four short steps
   spread the air further than one long one. And bubbles rise 5 cm in a quarter of a second, more than a thin cloud is deep: in one long step such a cloud left as a whole, in short ones what stays is stirred down again and lasts.
   Worked out for the mean water of Garden falls (steady landings, 2.4 s) both together looked like the whole cure. **Failed in real runs:** given the smear of its short steps and with the rise in pieces of 1/60 s
-  (`window.AIR_EVEN` 1, off) a long step left the rim as dark as before, 15.7 of 255 below 60 pictures a second against 15.8 without. Two real half steps give 12.1, four real quarter steps 6.6. What lands is not the rest: 15 pictures a second
-  bring 0.97 to 0.99 of the water of 60. Still open.
+  a long step left the rim as dark as before, 15.7 of 255 below 60 pictures a second against 15.8 without. Two real half steps give 12.1, four real quarter steps 6.6. What lands is not the rest: 15 pictures a second bring 0.97 to 0.99 of the
+  water of 60.
+  **The cause of that half:** one step and four quarter steps from the same moment, 30 pictures long, with one part of the step switched off at a time (Ledge falls at 312 L/s). Eddies stir each cell with four places round *the cell*, not round
+  the place its water came from. That holds the bubbles back by the way the water ran times the share stirred in, and in a step of 1/15 s both are four times as much. Where 0.3 to 0.6 and 0.6 to 0.85 of the surface is closed at 60 (mean 0.419
+  and 0.728), one step gave 0.392 and 0.684. With the four places moved up the stream until a long step holds back just as much as its short ones (`window.AIR_EVEN`, for version 135; 0: as before) it gives 0.416 and 0.721, in one pass.
+  **Not taken:** the four places where the water came from, at every rate. That is the exact way, but at 60 it closes 0.516 in place of 0.419: bubbles would have to rise faster again to match the films. Tracing the way back in four pieces and the
+  smear of short steps give nothing (0.389, 0.386).
+  **A second difference, which did not cure the rest: eddies that stopped dead at 60.** Every map that the bubbles' step reads, averaged over 4 s from the same kept water (Ledge falls at 312 L/s): depth, speed and landings are the same at 15 and at 60 within 1 to 3%. The eddies
+  (`TK_TAIL`) are not. Followed down the upper pool along one row of cells, both runs have 0.17 m2/s2 of them 1.5 m behind the step; there the last of the jet dies out, and at 60 the eddies ended with it, from 0.15 to 0 within one cell. At 15 they
+  drifted on, 0.13 a hand further and 0.08 at the lip, 40 cells away. The map's shortcut for calm water was to blame. It asks only the one cell that a cell's water comes from. Water that runs less than half a cell in a step comes from its own cell,
+  which has no eddies yet, so none ever got in: below 0.7 m/s at 60, where a step takes 1/60 s, and below 0.53 at 15, where it takes 1/45 (cells of 2.3 cm). Stirred water makes foam collapse sooner (`AIR_MEET`), so behind that line 0.45 of
+  the surface was closed at 60 and 0.29 at 15. Now a cell isn't calm either when one of its four neighbours has eddies (`window.TK_TAIL` 2; 1: as before, 0: no eddies). The four are read anyway.
+  How fast the eddies die away, 0.6 k^1.5 / D, fits what is known behind sills and steps: there k falls with (1 + x / (6.67 D))^-1.08, to half in 6 depths ([Hoffmans and Schiereck, in this thesis](https://repository.tudelft.nl/record/uuid:66d68a33-3b02-4347-814f-140e7c450dce)),
+  ours to half in 5 to 9 depths, sooner the stronger they are.
+  **On film it makes no difference that can be measured.** Garden falls at 136 L/s, 15 against 60: 9.3 darker in the strip and 13.8 in its darkest band, 7.4 and 10.0 with the old shortcut, and two runs at 60 differ by 1.3 and 3.1. At 60 the
+  picture is the same with both. So the rule stays because it is right, and what is left of the darker rim at 15 is still open. The averages above are from Ledge falls; nobody filmed the two rates there.
 - **Stones beside falls stayed dry, so pale.** Every fourth picture on a phone, every second on a computer, the page looks which drops will land on stone before its next look. A drop that lives a tenth of a second is mostly born and gone
   between two looks at 15 pictures a second (0.27 s apart). Of drops that live L seconds a look every T finds the share L / T, so each that is found counts T / L times, at most 8. The place where it lands is now found within
   a centimetre or two; the steps along its way were 13 cm long. That alone brought little (6.8% of the dry ground with splash marks at 15, 10.4 at 60): four looks a second meet few drops, whatever each counts for. So now the page looks by the clock,
@@ -412,6 +452,8 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   ([study](https://arxiv.org/pdf/2210.02264)), a spread of about 0.5; a pool is fed in gusts and at one side, so more is to be expected, but the two numbers here are read off the films.
 - Light strays sideways among the bubbles before it comes back, about as far as the cloud is deep over (1 + the turns it takes on its way down). What is finer than that doesn't show from above. So the cloud has none of the foam's grain,
   and a small cloud stays one soft glow. Without this Dribbly stream's half-grey cloud broke up into grain. Six tenths of that length (third number of `mot`) keeps both: torn feet, and Dribbly's soft grey.
+  In flood that was still too soft (version 135: 0.15). Gaps in the white at the foot, filmed on the PC with 0.6, 0.3 and 0.15: Rock shoals at 480 L/s 4, 8 and 12%, Small creek at 160 L/s 3, 8 and 12%; film 5451130 has 11%. They drift with the
+  water and none pops in or out. Dribbly stream's foot at 2 L/s looks the same with 0.6 and 0.15.
 - **At the highest flow the foot was still a quilt** of mounds, all as wide as each other, with grey lace on them (after v132; Rock shoals at 480 L/s, Small creek, Rock slide at 160). Three causes:
   - What heaves white water came in one size: one noise for the push of the landing water, one for the lift of the bubbles, one, three cells wide, for the uneven weight of the air. In 5451130, a wide ledge at high flow, humps
     of all widths lie across each other. Each is now three or four widths, half of the one before, and the uneven weight only up to what the water is deep enough for (`wvE`, 0: as before).
@@ -421,6 +463,18 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   - The bubbles were torn too little to open dark windows further out. In 5451130 the foot is a closed white for about the height of the fall, with windows of grey-green water beyond that, which grow with the distance.
     The spread is 2.2 away from a landing and 1.4 at it now. Contrast by the width of the lumps (2, 4, 8, 16, 32 dots): Rock shoals 0.021, 0.028, 0.034, 0.034, 0.033 before, 0.024, 0.034, 0.041, 0.040, 0.035 now; the film, drawn as
     large as ours, 0.021, 0.023, 0.025, 0.027, 0.032 left of its foot.
+  - Then all windows were about the same width (version 136: `rag`; first number 0: as before). In seven stills of 5451130, a second apart, half of the open area left of the foot belongs to windows wider than 0.18 to 0.77 of the fall's height, on
+    the mean 0.48: now one large one, now many small. The widest patch of foam and bubbles here was one cell of foam, about 7 cm in Rock shoals, a fifth of the fall's height. There is now one size more, 2.4 times as wide and as strong as
+    the one below it. It takes no extra look into the table of noise: the look that bent the smaller patches is made wider and gives both.
+    Filmed on the PC: the wide windows drift with the water and hold together a little better than the small ones (0.58 like themselves after 0.2 s when followed at Rock shoals, 0.29 in place). They live shorter than the film's, 0.18 after half a
+    second against 0.66; that fall is much larger, and how much of the gap that explains is not worked out. By a second measure, ten stills each, half of the open area lies in windows wider than 0.61 of the fall's height at Rock shoals
+    (0.42 before, film 0.43), 0.74 at Ledge falls and 1.24 in Small creek, so they must not get stronger. With [2, 4] big closed white rafts lie beside bare water.
+  - **Past the cloud of bubbles foam is a net, not islands** (version 137: `net`; first number 0: as before). In 5451130 the foam that has left the foot lies in thin white lines round cells of open water: the eddies sweep it together between them. Ours broke up into flat grey islands with
+    cut edges (Ledge falls at 312 L/s, the pool at the lower left). Two causes. The pattern's sizes were lumps, ridges had half of the largest only. Past the cloud (from where the bubbles send back 0.45 of the light down to 0.15) all three sizes are ridges now; over the cloud
+    the white stays closed, with its wide windows. And torn foam had no light and dark of its own, so it had one grey however thick it was: thick foam is brighter now, thin foam dimmer. How much of the water it covers is the same.
+    Measured with one script on seven stills of the film and on one of Rock shoals at 480 L/s, in the pool past the white foot: the largest connected piece holds 46 to 92% of the white in the film, 11% before, 22% now; its lines are 0.031 to 0.045 of the fall's height wide, ours 0.060
+    before, 0.047 now. The light that a tenth of the dots there exceed went from 148 to 174 of 255 (film 214 to 221, under a white sky).
+    **Failed:** ridges over the cloud as well (many small dark spots all over the foot, like a leopard's coat); going by how much of the water foam covers (it is high far out too, so nothing changed).
 - **A small fall stood in a smooth white cone** (after v132: Dribbly stream at 2 L/s, 4 cm high under a fall of 11 cm, where 57400 has a flat foot). The solver's own level was flat there (0 to -0.7 cm); the
   cone was in the waves that are only drawn, pushed up by the landing. They do break when steeper than 0.35, but lost their height at 5 a second in every scene. A wave breaks within about a quarter of its period, and the
   steepest ones that a map can hold, four cells long, have a period of 1.6 sqrt(cell) seconds: 29 a second with Dribbly stream's cells of 7.5 mm, 16 in Ledge falls (`wvBq`, 0: 5 a second, as before).
@@ -492,6 +546,15 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   add up to a grey and white grain, from near they are waves, which the page draws one by one. So the layer is gone where a dot is under 5 mm, and from 8 mm on all of it stands. Failed: leaving it near the eye where the water is 2.4 times as torn
   (clean at Rock shoals' front stone, but Forest creek kept blue-white tufts like fur), counting only a fifth
   of the bed's friction (the patches stayed, it is not friction that tears the water there), and any one threshold for near and far (the PC tried five: the patches went only together with the riffle's gain).
+- **On steep water the size of a dot goes by the water's own slope** (third number of `fcG`, 0: as if all water were level; from a slope of 0.6 on, all of it at 1.1). Ledge falls at 312 L/s had a smooth white patch, 22 by 17 dots, at its
+  lip, where 6 to 13 cm of water bend over a stone that stands in the edge. Taken apart layer by layer it was the glitter: neither foam on top, nor the veil of bubbles, nor air from the pool below. The eye looks along that water at 6 degrees, so
+  a dot covers 8.7 mm of it where it is level, but as little as 2.8 where it turns its face to the eye. Light at the patch 155 of 255 before, 97 now, 95 without any glitter; 0.03% of the picture's dots change. Rock shoals at 480 L/s: 0.07%.
+  Failed: the depth of the water that comes over the edge in place of the map's at that place (the patch stayed); and the slope of all water, gentle too: worked out on kept water of the gravel stream it takes 19% of the glitter where the
+  riffle is torn most, for there the slopes are the lumps that the glitter stands for. From 0.6 on it takes 2%.
+- **Water that falls freely is not stirred by its bed, so it has no such layer** (fourth number of `fcG`, 4 m/s2; 0: as before). After the rule before this one a white block of 8 by 7 dots was left in the same lip, one cell of the map wide. The water there runs
+  over the stone at 1.8 to 2.2 m/s, 10 cm deep, and counts as torn, for friction goes by speed and depth alone. But friction is what lies between the pull of gravity down the slope and what the water really gains in speed. Along its way the water of the
+  gravel stream's riffle gains at most 4.3 m/s2 on 95 of 100 torn cells, and at that lip 6 to 26, up to all of gravity and the push of the deeper water behind. So the layer fades from 4 m/s2 on and is gone at 8, measured over a cell and a half.
+  The block goes away as if there were no glitter at all. Worked out on kept water the riffle keeps 98% of its glitter, Rock shoals at 480 L/s 92%, Ledge falls 91%, Forest creek 84%, where many small steps fall.
 - **The bed under water, looked at between four dots of its picture** (`K.bdS` 0.3; 0: as before). Water bends the sight, so each dot of water reads the bed's picture at another place. It took the nearest whole dot there, and stones under water got edges like
   stairs, torn on by a dot here and there. Now it takes the four round that place, each by its share, but at least 0.3 of the next one: without that, still water, which reads near whole dots, keeps its stairs. Dots in front of the surface are left out, so nothing dry
   smears into the water.
@@ -603,11 +666,12 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **Between its white a chute is grey, not bare rock.** White / grey / clear in the upper and lower half: 128640 6/48/47 and 9/53/38; Rock slide in version 115 11/28/61 and 15/30/56. The
   grey is a veil of bubbles too fine to see one by one. It hides what lies under it by 1.5 (1 − g) / D for each metre of air, g the light's forward share and D the bubble: 45 for 4.5 mm
   (`shn`, third number). With it Rock slide has 13/40/47 and 15/35/50. At 90 it is milk with clean edges.
-- **The dark hump before Rock slide's main lip at 160 L/s** (`chA`, off: [0, 0]). The water shoots off there at 2 to 2.5 m/s, 8 to 13 cm deep and 60% air, but the next cell of the map lies on the step below and is nearly dry. So the depth
+- **The dark hump before Rock slide's main lip at 160 L/s** (open). The water shoots off there at 2 to 2.5 m/s, 8 to 13 cm deep and 60% air, but the next cell of the map lies on the step below and is nearly dry. So the depth
   looked up falls to a few millimetres across one cell, and the drawing sees a clear film: a smooth dark hump like glass, beside white water with no more bubbles in it. Two rules were tried. The second number keeps the depth of what comes
   over the edge, less what it gains in speed on its way down (U h is kept, U² + 2 g z). The first gives a slide's veil the light of a cloud of bubbles from about half hidden on, where it was painted with the light of thin foam, 0.16 of full
-  white. **Not good enough:** [1, 1] lights the hump (its box from 85 to 89 of 255), but paints flat white patches with cut edges on the thin sheet of Rock shoals at 480 L/s (6.6% of it, 0.4 without) and on Small creek's middle step at 160. Either
-  number alone does next to nothing for the hump. Next: only where the water before the edge is deep, and with its streaks kept.
+  white. **Failed (out of the code again):** together they light the hump (its box from 85 to 89 of 255), but paint flat white patches with cut edges on the thin sheet of Rock shoals at 480 L/s (6.6% of it, 0.4 without) and on Small creek's
+  middle step at 160. Either one alone does next to nothing for the hump. Held to water deeper than 7 to 10 cm (7% of what goes over Rock shoals' edges is deeper than 8 cm, 36% in Rock slide), with the slide's streaks kept in the white, the
+  patches are gone, but so is most of the gain: a hand's width of the hump turns white.
 - **Rock slide as computed:** 2.0 to 3.4 cm deep, 2.0 to 3.3 m/s, Froude 4 to 7.6 at 40 L/s; 1.1 to 2.5 cm and 1.7 to 2.9 m/s at 20.
 - **Thin fast water is dimpled all over,** 2 to 2.5 cm from dimple to dimple, glints gone within a frame (128640, 9722029). The eddies lift the surface by q² / (2 (g + σk²/ρ)), q a tenth of
   the water's speed (Brocchini and Peregrine 2001). Grain fixed to the stone made glints that stood still: 4.3 times likelier than chance to come again, on film 1.6 to 3.0.
@@ -771,6 +835,28 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **Rings in a desk fountain** (2089448): 9 to 36 mm, most light at 18 mm; each trickle about 4 to 13 mL/s. To find a film's scale from ripples, fit the ridge of its space-time spectrum to the
   wave law.
 - **Failed:** ripples as plain waves in round patches placed by chance (stamps on the water); a few plain waves (evenly spaced lines); fine ripples as height lines of a hump (fans like fingerprints, and most of the water bare); humps of 4 mm (frosted glass); a new random step in each frame for floating things (jitter).
+
+### What calm water mirrors is searched for in even steps (`mirT`, for version 137)
+
+- **What was wrong:** leaves, fern blades and trunks behind a calm pool came back from the water as blocks and bands with level edges.
+- **Why:** the search along the mirrored ray took twelve looks, each 1.45 times as far as the one before. Far out they lie 50 to 100 dots of the picture apart. A blade between two looks was missed, and a look that saw a leaf up to half its
+  distance in front of the ray counted as a find, so each look drew the leaf once more. Refining the find by halves could not mend that. Asking for a find nearer to the ray made the blocks smaller and no more.
+- **Cure:** steps of two dots up the picture, and a find must lie as near to the ray as the step was long. In Dribbly stream's pond whole blades and leaves stand on their heads now, as they should. 40 or 64 even steps over the whole way were
+  still too few for thin blades (beads on a string). A small map of the nearest thing in every block of 8 dots (`pNear`) says where the ray has nothing to meet, so only blocks with something near the ray are looked at closely.
+- `K.mirT` = [0, 0.03] brings the old search back, dot for dot.
+
+### Bubbles on a pool lie in rafts of all sizes (`bubJ`, for version 137)
+
+- **What was wrong:** in Dribbly stream at 2 L/s single bubbles of nearly one size were strewn over the whole pool. In film 57400 they crowd at the foot of the fall, thin out along the current, and the rest of the pool is empty.
+- **The film,** at 1 cm = 10 dots (a guess from the leaves): 12 bubbles or clumps in 100 cm², 3 to 4 mm wide the smallest tenth, 7 mm the median, 22 mm the largest tenth, and one in fifty 4 cm and more.
+- **Sizes:** many small and few large, their number falls with the radius to the power 4, up to five times the smallest. Deane and Stokes (Nature 2002) measured the power 10/3 for bubbles over 1 mm that a breaking wave leaves behind.
+- **Rafts:** floating bubbles draw each other close, because the water climbs between them. The pull dies away over 2.7 mm (Vella and Mahadevan, "The Cheerios effect", 2005). So most new bubbles come up touching one that floats already, eight at most hold together, and they
+  drift as one.
+- **The same at 15 and at 60 pictures a second** took four things: the pull is solved for the whole length of a picture, not limited for each step; many that pull at once close a gap once, not each its share; a new bubble is laid where its raft will be at the end of the picture;
+  and only the first of the eight comes up by itself. While all of them could, half of a raft lay elsewhere: 2.8 cm from its middle at 15 pictures a second and 1.4 at 60, now 0.4 at both (the rule run on Dribbly stream's kept water).
+- **How many:** 64000 rafts a second for each square metre where air rises at full strength, and a bubble lives 0.5 s on average. The old rule tried so often that its number hung on the rate of pictures.
+- `K.bubJ`, first number 0: as before.
+- **Failed:** rafts that grew beside any bubble near by (they grew without end); 0.7 s of life (large glass domes all over the pool).
 
 ## Stones and logs
 

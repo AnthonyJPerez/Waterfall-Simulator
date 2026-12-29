@@ -192,7 +192,7 @@
   }
  },
  "stone": {
-  "licence": "CC0 1.0: Poly Haven scans rock_08 (weathered, 1.5 m a tile), rock_face_04 (split, 2 m) and cliff_side (layered, 1.8 m), their colour over its own mean, times 0.24, and their relief out of the normal map: 24 mm from black to white, without the waves longer than about 25 cm",
+  "licence": "CC0 1.0: Poly Haven scans rock_08 (weathered, 1.5 m a tile), rock_face_04 (split, 2 m) and cliff_side (layered, 1.8 m), their colour over its own mean, times 0.24, and their relief out of the normal map: 24 mm from black to white, without the waves longer than about 25 cm. broken (2.6 m a tile): marble_cliff_06, and marble_rock_02 twice each way over it, as grey, height and the slopes along both sides",
   "files": {
    "weathered_color.webp": {
     "b64": "",
@@ -223,6 +223,26 @@
     "b64": "",
     "bytes": 347052,
     "sha256": "a5646ee74208b43371c42f50f64170f6a125e92071f66bfba9dacb9ae82fcc54"
+   },
+   "broken_color.webp": {
+    "b64": "",
+    "bytes": 154502,
+    "sha256": "01a4dc32bb5c5330daaab3aa19966a6f6724d7f0cc280e6c0f86fc21692f8554"
+   },
+   "broken_height.webp": {
+    "b64": "",
+    "bytes": 53190,
+    "sha256": "944295a20335ca7a68653deb4f10303b46f6f390d406c2f130034a248e4da301"
+   },
+   "broken_leanu.webp": {
+    "b64": "",
+    "bytes": 148090,
+    "sha256": "241ec1d2033f00a7a94bda29023c879079b606290e2ad03c66b19f6982636d7d"
+   },
+   "broken_leanv.webp": {
+    "b64": "",
+    "bytes": 162150,
+    "sha256": "f0ae851ca00038c5d5fae2063d8682b5fa863e41207572f971b3ba033008d7c6"
    }
   }
  }

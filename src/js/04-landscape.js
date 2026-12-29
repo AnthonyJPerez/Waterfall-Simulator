@@ -953,11 +953,12 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
     // ((v113) That is what eddies do on average. At any one moment they carry foam out in tongues and draw it into streaks along the current; blurred, the white of Ledge falls and
     // Dribbly stream ended in a line. The large ones carry it now (sc.ba), a tenth is left for those too small to be seen one by one)
     float ed=0.1*V+0.3*length(us)*sqrt(UNIT);
-    // ((v135) Every step reads the map between its cells, and that alone smears it: f (1 - f) cells squared each way, f: how far between two cells. Four steps of 1/60 s smear about three times as much as one of 1/15, so
-    // where pictures come slowly the thin air at the rim of the white reached less far. A long step is given what its short ones would have smeared. uEven 0: as before)
-    { float e=(1.-0.9*eL)*0.3*ed*D*dT/(uDx*uDx*UNIT*UNIT), nS=dT*60.; if(uEven>0. && nS>1.01){ vec2 g0=(vel+us+eL*sc.ba)*uDt/uDx, g1=fract(abs(g0)/nS), g2=fract(abs(g0)); g1*=1.-g1; g2*=1.-g2; e+=uEven*0.25*max(nS*(g1.x+g1.y)-g2.x-g2.y,0.); }
-      int h=int(max(1.,ceil(sqrt(5.*e)))); float w=min(4.*e/float(h*h),0.8); vec4 n=vec4(0.);
-      for(int k=0;k<4;k++){ ivec2 j=c+h*(k==0?ivec2(1,0):k==1?ivec2(-1,0):k==2?ivec2(0,1):ivec2(0,-1)); if(S(j).x>0.25*d) n+=vec4(A3(j),1.); }
+    // ((v135) The four places the eddies stir in from lie round the cell, not round the place its water came from. That holds the bubbles back by the way the water ran in the step, times the share that is stirred in, and
+    // both are four times as long in a step of 1/15 s: where pictures come slowly the white below a fall reached less far. In a long step the four places are moved up the stream until it holds back just as much as
+    // short ones of 1/60 s, whose white was compared with film. uEven 0: as before)
+    { float e=(1.-0.9*eL)*0.3*ed*D*dT/(uDx*uDx*UNIT*UNIT), nS=dT*60.; int h=int(max(1.,ceil(sqrt(5.*e)))); float w=min(4.*e/float(h*h),0.8); vec4 n=vec4(0.); ivec2 cm=c;
+      if(uEven>0. && nS>1.01){ float e1=e/nS, h1=max(1.,ceil(sqrt(5.*e1))), w1=min(4.*e1/(h1*h1),0.8); cm=ivec2(floor(mix(cb,vec2(c),min(w1/max(w,1e-6),1.))+0.5)); }
+      for(int k=0;k<4;k++){ ivec2 j=cm+h*(k==0?ivec2(1,0):k==1?ivec2(-1,0):k==2?ivec2(0,1):ivec2(0,-1)); if(S(j).x>0.25*d) n+=vec4(A3(j),1.); }
       if(n.w>0.) a=mix(a,n.xyz/n.w,w*n.w*0.25); }
     float cl= a.x>1e-4 ? min(a.y/a.x,1.) : 0., fs=slow(a.y), air=a.x; cl*=D;
     // ((v135) They rise 5 cm in 1/4 s, more than a thin cloud is deep. In one long step such a cloud left as a whole; in short ones what stays is stirred down again each time and lasts. So they rise in as many pieces as
@@ -1065,7 +1066,10 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   // ((v133) and what the jet loses that way does not go at once. It turns into eddies, which the current carries off and which die away by the same law, so water stays torn for a stretch behind a step and
   // calms down bit by bit. With the jet's own k alone all of it ended within a hand's width, where the jet had given the rest of its push back to the water's level: a patch of torn water with a cut edge.
   // They push nothing, so the solver takes no notice of them. They share a number with the mark of whether there is any k: 1 and their energy where there is, their energy below 0 where there is none.
-  // uTail 0: no eddies)
+  // uTail 0: no eddies.
+  // ((v136) The shortcut for calm water looked only at the one cell its water comes from. Water that runs less than half a cell a step comes from its own cell, so eddies never got into water that had none: they
+  // ended in a line wherever it ran slower than 0.7 m/s at 60 pictures a second in Ledge falls (cells of 2.3 cm), and 0.53 at 15, where the steps are longer. Eddies make foam collapse, so in the map foam lay thicker
+  // there at 60 than at 15; on film no difference could be measured. Now a cell also counts as not calm when one of its four neighbours has eddies; those are read anyway. uTail 1: as before)
   const TK_C = 0.6, TK_BODY = `
   uniform sampler2D uTk; uniform float uTail; float eK(vec4 t){ return max(t.g-1.,-t.g); }
   vec2 jet(vec2 u, float k){ return u*sqrt(1.+2.*k/max(dot(u,u),1e-6)); }
@@ -1074,9 +1078,10 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
     float top=s.x+B(c), H=0., K=0., W=0.; vec2 V=vec2(0.), J=V, p=vec2(c)+0.5, v=jet(s.yz,texelFetch(uTk,c,0).a);
     // (most water has none and makes none: where there was none here or beside nor where this water comes from, and it has not lost the hundredth of its depth below
     // which k counts as nothing, that is the answer. A third of the reads)
-    float m=max(max(texelFetch(uTk,max(c-ivec2(1,0),ivec2(0)),0).a,texelFetch(uTk,min(c+ivec2(1,0),uN-1),0).a),max(texelFetch(uTk,max(c-ivec2(0,1),ivec2(0)),0).a,texelFetch(uTk,min(c+ivec2(0,1),uN-1),0).a));
+    vec4 n0=texelFetch(uTk,max(c-ivec2(1,0),ivec2(0)),0), n1=texelFetch(uTk,min(c+ivec2(1,0),uN-1),0), n2=texelFetch(uTk,max(c-ivec2(0,1),ivec2(0)),0), n3=texelFetch(uTk,min(c+ivec2(0,1),uN-1),0);
+    float m=max(max(n0.a,n1.a),max(n2.a,n3.a)), mT=max(max(eK(n0),eK(n1)),max(eK(n2),eK(n3)));
     bool calm=false; if(m==0.){ ivec2 h=clamp(ivec2(floor(p-0.5*v*uDt/uDx)),ivec2(0),uN-1); vec4 a=S(h); vec2 b=a.x>1e-3 && B(h)<top ? a.yz : v; ivec2 n=clamp(ivec2(floor(p-b*uDt/uDx)),ivec2(0),uN-1); a=S(n);
-      vec4 tn=texelFetch(uTk,n,0); if(dot(a.yz,a.yz)-dot(v,v)<0.02*s.x && texelFetch(uTk,c,0).a==0. && tn.g<=0.){ if(eK(texelFetch(uTk,c,0))<=0. && eK(tn)<=0.) return; calm=true; } }
+      vec4 tn=texelFetch(uTk,n,0); if(dot(a.yz,a.yz)-dot(v,v)<0.02*s.x && texelFetch(uTk,c,0).a==0. && tn.g<=0.){ if(eK(texelFetch(uTk,c,0))<=0. && eK(tn)<=0. && (mT<=0. || uTail<1.5)) return; calm=true; } }
     // (back up the stream for a frame, with the current that runs half the way there: first there, then all the way. One cell's current in place of the mean of four was too
     // rough a guide: spikes of 15 to 25 cm came and went at 15 frames a second)
     float T=0.; for(int g=0;g<2;g++){ vec2 q=p-v*uDt/uDx*(g==0 ? 0.5 : 1.)-0.5, f=fract(q); ivec2 i=ivec2(floor(q)); H=0.; K=0.; W=0.; T=0.; V=vec2(0.); J=V;
@@ -1086,7 +1091,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
     float k=0.; if(W>1e-3){ H/=W; K/=W; V/=W; float d=H-0.5*dot(s.yz,s.yz)-9.81*top;
       k=max(K+min(d,max(dot(V,V)-dot(s.yz,s.yz),0.)*0.5),0.); } // (no more than it lost by slowing down: what rubs off on the bed stays out)
     float r=1.+0.5*uDt*C_*sqrt(k)/s.x, k0=k; k/=r*r; if(calm){ k=0.; k0=0.; }
-    T=W>1e-3 ? T/W : 0.; r=1.+0.5*uDt*C_*sqrt(T)/s.x; T=T/(r*r)+uTail*(k0-k); if(T<1e-2*s.x) T=0.;
+    T=W>1e-3 ? T/W : 0.; r=1.+0.5*uDt*C_*sqrt(T)/s.x; T=T/(r*r)+min(uTail,1.)*(k0-k); if(T<1e-2*s.x) T=0.;
     // (it spreads: four places round where the water came from, as far off as it mixes in a frame)
     float l=2.*sqrt(uDt*M_*sqrt(max(k,K))*s.x)/uDx; if(l>0.5){ float a=0., b=0.;
       for(int j=0;j<4;j++){ vec2 e=(j<2 ? vec2(0.8,0.6) : vec2(-0.6,0.8))*(j%2==0 ? l : -l); ivec2 n=clamp(ivec2(floor(p-v*uDt/uDx+e)),ivec2(0),uN-1); if(S(n).x>1e-3 && B(n)<top){ a+=texelFetch(uTk,n,0).a; b+=1.; } }
@@ -1097,7 +1102,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   L.jumpA = window.JUMP_A ?? 1; const pTk = L.jumpA > 0 ? E.program(SIMHDR + TK_BODY) : null; let tkZ = null; L.tk = null; L.tkN = 0; // (window.JUMP_A = 0: jumps as steps, as up to v111)
   L.tkTex = () => L.tk ? L.tk.a : tkZ || (tkZ = E.tex(1, 1, { fmt: 'rgba16f', nearest: true }));
   const tkStep = dt => { if (!pTk) return; if (!L.tk) { const o = E.own; E.own = L.own || o; L.tk = E.pingpong(SW, SH, { fmt: 'rgba16f', nearest: true }); E.own = o; L.tk.a.lazy = L.tk.b.lazy = true; E.clear(L.tk.a); }
-    E.pass(pTk, { uTk: L.tk.a, uTail: window.TK_TAIL ?? 1, uState: L.state.a, uB: L.simB, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain }, L.tk.b); L.tk.swap(); L.tkN++; };
+    E.pass(pTk, { uTk: L.tk.a, uTail: window.TK_TAIL ?? 2, uState: L.state.a, uB: L.simB, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain }, L.tk.b); L.tk.swap(); L.tkN++; };
   const airOn = !/#define NO_AIR/.test(cfg.glsl);
   let pAir = airOn ? E.program(SIMHDR + AIR_BODY) : null;
   L.air = airOn ? E.pingpong(SW, SH, { fmt: 'rgba16f' }) : null;
@@ -1106,7 +1111,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   const air1 = E.tex(1, 1, { fmt: 'rgba32f', nearest: true }); let still = null; L.surfCur = null; // (the look hands over the current at the surface)
   L.airStep = function (dt) {
     if (!pAir || !(dt > 0)) return;
-    E.pass(pAir, { uTk: L.tkTex(), uStir: [L.gn2, ...L.airStir, L.tearK], uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uToe: L.airToe, uSway: L.airSway, uMrg: [L.airMrg / L.bubW(), L.airTear, L.airMeet], uHide: 1500 / L.bubW(), uKept: window.AIR_KEPT ?? 1, uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uPath: window.AIR_PATH === 0 ? 1 : Math.max(1, Math.min(4, Math.round(60 * dt * Math.sqrt(cfg.unit || 1)))) /* ((v125) window.AIR_PATH = 0: as before) */, uEven: window.AIR_EVEN ?? 0 /* (off: it changed nothing in real runs) */, uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
+    E.pass(pAir, { uTk: L.tkTex(), uStir: [L.gn2, ...L.airStir, L.tearK], uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uToe: L.airToe, uSway: L.airSway, uMrg: [L.airMrg / L.bubW(), L.airTear, L.airMeet], uHide: 1500 / L.bubW(), uKept: window.AIR_KEPT ?? 1, uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uPath: window.AIR_PATH === 0 ? 1 : Math.max(1, Math.min(4, Math.round(60 * dt * Math.sqrt(cfg.unit || 1)))) /* ((v125) window.AIR_PATH = 0: as before) */, uEven: window.AIR_EVEN ?? 1, uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
       uAirBoil: window.AIR_BOIL !== undefined ? window.AIR_BOIL : cfg.airBoil !== undefined ? cfg.airBoil : 1 }, L.air.b); // ((v71) the boil: 0 for v70's air
     L.air.swap(); L.airNew = false;
   };

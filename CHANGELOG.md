@@ -1,5 +1,47 @@
 # Versions
 
+## v136 (29 December 2026)
+
+Small water, twenty-second part: the five places that looked least real, each beside its film, and wider gaps in white water. `dist/creek-lab.html` sha256 `e8ff84f6e878d71ab35120387f8033f9e5510a6dc67fd3ae136ff9bc9a13554b`
+
+Scenes
+- Desk fountain's bowl is rough fired clay, burnt dark under the rim. It was a black glaze with a mirror image of saw-toothed edges.
+- Ledge falls stands in a wood of full conifers and leafy trees, built of twigs at their real size, in place of bare poles before cut-out trees. Its pool is olive green, as in the owner's photo.
+- Dribbly stream's pond goes on past the scene's edge to a far shore of fallen leaves, with mossy trunks and ferns, and mirrors it.
+- Rock shoals' front step is low, worn and broken, and water comes over nearly all of it.
+- Rock slide's upper boulder has lost its seven black tufts.
+
+Plants and stones, in every scene
+- Old redcedars have real bark, worked out dot by dot: long strips that shred, furrows that wander, fibres. The picture used before was of old painted planks (`K.bark = 0`: as before).
+- Moss thins out at its edge, tuft by tuft and shoot by shoot (`K.mosN = 0`: as before).
+- The fine weave of dots in the shade of smooth surfaces is gone (`K.aoW = 0`: as before).
+
+Falling water, in every scene
+- The strings in a sheet keep their place at the edge they come from, and white water has gaps as wide as the largest eddies of its landing (`K.bnF`, `K.rag`) (pull request 223).
+- Eddies reach into calm water; they used to end in a line (`window.TK_TAIL = 1`: as before) (pull request 223).
+
+Cost
+- Measured on a desktop card, phone window, while the view turns, 135 then 136: Dribbly stream 1.59 then 1.77 ms a picture, most of it the new far bank; Small creek 1.88 then 1.97, Ledge falls 1.75 then 1.83, Spring pool 1.10 then 1.13, Desk fountain 1.72 then 1.78. Standing still: within 3 %. Scenes open as fast as before. The phone is not measured.
+
+## v135 (29 December 2026)
+
+Small water, twenty-first part: a ledge in a sunny gorge of broken grey rock, and falling water that keeps its strings. `dist/creek-lab.html` sha256 `e5784a15b256b342d3b30c7d707e980540e70345f24ea83b12e3dd5fa736e8d8`
+
+Ledge falls
+- It stands between grey boulders in white noon sun, after two of the owner's own photos: hard, cracked rock from two open scans, with a dark wet band at the waterline and a dark wet wall behind the fall, slopes of fallen blocks and brown earth that go on beyond the plot, dark conifers against a piece of blue sky, a green pool. The bed under water, the edge of the fall and its flow are the same.
+
+Falling water, in every scene
+- The strings in a falling sheet sway about their places. Dribbly stream's fall at 2 L/s filled up with white every few seconds (`K.bnW` with 0 as its last number: as before) (pull request 219).
+- A fall no longer turns into one white pane when the sun is behind you: it mirrored the sun on a surface that always faced the eye.
+- The smooth white square at Ledge falls' lip at 312 L/s is much smaller (`K.fcG` with 0 as its third number: as before), and at 15 pictures a second the rim of a pool's foam is half as dark as it was (`window.AIR_EVEN = 0`: as before) (pull request 220).
+- A drop that carries the water of several is drawn wider. The threads in Desk fountain at 0.56 L/s had come out a seventh too thin (`K.crw = 0`: as before).
+
+Fixed
+- Small creek's goal "Hold a pool" waits for a pool that you made. It ticked itself after 20 seconds, because the creek has deep pools of its own.
+
+Cost
+- Measured on a desktop card, phone window: Ledge falls while the view turns 1.68 ms a picture (134: 1.67 to 1.70), standing still 1.10 (1.11 to 1.18). Small creek while turning 1.81 (134: 1.88), Desk fountain 1.66 (1.71), the gravel stream 1.46 (1.44). The phone is not measured.
+
 ## v134 (29 December 2026)
 
 Small water, twentieth part: a creek on black slate just after rain, glass that falls with white strings, and the sun on ripples. `dist/creek-lab.html` sha256 `5fb54bcdd6000e49e54158bc0f0a4e9ee39b3733cdd3a78dfac5e13948f7d188`
