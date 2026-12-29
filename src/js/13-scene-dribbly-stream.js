@@ -317,7 +317,7 @@ vec4 outAlbedo(vec3 p, float a){ vec2 x=p.xz; float s=shore(x), h=nI(x*23.)*0.6+
 // what the pond mirrors out there: the bank it lies under. The look goes over it at five degrees, so a mirrored ray climbs a few centimetres before it meets the shore, and none sees the sky
 #define OUT_MIRROR
 vec3 outMirror(vec3 P, vec3 r){ float hl=max(length(r.xz),1e-3), e=r.y/hl, t=0.; vec2 d=r.xz/hl; for(int i=0;i<5;i++) t+=max(-shore(P.xz+d*t),0.015); float y=e*t, l=min(y/max(0.40-e,0.06),1.6); vec2 q=P.xz+d*(t+l);
-  vec3 c=outAlbedo(vec3(q.x,P.y+y,q.y),1.).rgb; return c*mix(1.,0.45,smoothstep(0.7,1.6,l))*(AMB_COL*0.9+SUN_COL*0.04); }
+  vec3 c=mix(vec3(0.120,0.058,0.034),vec3(0.215,0.108,0.050),nI(q*7.))*(0.45+0.6*nI(q*3.1+7.))*mix(0.6,1.,smoothstep(0.,0.07,l)); return c*mix(1.,0.45,smoothstep(0.7,1.6,l))*(AMB_COL*0.9+SUN_COL*0.04); }
 ` : ''}void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd){
   vec2 x=p.xz; genTerrain(x); float hw; float bed=swBed(x,hw); float c=swC(x.x); float dz=abs(x.y-c);
   float inC=smoothstep(hw+0.03,hw-0.05,dz);${RT.length ? ' inC=max(inC,max(behind(x),hollow(x)));' : ''}
