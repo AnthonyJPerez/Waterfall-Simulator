@@ -641,6 +641,12 @@ vec4 reUse(vec3 P){ if(uHk.x<0.5) return vec4(0.); float m=0.; vec2 s=vec2(0.), 
   vec3 r=textureLod(uHis,t,0.).rgb*o+textureLod(uHis,vec2(t.x,t0.y),0.).rgb*g.x+textureLod(uHis,vec2(t0.x,t.y),0.).rgb*g.y+textureLod(uHis,vec2(t3.x,t.y),0.).rgb*g.z+textureLod(uHis,vec2(t.x,t3.y),0.).rgb*g.w;
   return vec4(clamp(r/(o+g.x+g.y+g.z+g.w),min(min(a.rgb,b.rgb),min(c.rgb,d.rgb)),max(max(a.rgb,b.rgb),max(c.rgb,d.rgb))),1.); }
 `;
+    // ((v139) A leaf is a few dots wide, so of the four old dots round a point some show what lies behind it, and only 16 % of Ledge falls' plant dots and 30 % of Forest creek's could be taken over. A leaf's dot takes what it
+    // can from those of the four that lie as far off as it does, if they make up more than a third (uHk.w keeps mirrors out, as for the ground). window.GROUND_THIN = 0: only where all four fit, as before)
+    const REUSE_PL = window.GROUND_THIN === 0 ? REUSE : REUSE.replace('if(reMir(d.r)) m=0.; } } }', () => `if(reMir(d.r)) m=0.; }
+    if(m<0.5){ vec4 k=step(abs(vec4(a.a,b.a,c.a,d.a)-L),vec4(0.004*L+3.*px)); if(uHk.w>0.){ if(reMir(a.r)) k.x=0.; if(reMir(b.r)) k.y=0.; if(reMir(c.r)) k.z=0.; if(reMir(d.r)) k.w=0.; }
+      k*=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y); h=dot(k,vec4(1.)); if(h>0.35){ m=1.; th=(a.rgb*k.x+b.rgb*k.y+c.rgb*k.z+d.rgb*k.w)/h; } else h=0.; } } }`)
+      .replace('float m=0.; vec2 s', 'float m=0., h=0.; vec3 th=vec3(0.); vec2 s').replace('if(m<0.5) return vec4(0.);', 'if(m<0.5) return vec4(0.); if(h>0.) return vec4(th,1.);');
     // ((v135) a scene whose ground beyond the plot has blocks of its own (FLAT_OUT in its text): these two ask for the height some thirty times, so they get the slope without the blocks,
     // and the ground's shader leans its light by outLean, once)
     const FLAT = h => /FLAT_OUT/.test(cfg.glsl) ? h.replace('#version 300 es', '#version 300 es\n#define FLAT_OUT') : h;
@@ -1066,6 +1072,8 @@ uniform sampler2D uPV, uPH, uPA; uniform vec4 uLsR; uniform vec2 uLsK; out vec2 
 void main(){ int i=gl_VertexID*2; ivec2 c=ivec2(i%1024,i/1024); vec4 a=texelFetch(uPV,c,0), b=texelFetch(uPV,c+ivec2(1,0),0); int pl=int(a.w+0.5); vec4 h=texelFetch(uPH,ivec2(pl,0),0), r=texelFetch(uPA,ivec2(2*pl,0),0), q=texelFetch(uPA,ivec2(2*pl+1,0),0);
   vec3 pq=a.xyz, pn=vec3(0.,1.,0.); plLean(pq,pn,h.w,r.w,floor(b.x)); vec3 P=h.xyz+pq; vU=vec2(fract(b.x),b.y); vY=P.y; vec2 l=((P.xz-SUN_DIR.xz/SUN_DIR.y*P.y-uLsR.xy)/uLsR.zw)*2.-1.;
   gl_Position=h.w>0.5 && q.w<0.5 && r.z>0. ? vec4(l,clamp(0.5-P.y/uLsK.y,-0.99,0.99),1.) : vec4(2.,2.,2.,1.); }`);
+    const LEAF = `  vec2 tz=vec2(textureSize(uPC,0)), ux=dFdx(vU)*uShp, uy=dFdy(vU)*uShp; vec4 c=textureGrad(uPC,vU,ux,uy); vec3 px=dFdx(vP), py=dFdy(vP);
+  float lod=max(0.,0.5*log2(max(dot(ux*tz,ux*tz),dot(uy*tz,uy*tz)))); c.a=textureLod(uPC,vU,max(0.,lod-0.9)).a;${window.EDGE_ON === 0 ? '' : ` if(vH.y>-0.5){ vec3 gv=cross(px,py); float eo=abs(dot(gv,normalize(vP-uEye)))*inversesqrt(max(dot(gv,gv),1e-30)); c.a=mix(c.a,smoothstep(0.12,0.40,c.a),1.-smoothstep(0.20,0.40,eo))*smoothstep(0.02,0.09,eo); } /* ((v131) a flat leaf seen along its face is a line of beads across the picture, because its leaflets shrink to dots with gaps between them. Within 20 degrees of that the gaps close, as leaflets that hang a little each its own way close them; within 5 the leaf goes. window.EDGE_ON = 0: as before) */`} if(c.a*(1.+0.1*lod)<0.45) discard;`; // (where a leaf is, and where its gaps are)
     const PLANT_FS = WIN(HEAD) + `
 in vec3 vP, vN, vT; in vec2 vU, vH; out vec4 o; uniform sampler2D uPC, uPN; uniform float uShp; uniform vec4 uPK; uniform vec3 uPlS; uniform vec4 uPlM; uniform float uPlR, uBark; uniform sampler2D uLs; uniform vec4 uLsR; uniform vec2 uLsK;
 ${E.GLSL_WHOLE}
@@ -1104,8 +1112,7 @@ float plSun(vec3 P){ if(uLsK.x<0.5) return 1.; ivec2 z=textureSize(uLs,0); vec2 
   float e=uLsR.z/float(z.x), y=P.y+0.012/UNIT+1.5*e, d=texelFetch(uLs,ivec2(u*vec2(z)),0).r-y, r=clamp(d*uLt3.x*2./e,0.8,7.), t=6.2832*fourth(ivec2(gl_FragCoord.xy),dot(uWin.xy,vec2(0.873,0.169))), s=0.; /* (each round of the kept picture looks elsewhere) */
   for(int i=0;i<6;i++){ float a=t+float(i)*2.3999632; if(texelFetch(uLs,clamp(ivec2(u*vec2(z)+vec2(cos(a),sin(a))*r*sqrt((float(i)+0.5)/6.)),ivec2(0),z-1),0).r>y) s+=1.; } return 1.-s/6.; }
 void main(){
-  vec2 tz=vec2(textureSize(uPC,0)), ux=dFdx(vU)*uShp, uy=dFdy(vU)*uShp; vec4 c=textureGrad(uPC,vU,ux,uy); vec3 px=dFdx(vP), py=dFdy(vP);
-  float lod=max(0.,0.5*log2(max(dot(ux*tz,ux*tz),dot(uy*tz,uy*tz)))); c.a=textureLod(uPC,vU,max(0.,lod-0.9)).a;${window.EDGE_ON === 0 ? '' : ` if(vH.y>-0.5){ vec3 gv=cross(px,py); float eo=abs(dot(gv,normalize(vP-uEye)))*inversesqrt(max(dot(gv,gv),1e-30)); c.a=mix(c.a,smoothstep(0.12,0.40,c.a),1.-smoothstep(0.20,0.40,eo))*smoothstep(0.02,0.09,eo); } /* ((v131) a flat leaf seen along its face is a line of beads across the picture, because its leaflets shrink to dots with gaps between them. Within 20 degrees of that the gaps close, as leaflets that hang a little each its own way close them; within 5 the leaf goes. window.EDGE_ON = 0: as before) */`} if(c.a*(1.+0.1*lod)<0.45) discard; // (a small far leaf keeps its share of the picture, and its gaps)
+${LEAF} // (a small far leaf keeps its share of the picture, and its gaps)
   float gap=mix(1.,smoothstep(0.35,1.,textureLod(uPC,vU,lod+0.8).a),clamp(0.35*lod,0.,0.8)); // (gaps too fine to draw darken the leaf)
   vec3 rd=vP-uEye; float t=length(rd); rd/=t; vec3 n=normalize(vN), m=textureGrad(uPN,vU,ux,uy).rgb, dB=vec3(0.);
   bool wd=false; { vec2 bk=vU*vec2(4096.,2048.); wd=bk.y>1014. && bk.y<1530. && bk.x>3070. && bk.x<3858.; { float nr=dot(n,rd); if(nr>0.) n=wd || vH.y<-0.5 ? normalize(n-rd*(1.01*nr)) : -n; } /* ((v120) a leaf is seen from both sides, a log is not: turned round at its lower edge, its underside faced the sun and drew a bright line) */ if(wd && bk.x<3594.){ // (Douglas fir's or redcedar's bark: the mossy bark's cell lies 528 or 264 to the right)
@@ -1131,14 +1138,21 @@ void main(){
   vec3 gC=uPlR>0.4 ? mix(alb/max(max(alb.r,max(alb.g,alb.b)),1e-3),vec3(1.),0.35) : vec3(1.);
   col+=uPK.w*(F*skyColor(rl)*vis*0.6+gC*min(SUN_COL*sh*ggx(n,-rd,SUN_DIR,uPlR)*PI*schlick(max(dot(-rd,hv),0.),0.04),vec3(uPlR>0.4 ? 0.6 : 1.)));
   o=vec4(applyFog(col,rd,t),t); }`;
-    const pPlant = E.program(PLANT_FS.replace(/void main\(\)\{(?![\s\S]*void main\(\)\{)/, () => REUSE + 'void main_(){').replace('float gap=mix(1.,', () => 'vec4 hs=reUse(vP); if(hs.a>0.5){ o=vec4(hs.rgb,-length(vP-uEye)); return; }\n  float gap=mix(1.,') + '\nvoid main(){ main_(); o=reMark(o,false); }', WIN(HEAD) + `uniform float uTop; vec4 sPano(vec3 P){ vec3 d=P-uEye; float l=max(length(d),1e-5); vec3 u=d/l, q=vec3(u.x,max(u.y+0.2,0.),u.z); q/=abs(q.x)+q.y+abs(q.z); return vec4(q.x+q.z,q.x-q.z,l/S_ZF*2.-1.+max(-0.19-u.y,0.)*40.,1.); } // ((v138) the panorama's own layout: skyUV)
+    const PLANT_VS = WIN(HEAD) + `uniform float uTop; vec4 sPano(vec3 P){ vec3 d=P-uEye; float l=max(length(d),1e-5); vec3 u=d/l, q=vec3(u.x,max(u.y+0.2,0.),u.z); q/=abs(q.x)+q.y+abs(q.z); return vec4(q.x+q.z,q.x-q.z,l/S_ZF*2.-1.+max(-0.19-u.y,0.)*40.,1.); } // ((v138) the panorama's own layout: skyUV)
 vec4 sDisc(vec3 P){ vec3 d=P-uEye; float l=max(length(d),1e-5); vec3 u=d/l; float r=length(u.xz); vec2 q=u.xz; if(u.y<0.) q*=(2.-r)/max(r,1e-4); return vec4(q,l/S_ZF*2.-1.+max(-0.1-u.y,0.)*40.,1.); }
 uniform sampler2D uPV, uPH, uPA; out vec3 vP, vN, vT; out vec2 vU, vH;${PL_LEAN}
 void main(){ int i=gl_VertexID*2; ivec2 c=ivec2(i%1024,i/1024); vec4 a=texelFetch(uPV,c,0), b=texelFetch(uPV,c+ivec2(1,0),0); int pl=int(a.w+0.5); vec4 h=texelFetch(uPH,ivec2(pl,0),0);
   vU=vec2(fract(b.x),b.y); float ph=texelFetch(uPA,ivec2(2*pl,0),0).w; vH=vec2(a.y,ph>95. ? -4. : ph>80. ? -3. : ph>50. ? -2. : ph>35. ? -1.2 : ph>20. ? -1. : ph); // (vH.y: -1 a trunk, -2 dead wood, -3 drift wood, -4 a root)
   vec2 q=vec2(mod(b.z,4096.),floor(b.z/4096.))/4095.*2.-1.; vec3 n=vec3(q.x,1.-abs(q.x)-abs(q.y),q.y); if(n.y<0.) n.xz=(1.-abs(n.zx))*vec2(n.x<0. ? -1. : 1.,n.z<0. ? -1. : 1.); n=normalize(n); vec3 pq=a.xyz; plLean(pq,n,h.w,ph,floor(b.x)); vP=h.xyz+pq; vN=n;
   vT=vec3(mod(b.w,256.),mod(floor(b.w/256.),256.),floor(b.w/65536.))/255.*2.;
-  gl_Position=h.w>0.5 ? (uTop>2.5 ? sPano(vP) : uTop>1.5 ? sDisc(vP) : sProj(vP)) : vec4(2.,2.,2.,1.); gl_Position.z=min(gl_Position.z,0.9999*gl_Position.w); }`);
+  gl_Position=h.w>0.5 ? (uTop>2.5 ? sPano(vP) : uTop>1.5 ? sDisc(vP) : sProj(vP)) : vec4(2.,2.,2.,1.); gl_Position.z=min(gl_Position.z,0.9999*gl_Position.w); }`;
+    const pPlant = E.program(PLANT_FS.replace(/void main\(\)\{(?![\s\S]*void main\(\)\{)/, () => REUSE_PL + 'void main_(){').replace('float gap=mix(1.,', () => 'vec4 hs=reUse(vP); if(hs.a>0.5){ o=vec4(hs.rgb,-length(vP-uEye)); return; }\n  float gap=mix(1.,') + '\nvoid main(){ main_(); o=reMark(o,false); }', PLANT_VS);
+    // ((v139) which leaf is in front, before any is worked out: much of what was worked out for plants was then hidden by a leaf drawn later (in Forest creek 0.70 of the picture's dots for the 0.46 that are seen, in Ledge falls 0.50 for 0.30).
+    // Only how far off they are, a hair too far (bias), and only where a leaf is for certain, so that pPlant finds its own front dots nearer than this and nothing is left out. For pictures drawn as a whole:
+    // a strip of one is too little to pay for all the corners a second time. window.PLANT_PRE = 0: as before)
+    const pPlZ = E.program(WIN(HEAD) + `in vec3 vP; in vec2 vU, vH; out vec4 o; uniform sampler2D uPC; uniform float uShp;
+void main(){
+${LEAF.replace('<0.45)', '<0.4501)')} o=vec4(0.); }`, PLANT_VS);
     // ((v120) the kept picture of ground and plants builds up while the view holds: each round is drawn a part of a dot aside (uWin), and this lays it over the rounds before
     // it, so an edge ends up as the mean of many looks. A leaf's edge was a staircase. How far off each dot is stays that of the round in place. Where a round
     // differs from all that the picture's neighbourhood shows (a stone gets wet), it counts for more.
@@ -1257,7 +1271,9 @@ void main(){ ivec2 c=ivec2(gl_FragCoord.xy);
     const gust = t => 0.62 + 0.25 * Math.sin(0.43 * t) + 0.13 * Math.sin(1.13 * t + 1); S.wind = () => PL && K.plants > 0 && K.wind > 0 ? 2.5 * Math.sqrt(K.wind * gust(window.WIND_T ?? L.clock())) : 0;
     // the plants drawn, as the ground is (colour, distance in alpha, depth), right after it and into the same picture
     S.drawPlants = function (U, target, sc = null, xo) { if (!PL || !PlantKit.tex || !(K.plants > 0)) return;
-      E.draw({ p: pPlant, U: Object.assign({ uTop: 0, uPV: PL.v, uPH: PL.h, uPA: PL.a, uPC: PlantKit.tex.col, uPN: PlantKit.tex.nrm, uShp: K.aaN > 0 ? K.shp : 1, uPK: [K.plB, K.plN, K.plT, K.plG], uPlS: K.plS, uPlM: K.plM, uPlR: K.plR, uBark: K.bark }, U), target, sc, depth: 'less', depthWrite: true, index: PL.index, ...xo }); };
+      const V = Object.assign({ uTop: 0, uPV: PL.v, uPH: PL.h, uPA: PL.a, uPC: PlantKit.tex.col, uPN: PlantKit.tex.nrm, uShp: K.aaN > 0 ? K.shp : 1, uPK: [K.plB, K.plN, K.plT, K.plG], uPlS: K.plS, uPlM: K.plM, uPlR: K.plR, uBark: K.bark }, U), pre = !sc && !xo && target.h >= V.uRes[1] && window.PLANT_PRE !== 0;
+      if (pre) E.draw({ p: pPlZ, U: V, target, depth: 'less', depthWrite: true, mask: 0, bias: [128, 0.05], index: PL.index });
+      E.draw({ p: pPlant, U: V, target, sc, depth: 'less', depthWrite: !pre, index: PL.index, ...xo }); };
     // ---- the water as it is drawn ----
     // ((v124) Water worked out by its depth alone makes a wall one or two cells wide of every jump, 47 to 66 degrees steep, and at the foot of a big fall those walls stood as smooth white hills with a point,
     // like plaster. A smooth wave has 30 degrees at its crest at most, and what stands steeper tumbles down and is foam and spray. So a place that stands steeper than its bed explains is drawn at the mean height
