@@ -291,7 +291,9 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // ((v64) a hand on the slider during a freshet ends it, at the hand's setting)
   // ((v104) the slider's place p, 0 to 2, and the flow it stands for: p itself up to the middle, then FLOW_TOP^(p - 1))
   const FLOW_TOP = window.FLOW_TOP || 4, flowOf = p => p <= 1 ? p : Math.pow(FLOW_TOP, p - 1), placeOf = f => f <= 1 ? f : 1 + Math.log(f) / Math.log(FLOW_TOP);
-  $('flow').addEventListener('input', e => { if (fr) endFreshet(false); if (cur) { cur.L.flow = flowOf(+e.target.value); if (cur.def.lps) { const q = cur.def.lps(cur.L.flow); say('Flow: ' + q.toFixed(q < 3 ? 2 : q < 100 ? 1 : 0) + ' litres a second.', 1500); } } });
+  const flowSaid = () => { const q = cur.def.lps && cur.def.lps(cur.L.flow); return q == null ? '' : 'Flow: ' + q.toFixed(q < 3 ? 2 : q < 100 ? 1 : 0) + ' litres a second.'; };
+  $('flow').addEventListener('input', e => { if (cur && flowWas == null) flowWas = fr ? fr.base : cur.L.flow; if (fr) endFreshet(false); if (cur) { cur.L.flow = flowOf(+e.target.value); if (cur.def.lps) say(flowSaid(), 1500); } });
+  $('flow').addEventListener('change', () => { if (cur && ED && flowWas != null && Math.abs(flowWas - cur.L.flow) > 1e-6) did('flow', flowWas); flowWas = null; }); // ((v138) let go: one step for Undo)
   const ptrs = new Map(); let rockAt = null, rockLeft = 0; let mode = '', act = null, pending = null, tapped = null, g0 = null, raked = null; // (tapped: a touch of Pour or a ground tool that hasn't found its spot yet: its own answer is waited for, since the last one may be the ring's, from the middle of the view)
   window.CREEK_BUSY = () => mode === 'tool' || works.length > 0; // ((v84) a ground tool is held)
   function ndcOf(x, y) { const r = canvas.getBoundingClientRect(); return [((x - r.left) / r.width - 0.5) * (r.width / r.height), 0.5 - (y - r.top) / r.height]; }
@@ -402,10 +404,21 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     return out;
   }
   const opsIn = s => s[5] && (s[0] === 'k' || s[0] === 'm') ? s[5].reduce((n, v) => n + v, 0) : s[4].length / 2, nOps = () => ED ? ED.strokes.reduce((n, s) => n + opsIn(s), 0) : 0;
-  function paintUndo() { undoBtn.disabled = !(falling && falling.cur === cur || works.length || ED && ED.strokes.length > ED.baseAt); }
+  // (v138) Undo takes back the other actions too, in the order they were done: a new setting of the flow, a flood that is on its way or passing, and "Start this scene over".
+  // acts: [{ k 'flow' | 'flood' | 'over', at: how many strokes there were then, was: the flow before, or all that starting over took away }], for this visit only. Poured water has run off
+  let acts = [], flowWas = null;
+  const lastAct = () => { const a = acts[acts.length - 1]; return ED && a && a.at >= ED.strokes.length ? a : null; };
+  function did(k, was) { const a = lastAct(), t = performance.now(); if (k === 'flow' && a && a.k === k && t - a.t < 1500) { a.t = t; return; } // (a few quick steps of the slider are one)
+    acts.push({ k, was, t, at: ED.strokes.length }); if (acts.length > 30) acts.shift(); paintUndo(); undoTold(k !== 'flow'); } // (a flood and starting over say something of their own)
+  function undoAct(a) { acts.pop(); let word = 'Taken back.';
+    if (a.k === 'flood') { endFreshet(true); word = 'The flood is called off.'; }
+    else if (a.k === 'flow') { cur.L.flow = a.was; flowIn.value = placeOf(a.was); word += ' ' + (flowSaid() || 'The flow is as it was.'); }
+    else { cur.L.regen(); acts = a.was.acts; relay(a.was.ED); putBack(); GOALS.enter(name); save(); refill(); word = 'Your changes to this scene are back. The water is refilling.'; }
+    paintUndo(); say(word, 4000); return true; }
+  function paintUndo() { undoBtn.disabled = !(falling && falling.cur === cur || works.length || ED && ED.strokes.length > ED.baseAt || lastAct()); }
   // (v138) that there is something to take back shows on the button, and the first change on this device is followed by a word on it
   let undoSaid = false; try { undoSaid = !!localStorage.getItem('creeklab-undo-said'); } catch (e) {}
-  function undoTold() { undoBtn.classList.remove('new'); void undoBtn.offsetWidth; undoBtn.classList.add('new'); if (undoSaid) return; undoSaid = true; try { localStorage.setItem('creeklab-undo-said', '1'); } catch (e) {} say('Undo, at the lower right, takes back your last change.', 5000); }
+  function undoTold(quiet) { undoBtn.classList.remove('new'); void undoBtn.offsetWidth; undoBtn.classList.add('new'); if (undoSaid || quiet) return; undoSaid = true; try { localStorage.setItem('creeklab-undo-said', '1'); } catch (e) {} say('Undo, at the lower right, takes back your last change.', 5000); }
   // a scripted stroke's dab at world spot (x, z). It bakes once, at its end (PLAY.stroke)
   function dab(t, x, z) {
     const L = cur.L, def = cur.def; ED.dirty = true;
@@ -501,12 +514,12 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     ED.strokes.push(s); undoTold();
     // the oldest stroke out of undo's reach is drawn onto the kept ground
     while (ED.strokes.length - ED.baseAt > UNDO) { for (const op of opsOf(ED.strokes[ED.baseAt])) cur.L.op(op, true); ED.baseAt++; }
-    paintUndo(); save();
+    acts = acts.filter(a => a.at >= ED.baseAt); paintUndo(); save();
   }
   function redraw() { const L = cur.L; L.fromBase(); for (let i = ED.baseAt; i < ED.strokes.length; i++) for (const op of opsOf(ED.strokes[i])) L.op(op); L.rebake(); } // (the ground as the strokes kept so far make it)
   function undo() {
     if (falling && falling.cur === cur) { falling = null; if (cur.S && cur.S.spl) cur.S.spl.fall = null; paintUndo(); say('Caught before it landed.', 2000); return true; } // (caught in the air)
-    if (!cur || busy || !ED) return false; endStroke(); if (ED.strokes.length <= ED.baseAt) return false;
+    if (!cur || busy || !ED) return false; endStroke(); { const a = lastAct(); if (a) return undoAct(a); } if (ED.strokes.length <= ED.baseAt) return false;
     { const s = ED.strokes[ED.strokes.length - 1]; if (s[0] === 'b') { ED.strokes.pop(); const o = LOOSE.get(s); if (o && o.S === cur.S) cur.S.bod.remove(o.ids, o.g); paintUndo(); save(); say('Taken back.', 2000); return true; } } // ((v105))
     ED.strokes.pop(); redraw(); cur.edited = true; GOALS.touch(); paintUndo(); save(); say('Taken back. The water finds its way again.', 3000); return true;
   }
@@ -543,18 +556,16 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       return { strokes: o.s, goals: g };
     } catch (e) { try { localStorage.removeItem(KEY(k)); } catch (e2) {} return { bad: String(e.message || e) }; }
   }
-  // scene entered: its saved ground drawn again, every op in order, baked once; the kept ground for undo taken where it
-  // belongs (before the last UNDO strokes). The water then fills over it as over the ground as it was made
+  // on the ground as it was made: these strokes drawn, every op in order, baked once, with the ground for undo kept where it belongs (before the last UNDO strokes)
+  function relay(o) { const L = cur.L, n = o.strokes.length; ED = { strokes: o.strokes, goals: o.goals, baseAt: Math.max(0, n - UNDO), dirty: n > 0 }; if (!ED.baseAt) L.keep();
+    for (let i = 0; i < n; i++) { for (const op of opsOf(ED.strokes[i])) L.op(op); if (i + 1 === ED.baseAt) L.keep(); } if (n) L.rebake(); }
+  // scene entered: its saved ground drawn again (relay). The water then fills over it as over the ground as it was made
   function restore(k) {
-    stroke = null; works = []; ED = { strokes: [], baseAt: 0, goals: [0, 0, 0], dirty: false }; const L = cur.L;
+    stroke = null; works = []; acts = []; flowWas = null; ED = { strokes: [], baseAt: 0, goals: [0, 0, 0], dirty: false };
     const sv = readSave(k);
     if (sv && sv.bad) note = note || 'This scene\u2019s saved changes could not be read, so it starts as it was made.';
     if (sv && sv.strokes) {
-      ED.goals = sv.goals; ED.strokes = sv.strokes; ED.baseAt = Math.max(0, ED.strokes.length - UNDO);
-      if (!ED.baseAt) L.keep();
-      for (let i = 0; i < ED.strokes.length; i++) { for (const op of opsOf(ED.strokes[i])) L.op(op); if (i + 1 === ED.baseAt) L.keep(); }
-      if (ED.strokes.length) L.rebake();
-      ED.dirty = ED.strokes.length > 0;
+      relay(sv);
     }
     putBack(); // ((v105) loose things, where they lay)
     paintUndo(); GOALS.enter(k);
@@ -568,10 +579,10 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   let fr = null; const frBtn = $('freshet'), frWord = frBtn.lastElementChild, flowIn = $('flow');
   function freshet() {
     if (!cur || busy || fr || warmLeft > 0) return;
-    fr = { t: 0, base: cur.L.flow }; fr.peak = FRESHET.k * Math.max(fr.base, 0.4);
+    fr = { t: 0, base: cur.L.flow }; fr.peak = FRESHET.k * Math.max(fr.base, 0.4); did('flood');
     frBtn.setAttribute('aria-busy', 'true'); frBtn.disabled = true; frWord.textContent = 'Coming'; say('A flood is coming down. Watch where the extra water goes.', 5000);
   }
-  function endFreshet(back) { if (!fr) return; if (back) { flowIn.value = placeOf(fr.base); if (cur) cur.L.flow = fr.base; } fr = null; frBtn.removeAttribute('aria-busy'); frBtn.disabled = false; frWord.textContent = 'Flood'; }
+  function endFreshet(back) { if (!fr) return; if (back) { flowIn.value = placeOf(fr.base); if (cur) cur.L.flow = fr.base; } fr = null; acts = acts.filter(a => a.k !== 'flood'); paintUndo(); frBtn.removeAttribute('aria-busy'); frBtn.disabled = false; frWord.textContent = 'Flood'; }
   function freshetTick(sec) {
     if (!fr || !cur) return; const F = FRESHET; fr.t += sec; const t = fr.t, ss = v => v * v * (3 - 2 * v);
     const s = t < F.up ? ss(t / F.up) : t < F.up + F.hold ? 1 : t < F.up + F.hold + F.down ? 1 - ss((t - F.up - F.hold) / F.down) : -1;
@@ -911,7 +922,9 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // the settings: a choice that is seen in the scene itself closes them
   for (const id of ['core', 'tunebtn', 'measure', 'reset']) $(id).addEventListener('click', () => $('menu').hidePopover());
   // ((v64) and the scene's saved work and goals forgotten; a freshet stops, the slider back where it was)
-  $('reset').addEventListener('click', () => { if (!cur || busy) return; endFreshet(true); cur.L.regen(); forget(); cur.L.clearWater(); setCamFrom(cur.def); warmLeft = warmTotal = cur.def.warm; say('Started over. The water is refilling.'); });
+  function refill() { cur.L.clearWater(); warmLeft = warmTotal = cur.def.warm; }
+  $('reset').addEventListener('click', () => { if (!cur || busy) return; endFreshet(true); if (falling) landRock(); endStroke(); for (const s of ED.strokes) if (s[0] === 'b') laid(s); // (where the stones and logs lie now, for Undo)
+    const was = { ED, acts }, any = ED.strokes.length || ED.goals.some(Boolean); cur.L.regen(); forget(); acts = []; if (any) did('over', was); refill(); setCamFrom(cur.def); say('Started over. The water is refilling.' + (any ? ' Undo brings your changes back.' : ''), 6000); });
   // what a failed rock kit says: whose fault it is (its error's assets: 'device' could not decode it, 'page' lacks it)
   // (v58: or its ground textures, err.part)
   const kitWhy = err => err.message + (err.assets === 'device' ? '. Reload the page to try again, or open it in another up-to-date browser.'

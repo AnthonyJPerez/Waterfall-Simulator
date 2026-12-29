@@ -307,7 +307,8 @@ are left: about 5 for the plants, 7 for the dots painted anew, 1 for `pRe`, 2 fo
 - **The ring** (`paintRing`, `L.reach`) lies on the ground, or on the water over it, and shows how wide the tool in the hand works: the ground tools' radius, a rock's own, half a log, a handful of pebbles. Thin lines inside it show what a ground tool would do there: the heap,
   the hollow, the level, the smoothed ground. A finger can't point without touching, so after a choice of tool or size they show in the middle of the view for 1.6 seconds, rising and falling. While the tool works only the ring stays. It costs
   one pass of 48 x 6 dots and its read-back a picture. `window.TOOL_RING = 0`: none of it.
-- **Undo is lit when there is something to take back**, and the first change on a device is followed by a word on it.
+- **Undo takes back every action**, the newest first: strokes, rocks, pebbles and logs (`ED.strokes`, ten back, kept for the next visit), and for this visit a new setting of the flow, a flood that is still coming or passing, and "Start this scene over"
+  (`acts`, `did`, `undoAct`). A new kind of action calls `did`. Poured water can't be taken back: it has run off. The button is lit when there is something to take back, and the first change on a device is followed by a word on it.
 - **No blur behind the panels on a phone** (`--glass`): the chip would blur the running water behind them anew for each picture. The panels are darker there instead.
 - **A button's words are its last child**, beside its picture. Set `b.lastElementChild.textContent`, not the button's own text, or the picture goes.
 - The page's own screenshot can't show the water without a graphics card, but the controls can be looked at by themselves in any browser.
