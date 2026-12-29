@@ -294,6 +294,8 @@ void main(){ vec2 M=vec2(textureSize(uE,0)), p=vUV*M-0.5, i=floor(p), f=p-i, m=v
   float x=uEa.x*mix(mix(texelFetch(uE,k0,0).x,texelFetch(uE,ivec2(k1.x,k0.y),0).x,f.x),mix(texelFetch(uE,ivec2(k0.x,k1.y),0).x,texelFetch(uE,k1,0).x,f.x),f.y), w=smoothstep(0.0004,0.0016,x+0.0018*(0.6*tn(m*70.)+0.4*tn(m*190.)-0.5)); /* (one grain thick covers) */
   float n=0.5*tn(m*9.+3.)+0.3*tn(m*31.)+0.2*tn(m*83.); vec3 c=mix(vec3(0.041,0.0312,0.0195),vec3(0.094,0.0716,0.0448),smoothstep(0.25,0.75,n)); /* (brown forest soil, about Munsell 10YR 3/2 to 4/3) */
   vec2 t=1./vec2(textureSize(uFine,0)), g=vec2(texture(uFine,vUV+vec2(t.x,0.)).r-texture(uFine,vUV-vec2(t.x,0.)).r,texture(uFine,vUV+vec2(0.,t.y)).r-texture(uFine,vUV-vec2(0.,t.y)).r)/(2.*t*uDomain); float st=smoothstep(0.64,0.5,1./sqrt(1.+dot(g,g)))*(1.-smoothstep(0.004,0.008,x)); // (what sticks to rock steeper than 50 to 60 degrees, up to 4 mm, only sets a mark of its own, uM 1: there the rock keeps its colour, and 18-look.js draws smears on it)
+  // ((v138) but a thin place inside a thick heap is no smear on a rock: there the bare rock looked like a hole cut into a dam. The ring is 2.5 cells wide)
+  float rg=0.; if(st>0.) for(int k=0;k<8;k++){ float an=0.7854*float(k); rg+=0.125*min(texelFetch(uE,clamp(ivec2(floor(p+0.5+2.5*vec2(cos(an),sin(an)))),ivec2(0),N),0).x*uEa.x,0.04); } st*=1.-smoothstep(0.01,0.02,rg);
   if(uM==1 && w*st<0.5) discard; o=uM==1 ? vec4(0.,0.,0.,0.955) : vec4(sqrt(c),1.)*w*(1.-st); }`);
     pEaZ = E.program(EAH + `void main(){ vec4 e=texelFetch(uE,ivec2(gl_FragCoord.xy),0); o=vec4(e.x,e.y*(1.-uEb.x),e.zw); }`);
     // 16 x 16 fields to read back: the most the ground has changed, the most loose earth, the most that is on its way, and how much was washed out on average
