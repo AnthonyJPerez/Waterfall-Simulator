@@ -539,10 +539,12 @@ in vec3 vP; in vec2 vQ; out vec4 o;
 // size (m), the relief's tilt, gravel wherever grey and flat, hollows darkened
 uniform sampler2D uMRock, uMMoss, uMLeaf, uMGrav; uniform float uShp; /* ((v120) how much finer than one dot the pictures are read: rounds that are averaged can take it */ uniform vec4 uMat, uMat2, uMat3, uMat4; uniform float uRokC; uniform float uSand, uRimK, uPebD; uniform vec4 uGlt, uWgl; uniform vec4 uWgF; uniform vec2 uAni; uniform vec4 uLogA, uLogB; uniform float uFlmB, uOutS, uMossE, uMosF, uLay, uMosG; uniform float uRkN, uErt; uniform vec4 uRkB; uniform mat4 ${RK_MATS}; // ((v82) a trunk: where it starts and its direction; the height of its middle, its radius, its length, 1)
 // uMat3.x: litter where the ground is brown
+${E.GLSL_WHOLE}
+float fbI3(vec3 p, int oct){ float s=0., a=0.5; for(int i=0;i<6;i++){ if(i>=oct) break; s+=a*nI3(p); p=p*2.02+vec3(1.7,9.2,3.1); a*=0.5; } return s; }
 float barkH(vec2 p){
-  p.y+=0.007*(noise(vec2(p.x*13.,p.y*20.))-0.5)+0.003*(noise(p*vec2(55.,80.)+7.)-0.5);
-  float a=abs(noise(vec2(p.x*13.,p.y*115.))-0.5)*2., b=abs(noise(vec2(p.x*30.+5.,p.y*230.))-0.5)*2., x=abs(noise(vec2(p.x*52.+3.,p.y*38.))-0.5)*2.;
-  float f=smoothstep(0.03,0.42,a)*(0.55+0.45*smoothstep(0.02,0.35,b))*(0.6+0.4*smoothstep(0.02,0.22,x)); return f*(0.7+0.3*noise(vec2(p.x*140.,p.y*520.))); }
+  p.y+=0.007*(nI(vec2(p.x*13.,p.y*20.))-0.5)+0.003*(nI(p*vec2(55.,80.)+7.)-0.5);
+  float a=abs(nI(vec2(p.x*13.,p.y*115.))-0.5)*2., b=abs(nI(vec2(p.x*30.+5.,p.y*230.))-0.5)*2., x=abs(nI(vec2(p.x*52.+3.,p.y*38.))-0.5)*2.;
+  float f=smoothstep(0.03,0.42,a)*(0.55+0.45*smoothstep(0.02,0.35,b))*(0.6+0.4*smoothstep(0.02,0.22,x)); return f*(0.7+0.3*nI(vec2(p.x*140.,p.y*520.))); }
 // ((v79) uMat3.w: levels the scene's colour map is blurred by; uMat4: litter's and moss's tile (m), drawn from the side too, grain)
 // ((v112) what a pixel covers on the ground is long along the look and narrow across it. gFx, gFy: both ways, for each unit of px; gFm: the narrow one's length;
 // gFa, gFb: the same in the plane a pattern is laid on from. The chip averages along the long way (E.tex: aniso) and keeps the grain across it
@@ -601,9 +603,8 @@ void rkAll(vec3 P){
   for(int g=0;g<${RKM / 4};g++){ if(g*4>=n) break;
     mat4 q=rkQ(g); for(int i=0;i<4;i++){ if(g*4+i>=n) break;
       vec4 b=q[i]; if(any(greaterThanEqual(abs(P.xz-b.xy),b.zw))) continue;
-      if(!j){ j=true; vec3 a=P*2.6/uRkC.z; p+=0.10*uRkC.z*(vec3(noise3(a),noise3(a+13.7),noise3(a+31.1))-0.5); }
+      if(!j){ j=true; vec3 a=P*2.6/uRkC.z; p+=0.10*uRkC.z*(vec3(nI3b(a),nI3(a+31.1))-0.5); }
       mat4 m=rkM(g*4+i); for(int k=0;k<4;k++) rkOne(m[k],p); } } }
-${E.GLSL_WHOLE}
 float gStp=0., gShine=0., gFilm=1., gRun=1., gPol=0., gMos=0.; vec3 gDn=vec3(0.); // (gRun, v122: how much of the wet came falling or splashing; the rest crept up from the water)
 #ifdef WET_MAP
 uniform vec4 uWmK; // creep above the water (units), units a stain, a pixel's width at distance 1, 0
@@ -713,7 +714,7 @@ void main(){
   // mirrored back and forth over a band along it, wandering, and blurred more the further out
   { vec2 c=clamp(P.xz,vec2(0.),uDomain), od=P.xz-c; float D=min(uDomain.x,uDomain.y), oa=max(abs(od.x),abs(od.y));
     if(oa>0. && uLt2.w>0.5){ inP=1.-smoothstep(0.,0.03*D,oa); vec2 f=vec2(0.16,0.13)*D, q=P.xz/D; float g=smoothstep(0.,0.25*D,oa);
-      vec2 b=f*(1.-abs(1.-2.*fract(abs(od)/(2.*f)))), wn=(vec2(noise(q*5.+3.1),noise(q*5.+17.7))-0.5)*0.14*D*g;
+      vec2 b=f*(1.-abs(1.-2.*fract(abs(od)/(2.*f)))), wn=(vec2(nI(q*5.+3.1),nI(q*5.+17.7))-0.5)*0.14*D*g;
       c=clamp(c-sign(od)*b+wn,vec2(0.02*D),uDomain-0.02*D);
       ab=mix(textureLod(uAlb,c/uDomain,max(1.+2.5*g,uMat3.w)),ab,inP); n=normalize(mix(nh,n,inP)); nn.zw=mix(vec2(1.),nn.zw,inP); } }
 #endif
@@ -721,12 +722,12 @@ void main(){
 #ifdef FACE_DETAIL
   // the stone's own tone, as the Photo renderer's face detail leaves it on average (its mottling, cheaply: one 3-D
   // noise, so nothing streaks down a steep side)
-  { float st=smoothstep(0.35,0.8,1.-n.y); alb*=0.62*mix(1.,0.62+0.8*noise3(P*7.+3.7),0.5+0.5*st); }
+  { float st=smoothstep(0.35,0.8,1.-n.y); alb*=0.62*mix(1.,0.62+0.8*nI3(P*7.+3.7),0.5+0.5*st); }
 #endif
   // a steep side: the top-down colour map has only a smear there. (v66) It takes a slope-based rock tone instead: the
   // stone's own colour (the map's, blurred, from above the face) desaturated toward grey stone, darker as the face
   // turns away from the sky, mottled by one 3-D noise (nothing on it is stretched down the face)
-  { vec3 q=P*(9./uRockS); float m=uMat.x>0.5 ? 0.88+0.24*fbm3(q+1.3,3) : 0.45+1.1*fbm3(q+1.3,3);
+  { vec3 q=P*(9./uRockS); float m=uMat.x>0.5 ? 0.88+0.24*fbI3(q+1.3,3) : 0.45+1.1*fbI3(q+1.3,3);
     vec3 rock=mix(vec3(dot(alb,vec3(0.3,0.5,0.2))),alb,uStC)*mix(0.95,mix(0.7,0.95,clamp(uStC*1.818-0.818,0.,1.)),sto/max(stp,1e-3))*m; /* ((v125) uStC, K.stC: how much of the scene's own colour a steep face keeps) */ // (0.95: a face that nb did not know keeps the brightness it had)
     alb=mix(alb,rock,stp); }
   // ((v126) a rock laid by the player is a stone of its own: its own tone, the scan at its own size, a rounded broken shape, and a dark gap where it meets the next)
@@ -734,12 +735,12 @@ void main(){
   if(uRkN>0.5 && all(greaterThan(P.xz,uRkB.xy)) && all(lessThan(P.xz,uRkB.zw)))rkAll(P);
   if(gR0<5.8){
     float d0=sqrt(gR0), d1=sqrt(gR1), dh=length(P.xz-gRk.xz)*1.3/max(gRk.w,1e-4);
-    float ry=(P.y-gRk.y)/max(gRk.w,1e-4), rl=dot(P.xz-gRk.xz,vec2(-nb.z,nb.x))/max(gRk.w*length(nb.xz),1e-4), rb=-1.05+0.62*min(rl*rl,1.3)+0.3*(noise3(P*3.1/max(gRk.w,1e-4))-0.5); // (rb: how low its underside reaches: round, not a level cut)
+    float ry=(P.y-gRk.y)/max(gRk.w,1e-4), rl=dot(P.xz-gRk.xz,vec2(-nb.z,nb.x))/max(gRk.w*length(nb.xz),1e-4), rb=-1.05+0.62*min(rl*rl,1.3)+0.3*(nI3(P*3.1/max(gRk.w,1e-4))-0.5); // (rb: how low its underside reaches: round, not a level cut)
     rkW=smoothstep(2.0,1.65,d0)*(1.-smoothstep(1.0,1.25,dh)*smoothstep(0.7,0.9,nb.y))*smoothstep(rb,rb+0.12,ry)*(1.-smoothstep(0.55,0.8,n.y)*smoothstep(-0.08,-0.22,(P.y-gRk.y)/max(gRk.w,1e-4))); // (its sides down to a little below the ground it stands on, but not the flat ground round it, nor the flat foot some shapes have)
     { float un=smoothstep(2.4,1.9,d0)*smoothstep(0.75,0.45,nb.y); nn.w*=1.-0.6*un*smoothstep(rb-0.35,rb,ry)*(1.-rkW); rkU=un*smoothstep(-2.6,-1.6,ry); } // (and dark in the gap under it)
-    if(rkW>0.01){ rkH=rkHash(gRk.xz); float gap=smoothstep(0.,0.02+0.13*noise3(P*1.9/gRk.w+4.),d1-d0+0.06*(noise3(P*5./gRk.w)-0.5));
+    if(rkW>0.01){ rkH=rkHash(gRk.xz); float gap=smoothstep(0.,0.02+0.13*nI3(P*1.9/gRk.w+4.),d1-d0+0.06*(nI3(P*5./gRk.w)-0.5));
       alb=mix(alb,rkTone(rkH,P-gRk.xyz,gRk.w,rkBed(gRk.xz,gRk.w))*mix(0.45,1.,gap),rkW); ab.a=mix(ab.a,0.5,rkW);
-      vec3 rn=normalize((P-gRk.xyz)*vec3(1.,1.3,1.)+1e-5); rn=normalize(rn+0.9*(vec3(noise3(P*1.6/gRk.w+rkH*17.),noise3(P*1.6/gRk.w+rkH*17.+5.),noise3(P*1.6/gRk.w+rkH*17.+11.))-0.5));
+      vec3 rn=normalize((P-gRk.xyz)*vec3(1.,1.3,1.)+1e-5); rn=normalize(rn+0.9*(vec3(nI3b(P*1.6/gRk.w+rkH*17.),nI3(P*1.6/gRk.w+rkH*17.+11.))-0.5));
       n=normalize(mix(n,rn,uRkC.y*rkW)); nn.w*=mix(1.,mix(0.6,1.,gap),rkW); } }
   gStp=smoothstep(0.62,0.34,n.y); float wet=inP>0. ? sWet(P)*inP : 0., mAO=1.; gShine*=inP;
 #ifdef SKY_ORIGIN
@@ -756,8 +757,8 @@ void main(){
   if(any(lessThan(P.xz,vec2(0.))) || any(greaterThan(P.xz,uDomain))) matOn=0.; // (the table top an indoor scene stands on)
 #endif
   if(matOn>0.5 && uMoss.x>0. && nb.y>0.62){ float mx=max(alb.r,max(alb.g,alb.b))+1e-4, br=smoothstep(0.12,0.4,(alb.r-alb.b)/mx), gn=smoothstep(0.03,0.2,(alb.g-max(alb.r*0.95,alb.b))/mx);
-    float no=0.55*noise(P.xz*uMat.w*1.9+3.)+0.3*noise(P.xz*uMat.w*6.1)+0.15*noise(P.xz*uMat.w*17.), m=uMoss.x*smoothstep(0.62,0.9,nb.y)*smoothstep(0.62-0.5*uMoss.x,0.82-0.5*uMoss.x,no)*(1.-gn)*mix(0.8,1.,br)*smoothstep(WTHR*3.,0.,texture(uState,uv).x*inP)*(1.-rkW);
-    alb=mix(alb,vec3(0.050,0.088,0.018)*(0.6+0.8*noise(P.xz*uMat.w*3.3+9.)),uLogB.w>1.5 ? m*(1.-kW) : m); }
+    float no=0.55*nI(P.xz*uMat.w*1.9+3.)+0.3*nI(P.xz*uMat.w*6.1)+0.15*nI(P.xz*uMat.w*17.), m=uMoss.x*smoothstep(0.62,0.9,nb.y)*smoothstep(0.62-0.5*uMoss.x,0.82-0.5*uMoss.x,no)*(1.-gn)*mix(0.8,1.,br)*smoothstep(WTHR*3.,0.,texture(uState,uv).x*inP)*(1.-rkW);
+    alb=mix(alb,vec3(0.050,0.088,0.018)*(0.6+0.8*nI(P.xz*uMat.w*3.3+9.)),uLogB.w>1.5 ? m*(1.-kW) : m); }
   if(matOn>0.5){
     float px=pxw*uShp*uMat.w/(side ? max(pow(max(-dot(nb,rd),0.),0.6),0.25) : max(-dot(nb,rd),0.3)); vec3 Pm=P*uMat.w; // (metres; a pixel's reach on the ground, wider where it is seen edge on)
     { float mi=px, ma=px; vec3 nf=nb; // (nf, cf: the slope here that is seen flattest, and how much of it faces the eye. By the whole stone's alone, nb, the grain on Rock slide's ridge was looked up too sparsely, and single dots flashed as the view turned)
@@ -771,12 +772,12 @@ void main(){
     // ((v118) the colour map's green on a stone under water is a skin of algae, in the stone's own colour, not moss: a current leaves little of that, and what stands in water is dark.
     // As cushions it was bright yellow flakes on Ledge falls' bed)
     kM*=1.-uMossE*(1.-gr)*smoothstep(0.006,0.025,texture(uState,uv).x*inP*UNIT);
-    float kM0=kM*(1.-gr); kM*=1.-(side ? 0.6*(1.-gr) : 1.)*(1.-uMosF*smoothstep(0.55,0.68,ab.a))*smoothstep(0.15,0.6,stp+0.5*(noise3(Pm*12.)-0.5)); // (moss ends in tufts down a steep side, not in the colour map's smear. ((v128) uMosF, K.mosF: a whole cushion, which a scene marks with a roughness of 0.7, wraps its stone down to the soil)
+    float kM0=kM*(1.-gr); kM*=1.-(side ? 0.6*(1.-gr) : 1.)*(1.-uMosF*smoothstep(0.55,0.68,ab.a))*smoothstep(0.15,0.6,stp+0.5*(nI3(Pm*12.)-0.5)); // (moss ends in tufts down a steep side, not in the colour map's smear. ((v128) uMosF, K.mosF: a whole cushion, which a scene marks with a roughness of 0.7, wraps its stone down to the soil)
     float dwB=texture(uState,uv).x*inP, flat_=smoothstep(0.8,0.94,min(nb.y,nt.y));
     kL*=1.-smoothstep(max(WTHR,uPebD*0.5),max(WTHR*8.,uPebD*1.5),dwB)*smoothstep(0.78,0.58,nb.y); // ((v126) sunken leaves slide off a steep side and gather at its foot; laid on it from above they were drawn out into streaks)
     float kG=(1.-kM)*(side && uMat2.z>0.5 ? smoothstep(0.50,0.72,nb.y) /* ((v127) loose pebbles lie on slopes up to about 40 degrees. They were painted like coins on a boulder's face, too) */ : flat_)*max(uMat2.z,uMat3.z*smoothstep(max(WTHR,uPebD*0.5),max(WTHR*8.,uPebD*1.5),dwB)); kL*=1.-kG; // (uPebD, K.pebD: loose stones of 5 cm lie where the water covers them, in pools and creek beds. They were painted on slabs under a film of water, too)
-    if(kW>0.01){ vec2 lw=lc+0.045*vec2(noise(lc*vec2(23.,29.)+11.)-0.5,noise(lc*vec2(27.,21.)+17.)-0.5)+0.012*vec2(noise(lc*vec2(97.,83.)+5.)-0.5,noise(lc*vec2(89.,101.)+29.)-0.5); // ((v112) the patches' edges wander: they had straight sides and corners, like boards)
-      float mo=smoothstep(0.46,0.68,noise(lw*vec2(7.,16.)+3.)*0.6+0.4*noise(lw*vec2(31.,47.))+0.30*lTop-0.12*wet); // ((v82) moss along its top and in patches down its side)
+    if(kW>0.01){ vec2 lw=lc+0.045*vec2(nI(lc*vec2(23.,29.)+11.)-0.5,nI(lc*vec2(27.,21.)+17.)-0.5)+0.012*vec2(nI(lc*vec2(97.,83.)+5.)-0.5,nI(lc*vec2(89.,101.)+29.)-0.5); // ((v112) the patches' edges wander: they had straight sides and corners, like boards)
+      float mo=smoothstep(0.46,0.68,nI(lw*vec2(7.,16.)+3.)*0.6+0.4*nI(lw*vec2(31.,47.))+0.30*lTop-0.12*wet); // ((v82) moss along its top and in patches down its side)
       mo=max(mo,lCut); // ((v112) where the stream has cut into the trunk its bark is gone: moss lines the notch. The bark ran up the notch's sides like a bent board)
       kM=mix(kM,uLogB.w>1.5 ? 0. /* ((v124) worn bare by the water) */ : max(kM*lTop,mo),kW); kL*=1.-kW; kG*=1.-kW; }
     kG*=uMat2.z>0.5 ? smoothstep(0.4,0.6,ab.a) : 1.-smoothstep(0.24,0.27,ab.a)*smoothstep(0.40,0.35,ab.a); // ((v86) the gravel stream's boulders; (v130) and in every scene the stones a bed is made of, roughness 0.3: gravel lies between them, not painted on them)
