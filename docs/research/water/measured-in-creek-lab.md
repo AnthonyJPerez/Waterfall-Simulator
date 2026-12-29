@@ -82,6 +82,11 @@
 - **Failed:** to ask for the thickness of the sheet where it is drawn. It gets thinner as it falls, and the left half of Ledge falls stayed glass; what counts is its thickness at the edge.
 - **From the very edge on:** the first setting let the white begin after 0.5 to 1.5 turns of those eddies, and a glassy band hung under the lip. In gorge-ledge a quarter of the sheet is white in the first tenth of
   the fall. The eddies don't have to grow there, they arrive fully grown; 0.15 to 0.7 turns (`und: [1, 0.15, 0.7]`) looks like the film.
+- **The clear glass above that, at 312 L/s** (after v132) is not the sheet but the pool's own surface, which bends down over the edge for about 16 cm before the falling pieces take over. In 358693 the water comes to its edge off a
+  rapid and is torn from there on. Ours has crossed 2.5 m of pool: 29 cm deep at 0.7 m/s, 15 cm at 1.9 m/s on the edge, and the solver's map of eddies is empty there. **Tried, no visible change:** the eddies the water brings along tear the
+  sheet, and tear the surface where it curves down so fast that nothing presses on it (gravity less V² times the curvature). Both rules are sound but had nothing to work with: what a fall that lands stirs up isn't in that map, only
+  what jumps lose. By the law of the map (k^1.5 / D) such eddies would have come down to 0.02 m²/s² or less at the edge, so mostly glass is right for this pool. Eddies from landings would matter where a lip lies close behind a
+  fall (Rock slide's hump at 160 L/s), but foam's life hangs on the same map (`AIR_MEET`), so they need a trial of their own.
 
 ### Foam collapses sooner in hard stirred water (`AIR_MEET`, for version 129)
 
@@ -312,7 +317,9 @@ main lips within 3% (Forest creek 10, Desk fountain 8, both with small flows). T
 
 - **Foam reached less far down the pools.** A cell of the foam map took foam only from where its water stood at the end of a picture. In 1/15 s water runs six cells, so much of it passed through the white at a fall's foot between two pictures and
   came out clear: so we thought. Looking at up to five places along its way changed nothing that the PC could measure (blocks darker by 15 at 15 pictures a second: Garden falls 4.5 and then 5.8%, Small creek 3.6 and 3.4), so that rule is out again.
-  Still open.
+  Four steps of the map in each picture, a finer current at the surface and the blur that each step makes were tried too, none of them does it. Over
+  2 seconds of the gravel stream the maps have no less at 15 either (carried foam 0.050 against 0.042 at 60, the eddies the same within 3%), and nothing in the drawing asks how long a picture took. Carried foam lives 5 seconds, so it takes a
+  run of 20 to tell. Still open.
 - **Stones beside falls stayed dry, so pale.** Every fourth picture on a phone, every second on a computer, the page looks which drops will land on stone before its next look. A drop that lives a tenth of a second is mostly born and gone
   between two looks at 15 pictures a second (0.27 s apart). Of drops that live L seconds a look every T finds the share L / T, so each that is found counts T / L times, at most 8. The place where it lands is now found within
   a centimetre or two; the steps along its way were 13 cm long. That alone brought little (6.8% of the dry ground with splash marks at 15, 10.4 at 60): four looks a second meet few drops, whatever each counts for. So now the page looks by the clock,
@@ -377,6 +384,18 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   ([study](https://arxiv.org/pdf/2210.02264)), a spread of about 0.5; a pool is fed in gusts and at one side, so more is to be expected, but the two numbers here are read off the films.
 - Light strays sideways among the bubbles before it comes back, about as far as the cloud is deep over (1 + the turns it takes on its way down). What is finer than that doesn't show from above. So the cloud has none of the foam's grain,
   and a small cloud stays one soft glow. Without this Dribbly stream's half-grey cloud broke up into grain. Six tenths of that length (third number of `mot`) keeps both: torn feet, and Dribbly's soft grey.
+- **At the highest flow the foot was still a quilt** of mounds, all as wide as each other, with grey lace on them (after v132; Rock shoals at 480 L/s, Small creek, Rock slide at 160). Three causes:
+  - What heaves white water came in one size: one noise for the push of the landing water, one for the lift of the bubbles, one, three cells wide, for the uneven weight of the air. In 5451130, a wide ledge at high flow, humps
+    of all widths lie across each other. Each is now three or four widths, half of the one before, and the uneven weight only up to what the water is deep enough for (`wvE`, 0: as before).
+  - Torn foam showed grey water in its gaps although the bubbles under it were white. Foam is dark only against clear water; over a cloud its gaps are as white as the cloud (`foB`, 0: as before). Not all of
+    it: with all of the dark gone (1) the middle of a heap is smooth as cream. Contrast at 1, 2, 4 and 8 dots there, film 5451130: 0.05, 0.06, 0.07, 0.08. Rock shoals at 480 L/s: 0.08, 0.09, 0.09, 0.09 with `foB` 0, 0.05, 0.06, 0.06, 0.06 with 0.45,
+    0.04, 0.05, 0.05, 0.05 with 1. Small creek at 160 L/s: 0.07 to 0.10, 0.05 to 0.08, 0.04 to 0.07. By number 0.3 is nearest, but there grey speckle still shows from near.
+  - The bubbles were torn too little to open dark windows further out. In 5451130 the foot is a closed white for about the height of the fall, with windows of grey-green water beyond that, which grow with the distance.
+    The spread is 2.2 away from a landing and 1.4 at it now. Contrast by the width of the lumps (2, 4, 8, 16, 32 dots): Rock shoals 0.021, 0.028, 0.034, 0.034, 0.033 before, 0.024, 0.034, 0.041, 0.040, 0.035 now; the film, drawn as
+    large as ours, 0.021, 0.023, 0.025, 0.027, 0.032 left of its foot.
+- **A small fall stood in a smooth white cone** (after v132: Dribbly stream at 2 L/s, 4 cm high under a fall of 11 cm, where 57400 has a flat foot). The solver's own level was flat there (0 to -0.7 cm); the
+  cone was in the waves that are only drawn, pushed up by the landing. They do break when steeper than 0.35, but lost their height at 5 a second in every scene. A wave breaks within about a quarter of its period, and the
+  steepest ones that a map can hold, four cells long, have a period of 1.6 sqrt(cell) seconds: 29 a second with Dribbly stream's cells of 7.5 mm, 16 in Ledge falls (`wvBq`, 0: 5 a second, as before).
 - **Failed:** light and shade on lumps of froth (3 to 11 cm, flat patches or true slopes). The curve of the picture is nearly flat at white, so half the light is 10 of 255 less, and what showed was drawn
   out sideways by the shutter: marble.
 
