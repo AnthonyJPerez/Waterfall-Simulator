@@ -351,7 +351,7 @@ ${G ? `  { // (a slack pool under trees: brown silt over the gravel, with sunken
 ${G ? `  if(gLog>0.5){ float fu=noise(vec2(gLogUV.x*9.,gLogUV.y*13.+4.)); vec3 bk=mix(vec3(0.05,0.040,0.033),vec3(0.13,0.105,0.086),noise(vec2(gLogUV.x*14.,gLogUV.y*22.)))*(0.7+0.6*fbm(vec2(gLogUV.x*40.,gLogUV.y*30.),3));
     a=bk*mix(0.45,1.,smoothstep(0.05,0.25,abs(fu-0.5)*2.))*mix(vec3(1.),vec3(0.42,0.33,0.25),smoothstep(0.35,0.85,abs(gLogUV.y)))${G.bare ? '*vec3(1.75,1.02,0.55)' : ''}; }
 ` : ''}  // moss on tops that stay dry, thick on the banks and the big stones
-  vec3 moss=mix(vec3(0.08,0.16,0.03),vec3(0.25,0.36,0.07),fbm(x*${f(10 / TX)},4));
+  vec3 moss=mix(vec3(0.060,0.110,0.022),vec3(0.165,0.225,0.045),fbm(x*${f(10 / TX)},4));
   float dry=smoothstep(wl+${f(B * 0.12)},wl+${f(B * 0.4)},p.y);
   float mossy=smoothstep(0.6,0.85,n.y)*max(smoothstep(0.45,0.62,fbm(x*${f(3 / TX)},4)),0.8*gStone)*dry;
   mossy=max(mossy,0.8*smoothstep(0.7,0.95,n.y)*smoothstep(hw+${f(B)},hw+${f(3 * B)},dz)*smoothstep(0.4,0.55,fbm(x*${f(5 / TX)}+9.,3)));
