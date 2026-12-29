@@ -135,6 +135,7 @@
     { "id": "sand-clouds-pool", "cured": "after v138", "scene": "dribble", "what": "The sand of a breached heap of earth drifts over half the pool below as a bright brown cloud", "eye": "tools/demo.js pile-and-dig, the pool below at 20 seconds, beside K.eaS = [0, 0]: only the falling water may differ" },
     { "id": "splash-white-sheet", "cured": "after v138", "scene": "falls", "what": "The splash of a dropped boulder whitens as it opens: a white sheet, then a net of flat white bands", "eye": "tools/demo.js boulder-on-a-fall, 0.4 and 0.6 seconds after it lands" },
     { "id": "log-spike", "cured": "after v138", "scene": "braid", "what": "A thin white spike as long as the log stands up where a log falls into a pool", "eye": "tools/demo.js log-jam, 7 and 11 seconds" },
-    { "id": "white-pillar", "cured": "after v138", "scene": "dribble", "what": "A small fall is one smooth white pillar, without strings and gaps", "eye": "2 L/s, the fall from near. K.gth = [0, 0, 0, 0] brings it back" }
+    { "id": "white-pillar", "cured": "after v138", "scene": "dribble", "what": "A small fall is one smooth white pillar, without strings and gaps", "eye": "2 L/s, the fall from near. K.gth = [0, 0, 0, 0] brings it back" },
+    { "id": "misty-foot", "cured": "after v138", "scene": "dribble", "what": "The foot of a small fall is a soft white mist, without froth or single bubbles", "eye": "2 L/s, the pool from near. K.fro = [0, 0, 0, 0] brings it back" }
  ]
 }

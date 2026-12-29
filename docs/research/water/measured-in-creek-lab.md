@@ -481,6 +481,23 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
 - **Failed:** light and shade on lumps of froth (3 to 11 cm, flat patches or true slopes). The curve of the picture is nearly flat at white, so half the light is 10 of 255 less, and what showed was drawn
   out sideways by the shutter: marble.
 
+### Froth at the foot of a small fall (`fro`, after version 138)
+
+The white at Dribbly stream's foot (a fall of 15 cm, 2 L/s) was a soft mist: only the glow of the bubbles under the surface (`K.airS` = 1 leaves the pool black there). Foam *on* the water was drawn nowhere. A patch of foam
+is a third as wide as its fall is high, and one narrower than a dozen bubbles isn't drawn, because patches that small lay on Desk fountain's pool as a grey film.
+
+In film 57400 (a fall of about the same size) closed froth lies where the water lands. It is torn within about two widths of the fall and ends in single bubbles; the glow under it reaches further and is about half as bright.
+
+- **Where:** the layers of foam the bubble map already has, where bubbles come up, and 3 layers more for each 9% of air in the water below (the bubbles just under the surface). Without the first condition froth lay over half the
+  pool: far out the map's foam is the single bubbles that are drawn one by one.
+- **How it lies:** the logarithm of the number of layers is spread like a bell curve, as in torn foam, in threads and lumps of 5, 1.9 and 0.7 cm.
+- **How it ends:** where one layer or less is left, each cell of the foam's table (3 to 5 mm) is a bubble or not, by its own number.
+- **Failed:** bubbles only (crystals, then fish scales: a cell's straight borders show wherever two bubbles touch, so a bubble has to end before its cell does); round blobs of three sizes (popcorn); a dark line round every bubble
+  in thick froth (a net of soap film from near). Half tones come from few layers sending back little light.
+- Two copies are carried along with the water and cross in 0.6 s. They share what is there as 1 - (1 - p)^w, so the cover stays the same while they cross.
+
+`K.fro` = [3, 1.2, 0.42, 0.5]; first 0: as before. It fades where a dot of the picture is as wide as a bubble, and under falls whose foam is wide enough for the net.
+
 ## Riffles: where water tears its own surface
 
 - **The rule** (Brocchini and Peregrine 2001): eddies of size l break a surface when their speed u beats gravity and surface tension, u² > 0.13 g l + 1.57 σ / (ρ l). With eddies of 1 cm (at most half the depth) and
