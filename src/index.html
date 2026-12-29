@@ -9,7 +9,7 @@
 <script id="assets" type="application/json" data-src="assets.json"></script>
 <script id="jolt" type="application/octet-stream" data-src="jolt.txt"></script>
 <script id="sounds" type="application/json" data-src="sounds.json"></script>
-<svg class="ring" id="ring" aria-hidden="true"><path class="u"/><path class="l"/><path class="gu"/><path class="g"/></svg>
+<svg class="ring" id="ring" aria-hidden="true"><path class="u"/><path class="l"/><path class="gu"/><path class="g"/><g class="grip" id="grip"><circle r="17"/><path d="M0-10V10M-10 0H10M-3-7 0-10 3-7M-3 7 0 10 3 7M-7-3-10 0-7 3M7-3 10 0 7 3"/></g></svg>
 <div class="hud">
   <div class="top">
     <h1 class="vh">Creek Lab</h1>
@@ -35,6 +35,7 @@
       <p id="report-text" tabindex="0"></p>
       <div class="group"><button id="report-more" class="ghost" aria-expanded="false" aria-controls="report-text">All numbers</button><button id="report-copy" class="ghost">Copy</button><button id="report-close" class="ghost">Close</button></div>
     </div>
+    <button id="act" class="act" hidden></button>
     <div class="dock" role="toolbar" aria-label="Simulation tools">
       <div class="tools" id="tools">
        <div class="set cam" role="group" aria-label="Camera">
