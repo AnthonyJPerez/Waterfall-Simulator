@@ -603,12 +603,14 @@ void rkAll(vec3 P){
       vec4 b=q[i]; if(any(greaterThanEqual(abs(P.xz-b.xy),b.zw))) continue;
       if(!j){ j=true; vec3 a=P*2.6/uRkC.z; p+=0.10*uRkC.z*(vec3(noise3(a),noise3(a+13.7),noise3(a+31.1))-0.5); }
       mat4 m=rkM(g*4+i); for(int k=0;k<4;k++) rkOne(m[k],p); } } }
-float gShine=0., gFilm=1., gRun=1., gPol=0., gMos=0.; vec3 gDn=vec3(0.); // (gRun, v122: how much of the wet came falling or splashing; the rest crept up from the water)
+float gStp=0., gShine=0., gFilm=1., gRun=1., gPol=0., gMos=0.; vec3 gDn=vec3(0.); // (gRun, v122: how much of the wet came falling or splashing; the rest crept up from the water)
 #ifdef WET_MAP
 uniform vec4 uWmK; // creep above the water (units), units a stain, a pixel's width at distance 1, 0
 float sWet(vec3 P){
   // (nine texels under a smooth bump, so an edge between cells is a curve, not steps)
-  vec2 g=P.xz/uDomain*uGridN; ivec2 i=ivec2(floor(g)), M=ivec2(uGridN)-1; vec2 f=g-vec2(i), wa=0.5*(1.-f)*(1.-f), wc=0.5*f*f, wb=1.-wa-wc;
+  // ((v132) an upright rock face stands over one row of cells, each with a level of its own, and each drew a straight dark bar down it: a comb. There the place on the map wanders with the height, so the bars are stains)
+  vec2 g=P.xz/uDomain*uGridN; if(gStp>0.01){ vec3 q=P*uGridN.x/uDomain.x; g+=gStp*(2.6*(vec2(noise3(q*0.22+2.3),noise3(q*0.22+8.9))-0.5)+1.8*(vec2(noise3(q*0.9+4.1),noise3(q*0.9+6.7))-0.5)); }
+  ivec2 i=ivec2(floor(g)), M=ivec2(uGridN)-1; vec2 f=g-vec2(i), wa=0.5*(1.-f)*(1.-f), wc=0.5*f*f, wb=1.-wa-wc;
   vec3 pw=P/uWmK.y; float px=length(P-uEye)*uWmK.z/uWmK.y, nA=noise3(pw/1.7+3.), nB=mix(noise3(pw/0.6+7.3),0.5,smoothstep(0.2,0.6,px)), nC=mix(noise3(pw/0.25+1.7),0.5,smoothstep(0.08,0.25,px)), n1=0.45*nA+0.33*nB+0.22*nC; // ((v103) see patch103we.js)
   float Py=P.y+2.*uWmK.y*(noise3(pw/5.+9.)+0.5*nA-0.75)+2.*uWmK.y*uWmK.w*(n1-0.5), cr=uWmK.x*(1.+1.5*uWmK.w), wl=0., wf=0., G=0., S=0., cs=uDomain.x/uGridN.x; vec4 A=vec4(0.), R=vec4(1e9,-1e9,1e9,-1e9); float dk=0.;
   for(int k=0;k<9;k++){ int x=k%3, y=k/3; float a=(x==0?wa.x:x==1?wb.x:wc.x)*(y==0?wa.y:y==1?wb.y:wc.y); vec4 m=texelFetch(uHit,clamp(i+ivec2(x-1,y-1),ivec2(0),M),0);
@@ -738,7 +740,7 @@ void main(){
       alb=mix(alb,rkTone(rkH,P-gRk.xyz,gRk.w,rkBed(gRk.xz,gRk.w))*mix(0.45,1.,gap),rkW); ab.a=mix(ab.a,0.5,rkW);
       vec3 rn=normalize((P-gRk.xyz)*vec3(1.,1.3,1.)+1e-5); rn=normalize(rn+0.9*(vec3(noise3(P*1.6/gRk.w+rkH*17.),noise3(P*1.6/gRk.w+rkH*17.+5.),noise3(P*1.6/gRk.w+rkH*17.+11.))-0.5));
       n=normalize(mix(n,rn,uRkC.y*rkW)); nn.w*=mix(1.,mix(0.6,1.,gap),rkW); } }
-  float wet=inP>0. ? sWet(P)*inP : 0., mAO=1.; gShine*=inP;
+  gStp=smoothstep(0.55,0.25,n.y); float wet=inP>0. ? sWet(P)*inP : 0., mAO=1.; gShine*=inP;
 #ifdef SKY_ORIGIN
   if(deskO>0.5){ wet=0.; gShine=0.; } /* ((v125) past the map's edge the table is dry. The last cell's wetness was drawn out over it, in stripes to the edge of the picture) */
 #endif
