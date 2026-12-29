@@ -966,37 +966,32 @@ fn terrainMaterial(p_20: vec3<f32>, n_3: vec3<f32>, alb: ptr<function, vec3<f32>
             let _e125 = st_1;
             let _e131 = hash1_(((_e125.y * 13f) + 3f));
             a_9 = (vec3<f32>(0.19f, 0.2f, 0.215f) * (0.88f + (0.24f * _e131)));
-            let _e135 = a_9;
-            let _e138 = x_10;
-            let _e141 = st_1;
-            let _e148 = fbm(((_e138 * 6.3f) + vec2((_e141.y * 3f))), 4i);
-            a_9 = (_e135 * (0.72f + (0.56f * _e148)));
             ro = 0.7f;
-            let _e153 = x_10;
-            let _e157 = fbmd((_e153 * 34f), 3i);
-            g1_ = _e157;
-            let _e159 = n_4;
-            let _e160 = g1_;
-            let _e164 = g1_;
-            (*nd) = normalize((_e159 + (vec3<f32>(-(_e160.y), 0f, -(_e164.z)) * 0.05f)));
+            let _e136 = x_10;
+            let _e140 = fbmd((_e136 * 34f), 3i);
+            g1_ = _e140;
+            let _e142 = n_4;
+            let _e143 = g1_;
+            let _e147 = g1_;
+            (*nd) = normalize((_e142 + (vec3<f32>(-(_e143.y), 0f, -(_e147.z)) * 0.05f)));
         }
     } else {
-        let _e172 = pb_1;
-        let _e174 = b_3;
-        if (_e172.x > _e174) {
+        let _e155 = pb_1;
+        let _e157 = b_3;
+        if (_e155.x > _e157) {
             {
-                let _e176 = pb_1;
-                let _e178 = x_10;
-                let _e179 = pebbleCol(_e176.y, _e178);
-                a_9 = _e179;
+                let _e159 = pb_1;
+                let _e161 = x_10;
+                let _e162 = pebbleCol(_e159.y, _e161);
+                a_9 = _e162;
                 ro = 0.03f;
             }
         }
     }
-    let _e181 = a_9;
-    (*alb) = _e181;
-    let _e182 = ro;
-    (*rough) = _e182;
+    let _e164 = a_9;
+    (*alb) = _e164;
+    let _e165 = ro;
+    (*rough) = _e165;
     return;
 }
 
