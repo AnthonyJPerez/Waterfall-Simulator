@@ -155,10 +155,20 @@ vec4 leaves(vec3 q, float L, float k, float s, float id){ float u=L*k, i=floor(u
 vec3 onSlab(vec3 q){ vec3 r=vec3(0.,0.,0.06); for(int i=0;i<SLABS;i++){ vec4 a=slabAt(i), b=slabUp(i); float g=slabSp(i), up=0.; r.x=float(i); r.y=b.x-b.w*dot(q.xz-a.xy,vec2(cos(g),sin(g))); if(i<SLABS-1){ a=slabAt(i+1); up=0.065*smoothstep(0.10,0.20,slabSd(q.xz-a.xy,a.z,a.w,i+1)); } if(q.y<r.y+up) break; if(i<SLABS-1) r.z=r.y; } return r; } // (up: its rim stands a little higher than its top)
 // ((v133) a slab's side is a rough break that bellies out and draws in again at its foot, as on film 4163900. The grid of heights has upright steps there, whose light came out as upright bars)
 #define OWN_FACE
-vec3 faceN(vec3 q, vec3 n){ float st=clamp((0.80-n.y)/0.35,0.,1.); if(st<=0.) return n; vec3 o=onSlab(q); int j=int(o.x); vec4 a=slabAt(j); vec2 h=vec2(o.x*5.+q.y*4.,o.x*5.-q.y*3.), w=q.xz-a.xy+0.10*(vec2(nI(q.xz*2.1+h),nI(q.xz*2.1+h+9.))-0.5), m=vec2(1.,0.); float d=-9.;
+vec3 faceN(vec3 q, vec3 n){ float st=clamp((0.80-n.y)/0.35,0.,1.); if(st<=0.) return n;
+  { vec2 w=q.xz-BOWL; float r=length(w); if(r>1.66){ float u=clamp(q.y/0.47,0.,1.); w/=r; return r<1.84 ? n : normalize(mix(n,normalize(vec3(w.x,mix(-0.55,0.75,u*u*(1.5-0.5*u)),w.y)),smoothstep(1.86,1.91,r))); } } // ((v136) the bowl's side is a thrown pot's: it bellies out and draws in at its foot)
+  vec3 o=onSlab(q); int j=int(o.x); vec4 a=slabAt(j); vec2 h=vec2(o.x*5.+q.y*4.,o.x*5.-q.y*3.), w=q.xz-a.xy+0.10*(vec2(nI(q.xz*2.1+h),nI(q.xz*2.1+h+9.))-0.5), m=vec2(1.,0.); float d=-9.;
   for(int i=0;i<7;i++){ vec2 c=SLAB_CUT[7*j+i]; float g=a.w+0.8976*float(i)+0.5*(c.x-0.5); vec2 e=vec2(cos(g),sin(g)); float s=dot(w,e)-a.z*(0.76+0.36*c.y); if(s>d){ d=s; m=e; } }
   float u=clamp((q.y-o.z)/max(o.y-o.z,0.05),0.,1.); vec3 f=normalize(vec3(m.x,mix(-0.62,0.42,smoothstep(0.,0.95,u))+0.35*smoothstep(0.86,1.,u),m.y)+vec3(0.55*(nI3(q*vec3(3.3,7.,3.3)+o.x)-0.5),0.,0.55*(nI3(q*vec3(3.3,7.,3.3)+o.x+31.)-0.5))); return normalize(mix(n,f,st)); }
-vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float st=clamp((0.80-n.y)/0.35,0.,1.); vec3 o=onSlab(q); float id=o.x;
+// ((v136) the bowl is unglazed stoneware after film 2089448: sandy clay with grains and pits a few millimetres wide, burnt dark and crackled under the rim, where a crust of pale ash sits on the grains. It was a clear black glaze,
+// and the room it mirrored had saw-toothed edges and pale outlines, like stickers on the clay)
+vec4 potLook(vec3 q, float px, out vec3 dn){ float fa=clamp(2.-px*150.,0.,1.), fb=clamp(2.-px*330.,0.,1.);
+  vec4 a=noised3(q*66.), b=vec4(0.5,0.,0.,0.); if(fb>0.) b=mix(b,noised3(q*145.+3.),fb); float big=nI3(q*vec3(1.7,2.,1.7)+7.), mid=nI3(q*vec3(5.,8.,5.)+19.);
+  float g=(0.60*(a.x-0.5)*fa+0.55*(b.x-0.5))*2., dk=smoothstep(0.08,0.40,q.y+0.10*(big-0.5)+0.07*(mid-0.5)+0.10*g), rim=smoothstep(0.450,0.50,q.y+0.03*g);
+  vec3 clay=mix(vec3(0.27,0.205,0.125),vec3(0.35,0.295,0.205),big)*(0.85+0.3*mid), burnt=vec3(0.082,0.070,0.057), ash=vec3(0.33,0.30,0.245);
+  vec3 c=mix(clay,burnt,dk*0.9); c=mix(c,ash,(0.30+0.40*mid)*dk*(1.-0.7*rim)*smoothstep(-0.40,0.60,g)); c*=1.-0.34*(1.-0.6*dk)*(1.-smoothstep(-0.60,0.05,g)); c=mix(c,vec3(0.215,0.170,0.120)*(0.75+0.5*mid),0.75*rim);
+  dn=0.020*a.yzw*fa+0.012*b.yzw*fb; return vec4(c/0.17,0.5+0.5*g); }
+vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ if(length(q.xz-BOWL)>1.66) return potLook(q,px,dn); float st=clamp((0.80-n.y)/0.35,0.,1.); vec3 o=onSlab(q); float id=o.x;
   float fa=clamp(2.-px*34.,0.,1.), fb=clamp(2.-px*70.,0.,1.);
   float L=q.y+0.06*dot(q.xz,vec2(cos(id*2.1+0.4),sin(id*2.1+0.4)))+0.050*(nI(q.xz*1.9+id*7.)-0.5)+0.016*(nI(q.xz*6.+id*3.)-0.5); vec3 p=vec3(q.x,L,q.z);
   // chips of three sizes, twice as wide as high, each with an edge (the fold of the noise), and a few leaves that show their ends
@@ -326,8 +336,8 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   vec2 x=p.xz; float sd=traySd(x); vec3 st=sd<-0.16 ? stack(x) : vec3(0.); vec2 pb=sd<-0.16 ? pebbles(x) : vec2(0.); float b=bowlH(x);
   float edge=smoothstep(0.,0.6,min(min(x.x,uDomain.x-x.x),min(x.y,uDomain.y-x.y)));
   vec3 a=deskTop(x+ROOM,0.06)*0.45; float ro=0.14; nd=n;
-  if(sd<0.075){ // the bowl's glaze: black, a little brown where it runs thin over the rim
-    a=mix(vec3(0.018,0.018,0.020),vec3(0.075,0.045,0.028),smoothstep(0.42,0.52,p.y)*smoothstep(0.35,0.7,noise(x*6.)+0.2)); a*=0.8+0.4*fbm(x*5.,3); ro=0.03; }
+  if(sd<0.075){ // the bowl: black glaze inside, unglazed over the rim and outside (potLook draws that dot by dot)
+    a=mix(vec3(0.018,0.018,0.020),vec3(0.075,0.045,0.028),smoothstep(0.42,0.52,p.y)*smoothstep(0.35,0.7,noise(x*6.)+0.2)); a*=0.8+0.4*fbm(x*5.,3); ro=0.14; if(sd>-0.24){ a=vec3(0.17); ro=0.2; } }
   if(st.x>max(b,pb.x)){ // slate: blue grey leaves, lighter where they broke last, a rusty bloom along some of them
     a=vec3(0.19,0.20,0.215)*(0.88+0.24*hash1(st.y*13.+3.)); // (its leaves and blotches are drawn dot by dot: layerLook. Whatever changes here from place to place stands on an upright side as a bar)
     ro=0.7; vec3 g1=fbmd(x*34.,3); nd=normalize(n+vec3(-g1.y,0.,-g1.z)*0.05); }
