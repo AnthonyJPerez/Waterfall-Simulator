@@ -1370,7 +1370,8 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
     vec2 p=(vec2(c)+0.5)*uDx;
     float bb=B(c);
     foam=chuteAir(vec2(c)+0.5, d, vel, foam, dtA);
-    for(int kr=0; kr<int(uRep+0.5); kr++) simSources(p, bb, d, vel, foam, dtA/uRep, uTime);
+    vec2 v0=vel; for(int kr=0; kr<int(uRep+0.5); kr++) simSources(p, bb, d, vel, foam, dtA/uRep, uTime);
+    v0=(vel-v0)*d; // (what a source's water brings along: see m below)
     { float hit=texture(uImpact,(vec2(c)+0.5)/vec2(uN)).r*uImpactK;
       for(int kh=(hit>0.001 && d>0.01)?0:1; kh<1; kh++){
 #ifdef FOAM_HIT_K
@@ -1389,8 +1390,8 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
     if(d<0.002) foam*=pow(0.9,uRep);
     d=max(d,0.);
     o0=vec4(d, vel, clamp(foam,0.,1.5));
-    // water a source added or took away keeps the velocity of the water it joined (the scene's velocity is only shown)
-    vec2 m= d==q.x ? q.yz : d*u+mP;
+    // water a source added or took away has the velocity of the water it joined, unless the source gave it one of its own (v0)
+    vec2 m= d==q.x ? q.yz : d*u+mP+v0;
     // ((v101w) neighbours trade momentum through the water's own eddies: a mixing length of uEdL depths, both sides of a face alike; none where the water runs smoothly, below a Reynolds number of 500)
     if(uEdL>0. && d>0.01) for(int k=0;k<4;k++){ vec4 n=Qf(c+(k==0?ivec2(1,0):k==1?ivec2(-1,0):k==2?ivec2(0,1):ivec2(0,-1))); if(n.x<0.01) continue;
       float hm=min(q.x,n.x), l=uEdL*hm; vec2 nu=ncU(n), du=nu-u; m+=smoothstep(500.,12500.,hm*(length(u)+length(nu))*${(5e5 * (window.WFILM === 0 ? 1 : Math.pow(cfg.unit || 1, 1.5))).toFixed(1)})*min(l*l*length(du)*dtA/(uDx*uDx*uDx),uEdC)*hm*du; } // (uEdC: a face trades at most this share a step, 0.2 for 1/60 s; above 0.25 a cell could overshoot its neighbours)

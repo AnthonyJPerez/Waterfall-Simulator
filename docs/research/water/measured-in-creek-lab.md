@@ -1024,6 +1024,8 @@ notched. In still water levels none of these faults show.
 - **More water has to look heavier, not clearer** (`K.scr` 0.5; 0 as before). In film 358693 a full fall is a thick green body with a torn white face; Ledge falls at 312 L/s and Small creek at 160 showed every stone of the wall behind. A sheet that comes
   down turbulent (4 q / nu over 2000 to 8000) is rippled on both faces, and each ripple turns the view by a third of its slope. With a slope of 0.5 a wall half a metre behind is spread over a hand's breadth: nine looks at the scene behind in place of one.
   A slope of 1 looks the same. Where the wall is right behind the sheet it still shows.
+- **A flood's inflow stood as a glass hump at the picture's edge** (gravel stream, 15 cm high at 1320 L/s, PC's film): the water rose without speed in a box of 1.2 x 0.4 m and had to pile up before it ran off. A source that names a speed
+  gives the water that momentum now, in every scene, and the gravel stream's comes in over its whole width, as fast as that much water runs through the depth there, never faster than its own waves. At 2640 L/s the surface is level.
 
 ## Plants beside the water
 

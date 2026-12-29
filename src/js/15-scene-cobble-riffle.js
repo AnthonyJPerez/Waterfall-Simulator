@@ -138,7 +138,10 @@ float genTerrain(vec2 p){
   float big=stones(p,id,kd); if(big<h) h=max(h+strewn(p,id,cr),big); else h=big; /* (no cobble grows out of a boulder's side) */ return h; }
 void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam, float dt, float t){
   if(t<0.001){ vec4 w=way(p); if(w.x<0.05) d=max(d,w.z-0.02-B); } // (starts nearly full, so the fill is short)
-  if(p.x>0.85 && p.x<2.05 && p.y>9.55 && p.y<9.95) d+=dt*${(Q / 1000).toFixed(3)}*uFlow/(1.2*0.4);
+  // the stream comes in over its whole width (64 cells) and 12 rows, most of it in the middle, as fast as that much water runs through the depth that is there (never faster than its own waves).
+  // Up to v138 it rose without speed in a box of 1.2 x 0.4 m: at 1320 L/s a hump of 15 cm stood at the edge of the picture
+  if(p.x>0.3 && p.x<2.7 && p.y>9.4697 && p.y<9.9243 && uFlow>0.01){ float u=(p.x-1.5)/1.2, q=${(Q / 1000).toFixed(3)}*uFlow*0.625*(1.-u*u), a=dt*q/0.454545;
+    vel=mix(vel,min(q/max(d,0.05),sqrt(9.81*d))*vec2(0.216,-0.976),a/(d+a)); d+=a; }
   if(p.x>uDomain.x-0.15) d*=0.9;
 }
 ${CK.FOREST_SKY}
