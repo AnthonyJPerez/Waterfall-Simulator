@@ -921,8 +921,11 @@ void main(){ ivec2 fc=clamp(ivec2(floor(gl_FragCoord.xy+uWin.xy)),ivec2(0),ivec2
   if(g.a<0.){ o=reMark(g,false); gl_FragDepth=clamp(-g.a*dot(sRay(gl_FragCoord.xy),uCam[2])/S_ZF,0.,1.); return; } // (its colour, taken over by pRe)
   vP=g.xyz; vQ=g.xz; main_(); o=reMark(o,gMir>uHk.w*max(dot(o.rgb,vec3(0.3,0.6,0.1)),1e-4)); gl_FragDepth=clamp(dot(vP-uEye,uCam[2])/S_ZF,0.,1.); }`;
     const pGround3 = E.program(WIN(GROUND3_FS));
-    // (the ground shader has no room for one more texture, so its points go through this first: as they are, or, below nought, with the colour the last picture had there)
-    const pRe = E.program('#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D;\nuniform vec2 uRes; uniform sampler2D uT3; out vec4 o;\n' + REUSE + 'void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 g=texelFetch(uT3,ivec2(c.x,int(uRes.y)-1-c.y),0), h=reUse(g.xyz); o=g.a>0. && h.a>0.5 ? vec4(h.rgb,-g.a) : g; }');
+    // (the ground shader has no room for one more texture, so its points go through this first: as they are, or, below nought, with the colour the last picture had there, or as nothing (0) where a plant stands before them. uPl: the sky and the
+    // plants of this picture. Two fifths of Forest creek's ground lie behind ferns, and all of that was worked out in full and then drawn over. The four dots of a square go the same way here too, and what lies close to a plant is left to the depth test)
+    const pRe = E.program('#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D;\nuniform vec2 uRes; uniform sampler2D uT3, uPl; out vec4 o;\n' + REUSE + `
+void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 g=texelFetch(uT3,ivec2(c.x,int(uRes.y)-1-c.y),0), h=reUse(g.xyz); float s=g.a>0. && abs(texelFetch(uPl,c,0).a)<0.997*g.a ? 0. : 1.; /* (s: seen) */
+  s=max(s,s+(1.-2.*float(c.x&1))*dFdxFine(s)); s=max(s,s+(1.-2.*float(c.y&1))*dFdyFine(s)); o=s<0.5 ? vec4(0.) : g.a>0. && h.a>0.5 ? vec4(h.rgb,-g.a) : g; }`);
     // ---- ((v84) the plants: strips from PlantKit, lit by the scene's sun, sky and leaf shade, with light through the leaves ----
     // ((v120) A plant that stands in fast water lies over with the current: at 1 m/s a fern is nearly flat, and in a flood Forest creek's stood upright. The push of the water is its speed squared times
     // the share of the plant that it covers; the lean follows it and levels off, because a plant that lies down offers less to push on. One number for each plant carries it: 1 upright, else
@@ -4102,7 +4105,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
       if (!g3 && window.LOOKS && LOOKS.ground3 && E.three) try { g3 = ground3(view, W, H); } catch (e) { console.warn('three.js ground off:', e); LOOKS.ground3 = false; g3 = null; }
       if (keep) { if (g3) { GK.g3 = g3; if (aoS > 0 && !GK.b) GK.b = E.tex(W, H, { fmt: 'rgba16f', depth: true, nearest: true, pic: true }); GT = (sc || aoS > 0) && window.GK2 !== 0 ? GK.b : GK.t; } else keep = false; }
       // ((v134) what of the last picture's ground this one can take over (REUSE), if only the view has changed. window.GROUND_RE = 0: all of it is worked out anew, as before
-      let reU = null; if (keep && !sc) { const v = GK.pv, on = !!v && v.ck === GK.ck && window.GROUND_RE !== 0; GK.re = false; if (GT === GK.b && g3 && window.LOWRES && on) { if (!GK.r) GK.r = E.tex(W, H, { fmt: 'rgba32f', nearest: true, pic: true }); GK.re = on; GK.rk = ((GK.rk || 0) + 1) % 4096;
+      let reU = null; if (keep && !sc) { const v = GK.pv, on = !!v && v.ck === GK.ck && window.GROUND_RE !== 0; GK.re = false; if (GT === GK.b && g3 && window.LOWRES && window.GROUND_RE !== -1) { if (!GK.r) GK.r = E.tex(W, H, { fmt: 'rgba32f', nearest: true, pic: true }); GK.re = on; GK.rk = ((GK.rk || 0) + 1) % 4096;
           reU = { uHis: GK.t.soft || (GK.t.soft = Object.assign({}, GK.t, { nearest: false, lin: true })), uHEye: on ? v.eye : U.uEye, uHCam: on ? v.cam : U.uCam, uHk: [on ? 1 : 0, U.uFov, GK.rk, window.GROUND_RE !== 0 ? K.reM : 0] }; if (on) reU.uHk[1] = v.fov; }
         GK.pv = { ck: GK.ck, eye: [...U.uEye], cam: [...U.uCam], fov: U.uFov }; }
       const R = 28, GG = 1.25;
@@ -4120,7 +4123,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
       const still = (t, sc, g3, w, hit) => { if (GK && t === GK.t) GK.v = (GK.v || 0) + 1; const u = w ? Object.assign({}, U, w) : U, gu = w || hit ? Object.assign({}, GU, w, hit ? { uHit: hit } : null) : GU; // ((v103m) hit: the copy of the wet map to use)
         E.draw({ p: pSky, U: u, target: t, sc, clearDepth: !sc, depth: 'always', depthWrite: true });
         E.draw({ p: pGround, U: g3 ? Object.assign({}, gu, { uRingsOnly: 1 }) : gu, target: t, sc, depth: 'less', depthWrite: true, index: g3 && Li ? Li.ring : null, count: 6 * (SW + 2 * R) * (SH + 2 * R) });
-        if (w && w.uHis) { E.pass(pRe, Object.assign({ uRes: [W, H], uT3: g3 }, reU), GK.r); g3 = GK.r; }
+        if (w && w.uHis) { S.drawPlants(u, t, sc); E.pass(pRe, Object.assign({ uRes: [W, H], uT3: g3, uPl: t }, reU), GK.r); E.draw({ p: pGround3, U: Object.assign({}, gu, { uT3: GK.r }), target: t, sc, depth: 'less', depthWrite: true }); return; } // ((v134) the plants first: what is behind them is left out)
         if (g3) E.draw({ p: pGround3, U: Object.assign({ uT3: g3 }, gu), target: t, sc, depth: 'less', depthWrite: true });
         else if (patch[2] > 0) E.draw({ p: pGround, U: Object.assign({}, gu, { uFine: FN }), target: t, depth: 'less', depthWrite: true, count: 6 * (NP * FN) * (NP * FN) });
         S.drawPlants(u, t, sc); }; // ((v84) into the kept ground's picture, strip by strip as it is)

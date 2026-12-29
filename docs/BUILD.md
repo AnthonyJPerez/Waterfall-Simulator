@@ -268,13 +268,15 @@ creek 30 to 45 ms a picture on top of 40. But most of that ground was in the las
 - One block of 8 x 8 dots in four is painted anew in each picture, in an order that changes, so no colour gets old. Blocks, because a phone's chip works on 16 dots at a time, all as long as the slowest.
 - The ground's shader has no room for one more texture. A small pass before it (`pRe`) writes either the point or, with a distance below nought, the colour taken over, and the ground's shader hands that on. The rings outside the plot
   (`pGround`) and the plants ask for themselves.
+- The plants are drawn before the ground, and `pRe` leaves out the ground behind them. Two fifths of the dots in Forest creek's view were ground behind ferns, worked out in full and then drawn over. What lies close to a plant is left to the
+  depth test, so the picture is the same as in the old order.
 - What is below nought has its hollows' shade already, so `pAcc` leaves it alone.
 - A mirror image stands still in the mirror, not on the stone: taken over, the window in Desk fountain's polished table lagged behind, with stepped edges. So the ground's shader adds up what it mirrors (`gMir`), and a dot that owes more than
   the share `K.reM` of its light to that is marked and never taken over. The mark is the last bit of its red (`reMark`), because the kept picture has no channel to spare. Something new that depends on where the eye is, and not only on the
   place, has to be added to `gMir` as well.
 - When the view stops, the first round is painted whole and takes the picture's place (`GK.re`), so nothing that was taken over stays in the mean.
 
-Only the view may have changed: after an edit, a new size or a plant that moved, the picture is painted anew. `window.GROUND_RE = 0`, also while the page runs, does that always, as up to version 133. Whatever is put into the ground's shader and changes by
+Only the view may have changed: after an edit, a new size or a plant that moved, the picture is painted anew. `window.GROUND_RE = 0`, also while the page runs, does that always, and `-1` draws the ground before the plants as well, as up to version 133. Whatever is put into the ground's shader and changes by
 itself, with the time say, would lag by four pictures on average and at most about seven while the view moves.
 
 ## Checking the look
