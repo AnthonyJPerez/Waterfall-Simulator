@@ -275,10 +275,10 @@ CK.f16 = a => { const f = new Float32Array(1), u = new Uint32Array(f.buffer), o 
     else { let r = (E << 10) | (m >>> 13); const rem = m & 0x1fff; if (rem > 0x1000 || (rem === 0x1000 && (r & 1))) r++; h = s | r; }
     o[i] = h; }
   return o; };
-CK.FOREST_SKY = `
+CK.FOREST_SKY = `${E.GLSL_WHOLE}
 // treeline height along the horizon (d = unit direction on the ground plane, so it joins up all the way round):
 // broad swells with smaller crowns on top
-float fTop(vec2 d, float f, float seed){ return 0.6*noise(d*f+seed)+0.28*noise(d*f*2.7+seed+3.)+0.12*noise(d*f*7.+seed+7.); }
+float fTop(vec2 d, float f, float seed){ return 0.6*nI(d*f+seed)+0.28*nI(d*f*2.7+seed+3.)+0.12*nI(d*f*7.+seed+7.); }
 vec3 skyColor(vec3 rd){
   vec3 sky=mix(vec3(0.75,0.82,0.9),vec3(0.38,0.58,0.92),clamp(rd.y,0.,1.))*2.0;
   float sd=max(dot(rd,SUN_DIR),0.);
@@ -288,7 +288,7 @@ vec3 skyColor(vec3 rd){
   vec3 base=sky, haze=vec3(0.62,0.7,0.74)*1.25; float open=1., tall=1., n2s=0.5, n1s=0.5;
   if(CANOPY_SKY>0.5){
     // under trees: leaves overhead with many small bright openings between them, more of them higher up
-    float n1=noise3(rd*38.+3.), n2=noise3(rd*7.+11.), n3=noise3(rd*15.+5.); n2s=n2; n1s=n1;
+    float n1=nI3(rd*38.+3.), n2=nI3(rd*7.+11.), n3=nI3(rd*15.+5.); n2s=n2; n1s=n1;
     open=smoothstep(0.6,0.72,n1)*smoothstep(0.36,0.6,n2)*smoothstep(0.1,0.6,rd.y);
     vec3 leaf=mix(vec3(0.014,0.032,0.012),vec3(0.075,0.13,0.035),n3)*(0.7+0.9*smoothstep(0.,0.7,rd.y));
     // leaves round an opening are lit from behind
@@ -307,12 +307,12 @@ vec3 skyColor(vec3 rd){
   // a wood behind the scene, seen out of focus and through haze: a pale far ridge, a band of mixed crowns and a few
   // taller trees, each with a leafy, uneven outline instead of a ruled edge
   vec3 tp=vec3(d*30.,rd.y*26.);
-  float tx=(0.5*noise3(tp)+0.25*noise3(tp*2.1+3.)+0.125*noise3(tp*4.3+7.)+0.0625*noise3(tp*8.7+11.))/0.9375;
+  float tx=(0.5*nI3(tp)+0.25*nI3(tp*2.1+3.)+0.125*nI3(tp*4.3+7.)+0.0625*nI3(tp*8.7+11.))/0.9375;
   float y=rd.y+0.03*(tx-0.5);
 #ifdef SKY_NOTCH
   // a creek keeps a lane open through the trees: up and down the valley the treeline dips and lets the sky in,
   // and that bright lane is what the water mirrors when you look along it
-  { float al=abs(dot(d,normalize(SKY_NOTCH))); float lane=smoothstep(0.9,0.995,al+0.04*(noise(d*4.+2.)-0.5));
+  { float al=abs(dot(d,normalize(SKY_NOTCH))); float lane=smoothstep(0.9,0.995,al+0.04*(nI(d*4.+2.)-0.5));
     tall*=mix(1.,0.55,lane); n2s+=0.3*(n1s-0.5);
     float lo=lane*smoothstep(0.12,0.3,rd.y+0.08*(n2s-0.5))*smoothstep(0.42,0.6,n2s+0.5*lane);
     // and overhead the crowns from the two banks do not quite meet
@@ -328,7 +328,7 @@ vec3 skyColor(vec3 rd){
   float h1=(0.06+0.09*fTop(d,2.5,1.))*tall+FOREST_H;
   float h2=(0.1+0.17*fTop(d,5.5,11.))*tall+FOREST_H;
   // 26 trees round the horizon, some of them standing above the band
-  float ca=(az/6.2832+0.5)*26.+0.6*noise(d*3.+5.); float ci=mod(floor(ca),26.), cf=fract(ca)-0.5;
+  float ca=(az/6.2832+0.5)*26.+0.6*nI(d*3.+5.); float ci=mod(floor(ca),26.), cf=fract(ca)-0.5;
   float w=0.34+0.14*hash12(vec2(ci,7.)), pt=hash12(vec2(ci,2.));
   float u=clamp(abs(cf+0.12*(tx-0.5))/w,0.,1.);
   float shape=mix(sqrt(1.-u*u), pow(1.-u,0.75), step(0.6,pt));
@@ -339,14 +339,14 @@ vec3 skyColor(vec3 rd){
   c=mix(c,mix(mix(vec3(0.12,0.2,0.14),vec3(0.3,0.42,0.22),lit)*1.3,haze,0.62),m1);
   vec3 c2=mix(vec3(0.03,0.07,0.035),vec3(0.2,0.31,0.1),lit)*1.4*sunSide*(0.7+0.6*smoothstep(h2-0.12*tall,h2,y));
   // trunks show here and there in the band, darker than the leaves
-  float trunk=smoothstep(0.6,0.7,noise(d*42.+2.))*smoothstep(h2-0.02,h2-0.08,y)*(0.4+0.6*noise(vec2(d.x*9.+rd.y*14.,d.y*9.)));
+  float trunk=smoothstep(0.6,0.7,nI(d*42.+2.))*smoothstep(h2-0.02,h2-0.08,y)*(0.4+0.6*nI(vec2(d.x*9.+rd.y*14.,d.y*9.)));
   c2=mix(c2,vec3(0.05,0.042,0.035),0.6*trunk);
   c=mix(c,mix(c2,haze,0.3),m2);
   vec3 c3=mix(vec3(0.02,0.05,0.025),vec3(0.15,0.25,0.08),lit)*1.4*sunSide*(0.65+0.7*smoothstep(h3-0.14*tall,h3,y));
   c=mix(c,mix(c3,haze,0.12),m3);
   float tree=max(m1,max(m2,m3));
 #ifdef CANOPY_AUTUMN
-  c=mix(c,dot(c,vec3(0.3,0.6,0.1))*CANOPY_AUTUMN,0.8*tree*(1.-0.5*m1)*smoothstep(0.35,0.6,noise(d*5.+4.)));
+  c=mix(c,dot(c,vec3(0.3,0.6,0.1))*CANOPY_AUTUMN,0.8*tree*(1.-0.5*m1)*smoothstep(0.35,0.6,nI(d*5.+4.)));
 #endif
 #ifdef WOOD_DARK
   // ((v127) the wood round a sunny opening, seen from the sun's glare: how much of its light is left. Only the trees, not the sky over them)

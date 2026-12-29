@@ -1,6 +1,7 @@
 // Desk-level water feature: slabs of slate stacked in a glazed bowl on a desk, water running from slab to slab, polished pebbles.
 // One scene unit is 10 cm.
 import { CK } from './07-creek-kit.js';
+import { E } from './03-engine.js';
 import { Landscape } from './04-landscape.js';
 import { Pour } from './08-particles.js';
 import { SCENES } from './09-scene-forest-creek.js';
@@ -131,15 +132,44 @@ vec2 slab(vec2 p, int j, vec2 c, float r, float a, float top, float th, float k,
   // the top: split along the leaves, so it lies in a few low flat steps, and leans a little towards the front
   float y=top-lean*al+0.012*(noise(p*1.7+k)-0.5)+0.030*smoothstep(-0.16,-0.04,sd)*(1.-gv)-0.055*gv, st=noise(p*vec2(1.1,1.7)+k*3.); y-=0.020*smoothstep(0.55,0.575,st+0.06*(noise(p*9.)-0.5));
   // the broken edge: six leaves, thick and thin, each broken off at its own line; between them the face slopes
-  float h=-1.; for(int i=0;i<6;i++){ float f=float(i), u=(f+0.55*(SLAB_LEAF[6*j+i]-0.5))/5.; u=clamp(u,0.,1.); float o_=0.015+0.13*u+0.075*(noise(p*vec2(1.9,2.3)+f*5.7+k)-0.45)*step(0.5,f)+0.025*(noise(p*8.7+f*3.1+k)-0.5)*step(0.5,f);
+  float h=-1.; for(int i=0;i<6;i++){ float f=float(i), u=(f+0.55*(SLAB_LEAF[6*j+i]-0.5))/5.; u=clamp(u,0.,1.); float o_=0.015+0.065*u+(0.12*(noise(p*vec2(1.9,2.3)+f*5.7+k)-0.5)+0.07*(noise(p*5.3+f*3.1+k)-0.5))*step(0.5,f);
     if(sd<o_){ h=y-th*u*0.98-0.22*max(sd-o_+0.05,0.); break; } }
   return vec2(max(h,0.),-sd); }
 #define SLABS 4
-vec4 slabAt(int i){ return i==0 ? vec4(2.52,2.02,1.24,0.55) : i==1 ? vec4(2.36,1.92,0.92,0.80) : i==2 ? vec4(2.20,2.07,0.63,0.15) : vec4(2.02,2.,0.36,0.6); }
+vec4 slabAt(int i){ return i==0 ? vec4(2.60,2.02,1.30,0.55) : i==1 ? vec4(2.46,1.90,1.04,0.80) : i==2 ? vec4(2.24,2.10,0.80,0.15) : vec4(2.06,1.98,0.50,0.6); }
 float slabSp(int i){ return i==0 ? 0.55 : i==1 ? -0.10 : i==2 ? -0.80 : 0.30; }
-vec4 slabUp(int i){ return i==0 ? vec4(0.78,0.72,14.3,0.05) : i==1 ? vec4(1.26,0.46,27.9,0.06) : i==2 ? vec4(1.68,0.40,45.1,0.07) : vec4(2.02,0.32,63.7,0.09); }
+vec4 slabUp(int i){ return i==0 ? vec4(0.66,0.60,14.3,0.05) : i==1 ? vec4(1.08,0.40,27.9,0.06) : i==2 ? vec4(1.46,0.36,45.1,0.07) : vec4(1.80,0.32,63.7,0.09); }
 // x: height of the stack, y: which slab, z: how far inside its top's outline
 vec3 stack(vec2 p){ vec3 r=vec3(0.,-1.,-1.); for(int i=0;i<SLABS;i++){ vec4 a=slabAt(i), b=slabUp(i); vec2 h=slab(p,i,a.xy,a.z,a.w,b.x,b.y,b.z,b.w,slabSp(i)); if(h.x>r.x) r=vec3(h.x,float(i),h.y); } return r; }
+// (v133) the slate from near, dot by dot in space: leaves of one to five millimetres, each a little paler, darker or farther out than the next, rust along some of them, and a black gap where a slab lies on the
+// next one. A grid of heights can't show that: painted into the map, each step of the grid on an upright face drew its own upright bar. q: units of 10 cm; px: units a dot covers; w: height; dn: how the relief leans
+#define LAYERED 0.2
+float hollow(vec3 q){ return 0.; }
+float crackN(vec3 q){ return 0.; }
+${E.GLSL_WHOLE}
+// one size of leaves: each leaf is broken off at its own line, in chips a few leaves long; where the leaf above stands farther out its edge shades the one below. x: how the relief rises with the height, yz: along the face, w: tone
+vec4 leaves(vec3 q, float L, float k, float s, float id){ float u=L*k, i=floor(u), f=u-i, up=step(0.5,f), e=mix(f,1.-f,up); vec2 z=q.xz*s;
+  vec3 a=nI2(z+vec2(i*3.7+id,i*7.1)), b=nI2(z+vec2((i+2.*up-1.)*3.7+id,(i+2.*up-1.)*7.1)); float A=smoothstep(0.30,0.70,a.x), B=smoothstep(0.30,0.70,b.x), d=(B-A)*(2.*up-1.), bu=smoothstep(0.34,0.,e);
+  return vec4(d*bu,a.yz*6.*A*(1.-A),0.5+0.5*(A-0.5)-0.80*max(d,0.)*bu*(1.-up)); }
+// which slab a dot is on (x), the height of its top there (y) and of what it lies on (z)
+vec3 onSlab(vec3 q){ vec3 r=vec3(0.,0.,0.06); for(int i=0;i<SLABS;i++){ vec4 a=slabAt(i), b=slabUp(i); float g=slabSp(i), up=0.; r.x=float(i); r.y=b.x-b.w*dot(q.xz-a.xy,vec2(cos(g),sin(g))); if(i<SLABS-1){ a=slabAt(i+1); up=0.065*smoothstep(0.10,0.20,slabSd(q.xz-a.xy,a.z,a.w,i+1)); } if(q.y<r.y+up) break; if(i<SLABS-1) r.z=r.y; } return r; } // (up: its rim stands a little higher than its top)
+// ((v133) a slab's side is a rough break that bellies out and draws in again at its foot, as on film 4163900. The grid of heights has upright steps there, whose light came out as upright bars)
+#define OWN_FACE
+vec3 faceN(vec3 q, vec3 n){ float st=clamp((0.80-n.y)/0.35,0.,1.); if(st<=0.) return n; vec3 o=onSlab(q); int j=int(o.x); vec4 a=slabAt(j); vec2 h=vec2(o.x*5.+q.y*4.,o.x*5.-q.y*3.), w=q.xz-a.xy+0.10*(vec2(nI(q.xz*2.1+h),nI(q.xz*2.1+h+9.))-0.5), m=vec2(1.,0.); float d=-9.;
+  for(int i=0;i<7;i++){ vec2 c=SLAB_CUT[7*j+i]; float g=a.w+0.8976*float(i)+0.5*(c.x-0.5); vec2 e=vec2(cos(g),sin(g)); float s=dot(w,e)-a.z*(0.76+0.36*c.y); if(s>d){ d=s; m=e; } }
+  float u=clamp((q.y-o.z)/max(o.y-o.z,0.05),0.,1.); vec3 f=normalize(vec3(m.x,mix(-0.62,0.42,smoothstep(0.,0.95,u))+0.35*smoothstep(0.86,1.,u),m.y)+vec3(0.55*(nI3(q*vec3(3.3,7.,3.3)+o.x)-0.5),0.,0.55*(nI3(q*vec3(3.3,7.,3.3)+o.x+31.)-0.5))); return normalize(mix(n,f,st)); }
+vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float st=clamp((0.80-n.y)/0.35,0.,1.); vec3 o=onSlab(q); float id=o.x;
+  float fa=clamp(2.-px*34.,0.,1.), fb=clamp(2.-px*70.,0.,1.);
+  float L=q.y+0.06*dot(q.xz,vec2(cos(id*2.1+0.4),sin(id*2.1+0.4)))+0.050*(nI(q.xz*1.9+id*7.)-0.5)+0.016*(nI(q.xz*6.+id*3.)-0.5); vec3 p=vec3(q.x,L,q.z);
+  // chips of three sizes, twice as wide as high, each with an edge (the fold of the noise), and a few leaves that show their ends
+  vec4 a=noised3(p*vec3(4.1,9.,4.1)+id*3.), b=noised3(p*vec3(10.,23.,10.)+id*5.+7.), c=noised3(p*vec3(27.,52.,27.)+id), l=vec4(0.,0.,0.,0.5); float sa=a.x>0.5 ? -1. : 1., sb=b.x>0.5 ? -1. : 1.; if(st>0.&&fa>0.) l=mix(l,leaves(q,L,13.,2.3,id*5.),fa);
+  float ha=1.-2.*abs(a.x-0.5), hb=1.-2.*abs(b.x-0.5);
+  vec2 br=vec2(nI(q.xz*1.3+vec2(id*4.,q.y*3.)),nI(q.xz*1.4+vec2(9.,id*6.+q.y*2.)));
+  float side=max(1.+0.30*(ha-0.55)+0.34*(hb-0.55)*fa+0.28*(c.x-0.5)*fb+0.40*(l.w-0.5),0.2), top=1.+0.30*(br.x-0.5)+0.25*(nI(q.xz*9.+id)-0.5)+0.20*(c.x-0.5);
+  vec3 col=vec3(mix(top,side,st))*(0.88+0.24*br.x)*(0.76+0.48*nI3(q*vec3(4.6,8.,4.6)+id*9.)); col*=mix(vec3(1.),vec3(1.22,1.,0.80),0.3*smoothstep(0.60,0.85,br.y));
+  if(id>0.5&&st>0.){ vec4 A=slabAt(int(id)); float k=smoothstep(0.30,0.16,slabSd(q.xz-A.xy,A.z,A.w,int(id))), gap=0.028+0.13*max(nI(q.xz*2.3+id*11.)+0.25*nI(q.xz*9.+id)-0.40,0.); gap*=smoothstep(0.16,0.26,nI(q.xz*1.7+id*23.)); col*=1.-0.95*k*st*(1.-smoothstep(gap,gap+0.010+px,q.y-o.z)); } // (the slabs touch at a few places only: a dark gap all round, now a hair, now a finger wide. k: at the foot of the slab above, not along the edge of the one below)
+  vec3 g=st*(vec3(4.1,9.,4.1)*a.yzw*sa*0.070+vec3(10.,23.,10.)*b.yzw*sb*0.042*fa+vec3(0.10*l.y,0.55*l.x,0.10*l.z))+0.013*vec3(27.,52.,27.)*c.yzw*(0.35+0.65*st)*fb; dn=g/(1.+0.45*length(g));
+  return vec4(col,0.35+0.3*ha+0.35*hb); }
 // the bowl: a flat floor, a side that curves up, a round rim 5 cm above the desk, and steep outside (upright, it had no slope that could mirror anything)
 float bowlH(vec2 p){ float r=length(p-BOWL), k=clamp((r-1.38)/0.40,0.,1.), h=0.06+0.42*(1.-sqrt(max(1.-k*k,0.))); float e=(r-(BOWL_R-0.07))/0.07; h=mix(h,0.47+0.05*sqrt(max(1.-e*e,0.)),smoothstep(1.72,1.80,r)); return r>BOWL_R ? 0.47*max(1.-(r-BOWL_R)/0.075,0.) : h; }
 // polished pebbles, 5 to 8 cm long, lying in the bowl round the stack: egg-shaped, each turned its own way. x: height, y: number
@@ -299,9 +329,8 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   if(sd<0.075){ // the bowl's glaze: black, a little brown where it runs thin over the rim
     a=mix(vec3(0.018,0.018,0.020),vec3(0.075,0.045,0.028),smoothstep(0.42,0.52,p.y)*smoothstep(0.35,0.7,noise(x*6.)+0.2)); a*=0.8+0.4*fbm(x*5.,3); ro=0.03; }
   if(st.x>max(b,pb.x)){ // slate: blue grey leaves, lighter where they broke last, a rusty bloom along some of them
-    float lv=p.y*26.+st.y*7.+0.8*noise(x*4.), f=floor(lv); float g=0.82+0.30*hash1(f+st.y*13.)+0.16*(fbm(x*17.,3)-0.5)*2.;
-    a=vec3(0.19,0.20,0.215)*g; float steep=smoothstep(0.9,0.6,n.y); a=mix(a,vec3(0.27,0.275,0.28),0.45*steep*smoothstep(0.4,0.7,noise(vec2(x.x*9.+x.y*7.,p.y*30.))));
-    a=mix(a,vec3(0.23,0.165,0.11),0.35*smoothstep(0.60,0.78,fbm(vec2(x.x*1.9+x.y*1.3+st.y*5.,p.y*7.),3))); a*=0.72+0.56*fbm(x*6.3+st.y*3.,4); ro=0.7; vec3 g1=fbmd(x*34.,3); nd=normalize(n+vec3(-g1.y,0.,-g1.z)*0.05); }
+    a=vec3(0.19,0.20,0.215)*(0.88+0.24*hash1(st.y*13.+3.)); // (its leaves and blotches are drawn dot by dot: layerLook. Whatever changes here from place to place stands on an upright side as a bar)
+    ro=0.7; vec3 g1=fbmd(x*34.,3); nd=normalize(n+vec3(-g1.y,0.,-g1.z)*0.05); }
   else if(pb.x>b){ a=pebbleCol(pb.y,x); ro=0.03; }
   alb=a; rough=ro;
 }
