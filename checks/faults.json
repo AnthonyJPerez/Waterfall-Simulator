@@ -137,6 +137,7 @@
     { "id": "log-spike", "cured": "after v138", "scene": "braid", "what": "A thin white spike as long as the log stands up where a log falls into a pool", "eye": "tools/demo.js log-jam, 7 and 11 seconds" },
     { "id": "white-pillar", "cured": "after v138", "scene": "dribble", "what": "A small fall is one smooth white pillar, without strings and gaps", "eye": "2 L/s, the fall from near. K.gth = [0, 0, 0, 0] brings it back" },
     { "id": "misty-foot", "cured": "after v138", "scene": "dribble", "what": "The foot of a small fall is a soft white mist, without froth or single bubbles", "eye": "2 L/s, the pool from near. K.fro = [0, 0, 0, 0] brings it back" },
-    { "id": "white-falls-brown-flood", "cured": "after v138", "scene": "falls", "what": "In brown water a fast fall is brown at its edge and white a hand's breadth below", "eye": "312 L/s with the silt of a flood, the main fall: red over blue in its bright strings as in the pool above" }
+    { "id": "white-falls-brown-flood", "cured": "after v138", "scene": "falls", "what": "In brown water a fast fall is brown at its edge and white a hand's breadth below", "eye": "312 L/s with the silt of a flood, the main fall: red over blue in its bright strings as in the pool above" },
+    { "id": "tuft-over-a-hole", "cured": "after v138", "scene": "braid", "what": "A tuft of grass stays in the air, or on a spike, when the ground under it is dug away", "eye": "tools/demo.js new-channel, 4 to 13 seconds. K.plDig = 0 brings it back" }
  ]
 }

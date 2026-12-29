@@ -1034,6 +1034,8 @@ notched. In still water levels none of these faults show.
 - **Boulders that a flood just covers throw spray** (`window.SPRAY` = 0 as before). Drops came only from stones that stood out of the water, found within a cell and a half; deep water never met that. Half the depth ahead is looked at now, where the stream
   shoots (Froude number over 1 to 2).
 - **Plants stand in a flood** (`window.PLANT_DEEP` = 0 as before). They were left out once 5 cm of water stood at their root, so whole shrubs went between two pictures. Woody ones go under at 0.7 of their height now, and bend an eighth as much as a fern.
+- **A plant goes with the ground it stands in** (`K.plDig` 0.25; 0 as before). A tuft of grass hung in the middle of the hole that was dug under it. Now a plant sinks with its ground and lies over; once a quarter of its height has been dug away it is gone,
+  and earth piled on it buries it. Undo brings it back.
 - **A dropped boulder** has no ground under what hangs out over an edge: the height map filled that up to a pillar down to the pool. Its splash turns from glass to white rags between 25 cm and 1 m of water thrown (the Weber number of the throw is in the
   thousands), rises only on sides where there is water, and the water is pushed off the whole foot (a quarter of it was lifted and ran off like a cloth). In 5 cm of water at 4.4 m/s the crown still flies low, 0.27 m high at 33 degrees, and hides behind the rock.
 - **The first water over fresh earth is brown, then clear** (`K.wash` [0.6, 8]; [0, 8] as before): 0.17 kg of fine grains from a square metre in about 8 s. That alone still ran white through a fresh notch, because a strand a finger thick holds too
