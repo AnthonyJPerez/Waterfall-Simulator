@@ -264,7 +264,8 @@ A view that stands still keeps its ground: it is painted a few rows at a time an
 creek 30 to 45 ms a picture on top of 40. But most of that ground was in the last picture too, only elsewhere. So a phone takes it from there (`REUSE`, `reUse()` in `18-look.js`):
 
 - A dot knows its point of the ground (three.js has drawn those, `uT3`), and so where the last camera saw it. If the four dots round that place were as far away as the point is, it was the same ground, and the dot takes its colour
-  from them: sharpened (Catmull-Rom), or it would blur a little with every picture, and held between the four, or edges would ring.
+  from them: sharpened, or it would blur a little with every picture, and held between the four, or edges would ring. The cubic is Catmull-Rom's with -0.75 in place of -0.5: a turning view then keeps 97 % of the contrast from dot to dot in
+  Rock slide and Ledge falls instead of 95, and is no further off from the same turn painted whole. With -0.9 it keeps 99 and is further off.
 - One block of 8 x 8 dots in four is painted anew in each picture, in an order that changes, so no colour gets old. Blocks, because a phone's chip works on 16 dots at a time, all as long as the slowest.
 - The ground's shader has no room for one more texture. A small pass before it (`pRe`) writes either the point or, with a distance below nought, the colour taken over, and the ground's shader hands that on. The rings outside the plot
   (`pGround`) and the plants ask for themselves.

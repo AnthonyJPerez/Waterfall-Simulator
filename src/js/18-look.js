@@ -533,7 +533,7 @@ vec3 rkScan(vec3 h, vec3 p, float rd, float un){ return p*un*clamp(0.25/(rd*un),
     // ((v126) laid rocks: four to a matrix. ((v127b) RK_PICK: number i of the matrices uRk0... or uRq0..., for the loop in rkAll)
     const RKM = 32, RK_MATS = [...Array.from({ length: RKM }, (_, i) => 'uRk' + i), ...Array.from({ length: RKM / 4 }, (_, i) => 'uRq' + i)].join(', '), RK_PICK = (n, m) => 'mat4 m; switch(i){ ' + Array.from({ length: m - 1 }, (_, i) => `case ${i}: m=${n + i}; break;`).join(' ') + ` default: m=${n + (m - 1)}; break; } return m;`;
     // ((v134) while the view turns, most of the ground was in the last picture too, only elsewhere, and working out one dot of it costs a phone more than any part of the water does. So a dot takes its colour from there if the same
-    // point of the ground stood there, by its distance: with the four dots round it, sharpened (Catmull-Rom) so that it does not blur by being moved. In blocks of 8 x 8 dots (a chip works on 16 dots at a time, all as long as the slowest),
+    // point of the ground stood there, by its distance: with the four dots round it, sharpened (a cubic like Catmull-Rom's, with -0.75 for its -0.5) so that it does not blur by being moved. In blocks of 8 x 8 dots (a chip works on 16 dots at a time, all as long as the slowest),
     // one block in four is worked out anew in each picture, in a changing order. uHk: on, that picture's angle of view, which picture this is. The four dots of a square go the same way, because the shader compares neighbours
     // What a dot mirrors stands still in the mirror, not on the stone: taken over, the window in Desk fountain's polished table lagged behind the view, with stepped edges. So a dot that owes more than the share uHk.w of its light to what it mirrors is
     // marked, in the last bit of its red (the kept picture has half floats, so that is a thousandth of it at most), and never taken over. (Not of its distance: pAcc works the hollows' shade out from that, and one dot in ten came out differently)
@@ -547,7 +547,7 @@ vec4 reUse(vec3 P){ if(uHk.x<0.5) return vec4(0.); float m=0.; vec2 s=vec2(0.), 
     a=texelFetch(uHis,i,0); b=texelFetch(uHis,i+ivec2(1,0),0); c=texelFetch(uHis,i+ivec2(0,1),0); d=texelFetch(uHis,i+ivec2(1,1),0);
     if(abs(mix(mix(a.a,b.a,f.x),mix(c.a,d.a,f.x),f.y)-L)<0.004*L+1.5*px && max(max(a.a,b.a),max(c.a,d.a))-min(min(a.a,b.a),min(c.a,d.a))<0.06*L+4.*px) m=1.; if(uHk.w>0.){ if(reMir(a.r)) m=0.; if(reMir(b.r)) m=0.; if(reMir(c.r)) m=0.; if(reMir(d.r)) m=0.; } } }
   m=min(m,m+(1.-2.*float(int(gl_FragCoord.x)&1))*dFdxFine(m)); m=min(m,m+(1.-2.*float(int(gl_FragCoord.y)&1))*dFdyFine(m)); if(m<0.5) return vec4(0.);
-  vec2 w0=f*(-0.5+f*(1.-0.5*f)), w1=1.+f*f*(-2.5+1.5*f), w2=f*(0.5+f*(2.-1.5*f)), w3=f*f*(-0.5+0.5*f), w=w1+w2, t=(vec2(i)+0.5+w2/w)/uRes, t0=(vec2(i)-0.5)/uRes, t3=(vec2(i)+2.5)/uRes; vec4 g=vec4(w.x*w0.y,w0.x*w.y,w3.x*w.y,w.x*w3.y); float o=w.x*w.y;
+  vec2 w0=f*(-0.75+f*(1.5-0.75*f)), w1=1.+f*f*(-2.25+1.25*f), w2=f*(0.75+f*(1.5-1.25*f)), w3=f*f*(-0.75+0.75*f), w=w1+w2, t=(vec2(i)+0.5+w2/w)/uRes, t0=(vec2(i)-0.5)/uRes, t3=(vec2(i)+2.5)/uRes; vec4 g=vec4(w.x*w0.y,w0.x*w.y,w3.x*w.y,w.x*w3.y); float o=w.x*w.y;
   vec3 r=textureLod(uHis,t,0.).rgb*o+textureLod(uHis,vec2(t.x,t0.y),0.).rgb*g.x+textureLod(uHis,vec2(t0.x,t.y),0.).rgb*g.y+textureLod(uHis,vec2(t3.x,t.y),0.).rgb*g.z+textureLod(uHis,vec2(t.x,t3.y),0.).rgb*g.w;
   return vec4(clamp(r/(o+g.x+g.y+g.z+g.w),min(min(a.rgb,b.rgb),min(c.rgb,d.rgb)),max(max(a.rgb,b.rgb),max(c.rgb,d.rgb))),1.); }
 `;
