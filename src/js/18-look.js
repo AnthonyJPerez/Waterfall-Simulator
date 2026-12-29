@@ -2141,7 +2141,7 @@ void main(){
   mediump vec3 whiteA=vec3(0.93,0.96,0.96)*(wLa*ambW*uCldL.x+wLs*sunW*shF*(uCldL.y+uCldL.z*max(dot(n,SUN_DIR),0.)));
   // ((v131) bubbles in muddy water: grains and bubbles share the light. A cloud that sends back wB of it over its depth has wB/(1-wB) of bubbles for each metre, not the 150 of dense foam, so thick mud hides a thin cloud. With 150
   // the sunlit pool was twice as bright as the earth in it, milky coffee. mudW is all that comes back; the mud's own part of it is in refr already)
-  if(mdZ>0.02 && wB>0.01){ vec3 mR=mudW(uMudC.rgb,uMudC.a*mdZ/UNIT,wB/(1.02-wB)/max(dw*UNIT*clamp(aT.b,0.,1.),0.01)); mdB=mix(vec3(1.),max(mR-uMudC.rgb*(1.-wB),0.)/wB,mdA); }
+  if(mdZ>0.02 && wB>0.01){ vec3 mR=mudW(uMudC.rgb,uMudC.a*mdZ/UNIT,wB/(1.02-wB)/max(dw*UNIT*clamp(aT.b,0.,1.),0.01)); mdB=mix(vec3(1.),clamp((mR-uMudC.rgb*(1.-wB))/wB,0.,1.),mdA); }
   whiteA+=vec3(0.93,0.96,0.96)*wLs*sunW*shF*0.3*bkL; whiteA*=wL*mdB; milk+=vec3(0.66,0.8,0.74)*sunW*sh*0.2*bkL; // ((v84) the sun behind it shines through)
   if(uAirS>0.){ refr-=bed*(uShJ.z*wB); bed*=1.-wB; // ((v114) what the cloud sends back never lights the bed under it)
     mediump vec3 wT=vec3(0.72,0.95,0.84); if(uWeb3.y>1.5){ vec3 e3=exp(-WATER_SIGMA*min(0.65/UNIT,dw*clamp(aT.b,0.,1.))); wT=e3*(0.9/max(dot(e3,vec3(0.2126,0.7152,0.0722)),0.05)); } // ((v110) light that comes back from bubbles in the water has the water's own colour, more of it the deeper it went; it was one green in every scene. (v114) Down and up again to the middle of the cloud on average, not to its floor, nor to the pool's: a hand of water over leaves was tan)
