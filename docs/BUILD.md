@@ -259,6 +259,24 @@ of all that would cure it, for about 1 ms at best, and wasn't made.
 `window.OVERLAP = 0` before the page loads, or `E.lap = false` while it runs, goes back to one after the other. Desktops always do that, since they don't compute the water. To see whether a new step fits in, set `E.drawn = new Set()`: it collects the
 programs that were drawn in the water's turn. A chip adds the landings up in any order, so the last digits differ between two runs; tests that have to repeat draw them (`window.GPU_SPLAT = 0`, which `same` sets).
 
+### The ground while the view moves
+A view that stands still keeps its ground: it is painted a few rows at a time and averaged over eight rounds. A view that moves had all of it painted anew in every picture, and that is the dearest shader of the page: on a phone in Small
+creek 30 to 45 ms a picture on top of 40. But most of that ground was in the last picture too, only elsewhere. So a phone takes it from there (`REUSE`, `reUse()` in `18-look.js`):
+
+- A dot knows its point of the ground (three.js has drawn those, `uT3`), and so where the last camera saw it. If the four dots round that place were as far away as the point is, it was the same ground, and the dot takes its colour
+  from them: sharpened (Catmull-Rom), or it would blur a little with every picture, and held between the four, or edges would ring.
+- One block of 8 x 8 dots in four is painted anew in each picture, in an order that changes, so no colour gets old. Blocks, because a phone's chip works on 16 dots at a time, all as long as the slowest.
+- The ground's shader has no room for one more texture. A small pass before it (`pRe`) writes either the point or, with a distance below nought, the colour taken over, and the ground's shader hands that on. The rings outside the plot
+  (`pGround`) and the plants ask for themselves.
+- What is below nought has its hollows' shade already, so `pAcc` leaves it alone.
+- A mirror image stands still in the mirror, not on the stone: taken over, the window in Desk fountain's polished table lagged behind, with stepped edges. So the ground's shader adds up what it mirrors (`gMir`), and a dot that owes more than
+  the share `K.reM` of its light to that is marked and never taken over. The mark is the last bit of its red (`reMark`), because the kept picture has no channel to spare. Something new that depends on where the eye is, and not only on the
+  place, has to be added to `gMir` as well.
+- When the view stops, the first round is painted whole and takes the picture's place (`GK.re`), so nothing that was taken over stays in the mean.
+
+Only the view may have changed: after an edit, a new size or a plant that moved, the picture is painted anew. `window.GROUND_RE = 0`, also while the page runs, does that always, as up to version 133. Whatever is put into the ground's shader and changes by
+itself, with the time say, would lag by four pictures on average and at most about seven while the view moves.
+
 ## Checking the look
 
 A picture that got worse is easy to miss when ten scenes move. Two checks put numbers on it. Both start from running water, kept in
