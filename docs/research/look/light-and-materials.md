@@ -1016,6 +1016,8 @@ What the film has and ours had not:
 
 - The owner's photo of the gorge has rock in the sun at 173, 166, 168 (near slab) with broken flat faces, open joints and hardly any difference in tone from piece to piece. Blocks with several leaning planes each and a scan with dark veins read as folded cloth.
 - **What reads as stone:** plates with one level face and upright edges, a dark open joint between them, and a step where the wall would be tall (`plates` in Ledge falls). The scan is matt, its light and dark evened out over 30 cm (`broken_*.webp`).
+- **What spoils it:** a rim like a knife's edge, which runs from step to step of the grid and shows as black zigzags on the shaded side (it is chipped off one to two centimetres now); a lower plate that stands out just over the waterline, where the damp makes
+  it a brown frame with a black slit behind it; and smooth upright faces. Those have fine joints now, level and upright, one to three millimetres wide, none longer than a hand or two. Twice as many, or wavy ones, looked like brickwork drawn with a pen. Dry moss in one brown, a hand wide, looked cut out of paper; it lies in specks now.
 - Dry rock lighter than about 180 of 255 reads as snow. The bank beyond the plot is 96 to 105 in the photo, much darker than the boulders in the river.
 
 ### The picture has a camera's shade and light (v139)
