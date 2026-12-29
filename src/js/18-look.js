@@ -975,9 +975,9 @@ vec4 furrow(float u, float y, float n, float len, float off, float open, float w
 vec4 cedarBark(float u, vec3 p, float px, vec3 T, out vec3 dn){ float y=p.y; vec4 c=noised3(p*vec3(150.,9.,150.)+1.3), w=noised3(p*vec3(7.,3.,7.)+3.1); float f3=smoothstep(0.9,0.4,px*150.), rg=0.55*(mix(0.5,c.x,f3)-0.5);
   u+=(w.x-0.5)*0.035; vec4 A=furrow(u,y,19.,0.36,0.,0.30,0.0062,rg,px), B=furrow(u+0.013,y,56.,0.17,301.,0.40,0.0024,rg,px); float f2=smoothstep(1.2,0.5,px*58.), f4=smoothstep(1.2,0.5,px*250.);
   vec4 F=vec4(0.5); if(f4>0.){ float x=u*200., i=floor(x), f=x-i; f=f*f*(3.-2.*f); vec2 h=vec2(row4(mod(i,200.)+601.,vec4(y*7.)).x,row4(mod(i+1.,200.)+601.,vec4(y*7.)).x); F.x=mix(h.x,h.y,f); F.y=(h.y-h.x)*250.; } else F.y=0.;
-  // a strip is made of pieces one over the other: each has a tone and a thickness of its own, and ends in shreds
-  float s1=row4(A.z+901.,vec4(7.)).x, pc=y/(0.22+0.30*s1)+s1*7.+0.35*(F.x-0.5)*f4+0.25*(B.x-0.5)+0.10*(w.y*0.1), pi=floor(pc), pf=pc-pi; float tn=row4(A.z+951.,vec4(pi)).x, lf=smoothstep(0.07,0.0,pf);
-  float dp=max(A.x,0.55*B.x*f2), hgt=1.-dp; dn=T*(0.0055*A.y*1.1+0.0010*B.y*f2+0.0007*F.y*f4*0.35)+c.yzw*vec3(150.,9.,150.)*0.0011*f3; dn+=T*0.10*(A.w-0.5); dn.y+=0.45*lf*(1.-A.x);
+  // a strip is made of pieces one over the other: each has a tone and a thickness of its own, and ends aslant in shreds. Where a dot is wider than a shred (fr) those ends were level, and the strips a wall of bricks: there the tones run into each other
+  float fr=smoothstep(0.0012,0.005,px), fq=smoothstep(0.004,0.012,px), s1=row4(A.z+901.,vec4(7.)).x, pc=y/(0.22+0.30*s1)+s1*7.+0.35*(F.x-0.5)*f4+0.25*(B.x-0.5)+0.10*(w.y*0.1)+(s1<0.5 ? 0.7 : -0.7)*(A.w-0.5)+0.6*abs(A.w-0.5), pi=floor(pc), pf=pc-pi; vec4 t2=row4(A.z+951.,vec4(pi,pi-1.,pi,pi)); float tn=mix(t2.y,t2.x,smoothstep(0.,0.03+0.8*fr,pf)), lf=smoothstep(0.07,0.0,pf)*(1.-fr);
+  float dp=max(A.x,0.55*B.x*f2), hgt=1.-dp; dn=T*(0.0055*A.y*1.1+0.0010*B.y*f2+0.0007*F.y*f4*0.35)+c.yzw*vec3(150.,9.,150.)*0.0011*f3; dn+=T*0.10*(A.w-0.5); dn.y+=0.45*lf*(1.-A.x); dn*=1.-0.7*fq;
   float g=nI3(p*vec3(5.,2.,5.)+9.), gr=smoothstep(0.30,0.62,0.62*g+0.38*tn); vec3 k=mix(vec3(0.120,0.072,0.047),vec3(0.128,0.104,0.084),gr);
   k*=(0.70+0.6*mix(0.5,c.x,f3))*(1.+0.55*(F.x-0.5)*f4)*(0.86+0.28*tn)*(1.-0.35*lf); k=mix(k,vec3(0.075,0.034,0.020),0.8*smoothstep(0.12,0.5,dp)); k=mix(k,vec3(0.022,0.011,0.007),smoothstep(0.45,0.95,dp));
   return vec4(k,hgt); }
