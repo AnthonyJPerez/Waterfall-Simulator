@@ -280,6 +280,9 @@ creek 30 to 45 ms a picture on top of 40. But most of that ground was in the las
   (`pGround`) and the plants ask for themselves.
 - The plants are drawn before the ground, and `pRe` leaves out the ground behind them. Two fifths of the dots in Forest creek's view were ground behind ferns, worked out in full and then drawn over. What lies close to a plant is left to the
   depth test, so the picture is the same as in the old order.
+- A leaf is worked out once. A small pass before the plants (`pPlZ`) finds which leaf is in front: it draws the same triangles, asks only whether there is a leaf or a gap (`LEAF`), writes no colour, and its distances lie a hair too far
+  (`bias`), so that the plants' own front dots still come before them. Without it a leaf drawn later covered one worked out before: Forest creek worked out 70 % of the picture's dots for the 46 % that are seen, Ledge falls 50 for 30. The
+  hair grows with the slope of a triangle. With one fixed step for all of them 14 dots of large leaves right before the eye fell out. Only pictures drawn as a whole get this pass, no strips and not what a pool or the view under water mirrors. `window.PLANT_PRE = 0` leaves it out.
 - What is below nought has its hollows' shade already, so `pAcc` leaves it alone. In a moving view that pass looks in one direction a dot, and four dots of a square share four directions between them. A dot with a neighbour in its square that was
   taken over looks in two directions across each other instead: with one, every third dot along the plot's edge was a fifth too dark, a dotted line on Desk fountain's table.
 - A mirror image stands still in the mirror, not on the stone: taken over, the window in Desk fountain's polished table lagged behind, with stepped edges. So the ground's shader adds up what it mirrors (`gMir`), and a dot that owes more than

@@ -601,12 +601,12 @@ var<workgroup> wf: u32;
     const wantDepth = !!(o.depth || o.clearDepth || e.depth), ownDepth = wantDepth && tg && tg[0].depthView && (o.depth || o.clearDepth);
     const dcmp = o.depth === 'less' ? 'less' : 'always', dwr = !!(o.depth && o.depthWrite);
     const topo = o.topology === 'points' ? 'point-list' : 'triangle-list';
-    const pk = (tg ? tg.map(t => t.format).join(',') : 'screen') + '|' + (wantDepth ? dcmp + (dwr ? 'w' : '') : '-') + '|' + (o.blend || '') + '|' + topo + '|' + sig + (v1 ? '' : '3');
+    const pk = (tg ? tg.map(t => t.format).join(',') : 'screen') + '|' + (wantDepth ? dcmp + (dwr ? 'w' : '') : '-') + '|' + (o.blend || '') + (o.mask === 0 ? 'none' : '') + (o.bias ? '+' + o.bias : '') + '|' + topo + '|' + sig + (v1 ? '' : '3');
     let pipe = p.pipes.get(pk);
     const pipeDesc = fsm => { const bl = o.blend ? BLEND[o.blend] : undefined; return { layout: dev.createPipelineLayout({ bindGroupLayouts: [p.ubSize ? p.bgl0 : emptyBGL, bgl1] }),
       vertex: { module: mods.vs || (tg ? fsqData : fsqScreen), entryPoint: 'main' },
-      fragment: { module: fsm, entryPoint: 'main', targets: tg ? tg.map(t => ({ format: t.format, blend: bl })) : [{ format: canvasFmt, blend: bl }] },
-      depthStencil: wantDepth ? { format: 'depth24plus', depthWriteEnabled: dwr, depthCompare: dcmp } : undefined, primitive: { topology: topo } }; };
+      fragment: { module: fsm, entryPoint: 'main', targets: tg ? tg.map(t => ({ format: t.format, blend: bl, writeMask: o.mask ?? 15 /* (0: depth alone) */ })) : [{ format: canvasFmt, blend: bl }] },
+      depthStencil: wantDepth ? { format: 'depth24plus', depthWriteEnabled: dwr, depthCompare: dcmp, ...(o.bias ? { depthBias: o.bias[0], depthBiasSlopeScale: o.bias[1] } : {}) } : undefined, primitive: { topology: topo } }; };
     if (o.prep) { const gk = mods.k + '|' + p.ubSize + '|' + pk; if (!pipe && !pipeCache.get(gk)) { o.prep.n++; E.lastPipe = performance.now(); dev.createRenderPipelineAsync(pipeDesc(mods.fs)).then(x => { if (!pipeCache.get(gk)) pipeCache.set(gk, x); o.prep.n--; }, x => { o.prep.n--; console.warn('prep: ' + String(x && x.message || x).slice(0, 200)); }); } return; } // ((v105))
     if (!pipe) {
       const gk = mods.k + '|' + p.ubSize + '|' + pk; pipe = pipeCache.get(gk); // ((v63) shared by every program of this shader)
