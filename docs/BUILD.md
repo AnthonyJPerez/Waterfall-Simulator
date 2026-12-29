@@ -170,6 +170,8 @@ moved to memory and back for every dot. Half precision doesn't cure that. Each p
 **More passes were tried (December 2026) and don't pay.** The foam's net and the mirrors each in a pass of their own drew the same picture. On that phone the changed parts took 11.5 in place of 12.6 ms, and in the running page, in turns, all
 of it was within 2 ms of 70 whichever way. With half precision, which saves about as much by itself, 0.3 ms were left of it. A desktop card needed 16 to 63 us more for the water, and the picture 8 MB more at 720 x 1384. The net is sums, not
 texture reads: with its reads all at one place it took 0.2 ms less of 3.3. A map of the nearest and farthest thing in each 8 x 8 dots gave the mirrors the very same image with fewer looks: it saved 0.8 ms and cost 1.3 to make.
+Nor does it pay to let the four dots of a 2 x 2 square share their looks (three each instead of twelve along the mirrored ray, two instead of eight towards the sun, handed round by `dFdxFine`): the picture stayed the same, but on a phone the running page took 40.8 ms
+instead of 40.9 with the view still and 71.6 instead of 70.4 while turning. Our guess: a chip works on 16 dots at a time, all as long as the slowest, and on rippled water one of the 16 nearly always sees something else than its neighbours and has to search by itself.
 
 The layers belong to one texture whose layer 0 is the scene without the water. That way all need one binding, because a shader may read no more than 16 textures and the water's does.
 `E.tex(w, h, { layers: 13, first: [5, 9] })` makes such a texture: it is its own first layer, `t.lay[i]` are the single layers to draw into, `t.all` is what a `sampler2DArray` reads, and `t.first` holds views of
