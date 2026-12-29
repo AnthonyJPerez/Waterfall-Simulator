@@ -317,7 +317,7 @@ void main(){ vec2 M=vec2(textureSize(uE,0)), p=vUV*M-0.5, i=floor(p), f=p-i, m=v
   let eaP = 0, eaBox = null, eaWas = null, eaLag = 0; const EASE = window.EARTH_EASE !== 0;
   const earthLook = () => { eaDue = false; eaAge = 0; eaP = 0; eaBox = eaWas = null; earthTake(1); L.rebake(true); };
   const earthEase = dt => { if (!eaOn) { eaP = 0; eaLag = 0; return; } if (!eaBox) return; const rt = dt * Math.sqrt(eaU); if (eaP < 4e-4) { if (eaLag > 0 && (eaLag -= rt) <= 0) earthLook(); return; }
-    const k = 1 - Math.exp(-rt / 0.15); eaP *= 1 - k; earthTake(k); L.rebake(true, eaBox); eaLag = 1; };
+    const k = 1 - Math.exp(-rt / 0.15), was = L.terrVer || 0; eaP *= 1 - k; earthTake(k); L.rebake(true, eaBox); movedAt(was, eaBox); eaLag = 1; };
   // what was just heaped up comes to rest: 75 rounds a second for a second and a half, a few in each picture, so that a heap slides under the hand and not in jerks
   const earthSlide = dt => { if (!eaOn || !(eaNew > 0)) return; const n = Math.max(1, Math.min(6, Math.round(dt * Math.sqrt(eaU) * 75))), d = EAR[0]; eaNew -= n;
     const U = { uS: L.state.a, uB: L.simB, uQ: eaQ, uEa: [eaU, 0, 1 / (1.65 * 9.81 * d), 0], uEb: [cfg.domain[0] * eaU / SW, EAR[1], EAR[2], 0], uDomain: cfg.domain };
@@ -402,10 +402,14 @@ ${SEAT}    o=vec4(uBrush.x,z0+sz/sw+0.3*uBrush.w,uBrush.y,uBrush.z); } }`);
     L.terr2 = old; if (onBase) L.base = t; else L.terr = t;
     L.terrVer = (L.terrVer || 0) + 1; // ((v67) three.js's copy of the ground follows)
   };
+  // ((v139) where the ground has moved: for each picture of a held tool or of earth on its way, from which terrVer to which, the box (x0, z0, x1, z1) and by how much it can have risen. L.movedSince(v): the box round all that has moved
+  // since the ground was at version v, and the rise, or null when something else has changed it too, which may be anywhere (Undo, a rock, a new start). 18-look.js draws the sun's map anew only there)
+  const moved = []; function movedAt(was, b, up) { moved.push([was, L.terrVer || 0, b[0], b[1], b[2], b[3], up || 0]); if (moved.length > 64) moved.shift(); }
+  L.movedSince = v => { let b = null; for (const m of moved) if (m[0] === v) { v = m[1]; b = b ? [Math.min(b[0], m[2]), Math.min(b[1], m[3]), Math.max(b[2], m[4]), Math.max(b[3], m[5]), b[4] + m[6]] : m.slice(2); } return v === (L.terrVer || 0) ? b : null; };
   // ((v138) a tool that works for as long as it is held changes the ground in every picture: L.grow takes that picture's ops, each with that picture's amount, and makes light and colour anew only round
   // them; L.grown, once the hand has lifted, everywhere (a heap shades ground farther off))
-  L.grow = function (ops) { if (!ops.length) return; const b = [1e9, 1e9, -1e9, -1e9]; ops.forEach((o, i) => { L.op(o, false, i > 0); const r = 1.6 * o[3] + 0.13; b[0] = Math.min(b[0], o[1] - r); b[1] = Math.min(b[1], o[2] - r); b[2] = Math.max(b[2], o[1] + r); b[3] = Math.max(b[3], o[2] + r); });
-    if (eaBox) { b[0] = Math.min(b[0], eaBox[0]); b[1] = Math.min(b[1], eaBox[1]); b[2] = Math.max(b[2], eaBox[2]); b[3] = Math.max(b[3], eaBox[3]); } L.rebake(false, b); if (L.onGrow) L.onGrow(ops); };
+  L.grow = function (ops) { if (!ops.length) return; const was = L.terrVer || 0, b = [1e9, 1e9, -1e9, -1e9]; ops.forEach((o, i) => { L.op(o, false, i > 0); const r = 1.6 * o[3] + 0.13; b[0] = Math.min(b[0], o[1] - r); b[1] = Math.min(b[1], o[2] - r); b[2] = Math.max(b[2], o[1] + r); b[3] = Math.max(b[3], o[2] + r); });
+    if (eaBox) { b[0] = Math.min(b[0], eaBox[0]); b[1] = Math.min(b[1], eaBox[1]); b[2] = Math.max(b[2], eaBox[2]); b[3] = Math.max(b[3], eaBox[3]); } L.rebake(false, b); movedAt(was, b, ops.reduce((n, o) => n + (o[0] === 'p' || o[0] === 'd' ? Math.max(1.25 * o[4], 0) : 0), 0)); if (L.onGrow) L.onGrow(ops); };
   L.grown = () => L.rebake();
   L.edit = function (x, z, r, amt, seed) {
     L.op(['d', x, z, r, amt, seed || 0]);
