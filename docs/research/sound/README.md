@@ -19,7 +19,7 @@
   - **So that nothing is heard to come round:** each kind but *hiss* is two recordings of different places, one after the other, and plays twice, half a round apart, once to the left and once to the right.
 - **Stones, pebbles and logs:** each blow and each plunge into the water is one recording, picked by chance among those of nearly the same size: nine stones on ground, eleven stones on stone, seventeen woods from a stick to a log, five plops and nine
   splashes. All recordings of a kind hold the same energy, as the ear counts it: levelled by their tops, a board that rings on came out up to 20 dB over a dry knock. The speed comes from the physics: what changed a
-  thing's speed besides the water and its weight, summed over the steps that a blow takes (`blow` in `18c-stones-and-logs.js`). Loudness goes as size times speed over distance, pitch falls as size grows, and a blow under
+  thing's speed besides the water and its weight, summed over the steps that a blow takes (`blow` in `18c-stones-and-logs.js`). Loudness goes as size times speed over distance, twice as much for two stones that meet as for the rest, pitch falls as size grows, and a blow under
   water is dull and faint. A thing speaks twelve times a second at most, and one picture lets the four strongest speak.
 - **What met what** counts too (`meet`): two stones click; a stone that hits a log rings the log, and is faintly heard itself; two logs both ring; what is heavy also thuds on dry ground. Of two things that knock together only the lighter one speaks.
 - **What scrapes and rolls** (`rub` in `18c-stones-and-logs.js` and in `14-sound.js`) is one loop of trickling gravel, as loud as the watts that friction takes: the push of the ground, times how fast the thing slips on it, and how fast it rolls. The
@@ -109,6 +109,33 @@ away at once, worked out by the page:
 - **How loud:** a drop of 4 mm that fell 9 cm from a tap gave 0.28 Pa ([Phillips and others 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6014985)); they don't say how far the microphone was. Taken as a hand's breadth, that is four times what the same energy gives in a stream
   (`LAWS.drop`, a guess). All drips of Ledge falls together are 40 dB(A) at the ear after 10 seconds and 27 after a minute and a half; the wind in the trees is 33 to 44. While the falls run (79) nothing is heard of them.
 - **It takes a while to be heard:** the ear is still used to the fall, so the drips come up over 40 seconds, as the wind does.
+
+## What is heard beside the water
+
+A measure of the whole sound says little about a knock: on a graphics card, digging, piling, stones and logs moved Forest creek by 1.5 dB at most. What counts is its own pitch and its own moment. So each was played six times into the mix of a scene at normal flow, the same mix without it was taken away,
+and what is left was held against the water in the same third of an octave and the same 10 to 200 ms. *Over the mean*: over what the water has there on average; *over the top*: over what it has in its loudest hundredth, which is what a knock has to beat not to be taken for the water. Taken as heard:
+more than about 5 dB over the mean and over the top at all (a guess; nobody has listened with that in mind). In dB, the middle one of six, from where the eye is (4.3 m in Forest creek, 4.5 at Ledge falls, 2 in Spring pool):
+
+| | Forest creek: mean, top | Ledge falls | Spring pool |
+|---|---|---|---|
+| stone of 7 cm on stone, 2 m/s, up to version 131 | 4, -2 | 2, -3 | 19, 14 |
+| the same since | 10, 4 | 8, 3 | 20, 14 |
+| pebble of 4 cm on stone, 1 m/s, up to version 131 | -8, -13 | -10, -14 | 7, 1 |
+| the same since | -2, -7 | -4, -8 | 13, 7 |
+| stone of 12 cm on gravel, 2 m/s | 6, 1 | 3, 0 | 18, 11 |
+| log of 20 cm on the ground, 1.5 m/s | 13, 7 | 9, 4 | 21, 15 |
+| pebble of 4 cm into water, 2 m/s | 1, -4 | -3, -8 | 15, 8 |
+| stone of 12 cm into water, 3 m/s | 17, 11 | 14, 11 | 27, 19 |
+| Dig | 9, 5 | 8, 5 | 18, 10 |
+| Pile | 4, 0 | 2, -1 | 14, 5 |
+| Pack | 9, 2 | 2, -5 | 13, 5 |
+| Smooth | 13, 10 | 14, 12 | 20, 11 |
+
+**Does that fit?** Two stones that meet push the air as they are slowed. For rigid balls that can be worked out ([../scripts/sound/knock.py](../scripts/sound/knock.py), from textbook formulas out of memory): 74 dB(A) for a second, a metre off, for 7 cm at 2 m/s, about a ten-thousandth of the blow's energy, and it goes as size times
+speed, as the page has it. Against its water the page played that knock as 64 in Forest creek and as 70 at Ledge falls, for the water is squeezed and the knocks are not. So beside a creek two stones were 10 dB too soft, and at a fall 4. They are 6 dB louder now, between the two. The rest fits: a stone of 12 cm on hard gravel
+gives 65 by the sum and 66 on the page, one that goes into water what the same energy gives in a fall (76 and 77). A log that meets another is 4 dB louder than the sum for a rigid one (64), which leaves out that wood rings. A pebble is all but drowned by a creek 4 m off in life too. In a quiet pool every knock is far softer than it would be: the page can't play a click 30 dB over its water.
+
+The tools have no sum to hold them against. Pile and Pack come closest to being drowned.
 
 ## Before and after, measured
 
