@@ -136,10 +136,10 @@ vec2 cracks(vec2 p){ vec2 c=vec2(0.); float x=p.x, eL=edL(p), eR=edR(p), e, t; v
       t=smoothstep(0.02,0.25,u)*smoothstep(2.0,1.5,v); c=max(c,crk(a+w2+0.050,v,0.055,5.3)*t); t=smoothstep(0.35,0.65,v); c=max(c,crk(b+1.2*w2+0.040,v,0.045,3.1)*t); t=smoothstep(0.02,0.35,u); c=max(c,crk(d+1.4*w2+0.058,v,0.063,7.9)*t); }
     if(nl) c=max(c,crk(l.x+0.13*(crank(l.y*2.7,9.)-0.5)+0.03*(crank(l.y*8.,10.)-0.5),l.y,0.045,9.1)*smoothstep(-0.1,0.1,l.y)*smoothstep(1.5,1.2,l.y));
     if(nm) c=max(c,crk(m.x+0.12*(crank(m.y*3.1,11.)-0.5)+0.03*(crank(m.y*9.,12.)-0.5),m.y,0.030,12.1)*smoothstep(-0.1,0.05,m.y)*smoothstep(2.0,1.5,m.y));
-  } else { float u=eR, wob=0.10*(fbm(p*1.3+2.,2)-0.5), w=smoothstep(-0.10,0.12,x-4.02-0.32*u+0.14*(crank(u*3.1,19.)-0.5));
-    if(w<1.){ e=u-0.40-0.16*(x-3.)+0.10*(crank(x*2.6,1.)-0.5)+wob; c=max(c,crk(e+0.062,x,0.068,1.3)); e=u-0.86-0.30*(x-2.7)+0.14*(crank(x*2.1,4.)-0.5)+wob; c=max(c,crk(e+0.070,x,0.075,4.7)); t=2.25-0.35*u+0.16*(crank(u*2.3,6.)-0.5)+wob-x; c=max(c,crk(t+0.050,u,0.055,6.1));
-      q=line(p,vec2(2.7,1.30),0.70); if(abs(q.x)<0.13) c=max(c,crk(q.x+0.10*(crank(q.y*3.,16.)-0.5),q.y,0.041,16.1)*smoothstep(-0.5,0.,q.y)); q=line(p,vec2(3.35,1.0),1.05); if(abs(q.x)<0.13) c=max(c,crk(q.x+0.12*(crank(q.y*2.6,17.)-0.5),q.y,0.033,17.1)*smoothstep(-0.6,-0.2,q.y)*smoothstep(1.2,0.8,q.y)*step(0.,e+0.07)*step(t,0.) /* (only between the two wide ones: three blocks don't break in one line) */); c*=1.-w; }
-    if(x>4.2) c=max(c,crk(u-0.42+0.10*(crank(x*1.4,15.)-0.5)+wob*0.6,x,0.030,15.7)*smoothstep(4.2,4.5,x)); }
+  } else { float u=eR, a=u-0.40-0.16*(x-3.), b=u-0.86-0.30*(x-2.7), d=2.25-0.35*u-x, wob=0.; bool n3=min(abs(a),min(abs(b),abs(d)))<0.31, n1=x>4.2&&abs(u-0.42)<0.28; if(n3||n1) wob=0.10*(fbm(p*1.3+2.,2)-0.5); // (n3, n1: near enough for one of them to matter; the noise is asked only there)
+    if(x<4.22+0.32*u){ e=b; t=d; if(n3){ e=a+0.10*(crank(x*2.6,1.)-0.5)+wob; c=max(c,crk(e+0.062,x,0.068,1.3)); e=b+0.14*(crank(x*2.1,4.)-0.5)+wob; c=max(c,crk(e+0.070,x,0.075,4.7)); t=d+0.16*(crank(u*2.3,6.)-0.5)+wob; c=max(c,crk(t+0.050,u,0.055,6.1)); }
+      q=line(p,vec2(2.7,1.30),0.70); if(abs(q.x)<0.13) c=max(c,crk(q.x+0.10*(crank(q.y*3.,16.)-0.5),q.y,0.041,16.1)*smoothstep(-0.5,0.,q.y)); q=line(p,vec2(3.35,1.0),1.05); if(abs(q.x)<0.13) c=max(c,crk(q.x+0.12*(crank(q.y*2.6,17.)-0.5),q.y,0.033,17.1)*smoothstep(-0.6,-0.2,q.y)*smoothstep(1.2,0.8,q.y)*step(0.,e+0.07)*step(t,0.) /* (only between the two wide ones: three blocks don't break in one line) */); if(max(c.x,c.y)>0.) c*=1.-smoothstep(-0.10,0.12,x-4.02-0.32*u+0.14*(crank(u*3.1,19.)-0.5)); }
+    if(n1) c=max(c,crk(u-0.42+0.10*(crank(x*1.4,15.)-0.5)+wob*0.6,x,0.030,15.7)*smoothstep(4.2,4.5,x)); }
   c.y*= eL>eR ? smoothstep(0.02,0.07,eL) : smoothstep(0.03,0.18,eR); return c; } // (beside the water the rock is worn smooth)
 vec2 gCk=vec2(-1.); // (what layerLook found, for crackN)
 ${E.GLSL_WHOLE}
@@ -166,7 +166,7 @@ vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*180.
   pa*=cut; gr.x-=0.55*cut*pl;
   dn=vec3(-0.649,0.719,-0.250)*gr.x+vec3(0.225,-0.132,-0.965)*gr.y+vec3(-0.727,-0.682,-0.076)*gr.z;
   // ((v139) the lip of a slab is broken off in pieces, each with a flat face of its own: as the bend of a smooth surface it looked like dough)
-  gCk=cracks(q.xz); float lp=gCk.y, bk=1.; if(lp>0.01){ float cp; vec4 K1=pieces(q,l.x,n,vec3(-0.649,0.719,-0.250),vec2(7.,15.),17.,0.004+px,cp); lp*=smoothstep(0.25,0.55,nI(vec2(lo*2.3,l.x*3.)+31.)); dn=mix(dn,dn*0.7+1.15*K1.xyz,lp); bk=(1.+0.5*lp*(K1.w-0.5))*(1.-0.7*lp*cp); }
+  gCk=cracks(q.xz); float lp=gCk.y, bk=1.; if(lp>0.01) lp*=smoothstep(0.25,0.55,nI(vec2(lo*2.3,l.x*3.)+31.)); if(lp>0.01){ float cp; vec4 K1=pieces(q,l.x,n,vec3(-0.649,0.719,-0.250),vec2(7.,15.),17.,0.004+px,cp); dn=mix(dn,dn*0.7+1.15*K1.xyz,lp); bk=(1.+0.5*lp*(K1.w-0.5))*(1.-0.7*lp*cp); }
   float tone=1.; if(st>0.) tone+=0.9*st*(0.6*nI3(q*2.1+3.)+0.4*nI3(q*5.3+vec3(0.,2.,0.))-0.5);
   return vec4(mix(vec3(1.33,1.27,1.19),vec3(0.28,0.250,0.215),d)*max(1.+(0.62-0.2*st)*big,0.3)*(1.-0.22*m)*max(1.+(0.46*(c.x-0.5)+0.42*(e.x-0.5)+0.24*(b.x-0.5))*(1.-0.35*st),0.3)*tone*bk*(1.-0.75*pa),1.-0.8*d); }
 // ((v139) and there the top ends in an edge: up to a broken line it looks up, past it it looks out. The grid of heights only knows a bend a hand wide)
