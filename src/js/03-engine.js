@@ -69,6 +69,26 @@ float hash13(vec3 p3){ p3=fract(one(one(p3)*.1031)); p3=hashAdd(p3,p3.zyx+31.32)
 vec3 hash33(vec3 p3){ p3=fract(one(one(p3)*vec3(.1031,.1030,.0973))); p3=hashAdd(p3,p3.yxz+33.33); return fract(one(one(p3.xxy+p3.yxx)*p3.zyx)); }
 `);
 
+// ---------------- Noise from whole numbers ----------------
+// (v132) random numbers from whole numbers are the same on every chip by themselves (GLSL_SAME has to round after every step for that), and all corners of a cell come at once: about a
+// quarter of the work of hash13. For patterns only: the ground's shape keeps the numbers it was laid out with. nI, nI3: a value, 0 to 1; nI2, noised3: with its slope; nI3b: two values that have nothing to do with each other
+E.GLSL_WHOLE = `#ifndef WHOLE_NOISE
+#define WHOLE_NOISE
+vec4 rnd4(uvec4 h){ h=(h^(h>>uvec4(13u)))*uvec4(0x5bd1e995u); h=h^(h>>uvec4(15u)); return vec4(h&uvec4(0xffffffu))*(1./16777216.); }
+vec4 cell2(vec2 i){ ivec2 k=ivec2(i); uint b=uint(k.x)*0x8DA6B343u+uint(k.y)*0xD8163841u; return rnd4(uvec4(b,b+0x8DA6B343u,b+0xD8163841u,b+0x65BCEB84u)); }
+float nI(vec2 x){ vec2 i=floor(x), f=x-i; f=f*f*f*(f*(f*6.-15.)+10.); vec4 c=cell2(i); return mix(mix(c.x,c.y,f.x),mix(c.z,c.w,f.x),f.y); }
+vec3 nI2(vec2 x){ vec2 i=floor(x), f=x-i, u=f*f*f*(f*(f*6.-15.)+10.), d=30.*f*f*(f*(f-2.)+1.); vec4 c=cell2(i); float k1=c.y-c.x, k2=c.z-c.x, k4=c.x-c.y-c.z+c.w; return vec3(c.x+k1*u.x+k2*u.y+k4*u.x*u.y,d*vec2(k1+k4*u.y,k2+k4*u.x)); }
+void cell3(vec3 i, out vec4 lo, out vec4 hi){ ivec3 k=ivec3(i); uint b=uint(k.x)*0x8DA6B343u+uint(k.y)*0xD8163841u+uint(k.z)*0xCB1AB31Fu; uvec4 h=uvec4(b,b+0x8DA6B343u,b+0xD8163841u,b+0x65BCEB84u); lo=rnd4(h); hi=rnd4(h+uvec4(0xCB1AB31Fu)); }
+float nI3(vec3 x){ vec3 i=floor(x), f=x-i; f=f*f*(3.-2.*f); vec4 a, b; cell3(i,a,b); a=mix(a,b,f.z); return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y); }
+vec4 noised3(vec3 x){ vec3 i=floor(x), f=x-i, u=f*f*(3.-2.*f), d=6.*f*(1.-f); vec4 lo, hi; cell3(i,lo,hi); float a=lo.x, b=lo.y, c=lo.z, e=lo.w, g=hi.x, h=hi.y, k=hi.z, l=hi.w;
+  float k1=b-a, k2=c-a, k3=g-a, k4=a-b-c+e, k5=a-c-g+k, k6=a-b-g+h, k7=b+c+g+l-a-e-h-k;
+  return vec4(a+k1*u.x+k2*u.y+k3*u.z+k4*u.x*u.y+k5*u.y*u.z+k6*u.z*u.x+k7*u.x*u.y*u.z, d*vec3(k1+k4*u.y+k6*u.z+k7*u.y*u.z,k2+k5*u.z+k4*u.x+k7*u.z*u.x,k3+k6*u.x+k5*u.y+k7*u.x*u.y)); }
+vec2 nI3b(vec3 x){ vec3 i=floor(x), f=x-i; f=f*f*(3.-2.*f); ivec3 k=ivec3(i); uint b=uint(k.x)*0x8DA6B343u+uint(k.y)*0xD8163841u+uint(k.z)*0xCB1AB31Fu; uvec4 h=uvec4(b,b+0x8DA6B343u,b+0xD8163841u,b+0x65BCEB84u), l=h+uvec4(0xCB1AB31Fu);
+  h=(h^(h>>uvec4(13u)))*uvec4(0x5bd1e995u); h=h^(h>>uvec4(15u)); l=(l^(l>>uvec4(13u)))*uvec4(0x5bd1e995u); l=l^(l>>uvec4(15u));
+  vec4 a=mix(vec4(h&uvec4(0xfffu)),vec4(l&uvec4(0xfffu)),f.z), c=mix(vec4((h>>uvec4(12u))&uvec4(0xfffu)),vec4((l>>uvec4(12u))&uvec4(0xfffu)),f.z);
+  vec2 p=mix(vec2(a.x,c.x),vec2(a.y,c.y),f.x), q=mix(vec2(a.z,c.z),vec2(a.w,c.w),f.x); return mix(p,q,f.y)*(1./4096.); }
+#endif`;
+
 // Edge anti-aliasing as the last step: smooths stair-stepped outlines, leaves low-contrast texture alone
 E.FXAA_FS = `#version 300 es
 precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uSrc; uniform vec2 uTexel, uRes; uniform float uTime, uGrain, uSharp;

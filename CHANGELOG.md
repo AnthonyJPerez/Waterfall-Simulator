@@ -1,5 +1,29 @@
 # Versions
 
+## v132 (29 December 2026)
+
+Small water, eighteenth part: a clear spring in the wood, and water that climbs over logs. `dist/creek-lab.html` sha256 `a48174e45cc639564522c983ca0835e225b0785b74ab81a239ebab6a4f9fc6c0`
+
+Water, in every scene
+- Water climbs, wets and runs over logs, and a log goes on under the surface. It ended at them in a hard line (`K.wsh = [0, 0, 0]`: as before) (pull request 207).
+- A phone works out the water's next step while it draws the picture, which gives a little more speed (`window.OVERLAP = 0`: one after the other) (pull request 208).
+- Wet marks on steep rock have uneven edges and no longer stand side by side like a comb.
+- A scene that is picked after another one opens with the light it keeps. Its bed was too bright under water for some seconds (`window.WET_FIRST = 0`: as before).
+
+Spring pool
+- A new place after the springs of Oregon's lava country: a dark, clear pool under an old redcedar, with mossy boulders, an old limb that lies drowned, and a gap where it spills over stones. The sand boils and is pale where the water wells up; silt and needles
+  lie beyond. The deep water is faintly blue-green, as clear water is, without a dye.
+- Red maple leaves drift from the springs to the shore and over the lip (`leafN: 0` in its settings: none).
+
+Rock slide
+- The layered stone takes less work to draw, and is a little warmer.
+
+Dribbly stream
+- A yellow leaf that floats in the sun keeps its colour.
+
+Sound, in every scene (pull request 210)
+- Two stones that knock together are heard beside a creek (`KNOCK = 12` in `src/js/14-sound.js`: as before).
+
 ## v131 (28 December 2026)
 
 Small water, seventeenth part: a leaning slab of layered rock, and earth that water washes away. `dist/creek-lab.html` sha256 `5233085b3093555cb5e5401c35d52af5543ff575f5f4f52c6601b78c90aa69d5`

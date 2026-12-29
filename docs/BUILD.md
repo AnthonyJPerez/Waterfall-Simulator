@@ -169,7 +169,10 @@ its first 5 and first 9 layers alone, since a pass may not read a layer it draws
 shares from 0 to 1 are packed into one number (`both` packs, `two` unpacks). A value made in one part and used in a later one has to go through them. What takes one line to work out (`dir`, `dw`, `Fr`, `px`, the light) is worked out again instead.
 
 The last part writes every dot, also where there is no water (there it takes layer 0). So the picture need not be loaded before it. Where all four dots of a 2 x 2 block are dry, each part returns at once. Layer 0 is copied from the
-kept ground only when that changed: `GK.v` in `18-look.js` counts its changes, so whatever draws into `GK.t` has to count too.
+kept ground only when that changed: `GK.v` in `18-look.js` counts its changes, so whatever draws into `GK.t` has to count too. Its picture is a mean over eight
+rounds, so whatever is wrong in a scene's first picture fades for seconds instead of going at once. Up to version 131 the memory of wet stones was still empty
+then, and every scene that was picked after the first one opened with its bed too bright under water (`window.WET_FIRST = 0`). To see such a fault, pick scenes one
+after another; a page that is opened fresh runs its water before the first picture.
 
 **Timing two ways on a phone.** Its clock moves by a quarter within a minute or two: one unchanged frame read 52 and then 42 ms. So let the ways take many short turns while the page runs, in an order that comes back (A B B A), and time what doesn't change beside
 them: where that grew as well, it was the clock. A pass begins while the ones before it still run, so count it from the end of the one before. And look at the running page, not only at a frame by itself: at 14 pictures a second in Small creek
