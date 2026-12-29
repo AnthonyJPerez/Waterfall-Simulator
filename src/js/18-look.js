@@ -353,7 +353,10 @@ float fLace(vec2 p){ vec2 i=floor(p), f=p-i; float d1=9., d2=9.;
 #ifndef BANK_RISE
 #define BANK_RISE 0. /* (how steeply the hill behind the scene climbs) */
 #endif
-${/FLAT_OUT/.test(cfg.glsl) ? `vec4 gPl=vec4(0.); vec2 gPo=vec2(0.); // ((v135) beyond the plot the ground's shader takes the slope once and from then on reads its plane: it asked for the land's height up to 54 times a dot)\n` : ''}float sBfW(vec2 p){${/FLAT_OUT/.test(cfg.glsl) ? ' if(gPl.w>0.5) return gPl.x+dot(p-gPo,gPl.yz);' : ''}
+${/FLAT_OUT/.test(cfg.glsl) ? `#ifndef FLAT_FROM
+#define FLAT_FROM vec2(0.31,0.06) /* (from how far beyond the plot on, over how many metres to each side) */
+#endif
+vec4 gPl=vec4(0.); vec2 gPo=vec2(0.); // ((v135) beyond the plot the ground's shader takes the slope once and from then on reads its plane: it asked for the land's height up to 54 times a dot)\n` : ''}float sBfW(vec2 p){${/FLAT_OUT/.test(cfg.glsl) ? ' if(gPl.w>0.5) return gPl.x+dot(p-gPo,gPl.yz);' : ''}
 #ifdef OUT_BANK
   if(p.x<0.){ float a=-p.x, z=clamp(p.y,0.,uDomain.y), h=0.; for(int i=-3;i<=3;i++) h+=texture(uTerr,vec2(0.3,z+float(i)*0.06*min(a*2.,1.))/uDomain).r*(4.-abs(float(i))); h/=16.;
     float b=OUT_BANK+BANK_RISE*a+0.55*smoothstep(0.2,3.5,a)+0.22*(noise(p*1.1+3.)-0.5)+0.12*(noise(p*3.1+7.)-0.5); return mix(h,max(h+0.12*(noise(p*2.3)-0.5),b),smoothstep(0.,0.35,a)); }
@@ -710,7 +713,7 @@ void main(){
   // ground, the fine slope on moderate slopes (the stone's own small edges, not the mesh's facets) and the smooth slope
   // on steep faces
   float pxw=t*uFov/uRes.y; vec2 cw=uDomain/uGridN, e=clamp(vec2(pxw),uDomain/uTerrN,0.5*cw);
-${/FLAT_OUT/.test(cfg.glsl) ? `  if(outDist(P.xz)>0.31){ vec2 k=vec2(0.06,0.); float a=sBfW(P.xz-k.xy), b=sBfW(P.xz+k.xy), c=sBfW(P.xz-k.yx), d=sBfW(P.xz+k.yx); gPo=P.xz; gPl=vec4(0.25*(a+b+c+d),vec2(b-a,d-c)/(2.*k.x),1.); }
+${/FLAT_OUT/.test(cfg.glsl) ? `  if(outDist(P.xz)>FLAT_FROM.x){ vec2 k=vec2(FLAT_FROM.y,0.); float a=sBfW(P.xz-k.xy), b=sBfW(P.xz+k.xy), c=sBfW(P.xz-k.yx), d=sBfW(P.xz+k.yx); gPo=P.xz; gPl=vec4(0.25*(a+b+c+d),vec2(b-a,d-c)/(2.*k.x),1.); }
 ` : ''}  float h0=sBfW(P.xz-vec2(e.x,0.)), h1=sBfW(P.xz+vec2(e.x,0.)), h2=sBfW(P.xz-vec2(0.,e.y)), h3=sBfW(P.xz+vec2(0.,e.y));
   vec3 nh=normalize(vec3((h0-h1)/(2.*e.x),1.,(h2-h3)/(2.*e.y)));
   vec2 E2=1.5*cw; vec3 nb=normalize(vec3((sBfW(P.xz-vec2(E2.x,0.))-sBfW(P.xz+vec2(E2.x,0.)))/(2.*E2.x),1.,(sBfW(P.xz-vec2(0.,E2.y))-sBfW(P.xz+vec2(0.,E2.y)))/(2.*E2.y)));

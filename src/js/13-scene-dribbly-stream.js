@@ -306,12 +306,14 @@ ${RT.length ? `// ((v136) the pond goes on beyond the plot, as in film 57400: op
 ${E.GLSL_WHOLE}
 #define OUT_GROUND
 #define OUT_POND 0.05
+#define FLAT_FROM vec2(0.12,0.04) /* ((v137) FLAT_OUT: the ground's shader takes the far bank's slope once. While the view turned, that bank cost 0.17 ms a picture on a desktop card) */
 #define LITTER_UP 0.45
 float outDist(vec2 p){ vec2 od=max(max(-p,p-uDomain),0.); return max(od.x,od.y); }
 float shore(vec2 p){ vec2 w=p+0.17*(vec2(nI(p*1.9),nI(p*1.9+9.))-0.5)+0.05*(vec2(nI(p*6.3),nI(p*6.3+5.))-0.5); float u=max(-w.x,0.); return max(abs(w.y-0.84-0.16*u)-0.43-0.10*u,(u-1.25)*0.8); } // (metres outside the pond, below 0 in it)
 float outGround(vec2 p, float edgeH, float a){ float s=shore(p), l=max(s,0.), wl=${f(Y.lips[0][4] + lipsOf(Y)[0].head)}, lump=0.10*(nI(p*1.7+3.)-0.5)*smoothstep(0.,0.4,l)+0.030*(nI(p*5.1)-0.5)*smoothstep(0.,0.25,l);
   float b=s<0. ? wl-0.075*smoothstep(0.,-0.16,s) : wl-0.004+0.050*smoothstep(0.,0.30,l)+0.27*l+0.25*smoothstep(0.5,2.2,l)+lump, o=edgeH+0.30*a+0.10*(nI(p*1.7+3.)-0.5)*smoothstep(0.,0.4,a);
   return mix(edgeH,mix(o,b,smoothstep(0.35,-0.10,p.x)),smoothstep(0.,mix(0.12,0.95,smoothstep(0.03,0.30,s)),a)); }
+vec2 outLean(vec2 p, float a){ return vec2(0.); }
 vec4 outAlbedo(vec3 p, float a){ vec2 x=p.xz; float s=shore(x), h=nI(x*23.)*0.6+nI(x*61.)*0.4; vec3 car=h<0.42 ? vec3(0.130,0.066,0.038) : h<0.56 ? vec3(0.220,0.088,0.043) : h<0.68 ? vec3(0.270,0.130,0.050) : vec3(0.340,0.215,0.085);
   vec3 c=car*(0.45+0.6*nI(x*3.1+7.))*(0.7+0.6*nI(x*97.)); c*=mix(1.,0.55,smoothstep(0.07,0.01,s)*smoothstep(0.35,-0.10,p.x)); /* (wet by the water) */ if(s<0.) c=mix(c,vec3(0.050,0.031,0.015)*(0.6+0.8*h),smoothstep(0.,-0.04,s)); return vec4(c,0.8); }
 // what the pond mirrors out there: the bank it lies under. The look goes over it at five degrees, so a mirrored ray climbs a few centimetres before it meets the shore, and none sees the sky
