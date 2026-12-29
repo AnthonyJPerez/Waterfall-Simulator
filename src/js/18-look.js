@@ -822,7 +822,7 @@ ${/#define LAYERED_BY_MARK/.test(cfg.glsl) ? '      }' : `      { vec3 a0=textur
       // (no earth stands steeper than 50 degrees. What sticks to a steeper face are smears, a finger wide. In the maps such a face is one or two cells, so all of it was one brown coat with straight upright sides)
       if(kE>0.01) kE*=mix(1.,smoothstep(0.44,0.56,0.7*noise3(Pm*vec3(70.,48.,70.))+0.3*noise3(Pm*190.+5.)),thE);
       if(kE>0.01){ vec4 m=crumb(Pm,px); c=mix(c,vec4(vec3((0.86+0.42*m.w)*(1.+clamp(1.6-620.*px,0.,1.)*(noise3(Pm*620.)-0.5)+0.8*clamp(1.6-290.*px,0.,1.)*(noise3(Pm*290.+3.)-0.5))*(1.+0.7*smoothstep(0.74,0.80,noise3(Pm.zxy*171.+7.)))),0.36+0.9*m.w),kE); dn=mix(dn,-m.xyz,kE); tone=mix(tone,ea.rgb,kE); gFilm*=1.-0.8*kE; gMos*=1.-kE; } }
-    alb=tone*pow(max(c.rgb,1e-3),vec3(uMat.y));
+    alb=tone*pow(max(c.rgb,1e-3),vec3(uMat.y)); if(gMos>0.) alb.rb=mix(alb.rb,min(alb.rb,vec2(1.25,0.6)*alb.g),gMos); /* ((v134) moss keeps the blue light for itself: 0.24 to 0.55 of its green on film. A grey speck in the scan, set against the scan's own green, came out violet) */
     gDn=dn; n=normalize(n+dn*uMat2.y); mAO=mix(1.,smoothstep(-0.1,0.55,c.a),uMat2.w);
     // ((v121) what a film of water takes from a rough stone's light: some of what the stone sends out is thrown back at the film's upper side and has to pass the stone again. 0.565 of it leaves, so
     // a dark stone keeps 0.57 to 0.6 of its brightness (Angstrom 1925). It kept 0.35 to 0.45, and wet rock was twice too dark beside films 5301229 and 41600391. Under water as before)
