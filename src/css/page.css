@@ -83,6 +83,17 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .ring.plan .g,.ring.plan .gu{opacity:1}
 .ring .gu{stroke:rgba(4,12,10,.4);stroke-width:3.5}
 .ring .g{stroke:var(--accent);stroke-width:1.4}
+/* on a touch screen the shape stays where it was put: it has a grip to drag it by, and the button over the dock works the tool there */
+.ring .grip{display:none}
+.ring.held .grip{display:block}
+.ring .grip circle{fill:var(--accent);stroke:rgba(4,12,10,.55);stroke-width:1.5}
+.ring .grip path{stroke:var(--accent-ink);stroke-width:1.8;stroke-linecap:round}
+.ring.held{will-change:transform}
+.act{display:flex;align-items:center;justify-content:center;gap:10px;min-width:216px;height:60px;padding:0 26px 0 20px;border-radius:30px;background:var(--accent);color:var(--accent-ink);font-size:1.06rem;font-weight:600;
+  box-shadow:0 6px 22px rgba(0,0,0,.45);touch-action:none;-webkit-touch-callout:none;transition:transform .12s,background .12s}
+.act svg{width:27px;height:27px;stroke-width:1.9}
+.act.down{transform:scale(.95);background:#d3fff5}
+@media (hover:hover){ button.act:not(:disabled):hover{background:var(--accent)} button.act.down:not(:disabled){background:#d3fff5} }
 
 .menu{inset:auto;margin:0;top:calc(66px + env(safe-area-inset-top,0px));right:max(var(--edge),env(safe-area-inset-right,0px));width:min(270px,calc(100vw - 32px));box-sizing:border-box;
   background:var(--panel-solid);color:var(--fg);border:1px solid var(--line);border-radius:18px;padding:7px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
@@ -149,5 +160,5 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 /* a narrow phone: the flow keeps room to slide */
 @media (max-width:389px){ .size{padding:2px;gap:0} .size button{width:34px} .strip{gap:2px} .strip .t{min-width:43px} .flow svg{display:none} .flow{padding:0 6px} .chip .st{max-width:9.5rem} }
 /* a phone on its side */
-@media (max-height:480px){ .t,#tools .t{height:46px;gap:2px} .t svg{width:20px;height:20px} .size button{height:40px} .goals{display:none} .low{gap:6px} }
-@media (prefers-reduced-motion:reduce){ .hint,.veil,.meter i,.ring,.ring path{transition:none} #undo.new{animation:none!important} }
+@media (max-height:480px){ .t,#tools .t{height:46px;gap:2px} .t svg{width:20px;height:20px} .size button{height:40px} .goals{display:none} .low{gap:6px} .act{height:46px;align-self:flex-end} }
+@media (prefers-reduced-motion:reduce){ .hint,.veil,.meter i,.ring,.ring path,.act{transition:none} #undo.new{animation:none!important} }
