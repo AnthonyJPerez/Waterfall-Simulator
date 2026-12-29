@@ -21,7 +21,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       // the metre-scale scenes, both the falling water (pspeed) and the stream and pool (speed). That is about 26
       // small steps a frame at 60 frames a second, so this scene may take more steps a frame than the others
       pspeed: 3.16,
-      tall: { eye: [13.66, 6.34, 3.1], target: [2.75, 0.77, 2] }, eye: [9.99, 4.03, 2.95], target: [2.75, 0.77, 2],
+      tall: { eye: [12.41, 4.17, 2.99], target: [2.62, 0.8, 2] }, eye: [10.15, 3.39, 2.76], target: [2.62, 0.8, 2],
       post: { exposure: 0.85 }, dof: 0.035,
       fix(t) { t[0] = clamp(t[0], 0.8, 5.2); t[2] = clamp(t[2], 0.5, 3.5); t[1] = clamp(1.1 - 0.35 * (t[0] - 1.8), 0.3, 1.5); },
       box() { }, dist: [1.6, 12], lps: f => 0.14 * f, rock: 0.2,

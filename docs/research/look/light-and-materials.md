@@ -529,6 +529,18 @@ millimetres of water looked like a failed waterfall. Film [4163900](https://www.
   `SLAB_LEAF`, `PEBBLE`), taken from the container's; its ground is the same as before in all but 0.04 % of the cells. Elsewhere the ground uses `E.GLSL_SAME`, which gives the same on every chip.
 - **The table is dry past the water's map.** Read past its edge, a map gives its last cell on and on: a few wet cells became stripes to the edge of the picture.
 
+### Loose slabs, not one stepped block (v133)
+
+Beside film 4163900 the four slabs still read as one block with steps. What made the difference, in this order:
+
+- **Slabs that differ less in size and lie askew.** Each was two thirds as wide as the one below, which is what a carved cone does. Now they measure 26, 21, 16 and 10 cm across, each pushed another way.
+- **A gap at a slab's foot.** Slabs that were laid on each other touch at a few places only; in between, the eye sees black. Drawn at one height all the way round it looks like a line of glue. It has to open
+  and close along the edge, up to 1 cm high, with a sharp upper border, and shut for about a third of the way.
+- **Leaves broken off, not painted.** Streaks of light and dark along the slate looked like wood. In the film its colour hardly changes; what one sees are leaves 2 to 6 mm thick, each broken off at its own line,
+  in chips a few centimetres long. `leaves()` gives every leaf its own chips; where the leaf above stands farther out, its edge shades the one below. The six leaves in the map of heights are farther apart too (up to 1.5 cm).
+- **Upright bars** came from the painted map: on an upright face each step of the grid draws its own bar. The map holds one tone for a slab now, everything finer is worked out dot by dot.
+- **Closer and lower.** The film is taken from half a metre. The fountain fills the width of an upright phone now; before, half of the picture was table.
+
 ## Bedrock worn smooth (v122)
 
 Rock slide after clip 128640, the film it was always judged by. The owner's words on the old one: "looks completely fake". What the clip has and ours had not:
