@@ -1,5 +1,37 @@
 # Versions
 
+## v138 (29 December 2026)
+
+Small water, twenty-fourth part: stone that holds up from near, and water that mirrors what stands round it. `dist/creek-lab.html` sha256 `3f2a8771fe60ded2d98bfec6fc79164570d15fa07edf23187da3cff79534deb2`
+
+In every scene
+- Still water mirrors the scene's own trees, banks and stones, also those outside the picture. It mirrored a photographed forest that was the same everywhere (`K.prb = 0`: as before).
+- Rock right before the eye keeps its grain and broken edges: where a scan's dots grow larger than the picture's, a finer copy of it takes over (last number of `K.scN` 0: as before).
+- Moss right before the eye is drawn shoot by shoot (`K.mosH = [0, 0]`: as before).
+- A pool seen towards the sun glitters in points and short lines. A flash is as wide as the drawn water's slope makes it, no longer a white sheet with hard edges (`K.gltS = 0`: as before).
+- Leaves on the bed are gone where the water runs fast (`K.litV = [0, 0]`: as before).
+
+Scenes
+- Garden falls' bank has separate boulders instead of one pale painted sheet, and its dark rocks no net of white lines.
+- Small creek's slate lies in straight layers, and its big boulder is one rock.
+- Rock slide's steep rock has parted along its layers, with hard lips, and its wood goes on to the left.
+- Dribbly stream's near stones are dark green moss, no longer a pastel blur.
+- Ledge falls from the right: a darker slope behind, a splintered log, leaves with a real outline.
+- Rock shoals' pool has brown pebbles up to the water's edge.
+
+Controls (#230, #234)
+- A new tool dock, a ring that shows where a tool works, and a picture for each scene. A tool works under the finger from the first moment.
+
+Speed on phones (#213, #231)
+- While the view turns, most of the ground is taken over from the picture before. Laid rocks go to the card as two lists.
+
+Cost
+- On a PC's card (phone-sized window) no scene is dearer than version 137 by more than 0.03 ms a picture, standing still or turning; Desk fountain and Forest creek turn a tenth of a millisecond cheaper. The phone is not measured.
+
+Not cured yet
+- Moss right before the eye reads as even dots on that card where film shows tufts; Rock slide's wide cracks are black from lip to lip; Ledge falls' near rock at the right is still a little soft, like folded cloth.
+- When a turn of the view stops, the picture sharpens in one step a third of a second later. Version 137 did so too, but the finer rock and moss make the step up to twice as strong.
+
 ## v137 (29 December 2026)
 
 Small water, twenty-third part: the next five places that looked least real, each beside its film. `dist/creek-lab.html` sha256 `e80e17b9c791ff72aebc4b117d23f73b978350511873ce921583b6fda5b1890f`

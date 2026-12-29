@@ -2,6 +2,7 @@
 // (docs/research/look/light-and-materials.md). Open plot of 15 x 10 m, real metres and seconds, 330 L/s at the slider's 1.
 import { CK } from './07-creek-kit.js';
 import { Landscape } from './04-landscape.js';
+import { Pour } from './08-particles.js';
 import { SCENES } from './09-scene-forest-creek.js';
 export const RIFFLE = (function () {
   const Q = 330; // litres a second at the slider's 1
@@ -138,7 +139,10 @@ float genTerrain(vec2 p){
   float big=stones(p,id,kd); if(big<h) h=max(h+strewn(p,id,cr),big); else h=big; /* (no cobble grows out of a boulder's side) */ return h; }
 void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam, float dt, float t){
   if(t<0.001){ vec4 w=way(p); if(w.x<0.05) d=max(d,w.z-0.02-B); } // (starts nearly full, so the fill is short)
-  if(p.x>0.85 && p.x<2.05 && p.y>9.55 && p.y<9.95) d+=dt*${(Q / 1000).toFixed(3)}*uFlow/(1.2*0.4);
+  // the stream comes in over its whole width (64 cells) and 12 rows, most of it in the middle, as fast as that much water runs through the depth that is there (never faster than its own waves).
+  // Up to v138 it rose without speed in a box of 1.2 x 0.4 m: at 1320 L/s a hump of 15 cm stood at the edge of the picture
+  if(p.x>0.3 && p.x<2.7 && p.y>9.4697 && p.y<9.9243 && uFlow>0.01){ float u=(p.x-1.5)/1.2, q=${(Q / 1000).toFixed(3)}*uFlow*0.625*(1.-u*u), a=dt*q/0.454545;
+    vel=mix(vel,min(q/max(d,0.05),sqrt(9.81*d))*vec2(0.216,-0.976),a/(d+a)); d+=a; }
   if(p.x>uDomain.x-0.15) d*=0.9;
 }
 ${CK.FOREST_SKY}
@@ -163,9 +167,9 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   alb=a; vec3 g=fbmd(x*26.,3); nd=normalize(n+vec3(-g.y,0.,-g.z)*0.03);
 }
 `;
-  let L = null;
+  let L = null, P = null, POURCFG = null;
   // the playable unloads the scene (its Landscape destroyed): the module lets go of it, so that a later visit builds the scene again
-  function release() { L = null; }
+  function release() { L = null; P = null; POURCFG = null; }
   const lps = fl => fl > 0.01 ? Q * fl : 0;
   function setup() {
     if (L) return;
@@ -173,7 +177,12 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
     L = Landscape({ fluxDamp: 0.996, mann: 0.032, momN: 2, domain: [15, 10], terrRes: lo ? [1536, 1024] : [3072, 2048], simRes: [600, 400], dt: 0.004, glsl });
     L.unit = 1; L.lps = lps;
     L.simulate(window.WARM ?? 20, 0.004);
-    window.LIVE_SCENE = { L, P: null };
+    // ((v139) falling water here too: what comes over a boulder in flood, or over a dam laid by hand, falls off its edge as in the other scenes. Without it the water of a flood clung to the back of every drowned boulder like wet cloth. window.FALLS_ALL = 0: as before, none)
+    POURCFG = () => ({ impactV: [1.0, 2.8, 1.5], res: window.LOWRES ? [128, 128] : [384, 384], emitBox: [0.4, 0.4, 14.6, 9.6], defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.0 },
+      look: { fluidR: 0.009, dropA: 0.3, dropShutter: 1 / 120 } });
+    P = window.NOPART || window.FALLS_ALL === 0 ? null : Pour(L, POURCFG());
+    window.LIVE_SCENE = { L, P };
+    if (P) { window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(1.0, 1 / 120); return 'ok'; }; P.simulate(1.0, 1 / 120); }
   }
   SCENES.braidWide = { setup, release };
   return { lps, WAY };
