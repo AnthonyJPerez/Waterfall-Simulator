@@ -479,6 +479,8 @@ float sizeRough(float we){ return smoothstep(25.,150.,we); }
   // Without this the clear water that slides over Rock shoals' red slab was as torn as a riffle over cobbles. gr: how much of the bed's stirring has grown up to the surface yet)
   const TEAR_LAW = L.tearLaw = `
 float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, e=gr*mix(0.49*sqrt(gn2)/pow(D,0.1667),1.,smoothstep(0.2,0.5,d*d*d/D))*gn2*V*V*V/pow(D,1.3333)+0.6*k*sqrt(k)/D, l=min(0.01,0.5*D); return pow(e*l,0.6667)/(1.275*l+1.146e-4/l); }
+`; // ((v133) kE: how strongly water is stirred, by the jet under it or by the eddies that are left of one: see TK_BODY)
+  const TK_E = L.tkE = `float kE(vec4 t){ return max(t.a,max(t.g-1.,-t.g)); }
 `; L.gn2 = 9.81 * (cfg.mann || 0.025) ** 2 * Math.cbrt(cfg.unit || 1);
   const SIMHDR = HDR + SIZE_LAW + `
   uniform sampler2D uState, uFlux, uB; uniform float uDt, uDx; uniform ivec2 uN; uniform vec4 uPour, uPourV; uniform sampler2D uImpact; uniform float uImpactK; uniform sampler2D uImpB; uniform float uMomN;
@@ -912,7 +914,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   //  Out: every bubble rises at about 0.25 m/s. In calm water its lower edge comes up and the cloud is gone after about its depth over that speed (m 0.4: small
   // bubbles are slower, so it thins a little on the way). Only water whose turbulence (ed) outruns the bubbles keeps them stirred
   // through; there the cloud thins by exp(-t w / depth) and never quite ends.
-  const AIR_BODY1 = TEAR_LAW + `
+  const AIR_BODY1 = TEAR_LAW + TK_E + `
   uniform sampler2D uTk; uniform vec4 uStir;
   uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay, uEddy, uDeep, uFine, uSlo, uHide, uRise, uDrown, uToe, uSway; uniform vec3 uMrg; uniform float uKept; uniform vec4 uPourA; uniform float uPath;
   const float FULL=0.09;
@@ -968,7 +970,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
           if(e>q){ q=e; z=d2*UNIT; } } } }
     // ((v127) water that is stirred hard enough tears its own surface and folds air in, with no jump and no fall: a riffle over cobbles as high as it is deep. uStir.y: metres of air a second for
     // each unit above uStir.z)
-    if(uStir.y>0. && D>0.01 && V*V<28.4*D){ float h=uStir.y*max(tearN(D,V,min(texelFetch(uTk,c,0).a*UNIT,uStir.w*V*V),uStir.x,1.)-uStir.z,0.)*(1.-smoothstep(20.,28.4,V*V/D)); if(h>q){ q=h; z=0.3*D; } }
+    if(uStir.y>0. && D>0.01 && V*V<28.4*D){ float h=uStir.y*max(tearN(D,V,min(kE(texelFetch(uTk,c,0))*UNIT,uStir.w*V*V),uStir.x,1.)-uStir.z,0.)*(1.-smoothstep(20.,28.4,V*V/D)); if(h>q){ q=h; z=0.3*D; } }
     q*=dT; z*=q;
     // falling water, and poured water
     // ((v125) uPath: what came by here in this step took in air wherever it passed under a fall, and has lost some since. With the landing's own cells alone, water that runs three hands far
@@ -1007,7 +1009,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
     // ((v129) That is a calm pool, where surface tension draws them together. Stirred water throws them against each other: two of width d within reach meet at (e d)^(1/3), so 64 sqrt(k) / D^(1/3) times a
     // second at d = 3 mm, with e = 0.164 k^1.5 / (0.07 D). That is under one in Dribbly stream's pool, 6 in Garden falls', 50 between Forest creek's steps, whose runs stayed white from one step to the
     // next; in creek-through-ferns they are clear and dark again within a hand or two. uMrg.z: how much more they lose for each sqrt(k) / D^(1/3). 0: as before)
-    float mt= uMrg.z>0. ? 1.+uMrg.z*sqrt(max(texelFetch(uTk,c,0).a*UNIT,0.))/pow(D,0.3333) : 1.;
+    float mt= uMrg.z>0. ? 1.+uMrg.z*sqrt(max(kE(texelFetch(uTk,c,0))*UNIT,0.))/pow(D,0.3333) : 1.;
     G*=pow(1.+uMrg.y*uMrg.x*mt*pow(G,uMrg.y)*dT,-1./uMrg.y)*exp(-dT/max(uLay,1e-3));
     float g= uLay>0. ? 1.-exp(-G-up) : 0.; if(C>0.02) g=0.;
     // (water shooting down rock: g = what r says. With 0 there, the strip between it and the pool, where the map is read halfway, had too little foam: a thin dark line)
@@ -1053,8 +1055,12 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   // centimetres and shoved the pool aside, a wide V at the chute's foot and a gap 7 cm deep in Forest creek. In a channel 35 cm deep the dip is now 7 cm, where Govinda Rao
   // and Rajaratnam's submerged jump has 6)
   // o: the press, whether there is any k here or beside, how strongly it mixes, k)
+  // ((v133) and what the jet loses that way does not go at once. It turns into eddies, which the current carries off and which die away by the same law, so water stays torn for a stretch behind a step and
+  // calms down bit by bit. With the jet's own k alone all of it ended within a hand's width, where the jet had given the rest of its push back to the water's level: a patch of torn water with a cut edge.
+  // They push nothing, so the solver takes no notice of them. They share a number with the mark of whether there is any k: 1 and their energy where there is, their energy below 0 where there is none.
+  // uTail 0: no eddies)
   const TK_C = 0.6, TK_BODY = `
-  uniform sampler2D uTk;
+  uniform sampler2D uTk; uniform float uTail; float eK(vec4 t){ return max(t.g-1.,-t.g); }
   vec2 jet(vec2 u, float k){ return u*sqrt(1.+2.*k/max(dot(u,u),1e-6)); }
   void main(){
     ivec2 c=ivec2(gl_FragCoord.xy); vec4 s=S(c); o=vec4(0.); if(s.x<=1e-3) return;
@@ -1062,28 +1068,29 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
     // (most water has none and makes none: where there was none here or beside nor where this water comes from, and it has not lost the hundredth of its depth below
     // which k counts as nothing, that is the answer. A third of the reads)
     float m=max(max(texelFetch(uTk,max(c-ivec2(1,0),ivec2(0)),0).a,texelFetch(uTk,min(c+ivec2(1,0),uN-1),0).a),max(texelFetch(uTk,max(c-ivec2(0,1),ivec2(0)),0).a,texelFetch(uTk,min(c+ivec2(0,1),uN-1),0).a));
-    if(m==0.){ ivec2 h=clamp(ivec2(floor(p-0.5*v*uDt/uDx)),ivec2(0),uN-1); vec4 a=S(h); vec2 b=a.x>1e-3 && B(h)<top ? a.yz : v; ivec2 n=clamp(ivec2(floor(p-b*uDt/uDx)),ivec2(0),uN-1); a=S(n);
-      if(dot(a.yz,a.yz)-dot(v,v)<0.02*s.x && texelFetch(uTk,c,0).a==0. && texelFetch(uTk,n,0).g==0.) return; }
+    bool calm=false; if(m==0.){ ivec2 h=clamp(ivec2(floor(p-0.5*v*uDt/uDx)),ivec2(0),uN-1); vec4 a=S(h); vec2 b=a.x>1e-3 && B(h)<top ? a.yz : v; ivec2 n=clamp(ivec2(floor(p-b*uDt/uDx)),ivec2(0),uN-1); a=S(n);
+      vec4 tn=texelFetch(uTk,n,0); if(dot(a.yz,a.yz)-dot(v,v)<0.02*s.x && texelFetch(uTk,c,0).a==0. && tn.g<=0.){ if(eK(texelFetch(uTk,c,0))<=0. && eK(tn)<=0.) return; calm=true; } }
     // (back up the stream for a frame, with the current that runs half the way there: first there, then all the way. One cell's current in place of the mean of four was too
     // rough a guide: spikes of 15 to 25 cm came and went at 15 frames a second)
-    for(int g=0;g<2;g++){ vec2 q=p-v*uDt/uDx*(g==0 ? 0.5 : 1.)-0.5, f=fract(q); ivec2 i=ivec2(floor(q)); H=0.; K=0.; W=0.; V=vec2(0.); J=V;
+    float T=0.; for(int g=0;g<2;g++){ vec2 q=p-v*uDt/uDx*(g==0 ? 0.5 : 1.)-0.5, f=fract(q); ivec2 i=ivec2(floor(q)); H=0.; K=0.; W=0.; T=0.; V=vec2(0.); J=V;
       for(int j=0;j<4;j++){ ivec2 e=ivec2(j%2,j/2), n=clamp(i+e,ivec2(0),uN-1); vec4 a=S(n); float z=B(n); // (only water that this water hangs together with: not what leaps from a ledge above)
-        if(a.x>1e-3 && z<top){ float w=(e.x==1 ? f.x : 1.-f.x)*(e.y==1 ? f.y : 1.-f.y); W+=w; V+=w*a.yz; H+=w*(0.5*dot(a.yz,a.yz)+9.81*(a.x+z)); float k=texelFetch(uTk,n,0).a; K+=w*k; J+=w*jet(a.yz,k); } }
+        if(a.x>1e-3 && z<top){ float w=(e.x==1 ? f.x : 1.-f.x)*(e.y==1 ? f.y : 1.-f.y); W+=w; V+=w*a.yz; H+=w*(0.5*dot(a.yz,a.yz)+9.81*(a.x+z)); vec4 t=texelFetch(uTk,n,0); K+=w*t.a; T+=w*eK(t); J+=w*jet(a.yz,t.a); } }
       if(g==0 && W>1e-3) v=J/W; }
     float k=0.; if(W>1e-3){ H/=W; K/=W; V/=W; float d=H-0.5*dot(s.yz,s.yz)-9.81*top;
       k=max(K+min(d,max(dot(V,V)-dot(s.yz,s.yz),0.)*0.5),0.); } // (no more than it lost by slowing down: what rubs off on the bed stays out)
-    float r=1.+0.5*uDt*C_*sqrt(k)/s.x; k/=r*r;
+    float r=1.+0.5*uDt*C_*sqrt(k)/s.x, k0=k; k/=r*r; if(calm){ k=0.; k0=0.; }
+    T=W>1e-3 ? T/W : 0.; r=1.+0.5*uDt*C_*sqrt(T)/s.x; T=T/(r*r)+uTail*(k0-k); if(T<1e-2*s.x) T=0.;
     // (it spreads: four places round where the water came from, as far off as it mixes in a frame)
     float l=2.*sqrt(uDt*M_*sqrt(max(k,K))*s.x)/uDx; if(l>0.5){ float a=0., b=0.;
       for(int j=0;j<4;j++){ vec2 e=(j<2 ? vec2(0.8,0.6) : vec2(-0.6,0.8))*(j%2==0 ? l : -l); ivec2 n=clamp(ivec2(floor(p-v*uDt/uDx+e)),ivec2(0),uN-1); if(S(n).x>1e-3 && B(n)<top){ a+=texelFetch(uTk,n,0).a; b+=1.; } }
       if(b>0.) k=max(k+(a/b-K)*0.25*b,0.); }
     if(k<1e-2*s.x) k=0.;
-    float q=dot(s.yz,s.yz); o=vec4(sqrt(q)*(sqrt(q+2.*k)-sqrt(q)),max(k,m)>0. ? 1. : 0.,M_*sqrt(k)*s.x,k); }`.replace(/C_/g, TK_C.toFixed(2)).replace(/M_/g, (0.09 / TK_C).toFixed(3));
+    float q=dot(s.yz,s.yz); o=vec4(sqrt(q)*(sqrt(q+2.*k)-sqrt(q)),max(k,m)>0. ? 1.+T : -T,M_*sqrt(k)*s.x,k); }`.replace(/C_/g, TK_C.toFixed(2)).replace(/M_/g, (0.09 / TK_C).toFixed(3));
   L.steepLift = window.STEEP_LIFT ?? 1; // (window.STEEP_LIFT = 0: thin water stands still behind walls that aren't in the rock, as up to v115: ncFace)
   L.jumpA = window.JUMP_A ?? 1; const pTk = L.jumpA > 0 ? E.program(SIMHDR + TK_BODY) : null; let tkZ = null; L.tk = null; L.tkN = 0; // (window.JUMP_A = 0: jumps as steps, as up to v111)
   L.tkTex = () => L.tk ? L.tk.a : tkZ || (tkZ = E.tex(1, 1, { fmt: 'rgba16f', nearest: true }));
   const tkStep = dt => { if (!pTk) return; if (!L.tk) { const o = E.own; E.own = L.own || o; L.tk = E.pingpong(SW, SH, { fmt: 'rgba16f', nearest: true }); E.own = o; L.tk.a.lazy = L.tk.b.lazy = true; E.clear(L.tk.a); }
-    E.pass(pTk, { uTk: L.tk.a, uState: L.state.a, uB: L.simB, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain }, L.tk.b); L.tk.swap(); L.tkN++; };
+    E.pass(pTk, { uTk: L.tk.a, uTail: window.TK_TAIL ?? 1, uState: L.state.a, uB: L.simB, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain }, L.tk.b); L.tk.swap(); L.tkN++; };
   const airOn = !/#define NO_AIR/.test(cfg.glsl);
   let pAir = airOn ? E.program(SIMHDR + AIR_BODY) : null;
   L.air = airOn ? E.pingpong(SW, SH, { fmt: 'rgba16f' }) : null;
@@ -2083,11 +2090,11 @@ void main(){ vec3 rd=normalize(uCam*vec3(uPickNdc*uFov,1.)); float t=0.01*uSize,
   // how high the place lies. Right half, what runs: friction on the bed and the jets under slower water (as in tearN), where there is air in it; the same wherever it is; the area; how high
   const EARS = [24, 16], pEars = E.program(`#version 300 es
 precision highp float; precision highp sampler2D;
-in vec2 vUV; out vec4 o; uniform sampler2D uState, uB, uHitE, uTk; uniform float uUnit, uGn2;
+in vec2 vUV; out vec4 o; uniform sampler2D uState, uB, uHitE, uTk; uniform float uUnit, uGn2; ${TK_E}
 void main(){ ivec2 N=textureSize(uState,0), c=ivec2(gl_FragCoord.xy), g=ivec2(24,16); bool falls=c.x<g.x; if(!falls) c.x-=g.x; ivec2 p0=c*N/g, p1=(c+1)*N/g, hN=textureSize(uHitE,0)-1, kN=textureSize(uTk,0)-1; vec4 a=vec4(0.);
   for(int j=p0.y;j<p1.y;j++) for(int i=p0.x;i<p1.x;i++){ ivec2 k=ivec2(i,j); vec4 s=texelFetch(uState,k,0); float D=max(s.x,0.)*uUnit, top=max(s.x,0.)+texelFetch(uB,k,0).r;
     if(falls){ vec4 h=texelFetch(uHitE,min(k,hN),0); if(h.g>0.){ float e=h.r*h.r/h.g; a+=vec4(e,e*smoothstep(0.005,0.03,D),h.g,e*top); } }
-    else if(D>1e-4){ float V=length(s.yz)*sqrt(uUnit), t=max(texelFetch(uTk,min(k,kN),0).a,0.)*uUnit, e=uGn2*V*V*V/pow(D,0.3333)+0.6*t*sqrt(t); a+=vec4(e*smoothstep(0.02,0.2,s.w),e,1.,e*top); } }
+    else if(D>1e-4){ float V=length(s.yz)*sqrt(uUnit), t=max(kE(texelFetch(uTk,min(k,kN),0)),0.)*uUnit, e=uGn2*V*V*V/pow(D,0.3333)+0.6*t*sqrt(t); a+=vec4(e*smoothstep(0.02,0.2,s.w),e,1.,e*top); } }
   o=a; }`);
   let earT = null, earLast = null;
   // asks for the next read-out and gives the last one that came back (null until the first): for each place [W, W into water, m3/s, W x m], then for each place [W with air, W, m2, W x m]

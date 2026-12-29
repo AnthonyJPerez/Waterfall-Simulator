@@ -1162,7 +1162,7 @@ uniform float uWebB, uChD, uGlitP, uPvK, uCau, uCauS, uCauB; uniform vec2 uFwY; 
 uniform sampler2D uSw; uniform vec3 uSwL; uniform vec4 uLpS, uLpA; uniform vec4 uLpF; uniform float uLpB;
 // ((v104) see patch104wa.js) the slope at p of the ripples the current holds: four points of the lattice, each with its own wave; A: how strong they are there; J: how they bend light
 // that has D to go (xx, yy, xy); px: a pixel's size, vd: how much longer it is along the view. A wave shorter than about 3 pixels is left out
-${L.tearLaw}uniform vec4 uSwF, uThn; uniform sampler2D uTk; uniform float uGn2, uTkM; uniform vec4 uFct; uniform vec4 uFcA; uniform vec4 uFcB; uniform vec3 uFcC; uniform vec4 uFcD; uniform float uFcE; uniform mediump float uRipM;
+${L.tearLaw}${L.tkE}uniform vec4 uSwF, uThn; uniform sampler2D uTk; uniform float uGn2, uTkM; uniform vec4 uFct; uniform vec4 uFcA; uniform vec4 uFcB; uniform vec3 uFcC; uniform vec4 uFcD; uniform float uFcE; uniform mediump float uRipM;
 vec2 heldW(vec2 p, float px, vec2 vd, float D, out float A, out vec3 J){ vec2 q=p/uSwL.x, i0=floor(q), f=q-i0, w1=f*f*(3.-2.*f), s=vec2(0.); float w2=0.; A=0.; J=vec3(0.);
   for(int i=0;i<4;i++){ vec2 e=vec2(float(i&1),float(i>>1)), w0=mix(1.-w1,w1,e); float w=w0.x*w0.y; vec4 t=texelFetch(uSw,ivec2(i0+e),0); w2+=w*w; if(t.w<0.002) continue; float kl=length(t.yz); vec2 d=t.yz/kl; float pl=dot(d,vd), a=w*t.w, g=t.x+dot(t.yz,p-(i0+e)*uSwL.x);
     A+=a; a*=1.-smoothstep(1.2,2.6,kl*px*sqrt(1.+pl*pl)); s+=d*a*cos(g); J-=vec3(d*d,d.x*d.y)*(a*kl*D*sin(g)); }
@@ -1176,7 +1176,7 @@ vec2 heldW(vec2 p, float px, vec2 vd, float D, out float A, out vec3 J){ vec2 q=
 // p: metres, v: m/s, h: depth in metres, px: a pixel there; uSwF: slope of the short waves, of the fine ripples, metres a hump of each is wide.
 // V: the spread of the slopes too fine to draw, which makes the water rougher instead)
 // ((v127) tn: how torn the water is by its own stirring (tearN in 04-landscape.js), the four cells round it averaged.)
-float tearAt(vec2 uv, float D, float V, float gr){ ivec2 m=textureSize(uTk,0); vec2 q=uv*vec2(m)-0.5, i=floor(q), f=q-i; ivec2 a=ivec2(i); m-=1; vec4 k=vec4(texelFetch(uTk,clamp(a,ivec2(0),m),0).a,texelFetch(uTk,clamp(a+ivec2(1,0),ivec2(0),m),0).a,texelFetch(uTk,clamp(a+ivec2(0,1),ivec2(0),m),0).a,texelFetch(uTk,clamp(a+ivec2(1,1),ivec2(0),m),0).a);
+float tearAt(vec2 uv, float D, float V, float gr){ ivec2 m=textureSize(uTk,0); vec2 q=uv*vec2(m)-0.5, i=floor(q), f=q-i; ivec2 a=ivec2(i); m-=1; vec4 k=vec4(kE(texelFetch(uTk,clamp(a,ivec2(0),m),0)),kE(texelFetch(uTk,clamp(a+ivec2(1,0),ivec2(0),m),0)),kE(texelFetch(uTk,clamp(a+ivec2(0,1),ivec2(0),m),0)),kE(texelFetch(uTk,clamp(a+ivec2(1,1),ivec2(0),m),0)));
   return tearN(max(D,0.004),V,min(0.63*mix(mix(k.x,k.y,f.x),mix(k.z,k.w,f.x),f.y)*UNIT,uTkM*V*V),uGn2,gr); } // (0.63: half of what the jets behind falls and stones lose. The rest goes on at the bed they run along. With all of it a net lay on the clear water in front of Rock shoals, a metre below the falls' foot)
 // ((v128) how much of its bed's stirring has reached the surface. It grows up through the water at 0.4 of the shear speed, so it comes from where this water ran 2.5 h^(7/6) / (sqrt(g) n) metres
 // before: 9 cm for a centimetre of water. Water that speeds up out of a still pool goes over the edge smooth as glass, with what the pool gave it (clip 57400), while in a riffle that stretch is as wild as here.
@@ -1830,7 +1830,7 @@ void main(){
   // stirring decides whether any of this is worked out)
   // ((v129) an eddy a centimetre wide that is just strong enough needs 0.065 s to lift the surface, so what counts is the stirring that far up the stream: fast water that stops in a small jump had a white line with a
   // sharp edge right at its front. And the back of such a step, which one sees along, is not whiter for that: the gain at a low angle goes by the level of the water, not by its slope. uTkM: see L.tearK)
-  mediump float tcC=0., tcG=1., tcF=0.; if(uFct.x>0. && flm<0.995 && dwW*UNIT>0.01){ float a=uFct.x*(1.-flm)*smoothstep(0.01,0.025,dwW*UNIT)*(1.-smoothstep(uFcC.x,uFcC.y,sp*sp/dwW)), pn=0.; if(a>0.005 && tearN(dwW*UNIT,sp*sqrt(UNIT),min(texelFetch(uTk,ivec2(uv*vec2(textureSize(uTk,0))),0).a*UNIT,uTkM*sp*sp*UNIT),uGn2,1.)>0.3*uFct.y){ float Nt=tearAt(uv-st.yz*0.065/(sqrt(UNIT)*uDomain),dwW*UNIT,sp*sqrt(UNIT),uFcA.w>0. ? grown(uv,dwW*UNIT,st.yz*sqrt(UNIT)) : 1.);
+  mediump float tcC=0., tcG=1., tcF=0.; if(uFct.x>0. && flm<0.995 && dwW*UNIT>0.01){ float a=uFct.x*(1.-flm)*smoothstep(0.01,0.025,dwW*UNIT)*(1.-smoothstep(uFcC.x,uFcC.y,sp*sp/dwW)), pn=0.; if(a>0.005 && tearN(dwW*UNIT,sp*sqrt(UNIT),min(kE(texelFetch(uTk,ivec2(uv*vec2(textureSize(uTk,0))),0))*UNIT,uTkM*sp*sp*UNIT),uGn2,1.)>0.3*uFct.y){ float Nt=tearAt(uv-st.yz*0.065/(sqrt(UNIT)*uDomain),dwW*UNIT,sp*sqrt(UNIT),uFcA.w>0. ? grown(uv,dwW*UNIT,st.yz*sqrt(UNIT)) : 1.);
     float lo=log2(max(400.*uFcB.x*tS*uFov/uRes.y*UNIT/pow(max(abs(rd.y),0.08),0.35),1.)), n0=floor(lo), h=smoothstep(0.25,0.75,lo-n0), f=0., w2=0.; vec2 vM=st.yz*sqrt(UNIT), sk=vM*uFcB.z; { float l=400.*exp2(-n0)*length(sk); sk*=min(1.,3./max(l,1e-4))/3.; }
     for(int ph=0;ph<2;ph++){ float tt=uTime*2.5+0.5*float(ph), t=fract(tt), wt=1.-abs(2.*t-1.), g=0.; vec2 q=P.xz*UNIT-vM*((t-0.5)*0.4), o=hash22(vec2(mod(floor(tt),512.)*2.+float(ph),5.3))*99.;
       for(int i=-1;i<2;i++){ vec2 a1=(q+sk*float(i))*(400.*exp2(-n0)); if(h<1.) g+=(1.-h)*(nz2(vec3(a1+o,mod(uTime,600.)*uFcA.z)).x-0.5); if(h>0.) g+=h*(nz2(vec3(a1*0.5+o+31.,mod(uTime,600.)*uFcA.z+9.)).x-0.5); }
@@ -2108,7 +2108,7 @@ void main(){
     const pTrc = E.program(HEAD + `
 uniform sampler2D uTrc, uState, uAir, uSc; uniform float uDt, uFoamTau, uJumpFr, uJmpT, uFoP; uniform vec2 uTN; uniform vec4 uRate; uniform vec3 uSpk;
 in vec2 vUV; out vec4 o;
-uniform vec4 uMud0, uMud1, uMudK; uniform vec3 uEaM; uniform vec2 uMudX; uniform highp sampler2D uEaT; uniform sampler2D uImpT, uHitT, uTk; // ((v104) see patch104wb.js) a place stirred up: x, z, reach, how much; uMudK: how fast grains sink, kind of each (0 a hollow dug, 1 a ring round a rock)
+uniform vec4 uMud0, uMud1, uMudK; uniform vec3 uEaM; uniform vec2 uMudX; uniform highp sampler2D uEaT; uniform sampler2D uImpT, uHitT, uTk; ${L.tkE}// ((v104) see patch104wb.js) a place stirred up: x, z, reach, how much; uMudK: how fast grains sink, kind of each (0 a hollow dug, 1 a ring round a rock)
 vec3 tF(ivec2 c){ return texelFetch(uTrc,clamp(c,ivec2(0),ivec2(uTN)-1),0).rgb; }
 vec4 crW(float t){ float t2=t*t, t3=t2*t; return vec4(-0.5*t3+t2-0.5*t, 1.5*t3-2.5*t2+1., -1.5*t3+2.*t2+0.5*t, 0.5*t3-0.5*t2); }
 vec3 tCubic(vec2 x){
@@ -2123,7 +2123,7 @@ vec2 scv(vec2 a){ vec4 q=texture(uSc,a); return q.rg+q.ba; }
 vec2 velAt(vec2 p){ vec4 s=texture(uState,p/uDomain); return s.x>WTHR ? s.yz+scv(p/uDomain) : vec2(0.); } // ((v98d) with the boil's surface current)
 /* ((v130) how a stream's own eddies push a cloud of mud about: as wide as the water is deep, at the speed of its stirring (k from the map of stirring, or a tenth of the current; Nezu and Nakagawa 1993), so the cloud's
    rim is drawn out into wisps. Spread evenly instead, it looked sprayed on. The slope of a noise turned by a right angle neither gathers nor thins the cloud. Two sizes a factor of two apart, crossfaded where the depth changes */
-vec2 eddyV(vec2 p, vec4 s){ float L=log2(clamp(s.x,3.*uDomain.x/uTN.x,1e3)), j=floor(L), f=L-j, V=sqrt(max(0.67*texture(uTk,p/uDomain).a,0.01*dot(s.yz,s.yz))); vec2 g=vec2(0.);
+vec2 eddyV(vec2 p, vec4 s){ float L=log2(clamp(s.x,3.*uDomain.x/uTN.x,1e3)), j=floor(L), f=L-j, V=sqrt(max(0.67*kE(texture(uTk,p/uDomain)),0.01*dot(s.yz,s.yz))); vec2 g=vec2(0.);
   for(int k=0;k<2;k++){ float w=exp2(j+float(k)), t=uTime/(25.*sqrt(w/9.81)); vec3 n=noised(p/w+vec2(0.83,0.56)*(k==0 ? t : -t)+j*7.3+float(k)*7.3); g+=(k==0 ? 1.-f : f)*n.yz; }
   return 2.8*V*vec2(-g.y,g.x); }
 void main(){
@@ -2141,7 +2141,7 @@ void main(){
   if(uEaM.y>0.) for(int k=0;k<9;k++){ ivec2 c=clamp(ivec2(vUV*vec2(textureSize(uHitT,0)))+ivec2(k%3-1,k/3-1),ivec2(0),textureSize(uHitT,0)-1); im+=vec3(texelFetch(uImpT,c,0).gb,texelFetch(uHitT,c,0).g*uEaM.y/9.); }
   // ((v131) how a cloud's rim grows soft: a stream's eddies mix it sideways with 0.6 h u* (Fischer and others 1979, natural streams), and along the current far more, since the water above runs ahead of the water below: 5.9 h u* once
   // the cloud has mixed from top to bottom (Elder 1959), which takes 6 h / u*, half a minute here; a third of it for a cloud that is younger. uMudX: both, 0: off. Read as four places that lie as far off as that carries in this step
-  if(inside && uMudX.x>0. && uMudK.w>0.){ float h=s.x*UNIT, U=length(s.yz)*sqrt(UNIT), us=max(0.07*U,0.55*sqrt(max(texelFetch(uTk,ivec2(vUV*vec2(textureSize(uTk,0))),0).a*UNIT,0.))), dm=1.4*uDomain.x*UNIT/uTN.x; vec2 a=U>1e-4 ? normalize(s.yz) : vec2(1.,0.), q=p0/uDomain,
+  if(inside && uMudX.x>0. && uMudK.w>0.){ float h=s.x*UNIT, U=length(s.yz)*sqrt(UNIT), us=max(0.07*U,0.55*sqrt(max(kE(texelFetch(uTk,ivec2(vUV*vec2(textureSize(uTk,0))),0))*UNIT,0.))), dm=1.4*uDomain.x*UNIT/uTN.x; vec2 a=U>1e-4 ? normalize(s.yz) : vec2(1.,0.), q=p0/uDomain,
       v=2.*h*us*uDt*sqrt(UNIT)*vec2(uMudX.y,uMudX.x), R=max(vec2(dm),sqrt(2.5*v)), w=v/(R*R), eL=a*R.x/UNIT/uDomain, eT=vec2(-a.y,a.x)*R.y/UNIT/uDomain;
     md=md*(1.-w.x-w.y)+0.5*(w.x*(texture(uTrc,q+eL).b+texture(uTrc,q-eL).b)+w.y*(texture(uTrc,q+eT).b+texture(uTrc,q-eT).b)); }
   if(md>0.0015 || uMud0.w+uMud1.w>0. || eaZ+im.x>0.){ float h=s.x*UNIT, U=length(s.yz)*sqrt(UNIT), us=0.07*U, dm=uDomain.x*UNIT/uTN.x, dt=uDt*sqrt(UNIT); vec2 e=1.4/uTN, q=p0/uDomain;
@@ -2335,7 +2335,7 @@ void main(){
   o=vec4(w,min(g,40.),min(hit.r*uWP2.z,100.),clamp(dv,-5.,5.));
 }`);
     const pWv1 = wavOn && E.program(HEAD + `
-uniform vec4 uPourP; uniform sampler2D uWv, uWvP, uState, uLp, uAir, uTk; uniform vec2 uSN, uMp; uniform vec3 uWr; uniform float uDt; uniform vec4 uWvA; uniform vec4 uWK, uWn;
+uniform vec4 uPourP; uniform sampler2D uWv, uWvP, uState, uLp, uAir, uTk; ${L.tkE}uniform vec2 uSN, uMp; uniform vec3 uWr; uniform float uDt; uniform vec4 uWvA; uniform vec4 uWK, uWn;
 in vec2 vUV; out vec4 o;
 void main(){
   ivec2 c=ivec2(gl_FragCoord.xy); vec4 s=texelFetch(uState,c,0); if(s.x<WTHR){ o=vec4(0.); return; }
@@ -2361,7 +2361,7 @@ void main(){
   // ((v114) the eddies in fast water dent its surface: their pressure is about (0.1 U)^2, which gives half a millimetre at 1 m/s and 3 mm at 2.7, and up to a tenth of the depth
   // (before water on a spillway turns white: Valero and Bung 2016). They ride with the stream: the pattern is read where the water was at the middle of its half second,
   // two patterns by turns, and are as wide as the water is deep (three sizes, each cell takes those next to its own), drawn out along the stream)
-  float u2=dot(s.yz,s.yz), pt=min(uWr.x*u2+uWr.z*texelFetch(uTk,c,0).a,0.98*s.x); // ((v127) uWr.z: and of the eddies behind stones and steps, whose energy the solver knows)
+  float u2=dot(s.yz,s.yz), pt=min(uWr.x*u2+uWr.z*kE(texelFetch(uTk,c,0)),0.98*s.x); // ((v127) uWr.z: and of the eddies behind stones and steps, whose energy the solver knows)
    if(uWr.x>0. && pt>uWr.y){ vec2 sd=s.yz/sqrt(u2); float N=0., Wt=0.;
     for(int k=0;k<3;k++){ float L=2.*dx*exp2(float(k)), b=log2(max(s.x,L*0.01)/L); b= k==0 ? max(b,0.) : k==2 ? min(b,0.) : b; b=exp(-1.5*b*b); if(b<0.1) continue; Wt+=b*b;
       for(int j=0;j<2;j++){ float t=uTime*2.+0.5*float(j), ph=fract(t); vec2 X=(gl_FragCoord.xy*dx-s.yz*(ph-0.5)*0.5)/L+vec2(17.3,9.1)*float(j)+31.*float(k); float zt=7.7*floor(t);
@@ -3843,7 +3843,7 @@ void main(){ float t=texelFetch(uG,ivec2(gl_FragCoord.xy),0).a; vec3 P=uEye+sRay
   // how much of the sky it hides from the ground there (a ball r wide, D away: r^2/D^2 of it, less when low), and the sun
   vec3 c=ax*clamp(e,-hl,hl)-w; float D=max(length(c),r), ao=0.9*min(r*r/(D*D)*(1.+min(hl/D,1.))*max(c.y/D+0.15,0.),1.)*smoothstep(2.5,1.4,D/r); if(sh<=0. && ao<=0.) discard; /* (most of the box: the sun there needs no looking up) */ float su=0.78*(uLt2.w>0.5 ? sSun(P) : 1.)*sCanopy(P); o=vec4(0.,0.,0.,1.-(su*(1.-sh)+(1.-su)*(1.-ao))); }`, VS(1));
       BD.pB = E.program(HEAD + `flat in vec4 vX, vR, vP; flat in vec3 vM, vA, vB, vC, vV; flat in vec4 vW; layout(location=0) out vec4 o; 
-uniform sampler2D uState, uSimB, uTk, uAir, uRip; uniform float uRipN, uWRs; uniform vec3 uWsh;
+uniform sampler2D uState, uSimB, uTk, uAir, uRip; ${L.tkE}uniform float uRipN, uWRs; uniform vec3 uWsh;
 vec3 bd_qrot(vec4 q, vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); }
 float bd_smax(float a, float b, float k){ float h=clamp(0.5+0.5*(a-b)/k,0.,1.); return mix(b,a,h)+k*h*(1.-h); }
 // distances in the body's own space, in radii; its axis is x, L its half length
@@ -3879,7 +3879,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
   // by its eddies, whose own speed is sqrt(2k/3) (twice that in a gust: 1.3 k/g), never less than the 3 mm that water clings up a wet side. Where that is higher than its back, water runs over it and down the far side in tongues.
   // wf: how much of it is under that film. It is clear: a layer a few millimetres thick holds too few bubbles to show (5 mm send back 2% of the light, 2 cm 8%), so wood in white water is dark and shines. Drawn white it was snow
   float wf=0., wo=1.; vec3 wq=vec3(0.), wn=vec3(0.); if(uWsh.x+uWsh.y>0. && vW.x+vW.y>-1e3){ vec2 wu=clamp(P.xz/uDomain,0.,1.); vec4 ws=textureLod(uState,wu,0.);
-    if(ws.x>1.5e-3/UNIT){ vec3 R0=wood ? bd_qrot(vR,vec3(0.,normalize(p.yz+1e-5))) : normalize(P-vX.xyz), ax=bd_qrot(vR,vec3(1.,0.,0.)); vec2 vr=ws.yz-vV.xz; float tm=mod(uTime,600.)*sqrt(UNIT), wa=textureLod(uAir,wu,0.).r, hs=uWsh.y*(1.3*max(textureLod(uTk,wu,0.).a,1.5*uWRs*uWRs*wa/UNIT)/9.81+0.003/UNIT), hw=uRipN*textureLod(uRip,wu,0.).r, dh=P.y-ws.x-textureLod(uSimB,wu,0.).r-hw; // (hw: the small waves, as the water is drawn)
+    if(ws.x>1.5e-3/UNIT){ vec3 R0=wood ? bd_qrot(vR,vec3(0.,normalize(p.yz+1e-5))) : normalize(P-vX.xyz), ax=bd_qrot(vR,vec3(1.,0.,0.)); vec2 vr=ws.yz-vV.xz; float tm=mod(uTime,600.)*sqrt(UNIT), wa=textureLod(uAir,wu,0.).r, hs=uWsh.y*(1.3*max(kE(textureLod(uTk,wu,0.)),1.5*uWRs*uWRs*wa/UNIT)/9.81+0.003/UNIT), hw=uRipN*textureLod(uRip,wu,0.).r, dh=P.y-ws.x-textureLod(uSimB,wu,0.).r-hw; // (hw: the small waves, as the water is drawn)
       float n1=noise3(vec3(P.xz*UNIT/0.035,tm*3.)), g1=smoothstep(0.2,0.8,n1), n2=noise3(vec3(P.xz*UNIT/0.011,P.y*UNIT/0.02+tm*5.)), un=max(-dot(vr,R0.xz),0.), h=uWsh.x*un*un/19.62*(0.6+0.8*n1)+hs*(0.25+2.2*g1*g1); /* (gusts: a third of the time next to nothing, seldom twice as high) */ wf=smoothstep(1.3,0.7,dh/max(h,1e-6)+1.2*(n2-0.5)); wo=smoothstep(-0.002,0.002,dh*UNIT); wn=R0;
       // over its back: how high the water stands on the side it comes from, there. s: the way along the log, ps: round it, from its top on with the water
       vec2 cr=wood ? normalize(vec2(-ax.z,ax.x)+1e-6) : vr/max(length(vr),1e-6); float vn=dot(vr,cr); if(vn<0.){ vn=-vn; cr=-cr; } float hv=uWsh.x*vn*vn/19.62, s=wood ? p.x*r : dot(P.xz-vX.xz,vec2(-cr.y,cr.x)), ps=atan(dot(R0.xz,cr),R0.y)*r*UNIT;
