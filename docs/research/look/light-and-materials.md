@@ -827,6 +827,7 @@ broken rock and brown earth on the left, dark conifers, a piece of blue sky. Med
   blocks, and `outLean` tilts the light by them once. The mesh's cells grow beyond the plot (0.26 m at 2 m, 0.56 at 5 m), so small blocks end at 3 m and all of them at 9: further out they were rows of black and white dots.
 - **The sky and the far wood are drawn, not photographed** (`OWN_SKY`, `ownSky`): blue, with three rows of conifers whose boughs come from noise, and an open V upstream. The water still mirrors the photographed panorama.
 - **Conifers 4 to 8 m high near by are the kit's saplings**, which keep their boughs down to the ground; the kit's big trees show only bare trunks at that distance.
+- **The trunk across the far end of the upper pool hides where the creek comes from.** With bark and moss it was a level green bar at the horizon of the view; bleached wood without bark (`dry` in its plant line) reads as a fallen trunk, as the one in the photo.
 - **Light:** a sun ahead of the viewer's right shoulder, white, with hardly any haze or beams. The picture's medians now: boulder 154, 156, 155, near slab 177, 176, 168, sky 94, 156, 220, conifers 24, 29, 14, pool 75, 96, 88, foam 199, 203, 205.
 - **Costs:** cracks and the wet band are worked out only near a crack and near the water. The same picture, dot for dot.
 
