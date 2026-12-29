@@ -132,7 +132,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     const uw = () => cur && cur.S && cur.S.uw && window.LOOKS && LOOKS.simple ? cur.S.uw : null, un = () => cur.L.cfg.unit || 1;
     const way = (y, p) => [Math.cos(p) * Math.cos(y), Math.sin(p), Math.cos(p) * Math.sin(y)], turn = (a, b) => a + ((b - a + 9.42477796) % 6.28318531 + 6.28318531) % 6.28318531 - 3.14159265;
     const fovD = () => clamp(1.3 * Math.max(1, 0.72 * cssH / cssW), 1.3, 2);
-    const btn = () => { const b = $('tool-dive'); if (b) { const w = !!wait && !d; b.textContent = d && !d.back ? 'Surface' : w ? 'Diving…' : 'Dive'; b.setAttribute('aria-pressed', String(w || !!d && !d.back)); if (w) b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy'); } };
+    const btn = () => { const b = $('tool-dive'); if (b) { const w = !!wait && !d; b.lastElementChild.textContent = d && !d.back ? 'Surface' : w ? 'Diving…' : 'Dive'; b.setAttribute('aria-pressed', String(w || !!d && !d.back)); if (w) b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy'); } };
     const swimmable = m => m && m.eta > -999 && m.wet > 0.4 && m.depth * un() > 0.017;
     // the spot and the way to look: deep, open ahead for some eight times its depth, a fall's bubbles some three depths ahead where there are any, but not round the glass, not far from what the scene shows
     // ((v112) foam overhead takes off 0.45, was 0.9: every pool under a big fall has it, and at 0.9 a clear side pool 6 m from the view scored the same as the pool in front of Forest creek's fall)
@@ -265,15 +265,15 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // ---------- input ----------
   let tool = 'look';
   const HINTS = {
-    pebbles: 'Tap to drop a handful of pebbles. They stay until the water is strong enough to roll them. Brush S to L sets their size.',
-    log: 'Tap to drop a piece of wood. It floats where the water is deep enough and catches on rocks. Brush S to L sets its size.',
+    pebbles: 'Tap to drop a handful of pebbles. They stay until the water is strong enough to roll them.',
+    log: 'Tap to drop a piece of wood. It floats where the water is deep enough and catches on rocks.',
     look: 'Drag to look around. Pinch or scroll to zoom. Two fingers or right-drag to move.',
     pour: 'Press and hold anywhere to pour water there.',
-    rock: 'Tap to drop a rock. Brush L drops big ones: side by side they close up and hold water back.',
+    rock: 'Tap to drop a rock. Big ones side by side close up and hold water back.',
     dig: 'Drag across the ground to carve a channel.',
     // (v64) the ground tools beside Dig
     pile: 'Drag across the ground to heap it up: a bank, a mound, a dam.',
-    pack: 'Start on a spot and drag: the ground is tamped to that spot\u2019s height, for a shelf, a dam crest or a level lip.',
+    pack: 'Start on a spot and drag: the ground comes to that spot\u2019s height, for a shelf, a dam crest or a level lip.',
     smooth: 'Drag across the ground to round off sharp edges and even out lumps.'
   };
   let hintTimer = 0;
@@ -282,13 +282,16 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     if (t === 'dive') { if (tool !== 'look') setTool('look'); if (DV.on && !DV.at.back) DV.up(); else DV.go(); return; } if (t !== 'look') DV.up(); // ((v105))
     if (t !== tool) endStroke(); // ((v64) a stroke is one tool's)
     tool = t; for (const b of document.querySelectorAll('#tools button')) if (b.dataset.tool !== 'dive') b.setAttribute('aria-pressed', String(b.dataset.tool === t));
-    canvas.classList.toggle('tool', t !== 'look'); if (!DV.on) say(HINTS[t]);
+    canvas.classList.toggle('tool', t !== 'look'); $('size').classList.toggle('idle', !SIZED(t)); if (!DV.on) say(hintOf(t));
   }
+  // (how the view moves while a tool is in the hand: nothing else on the screen says so)
+  const COARSE = window.matchMedia && matchMedia('(pointer: coarse)').matches, SIZED = t => t !== 'look' && t !== 'pour' && t !== 'dive';
+  const hintOf = t => HINTS[t] + (t === 'look' ? '' : COARSE ? ' Two fingers move the view.' : ' Shift and drag turns the view.');
   for (const b of document.querySelectorAll('#tools button')) b.addEventListener('click', () => setTool(b.dataset.tool));
   // ((v64) a hand on the slider during a freshet ends it, at the hand's setting)
   // ((v104) the slider's place p, 0 to 2, and the flow it stands for: p itself up to the middle, then FLOW_TOP^(p - 1))
   const FLOW_TOP = window.FLOW_TOP || 4, flowOf = p => p <= 1 ? p : Math.pow(FLOW_TOP, p - 1), placeOf = f => f <= 1 ? f : 1 + Math.log(f) / Math.log(FLOW_TOP);
-  $('flow').addEventListener('input', e => { if (fr) endFreshet(false); if (cur) cur.L.flow = flowOf(+e.target.value); });
+  $('flow').addEventListener('input', e => { if (fr) endFreshet(false); if (cur) { cur.L.flow = flowOf(+e.target.value); if (cur.def.lps) { const q = cur.def.lps(cur.L.flow); say('Flow: ' + q.toFixed(q < 3 ? 2 : q < 100 ? 1 : 0) + ' litres a second.', 1500); } } });
   const ptrs = new Map(); let rockAt = null, rockLeft = 0; let mode = '', act = null, pending = null, g0 = null, lastDig = 0, raked = null;
   window.CREEK_BUSY = () => mode === 'tool'; // ((v84) a ground tool is held)
   function ndcOf(x, y) { const r = canvas.getBoundingClientRect(); return [((x - r.left) / r.width - 0.5) * (r.width / r.height), 0.5 - (y - r.top) / r.height]; }
@@ -329,10 +332,10 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   canvas.addEventListener('wheel', e => { e.preventDefault(); if (DV.on) DV.zoom(-e.deltaY * 0.0012); else cam.dist *= Math.exp(e.deltaY * 0.0012); }, { passive: false });
   const keys = new Set();
   // ((v63) while the picker is open its keys are its own: no tool keys, and the camera does not move behind it)
-  // ((v64) 5 to 7 the ground tools; [ and ] the brush size; Ctrl+Z or Cmd+Z undo)
+  // ((v64) 5 to 7 the ground tools, 9 and 0 pebbles and logs; [ and ] the tool's size; Ctrl+Z or Cmd+Z undo)
   addEventListener('keydown', e => { if (pick.open) return;
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
-    keys.add(e.key.toLowerCase()); const t = { 1: 'look', 2: 'pour', 3: 'rock', 4: 'dig', 5: 'pile', 6: 'pack', 7: 'smooth', 8: 'dive' }[e.key]; if (t) setTool(t);
+    keys.add(e.key.toLowerCase()); const t = { 1: 'look', 2: 'pour', 3: 'rock', 4: 'dig', 5: 'pile', 6: 'pack', 7: 'smooth', 8: 'dive', 9: 'pebbles', 0: 'log' }[e.key]; if (t && !e.ctrlKey && !e.metaKey && !e.altKey) setTool(t);
     if (e.key === '[' || e.key === ']') setBrush(brushK + (e.key === ']' ? 1 : -1)); });
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
   // ---------- (v64) the ground tools: brush size, strokes, undo, saved ground ----------
@@ -342,10 +345,10 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   const BRUSH = [{ k: 1.2, n: 'S', name: 'small' }, { k: 2.4, n: 'M', name: 'medium' }, { k: 4.0, n: 'L', name: 'large' }];
   const GROUND = { dig: 'd', pile: 'p', pack: 'k', smooth: 'm' };
   let brushK = 1;
-  const brushBtn = $('brush'), undoBtn = $('undo');
-  function setBrush(k) { brushK = clamp(k, 0, BRUSH.length - 1); const b = BRUSH[brushK]; brushBtn.textContent = 'Brush ' + b.n; brushBtn.setAttribute('aria-label', 'Brush size: ' + b.name); }
+  const sizeBtns = [...document.querySelectorAll('#size button')], undoBtn = $('undo');
+  function setBrush(k) { brushK = clamp(k, 0, BRUSH.length - 1); sizeBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === brushK))); }
   setBrush(1);
-  brushBtn.addEventListener('click', () => setBrush((brushK + 1) % BRUSH.length));
+  for (const b of sizeBtns) b.addEventListener('click', () => { if (!SIZED(tool)) say('This is the size of what you dig, heap up or drop. Choose a tool first.', 3000); setBrush(+b.dataset.k); });
   // what one dab of each tool is, at brush radius r: [radius, amount]. Pile raises the middle by as much as Dig lowers
   // it; Pack and Smooth go 35% and 50% of the way at the middle each dab
   const dabOf = (t, r) => t === 'dig' ? [r, -0.05 * r / 0.3] : t === 'pile' ? [r, 0.045 * r / 0.3] : t === 'pack' ? [r, 0.35] : [r, 0.5];
@@ -408,7 +411,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     for (const s of ED.strokes.filter(s => s[0] === 'b').reverse()) { const at = LAID.get(s); n += at ? at.filter(Boolean).length : loosened(s); if (n > B.max) break; l.unshift(s); }
     for (const s of l) letGo(s, false); B.rest = save; }
   function loose(t, x, z, high) { if (!cur.S || !cur.S.bod || !LOOKS.simple) return; cur.S.bod.load().catch(e => { console.warn(e); say('Stones and logs could not be loaded. Check the connection and try again.', 6000); });
-    if (!cur.S.bod.room(t === 'log' ? 1 : 5)) { say(`This scene is full: it holds ${cur.S.bod.max} stones and logs. Undo takes back the last ones, Reset clears them all.`, 6000); return; }
+    if (!cur.S.bod.room(t === 'log' ? 1 : 5)) { say(`This scene is full: it holds ${cur.S.bod.max} stones and logs. Undo takes back the last ones, and "Start this scene over" in the settings clears them all.`, 6000); return; }
     if (falling) landRock(); seed = (seed * 7.13 + 0.37) % 1; const k = cur.def.rock, r = t === 'log' ? k * [0.1, 0.18, 0.32][brushK] : k * [0.075, 0.15, 0.28][brushK];
     const s = ['b', q(r, 1e5), t === 'log' ? q(r * (8 + 4 * seed), 1e5) : 0, q(seed, 1e6), [Math.round(x * Q4), Math.round(z * Q4)]]; letGo(s, high); if (/^Taken back/.test(hint.textContent)) hint.classList.add('quiet'); commit(s); }
   function commit(s) {
@@ -480,19 +483,19 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // 8 s and eases back over 10 s, smoothly (smoothstep) both ways; the slider follows it and ends where it was. Its clock is
   // the simulation's own time (at the scene's speed), so a slow frame stretches it rather than jumping it
   const FRESHET = { up: 3, hold: 8, down: 10, k: 2.5 };
-  let fr = null; const frBtn = $('freshet'), flowIn = $('flow');
+  let fr = null; const frBtn = $('freshet'), frWord = frBtn.lastElementChild, flowIn = $('flow');
   function freshet() {
     if (!cur || busy || fr || warmLeft > 0) return;
     fr = { t: 0, base: cur.L.flow }; fr.peak = FRESHET.k * Math.max(fr.base, 0.4);
-    frBtn.setAttribute('aria-busy', 'true'); frBtn.disabled = true; frBtn.textContent = 'Freshet coming'; say('A freshet is coming down. Watch where the extra water goes.', 5000);
+    frBtn.setAttribute('aria-busy', 'true'); frBtn.disabled = true; frWord.textContent = 'Coming'; say('A flood is coming down. Watch where the extra water goes.', 5000);
   }
-  function endFreshet(back) { if (!fr) return; if (back) { flowIn.value = placeOf(fr.base); if (cur) cur.L.flow = fr.base; } fr = null; frBtn.removeAttribute('aria-busy'); frBtn.disabled = false; frBtn.textContent = 'Send a freshet'; }
+  function endFreshet(back) { if (!fr) return; if (back) { flowIn.value = placeOf(fr.base); if (cur) cur.L.flow = fr.base; } fr = null; frBtn.removeAttribute('aria-busy'); frBtn.disabled = false; frWord.textContent = 'Flood'; }
   function freshetTick(sec) {
     if (!fr || !cur) return; const F = FRESHET; fr.t += sec; const t = fr.t, ss = v => v * v * (3 - 2 * v);
     const s = t < F.up ? ss(t / F.up) : t < F.up + F.hold ? 1 : t < F.up + F.hold + F.down ? 1 - ss((t - F.up - F.hold) / F.down) : -1;
     if (s < 0) { endFreshet(true); return; }
     cur.L.flow = fr.base + (fr.peak - fr.base) * s; flowIn.value = placeOf(cur.L.flow); // (the slider tops out at its end)
-    if (t >= F.up && frBtn.textContent !== 'Freshet passing') frBtn.textContent = 'Freshet passing';
+    if (t >= F.up && frWord.textContent !== 'Passing') frWord.textContent = 'Passing';
   }
   frBtn.addEventListener('click', freshet);
   // ---------- (v64) the Small creek's three goals ----------
@@ -704,7 +707,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   const again = c => { if (cur !== c || busy || dead) return; unload(); run(); };
   // lifts the veil (a fill done, or a switch with nothing to fill) and shows the tool's hint, or the notice held for it
   // ((v105) the first picture may have to wait for its shaders (E.sent): the veil stays until it is out)
-  let lifting = false, shown = false; const unveil = () => { veil.classList.add('gone'); if (!shown) { shown = true; PICQ.shown(); WaterSound.prepare(); } say(note || HINTS[tool], note ? 15000 : 6000); note = ''; };
+  let lifting = false, shown = false; const unveil = () => { veil.classList.add('gone'); if (!shown) { shown = true; PICQ.shown(); WaterSound.prepare(); } say(note || hintOf(tool), note ? 15000 : 6000); note = ''; };
   function lift() { step('filled', name); lifting = true; veilmsg.textContent = 'Drawing the first picture.'; }
   async function run(boot) {
     if (busy || dead || !started) return; busy = true;
@@ -714,8 +717,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
         const k = target;
         if (refused[k]) { target = cur ? name : null; continue; } // (never built again this visit)
         showName(k); paintPicker(); $('report').hidden = true; // ((v113) its numbers are the last scene's)
-        if (!boot || live) stat.textContent = DEFS[k].label; // ((v63b) the scene being built, until its frames say more)
-        if (!boot || live) veilUp('Building ' + DEFS[k].label.toLowerCase() + '.'); // (at the start the page's own words)
+        if (!boot || live) stat.textContent = 'opening'; // ((v63b) until its frames say more)
+        if (!boot || live) veilUp('Shaping the ground.'); // (at the start the page's own words)
         while (profiling) await later(50); // (a measurement under way ends first: it draws the scene)
         if (target !== k) continue; // (chosen again meanwhile: looked at afresh; the scene showing stays if it was chosen)
         unload();
@@ -767,8 +770,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     return choose(key);
   }
   // ---------- the scene picker (v63) ----------
-  // The Scene button, named after the scene showing, opens a dialog of all nine scenes: a thumbnail of each one's opening
-  // view, its name and a line on what it is. The scene showing (or being built) is marked, and choosing it only closes
+  // The Scene button, at the top left with the picture and name of the scene showing, opens a dialog of all scenes: each one's
+  // opening view, its name and a line on what it is, and whether you have changed it. The scene showing (or being built) is marked, and choosing it only closes
   // the picker; a scene refused this visit is listed, disabled, with its reason. It is a modal dialog: focus moves into
   // it, onto the scene showing, and the page behind is inert (Tab cannot reach the toolbar, and Tab and Shift+Tab go
   // round the dialog); the arrow keys, Home and End move from scene to scene, Enter or Space chooses, and Escape, the
@@ -776,20 +779,24 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // running behind it
   // (pickNote: what the picker says over the veil's error, when the creek was asked for first and refused)
   const pick = $('pick'), grid = $('pick-grid'), pickNote = $('pick-note'), sceneBtn = $('scene'), items = {};
+  const LINES = { desk: 'Slate slabs over a clay bowl', falls: 'A ledge over a green pool', creek: 'Steps among ferns and logs', garden: 'Layered rock and a pond', brook: 'Steep steps and pools',
+    dribble: 'A trickle between two roots', braid: 'A riffle over cobbles', spring: 'Water welling up from below', slide: 'A notch in worn bedrock', shoal: 'Wide, shallow rock ledges' };
+  const mine = k => { try { return localStorage.getItem(KEY(k)) !== null; } catch (e) { return false; } }; // (ground, stones or goals of yours are kept there: save)
   for (const k of ORDER) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'sc'; b.dataset.scene = k;
-    b.innerHTML = '<span class="th th-' + k + '"><span class="now">Now showing</span></span><span class="nm"></span><span class="ln"></span>';
-    b.querySelector('.nm').textContent = DEFS[k].label; b.querySelector('.ln').textContent = DEFS[k].blurb;
+    b.title = DEFS[k].blurb;
+    b.innerHTML = '<span class="th th-' + k + '"></span><span class="tags"><span class="now">Now showing</span><span class="mine">Changed by you</span></span><span class="nm"></span><span class="ln"></span>';
+    b.querySelector('.nm').textContent = DEFS[k].label; b.querySelector('.ln').textContent = LINES[k] || DEFS[k].blurb;
     b.addEventListener('click', () => choose(k)); grid.appendChild(b); items[k] = b;
   }
-  function showName(k) { sceneBtn.textContent = k ? DEFS[k].label : 'Scenes'; sceneBtn.setAttribute('aria-label', k ? 'Scene: ' + DEFS[k].label : 'Choose a scene'); }
+  function showName(k) { $('scene-nm').textContent = k ? DEFS[k].label : 'Scenes'; $('veil-nm').textContent = k ? DEFS[k].label : 'Creek Lab'; for (const id of ['scene-th', 'veil-th']) $(id).className = 'th' + (k ? ' th-' + k : ''); sceneBtn.setAttribute('aria-label', k ? 'Scene: ' + DEFS[k].label : 'Choose a scene'); }
   function paintPicker() {
     const now = busy && target ? target : name;
     for (const k of ORDER) { const b = items[k], why = refused[k];
       // ((v63b) a refused scene is never the current one: the creek refused after it had been showing leaves none current)
       if (k === now && !why) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
       if (why) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
-      b.querySelector('.ln').textContent = why ? 'Not available: ' + why.message + '.' : DEFS[k].blurb; }
+      b.toggleAttribute('data-mine', !why && mine(k)); b.querySelector('.ln').textContent = why ? 'Not available: ' + why.message + '.' : LINES[k] || DEFS[k].blurb; }
   }
   function openPicker() {
     if (dead || pick.open) return;
@@ -817,9 +824,11 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     if (j >= 0) { e.preventDefault(); list[j].focus(); }
   });
   for (const k of ['pointerdown', 'pointerup']) addEventListener(k, () => { if (WaterSound.on) WaterSound.start(); }, { capture: true }); // (a finger may start sound only when it lifts)
-  $('sound').addEventListener('click', () => { const v = WaterSound.toggle(); $('sound').textContent = v ? 'Sound on' : 'Sound off'; });
+  $('sound').addEventListener('click', () => { const v = WaterSound.toggle(); $('sound').setAttribute('aria-pressed', String(v)); say(v ? 'Sound on.' : 'Sound off.', 1500); });
+  // the settings: a choice that is seen in the scene itself closes them
+  for (const id of ['core', 'tunebtn', 'measure', 'reset']) $(id).addEventListener('click', () => $('menu').hidePopover());
   // ((v64) and the scene's saved work and goals forgotten; a freshet stops, the slider back where it was)
-  $('reset').addEventListener('click', () => { if (!cur || busy) return; endFreshet(true); cur.L.regen(); forget(); cur.L.clearWater(); setCamFrom(cur.def); warmLeft = warmTotal = cur.def.warm; say('Reset. The water is refilling.'); });
+  $('reset').addEventListener('click', () => { if (!cur || busy) return; endFreshet(true); cur.L.regen(); forget(); cur.L.clearWater(); setCamFrom(cur.def); warmLeft = warmTotal = cur.def.warm; say('Started over. The water is refilling.'); });
   // what a failed rock kit says: whose fault it is (its error's assets: 'device' could not decode it, 'page' lacks it)
   // (v58: or its ground textures, err.part)
   const kitWhy = err => err.message + (err.assets === 'device' ? '. Reload the page to try again, or open it in another up-to-date browser.'
@@ -894,7 +903,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // address (#auto, #sharp, #2k). Elsewhere: Auto -> Sharp -> 1080p -> 2K -> 4K. The size of the ground is chosen when the page starts, so those reload it; only
   // 2K and 4K have the same, and change at once like a phone's two
   const QN = { native: '720p', auto: 'Auto', sharp: 'Sharp', '1080': '1080p', '2k': '2K', '4k': '4K' }, QNEXT = window.LOWRES ? {} : { auto: 'sharp', sharp: '1080', '1080': '2k', '2k': '4k', '4k': 'auto' };
-  let pxAt = -1e9, slow4K = 0, from4K = 0; const sharpBtn = $('sharp'), sharpShow = () => { const q = PICQ.level(); sharpBtn.textContent = QN[q]; sharpBtn.setAttribute('aria-label', 'Picture quality: ' + QN[q]); sharpBtn.classList.toggle('ghost', q === 'auto' || q === 'native'); };
+  let pxAt = -1e9, slow4K = 0, from4K = 0; const sharpBtn = $('sharp'), sharpShow = () => { const q = PICQ.level(); sharpBtn.lastElementChild.textContent = QN[q]; sharpBtn.setAttribute('aria-label', 'Picture quality: ' + QN[q]); };
   sharpShow(); if (window.LOWRES) sharpBtn.title = 'Picture quality: 720p, or 1080p with 2.25 times as many dots and fewer pictures a second';
   const keepQ = q => { try { localStorage.setItem('creeklab-quality', q); localStorage.setItem('creeklab-q96', '1'); localStorage.removeItem('creeklab-2k'); } catch (e) {} };
   // the levels that change at once; the next picture is drawn at that size (applySize). The address keeps no level that is not the one showing
@@ -1044,7 +1053,7 @@ if (E.compCan && window.GPU_PICK !== 0 && !L.wayPick && warmLeft <= (O.warmChunk
         if (avg > (window.SHARP ? 0.036 : 0.040) && level < LEVELS.length - 1) { level = Math.min(LEVELS.length - 1, level + (LITE_OUT && avg > 0.06 ? 2 : 1)); good = 0; settle = 1; } // ((v81) two sizes at once when far off)
         else if (avg < (window.SHARP ? 0.029 : LITE_OUT ? 0.0340 : 0.025)) { if (++good >= 3 && level > (LITE_OUT ? sizeTop : 0)) { level--; good = 0; settle = 2; sizeUp = 8; } } else good = 0;
       }
-      stat.textContent = def.label + (def.lps ? ' · ' + def.lps(L.flow).toFixed(def.lps(1) < 1 || (L.flow < 0.67 && def.lps(1) < 3) ? 2 : 1) + ' L/s' : '') + ' · ' + fps.toFixed(0) + ' fps · ' + (E.OW || E.W) + '×' + (E.OH || E.H) + ((E.OW || E.W) !== E.W ? hi && hi.full && hi.key ? ' (moving water at ' + E.W + '×' + E.H + ')' : ' (drawn at ' + E.W + '×' + E.H + ')' : '')
+      stat.textContent = (def.lps ? def.lps(L.flow).toFixed(def.lps(1) < 1 || (L.flow < 0.67 && def.lps(1) < 3) ? 2 : 1) + ' L/s · ' : '') + fps.toFixed(0) + ' fps · ' + (E.OW || E.W) + '×' + (E.OH || E.H) + ((E.OW || E.W) !== E.W ? hi && hi.full && hi.key ? ' (moving water at ' + E.W + '×' + E.H + ')' : ' (drawn at ' + E.W + '×' + E.H + ')' : '')
         + (L.falls && L.falls.mode === 'conserve' && L.core === 'new' && cur.P && !L.falls.on() ? ' · old falls (GPU writes ' + E.mrtBytes + ' B/px)' : ''); // ((v73) a phone's falls, at a glance)
     }
   }

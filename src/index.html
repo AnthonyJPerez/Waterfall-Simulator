@@ -11,65 +11,77 @@
 <script id="sounds" type="application/json" data-src="sounds.json"></script>
 <div class="hud">
   <div class="top">
-    <div class="brand"><h1>Creek Lab</h1><p id="stat">starting</p></div>
-    <section class="goals" id="goals" aria-labelledby="goals-h" hidden>
-      <h2 id="goals-h">Goals</h2>
-      <ul>
-        <li id="goal-pool"><span class="tick" aria-hidden="true"></span><span class="gl">Hold a pool</span><span class="vh"> (not yet)</span></li>
-        <li id="goal-split"><span class="tick" aria-hidden="true"></span><span class="gl">Split the stream</span><span class="vh"> (not yet)</span></li>
-        <li id="goal-fall"><span class="tick" aria-hidden="true"></span><span class="gl">Make a waterfall of your own</span><span class="vh"> (not yet)</span></li>
-      </ul>
-    </section>
+    <h1 class="vh">Creek Lab</h1>
+    <button id="scene" class="chip" aria-haspopup="dialog" aria-expanded="false" aria-controls="pick"><span class="th" id="scene-th"></span><span class="who"><span class="nm" id="scene-nm">Scenes</span><span class="st" id="stat">starting</span></span></button>
+    <div class="right">
+      <div class="group">
+        <button id="sound" class="round" aria-pressed="true" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5M21 9.5l-5 5"/></svg></button>
+        <button id="more" class="round" popovertarget="menu" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="8.5" cy="17" r="2.3"/></svg></button>
+      </div>
+      <section class="goals" id="goals" aria-labelledby="goals-h" hidden>
+        <h2 id="goals-h">Goals</h2>
+        <ul>
+          <li id="goal-pool"><span class="tick" aria-hidden="true"></span><span class="gl">Hold a pool</span><span class="vh"> (not yet)</span></li>
+          <li id="goal-split"><span class="tick" aria-hidden="true"></span><span class="gl">Split the stream</span><span class="vh"> (not yet)</span></li>
+          <li id="goal-fall"><span class="tick" aria-hidden="true"></span><span class="gl">Make a waterfall of your own</span><span class="vh"> (not yet)</span></li>
+        </ul>
+      </section>
+    </div>
   </div>
-  <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
+  <div class="low">
     <div class="hint" id="hint" role="status">Drag to look around. Pinch or scroll to zoom.</div>
     <div class="report" id="report" role="region" aria-label="Measurement" hidden>
       <p id="report-text" tabindex="0"></p>
       <div class="group"><button id="report-more" class="ghost" aria-expanded="false" aria-controls="report-text">All numbers</button><button id="report-copy" class="ghost">Copy</button><button id="report-close" class="ghost">Close</button></div>
     </div>
-    <div class="bar" role="toolbar" aria-label="Simulation tools">
-      <div class="group" id="tools">
-        <button id="tool-look" data-tool="look" aria-pressed="true">Look</button>
-        <button id="tool-dive" data-tool="dive" aria-pressed="false" title="Take the camera under water, and up again (key 8)">Dive</button>
-        <button id="tool-pour" data-tool="pour" aria-pressed="false" title="Pour water">Pour</button>
-        <button id="tool-rock" data-tool="rock" aria-pressed="false" title="Drop a rock">Rock</button>
-        <button id="tool-pebbles" data-tool="pebbles" aria-pressed="false">Pebbles</button>
-        <button id="tool-log" data-tool="log" aria-pressed="false">Log</button>
-        <button id="tool-dig" data-tool="dig" aria-pressed="false">Dig</button>
-        <button id="tool-pile" data-tool="pile" aria-pressed="false">Pile</button>
-        <button id="tool-pack" data-tool="pack" aria-pressed="false">Pack</button>
-        <button id="tool-smooth" data-tool="smooth" aria-pressed="false">Smooth</button>
+    <div class="dock" role="toolbar" aria-label="Simulation tools">
+      <div class="tools" id="tools">
+       <div class="set cam" role="group" aria-label="Camera">
+        <button id="tool-look" class="t" data-tool="look" aria-pressed="true" title="Look around (key 1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Look</span></button>
+        <button id="tool-dive" class="t" data-tool="dive" aria-pressed="false" title="Take the camera under water, and up again (key 8)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9c1.6 0 1.6-1.5 3.2-1.5S7.3 9 8.9 9M15.1 9c1.6 0 1.6-1.5 3.2-1.5S19.9 9 21.5 9"/><path d="M12 3v15M7.5 13.5 12 18l4.5-4.5"/></svg><span>Dive</span></button>
+       </div>
+       <div class="set shape" role="group" aria-label="Shape the ground">
+        <button id="tool-dig" class="t" data-tool="dig" aria-pressed="false" title="Carve a channel (key 4)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11h4.5c1.5 0 2 8 5.5 8s4-8 5.5-8H22"/><path d="M12 3v9M9 9l3 3 3-3"/></svg><span>Dig</span></button>
+        <button id="tool-pile" class="t" data-tool="pile" aria-pressed="false" title="Heap earth up: a bank, a mound, a dam (key 5)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h3.5C8 20 8.5 12.5 12 12.5S16 20 18.5 20H22"/><path d="M12 9.5V2.5M9 5.5l3-3 3 3"/></svg><span>Pile</span></button>
+        <button id="tool-pack" class="t" data-tool="pack" aria-pressed="false" title="Bring the ground to the height where you start (key 6)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18.5h20"/><path d="M4.5 14.5c1.5-3 3.5-3 5 0M14.5 14.5c1.5-3 3.5-3 5 0" stroke-dasharray="1.8 2.6"/><path d="M12 3v9.5M9.2 9.8l2.8 2.7 2.8-2.7"/></svg><span>Flatten</span></button>
+        <button id="tool-smooth" class="t" data-tool="smooth" aria-pressed="false" title="Round off edges and lumps (key 7)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5 6 3.5l3.5 6L13 3.5l3.5 6L20 3.5l1.5 2.600"/><path d="M2.5 19c3.200 0 3.200-4.5 6.300-4.5S12 19 15.200 19s3.200-4.5 6.300-4.5"/></svg><span>Smooth</span></button>
+       </div>
+       <div class="set add" role="group" aria-label="Add to the scene">
+        <button id="tool-pour" class="t" data-tool="pour" aria-pressed="false" title="Pour water (key 2)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h9.5l2.5 2.5-2 .6V12a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 12Z"/><path d="M18.5 10.5s2.5 3 2.5 4.8a2.5 2.5 0 0 1-5 0c0-1.8 2.5-4.8 2.5-4.8Z"/><path d="M3 20.5h18"/></svg><span>Pour</span></button>
+        <button id="tool-rock" class="t" data-tool="rock" aria-pressed="false" title="Drop a rock (key 3)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.5 5 10l5.5-4.5 6 1.5L21 13l-1 4.5-4 2H6.5Z"/><path d="M10.5 5.5 12 11l-7 -1M12 11l4 8.5M12 11l9 2"/></svg><span>Rock</span></button>
+        <button id="tool-pebbles" class="t" data-tool="pebbles" aria-pressed="false" title="Drop a handful of pebbles (key 9)"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="7.5" cy="16.5" rx="4.5" ry="3"/><ellipse cx="17" cy="17.3" rx="3.7" ry="2.5"/><ellipse cx="13" cy="10.5" rx="3.8" ry="2.6"/></svg><span>Pebbles</span></button>
+        <button id="tool-log" class="t" data-tool="log" aria-pressed="false" title="Drop a piece of wood (key 0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8.5h12.5a3.5 3.5 0 0 1 0 7H6"/><ellipse cx="6" cy="12" rx="2.6" ry="3.5"/><path d="M6 11.8v.4M12 12h5M10.5 8.5 13 5"/></svg><span>Log</span></button>
+       </div>
       </div>
-      <span class="sep"></span>
-      <div class="group">
-        <button id="brush" class="ghost" title="Size of the rocks, pebbles and wood you drop, and of the brush for Dig, Pile, Pack and Smooth (keys [ and ])">Brush M</button>
-        <button id="undo" class="ghost" title="Take back the last stroke or rock (Ctrl+Z)" disabled>Undo</button>
-      </div>
-      <span class="sep"></span>
-      <label class="flow" for="flow">Flow <input id="flow" type="range" min="0" max="2" step="0.05" value="1" title="The middle is this scene's normal flow"></label>
-      <button id="freshet" class="ghost" title="A flood pulse: the flow rises to about two and a half times its setting for a while, then eases back">Send a freshet</button>
-      <span class="sep"></span>
-      <div class="group">
-        <button id="sound" class="ghost">Sound on</button>
-        <button id="scene" class="ghost" aria-haspopup="dialog" aria-expanded="false" aria-controls="pick">Scenes</button>
-        <button id="reset" class="ghost">Reset</button>
-        <button id="sharp" class="ghost" title="Picture quality: Auto (smoothest), Sharp (as sharp as 30 fps allows), 1080p, 2K and 4K (every pixel, lower frame rate)">Auto</button>
-        <button id="measure" class="ghost" title="Time each part of a frame on this device">Measure</button>
-        <button id="core" class="ghost" aria-pressed="true" title="Water solver: New (conservative, shock-capturing, no speed cap) or Classic (v64)">Core: New</button><!-- (v65) the water core switch -->
-        <button id="tunebtn" class="ghost" aria-pressed="false" title="Sliders for the picture: light, shade, water, foam, stone">Tune</button>
+      <div class="strip">
+        <div class="size" id="size" role="group" aria-label="Size of the tool" title="Size of the tool (keys [ and ])">
+          <button data-k="0" aria-label="Small"><i></i><span>S</span></button><button data-k="1" aria-label="Medium"><i></i><span>M</span></button><button data-k="2" aria-label="Large"><i></i><span>L</span></button>
+        </div>
+        <label class="flow" for="flow" title="How much water runs. The middle is this scene's normal flow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5s5.5 6.3 5.5 10.5a5.5 5.5 0 0 1-11 0C6.5 9.8 12 3.5 12 3.5Z"/></svg><span class="vh">Flow</span><input id="flow" type="range" min="0" max="2" step="0.05" value="1"></label>
+        <button id="freshet" class="t" title="A flood: the flow rises to about two and a half times its setting for a while, then eases back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19.5c1.9 0 1.9-1.6 3.8-1.6s1.9 1.6 3.8 1.6 1.9-1.6 3.8-1.6 1.9 1.6 3.8 1.6 1.9-1.6 3.8-1.6"/><path d="M2.5 14c4 0 5-9 11-9 3.5 0 5 2.3 5 4.3 0 1.7-1.2 2.7-2.5 2.7-1.2 0-2-.8-2-1.8"/><path d="M12.5 14h9"/></svg><span>Flood</span></button>
+        <button id="undo" class="t" title="Take back the last stroke or rock (Ctrl+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4 9.5 8.5 14"/><path d="M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/></svg><span>Undo</span></button>
       </div>
     </div>
   </div>
 </div>
+<div class="menu" id="menu" popover aria-label="Settings">
+  <button id="sharp" title="Picture quality: Auto (smoothest), Sharp (as sharp as 30 fps allows), 1080p, 2K and 4K (every pixel, lower frame rate)"><span>Picture quality</span><b>Auto</b></button>
+  <button id="core" aria-pressed="true" title="Water solver: New (conservative, shock-capturing, no speed cap) or Classic (v64)"><span>Water solver</span><b>New</b></button><!-- (v65) the water core switch -->
+  <button id="tunebtn" aria-pressed="false" title="Sliders for the picture: light, shade, water, foam, stone">Tune the picture</button>
+  <button id="measure" title="Time each part of a frame on this device">Measure speed</button>
+  <hr>
+  <button id="reset" class="warn" title="The scene as it was made: your changes to it go">Start this scene over</button>
+</div>
 <div class="veil" id="veil">
-  <h2>Creek Lab</h2>
+  <div class="th" id="veil-th"></div>
+  <h2 id="veil-nm">Creek Lab</h2>
   <p id="veilmsg">Building the creek bed and compiling the water shaders. This can take a few seconds the first time.</p>
   <div class="meter"><i id="bar"></i></div>
 </div>
 <dialog class="pick" id="pick" aria-labelledby="pick-h">
   <div class="scrim" id="pick-scrim"></div>
   <div class="sheet">
-    <div class="sheet-top"><h2 id="pick-h">Scenes</h2><button id="pick-close" class="ghost">Close</button></div>
+    <div class="sheet-top"><h2 id="pick-h">Choose a scene</h2><button id="pick-close" class="round" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     <p class="note" id="pick-note" hidden></p>
     <div class="grid" id="pick-grid"></div>
   </div>

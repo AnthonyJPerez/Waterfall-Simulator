@@ -103,7 +103,7 @@ with a changed shader and an old `shaders/` stops with "this shader is not in th
 2. `npm run shaders` when done, and commit `shaders/` together with the change.
 
 That opens each scene as a desktop, as a phone and as a phone at the quality Sharp, makes one small edit to its ground and changes the core there
-and back (the button "Core"). A shader the page first makes later than that is not found, so make every shader when its scene opens. (`E.later()` is the exception: it makes a shader at its first draw. The look under water uses it, and makes all of its shaders at once while the page is built.)
+and back ("Water solver" in the settings). A shader the page first makes later than that is not found, so make every shader when its scene opens. (`E.later()` is the exception: it makes a shader at its first draw. The look under water uses it, and makes all of its shaders at once while the page is built.)
 
 To read the four texels round a point at once (`textureGather`), a shader writes `CORNERS_R(t, p)`, `CORNERS_G(t, p)` or `CORNERS_B(t, p)`, for the red, the green or the blue channel. naga's
 GLSL reader doesn't know that call, so `corners` in `tools/lib/convert.js` puts it into the finished WGSL.
@@ -218,6 +218,17 @@ of all that would cure it, for about 1 ms at best, and wasn't made.
 
 `window.OVERLAP = 0` before the page loads, or `E.lap = false` while it runs, goes back to one after the other. Desktops always do that, since they don't compute the water. To see whether a new step fits in, set `E.drawn = new Set()`: it collects the
 programs that were drawn in the water's turn. A chip adds the landings up in any order, so the last digits differ between two runs; tests that have to repeat draw them (`window.GPU_SPLAT = 0`, which `same` sets).
+
+## The controls
+
+`src/index.html` holds them, `src/css/page.css` places them, `19-play.js` runs them. What they are built on:
+
+- **Every tool is one tap away, and as wide as a thumb.** On a phone held upright the dock has two rows of five, each button about 70 x 60 (on a 412-wide screen; before version 138 they were 38 to 68 x 38, one line of text each). The order says what
+  belongs together: the camera's two, the four that shape the ground, the four that add something. Size, flow, flood and undo stand in the row above. All else is in the settings or in the scene picker, so that the scene keeps the room.
+- **The pictures on the ground tools show what the ground does**, not the hand tool: a hollow, a mound, a level line, a jagged line over an even one.
+- **No blur behind the panels on a phone** (`--glass`): the chip would blur the running water behind them anew for each picture. The panels are darker there instead.
+- **A button's words are its last child**, beside its picture. Set `b.lastElementChild.textContent`, not the button's own text, or the picture goes.
+- The page's own screenshot can't show the water without a graphics card, but the controls can be looked at by themselves in any browser.
 
 ## Checking the look
 
