@@ -154,6 +154,13 @@
   by one at a stopped moment showed where the change came from: not the broadest marks that rush down (0.99 the same without them) but the middling ones (0.81) and the fine ones (0.90). On film the marks that run down are only
   fine, a fiftieth of the fall's height wide. So the middling marks keep 0.4 of their strength, the fine ones get 1.2 times theirs, and 0.6 of the pattern belongs to the strings that stay (`bnd: [60, 1, 1.7, 0.6]`,
   `bnW: [0.6, 0.4, 1.2]`): 0.89 after 0.1, 0.3 and 0.5 s. The light swings no more along the edge than before.
+- **What one string has more, the next has less** (`bnW`'s last number, for version 135; 0: as before). At 2 L/s Dribbly stream's fall is 11 cm wide and holds three or four strings. They wandered off on their own, so
+  now and then all were thick at once: by a model of the edge the fall's mean thickness went between 0.70 and 1.34 (a tenth of the time below and above), and its white share went between 15 and 59% every few seconds. Clip
+  57400 keeps 54 to 61%. What is slower than a second in that swing is 9.3 points, and 3.7 to 4.6 with the strings off (`bnd`), so they make a bit more than half of it. Its slow rise over the first 40 s is the pool filling up.
+  The edge hands out no more water than the stream brings, and on film the rock of the edge holds a string in its place: in gorge-ledge, the garden film and 57400 it is 0.6 to 0.85 like itself after half a second and
+  after two seconds alike. So a string now sways about a place of its own (gradient noise whose directions swing by 0.96 radians, which leaves 0.62 of the pattern standing), and its mean over a few strings is
+  steady. By a model of the edge the swing of the mean thickness falls from 0.82 to 0.32 in Dribbly stream at 2 L/s, 0.63 to 0.27 at 0.5, 0.37 to 0.19 in Garden falls' left fall, 0.24 to 0.11 at Ledge falls. It is
+  cheaper too: four random numbers for each size instead of eight.
 - **Small falls hold their strings just as long.** garden-fall seemed to say otherwise: 0.36 after 0.3 s. That was the hand that held the camera, which moves 83 of 540 dots sideways in 2.5 s. With each picture laid over the first by the
   pale stone beside the fall (a second stone agrees to within 0.7 dots, but for 1.4 dots up and down at the very end), the light along the edge, strings half as wide as the fall is high, is 0.85, 0.75, 0.76, 0.80 and 0.83 like itself
   after 0.1, 0.3, 0.5, 1 and 2 s; a quarter as wide 0.65 to 0.50, an eighth 0.38 to 0.24. So there are two parts: one that stays for as long as the film lasts, and one that is new after a tenth of a second. Little lies between.
