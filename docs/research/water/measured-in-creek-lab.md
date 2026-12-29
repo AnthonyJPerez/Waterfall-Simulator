@@ -182,8 +182,11 @@
 - **How strong, once more:** with the thickness added, the old strength was too much. Light along the edge of Ledge falls at 312 L/s, its swing in 255: gorge-ledge 20.3 by this measure (`bnd` 1.7 and 0.6 before: 18 to 20), with `bnd`
   [60, 1, 1.7, 0.9] 25 to 28, and [60, 1, 1, 0.45] 18 to 22. Fewer sizes of string make it stronger, not weaker (30), because one size then stands alone. Light and dark in Dribbly stream, widths 1/50 to 1/12, 1/20 to 1/5 and
   1/8 to 1/2 of the height: 0.088, 0.098, 0.142; film 57400 0.089, 0.117, 0.150.
-- **Not reached yet:** in the whole picture Ledge falls' middling band is still only 0.3 like itself, its broad one 0.7 (gorge-ledge 0.87 and 0.98). So something beside the strings still redraws the sheet from picture to picture there.
-  As before: `bnF: [0.5, 0, 0]`, `bnd: [60, 1, 1.7, 0.6]`, `bnW: [0.6, 0.4, 1.2, 0.96]`.
+- **The white seams ran over strings and gaps alike** (`veilR`, for version 135). In the whole picture Ledge falls' middling band was still only 0.3 like itself, its broad one 0.7 (gorge-ledge 0.87 and 0.98). Filmed on the PC with one layer left
+  out at a time: the seams and the fine pattern in the water's light both fall with it, so they pass by; neither alone is to blame, and without both the sheet is grey cloth. `veilR`'s third number ties the seams to the strings: they
+  gather where much water hangs and leave the gaps dark. At 2.5 (0.8 before) the light at Ledge falls, 312 L/s, a quarter of the fall wide, is 0.65 like itself after 0.1 s where it was 0.45, and the broad strings are stronger, 10.0 for 8.0.
+  That was with a fourth number of 0.5, which also made Dribbly stream's fall whiter (64% where it was 46, film 57). At 0.3 one still of it has 56% white, before 54.
+  As before: `veilR: [0.85, 0.8, 0.8, 0.33]`, `bnF: [0.5, 0, 0]`, `bnd: [60, 1, 1.7, 0.6]`, `bnW: [0.6, 0.4, 1.2, 0.96]`.
 
 ### A trickle breaks into uneven drops (`chO`, for version 134)
 
@@ -443,6 +446,8 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
   ([study](https://arxiv.org/pdf/2210.02264)), a spread of about 0.5; a pool is fed in gusts and at one side, so more is to be expected, but the two numbers here are read off the films.
 - Light strays sideways among the bubbles before it comes back, about as far as the cloud is deep over (1 + the turns it takes on its way down). What is finer than that doesn't show from above. So the cloud has none of the foam's grain,
   and a small cloud stays one soft glow. Without this Dribbly stream's half-grey cloud broke up into grain. Six tenths of that length (third number of `mot`) keeps both: torn feet, and Dribbly's soft grey.
+  In flood that was still too soft (version 135: 0.15). Gaps in the white at the foot, filmed on the PC with 0.6, 0.3 and 0.15: Rock shoals at 480 L/s 4, 8 and 12%, Small creek at 160 L/s 3, 8 and 12%; film 5451130 has 11%. They drift with the
+  water and none pops in or out. Dribbly stream's foot at 2 L/s looks the same with 0.6 and 0.15.
 - **At the highest flow the foot was still a quilt** of mounds, all as wide as each other, with grey lace on them (after v132; Rock shoals at 480 L/s, Small creek, Rock slide at 160). Three causes:
   - What heaves white water came in one size: one noise for the push of the landing water, one for the lift of the bubbles, one, three cells wide, for the uneven weight of the air. In 5451130, a wide ledge at high flow, humps
     of all widths lie across each other. Each is now three or four widths, half of the one before, and the uneven weight only up to what the water is deep enough for (`wvE`, 0: as before).
