@@ -51,6 +51,10 @@ button svg,.flow svg{display:block;width:24px;height:24px;flex:none;fill:none;st
 .set + .set{margin-left:4px}
 .t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:62px;height:58px;padding:0 6px;border-radius:14px;font-size:.74rem;line-height:1;white-space:nowrap}
 #tools .t[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+/* something to take back: the button is lit, and nods with each new change */
+#undo:not(:disabled){background:rgba(134,220,203,.2);color:var(--accent);font-weight:600}
+#undo.new:not(:disabled){animation:nod .5s ease-out}
+@keyframes nod{ 40%{transform:scale(1.14);background:var(--accent);color:var(--accent-ink)} }
 #freshet[aria-busy="true"]{opacity:1;color:var(--accent)}
 .size{display:flex;gap:2px;padding:3px;border-radius:14px;background:rgba(214,240,230,.07)}
 .size button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:44px;height:52px;padding:0;border-radius:11px;color:var(--muted);font-size:.72rem;line-height:1}
@@ -74,6 +78,11 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .ring path{fill:none;stroke-linejoin:round}
 .ring .u{stroke:rgba(4,12,10,.5);stroke-width:5}
 .ring .l{stroke:#eafff9;stroke-width:2;fill:rgba(134,220,203,.12)}
+/* what the tool would do there, before it does it */
+.ring .g,.ring .gu{opacity:0;transition:opacity .18s}
+.ring.plan .g,.ring.plan .gu{opacity:1}
+.ring .gu{stroke:rgba(4,12,10,.4);stroke-width:3.5}
+.ring .g{stroke:var(--accent);stroke-width:1.4}
 
 .menu{inset:auto;margin:0;top:calc(66px + env(safe-area-inset-top,0px));right:max(var(--edge),env(safe-area-inset-right,0px));width:min(270px,calc(100vw - 32px));box-sizing:border-box;
   background:var(--panel-solid);color:var(--fg);border:1px solid var(--line);border-radius:18px;padding:7px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
@@ -141,4 +150,4 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 @media (max-width:389px){ .size{padding:2px;gap:0} .size button{width:34px} .strip{gap:2px} .strip .t{min-width:43px} .flow svg{display:none} .flow{padding:0 6px} .chip .st{max-width:9.5rem} }
 /* a phone on its side */
 @media (max-height:480px){ .t,#tools .t{height:46px;gap:2px} .t svg{width:20px;height:20px} .size button{height:40px} .goals{display:none} .low{gap:6px} }
-@media (prefers-reduced-motion:reduce){ .hint,.veil,.meter i,.ring{transition:none} }
+@media (prefers-reduced-motion:reduce){ .hint,.veil,.meter i,.ring,.ring path{transition:none} #undo.new{animation:none!important} }
