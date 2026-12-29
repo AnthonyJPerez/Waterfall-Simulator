@@ -193,7 +193,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   // (v132) An old limb has slid off the right bank and lies drowned. (The cedar's thick roots along the bank were taken out again: smooth round tubes with an end that one sees read as sausages, and the tree's own foot shows roots enough.)
   // Each row: points [x, height of its middle, z, half its thickness], metres, the scene's own
   const WOOD = [
-    {c: [0.34, 0.33, 0.29], p: [[2.02, 1.3, 0.42, 0.05], [1.96, 1.16, 0.62, 0.049], [1.9, 0.98, 0.84, 0.047], [1.83, 0.8, 1.06, 0.045], [1.74, 0.64, 1.29, 0.042], [1.64, 0.53, 1.5, 0.039], [1.55, 0.46, 1.68, 0.036], [1.47, 0.39, 1.84, 0.032]]},
+    {c: [0.34, 0.33, 0.29], p: [[1.955, 1.15, 0.64, 0.049], [1.9, 0.98, 0.84, 0.047], [1.83, 0.8, 1.06, 0.045], [1.74, 0.64, 1.29, 0.042], [1.64, 0.53, 1.5, 0.039], [1.55, 0.46, 1.68, 0.036], [1.47, 0.39, 1.84, 0.032]]},
     {c: [0.34, 0.33, 0.29], p: [[1.85, 0.85, 1.0, 0.021], [1.9, 0.8, 1.14, 0.019], [2.0, 0.74, 1.26, 0.016], [2.07, 0.64, 1.36, 0.013]]},
   ];
   let L = null;
