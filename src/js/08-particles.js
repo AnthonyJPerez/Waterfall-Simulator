@@ -397,7 +397,7 @@ precision highp float; precision highp sampler2D;
     float weL=13736.*ub*qn*PUNIT*PUNIT, gk=1.-smoothstep(12.,60.,weL), pk=0.;
     { of=clamp(of*gk*0.92*(1.-gs)+thS+cho*PUNIT/CORD_M,vec2(-0.999),vec2(0.999));
       ivec2 k2=ivec2(floor((of+1.)*1023.5+0.5)); pk=-float(k2.x*2048+k2.y)-1.; }
-    p=vec4(pos, 2.0-tau); v=vec4(vel, 0.999*fract(h.z*7.31)); ax=vec4(lp, qn, pk);
+    p=vec4(pos, 2.0-tau); v=vec4(vel, 0.999*fract(h.z*7.31)+min(floor(2.*log2(gq)+0.5),9.)); ax=vec4(lp, qn, pk); /* ((v135) the whole part of v.w, 0 to 9: twice the doublings of water in it, for the drawing: K.crw) */
     vol=vec4(ctl.y*gq, 0., ctl.y*gq, float(cc.y*uSN.x+cc.x));
     return true;
   }
