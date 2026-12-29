@@ -1,5 +1,28 @@
 # Versions
 
+## v133 (29 December 2026)
+
+Small water, nineteenth part: a riffle over cobbles, a creek under ferns, and a fountain of loose slate. `dist/creek-lab.html` sha256 `f98d056cb544fa5e9cbb804f6e67b01c6b54e55aec564704053e38dfa1230637`
+
+Gravel stream
+- The riffle runs steeper over more and larger stones, breaks around them and glitters in a low sun, after the owner's photo of a cobble riffle. It was a smooth, dark run. Leaves shade the spot where the pool in front mirrored the sun into the eye.
+
+Forest creek
+- A hillside thick with sword ferns in open shade, after the owner's film: grey water in place of blue, brown and grey wet stones, smaller and browner fallen leaves. A pale boulder that filled the front is a low stone now.
+
+Desk fountain
+- Four loose slabs of plain grey slate that lie askew on each other, with rough, bellied sides and a dark gap all round where one rests on the next. It was one stepped block. More daylight from the window falls on them. The first view is nearer and lower.
+
+Spring pool
+- Turned to the side, the eye rises over the bank. Moss right before it filled up to half of the picture.
+- Leaves that the water has left behind on dry ground go after 12 to 14 seconds, here and in every scene. They lay in a heap at the pool's outlet for minutes.
+
+Water, in every scene
+- The sun on still water breaks up into flecks of many sizes, dense in one place and none in the next. It lay there in long white stripes (`K.spkI = [-1, 0]`: as before).
+
+Speed, in every scene
+- Moss, bark, stone and the forest behind are worked out with a third to a half less code (`E.GLSL_WHOLE`: patterns from whole numbers, the same on every chip). On a PC most scenes open about a second sooner and turn 3 to 12 % cheaper. Desk fountain's falling threads cost more than before; that is next.
+
 ## v132 (29 December 2026)
 
 Small water, eighteenth part: a clear spring in the wood, and water that climbs over logs. `dist/creek-lab.html` sha256 `a48174e45cc639564522c983ca0835e225b0785b74ab81a239ebab6a4f9fc6c0`

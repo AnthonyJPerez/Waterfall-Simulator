@@ -6,8 +6,8 @@ import { SCENES } from './09-scene-forest-creek.js';
 export const RIFFLE = (function () {
   const Q = 330; // litres a second at the slider's 1
   // The stream as a line of points: x, z, half its width, level of the bed, level of the water. It comes from the left at the back, slows in a pool, spills over a bar and runs down the riffle into the pool in front
-  const WAY = [[1.3, 10.6, 1.0, 0.50, 0.77], [1.7, 8.8, 1.0, 0.46, 0.765], [2.5, 7.3, 1.3, 0.40, 0.76], [3.5, 6.2, 1.45, 0.46, 0.755], [4.3, 5.65, 1.35, 0.62, 0.74], [6.0, 5.3, 1.25, 0.53, 0.65], [7.7, 5.1, 1.2, 0.43, 0.55],
-    [9.4, 4.65, 1.1, 0.33, 0.45], [10.5, 4.75, 1.7, 0.10, 0.37], [11.8, 5.0, 2.5, 0.02, 0.36], [13.6, 5.0, 2.8, 0.12, 0.36], [15.6, 5.0, 2.8, 0.27, 0.35]];
+  const WAY = [[1.3, 10.6, 1.0, 0.67, 0.94], [1.7, 8.8, 1.0, 0.63, 0.935], [2.5, 7.3, 1.3, 0.57, 0.93], [3.5, 6.2, 1.45, 0.63, 0.925], [4.3, 5.65, 1.35, 0.79, 0.91], [6.0, 5.3, 1.25, 0.65, 0.77], [7.7, 5.1, 1.2, 0.50, 0.62],
+    [9.4, 4.65, 1.1, 0.34, 0.46], [10.5, 4.75, 1.7, 0.10, 0.37], [11.8, 5.0, 2.5, 0.02, 0.36], [13.6, 5.0, 2.8, 0.12, 0.36], [15.6, 5.0, 2.8, 0.27, 0.35]];
   // The big stones: x, z, half length and half width, turn, how far the top stands above the water's level there, how tall the stone is, its kind (0 grey, 1 buff, 2 dark and greenish, 3 brown)
   const STONES = [
     // on the left where the riffle ends: a buff boulder, a broken grey one before it and a few round ones
@@ -22,6 +22,9 @@ export const RIFFLE = (function () {
     [6.72, 4.66, 0.27, 0.20, 0.3, 0.10, 0.30, 2], [6.42, 6.02, 0.29, 0.18, -0.2, 0.07, 0.26, 2], [7.95, 5.62, 0.20, 0.14, 0.5, 0.05, 0.22, 3], [5.35, 5.35, 0.18, 0.13, 0.9, 0.05, 0.20, 0], [9.62, 5.02, 0.20, 0.13, -0.9, 0.06, 0.20, 3], [9.86, 4.86, 0.12, 0.09, 0.2, 0.03, 0.15, 2], [8.55, 4.78, 0.15, 0.11, 0.2, 0.02, 0.18, 2],
     [9.00, 4.55, 0.22, 0.16, 0.4, 0.07, 0.26, 0], [8.90, 5.25, 0.20, 0.15, -0.3, 0.06, 0.24, 2], [7.30, 5.15, 0.24, 0.17, 0.2, 0.08, 0.28, 0], [7.15, 4.45, 0.17, 0.13, 0.9, 0.05, 0.20, 1], [6.00, 5.10, 0.20, 0.15, 0.5, 0.06, 0.24, 2], [5.75, 5.75, 0.17, 0.12, 0.1, 0.05, 0.20, 0],
     [8.30, 5.30, 0.14, 0.10, 0.8, 0.04, 0.18, 0], [8.15, 4.35, 0.20, 0.15, -0.4, 0.07, 0.25, 2], [9.35, 4.35, 0.18, 0.13, 0.3, 0.08, 0.24, 2], [9.30, 5.30, 0.15, 0.11, 1.0, 0.05, 0.20, 0],
+    // (v133) on the crests of the ribs, their tops a finger's width under or over the water: it heaps up before them, spills over between them and breaks behind
+    [5.05, 5.75, 0.26, 0.19, 0.4, 0.00, 0.30, 0], [5.15, 4.95, 0.22, 0.17, 1.1, 0.03, 0.28, 2], [6.28, 5.62, 0.25, 0.18, 0.2, 0.01, 0.30, 0], [6.30, 5.20, 0.17, 0.13, 0.8, -0.01, 0.24, 2], [7.52, 5.52, 0.24, 0.17, 1.3, 0.02, 0.30, 2], [7.58, 4.78, 0.27, 0.19, 0.6, 0.00, 0.30, 0],
+    [7.62, 5.95, 0.19, 0.14, 0.1, 0.03, 0.26, 0], [8.70, 5.05, 0.25, 0.18, 1.0, 0.01, 0.30, 3], [8.78, 4.20, 0.20, 0.15, 0.3, 0.02, 0.26, 0], [8.62, 5.60, 0.18, 0.14, 0.7, 0.00, 0.25, 2],
     // in the pool: one that just breaks the surface, one below it
     [11.25, 4.58, 0.36, 0.25, 1.35, 0.035, 0.42, 1], [11.55, 4.30, 0.30, 0.22, 0.9, -0.08, 0.32, 0], [12.4, 5.9, 0.34, 0.26, 0.2, -0.10, 0.3, 0],
     // on the left bank further up
@@ -126,7 +129,7 @@ float silt(vec2 p, vec4 w){ return smoothstep(0.17,0.32,w.z-w.y)*smoothstep(0.30
 float genTerrain(vec2 p){
   vec4 w=way(p); float up=w.x, id, ed, cr, kd, run=1.-smoothstep(0.14,0.24,w.z-w.y);
   // the bed: a dish; in the riffle low ribs of stones lie across it, a pace apart and askew, and each lets the water down a little
-  float h=mix(w.y,w.z-0.05,smoothstep(-0.55,0.,up)); float rib=p.x+0.35*(p.y-5.)+0.35*(noise(p*vec2(0.5,1.6)+4.)-0.5); h+=run*0.045*(smoothstep(0.,0.75,fract(rib/0.95))-smoothstep(0.78,1.,fract(rib/0.95))-0.45)*smoothstep(0.1,-0.3,up);
+  float h=mix(w.y,w.z-0.05,smoothstep(-0.55,0.,up)); float rib=p.x+0.35*(p.y-5.)+0.35*(noise(p*vec2(0.5,1.6)+4.)-0.5); h+=run*0.10*(smoothstep(0.,0.70,fract(rib/1.25))-smoothstep(0.76,1.,fract(rib/1.25))-0.45)*smoothstep(0.1,-0.3,up);
   h+=0.03*(fbm(p*2.1,3)-0.5);
   // banks: on the left a low bar of cobbles, on the right and behind the pool a steeper one, washed out at its foot
   float side=mix(0.10*smoothstep(0.,0.5,up)+0.05*up+0.42*smoothstep(1.7,3.1,up),0.12*smoothstep(0.,0.4,up)+0.62*smoothstep(0.45,1.7,up+0.4*(noise(p*0.9+2.)-0.5))+0.10*up,w.w);
