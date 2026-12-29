@@ -844,6 +844,18 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **Cure:** steps of two dots up the picture, and a find must lie as near to the ray as the step was long. In Dribbly stream's pond whole blades and leaves stand on their heads now, as they should. 40 or 64 even steps over the whole way were
   still too few for thin blades (beads on a string). A small map of the nearest thing in every block of 8 dots (`pNear`) says where the ray has nothing to meet, so only blocks with something near the ray are looked at closely.
 - `K.mirT` = [0, 0.03] brings the old search back, dot for dot.
+- **Its cost:** the first way made a picture 6 to 17% dearer on a desktop card (0.12 to 0.20 ms), all of it the search. Counted outside the page on the saved maps of two real pictures, looks for each dot of water that searches, at the scene and at
+  the small map: gravel stream in flood 5 and 75, Dribbly stream 3 and 72, with twelve looks 9 and 7 and no map. Nearly all looks went over empty water. The small map now also holds blocks of 32 and 128 dots, and an empty one is passed in
+  one stride: 5 and 16, 3 and 10, with the same find in every dot. Part of that was given back for rays longer than 768 dots, which had been stepped more coarsely than two dots: 6 and 18, 3 and 11, and another find in 1% of the gravel stream's dots. Blocks 8 times as wide in place of 4 and 16 needed 20 and 14; five sizes, each twice as wide as the one before, 14 and 9. **Not a gain:** starting the search a hand's breadth along the ray.
+
+### Ragged dark patches in the mirror of rippled water: cause known, not cured
+
+- **What is wrong:** small dark patches with stepped edges on rippled pools (gravel stream in flood), and a jagged line in Spring pool's mirror behind the big boulder.
+- **Why:** painted by the reason a ray finds nothing, every such place is a ray that leaves the picture, nearly always over its top: 46% of Spring pool's searching dots, 49% of the gravel stream's, 69% of Dribbly stream's. Rays hidden behind something nearer
+  are under 3%. Facets tilted by more than about 0.155 still meet the dark forest inside the picture, and the next dot, tilted a little less, gets the open sky from the painted surroundings. The mirror does fade towards the picture's edge, but slopes change so
+  fast from dot to dot that the fade is narrower than one dot.
+- **Failed:** letting the picture go on past its edge, folded back like a mirror's image and fading over 6% of its height. It cured Spring pool, but gave Dribbly stream's far pond cut-off trunks and leaves with hard edges, and the gravel stream larger patches with loose light dots among them.
+  What is missing is painted surroundings that show the same forest as the picture's edge.
 
 ### Bubbles on a pool lie in rafts of all sizes (`bubJ`, for version 137)
 
