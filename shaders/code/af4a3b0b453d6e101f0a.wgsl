@@ -1175,17 +1175,17 @@ fn stones(p_20: vec2<f32>, id_1: ptr<function, f32>, kind: ptr<function, f32>, m
                 }
             }
             let _e379 = p_21;
-            q_7 = (_e379 - vec2<f32>(5.92f, 2.595f));
+            q_7 = (_e379 - vec2<f32>(6.04f, 2.24f));
             let _e384 = q_7;
             let _e385 = q_7;
-            if (dot(_e384, _e385) < 0.304746f) {
+            if (dot(_e384, _e385) < 0.057608f) {
                 {
                     let _e389 = n_3;
                     let _e390 = j_2;
                     if (_e389 == _e390) {
                         {
-                            A_2 = vec4<f32>(5.92f, 2.595f, 0.46f, 0.24f);
-                            C_2 = vec4<f32>(0.878f, 0.479f, 1.412f, 0.42f);
+                            A_2 = vec4<f32>(6.04f, 2.24f, 0.2f, 0.12f);
+                            C_2 = vec4<f32>(0.732f, 0.682f, 0.935f, 0.11f);
                             T = vec2<f32>(0.3f, 0.6264f);
                         }
                     }
@@ -5774,141 +5774,45 @@ fn main_1() {
     var hx: f32;
     var hz: f32;
     var n_7: vec3<f32>;
-    var P: vec3<f32>;
     var alb_1: vec3<f32>;
     var rough_1: f32;
     var nd_1: vec3<f32>;
-    var L_1: vec3<f32> = vec3<f32>(0.36321047f, 0.8878477f, 0.28249702f);
-    var res: f32 = 1f;
-    var t_2: f32 = 0.03f;
-    var i_8: i32 = 0i;
-    var q_10: vec3<f32>;
-    var h_4: f32;
-    var sh: f32;
-    var m_3: f32;
-    var ao: f32;
-    var m2_: f32;
-    var m3_: f32;
 
     let _e6 = vUV_1;
     let _e7 = global.uDomain;
     p_30 = (_e6 * _e7);
     let _e10 = global.uTT;
     let _e11 = global.uDomain;
-    e_2 = ((_e10 * _e11) * 1.2f);
-    let _e16 = p_30;
-    let _e17 = e_2;
-    let _e22 = Bf((_e16 + vec2<f32>(_e17.x, 0f)));
-    let _e23 = p_30;
-    let _e24 = e_2;
-    let _e29 = Bf((_e23 - vec2<f32>(_e24.x, 0f)));
-    hx = (_e22 - _e29);
-    let _e32 = p_30;
-    let _e33 = e_2;
-    let _e38 = Bf((_e32 + vec2<f32>(0f, _e33.y)));
-    let _e39 = p_30;
-    let _e40 = e_2;
-    let _e45 = Bf((_e39 - vec2<f32>(0f, _e40.y)));
-    hz = (_e38 - _e45);
-    let _e48 = hx;
-    let _e51 = e_2;
-    let _e56 = hz;
-    let _e59 = e_2;
-    n_7 = normalize(vec3<f32>((-(_e48) / (2f * _e51.x)), 1f, (-(_e56) / (2f * _e59.y))));
-    let _e66 = p_30;
-    let _e68 = p_30;
-    let _e69 = Bf(_e68);
-    let _e70 = p_30;
-    P = vec3<f32>(_e66.x, _e69, _e70.y);
-    let _e77 = P;
-    let _e78 = n_7;
-    terrainMaterial(_e77, _e78, (&alb_1), (&rough_1), (&nd_1));
-    loop {
-        let _e90 = i_8;
-        if !((_e90 < 64i)) {
-            break;
-        }
-        {
-            let _e97 = P;
-            let _e98 = n_7;
-            let _e102 = L_1;
-            let _e103 = t_2;
-            q_10 = ((_e97 + (_e98 * 0.02f)) + (_e102 * _e103));
-            let _e107 = q_10;
-            let _e111 = q_10;
-            let _e116 = q_10;
-            let _e118 = global.uDomain;
-            let _e122 = q_10;
-            let _e124 = global.uDomain;
-            if ((((_e107.x < 0f) || (_e111.z < 0f)) || (_e116.x > _e118.x)) || (_e122.z > _e124.y)) {
-                break;
-            }
-            let _e128 = q_10;
-            let _e130 = q_10;
-            let _e132 = Bf(_e130.xz);
-            h_4 = (_e128.y - _e132);
-            let _e135 = res;
-            let _e137 = h_4;
-            let _e139 = t_2;
-            res = min(_e135, ((10f * _e137) / _e139));
-            let _e142 = res;
-            if (_e142 < 0.005f) {
-                break;
-            }
-            let _e145 = t_2;
-            let _e146 = h_4;
-            t_2 = (_e145 + clamp((_e146 * 0.5f), 0.02f, 0.8f));
-        }
-        continuing {
-            let _e94 = i_8;
-            i_8 = (_e94 + 1i);
-        }
-    }
-    let _e153 = res;
-    sh = clamp(_e153, 0f, 1f);
-    let _e159 = p_30;
-    let _e164 = Bf((_e159 + vec2<f32>(0.6f, 0f)));
-    let _e165 = p_30;
-    let _e170 = Bf((_e165 - vec2<f32>(0.6f, 0f)));
-    let _e172 = p_30;
-    let _e177 = Bf((_e172 + vec2<f32>(0f, 0.6f)));
-    let _e179 = p_30;
-    let _e184 = Bf((_e179 - vec2<f32>(0f, 0.6f)));
-    m_3 = (0.25f * (((_e164 + _e170) + _e177) + _e184));
-    let _e189 = m_3;
-    let _e190 = P;
-    ao = clamp((1f - ((_e189 - _e190.y) * 1.6f)), 0.35f, 1f);
-    let _e201 = p_30;
-    let _e206 = Bf((_e201 + vec2<f32>(0.12f, 0f)));
-    let _e207 = p_30;
-    let _e212 = Bf((_e207 - vec2<f32>(0.12f, 0f)));
-    let _e214 = p_30;
-    let _e219 = Bf((_e214 + vec2<f32>(0f, 0.12f)));
-    let _e221 = p_30;
-    let _e226 = Bf((_e221 - vec2<f32>(0f, 0.12f)));
-    m2_ = (0.25f * (((_e206 + _e212) + _e219) + _e226));
-    let _e230 = ao;
-    let _e232 = m2_;
-    let _e233 = P;
-    ao = (_e230 * clamp((1f - ((_e232 - _e233.y) * 5f)), 0.5f, 1f));
-    let _e244 = p_30;
-    let _e249 = Bf((_e244 + vec2<f32>(2f, 0f)));
-    let _e250 = p_30;
-    let _e255 = Bf((_e250 - vec2<f32>(2f, 0f)));
-    let _e257 = p_30;
-    let _e262 = Bf((_e257 + vec2<f32>(0f, 2f)));
-    let _e264 = p_30;
-    let _e269 = Bf((_e264 - vec2<f32>(0f, 2f)));
-    m3_ = (0.25f * (((_e249 + _e255) + _e262) + _e269));
-    let _e273 = ao;
-    let _e275 = m3_;
-    let _e276 = P;
-    ao = (_e273 * clamp((1f - ((_e275 - _e276.y) * 0.35f)), 0.5f, 1f));
-    let _e286 = nd_1;
-    let _e288 = nd_1;
-    let _e290 = sh;
-    let _e291 = ao;
-    o_4 = vec4<f32>(_e286.x, _e288.z, _e290, _e291);
+    e_2 = (_e10 * _e11);
+    let _e14 = p_30;
+    let _e15 = e_2;
+    let _e20 = Bf((_e14 + vec2<f32>(_e15.x, 0f)));
+    let _e21 = p_30;
+    let _e22 = e_2;
+    let _e27 = Bf((_e21 - vec2<f32>(_e22.x, 0f)));
+    hx = (_e20 - _e27);
+    let _e30 = p_30;
+    let _e31 = e_2;
+    let _e36 = Bf((_e30 + vec2<f32>(0f, _e31.y)));
+    let _e37 = p_30;
+    let _e38 = e_2;
+    let _e43 = Bf((_e37 - vec2<f32>(0f, _e38.y)));
+    hz = (_e36 - _e43);
+    let _e46 = hx;
+    let _e49 = e_2;
+    let _e54 = hz;
+    let _e57 = e_2;
+    n_7 = normalize(vec3<f32>((-(_e46) / (2f * _e49.x)), 1f, (-(_e54) / (2f * _e57.y))));
+    let _e67 = p_30;
+    let _e69 = p_30;
+    let _e70 = Bf(_e69);
+    let _e71 = p_30;
+    let _e74 = n_7;
+    terrainMaterial(vec3<f32>(_e67.x, _e70, _e71.y), _e74, (&alb_1), (&rough_1), (&nd_1));
+    let _e75 = alb_1;
+    let _e81 = sqrt(clamp(_e75, vec3(0f), vec3(1f)));
+    let _e82 = rough_1;
+    o_4 = vec4<f32>(_e81.x, _e81.y, _e81.z, _e82);
     return;
 }
 

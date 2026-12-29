@@ -226,6 +226,9 @@ fn main_1() {
     var local_8: f32;
     var local_9: f32;
     var local_10: f32;
+    var local_11: f32;
+    var local_12: f32;
+    var local_13: f32;
 
     let _e15 = gl_FragCoord_1;
     c = vec2<i32>(_e15.xy);
@@ -593,42 +596,72 @@ fn main_1() {
     let _e677 = local_8;
     d.x = mix(_e664.w, _e666.x, exp((-(_e668) / _e677)));
     let _e682 = d;
-    let _e684 = global.uDt;
-    d.y = max((_e682.y - _e684), 0f);
-    let _e689 = d;
-    if (_e689.y > 0.3f) {
-        local_9 = 0f;
+    if (_e682.y > 0f) {
+        let _e686 = d;
+        let _e688 = global.uDt;
+        local_10 = max((_e686.y - _e688), 0f);
     } else {
-        local_9 = 1f;
+        let _e692 = d;
+        let _e696 = p_7;
+        let _e697 = dep(_e696);
+        if ((_e692.w < 0.5f) && ((_e697 * 1f) < 0.004f)) {
+            let _e703 = d;
+            let _e705 = global.uDt;
+            local_9 = (_e703.y - _e705);
+        } else {
+            local_9 = 0f;
+        }
+        let _e709 = local_9;
+        local_10 = _e709;
     }
-    let _e696 = local_9;
-    let _e697 = d;
-    let _e699 = global.uDt;
-    let _e701 = d;
-    if (_e701.y > 0.3f) {
-        local_10 = 0.05f;
+    let _e711 = local_10;
+    d.y = _e711;
+    let _e712 = d;
+    if (_e712.y < -14f) {
+        a_3.w = 0f;
+    }
+    let _e719 = d;
+    let _e723 = d;
+    if ((_e719.y > 0.3f) || (_e723.y < -12f)) {
+        local_11 = 0f;
     } else {
-        local_10 = 0.15f;
+        local_11 = 1f;
     }
-    let _e708 = local_10;
-    d.z = mix(_e696, _e697.z, exp((-(_e699) / _e708)));
-    let _e712 = c;
-    if (_e712.y == 1i) {
-        let _e716 = y;
-        let _e717 = v;
-        o = vec4<f32>(_e716, _e717.x, _e717.y, _e717.z);
+    let _e731 = local_11;
+    let _e732 = d;
+    let _e734 = global.uDt;
+    let _e736 = d;
+    if (_e736.y > 0.3f) {
+        local_13 = 0.05f;
+    } else {
+        let _e741 = d;
+        if (_e741.y < -12f) {
+            local_12 = 0.4f;
+        } else {
+            local_12 = 0.15f;
+        }
+        let _e748 = local_12;
+        local_13 = _e748;
+    }
+    let _e750 = local_13;
+    d.z = mix(_e731, _e732.z, exp((-(_e734) / _e750)));
+    let _e754 = c;
+    if (_e754.y == 1i) {
+        let _e758 = y;
+        let _e759 = v;
+        o = vec4<f32>(_e758, _e759.x, _e759.y, _e759.z);
         return;
     } else {
-        let _e722 = c;
-        if (_e722.y == 2i) {
-            let _e726 = d;
-            o = _e726;
+        let _e764 = c;
+        if (_e764.y == 2i) {
+            let _e768 = d;
+            o = _e768;
             return;
         } else {
-            let _e727 = p_7;
-            let _e728 = a_3;
-            let _e730 = a_3;
-            o = vec4<f32>(_e727.x, _e727.y, _e728.z, _e730.w);
+            let _e769 = p_7;
+            let _e770 = a_3;
+            let _e772 = a_3;
+            o = vec4<f32>(_e769.x, _e769.y, _e770.z, _e772.w);
             return;
         }
     }
