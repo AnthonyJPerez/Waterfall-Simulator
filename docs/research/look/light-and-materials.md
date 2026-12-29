@@ -978,6 +978,12 @@ What the film has and ours had not:
   on the unit ball, with an offset for each tuft). Relief is a quarter less: with more, a sunny side looked like crumbled clay. Between the tufts lies
   the brown of last year's shoots: on the film moss in the shade is as red as it is green (48, 51, 27 of 255), ours was 41, 55, 20.
 
+- **A patch of moss ends by how much moss lies round it (v139).** The edge followed the ground map's line to the millimetre, a cut mat on the stone. Wearing it by the map's blurred colour did little: pale stone outweighs dark moss there, so the blur ends inside
+  the patch. Now each dot asks eight places 13 and 27 mm away whether they are moss that lies flat enough to stay, and where only half of them are, threads of 1 to 3 cm are taken out (`K.mosN` 0: a straight edge).
+- **How green moss is (v139).** Red over green of its lit parts: film 6406672's basin 0.89, creek-through-ferns 0.87, film 57400 1.13. The shoots before the eye had turned Spring pool's from 0.88 to 1.05, olive; their tips and the dark between them are greener now.
+- **Leaves with the sun behind them stay green (v139).** ACES by itself takes each colour towards white by itself, so with the steeper curve a sunlit leaf went pale: dots over 200 in all three colours 2.0 % of Spring pool's picture, 0.2 % before. On film such a leaf is
+  bright green. Light with a strong colour now stays below the white (`K.crv`, fourth number; 0: as it comes); stone, foam and sky are too grey for it to touch.
+
 ### Cracks are drawn dot by dot, and their lips catch light (v139)
 
 - Rock slide's cracks were painted into the ground's map, whose cells are 6 mm wide. In a wide window they were black bands with steps like teeth. Each dot now works out how far it lies from the crack's own line (`cracks` in the scene's file), so the edge is as
