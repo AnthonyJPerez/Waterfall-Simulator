@@ -1098,6 +1098,7 @@ vec3 acP(ivec2 c, float d){ return normalize(vec3((vec2(c)+0.5+uWin.xy-0.5*uRes)
 float fourth(ivec2 c, float a){ return fract(52.9829189*fract(dot(vec2(c>>1),vec2(0.06711056,0.00583715)))+0.25*float((c.x&1)+2*((c.x^c.y)&1))+a); } // (as for the leaves' shadows)
 float acD(ivec2 c){ return abs(texelFetch(uAcN,clamp(c,ivec2(0),textureSize(uAcN,0)-1),0).a); }
 void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 n=texelFetch(uAcN,c,0); float hd=n.a<0. ? 1. : 0.; n.a=abs(n.a); bool mr=reMir(n.r); // (hd: taken over from the last picture, with its hollows' shade)
+  float nd=abs(dFdxFine(hd))+abs(dFdyFine(hd))>0. ? max(uAc.w,1.) : uAc.w; // ((v138) one direction does only with the other three dots of the square. Where one of them was taken over, two directions across each other, or the plot's edge was a dotted line while the view turned)
   float ao=1.; if(uAo.y>0. && hd<0.5 && n.a<60./UNIT){ vec3 P=acP(c,n.a), V=-normalize(P); float R=uAo.x;
     vec3 r=acP(c+ivec2(1,0),acD(c+ivec2(1,0)))-P, l=P-acP(c-ivec2(1,0),acD(c-ivec2(1,0))), u=acP(c+ivec2(0,1),acD(c+ivec2(0,1)))-P, d=P-acP(c-ivec2(0,1),acD(c-ivec2(0,1)));
     vec3 sx=abs(r.z)<abs(l.z) ? r : l, sy=abs(u.z)<abs(d.z) ? u : d;
@@ -1107,14 +1108,14 @@ void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 n=texelFetch(uAcN,c,0); float 
       a=acP(c+ivec2(0,w),acD(c+ivec2(0,w)))-P; b=P-acP(c-ivec2(0,w),acD(c-ivec2(0,w))); if(abs(a.z-b.z)<te) sy=a+b; P*=1.-0.0008; }
     vec3 N=normalize(cross(sx,sy)); if(dot(N,V)<0.) N=-N;
     float pr=min(R/max(P.z,1e-3)/uFov*uRes.y,110.), vis=0., tn=fourth(c,0.618034*uAc.y), of=fourth(c.yx+ivec2(0,2),0.38197*uAc.y+0.31);
-    if(pr>1.5){ for(int k=0;k<2;k++){ if(float(k)>uAc.w) break; float a=(float(k)+tn)*3.141593/(uAc.w+1.); /* (uAc.w 0: one direction, for a picture that is shown once, while the view turns: the four dots of a square look four ways between them) */ vec2 w=vec2(cos(a),sin(a)); vec3 D=vec3(w,0.), O=D-dot(D,V)*V, A=normalize(cross(D,V)), Q=N-A*dot(N,A); float ql=max(length(Q),1e-4), sg=dot(O,Q)<0. ? -1. : 1., cn=clamp(dot(Q,V)/ql,0.,1.), g=sg*acos(cn);
+    if(pr>1.5){ for(int k=0;k<2;k++){ if(float(k)>nd) break; float a=(float(k)+tn)*3.141593/(nd+1.); /* (uAc.w 0: one direction, for a picture that is shown once, while the view turns: the four dots of a square look four ways between them) */ vec2 w=vec2(cos(a),sin(a)); vec3 D=vec3(w,0.), O=D-dot(D,V)*V, A=normalize(cross(D,V)), Q=N-A*dot(N,A); float ql=max(length(Q),1e-4), sg=dot(O,Q)<0. ? -1. : 1., cn=clamp(dot(Q,V)/ql,0.,1.), g=sg*acos(cn);
         float h0=cos(g-1.570796), h1=cos(g+1.570796), b0=h0, b1=h1; h0=b0; h1=b1;
         for(int j=0;j<5;j++){ float q=(float(j)+of)/5.; q=max(q*q*pr,1.+float(j)); ivec2 e=ivec2(round(w*q));
           for(int s=0;s<2;s++){ ivec2 cc=s==0 ? c-e : c+e; vec3 X=acP(cc,acD(cc))-P; float L=max(length(X),1e-5), t=dot(X,V)/L, f=clamp(2.-2.*L/R,0.,1.);
             if(s==0){ t=mix(b0,t,f); h0=t>h0 ? t : mix(h0,t,uAo.w); } else { t=mix(b1,t,f); h1=t>h1 ? t : mix(h1,t,uAo.w); } } }
         float e0=-acos(clamp(h0,-1.,1.)), e1=acos(clamp(h1,-1.,1.)); e0=g+max(e0-g,-1.570796); e1=g+min(e1-g,1.570796);
         vis+=ql*0.25*(cn+2.*e0*sin(g)-cos(2.*e0-g)+cn+2.*e1*sin(g)-cos(2.*e1-g)); }
-      vis=clamp(vis/(uAc.w+1.),0.03,2.); /* ((v131) on a slope one direction sees more than all, up to 1.6, and the one across it less: only the mean of the four dots may be cut at 1. Cut here, the picture with one direction was up to a fifth darker, for a moment each time the view turned or the ground changed) */ ao=mix(1.,vis,uAo.y*smoothstep(1.5,5.,pr)); } }
+      vis=clamp(vis/(nd+1.),0.03,2.); /* ((v131) on a slope one direction sees more than all, up to 1.6, and the one across it less: only the mean of the four dots may be cut at 1. Cut here, the picture with one direction was up to a fifth darker, for a moment each time the view turned or the ground changed) */ ao=mix(1.,vis,uAo.y*smoothstep(1.5,5.,pr)); } }
   if(uAo.y>0.){ float e=0.03*n.a; if(abs(dFdxFine(n.a))<e && dFdxFine(hd)==0.) ao+=(0.5-float(c.x&1))*dFdxFine(ao); if(abs(dFdyFine(n.a))<e && dFdyFine(hd)==0.) ao+=(0.5-float(c.y&1))*dFdyFine(ao); n.rgb*=clamp(ao,0.,1.); } // (the mean of four dots, where they lie on one surface)
   if(uAc.z<0.5){ o=reMark(n,mr); return; }
   // The rounds are averaged as the finish will show them, each with the mist of its own distance: a leaf's edge before far mist is half leaf and half
