@@ -729,6 +729,10 @@ water take 16, 39 and 44 % of its middle and 38, 42 and 20 % lower down.
 
 - 1.6 times the flow, or more light on the white, changed our riffle by less than one part in a hundred. A steeper, stonier bed and a sun ahead did: ribs of 10 cm every 1.25 m with stones standing on them, and the sun at [-0.62, 0.72, 0.31].
 - With the sun ahead the stones show their dark side, as in the photo, and the wet ones shine.
+- **A still pool has no rows of waves.** With the sun low ahead, white stripes half a metre long lay on the calm water in front, over sand and stones alike. They looked like shade between trunks or a mirrored sky; taken
+  away one at a time (mirror 0, plants moved, glint 14 to 4), only `spk: 0` ended them: the sun's flashes are read from small waves that stand in rows across the current, four times as long as wide. Where the current is
+  slower than 5 to 20 cm a second those waves now come from every side (`spkI`; `[-1, 0]`: rows everywhere, as before).
+- **Look at a pool from where the sun is mirrored,** 46 degrees down and towards the sun: that is where such faults show.
 
 ### Forest creek stands in open shade (v133)
 
