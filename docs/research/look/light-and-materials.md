@@ -789,6 +789,14 @@ rock is 36, 31, 27, its lit rock 98, 91, 82, its white 205, 208, 211. Ours stood
 - **Light:** no sun to speak of (`sunK` 0.45), a white sky (`ambT` [1, 0.99, 0.98], `ambK` 3.8), next to no beams, thinner moss (`moss` 0.45).
 - **The dead root** by the fall has ribs along it and a sawn-looking end with rings (`gn`, `cut` in the plant list), like the one that stands in the film's fall. A smooth tube looked like rubber.
 
+### Torn water in open shade is blue (v134)
+
+The gravel stream's riffle had the right shares of white, grey and clear beside the owner's photo [cobble-riffle-sharp](../films/our-own/README.md), but its greys were neutral: red to blue 122, 125, 128 of 255 in the upper riffle, where the photo has
+94, 102, 112. There the greys are thousands of small tilted faces that send back open sky, and the camera is set for the sun, so they come out blue while the points in the sun stay white (215, 214, 215).
+
+- **A bluer sky in the water's mirror did next to nothing** (a tenth of one step in 255): hardly any of that grey is smooth mirror.
+- **The shade on torn water does it:** `whtS`, how much of the sky's tint white water gives up, from 0.2 to -1 gives 119, 125, 134. At -2.2 it is 116, 125, 139, nearer in number, but the riffle turns violet beside the photo.
+
 ### Straight dark bars on wet rock (v132)
 
 Under Rock slide's back slab dark wet streaks stood side by side like the teeth of a comb, 70 dots high and evenly spaced. How high the water has wetted a place is kept for each cell of the water's grid, seen from above. An upright face stands over a
