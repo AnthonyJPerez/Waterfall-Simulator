@@ -433,7 +433,7 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
     const p = { e, key, id: ++pid, m, mods: new Map(), u: {}, pipes: new Map(), bg: new Map(), last: {}, disc: /\bdiscard\b/.test(e.fs) };
     { const has = (t, i) => !!t && new RegExp('@group\\(1\\) @binding\\(' + 2 * i + '\\)\\s').test(t); // ((v83) sees: 1 vertex, 2 fragment, for each sampler)
       p.sees = e.samplers.map((nm, i) => (has(e.vs, i) ? 1 : 0) | (has(e.fs, i) ? 2 : 0)); p.vk = p.sees.join(''); p.impl = e.samplers.map(nm => e.fs.includes('textureSample(' + nm + ',') || e.fs.includes('textureSample(' + nm + '_,')); }
-    let off = 0; for (const u of e.uniforms) { const [al, sz] = LAY[u.type]; off = Math.ceil(off / al) * al; p.u[u.name] = { off, type: u.type }; off += sz; }
+    let off = 0; for (const u of e.uniforms) { const [t, n] = u.type.split('['), [al, sz1] = LAY[t], sz = sz1 * (parseInt(n) || 1); off = Math.ceil(off / al) * al; p.u[u.name] = { off, type: u.type }; off += sz; }
     p.ubSize = Math.ceil(off / 16) * 16; p.slot = Math.ceil(Math.max(p.ubSize, 16) / ALIGN) * ALIGN;
     p.buf = new ArrayBuffer(Math.max(p.ubSize, 16)); p.f = new Float32Array(p.buf); p.i = new Int32Array(p.buf); p.b = new Uint8Array(p.buf);
     if (p.ubSize) { let l0 = lay0.get(p.ubSize);
@@ -447,7 +447,7 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
   const setU = (p, U) => { for (const k in p.u) { const v = U[k]; if (v === undefined) continue; const u = p.u[k], o = u.off >> 2;
     switch (u.type) { case 'float': p.f[o] = v; break; case 'int': p.i[o] = v; break; case 'ivec2': p.i[o] = v[0]; p.i[o + 1] = v[1]; break;
       case 'vec2': p.f[o] = v[0]; p.f[o + 1] = v[1]; break; case 'vec3': p.f[o] = v[0]; p.f[o + 1] = v[1]; p.f[o + 2] = v[2]; break; case 'vec4': p.f[o] = v[0]; p.f[o + 1] = v[1]; p.f[o + 2] = v[2]; p.f[o + 3] = v[3]; break;
-      case 'mat3': for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) p.f[o + c * 4 + r] = v[c * 3 + r]; break; case 'mat4': p.f.set(v, o); break; } } };
+      case 'mat3': for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) p.f[o + c * 4 + r] = v[c * 3 + r]; break; default: p.f.set(v, o); break; } } }; // (mat4, and lists of vec4)
   // ((v102e) a program compiled again with the values that stay the same written in)
   const fixMods = new Map(), FN = { float: 1, int: 1, vec2: 2, ivec2: 2, vec3: 3, vec4: 4 };
   const LIVE = 'uTime uDt uEye uEyeP uCam uFov uCine uPatch uStage uAll uWK uRep uBo uHz3 uFoc uWind uWind2 uSwayS uWP2 uL uReq uK uDir uFinal uLvl uTx uM uShW uDbg uClock uPour uHk uHEye'.split(' '); // ((v123) uPour: with the closed Pour tool written in, the births of falling drops took half as long again, 97 us in place of 66)

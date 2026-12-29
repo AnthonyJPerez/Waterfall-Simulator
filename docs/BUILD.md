@@ -141,6 +141,11 @@ compiler for an NVIDIA chip). The picture is the same in every dot.
 So work something out just before it is used, finish it, and carry on only its result: one number for how bright the foam is, not the five it came from. In `WATER_FS` that means: patterns,
 the surface's shape, the light on the foam, the sun, the bed, the bubbles' light, the mirrors, and then all of it together. A new pattern belongs with the patterns, not before the last line.
 
+Many numbers of one kind go into a list, `uniform vec4 uList[128];`, set with one `Float32Array`, and the shader reads the entry it needs by its number (only `vec4`: other kinds have gaps between them). Don't
+make them matrices or single numbers with a `switch` that picks one. A compiler for phones fetches all that a `switch` could pick before it knows which, and keeps it in memory for every dot. The places of the
+rocks a player has laid were 40 matrices picked like that from version 127.1 to 137, 2.5 kB a dot. As two lists the picture is the same in every dot (90 stones in Ledge falls, view still and turned), and the
+ground's shader keeps far fewer numbers in memory once rocks are laid. Without laid rocks nothing changes: the trimmed copy leaves all of it out. Not timed on a phone.
+
 ### The water in four passes
 
 A card works dots out in blocks of 2 x 2, one triangle at a time. Where triangles are only a few dots wide, as the water's mesh is on a phone, many blocks hang over an edge, and what is worked out
