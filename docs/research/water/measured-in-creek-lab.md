@@ -1063,6 +1063,7 @@ notched. In still water levels none of these faults show.
   bubbles gather where the water is thick and the rest stays clear down to the foot. In film 57400 53 to 61% of the fall is white. Spread as an even haze the same bubbles made one smooth pillar. **Failed:** sorting by the
   broad strings alone, which made three solid white wedges; the fine threads that run down have to break them up.
 - **Froth on a stream is about half water** (it was reckoned at a seventh, as in a dry head of foam): so on a brown flood it is tan, not blue-white.
+- **The falling rock fades into the rock that lies there** (`window.ROCK_FADE` 0.3 s; 0 as before). It is drawn dry, pale and smooth while it falls, and the ground has it wet, dark and cracked from the next picture on.
 - **A rock that is dropped wets from below** (`K.wmC` 1.5 m/s; 0 as before): water climbs dry stone at that speed, where the top of the boulder went from dry to dark between two pictures. What the splash rains on the stones round it darkens them in spots, most
   within 3.5 radii.
 - **Water over a drowned boulder clung to its back like wet cloth** (gravel stream at 2640 L/s, `window.FALLS_ALL` = 0 before the page loads as before): the gravel stream and Spring pool were built without falling water, because at their usual flow

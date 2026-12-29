@@ -4032,7 +4032,7 @@ void main(){
       SPL.CLR = CLR_FS; SPL.pS = E.program(HEAD + CLR_FS, HEAD + SPL_VS); SPL.pD = E.program(HEAD + DROP_FS, HEAD + SPD_VS); SPL.nD = SPL.nDc + 140;
       // the rock on its way down, by looking along each ray for the shape the ground will have (L.rockT), with a rounded underside; in the colours the ground will have there
       SPL.pR = E.program(HEAD + `
-flat in vec4 vB; out vec4 o; uniform vec4 uSp, uFl, uMt; uniform sampler2D uRkT, uMRk, uAlb;${RK_TONE}// vB: the base, from the axis; uFl: the fall left to go, height, reach, the ground's stone size; uMt: the stone tile on, its contrast, size, metres a unit
+flat in vec4 vB; out vec4 o; uniform float uFade; uniform vec4 uSp, uFl, uMt; uniform sampler2D uRkT, uMRk, uAlb;${RK_TONE}// vB: the base, from the axis; uFl: the fall left to go, height, reach, the ground's stone size; uMt: the stone tile on, its contrast, size, metres a unit
 ${STONE_AX}
 vec2 rk2(vec2 p){ return textureLod(uRkT,clamp((p-uSp.xy)/(2.*uFl.z)+0.5,0.,1.),0.).rg; } // its height and its underside's depth, over uFl.y
 float rk(vec2 p){ return rk2(p).x; }
@@ -4050,23 +4050,25 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy), c0=vec3(uSp.x,vB.x+0.15*uFl.y,uSp.y)
   if(uLt2.w>0.5) gAmb=sAmb(ns)*pow(sVis2(P.xz).x,uLt2.y);
   float su=1.; if(uLt2.w>0.5){ su=0.; for(int i=0;i<6;i++){ float a=2.39996*float(i), r=0.25*uFl.z*sqrt((float(i)+0.5)/6.); su+=sSun(P+vec3(r*cos(a),0.,r*sin(a)))/6.; } } // (up in the air the edge of a cliff's shadow falls on it in blocks as big as the sun map's points)
   vec3 col=al*(SUN_COL*max(dot(n,SUN_DIR),0.)*su*sCanopy(P)+AMB_COL*(uLt2.w>0.5 ? 0.75+0.25*n.y : 0.55+0.45*n.y)+(AMB0*1.2+SUN0*0.16)*(0.5-0.5*ns.y)); // (from below: the light the water and stones give back)
-  o=vec4(applyFog(col,rd,t),t); gl_FragDepth=clamp(dot(P-uEye,uCam[2])/S_ZF,0.,1.); }`, HEAD + `
-uniform sampler2D uSpM; uniform vec4 uSp, uFl; flat out vec4 vB;
+  o=vec4(applyFog(col,rd,t),t); if(uFade<1.) o=vec4(o.rgb*uFade,uFade); gl_FragDepth=clamp(dot(P-uEye-(uFade<1. ? 0.02/uMt.w : 0.)*rd,uCam[2])/S_ZF,0.,1.); }`, HEAD + `
+uniform sampler2D uSpM, uRkT; uniform float uFade; uniform vec4 uSp, uFl; flat out vec4 vB;
 void main(){ ${QUAD}
-  vec4 m=texelFetch(uSpM,ivec2(0),0); float g0=textureLod(uTerr,uSp.xy/uDomain,0.).r, d=m.x>0. ? max(m.y-g0,0.) : 0., b=g0+uFl.x+max(d-0.5*uFl.y,0.), R=length(vec2(uFl.z,1.02*uFl.y)); vB=vec4(b,R,0.,0.);
+  vec4 m=texelFetch(uSpM,ivec2(0),0); float g0=textureLod(uTerr,uSp.xy/uDomain,0.).r-(uFade<1. ? uFl.y*textureLod(uRkT,vec2(0.5),0.).r : 0.) /* (the ground has the rock in it by then) */, d=m.x>0. ? max(m.y-g0,0.) : 0., b=g0+uFl.x+max(d-0.5*uFl.y,0.), R=length(vec2(uFl.z,1.02*uFl.y)); vB=vec4(b,R,0.,0.);
   vec3 e=sView(vec3(uSp.x,b+0.15*uFl.y,uSp.y)); if(e.z<0.05){ gl_Position=vec4(2.,2.,2.,1.); return; }
   float r=e.z>1.02*R ? R*e.z/sqrt(e.z*e.z-R*R) : 1e3; vec2 s=(e.xy+Q[gl_VertexID%6]*r*1.15)/e.z; gl_Position=vec4(s.x/uFov*2.*uRes.y/uRes.x,s.y/uFov*2.,0.,1.); }`);
       const spA = () => ({ uSp: [SPL.x, SPL.z, SPL.R, SPL.U], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow }), aim = (x, z, r, hi) => { SPL.x = x; SPL.z = z; SPL.R = 0.75 * r; const u = cfg.unit || 1, H = (hi > 0 ? hi : Math.max(Math.min(0.5, 0.1 + 4 * r * u), Math.min(1.6 * r * u, 1.2))) / u; /* ((v138) from more than its own height, or a boulder was in the air for a quarter of a second only; hi: metres, for a film that lets it come in from above the picture */ SPL.H = H; SPL.U = Math.sqrt(19.62 * H); E.pass(SPL.pM, Object.assign({ uState: L.state.a, uSimB: L.simB, uAir: L.air ? L.air.a : L.simB, uAo: L.air ? 1 : 0 }, spA()), SPL.m); E.pass(SPL.pMs, Object.assign({ uState: L.state.a, uSimB: L.simB, uSpM: SPL.m }, spA()), SPL.ms); };
       // S.drop: the rock let go, seen until it arrives (how long that takes, in the scene's seconds); S.splash(..., bake): it arrives; bake raises the ground
       SPL.drop = (x, z, r, a, sd, hi) => { SPL.hi = hi; aim(x, z, r, hi); L.rockShape(x, z, r, sd); SPL.fall = { t: L.time, r, a }; return Math.sqrt(2 * SPL.H / 9.81); };
-      SPL.land = (x, z, r, a, sd, bake, log) => { SPL.log = log ? 1 : 0; SPL.fall = null; aim(x, z, r, SPL.hi); SPL.hi = 0; bake(); SPL.sd = sd; SPL.a = a; SPL.t0 = L.time; SPL.end = L.time + 3 * SPL.U / 9.81 + 3 * Math.sqrt(SPL.R / 9.81);
+      SPL.land = (x, z, r, a, sd, bake, log) => { SPL.log = log ? 1 : 0; SPL.was = SPL.fall && !log ? { r, a } : null; SPL.fall = null; aim(x, z, r, SPL.hi); SPL.hi = 0; bake(); SPL.sd = sd; SPL.a = a; SPL.t0 = L.time; SPL.end = L.time + 3 * SPL.U / 9.81 + 3 * Math.sqrt(SPL.R / 9.81);
         L.splash(x, z, r, SPL.U, K.spP, SPL.m); S.stir(x, z, 0.8 * r, K.mudR * r, 1); // ((v104) it stirs the bed up. (v132) By how much, see mudR)
        
         if (SPL.pW && K.spW > 0) { E.pass(SPL.pW, Object.assign({ uWv: S.wv.a, uState: L.state.a, uSimB: L.simB, uSpM: SPL.m, uSN: [SW, SH], uSpK: 0.5 * K.spW }, spA()), S.wv.b); S.wv.swap(); }
         if (RG && K.rip > 0 && RG.sp.length < RG.max) { const u = cfg.unit || 1; RG.sp.push({ x, z, Q: 0, v: 0, old: 1, ev: [[RG.now, K.spW * 0.5 * 1.25 * SPL.R * SPL.R * a * u * u * u * 2.6 * SPL.U * Math.sqrt(u) / u]] }); } }; // (its weight times its speed, over the water's density; half of it goes into the waves)
       SPL.live = () => L.time < SPL.end && K.spC > 0;
-      SPL.rock = U => { const f = SPL.fall; if (!f) return; const t = Math.min(L.time - f.t, Math.sqrt(2 * SPL.H / 9.81)), T = window.LookMats && LookMats.tiles, u = cfg.unit || 1;
-        E.draw({ p: SPL.pR, U: Object.assign({}, U, { uRkT: L.rockU, uAlb: L.alb, uRkC: rockC(1), uSpM: SPL.m, uMRk: T ? T[stoneOf()] : L.rockU, uMt: [T && K.mat > 0.5 ? 1 : 0, K.matC, LookMats.stones[stoneOf()] * K.matR, u], uSp: [SPL.x, SPL.z, SPL.R, SPL.U], uFl: [SPL.H - 4.905 * t * t, f.a, f.r, (cur.def.rock || 0.2) / 0.2] }), target: E.hd, depth: 'less', depthWrite: true, count: 6 }); };
+      // ((v139) the rock as it fell goes on being seen for uFade seconds after it has landed, ever fainter, over the ground that has taken its place: dry and pale it turned to wet, dark and cracked between two pictures. window.ROCK_FADE = 0: as before)
+      const fades = window.ROCK_FADE ?? 0.3, fadeOf = () => SPL.was && fades > 0 ? 1 - Math.max(0, L.time - SPL.t0) / fades : 0;
+      SPL.rock = U => { const w = SPL.fall ? 1 : Math.min(fadeOf(), 0.999), f = SPL.fall || (w > 0 ? SPL.was : null); if (!f) { SPL.was = null; return; } const t = w < 1 ? Math.sqrt(2 * SPL.H / 9.81) : Math.min(L.time - f.t, Math.sqrt(2 * SPL.H / 9.81)), T = window.LookMats && LookMats.tiles, u = cfg.unit || 1;
+        E.draw({ p: SPL.pR, U: Object.assign({}, U, { uRkT: L.rockU, uAlb: L.alb, uRkC: rockC(1), uSpM: SPL.m, uMRk: T ? T[stoneOf()] : L.rockU, uMt: [T && K.mat > 0.5 ? 1 : 0, K.matC, LookMats.stones[stoneOf()] * K.matR, u], uSp: [SPL.x, SPL.z, SPL.R, SPL.U], uFl: [SPL.H - 4.905 * t * t, f.a, f.r, (cur.def.rock || 0.2) / 0.2], uFade: w < 1 ? w * w * (3 - 2 * w) : 1 }), target: E.hd, depth: 'less', depthWrite: w >= 1, blend: w < 1 ? 'premul' : undefined, count: 6 }); };
       SPL.draw = (U, G, n) => { const V = Object.assign({}, U, { uG: G, uSpM: SPL.m, uSpS: SPL.ms, uState: L.state.a, uSimB: L.simB, uSp: [SPL.x, SPL.z, SPL.R, SPL.U], uSq: [L.time - SPL.t0, SPL.sd, SPL.a || 0, SPL.log || 0], uShutter: K.dropShutter, uDropA: K.dropA * K.spC }), o = { target: E.hd, depth: 'less', blend: 'premul' };
         const wall = (jet, ck, c) => { const u = Object.assign({}, V, { uJet: jet, uCk: ck, uAl: 0, uDf: [window.PLAY.cam.dist, cur.def.dof || 0] }); E.draw(Object.assign({ p: SPL.pS, U: u, count: n || c }, o)); E.draw({ p: SPL.pS, U: Object.assign({}, u, { uAl: 1 }), count: n || c, target: E.hd, depth: 'less', blend: 'dist' }); }, hk = E.H / 1384, ml = K.light ? K.milkL : 1;
         wall(0, [30 * hk, 0, ml, 0.4], 6 * SPL.NA * SPL.NT); wall(1, [40 * hk, 1, ml, 0.4], 6 * SPL.JR * SPL.JA);
@@ -4074,7 +4076,7 @@ void main(){ ${QUAD}
       // the first rock of a scene stopped the picture for up to half a second while the graphics programs for all this were made: they are made with the scene's first picture, out of sight
       SPL.warm = (U, G) => { SPL.ready = true; const a = spA(); E.pass(SPL.pM, Object.assign({ uState: L.state.a, uSimB: L.simB, uAir: L.air ? L.air.a : L.simB, uAo: L.air ? 1 : 0 }, a), SPL.m); L.rockShape(0, 0, 1, 0); L.splashWarm(SPL.m);
         if (SPL.pW) E.pass(SPL.pW, Object.assign({ uWv: S.wv.a, uState: L.state.a, uSimB: L.simB, uSpM: SPL.m, uSN: [SW, SH], uSpK: 0 }, a), S.wv.b);
-        SPL.fall = { t: L.time, r: 1e-4, a: 1e-4 }; SPL.H = 0; SPL.rock(U); SPL.fall = null; SPL.draw(U, G, 6); }; }
+        SPL.fall = { t: L.time, r: 1e-4, a: 1e-4 }; SPL.H = 0; SPL.rock(U); SPL.fall = null; const t0 = SPL.t0; SPL.t0 = L.time - 0.5 * fades; SPL.was = { r: 1e-4, a: 1e-4 }; SPL.rock(U); SPL.was = null; SPL.t0 = t0; SPL.draw(U, G, 6); }; }
     L.onGrow = ops => { for (const o of ops) if (o[0] === 'p' || o[0] === 'd' && o[4] < 0) S.stir(o[1], o[2], o[3], Math.abs(o[4])); }; // ((v138) what falls into the water, or is dug under it, clouds it)
     // ---- ((v138) earth on the move. What Pile heaps up falls from the hand: grains and clods drop a forearm's height onto the heap as it grows, hop, and roll a little way down its side; round a hole that is
     // being dug, crumbs of its rim roll in. GRN.h keeps what was let go in the last second and a half, a column for each picture: x, z, the tool's radius, when; its number, how many, 1 Pile or 2 Dig. Where
@@ -4500,7 +4502,7 @@ void main(){ vec3 rd=sRay(gl_FragCoord.xy); float r=vP.x, L=vP.y/r; vec4 qi=vec4
       if (lfU) E.draw({ p: pLf, U: { ...lfU, uLph: 0 }, target: hiW ? [E.hdr, HI.ax] : E.hdr, depth: 'less', depthWrite: false, blend: 'premul', count: 6 * LFN }); // ((v98b); (v129) laid over the water by how much of each dot they cover: their edges were staircases)
       if (K.bub > 0 && !(K.dbg & 64) && !uwFull()) E.draw({ p: pBub, U: Object.assign({ uAir: L.airTex(), uBubC: K.bubC, uBubF: K.bubF, uBubS: K.bubS, uBubQ: K.bubQ, uBubM: K.bubM, uBub: S.bub.a, uState: wDr, uSimB: L.simB, uBW: BW, uRMin: K.bubRMin, uBubA: K.bubA, uRip: S.rip ? S.rip.a : wavOn ? S.wv.a : rip0, uRipN: S.rip && K.rip > 0 ? 1 : wavOn ? K.wv : 0 }, U, WHT), target: hiW ? [E.hdr, HI.ax] : E.hdr, depth: 'less', blend: 'premul', count: 6 * BW * BH }); // ((v72) the floating bubbles; SIMPLE_K.dbg 64 hides them)
       if (GRN) GRN.draw(U, E.hdr);
-      if (SPL && SPL.fall) SPL.rock(U); const spOn = SPL && SPL.live(), prOn = POR && POR.live(); // ((v103))
+      if (SPL) SPL.rock(U); const spOn = SPL && SPL.live(), prOn = POR && POR.live(); // ((v103))
       const P = cur.P, src = !uwFull() && P && P.simpleSrc && P.simpleSrc();
       if (src && !(K.dbg & 2)) {
         const hw = Math.ceil(W / 2), hh = Math.ceil(H / 2);
