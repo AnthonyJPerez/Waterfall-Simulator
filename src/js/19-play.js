@@ -501,7 +501,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // x and z and the surface height) is read back, as the sound's read-out is, and each goal tested on it. A goal met
   // stays met (ED.goals, saved with the ground). No timers to beat, no failing. Only the Small creek has goals.
   //   pool: a connected patch of blocks each at least pool.depth deep and slower than pool.speed (|q| / depth), of at
-  //     least pool.area m2, held for pool.hold s without a break
+  //     least pool.area m2, held for pool.hold s without a break. pool.own: where the untouched creek has such a pool
+  //     itself (up to 33 cm deep, above the first lip), only water that stands clearly deeper than it did counts
   //   split: in each cross-section of the channel (a column of blocks across it, within the channel's half-width plus
   //     split.margin of its centre line), the wet runs of blocks (depth >= split.wet) between dry or emergent blocks
   //     (depth < split.wet) are threads; two threads each carrying at least split.share of the section's downstream
@@ -520,7 +521,7 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     // (v64: after any change to the ground the goals wait C.settle s of simulated time, and count their holds afresh, so water
     // spilling off a mound just raised, or into a hollow just dug, is not taken for a fall or a pool)
     const C = { every: 0.25, smooth: 1, settle: 3,
-      pool: { depth: 0.30, speed: 0.2, area: 0.25, hold: 20 },
+      pool: { depth: 0.30, speed: 0.2, area: 0.25, hold: 20, own: [{ x: [0, 1.6], z: [2.3, 3.6], depth: 0.41 }] },
       split: { wet: 0.005, share: 0.15, gap: 0.15, len: 0.8, margin: 0.45, hold: 2 },
       fall: { q: 0.002, drop: 0.15, away: 0.4, flow: 2.1, hold: 5, native: [] } };
     const IDS = ['pool', 'split', 'fall'], NAMES = ['Hold a pool', 'Split the stream', 'Make a waterfall of your own'];
@@ -537,7 +538,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       o = o || {};
       // pool: largest connected patch of deep slow water
       const P = C.pool, mk = new Uint8Array(N), seen = new Uint8Array(N), st = [];
-      for (let n = 0; n < N; n++) { const d = a[n * 4]; mk[n] = d >= P.depth && Math.hypot(a[n * 4 + 1], a[n * 4 + 2]) < P.speed * d ? 1 : 0; }
+      const need = n => { const x = (n % GW + 0.5) * cx, z = (((n / GW) | 0) + 0.5) * cz; for (const o of P.own) if (x > o.x[0] && x < o.x[1] && z > o.z[0] && z < o.z[1]) return o.depth; return P.depth; };
+      for (let n = 0; n < N; n++) { const d = a[n * 4]; mk[n] = d >= P.depth && d >= need(n) && Math.hypot(a[n * 4 + 1], a[n * 4 + 2]) < P.speed * d ? 1 : 0; }
       for (let n = 0; n < N; n++) if (mk[n] && !seen[n]) { let c = 0; st.push(n); seen[n] = 1;
         while (st.length) { const m = st.pop(); c++; const i = m % GW, j = (m / GW) | 0;
           for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= GW || jj >= GH) continue; const o = jj * GW + ii; if (mk[o] && !seen[o]) { seen[o] = 1; st.push(o); } } }
