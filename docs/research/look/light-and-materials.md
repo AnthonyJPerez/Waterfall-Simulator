@@ -529,6 +529,24 @@ millimetres of water looked like a failed waterfall. Film [4163900](https://www.
   `SLAB_LEAF`, `PEBBLE`), taken from the container's; its ground is the same as before in all but 0.04 % of the cells. Elsewhere the ground uses `E.GLSL_SAME`, which gives the same on every chip.
 - **The table is dry past the water's map.** Read past its edge, a map gives its last cell on and on: a few wet cells became stripes to the edge of the picture.
 
+### Loose slabs, not one stepped block (v133)
+
+Beside film 4163900 the four slabs still read as one block with steps. What made the difference, in this order:
+
+- **Slabs that differ less in size and lie askew.** Each was two thirds as wide as the one below, which is what a carved cone does. Now they measure 26, 21, 16 and 10 cm across, each pushed another way.
+- **A gap at a slab's foot.** Slabs that were laid on each other touch at a few places only; in between, the eye sees black. Drawn at one height all the way round it looks like a line of glue. It has to open
+  and close along the edge, up to 1 cm high, with a sharp upper border, and shut for about a third of the way.
+- **Leaves broken off, not painted.** Streaks of light and dark along the slate looked like wood. In the film its colour hardly changes; what one sees are leaves 2 to 6 mm thick, each broken off at its own line,
+  in chips a few centimetres long. `leaves()` gives every leaf its own chips; where the leaf above stands farther out, its edge shades the one below. The six leaves in the map of heights are farther apart too (up to 1.5 cm).
+- **Upright bars** came from the painted map: on an upright face each step of the grid draws its own bar. The map holds one tone for a slab now, everything finer is worked out dot by dot.
+- **Which way a side looks.** A grid of heights seen from above knows an upright side as one step from cell to cell; its light came out in upright bars, like the grain of wood, most of all at the corners. The scene now says itself which way
+  its upright sides look (`OWN_FACE`, `faceN`): out from the slab's edge, drawn in at the foot, with a rounded lip, and uneven with the height as well as along the edge. What changes along the edge only draws bars again.
+- **Chips twice as wide as high, in three sizes,** each with an edge that catches light, and little of the photo scan's dark veins (`LAYERED` 0.2): the film's slate is plain grey. More ochre than a trace turns it into wood.
+- **The film of water on the sides mirrors a room,** a bright window beside dark shelves, and its ripples run down the face: seen along the face that was pale upright grain again. With flatter ripples and fainter threads in this scene
+  (`wfm` [0.0015, 0.03, 0.6, 0.3] for [.., 2.5, 1]) a soft sheen is left. Found by taking the water's surface away (`dbg` 1): the bars went with it.
+- **Light.** With the sun behind the stack every side that is seen lay in shade. Standing more to the side of the window ([-0.45, 0.55, -0.7]) it lights the tops and the right sides; right in front it turned the slate golden, like wood.
+- **Closer and lower.** The film is taken from half a metre. The fountain fills the width of an upright phone now; before, half of the picture was table.
+
 ## Bedrock worn smooth (v122)
 
 Rock slide after clip 128640, the film it was always judged by. The owner's words on the old one: "looks completely fake". What the clip has and ours had not:
@@ -710,13 +728,37 @@ Springs in the volcanic country of Oregon are the model: pale sand, water so cle
   nothing looks dyed.
 - **The water has to be seen leaving.** The lip was two stones just under the surface, and the spring crept over them as a grey film. Now the two stand 15 cm apart and out of the water: 1.5 L/s runs through 3 cm deep (weir: 1.7 x width x depth^1.5) and falls 13 cm.
 
+### A cobble riffle is glitter, not foam (v133)
+
+The owner's photo of a cobble riffle looks white from afar. At full size there is little foam in it: thousands of small steep faces of rough water flash in a sun that stands ahead of the viewer, 46 degrees high, and the rest mirrors blue sky. White, grey and clear
+water take 16, 39 and 44 % of its middle and 38, 42 and 20 % lower down.
+
+- 1.6 times the flow, or more light on the white, changed our riffle by less than one part in a hundred. A steeper, stonier bed and a sun ahead did: ribs of 10 cm every 1.25 m with stones standing on them, and the sun at [-0.62, 0.72, 0.31].
+- With the sun ahead the stones show their dark side, as in the photo, and the wet ones shine.
+- **A still pool has no rows of waves.** With the sun low ahead, white stripes half a metre long lay on the calm water in front, over sand and stones alike. They looked like shade between trunks or a mirrored sky; taken
+  away one at a time (mirror 0, plants moved, glint 14 to 4), only `spk: 0` ended them: the sun's flashes are read from small waves that stand in rows across the current, four times as long as wide. Where the current is
+  slower than 10 to 40 cm a second those waves now come from every side (`spkI`; `[-1, 0]`: rows everywhere, as before).
+- **Ripples of one size draw grains of rice.** With one size of ripple the flashes on the calm pool were flecks of nearly one length, evenly strewn. The photo's pool has long lenses beside single points, dense in one place and none
+  in the next. Two sizes of ripple, one turned against the other, stronger and weaker over patches seven waves wide, do that.
+- **Look at a pool from where the sun is mirrored,** 46 degrees down and towards the sun: that is where such faults show.
+
+### Forest creek stands in open shade (v133)
+
+On the owner's film of the creek between ferns hardly any sun reaches the ground. Steep water is 120, 140, 126, wet stones are brown and grey, and nothing is blue but the white in the front drop (124, 130, 134).
+
+- Ours had a sun of full strength in patches and a shade as blue as clear sky (`ambT` [0.86, 1, 1.3]). Blue shade on wet stone and on the bed makes the water blue. With a nearly grey shade ([1, 1, 1.05]) and less sun (`sunK` 0.8 for 1.12) the water is that of the film.
+- The hillside is thick with sword fern there, one plant beside the next, so that little soil shows. 49 more ferns, and fallen leaves that are smaller and mostly brown.
+- A pale boulder that stood on the bank's edge filled a sixth of the first view. A stone before the eye must be small and low, or it is what the picture is about.
+
 ### Straight dark bars on wet rock (v132)
 
 Under Rock slide's back slab dark wet streaks stood side by side like the teeth of a comb, 70 dots high and evenly spaced. How high the water has wetted a place is kept for each cell of the water's grid, seen from above. An upright face stands over a
 single row of cells, so each cell drew its own level as one straight bar down the face. On faces steeper than about 60 degrees the place that is looked up now wanders by up to two cells with the height (`gStp` in `sWet`), and the bars are uneven stains, as
 on film 128640's wet wall.
 The first version of this wandering used four of the common noises and made the ground's shader 2.7 % longer in every scene, which a PC pays for when a scene first opens. It now asks once for each size and gets both
-directions out of the same whole numbers (`nI3b` in `E.GLSL_WHOLE`), and so do the ragged edges of wet rock (`nI3`). Three quarters of the ground's shader, written out in full, is random numbers of the older kind.
+directions out of the same whole numbers (`nI3b` in `E.GLSL_WHOLE`), and so do the ragged edges of wet rock (`nI3`). Three quarters of the ground's shader, written out in full, was random numbers of the older kind.
+Since v133 all of the ground's patterns come from whole numbers, and its text is a third to a half shorter. On a PC with an empty browser profile that made Garden falls stand after 10.2 to 10.4 s in place of 11.8 to 12.2,
+Rock slide after 10.9 in place of 12.4, and turning the view 3 to 12 % cheaper in every scene that was timed but Desk fountain, whose crowded threads of falling water cost more.
 
 ## Worn gneiss with a notch: Rock slide's rock (v131)
 
