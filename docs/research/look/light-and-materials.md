@@ -940,6 +940,14 @@ What the film has and ours had not:
 - **When it is drawn:** at once when a scene opens, and again two seconds after dug or piled ground has come to rest. A phone draws it in eight strips, one a picture. The number of dots is that of the panorama before: 1024 x 1024 on a phone, 2048 x 2048 else.
 - `K.prb = 0`: the shared forest, as before.
 
+### Leaves on a bed lie where the water is slow (v138)
+
+- Spring pool's outflow had a yellow marble on its bed at high flow: sunken leaves painted wherever the soil's colour was brown, in the run too.
+- In a flume, leaves on the bed set off once the water right at the bed ran at 0.037 to 0.050 m/s, and lay longer behind a piece of wood ([de Brouwer and others 2017](https://www.joriseekhout.com/publications/2017-debrouwer-ecohyd/)). The solver knows the
+  speed averaged over the depth. By the usual logarithmic profile over fine gravel (roughness length 1 mm, a hand's breadth or two of water) that is two to three times the speed a centimetre above the bed, so about 0.1 m/s. Stones and roots hold leaves
+  beyond that, so they thin out from 0.1 m/s and are gone at 0.3, which is our reading, not a measurement (`K.litV`; `[0, 0]`: as before).
+- The speed is the solver's own, so behind a dam that slows the water the leaves are there again when the ground is next drawn.
+
 ### The next five, and what was left of the first (v137)
 
 - **A wood is many thin trunks, not a few broad ones.** Behind Rock shoals, Garden falls and Small creek stood trunks 30 to 60 cm thick, 2 to 6 m from the eye: smooth boards of one tone, with leaves the size of a hand before them. In film
