@@ -212,7 +212,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
     L = Landscape({ fluxDamp: 0.999, mann: 0.03, momN: 2, domain: [4, 3], terrRes: lo ? [1024, 768] : [2048, 1536], simRes: [480, 360], dt: 0.0018, springs: { at: [[1.45, 1.28], [1.98, 1.72], [1.32, 1.82]], r: 0.05, z: 0.55, size: [1.7, 1.3, 1], q: 0.0015 }, glsl }); // (springs: where the vents are, ventP above, their radius, the water over them, how much wider the sand boils (for its looks) and their flow in m^3/s at the normal setting)
     L.simulate(window.WARM ?? 10, 0.0018);
     // ((v139) falling water here too, see the gravel stream: the outflow falls 13 cm between its two stones. window.FALLS_ALL = 0: as before, none)
-    POURCFG = () => ({ impactV: [0.7, 2.2, 1.2], res: window.LOWRES ? [128, 128] : [384, 384], emitBox: [0.2, 0.2, 3.8, 2.8], defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.0 },
+    POURCFG = () => ({ impactV: [0.7, 2.2, 1.2], res: window.LOWRES ? [96, 64] : [384, 384] /* ((v140) 800 to 2,700 drops are in the air here; a phone looked after 16,384 places) */, emitBox: [0.2, 0.2, 3.8, 2.8], defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.0 },
       look: { fluidR: 0.006, dropA: 0.3 } });
     P = window.NOPART || window.FALLS_ALL === 0 ? null : Pour(L, POURCFG());
     window.LIVE_SCENE = { L, P };
