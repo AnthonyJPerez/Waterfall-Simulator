@@ -1202,3 +1202,13 @@ Every scene's first view was laid beside its film, and the worst parts were cure
 - **The rule.** For each wave c is how far the depth lies past its focus. Its lines lose strength by 1 + c², and the whole net's contrast by the root of 1 plus the sum of c² over the waves (`cauF` 1; 0 is as before). Shallow water keeps its net: there no wave has reached its focus.
 - **Measured** on Rock slide's pool, share of the mean in bands of 0.7, 2 and 6 dots: 0.105, 0.108, 0.085 in 139; film 0.089, 0.071, 0.053.
 
+### Moss is a pelt of shoots (v140)
+
+- **What was wrong.** Seen near, moss was a picture laid over the stone: smeared on steep sides, with a smooth outline. On film (mossy boulders beside a trickle, pexels.com/video/2774017) it is a pelt: shoots of about half a centimetre that stand up a little and hang down the slope, nearly black
+  between them, and a furry rim against whatever lies behind.
+- **What is drawn.** Up to 15 shoots on each square centimetre that the ground's colour says is moss, by the same rules as the ground itself (steepness, clumps, no moss where water stands). Near by each is a kite of four corners, 5 mm long and 1 mm wide, farther off one triangle; its foot is a tenth as bright as
+  its tip. It leans down the slope, sideways at random, and with its neighbours (tufts of 2 to 4 cm). Most are dark olive, one in six young and yellow-green, one in sixty dead. They thin out where a shoot is smaller than a dot and are gone where a dot of the picture is larger than 2.4 mm. There the painted moss
+  stands alone, as before, and near by it is darkened by half, since it lies in the pelt's shade.
+- **What it was checked against.** The film's moss in shade: middle tone 64, 69, 52 of 255, spread 0.63 of the mean; ours 49, 62, 38 and 0.59. In light: 88, 88, 57 against 74, 83, 40. (`K.mosS`: shoots on a square centimetre, metres a dot from which on they thin out and are gone, length. First number 0: none, as before.)
+- **What did not work.** Wide flat triangles look like confetti, large ones from near like chopped straw. A dark foot matters more than the shape. Shoots thinned out one by one towards the rim leave lone dark feet on the bare stone, which look like pepper: the rim is ragged by whole tufts.
+
