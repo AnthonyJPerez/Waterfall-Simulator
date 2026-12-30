@@ -1233,3 +1233,16 @@ Every scene's first view was laid beside its film, and the worst parts were cure
 - **What was wrong.** With the low sun ahead, cream sheets a hand wide lay on Dribbly stream's calm pool. They were the sun's own mirror image: drawn as a gloss, four times as wide as the sun is and with long tails, and the sun is so bright that even a hundredth of it is white.
 - **The rule.** Water deeper than a film mirrors the sun as a disc half a degree wide, or as wide as the drawn slope changes from one dot of the picture to the next, with an end to it (`sunS`; first number 0: the gloss, as before). On the pool it breaks up into short bent lines along the ripples, as low sun does on
   a forest pool. Thin films on rock keep their gloss.
+
+### Rock slide's sun stands behind the fall (v140)
+
+- **What was wrong.** The sun stood behind the viewer. From there no wave on the pool can mirror it: a slope of about 1 would be needed, and ripples have 0.1 to 0.3. So the pool had no glint at all, while in film 128640 they are the first thing one sees. A sun from the front also flattens rock.
+- **What it is now.** Sun from behind the fall and high (`sun` [-0.52, 0.84, 0.10]), where slopes of 0.3 are enough: glints lie thickest at the fall's foot, where the ripples are steepest, and thin out towards the viewer. The slabs' relief shows, and the hollow under the big slab is as dark as in the film. More of
+  what is seen lies in shade then, so the sky's light is stronger (`ambK` 4 in place of 1.9) and the sun a little weaker (`sunK` 1.05 in place of 1.35).
+- **The near slab** lies flat, full in that sun, and was one pale sheet (197, 187, 171 of 255; film 168, 158, 144 with a spread from 82 to 199). It is greyed unevenly now, in soft streaks along its layers and with a grain of millimetres. Spots a finger wide came first and looked like a leopard's.
+
+### Rock that stands in a pool has a skin of algae (v140)
+
+- **What was wrong.** In Garden falls a pale column stood in the dark pool under the cream block. Drawn without its water surface the picture showed what it was: the block's own sunlit side, as clean and bright under water as above it.
+- **The rule.** Rock that is under water all year wears a brown-green skin of algae and silt up to the waterline, about 0.4 of the clean stone's light. The rust-red stones had it from their colour, the cream ones did not.
+- **A trap.** The first try changed nothing and was given up, since its rule left out everything upstream of 3.7 m, and the block's face stands at 3.6 m. When a change shows nothing, look at a picture that must show it.

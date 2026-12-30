@@ -320,6 +320,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   if(pb0<0.5) peb=mix(vec3(0.225,0.212,0.180),peb*(0.75+0.6*pu),0.4); else peb*=0.75+0.6*pu; // (the gravel's single stones come from a scan of river gravel, laid over this)
   peb*=(0.72+0.5*fbm(x*mix(23.,11.,pb0)+pi0*40.,4))*(0.92+0.16*noise(x*150.))*mix(1.,0.42,pe0*(pb0>0.5 ? 0.8 : 1.)); peb*=vec3(1.,0.99,0.93);
   float isPool=smoothstep(0.03,-0.05,p.y)*step(3.7,x.x)*(1.-onB)*smoothstep(0.07,0.03,p.y-pbH); // (what stands out of the gravel is rock: low blocks had cobbles painted on their tops)
+  slab*=mix(vec3(1.),vec3(0.40,0.38,0.29)*(0.75+0.5*noise(x*31.)),smoothstep(0.005,-0.035,p.y+0.02*(noise(x*17.+3.)-0.5))); // ((v140) rock that stands in a pool all year wears a brown skin of algae up to the waterline: a cream block's foot shone up through the dark water as a pale column)
   vec3 a=mix(slab,peb,isPool);
   // garden ground: mulch and ground cover, plus moss creeping on boulders
   vec3 ground=gardenGround(x);

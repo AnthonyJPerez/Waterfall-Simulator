@@ -170,6 +170,8 @@ vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*180.
   // ((v139) the lip of a slab is broken off in pieces, each with a flat face of its own: as the bend of a smooth surface it looked like dough)
   gCk=cracks(q.xz,n); float lp=gCk.y, bk=1.; if(lp>0.01) lp*=smoothstep(0.25,0.55,nI(vec2(lo*2.3,l.x*3.)+31.)); if(lp>0.01){ float cp; vec4 K1=pieces(q,l.x,n,vec3(-0.649,0.719,-0.250),vec2(7.,15.),17.,0.004+px,cp); dn=mix(dn,dn*0.7+1.15*K1.xyz,lp); bk=(1.+0.5*lp*(K1.w-0.5))*(1.-0.7*lp*cp); }
   float tone=1.; if(st>0.) tone+=0.9*st*(0.6*nI3(q*2.1+3.)+0.4*nI3(q*5.3+vec3(0.,2.,0.))-0.5);
+  // ((v140) the near slab lies flat under the sky and full in the sun: rain, dust and lichen have greyed it, in soft streaks along its layers, with crystals of a few millimetres (128640: 168, 158, 144 with a spread from 82 to 199; clean like the rest it was one pale sheet)
+  float nr=smoothstep(4.2,4.9,q.x)*smoothstep(0.25,-0.10,q.z-(CZ-1.2+0.47*(q.x-4.15))); if(nr>0.){ vec3 w=vec3(l.x*5.,lo*1.2,3.); tone*=1.-nr*(0.22+0.40*smoothstep(0.30,0.85,0.5*nI3(w*1.4+7.)+0.3*nI3(w*4.3+2.)+0.2*nI3(w*13.+4.))+0.34*(1.-smoothstep(0.002,0.006,px))*(nI3(q*131.+5.)-0.5)); }
   return vec4(mix(vec3(1.33,1.27,1.19),vec3(0.28,0.250,0.215),d)*max(1.+(0.62-0.2*st)*big,0.3)*(1.-0.22*m)*max(1.+(0.46*(c.x-0.5)+0.42*(e.x-0.5)+0.24*(b.x-0.5))*(1.-0.35*st),0.3)*tone*bk*(1.-0.75*pa),1.-0.8*d); }
 // ((v139) and there the top ends in an edge: up to a broken line it looks up, past it it looks out. The grid of heights only knows a bend a hand wide)
 #define OWN_FACE
