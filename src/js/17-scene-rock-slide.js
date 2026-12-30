@@ -129,18 +129,20 @@ float dashes(vec3 q){ vec2 l=layers(q); float a=noise(vec2(l.x*30.,l.y*6.5)), b=
 // y: how near the slab's broken lip is, a hand's width on the side that stands higher
 vec2 crk(float e, float v, float w, float s){ float lp=smoothstep(-w-0.02,-0.3*w,e)*(1.-smoothstep(0.08,0.16,e)); if(abs(e)>w+0.02) return vec2(0.,lp); float g=w*smoothstep(0.24,0.58,noise(vec2(v*1.9,s))); if(g<0.001) return vec2(0.,lp);
   e+=0.014*(noise(vec2(v*17.,s+3.))-0.5)+0.007*(noise(vec2(v*43.,s+5.))-0.5)+0.004*(noise(vec2(v*97.,s+7.))-0.5); return vec2(1.-smoothstep(g*0.3,g,abs(e)),lp); }
-vec2 cracks(vec2 p){ vec2 c=vec2(0.); float x=p.x, eL=edL(p), eR=edR(p), e, t; vec2 q;
-  if(max(eL,eR)<=0.) return c;
-  if(eL>eR){ float u=eL, v=p.y-2.9, a=2.72+0.16*v-x, b=3.62+0.55*v-x, d=1.35+0.35*v-x; vec2 l=line(p,vec2(3.02,3.12),0.42), m=line(p,vec2(2.95,3.75),0.70); bool nl=abs(l.x)<0.16&&l.y>-0.1&&l.y<1.5, nm=abs(m.x)<0.14&&m.y>-0.1&&m.y<2.;
-    if(min(abs(a),min(abs(b),abs(d)))<0.26){ float w2=0.09*(crank(p.y*2.3,2.)-0.5)+0.04*(crank(p.y*7.7,3.)-0.5)+0.04*(fbm(p*1.3+2.,2)-0.5);
-      t=smoothstep(0.02,0.25,u)*smoothstep(2.0,1.5,v); c=max(c,crk(a+w2+0.050,v,0.055,5.3)*t); t=smoothstep(0.35,0.65,v); c=max(c,crk(b+1.2*w2+0.040,v,0.045,3.1)*t); t=smoothstep(0.02,0.35,u); c=max(c,crk(d+1.4*w2+0.058,v,0.063,7.9)*t); }
-    if(nl) c=max(c,crk(l.x+0.13*(crank(l.y*2.7,9.)-0.5)+0.03*(crank(l.y*8.,10.)-0.5),l.y,0.045,9.1)*smoothstep(-0.1,0.1,l.y)*smoothstep(1.5,1.2,l.y));
-    if(nm) c=max(c,crk(m.x+0.12*(crank(m.y*3.1,11.)-0.5)+0.03*(crank(m.y*9.,12.)-0.5),m.y,0.030,12.1)*smoothstep(-0.1,0.05,m.y)*smoothstep(2.0,1.5,m.y));
-  } else { float u=eR, a=u-0.40-0.16*(x-3.), b=u-0.86-0.30*(x-2.7), d=2.25-0.35*u-x, wob=0.; bool n3=min(abs(a),min(abs(b),abs(d)))<0.31, n1=x>4.2&&abs(u-0.42)<0.28; if(n3||n1) wob=0.10*(fbm(p*1.3+2.,2)-0.5); // (n3, n1: near enough for one of them to matter; the noise is asked only there)
-    if(x<4.22+0.32*u){ e=b; t=d; if(n3){ e=a+0.10*(crank(x*2.6,1.)-0.5)+wob; c=max(c,crk(e+0.062,x,0.068,1.3)); e=b+0.14*(crank(x*2.1,4.)-0.5)+wob; c=max(c,crk(e+0.070,x,0.075,4.7)); t=d+0.16*(crank(u*2.3,6.)-0.5)+wob; c=max(c,crk(t+0.050,u,0.055,6.1)); }
-      q=line(p,vec2(2.7,1.30),0.70); if(abs(q.x)<0.13) c=max(c,crk(q.x+0.10*(crank(q.y*3.,16.)-0.5),q.y,0.041,16.1)*smoothstep(-0.5,0.,q.y)); q=line(p,vec2(3.35,1.0),1.05); if(abs(q.x)<0.13) c=max(c,crk(q.x+0.12*(crank(q.y*2.6,17.)-0.5),q.y,0.033,17.1)*smoothstep(-0.6,-0.2,q.y)*smoothstep(1.2,0.8,q.y)*step(0.,e+0.07)*step(t,0.) /* (only between the two wide ones: three blocks don't break in one line) */); if(max(c.x,c.y)>0.) c*=1.-smoothstep(-0.10,0.12,x-4.02-0.32*u+0.14*(crank(u*3.1,19.)-0.5)); }
-    if(n1) c=max(c,crk(u-0.42+0.10*(crank(x*1.4,15.)-0.5)+wob*0.6,x,0.030,15.7)*smoothstep(4.2,4.5,x)); }
-  c.y*= eL>eR ? smoothstep(0.02,0.07,eL) : smoothstep(0.03,0.18,eR); return c; } // (beside the water the rock is worn smooth)
+vec2 cracks(vec2 p){ float x=p.x, eL=edL(p), eR=edR(p); if(max(eL,eR)<=0.) return vec2(0.);
+  /* ((v140) one crack after the other through the same lines: eleven copies of them, twice, made half of this shader and took a PC's compiler as long as all the rest. b: metres from the crack's straight line, near: from there on it can't matter, y: metres
+     along it for its bends (A, B: how far, how many a metre, seed) and z for its width, wb: its share of the coarse wobble, o: moves its middle, w: half its width, sd: seed, m: how much of it there is) */
+  bool lf=eL>eR; float u=lf ? eL : eR, v=p.y-2.9, e=0., t=0., fb=9.; vec2 c=vec2(0.);
+  for(int k=0;k<6;k++){ float b=9., near=0.31, y=x, z=x, wb=0.10, o=0., w=0.03, sd=1., m=1.; vec3 A=vec3(0.,1.,1.), B=vec3(0.,1.,1.);
+    if(lf){ if(k<3){ float j=1.+0.2*float(k); y=p.y; z=v; A=vec3(0.09*j,2.3,2.); B=vec3(0.04*j,7.7,3.); wb=0.04*j;
+        if(k==0){ b=2.72+0.16*v-x; o=0.050; w=0.055; sd=5.3; m=smoothstep(0.02,0.25,u)*(1.-smoothstep(1.5,2.0,v)); } else if(k==1){ b=3.62+0.55*v-x; o=0.040; w=0.045; sd=3.1; m=smoothstep(0.35,0.65,v); } else { b=1.35+0.35*v-x; o=0.058; w=0.063; sd=7.9; m=smoothstep(0.02,0.35,u); } }
+      else if(k<5){ vec2 l=k==3 ? line(p,vec2(3.02,3.12),0.42) : line(p,vec2(2.95,3.75),0.70); wb=0.; b=l.x; y=l.y; z=l.y; if(k==3){ near=0.16; A=vec3(0.13,2.7,9.); B=vec3(0.03,8.,10.); w=0.045; sd=9.1; m=smoothstep(-0.1,0.1,y)*(1.-smoothstep(1.2,1.5,y)); } else { near=0.14; A=vec3(0.12,3.1,11.); B=vec3(0.03,9.,12.); w=0.030; sd=12.1; m=smoothstep(-0.1,0.05,y)*(1.-smoothstep(1.5,2.0,y)); } } }
+    else if(k==5){ if(x>4.2){ b=u-0.42; near=0.28; A=vec3(0.10,1.4,15.); wb=0.06; sd=15.7; m=smoothstep(4.2,4.5,x); } }
+    else if(x<4.22+0.32*u){ if(k==0){ b=u-0.40-0.16*(x-3.); A=vec3(0.10,2.6,1.); o=0.062; w=0.068; sd=1.3; } else if(k==1){ b=u-0.86-0.30*(x-2.7); A=vec3(0.14,2.1,4.); o=0.070; w=0.075; sd=4.7; } else if(k==2){ b=2.25-0.35*u-x; y=u; z=u; A=vec3(0.16,2.3,6.); o=0.050; w=0.055; sd=6.1; }
+      else { vec2 q=k==3 ? line(p,vec2(2.7,1.30),0.70) : line(p,vec2(3.35,1.0),1.05); wb=0.; near=0.13; b=q.x; y=q.y; z=q.y; if(k==3){ A=vec3(0.10,3.,16.); w=0.041; sd=16.1; m=smoothstep(-0.5,0.,y); } else { A=vec3(0.12,2.6,17.); w=0.033; sd=17.1; m=smoothstep(-0.6,-0.2,y)*(1.-smoothstep(0.8,1.2,y))*step(0.,e+0.07)*step(t,0.); /* (only between the two wide ones: three blocks don't break in one line) */ } } }
+    if(abs(b)<near && m>0.){ if(fb>1. && wb>0.) fb=fbm(p*1.3+2.,2)-0.5; b+=A.x*(crank(y*A.y,A.z)-0.5)+wb*(wb>0. ? fb : 0.); if(B.x>0.) b+=B.x*(crank(y*B.y,B.z)-0.5); c=max(c,crk(b+o,z,w,sd)*m); }
+    if(k==1) e=b; if(k==2) t=b; if(k==4 && !lf && max(c.x,c.y)>0.) c*=1.-smoothstep(-0.10,0.12,x-4.02-0.32*u+0.14*(crank(u*3.1,19.)-0.5)); }
+  c.y*= lf ? smoothstep(0.02,0.07,eL) : smoothstep(0.03,0.18,eR); return c; } // (beside the water the rock is worn smooth)
 vec2 gCk=vec2(-1.); // (what layerLook found, for crackN)
 ${E.GLSL_WHOLE}
 ${CK.PIECES_GLSL}
@@ -184,7 +186,7 @@ float hollow(vec3 q){ float e=edL(q.xz); if(e<-0.10||e>0.24||q.x<3.4) return 0.;
 // map wide, and a line that is straight on the map ran up and down it from step to step: a row of teeth. 1: in the crack (e, v and w as in bankH and gape)
 float crackB(vec3 q){ if(q.x<4.15) return 0.; float u=edR(q.xz); if(u<0.8||u>1.6) return 0.; float e=u-1.15+0.12*(crank(q.x*1.7,18.)-0.5)+0.10*(fbm(q.xz*1.3+2.,2)-0.5)+0.034; if(abs(e)>0.06) return 0.;
   e+=0.012*(noise(vec2(q.x*17.,21.3))-0.5)+0.005*(noise(vec2(q.x*43.,23.3))-0.5); float g=0.040*smoothstep(0.24,0.58,noise(vec2(q.x*1.9,18.3)))*smoothstep(4.2,4.5,q.x); return g<0.001 ? 0. : smoothstep(g,g*0.72,abs(e)); }
-float crackN(vec3 q){ if(gCk.x<0.) gCk=cracks(q.xz); return max(crackB(q),gCk.x); }
+float crackN(vec3 q){ return max(crackB(q),max(gCk.x,0.)); }
 // the banks. x: height over 0, y: how far a crack gapes there (0 to 1)
 vec2 bankH(vec2 p){
   float x=p.x, wob=0.10*(fbm(p*1.3+2.,2)-0.5), c=0., h, eL=edL(p), eR=edR(p);

@@ -787,6 +787,8 @@ vec3 whiteLight(vec3 P, vec3 nb, vec3 n){ vec3 r=vec3(0.); float l=length(nb.xz)
     r+=k*f*sh*(AMB0+SUN0*su); gGL+=vec4(k*ga*(0.7*AMB0*uLt.y+SUN0*uLt.x*su),1.)*(1.-f)*sh;
     w0=w1; w1*=2.7; }
   return r*0.65*l*uWhL; }
+// the ground's height beside p: left, right, before, behind. ((v140) far: the same at distance f, if n is 8, not 4. One look in a loop: written out twelve times, with all of a scene's land beyond the plot in each, Ledge falls' ground took twice as long to compile)
+vec4 sBf4(vec2 p, vec2 e, vec2 f, int n, out vec4 far){ vec4 r=vec4(0.); far=vec4(0.); for(int i=0;i<n;i++){ float s=(i&1)==0 ? -1. : 1.; vec2 d=i<4 ? e : f; vec4 h=sBfW(p+s*((i&2)==0 ? vec2(d.x,0.) : vec2(0.,d.y)))*vec4(equal(ivec4(i&3),ivec4(0,1,2,3))); if(i<4) r+=h; else far+=h; } return r; }
 void main(){
   vec3 P=vec3(vQ.x,vP.y,vQ.y); vec3 V=vP-uEye; float t=length(V); vec3 rd=V/t;
   vec2 uv=P.xz/uDomain;
@@ -796,10 +798,10 @@ void main(){
   // ground, the fine slope on moderate slopes (the stone's own small edges, not the mesh's facets) and the smooth slope
   // on steep faces
   float pxw=t*uFov/uRes.y; vec2 cw=uDomain/uGridN, e=clamp(vec2(pxw),uDomain/uTerrN,0.5*cw);
-${/FLAT_OUT/.test(cfg.glsl) ? `  if(outDist(P.xz)>FLAT_FROM.x){ vec2 k=vec2(FLAT_FROM.y,0.); float a=sBfW(P.xz-k.xy), b=sBfW(P.xz+k.xy), c=sBfW(P.xz-k.yx), d=sBfW(P.xz+k.yx); gPo=P.xz; gPl=vec4(0.25*(a+b+c+d),vec2(b-a,d-c)/(2.*k.x),1.); }
-` : ''}  float h0=sBfW(P.xz-vec2(e.x,0.)), h1=sBfW(P.xz+vec2(e.x,0.)), h2=sBfW(P.xz-vec2(0.,e.y)), h3=sBfW(P.xz+vec2(0.,e.y));
-  vec3 nh=normalize(vec3((h0-h1)/(2.*e.x),1.,(h2-h3)/(2.*e.y)));
-  vec2 E2=1.5*cw; vec3 nb=normalize(vec3((sBfW(P.xz-vec2(E2.x,0.))-sBfW(P.xz+vec2(E2.x,0.)))/(2.*E2.x),1.,(sBfW(P.xz-vec2(0.,E2.y))-sBfW(P.xz+vec2(0.,E2.y)))/(2.*E2.y)));
+  vec4 h4, f4; vec2 E2=1.5*cw;
+${/FLAT_OUT/.test(cfg.glsl) ? `  if(outDist(P.xz)>FLAT_FROM.x){ vec2 k=vec2(FLAT_FROM.y,0.); h4=sBf4(P.xz,k.xx,k.xx,4,f4); gPo=P.xz; gPl=vec4(0.25*(h4.x+h4.y+h4.z+h4.w),(h4.yw-h4.xz)/(2.*k.x),1.); }
+` : ''}  h4=sBf4(P.xz,e,E2,8,f4); vec3 nh=normalize(vec3((h4.x-h4.y)/(2.*e.x),1.,(h4.z-h4.w)/(2.*e.y)));
+  vec3 nb=normalize(vec3((f4.x-f4.y)/(2.*E2.x),1.,(f4.z-f4.w)/(2.*E2.y)));
   // (on a steep face even that follows the height map's jagged outline of the stone: there the slope is the mean over
   // a ring of 8 looks 3 water cells out, which follows the stone's shape)
   vec3 n1=nb; bool side=uMat4.y>0.5; if(nb.y<0.85 || side){ vec2 gs=vec2(0.); float rr=3.*cw.x;
@@ -830,7 +832,7 @@ ${/FLAT_OUT/.test(cfg.glsl) ? `  if(outDist(P.xz)>FLAT_FROM.x){ vec2 k=vec2(FLAT
 #ifdef OUT_GROUND
   float oa=outDist(P.xz);
   if(oa>0.){ float w=smoothstep(0.,0.3,oa); vec2 e=vec2(0.04,0.);
-    vec3 no=normalize(vec3(sBfW(P.xz-e.xy)-sBfW(P.xz+e.xy),2.*e.x,sBfW(P.xz-e.yx)-sBfW(P.xz+e.yx)));
+    h4=sBf4(P.xz,e.xx,e.xx,4,f4); vec3 no=normalize(vec3(h4.x-h4.y,2.*e.x,h4.z-h4.w));
     ${/FLAT_OUT/.test(cfg.glsl) ? '{ vec2 ol=outLean(P.xz,oa); no=normalize(no-vec3(ol.x,0.,ol.y)); } ' : ''}n=normalize(mix(n,no,w)); nn.zw=mix(nn.zw,vec2(1.),w);
     vec4 oab=outAlbedo(P,oa); ab=mix(ab,vec4(sqrt(oab.rgb),oab.a),w); }
 #endif
@@ -892,7 +894,7 @@ ${/#define OUT_POND/.test(cfg.glsl) ? '  inP=1.-smoothstep(0.,OUT_POND,oa); // (
     float no=0.55*nI(P.xz*uMat.w*1.9+3.)+0.3*nI(P.xz*uMat.w*6.1)+0.15*nI(P.xz*uMat.w*17.), mt0=nb.y; /* ((v140) moss ends cushion by cushion: each of 1 to 4 cm is there or not as a whole, by how steep the stone is at its middle and by its own number. It ended all along one slope, a smooth line like the rim of a cut mat */
     if(uMosN>0.){ float nr=uMosN*(1.-smoothstep(0.004,0.009,pxw*uMat.w)); if(nr>0.){ vec2 w=P.xz*uMat.w+0.010*(nI3b(P*uMat.w*70.)-0.5)+0.005*(nI3b(P*uMat.w*190.+7.)-0.5), g=floor(w*42.), b=w; float bd=9., rn=0.5;
       for(int k=0;k<9;k++){ vec2 c=g+vec2(k%3-1,k/3-1); vec4 r=cell2(c*2.); vec2 q=(c+0.1+0.8*r.xy)/42.; float dq=dot(w-q,w-q)*(0.6+0.8*r.w); if(dq<bd){ bd=dq; b=q; rn=r.z; } }
-      vec2 o=b/uMat.w; float e=0.012/uMat.w, h0=sBfW(o-0.5*vec2(e,e)), gx=(sBfW(o+0.5*vec2(e,-e))-h0)/e, gz=(sBfW(o+0.5*vec2(-e,e))-h0)/e; mt0=mix(mt0,1./sqrt(1.+gx*gx+gz*gz)+0.30*(rn-0.6),nr); } }
+      vec2 o=b/uMat.w; float e=0.012/uMat.w, gx=0., gz=0.; for(int i=0;i<3;i++){ float h=sBfW(o+0.5*e*vec2(i==1 ? 1. : -1.,i==2 ? 1. : -1.))/e; gx+=i==0 ? -h : i==1 ? h : 0.; gz+=i==0 ? -h : i==2 ? h : 0.; } mt0=mix(mt0,1./sqrt(1.+gx*gx+gz*gz)+0.30*(rn-0.6),nr); } }
     float m=uMoss.x*smoothstep(0.62,0.9,mt0)*smoothstep(0.62-0.5*uMoss.x,0.82-0.5*uMoss.x,no)*(1.-gn)*mix(0.8,1.,br)*smoothstep(WTHR*3.,0.,texture(uState,uv).x*inP)*(1.-rkW);
     alb=mix(alb,vec3(0.050,0.088,0.018)*(0.6+0.8*nI(P.xz*uMat.w*3.3+9.)),uLogB.w>1.5 ? m*(1.-kW) : m); }
   if(matOn>0.5){
