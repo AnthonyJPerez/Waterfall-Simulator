@@ -1195,6 +1195,11 @@ Every scene's first view was laid beside its film, and the worst parts were cure
   (`JOINTS`, `gJnt`). The dry rock is a sixth darker (`gnd` 0.19).
 - **Failed first:** earth and moss painted by the distance from a joint ran down the upright sides as stripes, because one or two cells of the map are a whole side. They stay where the ground lies flat (n.y over 0.72 to 0.90).
 
+### Woods with leaves (v140)
+
+- Behind Rock shoals stood shrubs of a few pale poles with single leaves along them, and dead twigs paler than the bark. In film [5080650](https://www.pexels.com/video/5080650/) the wood's foot is green: leafy bushes that hide their stems, low plants under them, and trunks that show only above.
+  `bush` in the plant kit has thinner, dark stems and its leaves in five clumps with gaps between them; sixteen low plants stand along the wood's edge; dead twigs are as dark as the bark. 98,000 triangles in place of 77,000 on a phone.
+
 ### The net of light fades past its focus (v140)
 
 - **What was wrong.** The page's light net on the bed has six waves, and each bends the sun's light into a line at its own depth, its focus. Deeper than that the lines spread and cross, and what is left is an even glow. The page held every depth at its sharpest, so the floor of Rock slide's pool, 40 cm
