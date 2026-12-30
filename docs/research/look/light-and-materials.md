@@ -1228,3 +1228,8 @@ Every scene's first view was laid beside its film, and the worst parts were cure
   and rock stops them. From 3 cm a second on the water is rippled, from 12 cm a second fully. Water's own friction alone would let ripples of 2 cm run 0.9 m, of 3 cm more than 2 m. (`stR`: that way in metres, how steep the ripples are beside those of a fast current; second number 0: none.)
 - **Drawn waves leave the sun to the fine ones.** Where the finer flashes stand, the hooks of the six drawn waves go by the fourth power of what is left. A plain share was not enough: the sun is so bright that a third of a flash is still white.
 
+### The sun in calm water is half a degree wide (v140)
+
+- **What was wrong.** With the low sun ahead, cream sheets a hand wide lay on Dribbly stream's calm pool. They were the sun's own mirror image: drawn as a gloss, four times as wide as the sun is and with long tails, and the sun is so bright that even a hundredth of it is white.
+- **The rule.** Water deeper than a film mirrors the sun as a disc half a degree wide, or as wide as the drawn slope changes from one dot of the picture to the next, with an end to it (`sunS`; first number 0: the gloss, as before). On the pool it breaks up into short bent lines along the ripples, as low sun does on
+  a forest pool. Thin films on rock keep their gloss.
