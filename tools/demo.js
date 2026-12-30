@@ -28,6 +28,8 @@ function stage(s) {
   for (const e of s.acts || []) { if (soft && ground(e)) continue; const pts = e.at, n = pts.length; pts.forEach((p, i) => todo.push([e.t + (e.over || 0) * i / Math.max(1, n - 1), e, p])); }
   todo.sort((a, b) => a[0] - b[0]);
   const flow = t => { const [a, b, k] = at(s.flow, t); return a[1] + (b[1] - a[1]) * k; };
+  // (s.before: what lies there when the film starts, laid six seconds earlier so that it has settled)
+  window.LAY = () => { for (const e of s.before || []) { if (e.brush != null) PLAY.brush(e.brush); if (e.size) def.rock = e.size / 1.7; PLAY.stroke(e.tool, e.at.map(p => ground(e) ? p : [p[0], p[1], p[2] || true])); def.rock = rock; } };
   window.DEMO = { t: 0, flow,
     async step(dt) { const D = window.DEMO; while (todo.length && todo[0][0] <= D.t) { const [, e, p] = todo.shift(); if (e.brush != null) PLAY.brush(e.brush); if (e.size) def.rock = e.size / 1.7; PLAY.stroke(e.tool, [ground(e) ? p : [p[0], p[1], p[2] || true]]); def.rock = rock; }
       const h = held.find(e => D.t >= e.t && D.t < e.t + (e.over || 1)); if (h || on) hand(h || null, h && along(h.at, (D.t - h.t) / (h.over || 1)), dt);
@@ -44,7 +46,7 @@ function stage(s) {
   for (const name of names) { const s = SHOTS[name]; if (!s) throw new Error('no shot called ' + name + ': ' + Object.keys(SHOTS).join(', '));
     const t0 = Date.now(), c = await B.open({ html, scene: s.scene, w: W, h: H, fps: fps * steps, phone: has('phone'), play: opt('warm') ? { warm: +opt('warm'), warmChunk: 40 } : {} }), say = m => console.log(`${name}: ${((Date.now() - t0) / 1000).toFixed(0)} s, ${m}`);
     await c.eval(stage, s); const calm = +opt('calm', s.calm ?? 20); // (seconds of the first flow before the film starts, most of them without foam and drops, which are quick to come)
-    await c.eval(async ([f, sec]) => { PLAY.cur.L.flow = f; if (sec > 6) await PLAY.simOnly(sec - 6); for (let i = 0; i < 60 * Math.min(6, sec); i += 2) { PLAY.advance(1 / 30); await __T.quiet(); } }, [s.flow[0][1], calm]); say('the water has settled');
+    await c.eval(async ([f, sec]) => { PLAY.cur.L.flow = f; if (sec > 6) await PLAY.simOnly(sec - 6); window.LAY(); for (let i = 0; i < 60 * Math.min(6, sec); i += 2) { PLAY.advance(1 / 30); await __T.quiet(); } }, [s.flow[0][1], calm]); say('the water has settled');
     const N = Math.round(s.secs * fps), want = stills && new Set(stills.map(t => Math.min(N - 1, Math.round(t * fps)))), dir = path.join(out, name); let enc = null; if (!ff) fs.mkdirSync(dir, { recursive: true });
     if (ff) { enc = spawn(FF, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', String(fps), '-i', '-', '-c:v', 'libx264', '-crf', '18', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(out, name + '.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] }); }
     for (let i = 0; i < N; i++) { if (want && i > Math.max(...want)) break;
