@@ -1242,9 +1242,11 @@ Every scene's first view was laid beside its film, and the worst parts were cure
 ### Rock slide's sun stands behind the fall (v140)
 
 - **What was wrong.** The sun stood behind the viewer. From there no wave on the pool can mirror it: a slope of about 1 would be needed, and ripples have 0.1 to 0.3. So the pool had no glint at all, while in film 128640 they are the first thing one sees. A sun from the front also flattens rock.
-- **What it is now.** Sun from behind the fall and high (`sun` [-0.52, 0.84, 0.10]), where slopes of 0.3 are enough: glints lie thickest at the fall's foot, where the ripples are steepest, and thin out towards the viewer. The slabs' relief shows, and the hollow under the big slab is as dark as in the film. More of
-  what is seen lies in shade then, so the sky's light is stronger (`ambK` 4 in place of 1.9) and the sun a little weaker (`sunK` 1.05 in place of 1.35).
+- **What it is now.** Sun from behind the fall and high (`sun` [-0.49, 0.865, 0.06]), where slopes of 0.3 are enough: glints lie thickest at the fall's foot, where the ripples are steepest, and thin out towards the viewer. The slabs' relief shows, and the hollow under the big slab is as dark as in the film. More of
+  what is seen lies in shade then, so the sky's light is stronger (`ambK` 4.2 in place of 1.9) and the sun a little weaker (`sunK` 1.05 in place of 1.35).
 - **The near slab** lies flat, full in that sun, and was one pale sheet (197, 187, 171 of 255; film 168, 158, 144 with a spread from 82 to 199). It is greyed unevenly now, in soft streaks along its layers and with a grain of millimetres. Spots a finger wide came first and looked like a leopard's.
+- **As pale as the film's rock.** Beside the film the picture was duller: mean 78 of 255 against 97, the lit rock left of the fall 62, 53, 43 against 151, 139, 126. The rock itself was too dark, not the light too weak: `gnd` [1.22, 1.19, 1.15] and exposure 0.40 in place of 0.34, the near slab and the pool's sand held back by about
+  as much. Now, at 10, 25, 50, 75, 90 and 98 % of the dots: 24, 40, 87, 143, 181, 206, in the film 7, 39, 100, 147, 181, 221.
 
 ### Rock that stands in a pool has a skin of algae (v140)
 
