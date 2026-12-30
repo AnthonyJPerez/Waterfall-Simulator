@@ -1189,7 +1189,7 @@ Every scene's first view was laid beside its film, and the worst parts were cure
 
 - **A crack's width counts on the rock.** Rock slide's cracks were 1 to 3 cm wide on the map. Where the slab beside the fall turns down to the water, the same width on the map is a hand's breadth or more of rock, and the crack ended there in a soft black smudge. Now each crack is
   measured across itself along the slope (its distance on the map times the root of 1 + slope²), and it ends by closing, not by fading out. In film 128640 the crack in the slab beside the fall is a thin broken line down to its end.
-- **An undercut has a broken lip.** The hollow under that slab began at a smooth line. Its upper edge now runs in short straight steps along the shore, with a gap here and there, and the dark grows over 17 cm.
+- **An undercut has a broken lip.** The hollow under that slab began at a smooth line. Its upper edge now runs in short straight steps along the shore, with a gap here and there, and the dark grows over 17 cm. It closes before the plot ends: beyond that the land is the mirror image of what lies before it, and the hollow stopped there at a ruler's edge (seen when turned 50 degrees left).
 
 ### Granite from near: crystals, not clouds (v140)
 

@@ -184,7 +184,7 @@ float slabFoot(float z){ return PLV+0.10+0.10*smoothstep(3.3,4.2,z); } // (its l
 // a grid of heights can't hang over: what would be the hollow under the slab's lip is an upright face, and it is as dark as the hollow (128640: 4, 3, 2 as shown). 1: deep in it
 float hollow(vec3 q){ float e=edL(q.xz); if(e<-0.10||e>0.34||q.x<3.4) return 0.; vec2 l=vec2(q.x-0.04,zL(q.x)+0.27);
   /* ((v140) its lip is a broken edge with a gap under it here and there, and toward the fall it runs down to the water. As a soft shade, a hand high and faded out toward the fall, it looked like soot) */
-  float d=max(slabTop(l),slabFoot(l.y))-0.04-0.07*crank(q.x*2.3,7.)-0.03*crank(q.x*9.,3.)-0.010*noise(vec2(q.x*37.,5.))-0.60*(1.-smoothstep(3.50,4.05,q.x))-2.*max(3.55-q.x,0.)-q.y; if(d<0.) return 0.;
+  float d=max(slabTop(l),slabFoot(l.y))-0.04-0.07*crank(q.x*2.3,7.)-0.03*crank(q.x*9.,3.)-0.010*noise(vec2(q.x*37.,5.))-0.60*(1.-smoothstep(3.50,4.05,q.x))-2.*max(3.55-q.x,0.)-1.5*max(q.x-5.35,0.)-q.y; if(d<0.) return 0.; /* (toward the viewer the lip comes down into the water before the plot ends: past its end the land is lower than the lip, and all of it was black, with a straight side) */
   float gp=smoothstep(0.42,0.56,noise(vec2(q.x*3.1,15.)))*(1.-smoothstep(0.02,0.035,d)); return smoothstep(0.,0.006,d)*max(0.85*gp,0.35+0.65*smoothstep(0.,0.17,d)); }
 // the wide crack in the near slab, which lies right before the eye. It is black and nothing else: worked out dot by dot, neither painted into the map nor cut into the ground. As a groove its far side was an upright face one step of the
 // map wide, and a line that is straight on the map ran up and down it from step to step: a row of teeth. 1: in the crack (e, v and w as in bankH and gape)
