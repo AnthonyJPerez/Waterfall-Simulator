@@ -420,26 +420,26 @@ vec3 gAmb=AMB_COL; float gSkyR=0.002, gSun=1.; // (gSun: the sun's share where t
 // how large the pattern is; 0: the scene's own cookie alone): gaps of several sizes in a repeating 16 m map of leaf cover,
 // followed down the sun's rays to P. Never quite dark: some light comes through the leaves themselves
 uniform sampler2D uLeaf; uniform vec4 uCan;
-float sLeaf(vec3 P){
-  vec2 q=(P.xz-SUN_DIR.xz*P.y/SUN_DIR.y)/uCan.w+uLt3.zw; float px=length(P-uEye)*uFov/uRes.y/uCan.w;
-  float d=textureLod(uLeaf,q/16.,log2(max(px*float(textureSize(uLeaf,0).x)/16.,1.))).r;
-  return 0.05+0.95*smoothstep(uCan.y-uCan.z,uCan.y+uCan.z,d);
-}
+float sLeafL(vec3 P){ return log2(max(length(P-uEye)*(uFov/uRes.y/uCan.w*float(textureSize(uLeaf,0).x)/16.),1.)); } // (the level of the map that fits a dot of the picture at P)
+float sLeafAt(vec3 P, float l){ vec2 q=(P.xz-SUN_DIR.xz*(P.y/SUN_DIR.y))/uCan.w+uLt3.zw; return 0.05+0.95*smoothstep(uCan.y-uCan.z,uCan.y+uCan.z,textureLod(uLeaf,q/16.,l).r); }
+float sLeaf(vec3 P){ return sLeafAt(P,sLeafL(P)); }
 #ifdef OUT_SHADE
 // ((v129) the wood behind a scene stands in its own shade: how much of the sun it loses, how much of the sky's light, and from where to where)
 float sOut(float x, float k){ return 1.-k*(1.-smoothstep(OUT_SHADE.w,OUT_SHADE.z,x)); }
 #else
 #define sOut(x,k) 1.
 #endif
-float sShade(vec3 P){ float c=sCanopy(P); return (uCan.x>0. ? mix(c,sLeaf(P),uCan.x) : c)*sOut(${/#define OUT_AT/.test(cfg.glsl) ? 'OUT_AT(P.xz)' : 'P.x'},OUT_SHADE.x); }
+float sShadeAt(vec3 P, float l){ float c=sCanopy(P); return (uCan.x>0. ? mix(c,sLeafAt(P,l),uCan.x) : c)*sOut(${/#define OUT_AT/.test(cfg.glsl) ? 'OUT_AT(P.xz)' : 'P.x'},OUT_SHADE.x); }
+float sShade(vec3 P){ return sShadeAt(P,sLeafL(P)); } // ((v140) for several points close together, on water: one sLeafL and sShadeAt for each. The root and the logarithm were a third of it)
 vec2 sMapUV(vec2 p){ return (p-uSunR.xy)/uSunR.zw; }
 float sMapIn(vec2 u){ vec2 b=min(u,1.-u); return smoothstep(0.,0.04,min(b.x,b.y)); }
-// the share of the sun that reaches P (leaves aside): 8 looks, spread wider the farther the ground that shades it
+// the share of the sun that reaches P (leaves aside): 8 looks, spread wider the farther the ground that shades it. (Place i lies at an angle of 2.4 i + 0.6, sqrt((i + 0.5) / 8) from the middle.
+// Written out: in a loop a phone's chip worked out the sine, the cosine and the root of each again for every dot)
 float sSun(vec3 P){
   vec2 u=sMapUV(P.xz); float k=sMapIn(u); if(k<=0.) return 1.;
-  vec2 tx=1./vec2(textureSize(uSunH,0)); u.y*=uSunA.x; float d=textureLod(uSunH,u,0.).g, r=clamp(d*uLt3.x/uLt3.y,0.6,16.), s=0., ym=uSunA.x-0.5*tx.y;
-  for(int i=0;i<8;i++){ float a=float(i)*2.3999632+0.6; vec2 q=u+vec2(cos(a),sin(a))*sqrt((float(i)+0.5)/8.)*r*tx, h=textureLod(uSunH,vec2(q.x,min(q.y,ym)),0.).rg;
-    s+=1.-smoothstep(0.,max(2.*h.g*uLt3.x,0.6*uLt3.y),h.r-P.y-0.35*uLt3.y); }
+  vec2 tx=1./vec2(textureSize(uSunH,0)); u.y*=uSunA.x; vec2 rt=clamp(textureLod(uSunH,u,0.).g*uLt3.x/uLt3.y,0.6,16.)*tx; float lo=P.y+0.35*uLt3.y, s=8., ym=uSunA.x-0.5*tx.y;
+  #define SUN_LOOK(px,py) { vec2 q=u+vec2(px,py)*rt, h=textureLod(uSunH,vec2(q.x,min(q.y,ym)),0.).rg; float z=clamp((h.r-lo)/max(2.*h.g*uLt3.x,0.6*uLt3.y),0.,1.); s-=z*z*(3.-2.*z); }
+  SUN_LOOK(0.206334,0.141161) SUN_LOOK(-0.428677,0.061123) SUN_LOOK(0.354772,-0.432015) SUN_LOOK(0.035761,0.660470) SUN_LOOK(-0.535776,-0.524827) SUN_LOOK(0.828692,0.027726) SUN_LOOK(-0.684644,0.586313) SUN_LOOK(0.116856,-0.961168)
   return mix(1.,s/8.,k);
 }
 float sSun1(vec3 P){ vec2 u=sMapUV(P.xz); float k=sMapIn(u); if(k<=0.) return 1.; vec2 h=textureLod(uSunH,vec2(u.x,u.y*uSunA.x),0.).rg; return mix(1.,1.-smoothstep(0.,max(2.*h.g*uLt3.x,1.2*uLt3.y),h.r-P.y-0.35*uLt3.y),k); } // (one look)
@@ -1558,12 +1558,13 @@ uniform vec4 uWfl, uWfm, uWft, uWtq; uniform float uMnW; uniform vec2 uFrB; unif
 // the water's mesh, as before). The mesh goes straight from cell to cell, and the finer rock comes out through it: of a film on a dam only slivers were left, short bright dashes across the way it runs.
 // q: the flow, m2/s; vf: how fast a film of that flow runs on this slope, smooth (Nusselt) or rough (friction 0.1); a: across the way it runs, l: along it)
 // ((v132) the sky as a film on wet rock mirrors it: one look, blurred as far as ripples finer than a dot spread it (rms slope 0.04): for the film on wet rock. sSky's cone of 0.02 lies just where it reads the sharp sky and the first blurred one as well)
-vec3 sSky1(vec3 d){
+vec3 sSkyAt(vec3 d, int lv){
 #ifndef SKY_ORIGIN
-  if(uLt2.x>0.5){ float c=cos(radians(SKY_YAW)), s=sin(radians(SKY_YAW)); vec3 k=skyLevel(skyUV(vec3(c*d.x+s*d.z,d.y,c*d.z-s*d.x)),2)*SKY_GAIN*uLt.z;${/#define MIRROR_TURNED/.test(cfg.glsl) ? ' k=mix(k,dot(k,vec3(0.3,0.6,0.1))*MIRROR_TURNED.rgb,uPrb.w>0. ? 0. : MIRROR_TURNED.a);' : ''} return k/(1.+max(k.r,max(k.g,k.b))/6.); }
+  if(uLt2.x>0.5){ float c=cos(radians(SKY_YAW)), s=sin(radians(SKY_YAW)); vec3 k=skyLevel(skyUV(vec3(c*d.x+s*d.z,d.y,c*d.z-s*d.x)),lv)*SKY_GAIN*uLt.z;${/#define MIRROR_TURNED/.test(cfg.glsl) ? ' k=mix(k,dot(k,vec3(0.3,0.6,0.1))*MIRROR_TURNED.rgb,uPrb.w>0. ? 0. : MIRROR_TURNED.a);' : ''} return k/(1.+max(k.r,max(k.g,k.b))/6.); }
 #endif
   return skyColor(d);
 }
+#define sSky1(d) sSkyAt(d,2)
 vec4 rockFilm(ivec2 pc, vec3 rd){
   vec4 g=SCN(pc); if(uWfl.x<=0. || uOneSheet>0.5 || g.a<=0.) return g;
   vec2 e=uSimTexel; float c1=e.x*uDomain.x, U15=pow(UNIT,1.5); vec3 G=uEye+rd*g.a; vec2 uv=G.xz/uDomain; if(any(lessThan(uv,vec2(0.))) || any(greaterThan(uv,vec2(1.)))) return g;
@@ -2142,13 +2143,13 @@ void main(){
 #endif
   // ---- light on the water, in the shade of the leaves
 #ifndef REST
-  vec3 Psw=P+vec3(uCine.z,0.,uCine.w); mediump float sh0=uLt2.w>0.5 ? sSun(P) : 0., sh=(uLt2.w>0.5 ? sh0 : 1.)*sCanopy(Psw); // ((v84) Psw: the leaves sway)
+  vec3 Psw=P+vec3(uCine.z,0.,uCine.w); float lfl=sLeafL(P); mediump float sh0=uLt2.w>0.5 ? sSun(P) : 0., sh=(uLt2.w>0.5 ? sh0 : 1.)*sShadeAt(Psw,lfl); // ((v84) Psw: the leaves sway)
 #endif
   if(uLt2.w>0.5) gAmb=sAmb(vec3(0.,1.,0.))*mix(0.2,1.,sVis2(P.xz).y); // ((v75c) shaded by the banks, as the ground is)
   mediump vec3 ambW=AMB_COL, sunW=SUN_COL;
 #ifndef REST
   // (light spreads sideways in foam and bubbly water, so a thin shadow is blurred over about 8 cm there)
-  mediump float shF=sh; if(max(foamy,fc2)>0.02 && uLt2.w>0.5){ vec3 b1=vec3(uWeb4.y,0.,uWeb4.y), b2=vec3(uWeb4.y,0.,-uWeb4.y); shF=0.2*(sh+sh0*(sCanopy(Psw+b1)+sCanopy(Psw-b1)+sCanopy(Psw+b2)+sCanopy(Psw-b2))); }
+  mediump float shF=sh; if(max(foamy,fc2)>0.02 && uLt2.w>0.5){ vec3 b1=vec3(uWeb4.y,0.,uWeb4.y), b2=vec3(uWeb4.y,0.,-uWeb4.y); shF=0.2*(sh+sh0*(sShadeAt(Psw+b1,lfl)+sShadeAt(Psw-b1,lfl)+sShadeAt(Psw+b2,lfl)+sShadeAt(Psw-b2,lfl))); }
   else if(max(foamy,fc2)>0.02){ vec2 bs=vec2(uWeb4.y)/uDomain; shF=0.2*(sh+4.*sCanopy(P)); }
 #endif
   mediump float bkL=uCine.x*pow(clamp(dot(rd,SUN_DIR)*0.5+0.5,0.,1.),2.); vec3 Ls=SUN_DIR; // ((v84) bkL: the sun behind foam and bubbles shines through)
@@ -2282,7 +2283,7 @@ void main(){
   mediump vec3 trans=exp(-WATER_SIGMA*uSigK*path);
   // ((v104) see patch104wb.js) a cloud of fine grains: it hides the bed and is lit itself
   float mdZ=0.; if(uMudC.a>0.){ vec2 sS=texture(uTrc,uv).rb; mdZ=20.*(sS.x+sS.y)*UNIT; } /* (sand and silt) */ mediump vec3 mdA=vec3(0.), mdF=vec3(1.), mdB=vec3(1.); /* ((v139) froth on a stream is about half water, half air: before a seventh, as in a dry head of foam, and it stayed blue-white on brown floods) */ if(mdZ>0.02){ mediump vec3 mdT=exp(-mdZ*(0.8*path+0.5*dw)*vec3(0.85,1.,1.3)); mdA=1.-mdT; trans*=mdT; mdF=mudW(uMudC.rgb,uMudC.a*0.5*mdZ/UNIT,300.); }
-  mediump float shW=sh; if(path*UNIT>0.06 && bdV>0.012){ vec3 rw=refract(rd,vec3(0.,1.,0.),0.752)*min(path,1.5/(length(WATER_SIGMA)*uSigK)); shW*=0.34; for(int k=1;k<4;k++){ vec3 q=P+rw*(0.3*float(k)), qs=q+vec3(uCine.z,0.,uCine.w); shW+=(0.4-0.06*float(k)-0.06)*(uLt2.w>0.5 ? sSun1(q) : 1.)*sCanopy(qs); } shW=mix(sh,shW,smoothstep(0.06,0.2,path*UNIT)); }
+  mediump float shW=sh; if(path*UNIT>0.06 && bdV>0.012){ vec3 rw=refract(rd,vec3(0.,1.,0.),0.752)*min(path,1.5/(length(WATER_SIGMA)*uSigK)); shW*=0.34; float lfl=sLeafL(P); for(int k=1;k<4;k++){ vec3 q=P+rw*(0.3*float(k)), qs=q+vec3(uCine.z,0.,uCine.w); shW+=(0.4-0.06*float(k)-0.06)*(uLt2.w>0.5 ? sSun1(q) : 1.)*sShadeAt(qs,lfl); } shW=mix(sh,shW,smoothstep(0.06,0.2,path*UNIT)); }
   mediump vec3 scat=WATER_SCATTER*(ambW*0.6+sunW*shW*0.35)*(1.-exp(-length(WATER_SIGMA)*uSigK*0.6*path));
   scat=scat*(1.-mdA)+mdA*uMudC.rgb*(uMudA*ambW*0.6+uMudS*sunW*shW*0.35); // ((v130) what a colour of light the grains send back they also take from the bed. And a camera's white balance, see WHT: with all of the sun's yellow the pool was caramel)
   mediump vec3 bed=g.rgb*trans*exp(-WATER_SIGMA*uSigK*dw*body), refr=bed+scat; // (the bed's light came down through the water too)
@@ -2350,7 +2351,7 @@ void main(){
 #ifndef SKY_ORIGIN
   gPr=P; gPrOn=1.;
 #endif
-  refl=skyColor(rr); if(rgh>0.004) refl=mix(refl,0.5*(skyColor(vec3(0.,1.,0.))+skyColor(normalize(vec3(rr.x,0.15,rr.z)))),rgh*0.8);
+  refl=skyColor(rr); if(rgh>0.004){ int lv=int(clamp(log2(gSkyR/0.01)+0.5,1.,6.)); refl=mix(refl,0.5*(sSkyAt(vec3(0.,1.,0.),lv)+sSkyAt(vec3(rr.x,0.15,rr.z),lv)),rgh*0.8); } // ((v140) these two only tint: one blurred look each, without asking where the ray meets the scene)
   if(uMirC>0.) refl/=1.+(1.-flm)*dot(refl,vec3(0.3,0.6,0.1))/uMirC;
   if(uPrb.w<=0.){ mediump float oc=0.; vec3 qh=P; for(int k=1;k<=4;k++){ float d=float(k*k)*0.1*uBankR; vec3 q=P+rm*d; float o1=smoothstep(0.,0.1*d,sBfW(q.xz)-q.y); if(o1>oc){ oc=o1; qh=q; } }
     if(oc>0.){ vec3 bank=ambW*0.3+sunW*sh*0.04; if(uLt2.w>0.5) bank=0.8*skyColor(normalize(vec3(rr.x,0.12,rr.z))); // ((v75c) a bank outside the picture: the forest's foot, not a flat grey)
