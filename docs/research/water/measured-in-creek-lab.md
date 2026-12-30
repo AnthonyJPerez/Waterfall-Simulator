@@ -1078,6 +1078,9 @@ notched. In still water levels none of these faults show.
 - **Foam on brown water never gets darker than the mud under it** (`K.mdL`, first number 0 as before). Foam in its own shade was drawn over the mud as if nothing lay behind it, so a flood was strewn with cold grey clouds and looked like wet rock with lichen. On four
   films of floods the parts that are paler or darker than the water stay brown (red over blue 1.15 to 1.48); ours were 1.07. A layer of bubbles is thin and white all through: what it takes from the mud's light it sends back or lets through, so the mud's
   light now fills up what the foam's own shade lacks.
+- **The steep side of a wave is a wave, not a fall** (`K.lipH` [1, 1.6]; [0, 0] as before). Where the map steps down, the surface is left out and a falling sheet hangs there. Beside drowned boulders the water behind such a step was 0.3 to 0.4 m deep and the step
+  0.2 m, no water fell, and a black slit was left. The surface stays now where the water behind the edge is deeper than the step is high.
+  Counted on kept water: in the flood that is 1,684 of the 1,886 places that were left out, in ten other cases 0 to 49 of up to 2,800, each with water 11 to 27 cm deep behind a step of about half that.
 - **Brown water has light and dark sides** (`K.mdL`, [0, 0] as before). The light that silt sends back was the same on every side of a wave, so the flood was one flat orange face. It goes by the slope now, the more the thicker the cloud (half at 13 units a
   metre), and mud shows between the bubbles instead of black.
 - **A deep, fast flood stood in a washboard** (`window.TK_SPREAD = 0` as before). At 7,920 litres a second the gravel stream's surface had ridges 20 cm apart and 5 to 7 cm high (rms 3.5 cm, half of it steeper than 37 degrees) on the phone's grid

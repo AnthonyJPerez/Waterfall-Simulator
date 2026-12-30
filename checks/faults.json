@@ -150,6 +150,7 @@
     { "id": "maple-like-a-reed", "cured": "after v139", "scene": "braid", "what": "A young maple on the bank lies down at its foot when water reaches it, and its leaves smear", "eye": "tools/demo.js new-channel, from 15 seconds, the left bank. K.woodS = 0 brings it back" },
     { "id": "flood-clay-patches", "cured": "after v139", "scene": "braid", "what": "Drowned boulders wear smooth brown patches with a hard edge, like clay, in a rough flood", "eye": "tools/demo.js flood-wall, 5 to 7 and 8.5 to 12 seconds, the boulder at the right and the pair in front. K.thW = [0, 0, 0] brings it back" },
     { "id": "tuft-gone-at-once", "cured": "after v139", "scene": "braid", "what": "A tuft whose ground is dug away vanishes from one picture to the next at full size", "eye": "tools/demo.js new-channel, 3 to 5 seconds. window.PLANT_SINK = 0 brings it back" },
-    { "id": "flood-grey-clouds", "cured": "after v139", "scene": "braid", "what": "Cold grey clouds of foam lie on a brown flood, so that it looks like wet rock with lichen", "eye": "tools/demo.js flood-wall, 6.5 to 11 seconds. K.mdL = [0, 0.7] brings it back" }
+    { "id": "flood-grey-clouds", "cured": "after v139", "scene": "braid", "what": "Cold grey clouds of foam lie on a brown flood, so that it looks like wet rock with lichen", "eye": "tools/demo.js flood-wall, 6.5 to 11 seconds. K.mdL = [0, 0.7] brings it back" },
+    { "id": "flood-black-slits", "cured": "after v139", "scene": "braid", "what": "Black slits stand open beside drowned boulders", "eye": "tools/demo.js flood-wall, 7 seconds at the right boulder, 11 seconds at the pair in front. K.lipH = [0, 0] brings it back" }
  ]
 }
