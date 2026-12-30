@@ -651,6 +651,14 @@ vec4 reUse(vec3 P){ if(uHk.x<0.5) return vec4(0.); float m=0.; vec2 s=vec2(0.), 
     if(m<0.5){ vec4 k=step(abs(vec4(a.a,b.a,c.a,d.a)-L),vec4(0.004*L+3.*px)); if(uHk.w>0.){ if(reMir(a.r)) k.x=0.; if(reMir(b.r)) k.y=0.; if(reMir(c.r)) k.z=0.; if(reMir(d.r)) k.w=0.; }
       k*=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y); h=dot(k,vec4(1.)); if(h>0.35){ m=1.; th=(a.rgb*k.x+b.rgb*k.y+c.rgb*k.z+d.rgb*k.w)/h; } else h=0.; } } }`)
       .replace('float m=0.; vec2 s', 'float m=0., h=0.; vec3 th=vec3(0.); vec2 s').replace('if(m<0.5) return vec4(0.);', 'if(m<0.5) return vec4(0.); if(h>0.) return vec4(th,1.);');
+    // ((v140) moss in cushions of 1 to 4 cm: how level the stone is under the one at place x (metres, seen from above; X: in space), and its own number on top. At their borders two cushions pass into each other over some millimetres, so that the scan's tufts make
+    // the rim and its shade falls on the stone; as a jump it was like torn paper. A ledge two fingers deep in a wall of earth has none: the slope over 8 cm counts too. The ground's shader and the map of the shoots (pMoM) ask here alike
+    const MOS_TOP = `
+float mosTop(vec2 x, vec3 X){ vec2 w=x+0.010*(nI3b(X*70.)-0.5)+0.005*(nI3b(X*190.+7.)-0.5)+0.003*(nI3b(X*520.+3.)-0.5), g=floor(w*42.), b1=w, b2=w; float d1=9., d2=9., r1=0.5, r2=0.5;
+  for(int k=0;k<9;k++){ vec2 c=g+vec2(k%3-1,k/3-1); vec4 r=cell2(c*2.); vec2 q=(c+0.1+0.8*r.xy)/42.; float dq=dot(w-q,w-q)*(0.6+0.8*r.w); if(dq<d1){ d2=d1; b2=b1; r2=r1; d1=dq; b1=q; r1=r.z; } else if(dq<d2){ d2=dq; b2=q; r2=r.z; } }
+  vec2 ga=vec2(0.), gb=vec2(0.), gw=vec2(0.); for(int i=0;i<9;i++){ int k=i%3; float e=(i<6 ? 0.012 : 0.08)/UNIT, h=sBfW((i>=3 && i<6 ? b2 : b1)/UNIT+0.5*e*vec2(k==1 ? 1. : -1.,k==2 ? 1. : -1.))/e; vec2 a=vec2(k==0 ? -h : k==1 ? h : 0.,k==0 ? -h : k==2 ? h : 0.); if(i<3) ga+=a; else if(i<6) gb+=a; else gw+=a; }
+  float wy=1./sqrt(1.+dot(gw,gw))+0.05; return mix(min(1./sqrt(1.+dot(ga,ga)),wy)+0.30*(r1-0.6),min(1./sqrt(1.+dot(gb,gb)),wy)+0.30*(r2-0.6),0.5*(1.-smoothstep(0.,0.008,sqrt(d2)-sqrt(d1)))); }
+`;
     // ((v135) a scene whose ground beyond the plot has blocks of its own (FLAT_OUT in its text): these two ask for the height some thirty times, so they get the slope without the blocks,
     // and the ground's shader leans its light by outLean, once)
     const FLAT = h => /FLAT_OUT/.test(cfg.glsl) ? h.replace('#version 300 es', '#version 300 es\n#define FLAT_OUT') : h;
@@ -663,7 +671,7 @@ in vec3 vP; in vec2 vQ; out vec4 o;
 // size (m), the relief's tilt, gravel wherever grey and flat, hollows darkened
 uniform sampler2D uMRock, uMMoss, uMLeaf, uMGrav; uniform float uShp; /* ((v120) how much finer than one dot the pictures are read: rounds that are averaged can take it */ uniform vec4 uMat, uMat2, uMat3, uMat4; uniform float uRokC; uniform float uSand, uRimK, uPebD; uniform vec4 uGlt, uWgl; uniform vec4 uWgF; uniform vec2 uAni; uniform vec4 uLogA, uLogB; uniform float uFlmB, uOutS, uMossE, uMosF, uLay, uMosG, uMosN; uniform vec2 uLitV, uMosH, uMosD; uniform vec4 uScN; uniform float uRkN, uErt, uRain; uniform vec4 uRkB; uniform vec4 uRks[${RKM}], uRkq[${RKM / 4}]; // ((v82) a trunk: where it starts and its direction; the height of its middle, its radius, its length, 1)
 // uMat3.x: litter where the ground is brown
-${E.GLSL_WHOLE}
+${E.GLSL_WHOLE}${MOS_TOP}
 // ((v138) moss shoots: a cone round a point in each cell of space, as long again as wide the way n looks, the tallest of the eight nearest. x: how high (0 to 1), yzw: its slope
 vec4 shoots(vec3 x, vec3 n, out float id){ vec3 i=floor(x), f=x-i; vec4 lo, hi; cell3(i,lo,hi); vec4 b=vec4(0.); id=0.; for(int k=0;k<8;k++){ int m=k&3; vec4 l=k<4 ? lo : hi; float r= m==0 ? l.x : m==1 ? l.y : m==2 ? l.z : l.w;
   vec3 d=f-vec3(float(k&1),float((k>>1)&1),float(k>>2))-(fract(r*vec3(13.7,37.1,71.3))-0.5)*0.8; d-=0.55*n*dot(d,n); float e=length(d)+1e-4, h=0.55+0.45*fract(r*91.7)-0.80*e; if(h>b.x){ b=vec4(h,-d); id=r; } } return b; }
@@ -892,10 +900,8 @@ ${/#define OUT_POND/.test(cfg.glsl) ? '  inP=1.-smoothstep(0.,OUT_POND,oa); // (
   if(any(lessThan(P.xz,vec2(0.))) || any(greaterThan(P.xz,uDomain))) matOn=0.; // (the table top an indoor scene stands on)
 #endif
   if(matOn>0.5 && uMoss.x>0. && nb.y>0.54){ float mx=max(alb.r,max(alb.g,alb.b))+1e-4, br=smoothstep(0.12,0.4,(alb.r-alb.b)/mx), gn=smoothstep(0.03,0.2,(alb.g-max(alb.r*0.95,alb.b))/mx);
-    float no=0.55*nI(P.xz*uMat.w*1.9+3.)+0.3*nI(P.xz*uMat.w*6.1)+0.15*nI(P.xz*uMat.w*17.), mt0=nb.y; /* ((v140) moss ends cushion by cushion: each of 1 to 4 cm is there or not as a whole, by how steep the stone is at its middle and by its own number. It ended all along one slope, a smooth line like the rim of a cut mat */
-    if(uMosN>0.){ float nr=uMosN*(1.-smoothstep(0.004,0.009,pxw*uMat.w)); if(nr>0.){ vec2 w=P.xz*uMat.w+0.010*(nI3b(P*uMat.w*70.)-0.5)+0.005*(nI3b(P*uMat.w*190.+7.)-0.5), g=floor(w*42.), b=w; float bd=9., rn=0.5;
-      for(int k=0;k<9;k++){ vec2 c=g+vec2(k%3-1,k/3-1); vec4 r=cell2(c*2.); vec2 q=(c+0.1+0.8*r.xy)/42.; float dq=dot(w-q,w-q)*(0.6+0.8*r.w); if(dq<bd){ bd=dq; b=q; rn=r.z; } }
-      vec2 o=b/uMat.w; float e=0.012/uMat.w, gx=0., gz=0.; for(int i=0;i<3;i++){ float h=sBfW(o+0.5*e*vec2(i==1 ? 1. : -1.,i==2 ? 1. : -1.))/e; gx+=i==0 ? -h : i==1 ? h : 0.; gz+=i==0 ? -h : i==2 ? h : 0.; } mt0=mix(mt0,1./sqrt(1.+gx*gx+gz*gz)+0.30*(rn-0.6),nr); } }
+    float no=0.55*nI(P.xz*uMat.w*1.9+3.)+0.3*nI(P.xz*uMat.w*6.1)+0.15*nI(P.xz*uMat.w*17.), mt0=nb.y; /* ((v140) moss ends cushion by cushion: each of 1 to 4 cm is there or not as a whole, by how steep the stone is at its middle and by its own number (mosTop). It ended all along one slope, a smooth line like the rim of a cut mat */
+    if(uMosN>0.){ float nr=uMosN*(1.-smoothstep(0.004,0.009,pxw*uMat.w)); if(nr>0.) mt0=mix(mt0,mosTop(P.xz*uMat.w,P*uMat.w),nr); }
     float m=uMoss.x*smoothstep(0.62,0.9,mt0)*smoothstep(0.62-0.5*uMoss.x,0.82-0.5*uMoss.x,no)*(1.-gn)*mix(0.8,1.,br)*smoothstep(WTHR*3.,0.,texture(uState,uv).x*inP)*(1.-rkW);
     alb=mix(alb,vec3(0.050,0.088,0.018)*(0.6+0.8*nI(P.xz*uMat.w*3.3+9.)),uLogB.w>1.5 ? m*(1.-kW) : m); }
   if(matOn>0.5){
@@ -1295,15 +1301,15 @@ void main(){ ivec2 c=ivec2(gl_FragCoord.xy);
     // ---- ((v140) moss from near is a pelt: shoots of 4 to 10 mm that lie over each other like shingles and hang down, their blunt tips light, dark between them, and ragged against what is behind (film 2774017). Drawn on the stone's skin alone
     // it was a flat picture laid over it, smeared on steep sides, with a smooth outline. Here each shoot is one small triangle, its thin end in the moss, its broad end the tip. pMoM: a map of the plot in cells of 1 cm: how far a cell is moss (by the
     // same rules as the ground's shader, GROUND_FS), how it slopes, how high it lies, its moss's tone. JavaScript reads that map once and lists the mossy cells; for a view it hands on those that stand near enough, with
-    // 16, 6 or 2 shoots a cell by how large they are in the picture. K.mosS: shoots a square centimetre, metres a dot from where on they get fewer and wider, and at which they are gone, how long (1); first 0: none, as before
-    const MOS_CM = 0.01, pMoM = E.program(HEAD + `${E.GLSL_WHOLE}
+    // 28, 10 or 4 shoots a cell by how large they are in the picture, and on a phone's still view only those near the strip that is being drawn. K.mosS: shoots a square centimetre, metres a dot from where on they get fewer and wider, and at which they are gone, how long (1); first 0: none, as before
+    const MOS_CM = 0.01, pMoM = E.program(HEAD + `${E.GLSL_WHOLE}${MOS_TOP}
 out vec4 o; uniform sampler2D uAlb, uState; uniform vec2 uGridN, uMoZ; uniform vec4 uMat, uMat4; uniform vec3 uMoE;
 void main(){ vec2 p=gl_FragCoord.xy/uMoZ*uDomain, cw=uDomain/uGridN; float h[13]; for(int i=0;i<13;i++){ float a=float(i-4)*0.7854; vec2 d= i<4 ? 1.5*cw*vec2(i==0 ? -1. : i==1 ? 1. : 0.,i==2 ? -1. : i==3 ? 1. : 0.) : i<12 ? 3.*cw.x*vec2(cos(a),sin(a)) : vec2(0.); h[i]=sBfW(p+d); }
   vec3 nb=normalize(vec3((h[0]-h[1])/(3.*cw.x),1.,(h[2]-h[3])/(3.*cw.y))); vec2 g=vec2(0.); for(int i=4;i<12;i++){ float a=float(i-4)*0.7854; g+=h[i]*vec2(cos(a),sin(a)); }
   vec3 nr=normalize(vec3(-g.x/(12.*cw.x),1.,-g.y/(12.*cw.x))); nb=normalize(mix(nb,nr,uMat4.y>0.5 ? smoothstep(0.98,0.8,min(nb.y,nr.y)) : smoothstep(0.85,0.6,nb.y)));
   float stp=uMat4.y>0.5 ? smoothstep(0.85,0.5,nb.y) : smoothstep(0.8,0.4,nb.y); vec2 P=p*uMat.w, up=normalize(-nb.xz+1e-6)*stp*2.*cw; vec3 Pm=vec3(P.x,h[12]*uMat.w,P.y); vec4 ab=textureLod(uAlb,(p+up)/uDomain,max(log2(float(textureSize(uAlb,0).x)/uMoZ.x),0.)); vec3 alb=ab.rgb*ab.rgb;
   float mx=max(alb.r,max(alb.g,alb.b))+1e-4, br=smoothstep(0.12,0.4,(alb.r-alb.b)/mx), gn=smoothstep(0.03,0.2,(alb.g-max(alb.r*0.95,alb.b))/mx), wt=texture(uState,p/uDomain).x; vec4 q=cell2(gl_FragCoord.xy);
-  if(uMoss.x>0. && nb.y>0.54){ float no=0.55*nI(P*1.9+3.)+0.3*nI(P*6.1)+0.15*nI(P*17.), m=uMoss.x*smoothstep(0.62,0.9,nb.y+0.30*(q.x-0.6))*smoothstep(0.62-0.5*uMoss.x,0.82-0.5*uMoss.x,no)*(1.-gn)*mix(0.8,1.,br)*smoothstep(WTHR*3.,0.,wt); alb=mix(alb,vec3(0.050,0.088,0.018)*(0.6+0.8*nI(P*3.3+9.)),m); mx=max(alb.r,max(alb.g,alb.b))+1e-4; }
+  if(uMoss.x>0. && nb.y>0.54){ float no=0.55*nI(P*1.9+3.)+0.3*nI(P*6.1)+0.15*nI(P*17.), m=uMoss.x*smoothstep(0.62,0.9,mosTop(P,Pm))*smoothstep(0.62-0.5*uMoss.x,0.82-0.5*uMoss.x,no)*(1.-gn)*mix(0.8,1.,br)*smoothstep(WTHR*3.,0.,wt); alb=mix(alb,vec3(0.050,0.088,0.018)*(0.6+0.8*nI(P*3.3+9.)),m); mx=max(alb.r,max(alb.g,alb.b))+1e-4; }
   float kM=uMat4.y>1.5 ? 0. : smoothstep(0.05,0.3,(alb.g-max(alb.r*0.95,alb.b))/mx); kM*=1.-uMoE.x*smoothstep(0.006,0.025,wt*UNIT);
   kM*=1.-(1.-uMoE.y*smoothstep(0.55,0.68,ab.a))*(uMat4.y>0.5 ? 0.6 : 1.)*smoothstep(0.15,0.6,stp+1.5*(0.45*nI3(Pm*12.)+0.30*nI3(Pm*41.)+0.25*nI3(Pm*140.)-0.5)); kM*=1.-smoothstep(0.85,0.95,ab.a); /* (nothing grows on earth laid a moment ago) */
   vec3 t=mix(vec3(0.05,0.066,0.014),alb,uMat.z); t=mix(t,vec3(dot(t,vec3(0.2126,0.7152,0.0722))),0.22); t=floor(clamp(sqrt(t),0.,1.)*255.+0.5); vec2 sl=floor(clamp(nb.xz*0.5+0.5,0.,1.)*4095.+0.5);
