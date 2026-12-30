@@ -187,15 +187,13 @@ vec2 pebbles(vec2 p){ vec2 r=vec2(0.,-1.); for(int i=0;i<16;i++){ if(i==3||i==8|
     float a=-2.2+f*0.30+0.16*(h1-0.5), R=1.47+0.13*(h2-0.5); vec2 c=BOWL+vec2(cos(a),sin(a))*R; float t=a+1.57+0.8*(h3-0.5), la=0.23+0.13*h4, lb=la*(0.60+0.14*h1), hh=0.78*lb;
     vec2 q=p-c, e=vec2(cos(t),sin(t)); q=vec2(dot(q,e),dot(q,vec2(-e.y,e.x))); q.y*=1.+0.3*q.x/la*(h2-0.5); float d=dot(q/vec2(la,lb),q/vec2(la,lb)); if(d<1.){ float y=bowlH(c)+hh*0.95+hh*sqrt(1.-d)*(1.+0.1*q.x/la*(h1-0.5)); if(y>r.x) r=vec2(y,f); } }
   return r; }
+float genTerrain(vec2 p){ float sd=traySd(p); if(sd>0.08) return 0.; float b=bowlH(p); if(sd<-0.16){ b=max(b,stack(p).x); b=max(b,pebbles(p).x); } return b; }
 // where the pump's tube ends, under the cap
 #define WELL vec2(2.02,2.0)
-// ((v140) the hole bored through the cap stone that the water wells up in, 4.4 cm wide as in a bubbling stone. Pressed out of the bare top through a tube of 2.4 cm it stood up as a pointed cone of glass)
-#define BORE 0.22
-float genTerrain(vec2 p){ float sd=traySd(p); if(sd>0.08) return 0.; float b=bowlH(p); if(sd<-0.16){ b=max(b,stack(p).x-0.35*(1.-smoothstep(0.85,1.1,length(p-WELL)/BORE))); b=max(b,pebbles(p).x); } return b; }
 void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam, float dt, float t){
   float sd=traySd(p);
   if(t<0.001){ if(sd<-0.1 && B<0.3) d=max(d,0.3-B); }
-  { vec2 q=(p-WELL)/(0.85*BORE); float q2=dot(q,q); if(q2<1. && uFlow>0.01) d+=0.14*uFlow*0.001*316.23*2.*(1.-q2)/(3.1416*0.7225*BORE*BORE)*dt; } // (0.14 L/s at the slider's 1 since v127, was 0.075: so little clings to the slate and hardly shows. (v76) L/s to scene units^3/s: 1 / unit^2.5)
+  { vec2 q=p-WELL; if(dot(q,q)<0.12*0.12 && uFlow>0.01) d+=0.14*uFlow*0.001*316.23/(3.1416*0.12*0.12)*dt; } // (0.14 L/s at the slider's 1 since v127, was 0.075: so little clings to the slate and hardly shows. (v76) L/s to scene units^3/s: 1 / unit^2.5)
   // the pump takes back what runs into the bowl, holding the pool at its level. It has to do that gently and evenly:
   // cutting every crest above the level on every step flattened each ripple within a few centimetres
 #ifndef POOL_RELAX
