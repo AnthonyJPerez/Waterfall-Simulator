@@ -985,6 +985,8 @@ What the film has and ours had not:
 - **How green moss is (v139).** Red over green of its lit parts: film 6406672's basin 0.89, creek-through-ferns 0.87, film 57400 1.13. The shoots before the eye had turned Spring pool's from 0.88 to 1.05, olive; their tips and the dark between them are greener now.
 - **Leaves with the sun behind them stay green (v139).** ACES by itself takes each colour towards white by itself, so with the steeper curve a sunlit leaf went pale: dots over 200 in all three colours 2.0 % of Spring pool's picture, 0.2 % before. On film such a leaf is
   bright green. Light with a strong colour now stays below the white (`K.crv`, fourth number; 0: as it comes); stone, foam and sky are too grey for it to touch.
+- **Only green keeps its hue (v140).** With the bend made gentler (0.7 in place of 1.5, so that big leaves keep their veins) leaves went pale again, so strongly coloured light was made to keep its hue through ACES. On every colour alike that shifted all scenes: Ledge falls' sky from 99, 159, 221 to a violet
+  97, 149, 234, Desk fountain's golden wood to orange, sunlit ferns to lime. ACES by itself turns blue a little towards cyan and orange towards yellow, as film does, and the scenes' colours were judged with that. Now only the green of leaves keeps its hue, by four tenths: a sunlit frond has hue 70, against 67 in 139 and 75 before the cure, and is no paler than in 139.
 
 ### Cracks are drawn dot by dot, and their lips catch light (v139)
 
