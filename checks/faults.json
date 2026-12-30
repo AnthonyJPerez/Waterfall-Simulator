@@ -149,6 +149,7 @@
     { "id": "boulder-browns-clear-fall", "cured": "after v139", "scene": "falls", "what": "A boulder dropped into a clear fall turns half of the fall pink-brown to the end of the film", "eye": "tools/demo.js boulder-on-a-fall, 5 to 15 seconds: the fall is as clear as the pool above it. No switch brings all of it back; K.mdT = 0 and K.scour = [0, 0.029] take both rules out" },
     { "id": "maple-like-a-reed", "cured": "after v139", "scene": "braid", "what": "A young maple on the bank lies down at its foot when water reaches it, and its leaves smear", "eye": "tools/demo.js new-channel, from 15 seconds, the left bank. K.woodS = 0 brings it back" },
     { "id": "flood-clay-patches", "cured": "after v139", "scene": "braid", "what": "Drowned boulders wear smooth brown patches with a hard edge, like clay, in a rough flood", "eye": "tools/demo.js flood-wall, 5 to 7 and 8.5 to 12 seconds, the boulder at the right and the pair in front. K.thW = [0, 0, 0] brings it back" },
-    { "id": "tuft-gone-at-once", "cured": "after v139", "scene": "braid", "what": "A tuft whose ground is dug away vanishes from one picture to the next at full size", "eye": "tools/demo.js new-channel, 3 to 5 seconds. window.PLANT_SINK = 0 brings it back" }
+    { "id": "tuft-gone-at-once", "cured": "after v139", "scene": "braid", "what": "A tuft whose ground is dug away vanishes from one picture to the next at full size", "eye": "tools/demo.js new-channel, 3 to 5 seconds. window.PLANT_SINK = 0 brings it back" },
+    { "id": "flood-grey-clouds", "cured": "after v139", "scene": "braid", "what": "Cold grey clouds of foam lie on a brown flood, so that it looks like wet rock with lichen", "eye": "tools/demo.js flood-wall, 6.5 to 11 seconds. K.mdL = [0, 0.7] brings it back" }
  ]
 }

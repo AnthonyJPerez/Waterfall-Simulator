@@ -2379,7 +2379,9 @@ void main(){
   // ((v126) uMnW: as wide as a real one, about 2.7 mm. Six dots wide at any size it was a blue cord round Dribbly stream's pool)
   col+=(uMnW>0. ? (1.-smoothstep(0.,min(6.*px,2.*uMnW/UNIT),path0))*min(uMnW/(UNIT*1.5*px),1.) : 1.-smoothstep(0.,6.*px,path0))*smoothstep(0.99,0.82,vW)*(1.-max(flm,smoothstep(0.5,1.,fsl)))*0.1*(ambW+0.15*sunW*sh);
   if(stC>0.) col+=uLpS.w*stC*(ambW+0.15*sunW*sh); // ((v113) a crest gathers the light of the whole sky, as in the falling sheet)
-  col=col*fo.a+foS*mdF; bed*=fo.a;
+  mediump vec3 foM=foS*mdF; if(mdZ>0.02){ // ((v140) foam that lies on mud: its gaps and shaded hollows let the mud's own light through instead of going dark. They were cold grey blotches on a brown flood, like lichen on wet rock
+    mediump vec3 wF=(uWhA*ambW*1.1+uWhS*sunW*shF*0.6)*uMoss.y; mediump float cF=1.-fo.a, bF=clamp(dot(foS,vec3(0.2126,0.7152,0.0722))/max(cF*dot(wF,vec3(0.2126,0.7152,0.0722)),1e-3),0.,1.); foM+=uMdL.x*cF*(1.-bF)*mdA*mdL; }
+  col=col*fo.a+foM; bed*=fo.a;
   if(uDbgW>0.5) col=vec3(tr,fc2,jmp)*0.6+vec3(0.,0.,Fr/8.)*0.4; // (SIMPLE_K.dbg 32: specks, carried foam, jump; Froude / 8)
   // ((v129) a thin film and the wall between two levels show the falling water just behind them, but only a little way: uFrB cells and uFrB.y depths. Seen at a low angle
   // over a lip, the ground behind is that of the pool above, metres back, and the white foot of the fall up there stood in the water in front of it)
