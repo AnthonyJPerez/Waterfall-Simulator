@@ -1067,6 +1067,13 @@ notched. In still water levels none of these faults show.
   pattern goes once the sheet is one to two times as thick as the pattern is wide. Ledge falls at 312 litres a second (a sheet of 1 to 2 cm) changes in 0.03% of the picture. In silty water that thick sheet is lit and patterned like the river it comes from.
 - **Brown water has light and dark sides** (`K.mdL`, [0, 0] as before). The light that silt sends back was the same on every side of a wave, so the flood was one flat orange face. It goes by the slope now, the more the thicker the cloud (half at 13 units a
   metre), and mud shows between the bubbles instead of black.
+- **A deep, fast flood stood in a washboard** (`window.TK_SPREAD = 0` as before). At 7,920 litres a second the gravel stream's surface had ridges 20 cm apart and 5 to 7 cm high (rms 3.5 cm, half of it steeper than 37 degrees) on the phone's grid
+  and on one a third finer, so it looked like crumpled cloth where film shows broad backs. It was not the small waves that are only drawn, but the water itself. The energy that a jet loses spreads by taking the mean of four places round where the water
+  came from, and all of it came from those four: energy in stripes one and a half times as far apart as the four lie changed places at every step, crest for trough, and the press of that energy on the water fed the stripes. Half of it stays in place now and
+  the four lie 1.41 times as far off: the same spread, and no stripe can turn over. In a one-dimensional copy of the solver (30 lines, a second a run) the ridges went from 8 to 17 cm to under 1 cm at Froude number 1.2. More friction, a cap
+  on the energy, or a push that lags did not cure it, and some made it worse.
+  With it real jumps came out at 0.6 of their length, so the decay was fitted again (`TK_C` 0.42 in place of 0.6, the mixing 0.09 / `TK_C` with it): the rise from 10 to 75% of a jump is 0.87 to 1.03 of Chanson's at Froude numbers 4 to 8 at 15, 30 and 60
+  steps a second (before: 0.82 to 1.30), and 1.2 to 1.4 at 2.5.
 - **Foam on brown water takes the light as mud does** (`K.mdT`, 0 as before). The mud loses part of the sky's blue (`K.mudN`), the foam on it did not, and tan froth in the shade came out grey-blue.
 - **The front of a flood is a rim of froth** (`window.FRONT = 0` as before). A wall of water ran down a dry bed as smooth as glass, because only jumps took in air: slow deep water that fast water runs into. A front over dry ground has nothing ahead
   of it. Surges down a rough flume hold 46% air in their first 0.4 m, 35% in the next, 30% after that (Chanson 2004); on film the pale rim is one or two hands wide. A front is found by where its water goes: less than a quarter of what runs through a place

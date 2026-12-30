@@ -1099,7 +1099,10 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   // dies away with TK_C k^1.5 / depth. Its surplus of momentum, u (sqrt(u^2 + 2k) - u), presses along the stream and nowhere else; it also mixes, with 0.09 / TK_C sqrt(k)
   // depth: the water beside a jet is dragged along. The solver does the pressing and the mixing (ncTurb). TK_C was fitted to measured jumps (Chanson: surface
   // (x / roller)^0.44, roller 160 tanh(Fr / 20) - 12 depths) at Froude numbers 2.5, 4, 6.2 and 8, off by 12% of the roller on average; there is no length in the
-  // rule, so it is the same at any size. After every 1/75 s of water or the group of steps that passes it (stepTk): the way of that
+  // rule, so it is the same at any size. ((v140) With the new way of spreading (uSpr) jumps came out at 0.6 of their length, so it is fitted again: TK_C 0.42 in place of 0.6, and the mixing, which is
+  // 0.09 / TK_C, with it. Rise from 10 to 75% over Chanson's at Froude 4, 6.2 and 8: 0.87, 0.94, 0.95 at 60 steps a second, 0.87, 1.03, 0.99 at 15; 1.2 to 1.4 at 2.5. Before: 0.94, 1.08, 1.21 at 60 and 0.82, 1.30, 1.17 at 30)
+  // The eddies that such water leaves behind still die away by 0.6 (the 0.3 below is half of it): their stretch was fitted to films by itself.
+  // After every 1/75 s of water or the group of steps that passes it (stepTk): the way of that
   // time is followed back up the jet. Once for a frame of 1/15 s the push came too late, and blobs of 25 cm stood in the pool at the highest flow.
   // (first, with nothing of it released, k pressed to all sides with 1.5 k and went along at the mean speed u: where a jet met a deep pool it lost its push within a few
   // centimetres and shoved the pool aside, a wide V at the chute's foot and a gap 7 cm deep in Forest creek. In a channel 35 cm deep the dip is now 7 cm, where Govinda Rao
@@ -1112,8 +1115,8 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   // ((v136) The shortcut for calm water looked only at the one cell its water comes from. Water that runs less than half a cell a step comes from its own cell, so eddies never got into water that had none: they
   // ended in a line wherever it ran slower than 0.7 m/s at 60 pictures a second in Ledge falls (cells of 2.3 cm), and 0.53 at 15, where the steps are longer. Eddies make foam collapse, so in the map foam lay thicker
   // there at 60 than at 15; on film no difference could be measured. Now a cell also counts as not calm when one of its four neighbours has eddies; those are read anyway. uTail 1: as before)
-  const TK_C = 0.6, TK_BODY = `
-  uniform sampler2D uTk; uniform float uTail; float eK(vec4 t){ return max(t.g-1.,-t.g); }
+  const TK_C = 0.42, TK_BODY = `
+  uniform sampler2D uTk; uniform float uTail, uSpr; float eK(vec4 t){ return max(t.g-1.,-t.g); }
   vec2 jet(vec2 u, float k){ return u*sqrt(1.+2.*k/max(dot(u,u),1e-6)); }
   void main(){
     ivec2 c=ivec2(gl_FragCoord.xy); vec4 s=S(c); o=vec4(0.); if(s.x<=1e-3) return;
@@ -1132,19 +1135,21 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
       if(g==0 && W>1e-3) v=J/W; }
     float k=0.; if(W>1e-3){ H/=W; K/=W; V/=W; float d=H-0.5*dot(s.yz,s.yz)-9.81*top;
       k=max(K+min(d,max(dot(V,V)-dot(s.yz,s.yz),0.)*0.5),0.); } // (no more than it lost by slowing down: what rubs off on the bed stays out)
-    float r=1.+0.5*uDt*C_*sqrt(k)/s.x, k0=k; k/=r*r; if(calm){ k=0.; k0=0.; }
-    T=W>1e-3 ? T/W : 0.; r=1.+0.5*uDt*C_*sqrt(T)/s.x; T=T/(r*r)+min(uTail,1.)*(k0-k); if(T<1e-2*s.x) T=0.;
-    // (it spreads: four places round where the water came from, as far off as it mixes in a frame)
-    float l=2.*sqrt(uDt*M_*sqrt(max(k,K))*s.x)/uDx; if(l>0.5){ float a=0., b=0.;
+    float Cj=mix(0.6,C_,uSpr), Mj=0.09/Cj, r=1.+0.5*uDt*Cj*sqrt(k)/s.x, k0=k; k/=r*r; if(calm){ k=0.; k0=0.; }
+    T=W>1e-3 ? T/W : 0.; r=1.+0.3*uDt*sqrt(T)/s.x; T=T/(r*r)+min(uTail,1.)*(k0-k); if(T<1e-2*s.x) T=0.;
+    // (it spreads: four places round where the water came from, as far off as it mixes in a frame. ((v140) half of it stays where it is and the four lie 1.41 times as far off, which spreads it
+    // just as wide. With all of it from the four, energy in stripes about one and a half of that way apart changed places at every step, crest for trough, and fed on it: deep fast water
+    // stood in a washboard, ridges 20 cm apart and 5 to 7 cm high on any grid. uSpr 0: as before)
+    float l=2.*sqrt((1.+uSpr)*uDt*Mj*sqrt(max(k,K))*s.x)/uDx; if(l>0.5){ float a=0., b=0.;
       for(int j=0;j<4;j++){ vec2 e=(j<2 ? vec2(0.8,0.6) : vec2(-0.6,0.8))*(j%2==0 ? l : -l); ivec2 n=clamp(ivec2(floor(p-v*uDt/uDx+e)),ivec2(0),uN-1); if(S(n).x>1e-3 && B(n)<top){ a+=texelFetch(uTk,n,0).a; b+=1.; } }
-      if(b>0.) k=max(k+(a/b-K)*0.25*b,0.); }
+      if(b>0.) k=max(k+(a/b-K)*0.25*b*(1.-0.5*uSpr),0.); }
     if(k<1e-2*s.x) k=0.;
-    float q=dot(s.yz,s.yz); o=vec4(sqrt(q)*(sqrt(q+2.*k)-sqrt(q)),max(k,m)>0. ? 1.+T : -T,M_*sqrt(k)*s.x,k); }`.replace(/C_/g, TK_C.toFixed(2)).replace(/M_/g, (0.09 / TK_C).toFixed(3));
+    float q=dot(s.yz,s.yz); o=vec4(sqrt(q)*(sqrt(q+2.*k)-sqrt(q)),max(k,m)>0. ? 1.+T : -T,Mj*sqrt(k)*s.x,k); }`.replace(/C_/g, TK_C.toFixed(2));
   L.steepLift = window.STEEP_LIFT ?? 1; // (window.STEEP_LIFT = 0: thin water stands still behind walls that aren't in the rock, as up to v115: ncFace)
   L.jumpA = window.JUMP_A ?? 1; const pTk = L.jumpA > 0 ? E.program(SIMHDR + TK_BODY) : null; let tkZ = null; L.tk = null; L.tkN = 0; // (window.JUMP_A = 0: jumps as steps, as up to v111)
   L.tkTex = () => L.tk ? L.tk.a : tkZ || (tkZ = E.tex(1, 1, { fmt: 'rgba16f', nearest: true }));
   const tkStep = dt => { if (!pTk) return; if (!L.tk) { const o = E.own; E.own = L.own || o; L.tk = E.pingpong(SW, SH, { fmt: 'rgba16f', nearest: true }); E.own = o; L.tk.a.lazy = L.tk.b.lazy = true; E.clear(L.tk.a); }
-    E.pass(pTk, { uTk: L.tk.a, uTail: window.TK_TAIL ?? 2, uState: L.state.a, uB: L.simB, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain }, L.tk.b); L.tk.swap(); L.tkN++; };
+    E.pass(pTk, { uTk: L.tk.a, uTail: window.TK_TAIL ?? 2, uSpr: window.TK_SPREAD ?? 1, uState: L.state.a, uB: L.simB, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain }, L.tk.b); L.tk.swap(); L.tkN++; };
   const airOn = !/#define NO_AIR/.test(cfg.glsl);
   let pAir = airOn ? E.program(SIMHDR + AIR_BODY) : null;
   L.air = airOn ? E.pingpong(SW, SH, { fmt: 'rgba16f' }) : null;
