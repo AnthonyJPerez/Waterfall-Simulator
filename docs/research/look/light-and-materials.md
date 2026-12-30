@@ -1215,11 +1215,12 @@ Every scene's first view was laid beside its film, and the worst parts were cure
 
 - **What was wrong.** Seen near, moss was a picture laid over the stone: smeared on steep sides, with a smooth outline. On film (mossy boulders beside a trickle, pexels.com/video/2774017) it is a pelt: shoots of about half a centimetre that stand up a little and hang down the slope, nearly black
   between them, and a furry rim against whatever lies behind.
-- **What is drawn.** Up to 15 shoots on each square centimetre that the ground's colour says is moss, by the same rules as the ground itself (steepness, clumps, no moss where water stands). Near by each is a kite of four corners, 5 mm long and 1 mm wide, farther off one triangle; its foot is a tenth as bright as
-  its tip. It leans down the slope, sideways at random, and with its neighbours (tufts of 2 to 4 cm). Most are dark olive, one in six young and yellow-green, one in sixty dead. They thin out where a shoot is smaller than a dot and are gone where a dot of the picture is larger than 2.4 mm. There the painted moss
-  stands alone, as before, and near by it is darkened by half, since it lies in the pelt's shade.
+- **What is drawn.** Up to 26 shoots on each square centimetre that the ground's colour says is moss, by the same rules as the ground itself (steepness, clumps, no moss where water stands). Near by each is a kite of four corners, 4 mm long and 0.8 mm wide, farther off one triangle; its foot is a fifth as bright as
+  its tip. It leans down the slope, sideways at random, and with its neighbours (tufts of 2 to 4 cm). Most are dark olive, one in sixty is dead; the young yellow-green ones stand in clumps of 2 cm (scattered singly they lay on the pelt like small loose leaves). They thin out where a shoot is smaller than a dot and are gone where a dot of the picture is larger than 2.4 mm. There the painted moss
+  stands alone, as before, and near by it is darkened by a third, since it lies in the pelt's shade. A still view on a phone is drawn in six strips, each with only the moss near it.
 - **What it was checked against.** The film's moss in shade: middle tone 64, 69, 52 of 255, spread 0.63 of the mean; ours 49, 62, 38 and 0.59. In light: 88, 88, 57 against 74, 83, 40. (`K.mosS`: shoots on a square centimetre, metres a dot from which on they thin out and are gone, length. First number 0: none, as before.)
 - **What did not work.** Wide flat triangles look like confetti, large ones from near like chopped straw. A dark foot matters more than the shape. Shoots thinned out one by one towards the rim leave lone dark feet on the bare stone, which look like pepper: the rim is ragged by whole tufts.
+  15 longer shoots over a ground darkened by half read as small loose leaves with black between them, and a shaded bank lost its green (Spring pool turned left: dots below 8 of 255 from 12 to 32 %).
 
 ### Sun flashes crowd where the water is stirred (v140)
 
