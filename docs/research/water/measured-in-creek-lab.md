@@ -1081,6 +1081,8 @@ notched. In still water levels none of these faults show.
 - **The steep side of a wave is a wave, not a fall** (`K.lipH` [1, 1.6]; [0, 0] as before). Where the map steps down, the surface is left out and a falling sheet hangs there. Beside drowned boulders the water behind such a step was 0.3 to 0.4 m deep and the step
   0.2 m, no water fell, and a black slit was left. The surface stays now where the water behind the edge is deeper than the step is high.
   Counted on kept water: in the flood that is 1,684 of the 1,886 places that were left out, in ten other cases 0 to 49 of up to 2,800, each with water 11 to 27 cm deep behind a step of about half that.
+- **Loose drops smear by one shutter in every scene** (`K.dropShutter` 1/110 as before). Each scene had its own, 1/30 to 1/140 of a second, so seen from near the drops before Ledge falls were straight white sticks. At 1/333, shorter in sun, a drop of 1 to 3 mm
+  at 2 m/s is a bead with a short tail. Their sizes ran evenly from 0.5 to 1.5 of the middle one and looked like confetti; half of them are under 0.6 of it now and one in thirteen is over 1.2.
 - **Brown water has light and dark sides** (`K.mdL`, [0, 0] as before). The light that silt sends back was the same on every side of a wave, so the flood was one flat orange face. It goes by the slope now, the more the thicker the cloud (half at 13 units a
   metre), and mud shows between the bubbles instead of black.
 - **A deep, fast flood stood in a washboard** (`window.TK_SPREAD = 0` as before). At 7,920 litres a second the gravel stream's surface had ridges 20 cm apart and 5 to 7 cm high (rms 3.5 cm, half of it steeper than 37 degrees) on the phone's grid

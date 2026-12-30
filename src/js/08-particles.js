@@ -915,7 +915,7 @@ precision highp float; flat in vec4 vD; flat in vec4 vC; flat in vec4 vE; layout
     P.fallsCtl = () => new Promise((res, rej) => E.read(FCS.pyr.a, AW, AH, a => res({ T: a[4 * (OX[NL] + 1)], m: a[4 * (OX[NL] + 1) + 1], p: a[4 * (OX[NL] + 1) + 2], D: a[4 * (OX[NL] + 1) + 3], NL, AW, AH }), rej));
   }
   // ---------- (v66) end ----------
-  const look = cfg.look || {}; // (for the look: fluidR, dropA, dropShutter)
+  const look = cfg.look || {}; // (for the look: fluidR, dropA)
   return P;
 };
 // (v63) A particle system owns everything it makes, as a Landscape does: the particle state, the hit and landing maps,

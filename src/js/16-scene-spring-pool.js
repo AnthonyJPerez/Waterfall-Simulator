@@ -213,7 +213,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
     L.simulate(window.WARM ?? 10, 0.0018);
     // ((v139) falling water here too, see the gravel stream: the outflow falls 13 cm between its two stones. window.FALLS_ALL = 0: as before, none)
     POURCFG = () => ({ impactV: [0.7, 2.2, 1.2], res: window.LOWRES ? [128, 128] : [384, 384], emitBox: [0.2, 0.2, 3.8, 2.8], defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.0 },
-      look: { fluidR: 0.006, dropA: 0.3, dropShutter: 1 / 120 } });
+      look: { fluidR: 0.006, dropA: 0.3 } });
     P = window.NOPART || window.FALLS_ALL === 0 ? null : Pour(L, POURCFG());
     window.LIVE_SCENE = { L, P };
     if (P) { window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(1.0, 1 / 120); return 'ok'; }; P.simulate(1.0, 1 / 120); }

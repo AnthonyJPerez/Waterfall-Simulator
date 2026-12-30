@@ -356,7 +356,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
     POURCFG = () => ({ impactV: [1.0, 3.4, 1.5], impactK: 0.1, res: window.LOWRES ? [192, 192] : [384, 384], emitBox: [1.6, 0.7, 4.2, 3.3], // emission is a steady rate with most of the particle pool left idle: when every free particle was re-used at once,
       // each clump that landed set off the next one and the ropes pulsed
       defines: { TRIES: 4, POUR_RATE: 0.26, POUR_PER_SEC: 1, PLUNGE_RATE: 0.2, POUR_D0: 0.012, POUR_D1: 0.1, POUR_DROP: 0.3, SPRAY_BOOST: 0.3, JET_H: 2.0, JET_P: 0.02, FILM_LIFT: 0.018 },
-      look: { fluidR: 0.015, dropA: 0.1, dropShutter: 1 / 30 } });
+      look: { fluidR: 0.015, dropA: 0.1 } });
     P = window.NOPART ? null : Pour(L, POURCFG());
     window.LIVE_SCENE = { L, P };
     window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(1.0, 1 / 120); return 'ok'; };

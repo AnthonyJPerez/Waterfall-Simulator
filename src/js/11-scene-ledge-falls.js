@@ -311,7 +311,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
     L = Landscape({ fluxDamp: 0.9992, domain: [9, 6], terrRes: window.LOWRES && !window.SHARP2K && !window.SHARP ? [1152, 768] : [2304, 1536], simRes: [576, 384], dt: 0.003, glsl });
     L.simulate(window.WARM ?? 25, 0.003);
     POURCFG = () => ({ impactV: [1.0, 3.6, 1.5], res: window.LOWRES ? [256, 256] : [512, 512], emitBox: [3.2, 1.0, 5.2, 5.0], defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.5, SPRAY_BOOST: 1.5 },
-      look: { fluidR: 0.012, dropA: 0.35, dropShutter: 1 / 140 },
+      look: { fluidR: 0.012, dropA: 0.35 },
       // falls rebuild: the lip runs along z between the banks, water leaves it in +x; a calm pool feeds it.
       tongue: window.NOTONGUE ? null : Object.assign({ axis: [0, 1], flow: [1, 0], s0: 0.8, s1: 5.2, x0: 3.4, x1: 5.0, lbK: 0.42 }, window.TONGUE_OPTS || {}) });
     P = window.NOPART ? null : Pour(L, POURCFG());
