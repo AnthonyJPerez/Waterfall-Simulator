@@ -102,8 +102,7 @@ Shaders are written in GLSL, in template strings beside the code that uses them.
 of time (`tools/lib/cpp.js`, then naga) and stored under the hash of its GLSL text. The page looks a shader up by that hash. **A page
 with a changed shader and an old `shaders/` stops with "this shader is not in the WebGPU bundle"**, so after any change to GLSL:
 
-1. `npm start` while working: it translates on the spot and keeps nothing. A switch that puts other words into a shader before the page loads (`window.LEAF_SIDE = 0`, `window.GROUND_THIN = 0`)
-   works only here: the packed page holds the texts as they are released, and says that a shader is missing.
+1. `npm start` while working: it translates on the spot and keeps nothing.
 2. `npm run shaders` when done, and commit `shaders/` together with the change.
 
 That opens each scene as a desktop, as a phone and as a phone at the quality Sharp, makes one small edit to its ground and changes the core there
@@ -170,7 +169,9 @@ moved to memory and back for every dot. Half precision doesn't cure that. Each p
 
 **More passes were tried (December 2026) and don't pay.** The foam's net and the mirrors each in a pass of their own drew the same picture. On that phone the changed parts took 11.5 in place of 12.6 ms, and in the running page, in turns, all
 of it was within 2 ms of 70 whichever way. With half precision, which saves about as much by itself, 0.3 ms were left of it. A desktop card needed 16 to 63 us more for the water, and the picture 8 MB more at 720 x 1384. The net is sums, not
-texture reads: with its reads all at one place it took 0.2 ms less of 3.3. A map of the nearest and farthest thing in each 8 x 8 dots gave the mirrors the very same image with fewer looks: it saved 0.8 ms and cost 1.3 to make.
+texture reads: with its reads all at one place it took 0.2 ms less of 3.3. A map of the nearest and farthest thing in each 8 x 8 dots gave the mirrors the very same image with fewer looks: it saved 0.8 ms and cost 1.3 to make. (That map was made in every picture. Once the
+view rests, the scene behind the water changes in one picture of 18, later of 54, and since version 140 a map of the nearest things alone is made just then: `K.mirQ`, off with `window.MIR_NEAR = 0` before the page loads.
+Of 1.35 looks along the mirrored rays, for each dot of Small creek's picture, 0.24 still go to the full-size picture. While the view turns there is no map on phones.)
 Nor does it pay to let the four dots of a 2 x 2 square share their looks (three each instead of twelve along the mirrored ray, two instead of eight towards the sun, handed round by `dFdxFine`): the picture stayed the same, but on a phone the running page took 40.8 ms
 instead of 40.9 with the view still and 71.6 instead of 70.4 while turning. Our guess: a chip works on 16 dots at a time, all as long as the slowest, and on rippled water one of the 16 nearly always sees something else than its neighbours and has to search by itself.
 
