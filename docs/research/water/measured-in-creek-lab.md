@@ -1059,6 +1059,10 @@ notched. In still water levels none of these faults show.
   carried 34 on average, 21 to 229 at their peaks, growing with the flow to the 0.42 (Alexandrov, Laronne and Reid 2003). `K.silt` first number 22 (16 before): 6 at three times the usual force on the bed, 11 at 24 times
   the usual flow. With 14 the wave's foam had 1.7 times as much red as blue and no longer stood out from the water.
   Foam sends light back by about 300 a metre of its own thickness, however white it looks; the rule had let that grow with its whiteness.
+- **A sudden flood scours its bed, so its front is brown at once** (`K.scour`, first number 0 as before). The wave's front carried 1 to 3 units of silt where the water behind it had 13 to 15, because silt was only stirred up slowly, by how hard the
+  water runs. Its froth stayed blue-white, and more silt everywhere didn't help. Real fronts are the dirtiest part of a flood. When the pull on the bed grows, the top of the bed goes with it: a layer as thick as pull / (1700 kg/m³ x g x tan of the slope
+  at which grains slide), and about a tenth of a gravel bed is fine grains. Only pull above what moves 4 cm gravel counts (29 Pa, Shields 0.045), and only where it grows by more than half in a second. On kept water of ten scenes the rule puts 13 to 14 units a
+  second into the wave and 0 to 0.4 into steady water.
 - **The front of a flood is a rim of froth** (`window.FRONT = 0` as before). A wall of water ran down a dry bed as smooth as glass, because only jumps took in air: slow deep water that fast water runs into. A front over dry ground has nothing ahead
   of it. Surges down a rough flume hold 46% air in their first 0.4 m, 35% in the next, 30% after that (Chanson 2004); on film the pale rim is one or two hands wide. A front is found by where its water goes: less than a quarter of what runs through a place
   arrives within three depths ahead, though what is there neither stands as high nor drops away. Water that runs steadily has no such place.

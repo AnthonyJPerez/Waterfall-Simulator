@@ -141,6 +141,7 @@
     { "id": "tuft-over-a-hole", "cured": "after v138", "scene": "braid", "what": "A tuft of grass stays in the air, or on a spike, when the ground under it is dug away", "eye": "tools/demo.js new-channel, 4 to 13 seconds. K.plDig = 0 brings it back" },
     { "id": "boulder-turns-dark", "cured": "after v138", "scene": "falls", "what": "A dropped boulder turns from pale and smooth to dark and cracked between two pictures as it lands", "eye": "tools/demo.js boulder-on-a-fall, 4.50 and 4.53 seconds. window.ROCK_FADE = 0 brings it back" },
     { "id": "flood-foam-blue-white", "cured": "after v139", "scene": "braid", "what": "Drops, splashes and foam are blue-white over the brown water of a flood", "eye": "tools/demo.js flood-wall, 5 to 7 seconds. window.DROPS_CLEAR = 1 brings the drops back, K.silt [16, 0.7, 40] the foam" },
-    { "id": "flood-front-glassy", "cured": "after v139", "scene": "braid", "what": "The front of a flood runs over dry ground as a thin smooth sheet, without a rim of froth", "eye": "tools/demo.js flood-wall, 3.5 to 5 seconds. window.FRONT = 0 brings it back" }
+    { "id": "flood-front-glassy", "cured": "after v139", "scene": "braid", "what": "The front of a flood runs over dry ground as a thin smooth sheet, without a rim of froth", "eye": "tools/demo.js flood-wall, 3.5 to 5 seconds. window.FRONT = 0 brings it back" },
+    { "id": "flood-front-blue", "cured": "after v139", "scene": "braid", "what": "The froth at a flood's front is blue-white, because the front carries none of the silt behind it", "eye": "tools/demo.js flood-wall, 3.5 to 5.5 seconds. K.scour = [0, 0.029] and K.mdT = 0 bring it back" }
  ]
 }
