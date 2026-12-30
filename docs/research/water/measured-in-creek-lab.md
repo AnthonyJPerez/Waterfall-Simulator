@@ -907,6 +907,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **How many:** 64000 rafts a second for each square metre where air rises at full strength, and a bubble lives 0.5 s on average. The old rule tried so often that its number hung on the rate of pictures.
 - `K.bubJ`, first number 0: as before.
 - **Failed:** rafts that grew beside any bubble near by (they grew without end); 0.7 s of life (large glass domes all over the pool).
+- **Still strewn over the pool in v139:** they come up in the right place, 85% of them within 5 to 20 cm of where the fall lands. But they drift 0.6 m a second and lived up to 2.7 seconds. Now 128,000 come up and live 0.25 s on average, so a bubble gets 15 cm
+  far on average, and a real one bursts at once, in 0.1 s and not 0.4 (`K.bubJ` [64000, 120, 3, 3.5, 0.5, 0.0016]: number and life as before).
 
 ## Stones and logs
 
