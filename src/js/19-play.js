@@ -599,13 +599,13 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   }
   undoBtn.addEventListener('click', undo);
   // saved per scene in localStorage: {v: 1, t: terrain size [w, h], s: strokes, g: goals done [0|1, 0|1, 0|1], b: where the
-  // loose things lie (LAID), stroke by stroke}. Written after each stroke, undo and goal, when loose things come to rest, and
+  // loose things lie (LAID), stroke by stroke, w: [x, z] where the untouched creek's water fell by itself (GOALS.own)}. Written after each stroke, undo and goal, when loose things come to rest, and
   // when the scene or the page is left; read when the scene is entered
   let saveWarned = false;
   function save() {
     if (!cur || !ED) return; const k = name;
     if (!ED.strokes.length && !ED.goals.some(Boolean)) { try { localStorage.removeItem(KEY(k)); } catch (e) {} return; }
-    const txt = JSON.stringify({ v: 1, t: [cur.L.cfg.terrRes[0], cur.L.cfg.terrRes[1]], s: ED.strokes, g: ED.goals, b: ED.strokes.filter(s => s[0] === 'b').map(laid) });
+    const txt = JSON.stringify({ v: 1, t: [cur.L.cfg.terrRes[0], cur.L.cfg.terrRes[1]], s: ED.strokes, g: ED.goals, b: ED.strokes.filter(s => s[0] === 'b').map(laid), w: GOALS.own });
     let full = txt.length > MAXSAVE, ok = !full; if (ok) try { localStorage.setItem(KEY(k), txt); } catch (e) { ok = false; full = e.name === 'QuotaExceededError'; } // (any other error: the browser lets this page keep nothing, as in a frame without its own origin)
     if (!ok && !saveWarned) { saveWarned = true; say(full ? 'This scene\u2019s changes are now too many to keep for your next visit; the newest are not saved.' : 'Your browser does not let this page keep your changes: they are gone once you close it.', 8000); }
   }
@@ -627,11 +627,12 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       const g = Array.isArray(o.g) ? [0, 1, 2].map(i => o.g[i] ? 1 : 0) : [0, 0, 0];
       const bs = o.s.filter(s => s[0] === 'b'), okL = (l, s) => Array.isArray(l) && l.length === loosened(s) && l.every(a => a === 0 || Array.isArray(a) && a.length === 7 && a.every(fin));
       if (Array.isArray(o.b) && o.b.length === bs.length) bs.forEach((s, i) => { if (okL(o.b[i], s)) LAID.set(s, o.b[i]); }); // (else they are dropped again where they were)
-      return { strokes: o.s, goals: g };
+      const w = Array.isArray(o.w) ? o.w.filter(p => Array.isArray(p) && p.length === 2 && p.every(fin)).slice(0, 500) : [];
+      return { strokes: o.s, goals: g, own: w };
     } catch (e) { try { localStorage.removeItem(KEY(k)); } catch (e2) {} return { bad: String(e.message || e) }; }
   }
   // on the ground as it was made: these strokes drawn, every op in order, baked once, with the ground for undo kept where it belongs (before the last UNDO strokes)
-  function relay(o) { const L = cur.L, n = o.strokes.length; ED = { strokes: o.strokes, goals: o.goals, baseAt: Math.max(0, n - UNDO), dirty: n > 0 }; if (!ED.baseAt) L.keep();
+  function relay(o) { const L = cur.L, n = o.strokes.length; ED = { strokes: o.strokes, goals: o.goals, own: o.own, baseAt: Math.max(0, n - UNDO), dirty: n > 0 }; if (!ED.baseAt) L.keep();
     for (let i = 0; i < n; i++) { for (const op of opsOf(ED.strokes[i])) L.op(op); if (i + 1 === ED.baseAt) L.keep(); } if (n) L.rebake(); }
   // scene entered: its saved ground drawn again (relay). The water then fills over it as over the ground as it was made
   function restore(k) {
@@ -681,8 +682,8 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   //     held split.hold s
   //   fall: a wet block with at least fall.q m2/s of discharge whose water surface is at least fall.drop m above that of a
   //     wet block 1 to 3 blocks on (up to 19 cm) in the direction it flows; such blocks at least fall.away m from every
-  //     drop of the creek as it was made (its eleven lips, and the spots fall.native the untouched creek's own water was
-  //     found to drop at in the v64 and v115 tests), side by side, carrying at least fall.flow L/s between them, a tenth of the
+  //     drop of the creek as it was made (its lips, and every spot its water was seen to drop at while nobody had touched
+  //     the ground: see tick), side by side, carrying at least fall.flow L/s between them, a tenth of the
   //     creek (more when the slider gives more than the normal flow: a flood falls over the banks in places by itself), held fall.hold s
   //   a hold is broken by two read-outs in a row that fail, not by one (water sloshes)
   const GOALS = (function () {
@@ -693,12 +694,12 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
     const C = { every: 0.25, smooth: 1, settle: 3,
       pool: { depth: 0.30, speed: 0.2, area: 0.25, hold: 20, own: [{ x: [0, 1.6], z: [2.3, 3.6], depth: 0.41 }] },
       split: { wet: 0.005, share: 0.15, gap: 0.15, len: 0.8, margin: 0.45, hold: 2 },
-      fall: { q: 0.002, drop: 0.15, away: 0.4, flow: 2.1, hold: 5, native: [] } };
+      fall: { q: 0.002, drop: 0.15, away: 0.4, flow: 2.1, hold: 5 } };
     const IDS = ['pool', 'split', 'fall'], NAMES = ['Hold a pool', 'Split the stream', 'Make a waterfall of your own'];
     const card = $('goals'); let on = false, pending = false, nextAt = 0, since = [null, null, null], fails = [0, 0, 0], lips = null, last = null, gen = 0, avg = null, quiet = 0;
     function paint() { if (!on || !ED) return; IDS.forEach((id, i) => { const li = $('goal-' + id), d = !!ED.goals[i]; li.classList.toggle('done', d); li.querySelector('.vh').textContent = d ? ' (done)' : ' (not yet)'; }); }
-    function enter(k) { on = k === 'brook'; card.hidden = !on; pending = false; nextAt = 0; since = [null, null, null]; fails = [0, 0, 0]; last = null; avg = null; quiet = 0; gen++;
-      if (on && !lips) { lips = STEPS.lips.concat(C.fall.native); }
+    function enter(k) { const was = on && lips ? lips.slice(STEPS.lips.length) : []; on = k === 'brook'; card.hidden = !on; pending = false; nextAt = 0; since = [null, null, null]; fails = [0, 0, 0]; last = null; avg = null; quiet = 0; gen++;
+      if (on) lips = STEPS.lips.concat(ED && ED.own || was);
       paint(); }
     const chan = STEPS.chan; // the channel's middle, half its width and its heading at x
     // the three tests on one read-out a (4 floats a block), GW x GH blocks of cell [cx, cz] m
@@ -736,9 +737,10 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
         if (d < S.wet || qm < F.q) continue;
         const x = (i + 0.5) * cx, z = (j + 0.5) * cz; let near = false;
         for (const p of lips) if ((p[0] - x) * (p[0] - x) + (p[1] - z) * (p[1] - z) < F.away * F.away) { near = true; break; }
-        if (near && !o.all) continue;
+        if (near && !o.all) continue; let falls = false;
         for (let s = 1; s <= 3; s++) { const ii = Math.round(i + qx / qm * s), jj = Math.round(j + qz / qm * s); if (ii < 0 || jj < 0 || ii >= GW || jj >= GH) break;
-          const o = (jj * GW + ii) * 4; if (a[o] >= S.wet && a[n * 4 + 3] - a[o + 3] >= F.drop) { cand[n] = 1; break; } } }
+          const o = (jj * GW + ii) * 4; if (a[o] >= S.wet && a[n * 4 + 3] - a[o + 3] >= F.drop) { falls = true; break; } }
+        if (falls) { if (o.learn) lips.push([+x.toFixed(2), +z.toFixed(2)]); else cand[n] = 1; } }
       // the flow over each group of such blocks: their discharge summed square to the mean flow, per row along it
       const seen2 = new Uint8Array(N);
       for (let n = 0; n < N; n++) if (cand[n] && !seen2[n]) { const grp = []; st.push(n); seen2[n] = 1;
@@ -768,9 +770,12 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
       if (L.time < nextAt) return; nextAt = L.time + C.every; pending = true; const g = gen, t = L.time;
       L.goalGrid((a, gi) => { pending = false; if (g !== gen || !cur || name !== 'brook') return;
         if (!avg || avg.length !== a.length) avg = Float32Array.from(a); else { const k = Math.min(1, C.every / C.smooth); for (let n = 0; n < a.length; n++) avg[n] += (a[n] - avg[n]) * k; }
-        take(judge(avg, gi), t); if (window.GOAL_TRACE) window.GOAL_TRACE.push({ t, s: last, raw: judge(a, gi), all: judge(a, gi, { all: true }) }); }, () => { pending = false; });
+        // ((v140) while nobody has touched the ground nothing counts: what falls then is the creek's own, and its place is remembered as one more of its
+        // lips. A list of such places, written down in a test, was out of date with every new bed: the untouched creek won "a waterfall of your own" by itself)
+        if (!stroke && !ED.strokes.length) { if (!cur.edited) judge(avg, gi, { learn: true }); last = judge(avg, gi); since = [null, null, null]; } else take(judge(avg, gi), t);
+        if (window.GOAL_TRACE) window.GOAL_TRACE.push({ t, s: last, raw: judge(a, gi), all: judge(a, gi, { all: true }) }); }, () => { pending = false; });
     }
-    return { C, enter, tick, touch, judge, paint, get last() { return last; }, get since() { return since.slice(); }, get on() { return on; } };
+    return { C, enter, tick, touch, judge, paint, get own() { return on ? lips.slice(STEPS.lips.length) : undefined; }, /* (falls the creek had by itself, saved with the ground) */ get last() { return last; }, get since() { return since.slice(); }, get on() { return on; } };
   })();
   // ---------- scene management (v63: one scene built at a time, chosen from the picker) ----------
   // Choosing a scene (the picker; PLAY.pick, PLAY.switchScene for the tools) sets target, and run() works until the
