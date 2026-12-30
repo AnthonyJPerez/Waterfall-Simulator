@@ -11,6 +11,7 @@ with their hidden data taken out, in `docs/research/films/our-own/` (its `README
 ## Commands
 - `npm run build` makes `dist/creek-lab.html` and `dist/site/`. `npm start` serves `src/` on localhost.
 - `npm run check` before every commit. `npm run scenes` before every pull request (all ten scenes, a few minutes).
+- `npm run turn` before every release, and after a change to a picture that the page keeps: it turns the phone in all ten scenes and back.
 - `npm run things` (three seconds) after a change to how stones and logs move, or to Jolt's version: it compares them with known answers.
 - `npm run shaders` after any change to GLSL, committed with that change. It needs naga 31.0.1 (30.0.2 gives the same), and glslang and spirv-opt for shaders with `mediump` in them.
 - `npm run newest` lists every library with our version and the newest. Before an update, read all releases in between: `docs/BUILD.md`, "A new version of a library".
