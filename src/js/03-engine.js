@@ -217,7 +217,14 @@ E.init = async function (W, H, opts) {
   if (!off) { ctx = c.getContext('webgpu'); if (!ctx) throw Object.assign(new Error('the canvas could not start WebGPU'), { noGPU: true }); ctx.configure({ device: dev, format: canvasFmt, alphaMode: 'opaque' }); }
   const screenView = () => { if (!off) return ctx.getCurrentTexture().createView();
     if (!offT || offT.w !== (E.OW || E.W) || offT.h !== (E.OH || E.H)) { if (offT) gGone(offT.g); const g = gTex({ size: [E.OW || E.W, E.OH || E.H], format: 'rgba8unorm', usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC | GPUTextureUsage.TEXTURE_BINDING }, 'screen (offscreen)'); offT = { g, w: E.OW || E.W, h: E.OH || E.H, v: g.createView() }; } return offT.v; };
-  E.capture = async function (type, q) { if (!off) return E.canvas.toDataURL(type || 'image/png', q); await E.sent(); const w = offT.w, h = offT.h, bpr = Math.ceil(w * 4 / 256) * 256, buf = gBuf({ size: bpr * h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }, 'capture');
+  // ((v140) The last pass goes straight onto the canvas where it can. Before, it drew offT, and three.js brought that to the canvas with a pass of its own, which a phone's chip pays for like any
+  // other. It can when nothing waits for a shader (the canvas's picture is gone when the script's turn ends), nothing is drawn over it (E.overlay) and the canvas keeps its colours in offT's
+  // order, as phones do and many desktops don't. Whoever reads offT asks for E.back() first: it draws the same pass once more, into offT. window.SHOW_DIRECT = 0: by way of offT, as before)
+  let lastP = null, gone = false, backing = false; const sameFmt = navigator.gpu.getPreferredCanvasFormat() === canvasFmt;
+  const straight = () => sameFmt && !backing && window.SHOW_DIRECT !== 0 && !window.GPU_OFFSCREEN && !E.overlay && !taping && !line.length && !(enc && enc.tape) && !(pre && pre.tape);
+  const outView = o => { if (!straight()) { if (!backing) gone = false; lastP = null; return screenView(); } const g = R.backend.context.getCurrentTexture(); if (g.width !== (E.OW || E.W) || g.height !== (E.OH || E.H)) { gone = false; lastP = null; return screenView(); } gone = true; lastP = { p: o.p, U: o.U }; return g.createView(); };
+  E.back = async function () { await E.sent(); const l = lastP; if (!l || Object.values(l.U).some(t => t && t.fmt && !t.wrapped && !liveT.has(t.g))) return; const k = turn; E.turn(''); backing = true; try { E.draw({ p: l.p, U: l.U }); } finally { backing = false; } E.flush(); E.turn(k); await E.sent(); };
+  E.capture = async function (type, q) { if (!off) return E.canvas.toDataURL(type || 'image/png', q); await E.back(); const w = offT.w, h = offT.h, bpr = Math.ceil(w * 4 / 256) * 256, buf = gBuf({ size: bpr * h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }, 'capture');
     const en = dev.createCommandEncoder(); en.copyTextureToBuffer({ texture: offT.g }, { buffer: buf, bytesPerRow: bpr, rowsPerImage: h }, [w, h]); dev.queue.submit([en.finish()]); await buf.mapAsync(GPUMapMode.READ);
     const src = new Uint8Array(buf.getMappedRange()), id = new ImageData(w, h); for (let y = 0; y < h; y++) id.data.set(src.subarray(y * bpr, y * bpr + w * 4), y * w * 4); buf.unmap(); gGone(buf);
     const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; c2.getContext('2d').putImageData(id, 0, 0); return c2.toDataURL(type || 'image/png', q); };
@@ -261,13 +268,13 @@ E.init = async function (W, H, opts) {
     const g = new THREE.GridHelper(s, 10, 0xffe066, 0xffffff); g.position.set(s / 2, 0, s / 2); E.overlay.add(g);
     for (const o of E.overlay.children) { o.material.depthTest = false; o.material.depthWrite = false; o.renderOrder = 1; } };
   const drawOverlay = (w, h) => { if (!E.overlay || !E.view || !E.overlay.children.length) return; const ac = R.autoClear; R.autoClear = false; R.render(E.overlay, E.cam3(E.view, w, h)); R.autoClear = ac; };
-  E.present = function () { if (window.GPU_OFFSCREEN) return; const q = E.presentQuad(); if (q) { q.render(R); drawOverlay(offT.w, offT.h); } };
+  E.present = function () { if (window.GPU_OFFSCREEN) return; if (gone || lastP) { gone = false; return; } const q = E.presentQuad(); if (q) { q.render(R); drawOverlay(offT.w, offT.h); } };
   // (tests) the presented picture drawn into a three.js render target and read back, to compare with E.capture's offT
-  E.presentRead = async function () { await E.sent(); const q = E.presentQuad(); if (!q) return null;
+  E.presentRead = async function () { await E.back(); const q = E.presentQuad(); if (!q) return null;
     const rt = new THREE.RenderTarget(offT.w, offT.h, { depthBuffer: false, type: THREE.UnsignedByteType, generateMipmaps: false });
     const was = R.getRenderTarget(); R.setRenderTarget(rt); q.render(R); drawOverlay(offT.w, offT.h); R.setRenderTarget(was);
     const px = await R.readRenderTargetPixelsAsync(rt, 0, 0, offT.w, offT.h); rt.dispose(); return { w: offT.w, h: offT.h, px }; };
-  E.offRead = async function () { await E.sent(); const w = offT.w, h = offT.h, bpr = Math.ceil(w * 4 / 256) * 256, buf = dev.createBuffer({ size: bpr * h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+  E.offRead = async function () { await E.back(); const w = offT.w, h = offT.h, bpr = Math.ceil(w * 4 / 256) * 256, buf = dev.createBuffer({ size: bpr * h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
     const en = dev.createCommandEncoder(); en.copyTextureToBuffer({ texture: offT.g }, { buffer: buf, bytesPerRow: bpr, rowsPerImage: h }, [w, h]); dev.queue.submit([en.finish()]); await buf.mapAsync(GPUMapMode.READ);
     const src = new Uint8Array(buf.getMappedRange()), px = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) px.set(src.subarray(y * bpr, y * bpr + w * 4), y * w * 4); buf.unmap(); buf.destroy(); return { w, h, px }; };
   E.gpuErrors = []; dev.addEventListener('uncapturederror', e => { if (E.gpuErrors.length < 20) { E.gpuErrors.push(e.error.message); console.error('WebGPU: ' + e.error.message.slice(0, 700)); } });
@@ -453,7 +460,7 @@ fn texBil_${nm}(uv: vec2<f32>) -> vec4<f32> { let N = vec2<f32>(textureDimension
       case 'mat3': for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) p.f[o + c * 4 + r] = v[c * 3 + r]; break; default: p.f.set(v, o); break; } } }; // (mat4, and lists of vec4)
   // ((v102e) a program compiled again with the values that stay the same written in)
   const fixMods = new Map(), FN = { float: 1, int: 1, vec2: 2, ivec2: 2, vec3: 3, vec4: 4 };
-  const LIVE = 'uTime uDt uEye uEyeP uCam uFov uCine uPatch uStage uAll uWK uRep uBo uHz3 uFoc uWind uWind2 uSwayS uWP2 uL uReq uK uDir uFinal uLvl uTx uM uShW uDbg uClock uPour uHk uHEye'.split(' '); // ((v123) uPour: with the closed Pour tool written in, the births of falling drops took half as long again, 97 us in place of 66)
+  const LIVE = 'uTime uDt uEye uEyeP uCam uFov uCine uPatch uStage uAll uWK uRep uBo uHz3 uFoc uWind uWind2 uSwayS uWP2 uL uReq uK uDir uFinal uLvl uTx uM uShW uDbg uClock uPour uHk uHEye uNrK'.split(' '); // ((v123) uPour: with the closed Pour tool written in, the births of falling drops took half as long again, 97 us in place of 66)
   E.fix = function (p, live) { const L = new Set(live || LIVE), at = [], of = []; for (const k in p.u) if (!L.has(k) && FN[p.u[k].type]) for (let c = 0; c < FN[p.u[k].type]; c++) { at.push((p.u[k].off >> 2) + c); of.push(k); } p.fx = { L, at, of, ch: p.fx ? p.fx.ch : new Map(), v: null, n: 0, m: null, bad: false }; return p; };
   const F16 = 'enable f16;\n', fixText = (p, sig, half) => { const e = p.e, fs = half ? e.half : e.fs, head = /struct UB \{([^}]*)\}/.exec(fs); if (!head) return null; const nm = [...head[1].matchAll(/(\w+)\s*:/g)].map(m => m[1]); if (nm.length !== e.uniforms.length) return null;
     const num = x => { if (!Number.isFinite(x)) throw 0; return Math.abs(x) < 1e-37 ? '0f' : x + 'f'; }, W = { vec2: 'vec2<f32>', vec3: 'vec3<f32>', vec4: 'vec4<f32>', ivec2: 'vec2<i32>' }, K = new Map(); let add = '';
@@ -626,7 +633,7 @@ var<workgroup> wf: u32;
     if (ringAt + p.slot > RING) E.flush();
     const at = ringAt; if (p.ubSize) { stage.set(p.b, at); ringAt += p.slot; }
     const cv = o.clear ? { r: o.clear[0], g: o.clear[1], b: o.clear[2], a: o.clear[3] } : undefined;
-    const views = tg ? tg.map(t => t.rt) : [screenView()];
+    const views = tg ? tg.map(t => t.rt) : [outView(o)];
     // a full-screen pass that writes every pixel does not need the target's old contents: saying so spares a phone's
     // graphics chip from loading the whole target back in before each pass
     const fresh = !o.sc && !!o.clear || (!o.sc && !o.count && !o.blend && !p.disc && o.depth !== 'less' && window.GPU_LOAD !== 1), fc = cv || { r: 0, g: 0, b: 0, a: 0 };

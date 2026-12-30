@@ -35,6 +35,7 @@ To add a script, write the file and name it in `src/main.js`. What other files u
 | `npm run shaders` | opens all ten scenes with desktop and phone settings, and translates the shaders that `shaders/` lacks | Chrome, Playwright, naga |
 | `npm run scenes` | the same, but writes nothing and fails on a missing shader or any page or graphics error. Run it before a pull request | Chrome, Playwright |
 | `npm run turn` | turns the phone in each scene and back: fails on a graphics error, or if the picture is not the one from before. Run it after a change to what the page keeps from picture to picture, and before a release; some 15 minutes in software | Chrome, Playwright, kept water if there is some |
+| `npm run canvas` | compares the page's canvas with the picture that was drawn, for the very same picture: straight on, by way of the texture, with the phone turned and back. Run it after a change to the last pass or to `E.present`; two minutes in software | Chrome, Playwright |
 | `npm run shot -- desk out.png` | a picture of a scene (`tools/shot.js` lists the options); about 4 minutes for Desk fountain in software | Chrome, Playwright, naga for changed shaders |
 | `node tools/demo.js flash-flood --page dist/creek-lab.html --out films` | a short film of moving water from a shot in `tools/demos.json`: the scene, the flow over time, the camera's way, what is dropped, piled or dug and when. `--stills 0,3` draws only those seconds. Needs a real graphics card: in software one second of water takes minutes | Chrome, Playwright, ffmpeg |
 | `npm run looks` | measures each scene's picture and says what moved since the last release, and which known fault is back (see "Checking the look") | Chrome, Playwright, kept water; naga for changed shaders |
@@ -169,7 +170,11 @@ moved to memory and back for every dot. Half precision doesn't cure that. Each p
 
 **More passes were tried (December 2026) and don't pay.** The foam's net and the mirrors each in a pass of their own drew the same picture. On that phone the changed parts took 11.5 in place of 12.6 ms, and in the running page, in turns, all
 of it was within 2 ms of 70 whichever way. With half precision, which saves about as much by itself, 0.3 ms were left of it. A desktop card needed 16 to 63 us more for the water, and the picture 8 MB more at 720 x 1384. The net is sums, not
-texture reads: with its reads all at one place it took 0.2 ms less of 3.3. A map of the nearest and farthest thing in each 8 x 8 dots gave the mirrors the very same image with fewer looks: it saved 0.8 ms and cost 1.3 to make.
+texture reads: with its reads all at one place it took 0.2 ms less of 3.3. A map of the nearest and farthest thing in each 8 x 8 dots gave the mirrors the very same image with fewer looks: it saved 0.8 ms and cost 1.3 to make. (That map was made in every picture. Once the
+view rests, the scene behind the water changes in one picture of 18, later of 54, and since version 140 a map of the nearest things alone is made just then: `K.mirQ`, off with `window.MIR_NEAR = 0` before the page loads.
+Of 1.35 looks along the mirrored rays, for each dot of Small creek's picture, 0.24 still go to the full-size picture. While the view turns there is no map on phones.)
+Nor does it pay to let the four dots of a 2 x 2 square share their looks (three each instead of twelve along the mirrored ray, two instead of eight towards the sun, handed round by `dFdxFine`): the picture stayed the same, but on a phone the running page took 40.8 ms
+instead of 40.9 with the view still and 71.6 instead of 70.4 while turning. Our guess: a chip works on 16 dots at a time, all as long as the slowest, and on rippled water one of the 16 nearly always sees something else than its neighbours and has to search by itself.
 
 The layers belong to one texture whose layer 0 is the scene without the water. That way all need one binding, because a shader may read no more than 16 textures and the water's does.
 `E.tex(w, h, { layers: 13, first: [5, 9] })` makes such a texture: it is its own first layer, `t.lay[i]` are the single layers to draw into, `t.all` is what a `sampler2DArray` reads, and `t.first` holds views of
@@ -270,6 +275,18 @@ of all that would cure it, for about 1 ms at best, and wasn't made.
 `window.OVERLAP = 0` before the page loads, or `E.lap = false` while it runs, goes back to one after the other. Desktops always do that, since they don't compute the water. To see whether a new step fits in, set `E.drawn = new Set()`: it collects the
 programs that were drawn in the water's turn. A chip adds the landings up in any order, so the last digits differ between two runs; tests that have to repeat draw them (`window.GPU_SPLAT = 0`, which `same` sets).
 
+### The last pass goes straight onto the canvas
+three.js owns the canvas. Up to version 139 our last pass drew into a texture and three.js brought that to the canvas with a pass of its own, which a phone's chip pays for like any other. Now the last pass draws on the canvas itself (`outView` in
+`03-engine.js`), through the texture that three.js's context hands out, and `E.present` has nothing left to do. That needs four things, else it goes by way of the texture as before:
+
+- the canvas keeps its colours in the order red, green, blue, as phones do and many desktops don't;
+- no shader is being waited for: the canvas's picture is gone when the script's turn ends, so nothing may be kept back for it;
+- nothing is drawn over it (`E.overlay`);
+- the canvas is just as large as the picture.
+
+Whoever wants to read the finished picture calls `await E.back()` first (`E.capture`, `E.offRead` and `E.presentRead` do): it draws the last pass once more, into the texture. `window.SHOW_DIRECT = 0`, also while the page runs, goes back. The other tools never see it,
+because `GPU_OFFSCREEN` keeps the texture; `npm run canvas` looks at the canvas itself.
+
 ### The ground while the view moves
 A view that stands still keeps its ground: it is painted a few rows at a time and averaged over eight rounds. A view that moves had all of it painted anew in every picture, and that is the dearest shader of the page: on a phone in Small
 creek 30 to 45 ms a picture on top of 40. But most of that ground was in the last picture too, only elsewhere. So a phone takes it from there (`REUSE`, `reUse()` in `18-look.js`):
@@ -295,6 +312,9 @@ creek 30 to 45 ms a picture on top of 40. But most of that ground was in the las
   the share `K.reM` of its light to that is marked and never taken over. A glaze (`gPol`) counts nine times: what it mirrors has sharp edges, and the faint streaks on the fountain's black bowl went in steps. The mark is the last bit of its red (`reMark`), because the kept picture has no channel to spare. Something new that depends on where the eye is, and not only on the
   place, has to be added to `gMir` as well.
 - When the view stops, the first round is painted whole and takes the picture's place (`GK.re`), so nothing that was taken over stays in the mean.
+
+Once its mean of eight rounds is done, a still view went on painting the ground anew, one strip of six in every third picture, for nothing but the rock's wetness at the water's edge, which goes up and down round the same mean. So after 35
+quiet seconds it is one strip in nine pictures. The view, the flow, the Pour tool, an edit or a plant that moves sets the 35 seconds back (`GK.qt` in `18-look.js`). `window.GROUND_REST = 0`, also while the page runs, keeps it at every third picture. On a phone, Small creek at 720 wide with the page running, a picture every 38.4 ms instead of 40.9 (middle of five rounds, quicker in each).
 
 Only the view may have changed: after an edit, a new size or a plant that moved, the picture is painted anew. `window.GROUND_RE = 0`, also while the page runs, does that always, and `-1` draws the ground before the plants as well, as up to version 133. Whatever is put into the ground's shader and changes by
 itself, with the time say, would lag by four pictures on average and at most about seven while the view moves.
@@ -372,7 +392,8 @@ of the water from a change of the picture.
 Headless Chrome then draws in software (SwiftShader): right, but 20 to 70 seconds for each second of water. The phone's settings are about
 six times quicker there than the desktop's.
 
-- It cannot show a WebGPU canvas at all. The tools draw into a texture and read that back, so never judge by a browser screenshot.
+- As the tools start it, it cannot show a WebGPU canvas: the graphics device is lost. They draw into a texture and read that back, so never judge by a browser screenshot. Started with
+  `--use-webgpu-adapter=swiftshader --enable-features=Vulkan --use-vulkan=swiftshader` it can, with the colours in the order phones have them (`canvas: true` in `tools/lib/browser.js`). `npm run canvas` uses that.
 - It has every optional graphics feature, so what a phone does without them goes untested. `PLAY_OPTS.noFeat =
   ['float32-blendable', 'float32-filterable']` and `PLAY_OPTS.mrtCap = 48` imitate such a phone.
 - Its frame times say nothing about a real card.

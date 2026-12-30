@@ -5,8 +5,9 @@
 //  - same: runs repeat to the last bit on the same machine. The page's other clock and its random numbers are fixed too, and shaders with
 //    their constants filled in (GPU_FIX), which come into use whenever they happen to be ready, stay off.
 //    Landings are drawn (GPU_SPLAT), because a chip that computes their sums adds in any order, which changes the last digits.
-//  - The picture is drawn into a texture and read back (GPU_OFFSCREEN). Showing any WebGPU canvas on SwiftShader destroys
-//    the device, so a screenshot of the page is no use there.
+//  - The picture is drawn into a texture and read back (GPU_OFFSCREEN). Started like this, Chrome loses the device as soon as SwiftShader
+//    has to show a WebGPU canvas, so a screenshot of the page is no use. canvas: true starts it another way (SHOW), in which the canvas is
+//    shown, and keeps its colours in the order phones do. For what depends on the canvas (tools/canvas.js).
 //  - A shader the bundle lacks is translated on the spot and handed to the page; ctx.misses holds those new entries.
 'use strict';
 const fs = require('fs'), http = require('http');
@@ -15,14 +16,15 @@ let pw; try { pw = require('playwright-core'); } catch (e) { pw = require('playw
 const HW = process.env.CREEK_GPU ? process.env.CREEK_GPU === 'hw' : process.platform === 'win32';
 const CHROME = [process.env.CREEK_CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/opt/pw-browsers/chromium'].find(f => f && fs.existsSync(f));
 const ARGS = ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--disable-gpu-watchdog'].concat(HW ? [] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox']);
+const SHOW = HW ? [] : ['--use-webgpu-adapter=swiftshader', '--enable-features=Vulkan', '--use-vulkan=swiftshader'];
 const SCENES = { desk: 'Desk fountain', falls: 'Ledge falls', creek: 'Forest creek', garden: 'Garden falls', brook: 'Small creek', dribble: 'Dribbly stream', braid: 'Gravel stream', spring: 'Spring pool', slide: 'Rock slide', shoal: 'Rock shoals' };
 
 let browser = null;
-const start = async () => browser ??= await pw.chromium.launch({ headless: true, args: ARGS, ...(CHROME ? { executablePath: CHROME } : {}) });
+const start = async (more = []) => browser ??= await pw.chromium.launch({ headless: true, args: ARGS.concat(more), ...(CHROME ? { executablePath: CHROME } : {}) });
 const stop = async () => { if (browser) await browser.close(); browser = null; };
 
-// o: html (the page's text), scene, w, h, phone (the phone's settings), flow, fps (60), same, play (more PLAY_OPTS), init (script run
-// before the page)
+// o: html (the page's text), scene, w, h, phone (the phone's settings), flow, fps (60), same, canvas, play (more PLAY_OPTS), init (script
+// run before the page)
 async function open(o) {
   o = { scene: 'desk', w: 480, h: 270, phone: false, fps: 60, ...o };
   const ctx = { errors: [], misses: {} };
@@ -33,14 +35,14 @@ async function open(o) {
       catch (e) { ctx.errors.push('shader ' + key + ': ' + e.message); res.writeHead(500); res.end('null'); } });
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
-  const bc = await (await start()).newContext({ viewport: { width: o.w, height: o.h }, deviceScaleFactor: 1 }), page = await bc.newPage();
+  const bc = await (await start(o.canvas ? SHOW : [])).newContext({ viewport: { width: o.w, height: o.h }, deviceScaleFactor: 1 }), page = await bc.newPage();
   await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) ctx.errors.push(m.text().slice(0, 1500)); });
   page.on('pageerror', e => ctx.errors.push(String(e).slice(0, 1500)));
   const opts = { scene: o.scene, scale: 1, warmChunk: 400, lowres: o.phone, look: 'simple', ...o.play };
   await page.addInitScript(`
     window.__WGSL_MISS = (fs, vs, key) => { const x = new XMLHttpRequest(); x.open('POST', '/wgsl', false); x.send(JSON.stringify({ fs, vs, key })); return x.status === 200 ? JSON.parse(x.responseText) : null; };
-    window.PLAY_OPTS = ${JSON.stringify(opts)}; window.GPU_OFFSCREEN = 1; window.GPU_PICK = 0; // (no race between the ways to draw water: it takes minutes on SwiftShader)
+    window.PLAY_OPTS = ${JSON.stringify(opts)}; window.GPU_OFFSCREEN = ${o.canvas ? 0 : 1}; window.GPU_PICK = 0; // (no race between the ways to draw water: it takes minutes on SwiftShader)
     ${o.flow != null ? `document.addEventListener('DOMContentLoaded', () => { document.getElementById('flow').value = ${+o.flow}; });` : ''}
     (() => { let vt = 0, q = [], id = 0, maps = 0; const T = window.__T = { hold: false, frames: 0, ready: false, onFrame: null };
       if (window.GPUBuffer) { const map = GPUBuffer.prototype.mapAsync; GPUBuffer.prototype.mapAsync = function () { maps++; const p = map.apply(this, arguments), d = () => { maps--; }; p.then(d, d); return p; }; }
