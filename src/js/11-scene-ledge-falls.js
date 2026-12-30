@@ -151,6 +151,9 @@ vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*160.
   vec4 a=noised3(q*vec3(61.,73.,57.)+5.), b=vec4(0.5,0.,0.,0.); if(fc>0.) b=mix(b,noised3(q*190.+1.),fc); // (grain of 15 and 5 mm)
   float big=nI3(q*vec3(1.7,2.1,1.7)+11.), warm=smoothstep(0.50,0.75,nI3(q*2.3+41.)), low=smoothstep(0.40,0.16,scn.a), dk=smoothstep(0.75,0.35,scn.g);
   float col=(1.+0.30*(big-0.5))*(1.+0.34*(a.x-0.5)*fb+0.60*(b.x-0.5)*fc);
+  /* ((v140) it is grit stone grown of crystals, pale ones and dark ones of 2 to 5 mm, and even in tone over a metre (the photo's slab: 7 % from dot to dot, 3 % from hand to hand). The scan's dark clouds and veins made marble of it) */
+  float fx=clamp(2.2-px*430.,0.,1.); if(fx>0.){ vec3 xq=q*410.+0.4*b.yzw; float s1=nI3(xq), s2=nI3(xq*0.67+37.); col*=1.+fx*(0.30*smoothstep(0.56,0.78,s1)-0.40*smoothstep(0.62,0.80,s2)); }
+  col*=pow(clamp(dot(scn.rgb,vec3(0.3,0.5,0.2)),0.25,1.8),-0.72);
   float ms=max(low,dk)*smoothstep(-0.1,0.5,n.y); if(ms>0.35) ms=smoothstep(0.35,0.80,ms*smoothstep(0.42,0.62,nI3(q*3.1+91.)+0.5*(a.x-0.5))); else ms=0.; ms*=0.75*smoothstep(0.42,0.66,0.6*nI3(q*47.)+0.4*a.x); // dry moss, nearly black, in the cracks, where a ledge holds some earth. ((v139) In specks: whole patches of one brown had cut edges)
   float xl=q.x-3.95-0.1*(q.z-2.8), lv=xl>0. ? 0. : 0.50, bd=0., na=nI3(q*vec3(9.,3.,9.)+3.); // a dark band with a sharp ragged edge where water has stood and splashed: up to a hand high on steep rock, hardly there on flat tops
   if(q.y>lv-0.03 && q.y<lv+0.45){ float fl=clamp(n.y,0.,1.), e=(0.015+0.07*nI3(q*vec3(2.3,0.6,2.3)+61.)+0.05*na+0.04*(scn.g-1.)+0.03*(a.x-0.5))*(1.-0.80*fl*fl)*(xl>0. ? 1. : smoothstep(0.,-0.35,xl)); bd=smoothstep(e+0.006,e-0.006,q.y-lv); }
@@ -170,17 +173,19 @@ float zL(float x){ return 4.66+0.26*smoothstep(4.4,5.4,x)-0.30*smoothstep(7.2,8.
 float outW(vec2 p){ return max(zR(p.x)-p.y,p.y-zL(p.x)); }
 // ((v139) the bank behind them: bedrock that has parted into plates half a metre to a metre long. Each plate is one plane at the level the slope has at its middle, a little askew, so the bank climbs in
 // steps with upright edges and open joints. x: height, y: how sure there is a plate here (0 or 1), z: the plate's number)
-float bankAt(vec2 c){ float up=outW(c); return -0.04+0.62*smoothstep(0.,1.2,up)+0.30*max(up,0.); }
-vec3 plates(vec2 p){ vec2 w=mat2(0.94,0.34,-0.34,0.94)*p*vec2(1.15,1.75)+0.05*(vec2(crank(p.y*5.,3.),crank(p.x*5.,4.))-0.5), i=floor(w), b=vec2(0.), b2=vec2(0.); float d1=9., d2=9.;
-  for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ vec2 g=i+vec2(float(x),float(y)), c=g+0.5+0.7*(hash22(g+4.7)-0.5); float d=dot(w-c,w-c); if(d<d1){ d2=d1; b2=b; d1=d; b=c; } else if(d<d2){ d2=d; b2=c; } }
-  vec2 c=mat2(0.94,-0.34,0.34,0.94)*(b/vec2(1.15,1.75)), r=hash22(b*3.1); if(c.x<4.75 || c.y>2.6 || outW(c)<0.30) return vec3(0.); float e=sqrt(d2)-sqrt(d1), h=bankAt(c)+0.05+0.30*(r.x-0.5)+dot(p-c,0.36*(r-0.5)+vec2(0.02,-0.12));
+float bankU(float up){ return -0.04+0.62*smoothstep(0.,1.2,up)+0.30*max(up,0.); } // (up: metres from the water)
+// (r, r2: this piece's own numbers and its nearest neighbour's. ((v140) Both go through the same lines in a loop of two: the ground's shader holds this function once for each place that asks for the land's height)
+vec3 plates(vec2 p){ vec2 w=mat2(0.94,0.34,-0.34,0.94)*p*vec2(1.15,1.75), b=vec2(0.), b2=vec2(0.), c=vec2(0.), r=vec2(0.); for(int k=0;k<2;k++) w+=0.05*(crank((k==0 ? p.y : p.x)*5.,3.+float(k))-0.5)*(k==0 ? vec2(1.,0.) : vec2(0.,1.)); vec2 i=floor(w); float d1=9., d2=9., h=0., dn=0.;
+  for(int k=0;k<9;k++){ vec2 g=i+vec2(float(k%3-1),float(k/3-1)), q=g+0.5+0.7*(hash22(g+4.7)-0.5); float d=dot(w-q,w-q); if(d<d1){ d2=d1; b2=b; d1=d; b=q; } else if(d<d2){ d2=d; b2=q; } }
+  for(int k=0;k<2;k++){ vec2 a=k==0 ? b : b2, m=mat2(0.94,-0.34,0.34,0.94)*(a/vec2(1.15,1.75)), q=hash22(a*3.1); float up=outW(m), l=bankU(up)+0.05+0.30*(q.x-0.5); if(k==0){ c=m; r=q; if(c.x<4.75 || c.y>2.6 || up<0.30) return vec3(0.); float u=up+dot(p-c,vec2(0.25,-1.)); h=min(l+dot(p-c,0.36*(r-0.5)+vec2(0.02,-0.12)),0.08+0.45*u+0.9*max(u-0.7,0.)+0.14*r.y); /* ((v140) next to the water no plate stands taller than a knee: one rose as a dark post at the picture's right edge) */ } else dn=h-l; }
+  float e=sqrt(d2)-sqrt(d1);
   /* (towards a neighbour that lies much lower a piece has broken off the rim: a step half way down, not one tall wall) */
-  float dn=h-bankAt(mat2(0.94,-0.34,0.34,0.94)*(b2/vec2(1.15,1.75)))-0.05-0.30*(hash22(b2*3.1).x-0.5); if(dn>0.16) { float eb=0.10+0.22*crank(dot(p,vec2(0.6,-0.8))*4.,b.x+7.); h-=dn*(0.35+0.25*r.y)*smoothstep(eb+0.016,eb-0.016,e); }
+  if(dn>0.16){ float eb=0.10+0.22*crank(dot(p,vec2(0.6,-0.8))*4.,b.x+7.); h-=dn*(0.35+0.25*r.y)*smoothstep(eb+0.016,eb-0.016,e); }
   return vec3(h-0.10*smoothstep(0.035,0.008,e)-0.018*smoothstep(0.07,0.02,e),1.,r.y); }
 // ((v139) the slabs of the right bank, before the eye: plates of one plane each, as in the owner's photo gorge-ledge-sharp. Steep sides, corners broken off square, open joints across the top whose two
 // sides lie one to four centimetres apart, and a lower plate that stands out a hand's breadth. Three leaning planes a block made peaks and folds there, like crumpled cloth)
 float slabH(vec2 q, vec2 a, float t, float y0, float s){ float m=max(a.x,a.y), h=t, an=6.2832*hash12(vec2(s,13.7)); h=min(h,t+0.22*(0.62*m-dot(q,vec2(cos(an),sin(an)))));
-  for(int i=0;i<4;i++){ float fi=float(i), an=1.5708*fi+0.4*(hash12(vec2(s+fi,7.3))-0.5), r=hash12(vec2(s+fi,9.1)); vec2 n=vec2(cos(an),sin(an)); float e=dot(abs(n),a)*(0.96+0.12*fract(r*7.7))+0.05*(crank(dot(q,n.yx)*5.,s+fi*3.)-0.5); float sl=mix(4.,8.,r), x=e-dot(q,n); h=min(h,min(y0+sl*x,t-0.014-0.010*fract(r*5.7)+0.9*(x-(t-y0)/sl))); } /* (the rim is chipped off a centimetre or two wide. As a knife's edge it ran from step to step of the map, black zigzags on the shaded sides) */
+  for(int i=0;i<4;i++){ float fi=float(i), an=1.5708*fi+0.4*(hash12(vec2(s+fi,7.3))-0.5), r=hash12(vec2(s+fi,9.1)); vec2 n=vec2(cos(an),sin(an)); float e=dot(abs(n),a)*(0.96+0.12*fract(r*7.7))+0.05*(crank(dot(q,n.yx)*5.,s+fi*3.)-0.5); float sl=mix(4.,8.,r), x=e-dot(q,n), pc=hash12(vec2(floor(dot(q,n.yx)*(5.+4.*r)+0.4*crank(dot(q,n)*9.,s)),s+fi*5.1)), w=0.012+0.012*fract(r*5.7)+0.085*smoothstep(0.50,1.,pc) /* ((v140) here and there a piece as long as a hand has broken off it: a rim as straight as a saw's cut belongs to a box) */; h=min(h,min(y0+sl*x,t-w+(0.55+0.7*fract(pc*7.3))*(x-(t-y0)/sl))); } /* (the rim is chipped off a centimetre or two wide. As a knife's edge it ran from step to step of the map, black zigzags on the shaded sides) */
   for(int i=0;i<4;i++){ float fi=float(i), r=hash12(vec2(s+fi,2.7)); if(r<0.45) continue; float an=0.7854+1.5708*fi+0.8*(fract(r*5.3)-0.5); vec2 n=vec2(cos(an),sin(an)); h=min(h,y0+(4.+5.*fract(r*23.7))*(dot(abs(n),a)*(0.74+0.2*fract(r*13.7))-dot(q,n))); }
   for(int i=0;i<2;i++){ float fi=float(i), an=1.5708*(fi+0.3+0.5*hash12(vec2(s+fi,3.1))); vec2 n=vec2(cos(an),sin(an)); float z=dot(q,n)+0.05*(crank(dot(q,vec2(-n.y,n.x))*5.,s+8.+fi)-0.5)-0.8*dot(abs(n),a)*(hash12(vec2(s+fi,6.1))-0.5) /* (not near a side, where a blade of rock would stand) */; h-=step(0.,z)*(0.012+0.05*hash12(vec2(s+fi,7.7)))+0.05*smoothstep(0.011,0.003,abs(z)); }
   float c=t-0.09-0.10*hash12(vec2(s,31.3))+0.02*crank(dot(q,vec2(0.7,-0.7))*6.,s); if(h<c && c>0.10 /* (none at the waterline: there it was a brown frame round the slab, with a black slit behind it) */) h=min(h+(0.35+0.35*hash12(vec2(s,37.7)))*smoothstep(0.38,0.50,crank(dot(q,vec2(0.6,0.8))*2.6,s+5.)) /* (in pieces: all along the block it was a second edge beside the first) */,c);
@@ -277,6 +282,8 @@ vec4 outAlbedo(vec3 p, float a){ vec2 x=p.xz; if(x.x>4.3 && x.y<2.9){ vec3 pt=pl
   // (on the shaded right side needles and moss lie on the slope, on the left one bare earth, as in the owner's photo)
   float rs=1.-smoothstep(-0.6,0.9,x.y+0.8*(nI(x*1.3+4.)-0.5)); c=mix(c,mix(mix(vec3(0.062,0.048,0.030),vec3(0.125,0.092,0.058),nI(x*3.7)),vec3(0.050,0.078,0.020)*(0.6+0.8*nI(x*13.)),smoothstep(0.50,0.68,0.6*nI(x*1.9+7.)+0.4*nI(x*7.))),rs);
   return vec4(mix(c,vec3(0.265,0.246,0.222)*(0.65+0.6*k.y),k.z),k.z>0.5 ? 0.2 : 0.8); }
+#define JOINTS
+float gJnt=0.; // (((v140) metres the ground lies lower here than round about, within 3 cm: over 0 in a joint or at the foot of a step, under 0 on a rim. The colour map's pass works it out)
 void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd){
   vec2 x=p.xz; float id, sid, pid, pe, up=outW(x), hb=fallRock(x,id), hs=scree(x,up,sid), onB=step(p.y,hb+0.02), onS=(1.-onB)*step(0.012,hs)*step(-0.05,up); if(onB<0.5) id=sid; vec3 pt=plates(x); if(pt.y>0. && onB<0.5 && up>0.){ onB=1.; onS=0.; id=pt.z; }
   // grey rock without layers, on the left bluish and on the right with a breath of pink, as in the film; every block has its own shade
@@ -299,6 +306,9 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   float soil=dry*smoothstep(0.55,1.1,up+0.5*(fbm(x*2.1,3)-0.45)); a=mix(a,mix(vec3(0.13,0.088,0.052),vec3(0.075,0.05,0.032),noise(x*40.)),soil);
   float cg=(1.-onB)*smoothstep(0.35,0.65,cragM(x,up)); a=mix(a,vec3(0.265,0.246,0.222)*(0.65+0.6*fract(voronoi(x*2.3).y*3.7)),cg);
   alb=a; float wall=(1.-onB)*step(up,0.05)*step(lipX(x.y)-0.12,x.x)*step(x.x,lipX(x.y)+0.62)*step(0.02,p.y); rough= max(max(max(onB,onS)*(1.-under),cg),wall)>0.5 ? 0.2 : 0.6; // 0.2 tells the ground shader (K.matL 2) that brown is the rock's own colour and not leaf litter
+  /* ((v140) earth, needles and grit gather in the joints and at the foot of each step, and brown moss grows along the rims in crusts a finger wide: the photo's slabs have both. High water sweeps the lowest hand's breadth clean) */
+  if(onB>0.5 && up>0.){ float hi=smoothstep(0.10,0.30,p.y)*smoothstep(0.72,0.90,n.y) /* (on what lies flat: an upright side is a cell or two of the map, and would be brown from top to foot) */, w=noise(x*7.+id*9.), f=noise(x*61.), j=hi*smoothstep(0.004,0.016,gJnt+0.006*(f-0.5))*smoothstep(0.25,0.45,w), t=max(0.004,0.002+0.045*noise(x*34.+3.)+0.030*(noise(x*83.)-0.5)), c=hi*smoothstep(t,t+0.003,-gJnt)*smoothstep(0.46,0.60,noise(x*4.3+id*5.));
+    alb=mix(alb,mix(vec3(0.115,0.085,0.055),vec3(0.055,0.042,0.030),f),j); alb=mix(alb,vec3(0.105,0.092,0.050)*(0.6+0.8*f),c); if(j>0.5) rough=0.8; }
   vec3 g=fbmd(x*30.,3); nd=normalize(n+vec3(-g.y,0.,-g.z)*0.02);
 }
 `;
@@ -311,7 +321,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
     L = Landscape({ fluxDamp: 0.9992, domain: [9, 6], terrRes: window.LOWRES && !window.SHARP2K && !window.SHARP ? [1152, 768] : [2304, 1536], simRes: [576, 384], dt: 0.003, glsl });
     L.simulate(window.WARM ?? 25, 0.003);
     POURCFG = () => ({ impactV: [1.0, 3.6, 1.5], res: window.LOWRES ? [256, 256] : [512, 512], emitBox: [3.2, 1.0, 5.2, 5.0], defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.5, SPRAY_BOOST: 1.5 },
-      look: { fluidR: 0.012, dropA: 0.35, dropShutter: 1 / 140 },
+      look: { fluidR: 0.012, dropA: 0.35 },
       // falls rebuild: the lip runs along z between the banks, water leaves it in +x; a calm pool feeds it.
       tongue: window.NOTONGUE ? null : Object.assign({ axis: [0, 1], flow: [1, 0], s0: 0.8, s1: 5.2, x0: 3.4, x1: 5.0, lbK: 0.42 }, window.TONGUE_OPTS || {}) });
     P = window.NOPART ? null : Pour(L, POURCFG());

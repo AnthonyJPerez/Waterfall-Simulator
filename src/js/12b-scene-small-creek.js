@@ -45,6 +45,7 @@ export const STEPS = (function () {
   // The channel: x, z of its middle, half its width
   const WAY = [[0, 3.0, 0.70], [0.95, 2.92, 0.36], [1.45, 2.95, 0.46], [1.95, 2.72, 0.36], [2.65, 2.98, 0.66], [3.2, 2.80, 0.42], [4.0, 2.96, 0.60], [4.6, 2.70, 0.42], [5.5, 3.0, 0.92], [6.7, 3.08, 0.58], [8, 3.1, 0.75]];
   const DROP = s => typeof s[3] === 'number' ? s[3] : 0.3, run = v => typeof v === 'number' ? num(v) : v; // (a drop's length can change along its edge)
+  const GN = BLOCKS.map((b, i) => [b, i]).filter(([b]) => b[9] === 1); // the pale boulders, with their numbers
   const num = v => Number.isInteger(v) ? v + '.' : '' + v;
   // a table as a function of the row's number: some phones can't read a constant array with a changing index
   const rows = (T, type, name, from) => { const n = type === 'float' ? 1 : +type[3]; return `${type} ${name}(int i){ ` + T.map((b, i) => (i < T.length - 1 ? `if(i==${i}) ` : '') + `return ${n > 1 ? type : ''}(${b.slice(from, from + n).map(num)});`).join(' ') + ' }'; };
@@ -134,13 +135,17 @@ ${FALLS.map((s, i) => { const nx = `past(p,${num(s[0])},${num(s[1])},${num(s[5])
 // the smooth slope the creek has cut into
 float vale(float x){ return mix(1.72,0.10,clamp((x-0.8)/6.2,0.,1.)); }
 // block i's height at p, or -9
-float blkH(int i, vec2 p){ vec4 A=blA(i); vec2 q=p-A.xy; float r=length(A.zw)+0.35; if(dot(q,q)>=r*r) return -9.; vec4 C=blB(i); vec2 D=blC(i); float ca=cos(C.x), sa=sin(C.x), sd=float(i)*3.1+1.7;
+float blkP(vec4 A, vec4 C, vec2 D, float sd, vec2 p){ vec2 q=p-A.xy; float r=length(A.zw)+0.35; if(dot(q,q)>=r*r) return -9.; float ca=cos(C.x), sa=sin(C.x);
     q=vec2(ca*q.x+sa*q.y,-sa*q.x+ca*q.y); if(any(greaterThanEqual(abs(q),A.zw+0.35))) return -9.; float k=0.42/max(A.z,A.w); /* (the blocks' cracks and broken corners are sized for one of 0.8 m: smaller stones are that block made smaller) */ float b=D.x+massH(k*q+0.02*(vec2(noise(p*7.+sd),noise(p*7.+sd+17.))-0.5),k*A.zw,k*(C.y-D.x+dot(q,C.zw))+0.012*(noise(p*11.+sd)-0.5),0.,sd)/k; if(D.y==1.){ vec2 e=abs(q)/(A.zw*1.18); float m=dot(e*e,e*e), z=max(A.z,A.w), t=C.y+dot(q,C.zw)-D.x, w=D.x-0.35*t+1.38*t*sqrt(max(1.-m,0.)); b-=0.5*(b-w+sqrt((b-w)*(b-w)+0.09*t*t));
       b+=0.030*z*(noise(q*4.1/z+sd)-0.5)+0.012*(noise(q*13.+sd)-0.5); for(int j=0;j<5;j++){ vec2 g=hash22(vec2(sd,float(j)*2.7+1.)); float an=1.2566*float(j)+0.9*g.x+0.4; vec2 u=vec2(cos(an),sin(an)); float f=C.y-0.05*t+(0.55+1.1*g.y)*((0.02+0.42*fract(g.x*7.7))*dot(abs(u),A.zw)-dot(q,u))+0.02*z*(noise(q*7./z+float(j)*3.7)-0.5); b-=0.5*(b-f+sqrt((b-f)*(b-f)+0.0009*z*z)); } } /* (pale gneiss has worn round edges, and ((v139)) five broad faces where it broke once, as the great one in film 41600391) */ return b; }
+float blkH(int i, vec2 p){ return blkP(blA(i),blB(i),blC(i),float(i)*3.1+1.7,p); }
 // the highest block at p; its number as 0 to 1, and its kind of rock
 float blocks(vec2 p, out float id, out float kind){ float h=-9.; id=0.; kind=0.; for(int i=0;i<NB;i++){ float b=blkH(i,p); if(b>h){ h=b; id=hash12(vec2(float(i),3.3)); kind=blC(i).y; } } return h; }
 // ((v139) the pale boulders: worn gneiss, without plates. x: how sure, y: height above the ground as a share of the boulder's. With the slate's layers a flat top showed them as rings, like a map's contour lines)
-vec2 gneiss(vec3 q, vec3 n){ vec2 r=vec2(0.); ${BLOCKS.map((b, i) => [b, i]).filter(([b]) => b[9] === 1).map(([b, i]) => `if(all(lessThan(abs(q.xz-vec2(${num(b[0])},${num(b[1])})),vec2(${num(+(Math.max(b[2], b[3]) * 1.4 + 0.05).toFixed(3))})))){ float d=q.y-blkH(${i},q.xz), t=0.02+0.10*(1.-n.y), g=1.-smoothstep(t,1.5*t,d); if(g>r.x) r=vec2(g,(q.y-(${num(+(b[8] - 0.1).toFixed(3))}))/${num(+(b[5] - b[8] + 0.1).toFixed(3))}); }`).join(' ')} return r; }
+/* ((v140) one copy of a boulder's shape, asked with its numbers written out: with a copy for each of the seven boulders, each looking its numbers up in a table of all blocks, the ground took a PC's compiler twice as long) */
+vec2 gneiss(vec3 q, vec3 n){ vec2 r=vec2(0.); float t=0.02+0.10*(1.-n.y); for(int k=0;k<${GN.length};k++){ vec4 A, C; vec2 D; int i;
+  ${GN.map(([b, i], k) => `${k < GN.length - 1 ? `if(k==${k}) ` : ''}{ A=vec4(${b.slice(0, 4).map(num)}); C=vec4(${b.slice(4, 8).map(num)}); D=vec2(${b.slice(8, 10).map(num)}); i=${i}; }`).join(' else ')}
+  if(all(lessThan(abs(q.xz-A.xy),vec2(max(A.z,A.w)*1.4+0.05)))){ float d=q.y-blkP(A,C,D,float(i)*3.1+1.7,q.xz), g=1.-smoothstep(t,1.5*t,d); if(g>r.x) r=vec2(g,(q.y-D.x+0.1)/(C.y-D.x+0.1)); } } return r; }
 vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*110.,0.,1.), fc=clamp(2.-px*240.,0.,1.);
   vec2 gw=gneiss(q,n); float gn=gw.x;
   vec3 b1=nI2(q.xz*0.9+5.), b2=nI2(q.xz*3.1+19.), l=normalize(vec3(0.30+0.11*0.9*b1.y,1.,-0.25+0.11*0.9*b1.z)); float L=q.y+0.30*q.x-0.25*q.z+0.11*b1.x+0.012*b2.x /* ((v138) slate splits along planes: with folds of 26 cm in place of 11 it swirled) */, sn=length(cross(n,l)), st=smoothstep(0.25,0.75,sn), fl=smoothstep(0.15,0.60,sn); /* ((v138) fl: how much a face cuts across the layers. One that lies along them is the face of a single plate: cut like a map by its contour lines it was a swirl of melted bands) */ vec3 p=vec3(q.x,L,q.z);
@@ -218,7 +223,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
     L.unit = 1; L.lps = lps;
     L.simulate(window.WARM ?? 4, 0.0013);
     POURCFG = () => ({ impactV: [1.0, 3.0, 1.5], res: window.LOWRES ? [256, 256] : [512, 512], emitBox: [0.8, 1.8, 7.2, 4.2],
-      defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.0 }, look: { dropA: 0.3, dropShutter: 1 / 110, fluidR: 0.008 } });
+      defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.0 }, look: { dropA: 0.3, fluidR: 0.008 } });
     P = window.NOPART ? null : Pour(L, POURCFG());
     window.LIVE_SCENE = { L, P };
     window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(0.6, 1 / 120); return 'ok'; };
