@@ -10,7 +10,6 @@
     "shaders": "node tools/shaders.js",
     "scenes": "node tools/shaders.js --check",
     "turn": "node tools/turn.js",
-    "canvas": "node tools/canvas.js",
     "shot": "node tools/shot.js",
     "water": "node tools/water.js",
     "thumbs": "node tools/thumbs.js",

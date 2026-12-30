@@ -35,7 +35,6 @@ To add a script, write the file and name it in `src/main.js`. What other files u
 | `npm run shaders` | opens all ten scenes with desktop and phone settings, and translates the shaders that `shaders/` lacks | Chrome, Playwright, naga |
 | `npm run scenes` | the same, but writes nothing and fails on a missing shader or any page or graphics error. Run it before a pull request | Chrome, Playwright |
 | `npm run turn` | turns the phone in each scene and back: fails on a graphics error, or if the picture is not the one from before. Run it after a change to what the page keeps from picture to picture, and before a release; some 15 minutes in software | Chrome, Playwright, kept water if there is some |
-| `npm run canvas` | compares the page's canvas with the picture that was drawn, for the very same picture: straight on, by way of the texture, with the phone turned and back. Run it after a change to the last pass or to `E.present`; two minutes in software | Chrome, Playwright |
 | `npm run shot -- desk out.png` | a picture of a scene (`tools/shot.js` lists the options); about 4 minutes for Desk fountain in software | Chrome, Playwright, naga for changed shaders |
 | `node tools/demo.js flash-flood --page dist/creek-lab.html --out films` | a short film of moving water from a shot in `tools/demos.json`: the scene, the flow over time, the camera's way, what is dropped, piled or dug and when. `--stills 0,3` draws only those seconds. Needs a real graphics card: in software one second of water takes minutes | Chrome, Playwright, ffmpeg |
 | `npm run looks` | measures each scene's picture and says what moved since the last release, and which known fault is back (see "Checking the look") | Chrome, Playwright, kept water; naga for changed shaders |
@@ -275,18 +274,6 @@ of all that would cure it, for about 1 ms at best, and wasn't made.
 `window.OVERLAP = 0` before the page loads, or `E.lap = false` while it runs, goes back to one after the other. Desktops always do that, since they don't compute the water. To see whether a new step fits in, set `E.drawn = new Set()`: it collects the
 programs that were drawn in the water's turn. A chip adds the landings up in any order, so the last digits differ between two runs; tests that have to repeat draw them (`window.GPU_SPLAT = 0`, which `same` sets).
 
-### The last pass goes straight onto the canvas
-three.js owns the canvas. Up to version 139 our last pass drew into a texture and three.js brought that to the canvas with a pass of its own, which a phone's chip pays for like any other. Now the last pass draws on the canvas itself (`outView` in
-`03-engine.js`), through the texture that three.js's context hands out, and `E.present` has nothing left to do. That needs four things, else it goes by way of the texture as before:
-
-- the canvas keeps its colours in the order red, green, blue, as phones do and many desktops don't;
-- no shader is being waited for: the canvas's picture is gone when the script's turn ends, so nothing may be kept back for it;
-- nothing is drawn over it (`E.overlay`);
-- the canvas is just as large as the picture.
-
-Whoever wants to read the finished picture calls `await E.back()` first (`E.capture`, `E.offRead` and `E.presentRead` do): it draws the last pass once more, into the texture. `window.SHOW_DIRECT = 0`, also while the page runs, goes back. The other tools never see it,
-because `GPU_OFFSCREEN` keeps the texture; `npm run canvas` looks at the canvas itself.
-
 ### The ground while the view moves
 A view that stands still keeps its ground: it is painted a few rows at a time and averaged over eight rounds. A view that moves had all of it painted anew in every picture, and that is the dearest shader of the page: on a phone in Small
 creek 30 to 45 ms a picture on top of 40. But most of that ground was in the last picture too, only elsewhere. So a phone takes it from there (`REUSE`, `reUse()` in `18-look.js`):
@@ -393,8 +380,7 @@ of the water from a change of the picture.
 Headless Chrome then draws in software (SwiftShader): right, but 20 to 70 seconds for each second of water. The phone's settings are about
 six times quicker there than the desktop's.
 
-- As the tools start it, it cannot show a WebGPU canvas: the graphics device is lost. They draw into a texture and read that back, so never judge by a browser screenshot. Started with
-  `--use-webgpu-adapter=swiftshader --enable-features=Vulkan --use-vulkan=swiftshader` it can, with the colours in the order phones have them (`canvas: true` in `tools/lib/browser.js`). `npm run canvas` uses that.
+- It cannot show a WebGPU canvas at all. The tools draw into a texture and read that back, so never judge by a browser screenshot.
 - It has every optional graphics feature, so what a phone does without them goes untested. `PLAY_OPTS.noFeat =
   ['float32-blendable', 'float32-filterable']` and `PLAY_OPTS.mrtCap = 48` imitate such a phone.
 - Its frame times say nothing about a real card.
