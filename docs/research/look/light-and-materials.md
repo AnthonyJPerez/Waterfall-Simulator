@@ -1194,3 +1194,11 @@ Every scene's first view was laid beside its film, and the worst parts were cure
 - **Now** Ledge falls' plates are drawn from crystals of 2 to 5 mm, pale, grey and black (`layerLook` in its scene file), the scan gives only its relief, and pieces are broken off the plates' upper rims (`slabH`). Earth lies in the joints and a thin brown crust of moss along rims that lie flat
   (`JOINTS`, `gJnt`). The dry rock is a sixth darker (`gnd` 0.19).
 - **Failed first:** earth and moss painted by the distance from a joint ran down the upright sides as stripes, because one or two cells of the map are a whole side. They stay where the ground lies flat (n.y over 0.72 to 0.90).
+
+### The net of light fades past its focus (v140)
+
+- **What was wrong.** The page's light net on the bed has six waves, and each bends the sun's light into a line at its own depth, its focus. Deeper than that the lines spread and cross, and what is left is an even glow. The page held every depth at its sharpest, so the floor of Rock slide's pool, 40 cm
+  deep under waves of 3 to 16 cm, was one even net like a printed pattern. In film 128640 the floor is plain amber with hardly a line.
+- **The rule.** For each wave c is how far the depth lies past its focus. Its lines lose strength by 1 + c², and the whole net's contrast by the root of 1 plus the sum of c² over the waves (`cauF` 1; 0 is as before). Shallow water keeps its net: there no wave has reached its focus.
+- **Measured** on Rock slide's pool, share of the mean in bands of 0.7, 2 and 6 dots: 0.105, 0.108, 0.085 in 139; film 0.089, 0.071, 0.053.
+
