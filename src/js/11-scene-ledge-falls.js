@@ -170,12 +170,14 @@ float zL(float x){ return 4.66+0.26*smoothstep(4.4,5.4,x)-0.30*smoothstep(7.2,8.
 float outW(vec2 p){ return max(zR(p.x)-p.y,p.y-zL(p.x)); }
 // ((v139) the bank behind them: bedrock that has parted into plates half a metre to a metre long. Each plate is one plane at the level the slope has at its middle, a little askew, so the bank climbs in
 // steps with upright edges and open joints. x: height, y: how sure there is a plate here (0 or 1), z: the plate's number)
-float bankAt(vec2 c){ float up=outW(c); return -0.04+0.62*smoothstep(0.,1.2,up)+0.30*max(up,0.); }
-vec3 plates(vec2 p){ vec2 w=mat2(0.94,0.34,-0.34,0.94)*p*vec2(1.15,1.75)+0.05*(vec2(crank(p.y*5.,3.),crank(p.x*5.,4.))-0.5), i=floor(w), b=vec2(0.), b2=vec2(0.); float d1=9., d2=9.;
-  for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ vec2 g=i+vec2(float(x),float(y)), c=g+0.5+0.7*(hash22(g+4.7)-0.5); float d=dot(w-c,w-c); if(d<d1){ d2=d1; b2=b; d1=d; b=c; } else if(d<d2){ d2=d; b2=c; } }
-  vec2 c=mat2(0.94,-0.34,0.34,0.94)*(b/vec2(1.15,1.75)), r=hash22(b*3.1); if(c.x<4.75 || c.y>2.6 || outW(c)<0.30) return vec3(0.); float e=sqrt(d2)-sqrt(d1), h=bankAt(c)+0.05+0.30*(r.x-0.5)+dot(p-c,0.36*(r-0.5)+vec2(0.02,-0.12));
+float bankU(float up){ return -0.04+0.62*smoothstep(0.,1.2,up)+0.30*max(up,0.); } // (up: metres from the water)
+// (r, r2: this piece's own numbers and its nearest neighbour's. ((v140) Both go through the same lines in a loop of two: the ground's shader holds this function once for each place that asks for the land's height)
+vec3 plates(vec2 p){ vec2 w=mat2(0.94,0.34,-0.34,0.94)*p*vec2(1.15,1.75), b=vec2(0.), b2=vec2(0.), c=vec2(0.), r=vec2(0.); for(int k=0;k<2;k++) w+=0.05*(crank((k==0 ? p.y : p.x)*5.,3.+float(k))-0.5)*(k==0 ? vec2(1.,0.) : vec2(0.,1.)); vec2 i=floor(w); float d1=9., d2=9., h=0., dn=0.;
+  for(int k=0;k<9;k++){ vec2 g=i+vec2(float(k%3-1),float(k/3-1)), q=g+0.5+0.7*(hash22(g+4.7)-0.5); float d=dot(w-q,w-q); if(d<d1){ d2=d1; b2=b; d1=d; b=q; } else if(d<d2){ d2=d; b2=q; } }
+  for(int k=0;k<2;k++){ vec2 a=k==0 ? b : b2, m=mat2(0.94,-0.34,0.34,0.94)*(a/vec2(1.15,1.75)), q=hash22(a*3.1); float up=outW(m), l=bankU(up)+0.05+0.30*(q.x-0.5); if(k==0){ c=m; r=q; if(c.x<4.75 || c.y>2.6 || up<0.30) return vec3(0.); float u=up+dot(p-c,vec2(0.25,-1.)); h=min(l+dot(p-c,0.36*(r-0.5)+vec2(0.02,-0.12)),0.08+0.45*u+0.9*max(u-0.7,0.)+0.14*r.y); /* ((v140) next to the water no plate stands taller than a knee: one rose as a dark post at the picture's right edge) */ } else dn=h-l; }
+  float e=sqrt(d2)-sqrt(d1);
   /* (towards a neighbour that lies much lower a piece has broken off the rim: a step half way down, not one tall wall) */
-  float dn=h-bankAt(mat2(0.94,-0.34,0.34,0.94)*(b2/vec2(1.15,1.75)))-0.05-0.30*(hash22(b2*3.1).x-0.5); if(dn>0.16) { float eb=0.10+0.22*crank(dot(p,vec2(0.6,-0.8))*4.,b.x+7.); h-=dn*(0.35+0.25*r.y)*smoothstep(eb+0.016,eb-0.016,e); }
+  if(dn>0.16){ float eb=0.10+0.22*crank(dot(p,vec2(0.6,-0.8))*4.,b.x+7.); h-=dn*(0.35+0.25*r.y)*smoothstep(eb+0.016,eb-0.016,e); }
   return vec3(h-0.10*smoothstep(0.035,0.008,e)-0.018*smoothstep(0.07,0.02,e),1.,r.y); }
 // ((v139) the slabs of the right bank, before the eye: plates of one plane each, as in the owner's photo gorge-ledge-sharp. Steep sides, corners broken off square, open joints across the top whose two
 // sides lie one to four centimetres apart, and a lower plate that stands out a hand's breadth. Three leaning planes a block made peaks and folds there, like crumpled cloth)
