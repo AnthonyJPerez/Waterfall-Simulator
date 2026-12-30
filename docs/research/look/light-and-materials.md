@@ -1217,3 +1217,14 @@ Every scene's first view was laid beside its film, and the worst parts were cure
 - **What it was checked against.** The film's moss in shade: middle tone 64, 69, 52 of 255, spread 0.63 of the mean; ours 49, 62, 38 and 0.59. In light: 88, 88, 57 against 74, 83, 40. (`K.mosS`: shoots on a square centimetre, metres a dot from which on they thin out and are gone, length. First number 0: none, as before.)
 - **What did not work.** Wide flat triangles look like confetti, large ones from near like chopped straw. A dark foot matters more than the shape. Shoots thinned out one by one towards the rim leave lone dark feet on the bare stone, which look like pepper: the rim is ragged by whole tufts.
 
+### Sun flashes crowd where the water is stirred (v140)
+
+- **What was wrong.** On the gravel stream's sand pool lay white hooks of one size, evenly, over the dark stones too. In the film of a riffle in the Rocky Mountains flashes crowd in patches and leave whole stretches empty. Taking the page's two kinds of flash away one at a time showed that all hooks were those of the
+  waves that the page draws one by one: six waves of fixed length and height, each crest with the same bright hook. The flashes of waves too fine to draw were right.
+- **The rule.** Both kinds go by how high the small waves stand at that place, for the sun alone. Water that is fast for its depth is stirred up to its surface (Froude number 0.25 to 0.85), and so is a pool under a fall, though it hardly flows. A calm deep
+  run has a quarter of that. In all of them it comes in patches a hand and a metre wide that drift with the current (`spkP`; last number 0 is as before). A pool that is stirred also has the finest waves of 5 mm, which die within half a second elsewhere.
+- **Ripples run out from a fall's foot.** 40 litres a second that fall a metre bring 390 watts into Rock slide's pool, yet a metre from the landing the waves the page solves were 1 mm high with a slope of 0.01, and the pool lay there like glass. In film 128640 ripples of a few centimetres cover the whole pool, and the
+  sun glints on them, thickest near the fall. They are finer than the solver's cells (2.3 cm there), so a small map (`pStM`, one place for 8 x 8 cells) carries how fast the eddies are that made them: each place has the largest of its own eddies' speed and its neighbours' less what the way takes, a third left after 1.3 m,
+  and rock stops them. From 3 cm a second on the water is rippled, from 12 cm a second fully. Water's own friction alone would let ripples of 2 cm run 0.9 m, of 3 cm more than 2 m. (`stR`: that way in metres, how steep the ripples are beside those of a fast current; second number 0: none.)
+- **Drawn waves leave the sun to the fine ones.** Where the finer flashes stand, the hooks of the six drawn waves go by the fourth power of what is left. A plain share was not enough: the sun is so bright that a third of a flash is still white.
+
