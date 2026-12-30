@@ -163,7 +163,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
     L = Landscape({ fluxDamp: 0.996, mann: 0.022, momN: 2, domain: [8, 6], terrRes: lo ? [1024, 768] : [2048, 1536], simRes: [512, 384], dt: 0.0025, glsl });
     L.simulate(window.WARM ?? 20, 0.0025);
     POURCFG = () => ({ impactV: [1.0, 2.8, 1.5], res: window.LOWRES ? [256, 256] : [384, 384], emitBox: [0.8, 0.5, 7.6, 5.5], defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.0 },
-      look: { fluidR: 0.009, dropA: 0.3, dropShutter: 1 / 120 } });
+      look: { fluidR: 0.009, dropA: 0.3 } });
     P = window.NOPART ? null : Pour(L, POURCFG());
     window.LIVE_SCENE = { L, P };
     window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(1.0, 1 / 120); return 'ok'; };

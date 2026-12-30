@@ -424,7 +424,7 @@ ${G ? `  if(gLog>0.5){ float tn=abs(gLogUV.x-${f(gl.u0)}); // (moss along the tr
       const Lx = Y.domain[0], Lz = Y.domain[1];
       POURCFG = () => ({ impactV: [1.0, 3.0, 1.5], res: window.LOWRES ? [256, 256] : [512, 512], emitGlsl: emitGlsl(Y), emitBox: [0, 0, Lx, Lz],
         defines: { TRIES: window.TRIES || 4, POUR_RATE: 0.6, SPRAY_BOOST: 0.3 },
-        look: { dropA: 0.3, dropShutter: 1 / 110, fluidR: 0.003 } });
+        look: { dropA: 0.3, fluidR: 0.003 } });
       P = window.NOPART ? null : Pour(L, POURCFG());
       window.LIVE_SCENE = { L, P, layout: Y, lips: lipSamples(key, bi.dx) };
       window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(0.6, 1 / 120); return 'ok'; };
