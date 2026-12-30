@@ -34,6 +34,7 @@ To add a script, write the file and name it in `src/main.js`. What other files u
 | `npm start` | serves the page from `src/` on http://localhost:5173; an edit shows at once | naga, for changed shaders |
 | `npm run shaders` | opens all ten scenes with desktop and phone settings, and translates the shaders that `shaders/` lacks | Chrome, Playwright, naga |
 | `npm run scenes` | the same, but writes nothing and fails on a missing shader or any page or graphics error. Run it before a pull request | Chrome, Playwright |
+| `npm run turn` | turns the phone in each scene and back: fails on a graphics error, or if the picture is not the one from before. Run it after a change to what the page keeps from picture to picture, and before a release; some 15 minutes in software | Chrome, Playwright, kept water if there is some |
 | `npm run shot -- desk out.png` | a picture of a scene (`tools/shot.js` lists the options); about 4 minutes for Desk fountain in software | Chrome, Playwright, naga for changed shaders |
 | `npm run looks` | measures each scene's picture and says what moved since the last release, and which known fault is back (see "Checking the look") | Chrome, Playwright, kept water; naga for changed shaders |
 | `npm run same` | runs each scene twice and says at which step, and in what, the two part | as above |
