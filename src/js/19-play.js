@@ -452,21 +452,23 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   //   stroke: [kind, r, amount, extra, points, times] kind d dig, r rock, p pile, k pack, m smooth; r and amount as used;
   //   extra: the rock's seed, or Pack's first spot [x, z] (units of 0.1 mm), else 0; points: x0, z0, x1, z1, ... in
   //   units of 0.1 mm (whole numbers); times ((v139) held strokes only): how many times the amount went in at each point.
-  //   Dig and Pile only add, so many small amounts at one point are one large one; Pack and Smooth are done that many times
+  //   Dig and Pile only add, so many small amounts at one point are one large one. Pack and Smooth take a share of the way, and what
+  //   one picture did is one pass ((v140) before, their amount was 0.12, and they were done that many times: `many`)
   // Undo: the ground before the oldest of the last UNDO strokes is kept on the GPU (L.base, ED.baseAt strokes in);
   // taking back the newest stroke copies it back and draws the strokes after it again, then bakes once. One kept
   // ground per scene, whatever the number of strokes; a stroke that falls out of reach is drawn onto it
   const UNDO = 10, Q4 = 1e4, q = (v, k) => Math.round(v * k) / k;
   let ED = null, stroke = null;
   const KEY = k => 'creeklab-v64-ground-' + k, MAXSAVE = 1500000, MAXOPS = 200000;
+  const many = s => !!s[5] && (s[0] === 'k' || s[0] === 'm') && s[2] > 0.05;
   function opsOf(s, i) { // the ops of stroke s (L.op): all of them, or dab i only
     if (s[0] === 'b') return []; // ((v105) not the ground's)
-    const [kd, r, a1, x] = s, P = s[4], T = s[5], adds = kd === 'd' || kd === 'p', out = [], from = i == null ? 0 : i, to = i == null ? P.length / 2 : i + 1;
-    for (let j = from; j < to; j++) { const px = P[2 * j] / Q4, pz = P[2 * j + 1] / Q4, a = T && adds ? a1 * T[j] : a1;
-      for (let k = T && !adds ? T[j] : 1; k > 0; k--) out.push(kd === 'd' ? ['d', px, pz, r, a, 0] : kd === 'r' ? ['d', px, pz, r, Math.min(a, 1.05 * r), x] : kd === 'k' ? ['k', px, pz, r, a, x[0] / Q4, x[1] / Q4] : [kd, px, pz, r, a]); }
+    const [kd, r, a1, x] = s, P = s[4], T = s[5], rep = many(s), out = [], from = i == null ? 0 : i, to = i == null ? P.length / 2 : i + 1;
+    for (let j = from; j < to; j++) { const px = P[2 * j] / Q4, pz = P[2 * j + 1] / Q4, a = !T || rep ? a1 : kd === 'k' ? 1 - Math.exp(-a1 * T[j]) : a1 * T[j];
+      for (let k = rep ? T[j] : 1; k > 0; k--) out.push(kd === 'd' ? ['d', px, pz, r, a, 0] : kd === 'r' ? ['d', px, pz, r, Math.min(a, 1.05 * r), x] : kd === 'k' ? ['k', px, pz, r, a, x[0] / Q4, x[1] / Q4] : [kd, px, pz, r, a]); }
     return out;
   }
-  const opsIn = s => s[5] && (s[0] === 'k' || s[0] === 'm') ? s[5].reduce((n, v) => n + v, 0) : s[4].length / 2, nOps = () => ED ? ED.strokes.reduce((n, s) => n + opsIn(s), 0) : 0;
+  const opsIn = s => many(s) ? s[5].reduce((n, v) => n + v, 0) : s[4].length / 2, nOps = () => ED ? ED.strokes.reduce((n, s) => n + opsIn(s), 0) : 0;
   // (v139) Undo takes back the other actions too, in the order they were done: a new setting of the flow, a flood that is on its way or passing, and "Start this scene over".
   // acts: [{ k 'flow' | 'flood' | 'over', at: how many strokes there were then, was: the flow before, or all that starting over took away }], for this visit only. Poured water has run off
   let acts = [], flowWas = null;
@@ -499,7 +501,9 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // dt), so that 15 and 60 pictures a second, and a film drawn slowly, come out alike. A stroke, from touching to lifting, is one step for Undo.
   // rate: a second at full speed: Dig and Pile in brush radii at the middle; Pack and Smooth in e-folds (after 1 / rate s, 63% of the way is done).
   // wait: nothing for so long (Pile: the first grains have to fall); ease: then up to full speed over so long, s. unit: the smallest step, scene units or e-folds
-  const HAND = { dig: { rate: 0.6, wait: 0, ease: 0.4, unit: -1e-6 }, pile: { rate: 0.6, wait: 0.2, ease: 0.4, unit: 1e-6 }, pack: { rate: 2.5, wait: 0, ease: 0.3, unit: 0.12 }, smooth: { rate: 2, wait: 0, ease: 0.3, unit: 0.12 } };
+  // ((v140) Pack and Smooth went in steps of 0.12 e-folds, 21 and 17 a second, so that the ground and its shade moved in every third picture only. Now each picture does what is due in it, in one pass, or
+  // in several of at most PASS steps (0.15 e-folds) when pictures are slow)
+  const HAND = { dig: { rate: 0.6, wait: 0, ease: 0.4, unit: -1e-6 }, pile: { rate: 0.6, wait: 0.2, ease: 0.4, unit: 1e-6 }, pack: { rate: 2.5, wait: 0, ease: 0.3, unit: 0.005 }, smooth: { rate: 2, wait: 0, ease: 0.3, unit: 0.005 } }, PASS = 30;
   const TAP = 0.25, RUNOUT = 0.15;
   const speedAt = (h, t) => { const u = clamp((t - h.wait) / h.ease, 0, 1); return u * u * (3 - 2 * u); }; // (0 to 1)
   const doneBy = (h, t) => { const u = clamp((t - h.wait) / h.ease, 0, 1); return h.ease * u * u * u * (1 - u / 2) + Math.max(t - h.wait - h.ease, 0); }; // (its integral, s at full speed)
@@ -524,10 +528,12 @@ export let PLAY, CreekLoop; // (made further down, when the page runs)
   // sec seconds at full speed for stroke w, from where its last point was to where the hand is now: the ops of it. Points stand 0.15 r apart; what is done nearer than that goes to the last one
   function feed(w, sec, ops) {
     const h = HAND[w.t], adds = h.unit < 1e-3, u = Math.abs(h.unit); w.owe += sec * h.rate * (adds ? w.r : 1) / u; const n = Math.floor(w.owe); w.owe -= n;
-    const [x0, z0] = w.at, dx = w.x - x0, dz = w.z - z0, far = Math.hypot(dx, dz) / (0.15 * w.r); let m = Math.min(Math.floor(far), 8); if (!adds) m = Math.min(m, n);
+    const [x0, z0] = w.at, dx = w.x - x0, dz = w.z - z0, far = Math.hypot(dx, dz) / (0.15 * w.r); let m = Math.min(Math.floor(far), 8); if (!adds) m = Math.min(m, Math.ceil(n / PASS));
     if (!n) { if (m && adds) w.at = [w.x, w.z]; return; }
-    const P = w.s[4], T = w.s[5], add = (x, z, k) => { if (k < 1) return; const X = Math.round(x * Q4), Z = Math.round(z * Q4), e = P.length; if (e && P[e - 2] === X && P[e - 1] === Z) T[T.length - 1] += k; else { P.push(X, Z); T.push(k); }
-      const o = [w.s[0], X / Q4, Z / Q4, w.r, adds ? h.unit * k : h.unit]; if (w.t === 'pack') o.push(w.s[3][0] / Q4, w.s[3][1] / Q4); else if (w.t === 'dig') o.push(0); for (let i = adds ? 1 : k; i > 0; i--) ops.push(o); };
+    const P = w.s[4], T = w.s[5], add = (x, z, k) => { if (k < 1) return; const X = Math.round(x * Q4), Z = Math.round(z * Q4), e = P.length;
+      if (!adds) { for (; k > 0; k -= PASS) { P.push(X, Z); T.push(Math.min(k, PASS)); ops.push(...opsOf(w.s, T.length - 1)); } return; }
+      if (e && P[e - 2] === X && P[e - 1] === Z) T[T.length - 1] += k; else { P.push(X, Z); T.push(k); }
+      const o = [w.s[0], X / Q4, Z / Q4, w.r, h.unit * k]; if (w.t === 'dig') o.push(0); ops.push(o); };
     if (!m) { add(x0, z0, n); return; }
     const k = far > 8 || !adds ? 1 / m : 1 / far; for (let j = 1; j <= m; j++) add(x0 + dx * k * j, z0 + dz * k * j, Math.floor(n * j / m) - Math.floor(n * (j - 1) / m)); w.at = [x0 + dx * k * m, z0 + dz * k * m];
   }
