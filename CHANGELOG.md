@@ -1,5 +1,12 @@
 # Versions
 
+## v138.1 (29 December 2026)
+
+A fix to v138, which lost its water when the phone was turned. The picture is the same. `dist/creek-lab.html` sha256 `cd8a0d865200bdb9e4c48ff97970f96149d84f2e69427d24a507ffa19adf9e48`
+
+- After a turn of the phone or a press of the quality button the water was gone in most scenes until the scene was started over. The ground still held a picture of the old size, which no longer existed, and the graphics card threw away everything that was drawn together with it. Now nothing holds on to a texture that is gone (`E.free`).
+- `npm run turn` turns the phone in all ten scenes and back, and fails if anything is lost.
+
 ## v138 (29 December 2026)
 
 Small water, twenty-fourth part: stone that holds up from near, and water that mirrors what stands round it. `dist/creek-lab.html` sha256 `3f2a8771fe60ded2d98bfec6fc79164570d15fa07edf23187da3cff79534deb2`

@@ -320,7 +320,10 @@ E.init = async function (W, H, opts) {
   // drawn from like any E texture, never destroyed or counted by E (E.free only lets go of it)
   E.wrap = function (g, o = {}) { const fmt = o.fmt || 'rgba32f', f32 = fmt === 'rgba32f' || fmt === 'r32f';
     return { g, w: o.w || g.width, h: o.h || g.height, id: ++E._tid, fmt, format: FMT[fmt], f32, unfilt: f32 && !E.f32filter, lin: false, nearest: true, repeat: false, mips: 1, view: g.createView(), rt: g.createView(), wrapped: true }; };
-  E.free = function (t) { if (!t || !t.g) return; if (t.wrapped) { E.flush(); for (const p of progs) p.bg.clear(); t.g = null; return; } E.flush(); for (const p of progs) p.bg.clear(); gGone(t.g); gGone(t.dg); t.g = null; if (t.own) { t.own.tex.delete(t); t.own = null; } };
+  // ((v138.1) a program keeps the last texture each of its samplers had, for a draw that gives none. When that one goes it has to let go of it, also of a copy of the object
+  // (`GK.t.soft`): after a turn of the phone the first picture of the ground was bound to the old size's texture, and the graphics card dropped the whole submission, water and all)
+  const letGo = g => { for (const p of progs) { p.bg.clear(); for (const nm in p.last) if (p.last[nm].g === g) delete p.last[nm]; } };
+  E.free = function (t) { if (!t || !t.g) return; if (t.wrapped) { E.flush(); letGo(t.g); t.g = null; return; } E.flush(); letGo(t.g); gGone(t.g); gGone(t.dg); t.g = null; if (t.own) { t.own.tex.delete(t); t.own = null; } };
   // (v63) texture t moved to owner o (the sky, made while its decodes were awaited, to an owner of its own)
   E.claim = function (t, o) { if (!t || !t.g) return; if (t.own) t.own.tex.delete(t); t.own = o; o.tex.add(t);
     for (const g of [t.g, t.dg]) { const e = g && liveT.get(g); if (e) { e.who = o.name; g.label = o.name; } } };
