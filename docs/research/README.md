@@ -82,7 +82,7 @@ They need Python with numpy; those in `film/` and `falling-sheet-picture.py` als
 - [scripts/film/](scripts/film/) measure a film: currents, speed by height, how long a pattern lives, shares of white, grey and clear. Give them a picture sequence of ours in the same way.
   `remove-private-data.py` there takes the hidden data out of a photo (needs nothing else) or a video (needs ffmpeg).
 - [scripts/sound/](scripts/sound/) fetch free recordings, make the page's sounds from them, and measure a recording or a film's sound (numpy, scipy, ffmpeg).
-- [scripts/light/](scripts/light/) reckon how much light the ground of a scene sends back onto itself, from kept water's height map (numpy).
+- [scripts/light/](scripts/light/) reckon how much light the ground of a scene sends back onto itself, from kept water's height map, and fit the four numbers that the page keeps it in (numpy).
 - [scripts/known-answers/](scripts/known-answers/) print the numbers that the pages quote, from the formulas.
 
 ## Adding research

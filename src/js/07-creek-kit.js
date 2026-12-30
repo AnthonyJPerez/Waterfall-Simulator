@@ -16,6 +16,13 @@ float massH(vec2 q, vec2 a, float t, float y0, float s){
   for(int i=0;i<2;i++){ float r=hash12(vec2(s+float(i),31.3)), c=mix(y0-0.1,t,0.15+0.7*r)+0.35*dot(q,vec2(fract(r*7.1)-0.5,fract(r*13.3)-0.5))+0.03*crank(dot(q,n.yx)*6.,s+float(i)*3.); if(h<c) h=min(h+0.05+0.16*fract(r*5.7),c); }
   return h; }
 `;
+// rock that has fallen into pieces along its layers and across them (Small creek, Rock slide's edges); needs E.GLSL_WHOLE
+CK.PIECES_GLSL = `// pieces of one size: 1/k.x long, 1/k.y thick. Gives how each leans (xyz) and its tone (w); c: the crack round it, 0 to 1, w metres wide. n: the face, l: across the plates
+vec4 pieces(vec3 q, float L, vec3 n, vec3 l, vec2 k, float s, float w, out float c){ const vec3 A=vec3(0.91,0.,0.42), B=vec3(-0.50,0.,0.87); float u=L*k.y+0.6*(nI(q.xz*k.x*0.7+s)-0.5)+1.1*(nI(vec2(L*k.y*0.45+s*3.,s))-0.5), i=floor(u), f=u-i; vec4 h=cell2(vec2(i*2.,s));
+  vec2 v=vec2(dot(q,A),dot(q,B))*k.x*(0.3+0.9*h.xy)+h.zw*9.+(h.yx-0.5)*1.6*f+0.8*(nI3b(q*k.y*0.6+s)-0.5), j=floor(v), g=v-j; vec4 r, o; cell3(vec3(j.x*2.,i*2.,j.y+s),r,o);
+  vec3 up=step(0.5,vec3(g.x,f,g.y)), e=mix(vec3(g.x,f,g.y),1.-vec3(g.x,f,g.y),up)/(vec3(k.x,k.y,k.x)*max(vec3(length(cross(n,A)),length(cross(n,l)),length(cross(n,B))),0.15));
+  c=0.; if(min(e.x,min(e.y,e.z))<w){ /* ((v135) which edges are open is asked only beside one: a tenth of the dots) */ vec3 on=smoothstep(0.42,0.70,vec3(nI(vec2((j.x+up.x)*3.7+i*1.9,j.y*2.3+s)),nI(vec2((i+up.y)*5.3+s,dot(q.xz,vec2(0.8,0.6))*k.x*1.7+(i+up.y)*3.1)),nI(vec2((j.y+up.z)*3.1+i*2.7,j.x*1.7+s+4.)))); on.xz*=0.6;
+  vec3 d=on*(1.-smoothstep(0.25*w,w,e)); c=max(d.y,max(d.x,d.z)); } return vec4((r.x-0.5)*A+(r.y-0.5)*B+(r.z-0.5)*l,r.w); }`;
 // stones that water has rolled round (the gravel stream, Garden falls)
 CK.WORN_GLSL = `// a stone the stream has rolled round: its height above its own foot at q (metres from its middle), or 0
 float worn(vec2 q, vec2 ab, float tall, float s){ float an=atan(q.y/ab.y,q.x/ab.x); vec2 e=q/(ab*(1.+0.08*sin(an*2.+s*9.)+0.05*sin(an*3.+s*23.)+0.02*sin(an*5.+s*61.))); vec2 g=e*e; float r=pow(pow(g.x,1.15)+pow(g.y,1.15),0.4348); if(r>=1.) return 0.;

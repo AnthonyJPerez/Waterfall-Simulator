@@ -3,7 +3,7 @@
 29 Dec 2026: the list of three.js r188's 254 WebGPU examples, and the code of those named here, against version 136 of Creek Lab. Releases are followed in
 [three-js-releases.md](three-js-releases.md); this page asks which effects are worth having at all. Nothing here has been built or timed.
 
-**In short:** most of what the examples show we have in a cheaper form. Worth adding, in this order: bounced light worked out once per scene, HDR output, a sun that
+**In short:** (1 below is built since version 139: [light-and-materials.md](../look/light-and-materials.md), "Bounced light".) Most of what the examples show we have in a cheaper form. Worth adding, in this order: bounced light worked out once per scene, HDR output, a sun that
 moves under a matching sky. Then light thrown up by water, rain, and a tall fall with drifting spray, each after a timing on the phone.
 
 ## What to add
@@ -19,6 +19,18 @@ moves under a matching sky. Then light thrown up by water, rain, and a tall fall
 
 A path tracer (`webgpu_renderer_pathtracer`) is far too slow for play, but could draw our own height maps with exact light, as a yardstick for 1. It is option D in
 [blender-assets.md](../look/blender-assets.md).
+
+## Effects that no example shows
+
+Missing in our code at version 137, asked for by the owner on 29 December 2026. None is built or timed, so what they cost is a guess. In the order to take them:
+
+| | Effect | What is there already | Cost, as a guess |
+|---|---|---|---|
+| 1 | Real depth in rock seen close up: cracks and grain shift as the eye moves and throw small shadows in low sun (relief mapping) | The scans' heights are in alpha and set shade and wear (`c.a`, `mAO`); nothing shifts | In the ground's shader, so once for a still view and in full while it turns. Its shift depends on the eye: see `gMir` |
+| 2 | Drops that gather on wet edges and moss, fall, and leave rings | Where wet rock drips is worked out, for the sound only (`wets`, 04-landscape.js) | Small: some dozens of drops |
+| 3 | Gusts on calm water: patches that roughen and pass, so a mirror breaks up and calms again | One gust that moves the plants and the sound (`gust`, 18-look.js) | Small: one more look in the water's shader |
+| 4 | Clouds that pass before the sun | Nothing | The kept ground has the sun in it, so it would need the sun's share kept apart |
+| 5 | Leaves that fall, land and float off; pollen in the beams | Leaves afloat (`leafN`), beams (`bmS`) | Small |
 
 ## Measured
 

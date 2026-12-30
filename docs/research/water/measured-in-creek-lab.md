@@ -481,6 +481,25 @@ much, and 27 of 38 and 102 of 134 L/s leave the rock on the main fall. The main 
 - **Failed:** light and shade on lumps of froth (3 to 11 cm, flat patches or true slopes). The curve of the picture is nearly flat at white, so half the light is 10 of 255 less, and what showed was drawn
   out sideways by the shutter: marble.
 
+### Froth at the foot of a small fall (`fro`, after version 138)
+
+The white at Dribbly stream's foot (a fall of 15 cm, 2 L/s) was a soft mist: only the glow of the bubbles under the surface (`K.airS` = 1 leaves the pool black there). Foam *on* the water was drawn nowhere. A patch of foam
+is a third as wide as its fall is high, and one narrower than a dozen bubbles isn't drawn, because patches that small lay on Desk fountain's pool as a grey film.
+
+In film 57400 (a fall of about the same size) closed froth lies where the water lands. It is torn within about two widths of the fall and ends in single bubbles; the glow under it reaches further and is about half as bright.
+
+- **Where:** the layers of foam the bubble map already has, where bubbles come up, and 3 layers more for each 9% of air in the water below (the bubbles just under the surface). Without the first condition froth lay over half the
+  pool: far out the map's foam is the single bubbles that are drawn one by one.
+- **How it lies:** the logarithm of the number of layers is spread like a bell curve, as in torn foam, in threads and lumps of 5, 1.9 and 0.7 cm.
+- **How it ends:** where one layer or less is left, each cell of the foam's table (3 to 5 mm) is a bubble or not, by its own number.
+- **Failed:** bubbles only (crystals, then fish scales: a cell's straight borders show wherever two bubbles touch, so a bubble has to end before its cell does); round blobs of three sizes (popcorn); a dark line round every bubble
+  in thick froth (a net of soap film from near). Half tones come from few layers sending back little light.
+- Two copies are carried along with the water and cross in 0.6 s. They share what is there as 1 - (1 - p)^w, so the cover stays the same while they cross.
+
+Froth lies on level water only (a slope under 0.6 to 1.4): it streaked the steep strand of Spring pool's outflow.
+
+`K.fro` = [3, 1.2, 0.42, 0.5]; first 0: as before. It fades where a dot of the picture is as wide as a bubble, and under falls whose foam is wide enough for the net.
+
 ## Riffles: where water tears its own surface
 
 - **The rule** (Brocchini and Peregrine 2001): eddies of size l break a surface when their speed u beats gravity and surface tension, u² > 0.13 g l + 1.57 σ / (ρ l). With eddies of 1 cm (at most half the depth) and
@@ -853,14 +872,14 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
   - *The marble in Spring pool's outflow* is not in the water at all: with every bend of the view switched off it stayed. It is the fallen leaves painted on the bed under the fast water. A current of 0.2 to 0.35 m/s carries leaves away. Not cured here.
 - `K.ruf` = [0, 0, 0, 0] brings all of it back as it was.
 
-### What calm water mirrors is searched for in even steps (`mirT`, off in version 137, for 138)
+### What calm water mirrors is searched for in even steps (`mirT`, off again)
 
 - **What was wrong:** leaves, fern blades and trunks behind a calm pool came back from the water as blocks and bands with level edges.
 - **Why:** the search along the mirrored ray took twelve looks, each 1.45 times as far as the one before. Far out they lie 50 to 100 dots of the picture apart. A blade between two looks was missed, and a look that saw a leaf up to half its
   distance in front of the ray counted as a find, so each look drew the leaf once more. Refining the find by halves could not mend that. Asking for a find nearer to the ray made the blocks smaller and no more.
 - **Cure:** steps of two dots up the picture, and a find must lie as near to the ray as the step was long. In Dribbly stream's pond whole blades and leaves stand on their heads now, as they should. 40 or 64 even steps over the whole way were
   still too few for thin blades (beads on a string). A small map of the nearest thing in every block of 8 dots (`pNear`) says where the ray has nothing to meet, so only blocks with something near the ray are looked at closely.
-- `K.mirT` = [0, 0.03] brings the old search back, dot for dot.
+- **Off since version 139:** with the mirrored sky read from the scene's own surroundings (`prb`) the old search looks as good in Dribbly stream's far pond, Spring pool and Ledge falls' pool, also while turning, and this one costs 0.11 to 0.24 ms. `K.mirT` = [1, 0.03, 0.004] turns it on; [0, 0.03] is the old search, dot for dot.
 - **Its cost:** the first way made a picture 6 to 17% dearer on a desktop card (0.12 to 0.20 ms), all of it the search. Counted outside the page on the saved maps of two real pictures, looks for each dot of water that searches, at the scene and at
   the small map: gravel stream in flood 5 and 75, Dribbly stream 3 and 72, with twelve looks 9 and 7 and no map. Nearly all looks went over empty water. The small map now also holds blocks of 32 and 128 dots, and an empty one is passed in
   one stride: 5 and 16, 3 and 10, with the same find in every dot. Part of that was given back for rays longer than 768 dots, which had been stepped more coarsely than two dots: 6 and 18, 3 and 11, and another find in 1% of the gravel stream's dots. Blocks 8 times as wide in place of 4 and 16 needed 20 and 14; five sizes, each twice as wide as the one before, 14 and 9. **Not a gain:** starting the search a hand's breadth along the ray.
@@ -1005,9 +1024,11 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 Found by filming three things that happen (`tools/demo.js`): the gravel stream going from 330 to 2640 L/s in a few seconds, a boulder of 36 cm dropped on Ledge falls' edge, a dam piled across Dribbly stream and
 notched. In still water levels none of these faults show.
 
-- **A flood has to run brown** (`K.silt` [2, 0.7, 40], `window.FLOOD` = 0 as before). A bed holds silt as deep as its usual flow leaves it alone, about 0.2 kg in a square metre (Lambert and Walling 1988). Past 1.25 to
+- **A flood has to run brown** (`K.silt` [16, 0.7, 40], `window.FLOOD` = 0 as before). A bed holds silt as deep as its usual flow leaves it alone, about 0.2 kg in a square metre (Lambert and Walling 1988). Past 1.25 to
   3 times the flow that the bed is used to it goes, here and upstream, so the water also comes in cloudy. The bed gets used to a new flow in 40 s and forgets a flood in a quarter of an hour. The gravel stream is brown after
   1 s and opaque with white on top after 2.5, as in nps-zion-flood-over-weir and 27968997. Spring pool's water comes out of the ground and stays clear.
+  **How much silt shows in the white, not in the pools.** With 0.6 kg in a cubic metre (first number 2) a pool is as brown as with ten times that, but what falls stayed grey and white: bubbles send light back about fifty times as well as so little silt
+  takes it. In film the falls of a flood are as brown as the water that feeds them (red 1.4 to 1.5 times blue). That takes 4.5 kg, still at the low end of what flash floods carry (5 to 100). No silt is lifted under white water: it never lay there.
 - **Its front is a jump on the move** (`window.SURGE` = 0 as before). Only a jump that stands made foam. The front's speed follows from the water on both sides (what flows in less what flows out, over the difference in depth), and the water ahead
   runs into it at that speed less its own. In steady water the speed is 0, so nothing else changes.
 - **Pale grey patches with cut edges over drowned boulders** were a few bubbles in thin muddy water: their colour was what is left of the mixture after the mud's part, divided by their share, and came out up to ten times
@@ -1015,10 +1036,13 @@ notched. In still water levels none of these faults show.
 - **Boulders that a flood just covers throw spray** (`window.SPRAY` = 0 as before). Drops came only from stones that stood out of the water, found within a cell and a half; deep water never met that. Half the depth ahead is looked at now, where the stream
   shoots (Froude number over 1 to 2).
 - **Plants stand in a flood** (`window.PLANT_DEEP` = 0 as before). They were left out once 5 cm of water stood at their root, so whole shrubs went between two pictures. Woody ones go under at 0.7 of their height now, and bend an eighth as much as a fern.
+- **A plant goes with the ground it stands in** (`K.plDig` 0.25; 0 as before). A tuft of grass hung in the middle of the hole that was dug under it. Now a plant sinks with its ground and lies over; once a quarter of its height has been dug away it is gone,
+  and earth piled on it buries it. Undo brings it back.
 - **A dropped boulder** has no ground under what hangs out over an edge: the height map filled that up to a pillar down to the pool. Its splash turns from glass to white rags between 25 cm and 1 m of water thrown (the Weber number of the throw is in the
   thousands), rises only on sides where there is water, and the water is pushed off the whole foot (a quarter of it was lifted and ran off like a cloth). In 5 cm of water at 4.4 m/s the crown still flies low, 0.27 m high at 33 degrees, and hides behind the rock.
 - **The first water over fresh earth is brown, then clear** (`K.wash` [0.6, 8]; [0, 8] as before): 0.17 kg of fine grains from a square metre in about 8 s. That alone still ran white through a fresh notch, because a strand a finger thick holds too
-  little silt to colour. What browns it is sand and crumbs, four to eight times as much as the silt (`K.eaS` [4, 8]; [0, 0] as before). They sink within a hand's breadth of where they land, so the pool gets no thicker than with silt alone. **A dam darkens as it seeps** (`K.seep` 0.01 m/s; 0 as before): the wet line in
+  little silt to colour. What browns it is sand and crumbs, four to eight times as much as the silt (`K.eaS` [4, 8]; [0, 0] as before). They are heavy and
+  drop where they land, so they need a place of their own in what the water carries (the tracer's first number). Counted in one cloud with the silt they drifted over half the pool, which came out twice as bright as with silt alone. **A dam darkens as it seeps** (`K.seep` 0.01 m/s; 0 as before): the wet line in
   it falls 1 in 3 from the pool's level, so the far side darkens from its foot up.
 - **Dark holes with cut edges in a piled dam** were bare rock: the earth's coat over the edge of a ledge is 3 mm thick, and what is that thin on steep rock is drawn as smears with the rock between them. Where the earth 2.5 cells around is more than 1 to 2 cm
   thick on average it is painted whole now.
@@ -1027,10 +1051,19 @@ notched. In still water levels none of these faults show.
   A slope of 1 looks the same. Where the wall is right behind the sheet it still shows.
 - **A flood's inflow stood as a glass hump at the picture's edge** (gravel stream, 15 cm high at 1320 L/s, PC's film): the water rose without speed in a box of 1.2 x 0.4 m and had to pile up before it ran off. A source that names a speed
   gives the water that momentum now, in every scene, and the gravel stream's comes in over its whole width, as fast as that much water runs through the depth there, never faster than its own waves. At 2640 L/s the surface is level.
+- **Falling water carries the silt of the edge it left.** The falls of a brown flood still turned white below their edge, because the picture looked for the pool that feeds a fall within 0.6 m/s times the time of the fall. Water leaves the
+  edges of Ledge falls at 1.0 to 2.1 m/s (312 L/s, a tenth and nine tenths of the water) and the gravel stream's at 1.5 to 2.5 (2640 L/s), so only slow falls found it. Each piece of falling water knows where it left the ground, and reads the silt there.
 - **A boulder's splash is glass that tears, not white cloth.** The white rags of version 138 stood as one flat sheet like torn paper. Two slow films (a stone into a shallow brook, Pexels 4174020; a big rock into deep water, 4510319) show the order: a clear
   wrinkled curtain, nearly upright; round holes open in it from below and grow until only a net of strings is left; the strings break into lumps and drops, which rain down for longer than the curtain stood; white only in the middle and where water lands again.
-  So the sheet starts clear (up to 8 cm long scales of its wrinkles), one hole a cell opens between a fifth and four fifths of its life, and the rest is strings. A good part of the water goes up as lumps, up to 7% of the rock's radius: the same
+  So the sheet starts clear (up to 8 cm long scales of its wrinkles), one hole a cell opens between a fifth and four fifths of its life, and the rest is strings. A good part of the water goes up as lumps, up to 5% of the rock's radius: the same
   water in drops of a few millimetres can't be seen from 4 m. They fly at every angle up to nearly upright.
+  A curtain that whitens as it opens is a white sheet again: it stays clear, its strings are 1 to 2 cm thick for a rock of 70 cm and round, so each has a bright side and a dark one, and it stands two to three rocks wide at the top, not five.
+- **A log throws up no jet.** The spike in the middle of a splash is the hollow behind a round stone closing on one point. Over a log it closes along a line.
+- **A small fall is glass with white strings, not a white pillar** (`K.gth` [5, 20, 0.6, 0.8]; all 0 as before). Dribbly stream at 2 L/s falls 15 cm. There surface tension still holds the water together (137 u q between 5 and 20), so
+  bubbles gather where the water is thick and the rest stays clear down to the foot. In film 57400 53 to 61% of the fall is white. Spread as an even haze the same bubbles made one smooth pillar. **Failed:** sorting by the
+  broad strings alone, which made three solid white wedges; the fine threads that run down have to break them up.
+- **Froth on a stream is about half water** (it was reckoned at a seventh, as in a dry head of foam): so on a brown flood it is tan, not blue-white.
+- **The falling rock fades into the rock that lies there** (`window.ROCK_FADE` 0.3 s; 0 as before). It is drawn dry, pale and smooth while it falls, and the ground has it wet, dark and cracked from the next picture on.
 - **A rock that is dropped wets from below** (`K.wmC` 1.5 m/s; 0 as before): water climbs dry stone at that speed, where the top of the boulder went from dry to dark between two pictures. What the splash rains on the stones round it darkens them in spots, most
   within 3.5 radii.
 - **Water over a drowned boulder clung to its back like wet cloth** (gravel stream at 2640 L/s, `window.FALLS_ALL` = 0 before the page loads as before): the gravel stream and Spring pool were built without falling water, because at their usual flow

@@ -1,0 +1,240 @@
+struct UB {
+    uDomain: vec2<f32>,
+    uTime: f32,
+    uFlow: f32,
+    uSunD: vec3<f32>,
+    uEye: vec3<f32>,
+    uCam: mat3x3<f32>,
+    uFov: f32,
+    uRes: vec2<f32>,
+    uSunT: vec3<f32>,
+    uAmbT: vec3<f32>,
+    uGnd: vec3<f32>,
+    uMoss: vec3<f32>,
+    uSunR: vec4<f32>,
+    uSunA: vec4<f32>,
+    uLt: vec4<f32>,
+    uLt2_: vec4<f32>,
+    uLt3_: vec4<f32>,
+    uPrb: vec4<f32>,
+    uWatS: vec3<f32>,
+    uWatC: vec3<f32>,
+    uCan: vec4<f32>,
+}
+
+struct FragmentOutput {
+    @location(0) o: vec4<f32>,
+}
+
+const ROT: mat2x2<f32> = mat2x2<f32>(vec2<f32>(0.8f, 0.6f), vec2<f32>(-0.6f, 0.8f));
+const SUN0_: vec3<f32> = vec3<f32>(4.3f, 3.9f, 3.1f);
+const AMB0_: vec3<f32> = vec3<f32>(0.3f, 0.36f, 0.42f);
+const WSG0_: vec3<f32> = vec3<f32>(0.5f, 0.25f, 0.45f);
+const WSC0_: vec3<f32> = vec3<f32>(0.02f, 0.03f, 0.022f);
+
+@group(0) @binding(0) 
+var<uniform> global: UB;
+@group(1) @binding(0) 
+var uTerr: texture_2d<f32>;
+@group(1) @binding(1) 
+var uTerr_s: sampler;
+var<private> o: vec4<f32>;
+var<private> gl_FragCoord_1: vec4<f32>;
+
+fn hash12_(p: vec2<f32>) -> f32 {
+    var p_1: vec2<f32>;
+    var p3_: vec3<f32>;
+
+    p_1 = p;
+    let _e2 = p_1;
+    p3_ = fract((vec3<f32>(_e2.xyx) * 0.1031f));
+    let _e9 = p3_;
+    let _e10 = p3_;
+    let _e11 = p3_;
+    p3_ = (_e9 + vec3(dot(_e10, (_e11.yzx + vec3(33.33f)))));
+    let _e19 = p3_;
+    let _e21 = p3_;
+    let _e24 = p3_;
+    return fract(((_e19.x + _e21.y) * _e24.z));
+}
+
+fn noised(x: vec2<f32>) -> vec3<f32> {
+    var x_1: vec2<f32>;
+    var i: vec2<f32>;
+    var f: vec2<f32>;
+    var u: vec2<f32>;
+    var du: vec2<f32>;
+    var a: f32;
+    var b: f32;
+    var c: f32;
+    var d: f32;
+    var k1_: f32;
+    var k2_: f32;
+    var k4_: f32;
+
+    x_1 = x;
+    let _e2 = x_1;
+    i = floor(_e2);
+    let _e5 = x_1;
+    f = fract(_e5);
+    let _e8 = f;
+    let _e9 = f;
+    let _e11 = f;
+    let _e13 = f;
+    let _e14 = f;
+    u = (((_e8 * _e9) * _e11) * ((_e13 * ((_e14 * 6f) - vec2(15f))) + vec2(10f)));
+    let _e27 = f;
+    let _e29 = f;
+    let _e31 = f;
+    let _e32 = f;
+    du = (((30f * _e27) * _e29) * ((_e31 * (_e32 - vec2(2f))) + vec2(1f)));
+    let _e42 = i;
+    let _e43 = hash12_(_e42);
+    a = _e43;
+    let _e45 = i;
+    let _e50 = hash12_((_e45 + vec2<f32>(1f, 0f)));
+    b = _e50;
+    let _e52 = i;
+    let _e57 = hash12_((_e52 + vec2<f32>(0f, 1f)));
+    c = _e57;
+    let _e59 = i;
+    let _e64 = hash12_((_e59 + vec2<f32>(1f, 1f)));
+    d = _e64;
+    let _e66 = b;
+    let _e67 = a;
+    k1_ = (_e66 - _e67);
+    let _e70 = c;
+    let _e71 = a;
+    k2_ = (_e70 - _e71);
+    let _e74 = a;
+    let _e75 = b;
+    let _e77 = c;
+    let _e79 = d;
+    k4_ = (((_e74 - _e75) - _e77) + _e79);
+    let _e82 = a;
+    let _e83 = k1_;
+    let _e84 = u;
+    let _e88 = k2_;
+    let _e89 = u;
+    let _e93 = k4_;
+    let _e94 = u;
+    let _e97 = u;
+    let _e101 = du;
+    let _e102 = k1_;
+    let _e103 = k4_;
+    let _e104 = u;
+    let _e108 = k2_;
+    let _e109 = k4_;
+    let _e110 = u;
+    let _e115 = (_e101 * vec2<f32>((_e102 + (_e103 * _e104.y)), (_e108 + (_e109 * _e110.x))));
+    return vec3<f32>((((_e82 + (_e83 * _e84.x)) + (_e88 * _e89.y)) + ((_e93 * _e94.x) * _e97.y)), _e115.x, _e115.y);
+}
+
+fn noise(x_2: vec2<f32>) -> f32 {
+    var x_3: vec2<f32>;
+
+    x_3 = x_2;
+    let _e2 = x_3;
+    let _e3 = noised(_e2);
+    return _e3.x;
+}
+
+fn sBfW(p_2: vec2<f32>) -> f32 {
+    var p_3: vec2<f32>;
+    var a_1: f32;
+    var z: f32;
+    var h: f32 = 0f;
+    var i_1: i32 = -3i;
+    var b_1: f32;
+
+    p_3 = p_2;
+    let _e6 = p_3;
+    if (_e6.x < 0f) {
+        {
+            let _e10 = p_3;
+            a_1 = -(_e10.x);
+            let _e14 = p_3;
+            let _e17 = global.uDomain;
+            z = clamp(_e14.y, 0f, _e17.y);
+            loop {
+                let _e25 = i_1;
+                if !((_e25 <= 3i)) {
+                    break;
+                }
+                let _e32 = h;
+                let _e34 = z;
+                let _e35 = i_1;
+                let _e39 = a_1;
+                let _e47 = global.uDomain;
+                let _e49 = textureSample(uTerr, uTerr_s, (vec2<f32>(0.3f, (_e34 + ((f32(_e35) * 0.06f) * min((_e39 * 2f), 1f)))) / _e47));
+                let _e52 = i_1;
+                h = (_e32 + (_e49.x * (4f - abs(f32(_e52)))));
+                continuing {
+                    let _e29 = i_1;
+                    i_1 = (_e29 + 1i);
+                }
+            }
+            let _e58 = h;
+            h = (_e58 / 16f);
+            let _e63 = a_1;
+            let _e69 = a_1;
+            let _e74 = p_3;
+            let _e80 = noise(((_e74 * 1.1f) + vec2(3f)));
+            let _e86 = p_3;
+            let _e92 = noise(((_e86 * 3.1f) + vec2(7f)));
+            b_1 = ((((2.6f + (0.42f * _e63)) + (0.55f * smoothstep(0.2f, 3.5f, _e69))) + (0.22f * (_e80 - 0.5f))) + (0.12f * (_e92 - 0.5f)));
+            let _e98 = h;
+            let _e99 = h;
+            let _e101 = p_3;
+            let _e104 = noise((_e101 * 2.3f));
+            let _e109 = b_1;
+            let _e113 = a_1;
+            return mix(_e98, max((_e99 + (0.12f * (_e104 - 0.5f))), _e109), smoothstep(0f, 0.35f, _e113));
+        }
+    }
+    let _e116 = p_3;
+    let _e117 = global.uDomain;
+    let _e119 = textureSample(uTerr, uTerr_s, (_e116 / _e117));
+    return _e119.x;
+}
+
+fn main_1() {
+    var c_1: vec2<f32>;
+    var s: vec2<f32>;
+    var h_1: f32 = 1000000000f;
+    var i_2: i32 = 0i;
+
+    let _e4 = gl_FragCoord_1;
+    c_1 = floor(_e4.xy);
+    let _e8 = global.uDomain;
+    s = (_e8 * vec2<f32>(0.015625f, 0.020833334f));
+    loop {
+        let _e18 = i_2;
+        if !((_e18 < 144i)) {
+            break;
+        }
+        let _e25 = h_1;
+        let _e26 = c_1;
+        let _e27 = i_2;
+        let _e31 = i_2;
+        let _e43 = s;
+        let _e46 = global.uDomain;
+        let _e49 = sBfW((((_e26 + ((vec2<f32>(f32((_e27 % 12i)), f32((_e31 / 12i))) + vec2(0.5f)) / vec2(12f))) * _e43) - (0.25f * _e46)));
+        h_1 = min(_e25, _e49);
+        continuing {
+            let _e22 = i_2;
+            i_2 = (_e22 + 1i);
+        }
+    }
+    let _e51 = h_1;
+    o = vec4(_e51);
+    return;
+}
+
+@fragment 
+fn main(@builtin(position) gl_FragCoord: vec4<f32>) -> FragmentOutput {
+    gl_FragCoord_1 = gl_FragCoord;
+    main_1();
+    let _e3 = o;
+    return FragmentOutput(_e3);
+}

@@ -226,7 +226,11 @@ void main(){ ivec2 N=textureSize(uFine,0); ivec2 c=ivec2(gl_FragCoord.xy); float
     vec2 q=p/uBrush.z; h+=uBrush.w*w*(0.75+0.5*(0.65*tn(q*3.)+0.35*tn(q*7.+5.3)));
   } else if(uTool.x<2.5){
     ivec2 s=clamp(ivec2(floor(uTool.yz/uDomain*vec2(N))),ivec2(0),N-1); float h0=texelFetch(uFine,s,0).r;
-    h=mix(h,h0,uBrush.w*w);
+    // (what it fills up is pressed earth, and stands no steeper than uTool.w over what lies beside it, 58 degrees: a level begun on top of a log or a ledge stood in the air before it as an upright slab)
+    float t=mix(h,h0,uBrush.w*w); if(t>h && uTool.w>0.){ float dx=uDomain.x/float(N.x), m=1e9;
+      for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ if(i==0&&j==0) continue; m=min(m,texelFetch(uFine,clamp(c+ivec2(i,j),ivec2(0),N-1),0).r+uTool.w*dx*sqrt(float(i*i+j*j))); }
+      t=max(h,min(t,m)); }
+    h=t;
   } else {
     int st=max(1,int(floor(uBrush.z/uDomain.x*float(N.x)*0.25/3.+0.5))); float a=0., ws=0.;
     for(int j=-3;j<=3;j++) for(int i=-3;i<=3;i++){ float g=exp(-float(i*i+j*j)*0.18); a+=g*texelFetch(uFine,clamp(c+ivec2(i,j)*st,ivec2(0),N-1),0).r; ws+=g; }
@@ -313,7 +317,7 @@ void main(){ vec2 M=vec2(textureSize(uE,0)), p=vUV*M-0.5, i=floor(p), f=p-i, m=v
   let eaP = 0, eaBox = null, eaWas = null, eaLag = 0; const EASE = window.EARTH_EASE !== 0;
   const earthLook = () => { eaDue = false; eaAge = 0; eaP = 0; eaBox = eaWas = null; earthTake(1); L.rebake(true); };
   const earthEase = dt => { if (!eaOn) { eaP = 0; eaLag = 0; return; } if (!eaBox) return; const rt = dt * Math.sqrt(eaU); if (eaP < 4e-4) { if (eaLag > 0 && (eaLag -= rt) <= 0) earthLook(); return; }
-    const k = 1 - Math.exp(-rt / 0.15); eaP *= 1 - k; earthTake(k); L.rebake(true, eaBox); eaLag = 1; };
+    const k = 1 - Math.exp(-rt / 0.15), was = L.terrVer || 0; eaP *= 1 - k; earthTake(k); L.rebake(true, eaBox); movedAt(was, eaBox); eaLag = 1; };
   // what was just heaped up comes to rest: 75 rounds a second for a second and a half, a few in each picture, so that a heap slides under the hand and not in jerks
   const earthSlide = dt => { if (!eaOn || !(eaNew > 0)) return; const n = Math.max(1, Math.min(6, Math.round(dt * Math.sqrt(eaU) * 75))), d = EAR[0]; eaNew -= n;
     const U = { uS: L.state.a, uB: L.simB, uQ: eaQ, uEa: [eaU, 0, 1 / (1.65 * 9.81 * d), 0], uEb: [cfg.domain[0] * eaU / SW, EAR[1], EAR[2], 0], uDomain: cfg.domain };
@@ -337,6 +341,7 @@ void main(){ vec2 M=vec2(textureSize(uE,0)), p=vUV*M-0.5, i=floor(p), f=p-i, m=v
   // itself (L.terr), or onto the kept ground the undo starts from (L.base). Nothing is re-baked: L.rebake, once, after
   // the last op of a batch
   const TOOLN = { p: 1, k: 2, m: 3 };
+  L.fillK = window.FILL_SLOPE ?? 1.6; // (how steep Flatten may leave what it fills up, as a rise over a run: 58 degrees, a little more than the 50 that loose earth keeps (EAR), for this is pressed firm; window.FILL_SLOPE = 0: any slope, as before)
   // ((v104) see patch104wc.js) small stones fill the narrow gaps beside a rock that has landed. uCk: the corner of the part looked at and the reach s, in texels
   const CKN = TW > 1600 ? 512 : 256; let pCkD = null, pCkE = null, pCkF = null, ckA = null, ckB = null;
   const ckHead = `#version 300 es
@@ -388,7 +393,7 @@ ${SEAT}    o=vec4(uBrush.x,z0+sz/sw+0.3*uBrush.w,uBrush.y,uBrush.z); } }`);
     mkEdit(); if (!onBase && eaOn && !more) { earthTake(1); eaP = 0; } const src = onBase ? L.base : L.terr; if (!onBase) earthOp(op);
     if (op[0] === 'd' && op[4] > 0) layRock(op, onBase, src);
     if (op[0] === 'd') E.pass(pEdit, { uFine: src, uBrush: [op[1], op[2], op[3], op[4]], uSeed: op[5] || 0, uDomain: cfg.domain, uTime: 0, uFlow: 1 }, L.terr2);
-    else E.pass(pTool, { uFine: src, uBrush: [op[1], op[2], op[3], op[4]], uTool: [TOOLN[op[0]], op[5] || 0, op[6] || 0, 0], uDomain: cfg.domain }, L.terr2);
+    else E.pass(pTool, { uFine: src, uBrush: [op[1], op[2], op[3], op[4]], uTool: [TOOLN[op[0]], op[5] || 0, op[6] || 0, op[0] === 'k' ? L.fillK : 0], uDomain: cfg.domain }, L.terr2);
     let t = L.terr2, old = src;
     if (op[0] === 'd' && op[4] > 0 && window.CHINK !== 0) { // ((v104) see patch104wc.js)
       mkChink(); const tx = TW / cfg.domain[0], sN = Math.max(2, Math.min(0.5 * op[3] * tx, 0.24 * CKN)), U = { uFine: t, uOldG: src, uBrush: [op[1], op[2], op[3], op[4]], uDomain: cfg.domain, uCk: [Math.round(op[1] * tx) - CKN / 2, Math.round(op[2] * tx) - CKN / 2, sN, 0] };
@@ -397,10 +402,14 @@ ${SEAT}    o=vec4(uBrush.x,z0+sz/sw+0.3*uBrush.w,uBrush.y,uBrush.z); } }`);
     L.terr2 = old; if (onBase) L.base = t; else L.terr = t;
     L.terrVer = (L.terrVer || 0) + 1; // ((v67) three.js's copy of the ground follows)
   };
+  // ((v139) where the ground has moved: for each picture of a held tool or of earth on its way, from which terrVer to which, the box (x0, z0, x1, z1) and by how much it can have risen. L.movedSince(v): the box round all that has moved
+  // since the ground was at version v, and the rise, or null when something else has changed it too, which may be anywhere (Undo, a rock, a new start). 18-look.js draws the sun's map anew only there)
+  const moved = []; function movedAt(was, b, up) { moved.push([was, L.terrVer || 0, b[0], b[1], b[2], b[3], up || 0]); if (moved.length > 64) moved.shift(); }
+  L.movedSince = v => { let b = null; for (const m of moved) if (m[0] === v) { v = m[1]; b = b ? [Math.min(b[0], m[2]), Math.min(b[1], m[3]), Math.max(b[2], m[4]), Math.max(b[3], m[5]), b[4] + m[6]] : m.slice(2); } return v === (L.terrVer || 0) ? b : null; };
   // ((v138) a tool that works for as long as it is held changes the ground in every picture: L.grow takes that picture's ops, each with that picture's amount, and makes light and colour anew only round
   // them; L.grown, once the hand has lifted, everywhere (a heap shades ground farther off))
-  L.grow = function (ops) { if (!ops.length) return; const b = [1e9, 1e9, -1e9, -1e9]; ops.forEach((o, i) => { L.op(o, false, i > 0); const r = 1.6 * o[3] + 0.13; b[0] = Math.min(b[0], o[1] - r); b[1] = Math.min(b[1], o[2] - r); b[2] = Math.max(b[2], o[1] + r); b[3] = Math.max(b[3], o[2] + r); });
-    if (eaBox) { b[0] = Math.min(b[0], eaBox[0]); b[1] = Math.min(b[1], eaBox[1]); b[2] = Math.max(b[2], eaBox[2]); b[3] = Math.max(b[3], eaBox[3]); } L.rebake(false, b); if (L.onGrow) L.onGrow(ops); };
+  L.grow = function (ops) { if (!ops.length) return; const was = L.terrVer || 0, b = [1e9, 1e9, -1e9, -1e9]; ops.forEach((o, i) => { L.op(o, false, i > 0); const r = 1.6 * o[3] + 0.13; b[0] = Math.min(b[0], o[1] - r); b[1] = Math.min(b[1], o[2] - r); b[2] = Math.max(b[2], o[1] + r); b[3] = Math.max(b[3], o[2] + r); });
+    if (eaBox) { b[0] = Math.min(b[0], eaBox[0]); b[1] = Math.min(b[1], eaBox[1]); b[2] = Math.max(b[2], eaBox[2]); b[3] = Math.max(b[3], eaBox[3]); } L.rebake(false, b); movedAt(was, b, ops.reduce((n, o) => n + (o[0] === 'p' || o[0] === 'd' ? Math.max(1.25 * o[4], 0) : 0), 0)); if (L.onGrow) L.onGrow(ops); };
   L.grown = () => L.rebake();
   L.edit = function (x, z, r, amt, seed) {
     L.op(['d', x, z, r, amt, seed || 0]);
@@ -2102,7 +2111,7 @@ var<workgroup> wn: atomic<u32>;
   L.rebuildBake = function (defs) { L.hotDefs = Object.assign(L.hotDefs || {}, defs || {}); const H = withDefs(HDR, L.hotDefs);
     pGen = E.program(H + GEN_SRC); pBakeAlb = E.program(H + ALB_SRC); pBakeN = E.program(H + NRM_SRC); L.regen(); return 'ok'; };
   // world position under a screen point (ndc in the same units as the render: (px-0.5*res)/res.y)
-  let pickT = null, pickRes = null;
+  let pickT = null, pickRes = null, pickN = 0;
   const pPick = E.program(`#version 300 es
 precision highp float; precision highp sampler2D;
 in vec2 vUV; out vec4 o; uniform sampler2D uTerr, uSimB, uState; uniform vec2 uDomain, uPickNdc; uniform vec3 uEye; uniform mat3 uCam; uniform float uFov, uSize;
@@ -2122,23 +2131,27 @@ void main(){ vec3 rd=normalize(uCam*vec3(uPickNdc*uFov,1.)); float t=0.01*uSize,
   L.pick = function (cam, ndc, exact, bed) {
     bed = !!bed; pickPass(cam, ndc, bed); picked = true;
     // the answer may arrive a frame late (WebGPU reads back asynchronously): use it only if it is for this spot or is very recent
-    const req = [ndc[0], ndc[1]], t0 = performance.now();
-    E.read(pickT, 1, 1, b => { pickRes = { ndc: req, bed, t: t0, hit: b[3] > 0 ? [b[0], b[1], b[2], b[3] - 1] : null }; /* (the last: how deep the water is there; 0 with bed) */ });
+    const req = [ndc[0], ndc[1]], t0 = performance.now(), n = pickN;
+    E.read(pickT, 1, 1, b => { if (n === pickN) pickRes = { ndc: req, bed, t: t0, hit: b[3] > 0 ? [b[0], b[1], b[2], b[3] - 1] : false }; /* (the last: how deep the water is there; 0 with bed) */ });
     const r = pickRes; if (!r || r.bed !== bed) return null;
-    return (Math.hypot(r.ndc[0] - ndc[0], r.ndc[1] - ndc[1]) < 0.02 || (!exact && t0 - r.t < 120)) ? r.hit : null;
+    return (Math.hypot(r.ndc[0] - ndc[0], r.ndc[1] - ndc[1]) < (exact ? 1e-4 : 0.02) || (!exact && t0 - r.t < 120)) ? r.hit : null; // (null: no answer yet. false: there is no ground at that place)
   };
+  L.unpick = () => { pickRes = null; pickN++; }; // (the view has moved since: answers to older questions don't count)
   // (v139) the lie of the land round the spot the picture's pick has found, for the lines that show what a tool would change: how high the ground, or the water on it, stands in 48 directions
-  // at 0.2, 0.4 ... 1 r. bed: the ground, never the water. L.reached, a picture or two later: { x, y, z the spot, deep the water there, r, h the heights, nearest first, t when it was asked }, or null where there is no ground
+  // at 0.2, 0.4 ... 1 r. bed: the ground, never the water. at: [x, z], a spot that is known already, in place of the pick's. L.reached, a picture or two later: { x, y, z the spot, deep the water there, r, bed, h the heights, nearest first, t when it was asked }, or null where there is no ground
   let picked = false, reachT = null; L.reached = null;
   const pReach = E.program(`#version 300 es
 precision highp float; precision highp sampler2D;
-in vec2 vUV; out vec4 o; uniform sampler2D uTerr, uSimB, uState, uDep, uPk; uniform vec2 uDomain; uniform float uR;
-void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 p=texelFetch(uPk,ivec2(0),0); o=vec4(p.xyz,p.w>0. ? 1.+max(texture(uDep,p.xz/uDomain).x,0.) : 0.); if(c.y==0) return; float a=float(c.x)*0.1308997; vec2 q=clamp((p.xz+uR*0.2*float(c.y)*vec2(cos(a),sin(a)))/uDomain,vec2(0.),vec2(1.));
+in vec2 vUV; out vec4 o; uniform sampler2D uTerr, uTerr0, uSimB, uState, uDep, uPk; uniform vec2 uDomain; uniform float uR; uniform vec3 uAt;
+void main(){ ivec2 c=ivec2(gl_FragCoord.xy); vec4 p=texelFetch(uPk,ivec2(0),0);
+  if(uAt.z>0.5){ vec2 k=uAt.xy/uDomain; float w=texture(uState,k).x, e=texture(uTerr0,k).r; p=vec4(uAt.x,w>0.004 ? max(e,texture(uSimB,k).r+w) : e,uAt.y,1.); }
+  o=vec4(p.xyz,p.w>0. ? 1.+max(texture(uDep,p.xz/uDomain).x,0.) : 0.); if(c.y==0) return; float a=float(c.x)*0.1308997; vec2 q=clamp((p.xz+uR*0.2*float(c.y)*vec2(cos(a),sin(a)))/uDomain,vec2(0.),vec2(1.));
   float d=texture(uState,q).x, g=texture(uTerr,q).r; o=vec4(d>0.004 ? max(g,texture(uSimB,q).r+d) : g,0.,0.,1.); }`);
-  L.reach = function (r, bed) {
-    if (!picked) return; picked = false; if (!reachT) reachT = E.tex(48, 6, { fmt: 'rgba32f', nearest: true });
-    E.pass(pReach, { uTerr: L.terr, uSimB: L.simB, uState: bed ? dry() : L.state.a, uDep: L.state.a, uPk: pickT, uDomain: cfg.domain, uR: r }, reachT); const t = performance.now();
-    E.read(reachT, 48, 6, b => { L.reached = b[3] > 0 ? { x: b[0], y: b[1], z: b[2], deep: b[3] - 1, r, h: Float32Array.from({ length: 240 }, (_, i) => b[4 * (48 + i)]), t } : null; });
+  L.reach = function (r, bed, at) {
+    if (!picked && !at) return; picked = false; bed = !!bed; if (!reachT) reachT = E.tex(48, 6, { fmt: 'rgba32f', nearest: true });
+    if (!pickT) pickT = E.tex(1, 1, { fmt: 'rgba32f', nearest: true });
+    E.pass(pReach, { uTerr: L.terr, uTerr0: bed && heldOn ? heldT : L.terr, uSimB: L.simB, uState: bed ? dry() : L.state.a, uDep: L.state.a, uPk: pickT, uDomain: cfg.domain, uR: r, uAt: at ? [at[0], at[1], 1] : [0, 0, 0] }, reachT); const t = performance.now();
+    E.read(reachT, 48, 6, b => { L.reached = b[3] > 0 ? { x: b[0], y: b[1], z: b[2], deep: b[3] - 1, r, bed, h: Float32Array.from({ length: 240 }, (_, i) => b[4 * (48 + i)]), t } : null; });
   };
   // what there is to hear of the water, for 14-sound.js: 24 x 16 places, each the sum of all its cells, so that nothing falls between them. It is the power that the water loses there, in watts.
   // Left half of the texture, what falls: the landings of the last piece of a picture (falls.hit) by their speed; all of them, those that land in water a few centimetres deep, how much water that is, and
