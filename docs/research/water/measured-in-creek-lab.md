@@ -1063,6 +1063,8 @@ notched. In still water levels none of these faults show.
   water runs. Its froth stayed blue-white, and more silt everywhere didn't help. Real fronts are the dirtiest part of a flood. When the pull on the bed grows, the top of the bed goes with it: a layer as thick as pull / (1700 kg/m³ x g x tan of the slope
   at which grains slide), and about a tenth of a gravel bed is fine grains. Only pull above what moves 4 cm gravel counts (29 Pa, Shields 0.045), and only where it grows by more than half in a second. On kept water of ten scenes the rule puts 13 to 14 units a
   second into the wave and 0 to 0.4 into steady water.
+- **Thick brown water that falls over a boulder shows no strands** (`K.thS`, first number 0 as before). Strands are gaps in a thin sheet. Drowned boulders wore a sheet 6 to 12 cm thick, combed like wet hair, because strands were drawn at any thickness. Now a
+  pattern goes once the sheet is one to two times as thick as the pattern is wide. Ledge falls at 312 litres a second (a sheet of 1 to 2 cm) changes in 0.03% of the picture. In silty water that thick sheet is lit and patterned like the river it comes from.
 - **Brown water has light and dark sides** (`K.mdL`, [0, 0] as before). The light that silt sends back was the same on every side of a wave, so the flood was one flat orange face. It goes by the slope now, the more the thicker the cloud (half at 13 units a
   metre), and mud shows between the bubbles instead of black.
 - **Foam on brown water takes the light as mud does** (`K.mdT`, 0 as before). The mud loses part of the sky's blue (`K.mudN`), the foam on it did not, and tan froth in the shade came out grey-blue.
