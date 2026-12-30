@@ -142,6 +142,7 @@
     { "id": "boulder-turns-dark", "cured": "after v138", "scene": "falls", "what": "A dropped boulder turns from pale and smooth to dark and cracked between two pictures as it lands", "eye": "tools/demo.js boulder-on-a-fall, 4.50 and 4.53 seconds. window.ROCK_FADE = 0 brings it back" },
     { "id": "flood-foam-blue-white", "cured": "after v139", "scene": "braid", "what": "Drops, splashes and foam are blue-white over the brown water of a flood", "eye": "tools/demo.js flood-wall, 5 to 7 seconds. window.DROPS_CLEAR = 1 brings the drops back, K.silt [16, 0.7, 40] the foam" },
     { "id": "flood-front-glassy", "cured": "after v139", "scene": "braid", "what": "The front of a flood runs over dry ground as a thin smooth sheet, without a rim of froth", "eye": "tools/demo.js flood-wall, 3.5 to 5 seconds. window.FRONT = 0 brings it back" },
-    { "id": "flood-front-blue", "cured": "after v139", "scene": "braid", "what": "The froth at a flood's front is blue-white, because the front carries none of the silt behind it", "eye": "tools/demo.js flood-wall, 3.5 to 5.5 seconds. K.scour = [0, 0.029] and K.mdT = 0 bring it back" }
+    { "id": "flood-front-blue", "cured": "after v139", "scene": "braid", "what": "The froth at a flood's front is blue-white, because the front carries none of the silt behind it", "eye": "tools/demo.js flood-wall, 3.5 to 5.5 seconds. K.scour = [0, 0.029] and K.mdT = 0 bring it back" },
+    { "id": "flood-flat-orange", "cured": "after v139", "scene": "braid", "what": "Silty waves are one flat orange face without light and dark sides", "eye": "tools/demo.js flood-wall, 5 to 9 seconds. K.mdL = [0, 0] brings it back" }
  ]
 }

@@ -1063,6 +1063,9 @@ notched. In still water levels none of these faults show.
   water runs. Its froth stayed blue-white, and more silt everywhere didn't help. Real fronts are the dirtiest part of a flood. When the pull on the bed grows, the top of the bed goes with it: a layer as thick as pull / (1700 kg/m³ x g x tan of the slope
   at which grains slide), and about a tenth of a gravel bed is fine grains. Only pull above what moves 4 cm gravel counts (29 Pa, Shields 0.045), and only where it grows by more than half in a second. On kept water of ten scenes the rule puts 13 to 14 units a
   second into the wave and 0 to 0.4 into steady water.
+- **Brown water has light and dark sides** (`K.mdL`, [0, 0] as before). The light that silt sends back was the same on every side of a wave, so the flood was one flat orange face. It goes by the slope now, the more the thicker the cloud (half at 13 units a
+  metre), and mud shows between the bubbles instead of black.
+- **Foam on brown water takes the light as mud does** (`K.mdT`, 0 as before). The mud loses part of the sky's blue (`K.mudN`), the foam on it did not, and tan froth in the shade came out grey-blue.
 - **The front of a flood is a rim of froth** (`window.FRONT = 0` as before). A wall of water ran down a dry bed as smooth as glass, because only jumps took in air: slow deep water that fast water runs into. A front over dry ground has nothing ahead
   of it. Surges down a rough flume hold 46% air in their first 0.4 m, 35% in the next, 30% after that (Chanson 2004); on film the pale rim is one or two hands wide. A front is found by where its water goes: less than a quarter of what runs through a place
   arrives within three depths ahead, though what is there neither stands as high nor drops away. Water that runs steadily has no such place.
