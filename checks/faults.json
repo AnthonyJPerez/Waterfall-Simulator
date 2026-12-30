@@ -154,6 +154,7 @@
     { "id": "flood-black-slits", "cured": "after v139", "scene": "braid", "what": "Black slits stand open beside drowned boulders", "eye": "tools/demo.js flood-wall, 7 seconds at the right boulder, 11 seconds at the pair in front. K.lipH = [0, 0] brings it back" },
     { "id": "drops-like-sticks", "cured": "after v139", "scene": "falls", "what": "Seen from near, the drops before Ledge falls are straight white sticks that point every way", "eye": "Ledge falls at 312 litres a second, eye [6.6, 1.0, 2.75], target [4.4, 0.55, 2.85], fov 0.3. K.dropShutter = 0.009 brings it back" },
     { "id": "flood-shows-its-bed", "cured": "after v139", "scene": "braid", "what": "A deep fast flood stands in the shape of every stone under it, in pointed heaps", "eye": "tools/demo.js flood-wall, 7 seconds. K.dpS = [0, 1, 2.5] brings it back" },
-    { "id": "flood-foam-dissolves", "cured": "after v139", "scene": "braid", "what": "White clouds on a flood change shape from picture to picture instead of riding along", "eye": "tools/demo.js flood-wall, 7 to 9 seconds, single pictures. K.rdM = [0, 0] brings it back" }
+    { "id": "flood-foam-dissolves", "cured": "after v139", "scene": "braid", "what": "White clouds on a flood change shape from picture to picture instead of riding along", "eye": "tools/demo.js flood-wall, 7 to 9 seconds, single pictures. K.rdM = [0, 0] brings it back" },
+    { "id": "burnt-out-falls", "cured": "after v139", "scene": "dribble", "what": "A white fall in the sun is one flat white without streaks", "eye": "Dribbly stream at 2 litres a second. K.shC = 0 brings it back" }
  ]
 }
