@@ -1065,6 +1065,9 @@ notched. In still water levels none of these faults show.
   second into the wave and 0 to 0.4 into steady water.
 - **Thick brown water that falls over a boulder shows no strands** (`K.thS`, first number 0 as before). Strands are gaps in a thin sheet. Drowned boulders wore a sheet 6 to 12 cm thick, combed like wet hair, because strands were drawn at any thickness. Now a
   pattern goes once the sheet is one to two times as thick as the pattern is wide. Ledge falls at 312 litres a second (a sheet of 1 to 2 cm) changes in 0.03% of the picture. In silty water that thick sheet is lit and patterned like the river it comes from.
+- **It wears the river's own surface** (`K.thW` [0.7, 0.45, 1]; [0, 0, 0] as before). Without strands it was a smooth patch of clay with a cut edge, a third as uneven as the river beside it. Its tone is now the river's own where it left the edge, foam, mirror and shade included:
+  the mean of eight looks at the picture there, up to five times its thickness upstream. On that lie waves of 17, 8 and 3 cm, drawn out as it speeds up, and as mottled. **Failed:** the light of the silt alone (clay in another brown than the river); a mirror of the sky
+  of its own (flat white plates with a hard edge, since the sheet doesn't know what stands in the way); froth drawn from the marks of the strands (combed hair again) or along lines of equal height (porcelain).
 - **Brown water has light and dark sides** (`K.mdL`, [0, 0] as before). The light that silt sends back was the same on every side of a wave, so the flood was one flat orange face. It goes by the slope now, the more the thicker the cloud (half at 13 units a
   metre), and mud shows between the bubbles instead of black.
 - **A deep, fast flood stood in a washboard** (`window.TK_SPREAD = 0` as before). At 7,920 litres a second the gravel stream's surface had ridges 20 cm apart and 5 to 7 cm high (rms 3.5 cm, half of it steeper than 37 degrees) on the phone's grid
