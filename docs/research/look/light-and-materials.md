@@ -1186,3 +1186,11 @@ Every scene's first view was laid beside its film, and the worst parts were cure
 - **A crack's width counts on the rock.** Rock slide's cracks were 1 to 3 cm wide on the map. Where the slab beside the fall turns down to the water, the same width on the map is a hand's breadth or more of rock, and the crack ended there in a soft black smudge. Now each crack is
   measured across itself along the slope (its distance on the map times the root of 1 + slope²), and it ends by closing, not by fading out. In film 128640 the crack in the slab beside the fall is a thin broken line down to its end.
 - **An undercut has a broken lip.** The hollow under that slab began at a smooth line. Its upper edge now runs in short straight steps along the shore, with a gap here and there, and the dark grows over 17 cm.
+
+### Granite from near: crystals, not clouds (v140)
+
+- **What the photo has.** The near slab in the owner's photo gorge-ledge-sharp: its tone varies by 7.4 % of its mean from dot to dot (blurred over 0.7 dots at 540 wide), 4.7 % over 2 dots, 3.2 % over 6 and 2.3 % over 18; mean 165 of 255. So most of its life is in grains of a few millimetres and little in
+  patches a hand wide. Ours was the other way round: the scan of a weathered boulder brought soft dark clouds and veins, which made marble of it, and the lit slabs stood at 203.
+- **Now** Ledge falls' plates are drawn from crystals of 2 to 5 mm, pale, grey and black (`layerLook` in its scene file), the scan gives only its relief, and pieces are broken off the plates' upper rims (`slabH`). Earth lies in the joints and a thin brown crust of moss along rims that lie flat
+  (`JOINTS`, `gJnt`). The dry rock is a sixth darker (`gnd` 0.19).
+- **Failed first:** earth and moss painted by the distance from a joint ran down the upright sides as stripes, because one or two cells of the map are a whole side. They stay where the ground lies flat (n.y over 0.72 to 0.90).

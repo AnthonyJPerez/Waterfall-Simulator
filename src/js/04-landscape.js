@@ -452,7 +452,8 @@ ${SEAT}    o=vec4(uBrush.x,z0+sz/sw+0.3*uBrush.w,uBrush.y,uBrush.z); } }`);
     void main(){ vec2 p=vUV*uDomain; vec2 e=uTT*uDomain;
       float hx=Bf(p+vec2(e.x,0))-Bf(p-vec2(e.x,0)), hz=Bf(p+vec2(0,e.y))-Bf(p-vec2(0,e.y));
       vec3 n=normalize(vec3(-hx/(2.*e.x),1.,-hz/(2.*e.y)));
-      vec3 alb; float rough; vec3 nd; terrainMaterial(vec3(p.x,Bf(p),p.y), n, alb, rough, nd);
+${/#define JOINTS/.test(cfg.glsl) ? `      { float m=0.; for(int i=0;i<8;i++){ float w=float(i)*0.7854; m+=Bf(p+${(0.03 / (cfg.unit || 1)).toFixed(4)}*vec2(cos(w),sin(w))); } gJnt=(m/8.-Bf(p))*${(cfg.unit || 1).toFixed(3)}; }
+` : ''}      vec3 alb; float rough; vec3 nd; terrainMaterial(vec3(p.x,Bf(p),p.y), n, alb, rough, nd);
       o=vec4(sqrt(clamp(alb,0.,1.)), rough); }`;
   let pBakeAlb = E.program(HDR + ALB_SRC);
   const NRM_SRC = `uniform sampler2D uTerr; uniform vec2 uTT;
