@@ -169,7 +169,11 @@ moved to memory and back for every dot. Half precision doesn't cure that. Each p
 
 **More passes were tried (December 2026) and don't pay.** The foam's net and the mirrors each in a pass of their own drew the same picture. On that phone the changed parts took 11.5 in place of 12.6 ms, and in the running page, in turns, all
 of it was within 2 ms of 70 whichever way. With half precision, which saves about as much by itself, 0.3 ms were left of it. A desktop card needed 16 to 63 us more for the water, and the picture 8 MB more at 720 x 1384. The net is sums, not
-texture reads: with its reads all at one place it took 0.2 ms less of 3.3. A map of the nearest and farthest thing in each 8 x 8 dots gave the mirrors the very same image with fewer looks: it saved 0.8 ms and cost 1.3 to make.
+texture reads: with its reads all at one place it took 0.2 ms less of 3.3. A map of the nearest and farthest thing in each 8 x 8 dots gave the mirrors the very same image with fewer looks: it saved 0.8 ms and cost 1.3 to make. (That map was made in every picture. Once the
+view rests, the scene behind the water changes in one picture of 18, later of 54, and since version 140 a map of the nearest things alone is made just then: `K.mirQ`, off with `window.MIR_NEAR = 0` before the page loads.
+Of 1.35 looks along the mirrored rays, for each dot of Small creek's picture, 0.24 still go to the full-size picture. While the view turns there is no map on phones.)
+Nor does it pay to let the four dots of a 2 x 2 square share their looks (three each instead of twelve along the mirrored ray, two instead of eight towards the sun, handed round by `dFdxFine`): the picture stayed the same, but on a phone the running page took 40.8 ms
+instead of 40.9 with the view still and 71.6 instead of 70.4 while turning. Our guess: a chip works on 16 dots at a time, all as long as the slowest, and on rippled water one of the 16 nearly always sees something else than its neighbours and has to search by itself.
 
 The layers belong to one texture whose layer 0 is the scene without the water. That way all need one binding, because a shader may read no more than 16 textures and the water's does.
 `E.tex(w, h, { layers: 13, first: [5, 9] })` makes such a texture: it is its own first layer, `t.lay[i]` are the single layers to draw into, `t.all` is what a `sampler2DArray` reads, and `t.first` holds views of
@@ -296,6 +300,9 @@ creek 30 to 45 ms a picture on top of 40. But most of that ground was in the las
   place, has to be added to `gMir` as well.
 - When the view stops, the first round is painted whole and takes the picture's place (`GK.re`), so nothing that was taken over stays in the mean.
 
+Once its mean of eight rounds is done, a still view went on painting the ground anew, one strip of six in every third picture, for nothing but the rock's wetness at the water's edge, which goes up and down round the same mean. So after 35
+quiet seconds it is one strip in nine pictures. The view, the flow, the Pour tool, an edit or a plant that moves sets the 35 seconds back (`GK.qt` in `18-look.js`). `window.GROUND_REST = 0`, also while the page runs, keeps it at every third picture. On a phone, Small creek at 720 wide with the page running, a picture every 38.4 ms instead of 40.9 (middle of five rounds, quicker in each).
+
 Only the view may have changed: after an edit, a new size or a plant that moved, the picture is painted anew. `window.GROUND_RE = 0`, also while the page runs, does that always, and `-1` draws the ground before the plants as well, as up to version 133. Whatever is put into the ground's shader and changes by
 itself, with the time say, would lag by four pictures on average and at most about seven while the view moves.
 
@@ -311,7 +318,8 @@ are left: about 5 for the plants, 7 for the dots painted anew, 1 for `pRe`, 2 fo
 - **The pictures on the ground tools show what the ground does**, not the hand tool: a hollow, a mound, a level line, a jagged line over an even one.
 - **A ground tool works for as long as it is held** (`HAND`, `hold`, `workOn`): a little with every picture, by the time that `advance` gets, so 15 and 60 pictures a second and a slow film come out alike. It starts gently, goes at 0.6 brush radii a
   second at most, and runs out in 0.15 s. A tap does what a quarter of a second at full speed does. (Up to version 138 it was a full step eleven times a second, 1.7 radii a second: over before one saw it.) From touching to lifting is one step for
-  Undo. A stroke keeps points 0.15 radii apart and how much went in at each. Tests and films hold a tool with `PLAY.hold(tool, x, z)` before each `PLAY.advance`, and let go with `PLAY.hold(null)`; `PLAY.stroke` still draws a whole stroke at once.
+  Undo. A stroke keeps points 0.15 radii apart and how much went in at each. Flatten and Smooth take a share of the way to a level instead
+  of adding, so each picture's share is a pass and a point of its own, and is drawn again as such by Undo and on the next visit. (In version 139 they went in portions of 0.12, 21 and 17 a second: the ground and its shade moved in every third picture.) Tests and films hold a tool with `PLAY.hold(tool, x, z)` before each `PLAY.advance`, and let go with `PLAY.hold(null)`; `PLAY.stroke` still draws a whole stroke at once.
 - **What Flatten fills up stands no steeper than 58 degrees** (`L.fillK`, a rise of 1.6 over 1, in `src/js/04-landscape.js`), a little more than the 50 at which loose earth lies still, for it is pressed firm. Begun on top of a log it raised the ground before the log to the same height,
   an upright dark slab through the wood. The lines that show the level beforehand slope down in the same way. `window.FILL_SLOPE = 0`: any slope, as up to version 138. (A flattened stroke saved by an older version is drawn by the new rule too.)
 - **A ground tool works on the ground that is seen under the finger, as it was when the hand came down** (`L.pick` with `bed`, `L.held`). Through water that is the bed, which our still water doesn't shift; from the spot on the water the hole came up to a ring's

@@ -434,7 +434,8 @@ float gSkyA=0., gReflHit=0., gReflClear=1.;
 vec2 skyUV(vec3 d){ vec3 q=vec3(d.x,max(d.y+0.2,0.),d.z); q/=max(abs(q.x)+q.y+abs(q.z),1e-6); return 0.5+0.5*vec2(q.x+q.z,q.x-q.z); }
 // a tile of the atlas (t: its x, y and size in texels), bilinear, kept half a texel inside the tile
 vec3 skyTile(vec2 uv, vec3 t){ return textureLod(uSkyB,(t.xy+clamp(uv*t.z,vec2(0.5),vec2(t.z-0.5)))/vec2(768.,512.),0.).rgb; }
-vec3 skyLevel(vec2 uv, int i){ return i<=1 ? skyTile(uv,vec3(0.,0.,512.)) : i==2 ? skyTile(uv,vec3(512.,0.,256.)) : i==3 ? skyTile(uv,vec3(512.,256.,128.)) : i==4 ? skyTile(uv,vec3(640.,256.,64.)) : i==5 ? skyTile(uv,vec3(704.,256.,32.)) : skyTile(uv,vec3(736.,256.,32.)); }
+// ((v140) the tile is picked first and read once. With a read in each of six branches, dots that a chip works on together went through them one after the other)
+vec3 skyLevel(vec2 uv, int i){ return skyTile(uv,i<=1 ? vec3(0.,0.,512.) : i==2 ? vec3(512.,0.,256.) : i==3 ? vec3(512.,256.,128.) : i==4 ? vec3(640.,256.,64.) : i==5 ? vec3(704.,256.,32.) : vec3(736.,256.,32.)); }
 // what a surface mirrors in direction d (unit) when the directions it reflects within one pixel spread over a lobe of
 // roughness a (rms slope of the facets, as the baked levels: level i holds a = 0.01*2^i, i = 1..6; the two nearest are
 // blended). Narrower than level 1 the sharp level is read at the mip of the cone's width (4a) in its own texels, which

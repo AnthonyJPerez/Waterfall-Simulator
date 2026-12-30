@@ -907,6 +907,8 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **How many:** 64000 rafts a second for each square metre where air rises at full strength, and a bubble lives 0.5 s on average. The old rule tried so often that its number hung on the rate of pictures.
 - `K.bubJ`, first number 0: as before.
 - **Failed:** rafts that grew beside any bubble near by (they grew without end); 0.7 s of life (large glass domes all over the pool).
+- **Still strewn over the pool in v139:** they come up in the right place, 85% of them within 5 to 20 cm of where the fall lands. But they drift 0.6 m a second and lived up to 2.7 seconds. Now 128,000 come up and live 0.25 s on average, so a bubble gets 15 cm
+  far on average, and a real one bursts at once, in 0.1 s and not 0.4 (`K.bubJ` [64000, 120, 3, 3.5, 0.5, 0.0016]: number and life as before).
 
 ## Stones and logs
 
@@ -1015,6 +1017,9 @@ Measured on 12 frames from each film, only on dots that change from frame to fra
 - **Earth moves in every picture** (`window.EARTH_EASE` = 0 as before). A film of piling looked choppy although its pictures were even: Pile laid 13 mm at once every 90 ms, and the ground that is drawn followed the water's map of the loose
   earth only every half a second, 6 dots at a time while a dam broke. Now (1) the tool gives a little earth in each picture (`L.grow`, for all ground tools), (2) the drawn ground takes over what the water has moved with a time of 0.15 s, (3) a fresh
   heap slides to its slope 75 times a second instead of in jumps of a fifth of a second. Colour and light of the ground are made anew only around the place that moves, and for the whole ground once at the end.
+- **A step that nobody sees is not drawn** (`window.EARTH_EYE` = 0: every one is). After a heap the ground was painted anew in every picture, for as long as the stream carried earth away from it: in the gravel stream 2 mm waited to be shown each fifth of
+  a second, 2.5 seconds after letting go and further on. Now a step under 0.2 mm waits for a later picture, 0.1 s at most, and the ground counts as sliding only until a reading says that nothing more comes down (before: 1.6 s in any case). At 60 pictures a
+  second that is 6 or 7 paintings in a quarter of a second in place of 15; faster screens gain more. The shade map (`sunMap`) is drawn less often by it too, because it follows the ground.
 - **Grains fall from the hand** (`window.GRAINS` = 0: none). Up to 24 crumbs a picture, 1.5 to 8 mm wide for a tool of 8 cm (never over 4 cm), drop 20 to 40 cm, hop, roll a little way down the heap and sink into it. The least fall takes the fifth
   of a second that the heap waits before it grows, so the first ones land as it starts. Where each one is follows from when it was let go, so nothing is kept but 48 lines of where the hand was. **Failed:** crumbs with a smooth outline, stretched by
   a shutter of 1/250 s, which looked like river pebbles; and noting where the hand is when a picture is drawn, which is not once a step.
@@ -1071,9 +1076,20 @@ notched. In still water levels none of these faults show.
   takes (`K.mdT`) was whole at the least trace of silt; now it grows as the silt's own colour does.
 - **Thick brown water that falls over a boulder shows no strands** (`K.thS`, first number 0 as before). Strands are gaps in a thin sheet. Drowned boulders wore a sheet 6 to 12 cm thick, combed like wet hair, because strands were drawn at any thickness. Now a
   pattern goes once the sheet is one to two times as thick as the pattern is wide. Ledge falls at 312 litres a second (a sheet of 1 to 2 cm) changes in 0.03% of the picture. In silty water that thick sheet is lit and patterned like the river it comes from.
-- **It wears the river's own surface** (`K.thW` [0.7, 0.45, 1]; [0, 0, 0] as before). Without strands it was a smooth patch of clay with a cut edge, a third as uneven as the river beside it. Its tone is now the river's own where it left the edge, foam, mirror and shade included:
+- **It wears the river's own surface** (`K.thW` [0.45, 0.22, 1]; [0, 0, 0] as before). Without strands it was a smooth patch of clay with a cut edge, a third as uneven as the river beside it. Its tone is now the river's own where it left the edge, foam, mirror and shade included:
   the mean of eight looks at the picture there, up to five times its thickness upstream. On that lie waves of 17, 8 and 3 cm, drawn out as it speeds up, and as mottled. **Failed:** the light of the silt alone (clay in another brown than the river); a mirror of the sky
   of its own (flat white plates with a hard edge, since the sheet doesn't know what stands in the way); froth drawn from the marks of the strands (combed hair again) or along lines of equal height (porcelain).
+  At twice that strength ([0.7, 0.45, 1]) the mottles were leopard spots with a torn rim. Where no look upstream finds water it takes the mean light of the silt at four fifths, not the sun's side of it, which stood out as a golden patch.
+- **Foam on brown water never gets darker than the mud under it** (`K.mdL`, first number 0 as before). Foam in its own shade was drawn over the mud as if nothing lay behind it, so a flood was strewn with cold grey clouds and looked like wet rock with lichen. On four
+  films of floods the parts that are paler or darker than the water stay brown (red over blue 1.15 to 1.48); ours were 1.07. A layer of bubbles is thin and white all through: what it takes from the mud's light it sends back or lets through, so the mud's
+  light now fills up what the foam's own shade lacks.
+- **The steep side of a wave is a wave, not a fall** (`K.lipH` [1, 1.6]; [0, 0] as before). Where the map steps down, the surface is left out and a falling sheet hangs there. Beside drowned boulders the water behind such a step was 0.3 to 0.4 m deep and the step
+  0.2 m, no water fell, and a black slit was left. The surface stays now where the water behind the edge is deeper than the step is high.
+  Counted on kept water: in the flood that is 1,684 of the 1,886 places that were left out, in ten other cases 0 to 49 of up to 2,800, each with water 11 to 27 cm deep behind a step of about half that.
+- **Desk fountain's source: a bored hole is no cure.** At the highest flow (0.56 litres a second) its water comes up through 2.4 cm at 1.2 m/s and stands there as a pointed glass cone. In a hole 4.4 cm wide and 3.5 cm deep it welled up as a low dome instead, but it
+  ran off over the lowest side of the rim only, broad and thin, and the narrow fall down the front, which is most of what this scene shows at its usual flow, was gone (0.14 litres a second, seen after 20 and 60 s). The hole also looked black and empty. Taken out again.
+- **Loose drops smear by one shutter in every scene** (`K.dropShutter` 1/110 as before). Each scene had its own, 1/30 to 1/140 of a second, so seen from near the drops before Ledge falls were straight white sticks. At 1/333, shorter in sun, a drop of 1 to 3 mm
+  at 2 m/s is a bead with a short tail. Their sizes ran evenly from 0.5 to 1.5 of the middle one and looked like confetti; half of them are under 0.6 of it now and one in thirteen is over 1.2.
 - **Brown water has light and dark sides** (`K.mdL`, [0, 0] as before). The light that silt sends back was the same on every side of a wave, so the flood was one flat orange face. It goes by the slope now, the more the thicker the cloud (half at 13 units a
   metre), and mud shows between the bubbles instead of black.
 - **A deep, fast flood stood in a washboard** (`window.TK_SPREAD = 0` as before). At 7,920 litres a second the gravel stream's surface had ridges 20 cm apart and 5 to 7 cm high (rms 3.5 cm, half of it steeper than 37 degrees) on the phone's grid
