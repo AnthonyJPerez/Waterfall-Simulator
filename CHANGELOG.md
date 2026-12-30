@@ -1,5 +1,54 @@
 # Versions
 
+## v139 (29 December 2026)
+
+Small water, twenty-fifth part: light as a camera sees it, broken rock, and floods, boulders and dams that act like water. `dist/creek-lab.html` sha256 `0ae336365df303bb8f159047084b4c4ef64726a77d401197ba47ed9c06233153`
+
+In every scene
+- Pictures have a film's deeper shade and brighter light. One curve for all scenes, fitted beside the films (`K.crv = [0.15, 0.15, 0.087]`: as before).
+- Shaded rock, stones, logs and leaves are lit by what stands round them: warm beside sunlit stone, green beside moss (#236; `K.bl = 0`: as before).
+- Leaves with the sun behind them stay green instead of going pale (`K.crv`, fourth number, 0: as it comes).
+- Moss right before the eye grows in uneven tufts, no longer in even dots.
+- Small waves flash in the sun as thin bent glints, not as patches of foil (`K.spkD = [0.28, 0.38, 0.016, 0.6]`: as before).
+
+Water (#228, #232, #238, #239)
+- A flood runs brown, over its falls too, and its front foams (`K.silt`, `window.FLOOD`, `window.SURGE`). Boulders that are just covered throw spray.
+- In the gravel stream and Spring pool water falls off boulders and ledges in a flood. Both were built without falling water (`window.FALLS_ALL = 0`: as before).
+- A boulder dropped on a fall comes in from higher up. Its splash is a clear curtain that tears into threads and drops.
+- Earth that is piled, dug or washed away moves in every picture, not in jumps. The first water through a dam runs brown, then clear, and its sand settles where it lands.
+- Dribbly stream's fall is glass with white strings, and the foot of a small fall is froth that breaks up into single bubbles (`K.fro = [0, 0, 0, 0]`: as before).
+- Fast falls in a flood are brown down to their foot. Plants go with the ground that is dug away under them (`K.plDig = 0`: as before).
+
+Scenes
+- Small creek's rock is a warm dark grey with rust in it, no longer black, with rough grain in place of smooth bands. Its pale boulders are worn, broken gneiss.
+- Rock slide's slabs are less white, and the sand in its pool is brighter.
+- Ledge falls' right bank is bedrock that has parted into flat plates, matt and hard. The slope behind has stones in it.
+- Rock slide's cracks have lit edges, and its slabs end in broken ones.
+- The picker's ten pictures are new, in this version's light.
+
+Controls (#235)
+- Dig, Pile, Flatten and Smooth work gently for as long as they are held, and show their shape beforehand. On a touch screen the shape is dragged into place and a button does the work. Undo takes back every action, the flow slider too. A heap's shadow grows with it in every picture (`window.SUN_WAIT = 0`: the whole map every time, slower).
+
+Speed on phones (#237)
+- Plants work out about half as many dots while the view turns (`window.PLANT_PRE = 0`, `window.GROUND_THIN = 0`: as before).
+
+Cost
+- On a PC's card (phone-sized window) Spring pool and the gravel stream draw 0.3 to 0.5 ms a picture longer, for the falling water they have now. The others take up to 4 % more while the view stands still and up to 11 % more while it turns (Rock slide). The phone is not measured.
+- The first opening of Small creek, Ledge falls and Rock slide after an update takes about 4 s longer on a PC: their ground's shader takes twice as long to compile. Later openings are as fast as before.
+
+Not cured yet
+- The first opening of the three rock scenes, see above.
+- A patch of moss ends in too smooth a line. Big leaves in full sun lost some of their fine veins.
+- Sun flashes on the gravel stream are many small marks, too many of them single dots.
+- Dribbly stream's fall at four times its flow is two solid white ropes.
+
+## v138.1 (29 December 2026)
+
+A fix to v138, which lost its water when the phone was turned. The picture is the same. `dist/creek-lab.html` sha256 `cd8a0d865200bdb9e4c48ff97970f96149d84f2e69427d24a507ffa19adf9e48`
+
+- After a turn of the phone or a press of the quality button the water was gone in most scenes until the scene was started over. The ground still held a picture of the old size, which no longer existed, and the graphics card threw away everything that was drawn together with it. Now nothing holds on to a texture that is gone (`E.free`).
+- `npm run turn` turns the phone in all ten scenes and back, and fails if anything is lost.
+
 ## v138 (29 December 2026)
 
 Small water, twenty-fourth part: stone that holds up from near, and water that mirrors what stands round it. `dist/creek-lab.html` sha256 `3f2a8771fe60ded2d98bfec6fc79164570d15fa07edf23187da3cff79534deb2`

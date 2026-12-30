@@ -29,3 +29,4 @@ Then:
   numbers part. A change meant only for speed parts nowhere, or in the last digits.
 - A new look value goes in with the number that turns it off, so that it can be compared on and off, and so that a fault it cures can be put in
   `checks/faults.json` and proven.
+- A program keeps the last texture each of its samplers had, for a draw that gives none. `E.free` makes them forget it. So let a texture go only through `E.free`, and don't keep copies of a texture object (`{ ...t }`) beyond it: `npm run turn` turns the phone in all scenes and finds what still holds an old one.

@@ -320,7 +320,10 @@ E.init = async function (W, H, opts) {
   // drawn from like any E texture, never destroyed or counted by E (E.free only lets go of it)
   E.wrap = function (g, o = {}) { const fmt = o.fmt || 'rgba32f', f32 = fmt === 'rgba32f' || fmt === 'r32f';
     return { g, w: o.w || g.width, h: o.h || g.height, id: ++E._tid, fmt, format: FMT[fmt], f32, unfilt: f32 && !E.f32filter, lin: false, nearest: true, repeat: false, mips: 1, view: g.createView(), rt: g.createView(), wrapped: true }; };
-  E.free = function (t) { if (!t || !t.g) return; if (t.wrapped) { E.flush(); for (const p of progs) p.bg.clear(); t.g = null; return; } E.flush(); for (const p of progs) p.bg.clear(); gGone(t.g); gGone(t.dg); t.g = null; if (t.own) { t.own.tex.delete(t); t.own = null; } };
+  // ((v138.1) a program keeps the last texture each of its samplers had, for a draw that gives none. When that one goes it has to let go of it, also of a copy of the object
+  // (`GK.t.soft`): after a turn of the phone the first picture of the ground was bound to the old size's texture, and the graphics card dropped the whole submission, water and all)
+  const letGo = g => { for (const p of progs) { p.bg.clear(); for (const nm in p.last) if (p.last[nm].g === g) delete p.last[nm]; } };
+  E.free = function (t) { if (!t || !t.g) return; if (t.wrapped) { E.flush(); letGo(t.g); t.g = null; return; } E.flush(); letGo(t.g); gGone(t.g); gGone(t.dg); t.g = null; if (t.own) { t.own.tex.delete(t); t.own = null; } };
   // (v63) texture t moved to owner o (the sky, made while its decodes were awaited, to an owner of its own)
   E.claim = function (t, o) { if (!t || !t.g) return; if (t.own) t.own.tex.delete(t); t.own = o; o.tex.add(t);
     for (const g of [t.g, t.dg]) { const e = g && liveT.get(g); if (e) { e.who = o.name; g.label = o.name; } } };
@@ -601,12 +604,12 @@ var<workgroup> wf: u32;
     const wantDepth = !!(o.depth || o.clearDepth || e.depth), ownDepth = wantDepth && tg && tg[0].depthView && (o.depth || o.clearDepth);
     const dcmp = o.depth === 'less' ? 'less' : 'always', dwr = !!(o.depth && o.depthWrite);
     const topo = o.topology === 'points' ? 'point-list' : 'triangle-list';
-    const pk = (tg ? tg.map(t => t.format).join(',') : 'screen') + '|' + (wantDepth ? dcmp + (dwr ? 'w' : '') : '-') + '|' + (o.blend || '') + '|' + topo + '|' + sig + (v1 ? '' : '3');
+    const pk = (tg ? tg.map(t => t.format).join(',') : 'screen') + '|' + (wantDepth ? dcmp + (dwr ? 'w' : '') : '-') + '|' + (o.blend || '') + (o.mask === 0 ? 'none' : '') + (o.bias ? '+' + o.bias : '') + '|' + topo + '|' + sig + (v1 ? '' : '3');
     let pipe = p.pipes.get(pk);
     const pipeDesc = fsm => { const bl = o.blend ? BLEND[o.blend] : undefined; return { layout: dev.createPipelineLayout({ bindGroupLayouts: [p.ubSize ? p.bgl0 : emptyBGL, bgl1] }),
       vertex: { module: mods.vs || (tg ? fsqData : fsqScreen), entryPoint: 'main' },
-      fragment: { module: fsm, entryPoint: 'main', targets: tg ? tg.map(t => ({ format: t.format, blend: bl })) : [{ format: canvasFmt, blend: bl }] },
-      depthStencil: wantDepth ? { format: 'depth24plus', depthWriteEnabled: dwr, depthCompare: dcmp } : undefined, primitive: { topology: topo } }; };
+      fragment: { module: fsm, entryPoint: 'main', targets: tg ? tg.map(t => ({ format: t.format, blend: bl, writeMask: o.mask ?? 15 /* (0: depth alone) */ })) : [{ format: canvasFmt, blend: bl }] },
+      depthStencil: wantDepth ? { format: 'depth24plus', depthWriteEnabled: dwr, depthCompare: dcmp, ...(o.bias ? { depthBias: o.bias[0], depthBiasSlopeScale: o.bias[1] } : {}) } : undefined, primitive: { topology: topo } }; };
     if (o.prep) { const gk = mods.k + '|' + p.ubSize + '|' + pk; if (!pipe && !pipeCache.get(gk)) { o.prep.n++; E.lastPipe = performance.now(); dev.createRenderPipelineAsync(pipeDesc(mods.fs)).then(x => { if (!pipeCache.get(gk)) pipeCache.set(gk, x); o.prep.n--; }, x => { o.prep.n--; console.warn('prep: ' + String(x && x.message || x).slice(0, 200)); }); } return; } // ((v105))
     if (!pipe) {
       const gk = mods.k + '|' + p.ubSize + '|' + pk; pipe = pipeCache.get(gk); // ((v63) shared by every program of this shader)

@@ -766,6 +766,10 @@ it stays a hard white dot however much it is dimmed.
 the waves' steepness times 120 for each metre, which fits waves of five centimetres; the pool's waves are longer and low, so their slope changes far more slowly, and the guess was many times too wide. The slope of the drawn water is known at every dot, so
 the flash is now as wide as that slope changes from one dot to the next, and never narrower than the sun (half a degree). `K.gltS` 1; 0: the guess alone.
 
+**The small waves' flashes were too soft (v139).** Turned right, the gravel stream's pool lies towards a low sun, and a third of it was cream patches like crumpled foil. The sun is so bright that even the faint rim of a flash is white, so a flash drawn as a
+soft spot comes out several times too large. The spots are a quarter as wide in slope now, the finest ripples steeper and the flashes a third brighter (`K.spkD` [0.28, 0.55, 0.004, 0.8]; [0.28, 0.38, 0.016, 0.6] = as before): thin bent glints of a few
+millimetres, more of them where the water is quick.
+
 ### Forest creek stands in open shade (v133)
 
 On the owner's film of the creek between ferns hardly any sun reaches the ground. Steep water is 120, 140, 126, wet stones are brown and grey, and nothing is blue but the white in the front drop (124, 130, 134).
@@ -969,6 +973,80 @@ What the film has and ours had not:
 - On film 57400 such moss is points of light, two to five millimetres apart, over dark. So nearer than about a millimetre a dot it is drawn shoot by shoot: a cone round a point in each cell of space, in two sizes, longer the way the stone looks than wide. The
   tips are yellow-green, what lies between them a tenth as bright. Drawn from smooth noise it had looked like lichen: blots with flat tops. `K.mosH`; `[0, 0]`: the scan alone.
 - The scene's moss was also twice as bright as the film's (the middle dot 125, 133, 84 in the shade against 48, 51, 27, most of it moss in the shade there too).
+- **Dots of one size are no moss (v139).** On the desktop card the points read as a spotted skin: round, bright, evenly spread. On the film the light gathers in tufts of 5 to 15 mm, uneven, with darker ground between them, and each tuft is a star of shoots that spread
+  from its middle. So the cells are tufts now (90 to the metre, smaller ones of 4 mm between them, both bent a little so that no row shows), each as high as its own random number says, and its brightness goes in rays by the direction from its middle (a noise read
+  on the unit ball, with an offset for each tuft). Relief is a quarter less: with more, a sunny side looked like crumbled clay. Between the tufts lies
+  the brown of last year's shoots: on the film moss in the shade is as red as it is green (48, 51, 27 of 255), ours was 41, 55, 20.
+
+- **A patch of moss still ends in too smooth a line (v139, open).** Moss that the page lays on stones (`moss` in a scene's look) stops all along one slope, 40 degrees from level, like the rim of a cut mat. The slope at which it stops now changes with a noise in
+  space of 5, 2 and 0.7 cm (`K.mosN` 0: a straight edge), which moves the rim by a centimetre only, because Spring pool's stones turn down within 2 cm. Next: ask for the slope at a place a few centimetres aside instead. Two cures before that did nothing,
+  because they asked the painted colour map, which holds none of this moss: a picture of what each dot thought (its share of moss, of flat ground, its weight) showed it at once.
+- **How green moss is (v139).** Red over green of its lit parts: film 6406672's basin 0.89, creek-through-ferns 0.87, film 57400 1.13. The shoots before the eye had turned Spring pool's from 0.88 to 1.05, olive; their tips and the dark between them are greener now.
+- **Leaves with the sun behind them stay green (v139).** ACES by itself takes each colour towards white by itself, so with the steeper curve a sunlit leaf went pale: dots over 200 in all three colours 2.0 % of Spring pool's picture, 0.2 % before. On film such a leaf is
+  bright green. Light with a strong colour now stays below the white (`K.crv`, fourth number; 0: as it comes); stone, foam and sky are too grey for it to touch.
+
+### Cracks are drawn dot by dot, and their lips catch light (v139)
+
+- Rock slide's cracks were painted into the ground's map, whose cells are 6 mm wide. In a wide window they were black bands with steps like teeth. Each dot now works out how far it lies from the crack's own line (`cracks` in the scene's file), so the edge is as
+  sharp as the picture, and nothing black is left in the map.
+- They were also black from lip to lip. A crack narrows on its way down: the light reaches its lips and leaves only the middle dark (film 2920545). So the dark runs from nothing at the lip to full at a third of the width.
+- **Tried and dropped: scars where thin scales came off the slab.** Drawn as a noise cut at one height, with a dark line at the rim, they looked like scribbles with a pen, also with a noise that has corners. A rim that closes on itself reads as a drawn line, not as an edge.
+
+### An edge of rock is a broken line where the light flips (v139)
+
+- **A slab's rim looked like dough.** The ground is a grid of heights with cells of 6 mm to a centimetre, smoothed for the light, so a rim is a bend about a hand wide with a soft run from light to dark. On film 128640 a slab's top is lit
+  evenly right up to its rim and the face under it is dark, with chips a few centimetres long between them.
+- **The look goes by a line, not by the bend.** Up to a broken line along the bend the face looks up (its normal at least 0.88 upright), past it out (at most 0.24). `faceN` in a scene's own GLSL, with `#define OWN_FACE`, does that in Rock slide; no height
+  changes, so the water does not either. Along the lip the rock comes off in pieces 7 to a metre long and 15 to a metre thick, and more of it is tilted there. Near the water this fades out, or the lip has a hole with square corners in it.
+- **Closed curves always look wrong on rock.** Scars, veins and cracks drawn as the contour lines of a smooth noise close into rings, and rings read as scribbles, map lines or, with two holes over them, as a face (Small creek's front stone).
+  A real crack or vein is a plane that cuts the stone. So veins are planes with a wavy distance now, and cracks are the borders of `pieces` (`CK.PIECES_GLSL`), which every scene can use.
+
+- **A direction with its height and depth swapped looks like a dark trough.** In GLSL `vec3(n.xz, y)` puts the depth where the height belongs. The new edge of Rock slide's slabs did that, so a hand's breadth along every crack looked down and got no sun: a black trough
+  beside the fall, 9.2 % of the picture nearly black (3.4 % before). Two cures of other things came first and changed nothing. What found it: the page's light alone (`SIMPLE_K.dbgG` 2), its slopes (3), and the slope that the grid of heights gives at the same dot, worked
+  out beside them; they pointed to opposite sides. The line where the light flips is at 71 degrees, give or take 6, since the big slab itself leans up to 60.
+- **A crack is narrow on the map, not on a wall.** Where the grid stands upright, a crack 5 cm wide on the map covers a wall as tall as a leg, and all of it took the crack's black: 12 of 255 beside slabs of 188. On such a wall the crack counts an eighth
+  (`#define CRACK_FLAT`). In films 2920545 and 3788550 the darkest hundredth of a cracked slab still has 0.04 to 0.14 of the light beside it.
+
+### A worn boulder beside layered slate (v139)
+
+- Film 41600391 has two kinds of rock side by side: black layered slate and a great rounded boulder of gneiss, pale on top where the rain runs off, olive brown with algae below, with lichen spots of one to five centimetres and moss in lumps. Medians on
+  the film: the boulder 89, 84, 61, the wet slope 101, 91, 91, both far from black.
+- Small creek's pale blocks were slate without lines and looked like smooth lumps. Now they have five broad broken faces each, a grain, a few fine cracks and that change of colour from top to foot (`gneiss`). What belongs to a boulder is asked of its own
+  height (`blkH`); an ellipse round it let the pale rock spill over its neighbours.
+- **Dark slate is not black.** After rain our slate on the left had 38 of 255 in the middle, 40 % of it under 30; the film's wet slope has 93 and 4 %. The darkest of the four kinds sent back 13 % of the light dry and 4 % wet, as coal does. It is 18 % now and a
+  little brown, with rust where water seeps out between the layers. Twice as much rust turned it to sandstone.
+- **Few stripes, much grain.** Smooth light and dark bands along the layers are as strong in contrast as the film's rock, but run all one way: marble cake. The film's slate is rough at every size from a millimetre to a hand. So the bands have less than half
+  their tone and relief, the cracks are broken into pieces of 5 to 10 cm, and a grain without a direction (7 and 18 mm) takes their place.
+- The film's day is overcast. Its darkest tenth of the wet slope is at 42 of 255, ours was at 8 on the left and 46 on the right. A third more light from the sky, a quarter less from the sun and weaker shade in the corners (`aoS` 0.55) bring the two sides
+  closer: 14 and 48, with 48 and 126 in the middle.
+
+### A steep bank in flat plates (v139)
+
+- The owner's photo of the gorge has rock in the sun at 173, 166, 168 (near slab) with broken flat faces, open joints and hardly any difference in tone from piece to piece. Blocks with several leaning planes each and a scan with dark veins read as folded cloth.
+- **What reads as stone:** plates with one level face and upright edges, a dark open joint between them, and a step where the wall would be tall (`plates` in Ledge falls). The scan is matt, its light and dark evened out over 30 cm (`broken_*.webp`).
+- **What spoils it:** a rim like a knife's edge, which runs from step to step of the grid and shows as black zigzags on the shaded side (it is chipped off one to two centimetres now); a lower plate that stands out just over the waterline, where the damp makes
+  it a brown frame with a black slit behind it; and smooth upright faces. Those have fine joints now, level and upright, one to three millimetres wide, none longer than a hand or two. Twice as many, or wavy ones, looked like brickwork drawn with a pen. Dry moss in one brown, a hand wide, looked cut out of paper; it lies in specks now.
+- Dry rock lighter than about 180 of 255 reads as snow. The bank beyond the plot is 96 to 105 in the photo, much darker than the boulders in the river.
+
+### The picture has a camera's shade and light (v139)
+
+- **Every picture of ours was flatter than its film:** shade that was not dark enough and light that was not bright enough. Light in the whole picture, of 255, at 5, 10, 25, 50, 75, 90 and 98 % (ours with bounced light, before the curve; films cut to the
+  same upright shape where they are wide):
+
+| Scene | ours | film or photo | ours with the best curve |
+|---|---|---|---|
+| Ledge falls | 16, 21, 37, 66, 108, 160, 186 | 13, 20, 38, 82, 141, 197, 237 | 12, 18, 40, 83, 143, 201, 222 |
+| Small creek | 18, 26, 49, 84, 119, 150, 180 | 18, 26, 46, 80, 146, 200, 229 | 12, 20, 49, 98, 145, 182, 210 |
+| Dribbly stream | 22, 26, 35, 49, 69, 99, 158 | 14, 18, 32, 52, 80, 141, 235 | 17, 22, 33, 53, 83, 126, 196 |
+| Spring pool | 20, 26, 39, 63, 103, 147, 192 | 12, 23, 44, 92, 136, 179, 238 | 17, 25, 44, 79, 137, 190, 227 |
+
+- **One curve cures all four.** Light L becomes L (L + 0.04) / (L + 0.15), times a constant, before the tone curve that was there (ACES): steep in the shade, straight in the light, as a camera's is. Fitted over all four scenes at once, with one free exposure
+  each, the summed error falls from 0.066 to 0.018, and all ask for 1.3 to 1.4 times the light. So it is one setting, `K.crv`, and no scene has its own.
+- **Its toe stays open.** L (L / (L + 0.2))^0.5 fits just as well (0.018), but sends the darkest shade towards nothing: a wall of rock in the shade in Ledge falls became a black shape. With the 0.04 the deepest shade keeps half its light. It also needs no
+  power, which a phone's chip is slow at.
+- **The light that stays as it is lies at 0.087** (about a third of the way up in the finished picture), a little lower than the fit says: at 1.4 times the light pale rock in the sun came near white, and it is 174 in the owner's photo of the gorge.
+- Colour is kept: all three parts are multiplied by the same number. The limits on sunlit foam (`whC`, `whF`) are meant for the finished picture, so they go backwards through the curve first (`uncurve`).
+- **Tried and dropped: more contrast (`con`).** Above 1 it crushes the blacks and leaves the middle where it is.
 
 ### Leaves on a bed lie where the water is slow (v138)
 
@@ -1061,3 +1139,43 @@ Every scene's first view was laid beside its film, and the worst parts were cure
 
 - A sheet tinted what lies behind it ten times as strongly as the same water does in a pool. Nobody saw it in clear water. In Rock shoals' amber water the thick foot of a fall, 10 cm on a slanting look, became a yellow block with hard corners
   before white foam (195, 174, 124 of 255). With the pool's own strength (`sheetK` 1) it is 204, 196, 180 there. Ledge falls and its green pool don't change to the eye.
+
+### Bounced light (v139)
+
+- **What was missing.** Sun and sky were worked out for every place, what the ground sends back was not. It was an even guess (`bncK`: a third of what a hollow of the place's own colour would return) and, since version 125, for steep faces only,
+  the light of four strips of ground before them. On Ledge falls' bare ground an exact sum gives a third of all light on steep shaded rock, up to half for the top tenth
+  ([three-js-effects.md](../engines/three-js-effects.md), "Measured").
+- **How it works.** A small map from above (192 places wide on a phone, 288 on a desktop, 4 to 9 cm each) holds what each place sends out: its colour, times sun and sky there. From every place 64 or 128 rays go out all round until the ground stops them;
+  plants on the way take a share and send back green. What arrives is kept in four numbers a colour, so that a surface can ask for the light on the side it faces. Water counts as the bed under it, darkened, plus a twentieth of the sky. Foam has its
+  own light, as before (`whL`).
+- **When.** Everything at once when a scene opens, two bounces. Then 16 pictures of 4 or 8 rays each, after the ground, the sun or a setting has changed, 4 and 15 seconds after the flow has, and once 10 seconds after a scene has opened. A run that ends lets the kept ground go over with its rounds.
+- **Four numbers that fit ground.** The usual choice, the first two bands of spherical harmonics, treats all ways to face alike. Ground faces up. Fitted to that, with a weight of 0.03 for what looks down, the error on level ground halves: exact 0.070, usual
+  0.109, fitted 0.090; on slopes 0.111, 0.127, 0.114; on steep rock 0.181, 0.174, 0.167; on undersides 0.436, 0.459, 0.509 ([basis.py](../scripts/light/basis.py); the numbers are from 700 places of Ledge falls, against 1024 rays with short steps).
+- **The room for it.** The ground's shader reads 16 textures, the most there may be. So the three maps lie under the sun map in the same texture (`uSunA` says where), and every reader of `uSunH` has to scale its height by `uSunA.x`.
+- **What it changes.** The same moment with the new and the old light, phone settings, light of the darkest tenth of the dots: Forest creek +22%, Rock slide +16%, Garden falls +15%, Small creek +12%, Ledge falls +9%, Gravel stream +8%, Spring pool +7%,
+  Dribbly stream, Rock shoals and Desk fountain +4%. The brightest tenth: -1 to +4% (Gravel stream -7%, whose water glittered less in the second picture). More than brightness it is place and colour: warm above dead leaves and sunlit stone, green under ferns, dark where nothing sunlit is near. Take the dots by the mean of both
+  pictures: chosen from the old one alone, water that moved makes the gain look three times as large.
+- **Beside films.** Light at the darkest 5 hundredths as a share of the middle dot ([shade.py](../scripts/light/shade.py)), film and ours: Small creek 0.09, 0.07; Rock shoals 0.16, 0.17; Gravel stream 0.15, 0.20; Forest creek 0.05, 0.08; Garden falls 0.09, 0.18;
+  Dribbly stream 0.09, 0.30. The shade in the last two is paler than in their films with either light, so the cause is elsewhere (not looked into).
+- **On a graphics card.** No measurable cost, at 720 x 1388 and at 1920 x 1080, with the view still or turning, nor after a change of flow; opening Ledge falls took 10.2 seconds with it and 10.1 without. No blotches, edges or flicker. Side by side it is
+  plain to see only in Forest creek (shade +19%), then Garden falls (+13%) and Small creek (+8%); Ledge falls, Rock slide's darkest places, Dribbly stream and Rock shoals gain 1 to 2%.
+- **Is it too weak there? No.** For 900 shaded dots of the ground in view, the light from the map beside an exact sum over 256 rays with short steps from the same sources:
+
+  | Scene | Share of the shade's light that is bounced | Map against the exact sum | Shade against the old light, drawn | The same with the exact sum |
+  |---|---|---|---|---|
+  | Rock shoals | 6% | 0.91 | -2% | -1% |
+  | Dribbly stream | 6% | 1.02 | +1% | +1% |
+  | Ledge falls | 9% | 0.81 | +2% | +5% |
+  | Forest creek | 16% | 1.12 | +9% | +7% |
+
+  These scenes lie open to the sky, which gives the shade nearly all its light, and the old even guess was about right in amount. Their shade is not too dark beside film either (Rock shoals 0.17 against 0.16; Ledge falls 0.09, 0.06; Dribbly stream 0.30, 0.09). So the strength stays at 1.
+- **The map's stone is paler than the drawn stone.** The ground's shader draws all stone at 0.62 of its colour map (the old stone's tone) and wet stone at about 0.57 of that; the map does neither. Dry ground in Ledge falls: 0.145 in the map, 0.078 drawn; Forest creek about 0.12
+  and 0.04. The light that falls on both agrees within a tenth. The map was left as it is, because it is the one near real ground: our scans have 0.143 (creek gravel), 0.106 (moss) and 0.065 (forest floor). What light a hollow gets back depends on what real stone sends out; the drawn stone's
+  darker tone is made up for by the exposure. Taken from the drawn colour, the bounced light would be about half as strong. Wet stone (an eighth to a sixth of the ground in view) is the one part where the map is too bright.
+- **Off:** `bl` 0 (`window.BOUNCE = 0` before the page loads: the maps are not made either).
+
+### Cracks that are not black (v139)
+
+- **Cracks.** A crack or a hollow under a slab lost 94 to 96% of its light, twice or three times over where the marks overlapped, and stood as a black line with a hard edge. In films 2920545 and 3788550 the darkest hundredth of a cracked slab has 0.04 and 0.14
+  of the light of the stone round it, the darkest three hundredths 0.11 and 0.23. Ours: 0.02 and 0.03 before, 0.06 and 0.09 now (`crk` 0.85, and the largest of the marks, not their product).
+- **Off:** `crk` 0.

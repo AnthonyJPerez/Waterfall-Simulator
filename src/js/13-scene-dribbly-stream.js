@@ -355,7 +355,7 @@ ${G ? `  if(gLog>0.5){ float fu=noise(vec2(gLogUV.x*9.,gLogUV.y*13.+4.)); vec3 b
   float dry=smoothstep(wl+${f(B * 0.12)},wl+${f(B * 0.4)},p.y);
   float mossy=smoothstep(0.6,0.85,n.y)*max(smoothstep(0.45,0.62,fbm(x*${f(3 / TX)},4)),0.8*gStone)*dry;
   mossy=max(mossy,0.8*smoothstep(0.7,0.95,n.y)*smoothstep(hw+${f(B)},hw+${f(3 * B)},dz)*smoothstep(0.4,0.55,fbm(x*${f(5 / TX)}+9.,3)));
-  // dark wet band just above the water line
+${RT.length ? '  mossy=max(mossy,0.95*smoothstep(0.95,0.86,n.y)*smoothstep(0.30,0.55,n.y)*dry*smoothstep(0.38,0.50,fbm(x*9.+21.,3)+0.20)); // ((v139) a bank too steep for leaves is grown over with moss, down to the wet edge. The litter on it, seen from the side, was brown silk)\n' : ''}  // dark wet band just above the water line
   float wet=smoothstep(wl+${f(B * 0.15)},wl,p.y)*smoothstep(hw+${f(B * 2.)},hw,dz);
   a*=1.-0.55*wet; a=mix(a,a*vec3(0.8,0.95,0.65),0.4*wet);
 ${G ? `  if(gLog>0.5){ float tn=abs(gLogUV.x-${f(gl.u0)}); // (moss along the trunk's top, none where the water runs over it)
