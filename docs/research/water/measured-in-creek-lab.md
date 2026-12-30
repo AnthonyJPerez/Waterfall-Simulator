@@ -1095,7 +1095,8 @@ notched. In still water levels none of these faults show.
 - **A log throws up no jet.** The spike in the middle of a splash is the hollow behind a round stone closing on one point. Over a log it closes along a line.
 - **A small fall is glass with white strings, not a white pillar** (`K.gth` [5, 20, 0.6, 0.8]; all 0 as before). Dribbly stream at 2 L/s falls 15 cm. There surface tension still holds the water together (137 u q between 5 and 20), so
   bubbles gather where the water is thick and the rest stays clear down to the foot. In film 57400 53 to 61% of the fall is white. Spread as an even haze the same bubbles made one smooth pillar. **Failed:** sorting by the
-  broad strings alone, which made three solid white wedges; the fine threads that run down have to break them up.
+  broad strings alone, which made three solid white wedges; the fine threads that run down have to break them up. In v139 its strings had grown to two solid ropes: 46% of the fall was brighter than 235 of 255, on film 22%.
+  Each string is now thick only in its middle and thins out to its edge (`K.gtF` [0.85, 7] with `K.gth`'s last number 0.55; [0, 7] and 0.8 as before): 27%. Its lower right is still one white piece.
 - **Froth on a stream is about half water** (it was reckoned at a seventh, as in a dry head of foam): so on a brown flood it is tan, not blue-white.
 - **The falling rock fades into the rock that lies there** (`window.ROCK_FADE` 0.3 s; 0 as before). It is drawn dry, pale and smooth while it falls, and the ground has it wet, dark and cracked from the next picture on.
 - **A rock that is dropped wets from below** (`K.wmC` 1.5 m/s; 0 as before): water climbs dry stone at that speed, where the top of the boulder went from dry to dark between two pictures. What the splash rains on the stones round it darkens them in spots, most
