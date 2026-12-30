@@ -190,10 +190,12 @@ vec2 pebbles(vec2 p){ vec2 r=vec2(0.,-1.); for(int i=0;i<16;i++){ if(i==3||i==8|
 float genTerrain(vec2 p){ float sd=traySd(p); if(sd>0.08) return 0.; float b=bowlH(p); if(sd<-0.16){ b=max(b,stack(p).x); b=max(b,pebbles(p).x); } return b; }
 // where the pump's tube ends, under the cap
 #define WELL vec2(2.02,2.0)
+// ((v141) how wide the water comes up out of the cap stone. Through a tube of 2.4 cm the 0.56 litres a second of the highest flow stood up as a pointed cone of glass)
+#define BORE 0.22
 void simSources(vec2 p, float B, inout float d, inout vec2 vel, inout float foam, float dt, float t){
   float sd=traySd(p);
   if(t<0.001){ if(sd<-0.1 && B<0.3) d=max(d,0.3-B); }
-  { vec2 q=p-WELL; if(dot(q,q)<0.12*0.12 && uFlow>0.01) d+=0.14*uFlow*0.001*316.23/(3.1416*0.12*0.12)*dt; } // (0.14 L/s at the slider's 1 since v127, was 0.075: so little clings to the slate and hardly shows. (v76) L/s to scene units^3/s: 1 / unit^2.5)
+  { vec2 q=(p-WELL)/BORE; float q2=dot(q,q); if(q2<1. && uFlow>0.01) d+=0.14*uFlow*0.001*316.23*2.*(1.-q2)/(3.1416*BORE*BORE)*dt; } // (0.14 L/s at the slider's 1 since v127, was 0.075: so little clings to the slate and hardly shows. (v76) L/s to scene units^3/s: 1 / unit^2.5)
   // the pump takes back what runs into the bowl, holding the pool at its level. It has to do that gently and evenly:
   // cutting every crest above the level on every step flattened each ripple within a few centimetres
 #ifndef POOL_RELAX
@@ -356,7 +358,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
     POURCFG = () => ({ impactV: [1.0, 3.4, 1.5], impactK: 0.1, res: window.LOWRES ? [192, 192] : [384, 384], emitBox: [1.6, 0.7, 4.2, 3.3], // emission is a steady rate with most of the particle pool left idle: when every free particle was re-used at once,
       // each clump that landed set off the next one and the ropes pulsed
       defines: { TRIES: 4, POUR_RATE: 0.26, POUR_PER_SEC: 1, PLUNGE_RATE: 0.2, POUR_D0: 0.012, POUR_D1: 0.1, POUR_DROP: 0.3, SPRAY_BOOST: 0.3, JET_H: 2.0, JET_P: 0.02, FILM_LIFT: 0.018 },
-      look: { fluidR: 0.015, dropA: 0.1, dropShutter: 1 / 30 } });
+      look: { fluidR: 0.015, dropA: 0.1 } });
     P = window.NOPART ? null : Pour(L, POURCFG());
     window.LIVE_SCENE = { L, P };
     window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(1.0, 1 / 120); return 'ok'; };

@@ -978,9 +978,10 @@ What the film has and ours had not:
   on the unit ball, with an offset for each tuft). Relief is a quarter less: with more, a sunny side looked like crumbled clay. Between the tufts lies
   the brown of last year's shoots: on the film moss in the shade is as red as it is green (48, 51, 27 of 255), ours was 41, 55, 20.
 
-- **A patch of moss still ends in too smooth a line (v139, open).** Moss that the page lays on stones (`moss` in a scene's look) stops all along one slope, 40 degrees from level, like the rim of a cut mat. The slope at which it stops now changes with a noise in
-  space of 5, 2 and 0.7 cm (`K.mosN` 0: a straight edge), which moves the rim by a centimetre only, because Spring pool's stones turn down within 2 cm. Next: ask for the slope at a place a few centimetres aside instead. Two cures before that did nothing,
-  because they asked the painted colour map, which holds none of this moss: a picture of what each dot thought (its share of moss, of flat ground, its weight) showed it at once.
+- **Moss ends cushion by cushion (v140).** Moss that the page lays on stones (`moss` in a scene's look) stopped all along one slope, 40 degrees from level, like the rim of a cut mat. Now the ground is divided into cells of 1 to 4 cm, and each is moss or not as a whole, by
+  how steep the stone is at its middle and by a number of its own; the cells' borders wander by some millimetres (`K.mosN` 0: a straight edge). What was tried before: a noise on the slope at which moss stops (Spring pool's stones turn down within 2 cm, so the rim moved by one),
+  the slope read a few centimetres aside (blobs with smooth outlines, like spilled paint), less moss where the stone bends (bare grey patches), and two cures that asked the painted colour map, which holds none of this moss. A picture of what each dot thought (its share of moss,
+  of flat ground, its weight) showed that last one at once.
 - **How green moss is (v139).** Red over green of its lit parts: film 6406672's basin 0.89, creek-through-ferns 0.87, film 57400 1.13. The shoots before the eye had turned Spring pool's from 0.88 to 1.05, olive; their tips and the dark between them are greener now.
 - **Leaves with the sun behind them stay green (v139).** ACES by itself takes each colour towards white by itself, so with the steeper curve a sunlit leaf went pale: dots over 200 in all three colours 2.0 % of Spring pool's picture, 0.2 % before. On film such a leaf is
   bright green. Light with a strong colour now stays below the white (`K.crv`, fourth number; 0: as it comes); stone, foam and sky are too grey for it to touch.
@@ -1179,3 +1180,69 @@ Every scene's first view was laid beside its film, and the worst parts were cure
 - **Cracks.** A crack or a hollow under a slab lost 94 to 96% of its light, twice or three times over where the marks overlapped, and stood as a black line with a hard edge. In films 2920545 and 3788550 the darkest hundredth of a cracked slab has 0.04 and 0.14
   of the light of the stone round it, the darkest three hundredths 0.11 and 0.23. Ours: 0.02 and 0.03 before, 0.06 and 0.09 now (`crk` 0.85, and the largest of the marks, not their product).
 - **Off:** `crk` 0.
+
+### Cracks as wide as they are on the rock (v140)
+
+- **A crack's width counts on the rock.** Rock slide's cracks were 1 to 3 cm wide on the map. Where the slab beside the fall turns down to the water, the same width on the map is a hand's breadth or more of rock, and the crack ended there in a soft black smudge. Now each crack is
+  measured across itself along the slope (its distance on the map times the root of 1 + slope²), and it ends by closing, not by fading out. In film 128640 the crack in the slab beside the fall is a thin broken line down to its end.
+- **An undercut has a broken lip.** The hollow under that slab began at a smooth line. Its upper edge now runs in short straight steps along the shore, with a gap here and there, and the dark grows over 17 cm.
+
+### Granite from near: crystals, not clouds (v140)
+
+- **What the photo has.** The near slab in the owner's photo gorge-ledge-sharp: its tone varies by 7.4 % of its mean from dot to dot (blurred over 0.7 dots at 540 wide), 4.7 % over 2 dots, 3.2 % over 6 and 2.3 % over 18; mean 165 of 255. So most of its life is in grains of a few millimetres and little in
+  patches a hand wide. Ours was the other way round: the scan of a weathered boulder brought soft dark clouds and veins, which made marble of it, and the lit slabs stood at 203.
+- **Now** Ledge falls' plates are drawn from crystals of 2 to 5 mm, pale, grey and black (`layerLook` in its scene file), the scan gives only its relief, and pieces are broken off the plates' upper rims (`slabH`). Earth lies in the joints and a thin brown crust of moss along rims that lie flat
+  (`JOINTS`, `gJnt`). The dry rock is a sixth darker (`gnd` 0.19).
+- **Failed first:** earth and moss painted by the distance from a joint ran down the upright sides as stripes, because one or two cells of the map are a whole side. They stay where the ground lies flat (n.y over 0.72 to 0.90).
+
+### Woods with leaves (v140)
+
+- Behind Rock shoals stood shrubs of a few pale poles with single leaves along them, and dead twigs paler than the bark. In film [5080650](https://www.pexels.com/video/5080650/) the wood's foot is green: leafy bushes that hide their stems, low plants under them, and trunks that show only above.
+  `bush` in the plant kit has thinner, dark stems and its leaves in five clumps with gaps between them; sixteen low plants stand along the wood's edge; dead twigs are as dark as the bark. 98,000 triangles in place of 77,000 on a phone.
+
+### The net of light fades past its focus (v140)
+
+- **What was wrong.** The page's light net on the bed has six waves, and each bends the sun's light into a line at its own depth, its focus. Deeper than that the lines spread and cross, and what is left is an even glow. The page held every depth at its sharpest, so the floor of Rock slide's pool, 40 cm
+  deep under waves of 3 to 16 cm, was one even net like a printed pattern. In film 128640 the floor is plain amber with hardly a line.
+- **The rule.** For each wave c is how far the depth lies past its focus. Its lines lose strength by 1 + c², and the whole net's contrast by the root of 1 plus the sum of c² over the waves (`cauF` 1; 0 is as before). Shallow water keeps its net: there no wave has reached its focus.
+- **Measured** on Rock slide's pool, share of the mean in bands of 0.7, 2 and 6 dots: 0.105, 0.108, 0.085 in 139; film 0.089, 0.071, 0.053.
+
+### Moss is a pelt of shoots (v140)
+
+- **What was wrong.** Seen near, moss was a picture laid over the stone: smeared on steep sides, with a smooth outline. On film (mossy boulders beside a trickle, pexels.com/video/2774017) it is a pelt: shoots of about half a centimetre that stand up a little and hang down the slope, nearly black
+  between them, and a furry rim against whatever lies behind.
+- **What is drawn.** Up to 15 shoots on each square centimetre that the ground's colour says is moss, by the same rules as the ground itself (steepness, clumps, no moss where water stands). Near by each is a kite of four corners, 5 mm long and 1 mm wide, farther off one triangle; its foot is a tenth as bright as
+  its tip. It leans down the slope, sideways at random, and with its neighbours (tufts of 2 to 4 cm). Most are dark olive, one in six young and yellow-green, one in sixty dead. They thin out where a shoot is smaller than a dot and are gone where a dot of the picture is larger than 2.4 mm. There the painted moss
+  stands alone, as before, and near by it is darkened by half, since it lies in the pelt's shade.
+- **What it was checked against.** The film's moss in shade: middle tone 64, 69, 52 of 255, spread 0.63 of the mean; ours 49, 62, 38 and 0.59. In light: 88, 88, 57 against 74, 83, 40. (`K.mosS`: shoots on a square centimetre, metres a dot from which on they thin out and are gone, length. First number 0: none, as before.)
+- **What did not work.** Wide flat triangles look like confetti, large ones from near like chopped straw. A dark foot matters more than the shape. Shoots thinned out one by one towards the rim leave lone dark feet on the bare stone, which look like pepper: the rim is ragged by whole tufts.
+
+### Sun flashes crowd where the water is stirred (v140)
+
+- **What was wrong.** On the gravel stream's sand pool lay white hooks of one size, evenly, over the dark stones too. In the film of a riffle in the Rocky Mountains flashes crowd in patches and leave whole stretches empty. Taking the page's two kinds of flash away one at a time showed that all hooks were those of the
+  waves that the page draws one by one: six waves of fixed length and height, each crest with the same bright hook. The flashes of waves too fine to draw were right.
+- **The rule.** Both kinds go by how high the small waves stand at that place, for the sun alone. Water that is fast for its depth is stirred up to its surface (Froude number 0.25 to 0.85), and so is a pool under a fall, though it hardly flows. A calm deep
+  run has a quarter of that. In all of them it comes in patches a hand and a metre wide that drift with the current (`spkP`; last number 0 is as before). A pool that is stirred also has the finest waves of 5 mm, which die within half a second elsewhere.
+- **Ripples run out from a fall's foot.** 40 litres a second that fall a metre bring 390 watts into Rock slide's pool, yet a metre from the landing the waves the page solves were 1 mm high with a slope of 0.01, and the pool lay there like glass. In film 128640 ripples of a few centimetres cover the whole pool, and the
+  sun glints on them, thickest near the fall. They are finer than the solver's cells (2.3 cm there), so a small map (`pStM`, one place for 8 x 8 cells) carries how fast the eddies are that made them: each place has the largest of its own eddies' speed and its neighbours' less what the way takes, a third left after 1.3 m,
+  and rock stops them. From 3 cm a second on the water is rippled, from 12 cm a second fully. Water's own friction alone would let ripples of 2 cm run 0.9 m, of 3 cm more than 2 m. (`stR`: that way in metres, how steep the ripples are beside those of a fast current; second number 0: none.)
+- **Drawn waves leave the sun to the fine ones.** Where the finer flashes stand, the hooks of the six drawn waves go by the fourth power of what is left. A plain share was not enough: the sun is so bright that a third of a flash is still white.
+
+### The sun in calm water is half a degree wide (v140)
+
+- **What was wrong.** With the low sun ahead, cream sheets a hand wide lay on Dribbly stream's calm pool. They were the sun's own mirror image: drawn as a gloss, four times as wide as the sun is and with long tails, and the sun is so bright that even a hundredth of it is white.
+- **The rule.** Water deeper than a film mirrors the sun as a disc half a degree wide, or as wide as the drawn slope changes from one dot of the picture to the next, with an end to it (`sunS`; first number 0: the gloss, as before). On the pool it breaks up into short bent lines along the ripples, as low sun does on
+  a forest pool. Thin films on rock keep their gloss.
+
+### Rock slide's sun stands behind the fall (v140)
+
+- **What was wrong.** The sun stood behind the viewer. From there no wave on the pool can mirror it: a slope of about 1 would be needed, and ripples have 0.1 to 0.3. So the pool had no glint at all, while in film 128640 they are the first thing one sees. A sun from the front also flattens rock.
+- **What it is now.** Sun from behind the fall and high (`sun` [-0.52, 0.84, 0.10]), where slopes of 0.3 are enough: glints lie thickest at the fall's foot, where the ripples are steepest, and thin out towards the viewer. The slabs' relief shows, and the hollow under the big slab is as dark as in the film. More of
+  what is seen lies in shade then, so the sky's light is stronger (`ambK` 4 in place of 1.9) and the sun a little weaker (`sunK` 1.05 in place of 1.35).
+- **The near slab** lies flat, full in that sun, and was one pale sheet (197, 187, 171 of 255; film 168, 158, 144 with a spread from 82 to 199). It is greyed unevenly now, in soft streaks along its layers and with a grain of millimetres. Spots a finger wide came first and looked like a leopard's.
+
+### Rock that stands in a pool has a skin of algae (v140)
+
+- **What was wrong.** In Garden falls a pale column stood in the dark pool under the cream block. Drawn without its water surface the picture showed what it was: the block's own sunlit side, as clean and bright under water as above it.
+- **The rule.** Rock that is under water all year wears a brown-green skin of algae and silt up to the waterline, about 0.4 of the clean stone's light. The rust-red stones had it from their colour, the cream ones did not.
+- **A trap.** The first try changed nothing and was given up, since its rule left out everything upstream of 3.7 m, and the block's face stands at 3.6 m. When a change shows nothing, look at a picture that must show it.

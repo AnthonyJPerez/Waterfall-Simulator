@@ -128,19 +128,21 @@ float dashes(vec3 q){ vec2 l=layers(q); float a=noise(vec2(l.x*30.,l.y*6.5)), b=
 // lip to lip. A crack narrows on its way down, so its lips still catch light and only its middle is dark (film 2920545))
 // y: how near the slab's broken lip is, a hand's width on the side that stands higher
 vec2 crk(float e, float v, float w, float s){ float lp=smoothstep(-w-0.02,-0.3*w,e)*(1.-smoothstep(0.08,0.16,e)); if(abs(e)>w+0.02) return vec2(0.,lp); float g=w*smoothstep(0.24,0.58,noise(vec2(v*1.9,s))); if(g<0.001) return vec2(0.,lp);
-  e+=0.014*(noise(vec2(v*17.,s+3.))-0.5)+0.007*(noise(vec2(v*43.,s+5.))-0.5)+0.004*(noise(vec2(v*97.,s+7.))-0.5); return vec2(1.-smoothstep(g*0.3,g,abs(e)),lp); }
-vec2 cracks(vec2 p){ vec2 c=vec2(0.); float x=p.x, eL=edL(p), eR=edR(p), e, t; vec2 q;
-  if(max(eL,eR)<=0.) return c;
-  if(eL>eR){ float u=eL, v=p.y-2.9, a=2.72+0.16*v-x, b=3.62+0.55*v-x, d=1.35+0.35*v-x; vec2 l=line(p,vec2(3.02,3.12),0.42), m=line(p,vec2(2.95,3.75),0.70); bool nl=abs(l.x)<0.16&&l.y>-0.1&&l.y<1.5, nm=abs(m.x)<0.14&&m.y>-0.1&&m.y<2.;
-    if(min(abs(a),min(abs(b),abs(d)))<0.26){ float w2=0.09*(crank(p.y*2.3,2.)-0.5)+0.04*(crank(p.y*7.7,3.)-0.5)+0.04*(fbm(p*1.3+2.,2)-0.5);
-      t=smoothstep(0.02,0.25,u)*smoothstep(2.0,1.5,v); c=max(c,crk(a+w2+0.050,v,0.055,5.3)*t); t=smoothstep(0.35,0.65,v); c=max(c,crk(b+1.2*w2+0.040,v,0.045,3.1)*t); t=smoothstep(0.02,0.35,u); c=max(c,crk(d+1.4*w2+0.058,v,0.063,7.9)*t); }
-    if(nl) c=max(c,crk(l.x+0.13*(crank(l.y*2.7,9.)-0.5)+0.03*(crank(l.y*8.,10.)-0.5),l.y,0.045,9.1)*smoothstep(-0.1,0.1,l.y)*smoothstep(1.5,1.2,l.y));
-    if(nm) c=max(c,crk(m.x+0.12*(crank(m.y*3.1,11.)-0.5)+0.03*(crank(m.y*9.,12.)-0.5),m.y,0.030,12.1)*smoothstep(-0.1,0.05,m.y)*smoothstep(2.0,1.5,m.y));
-  } else { float u=eR, wob=0.10*(fbm(p*1.3+2.,2)-0.5), w=smoothstep(-0.10,0.12,x-4.02-0.32*u+0.14*(crank(u*3.1,19.)-0.5));
-    if(w<1.){ e=u-0.40-0.16*(x-3.)+0.10*(crank(x*2.6,1.)-0.5)+wob; c=max(c,crk(e+0.062,x,0.068,1.3)); e=u-0.86-0.30*(x-2.7)+0.14*(crank(x*2.1,4.)-0.5)+wob; c=max(c,crk(e+0.070,x,0.075,4.7)); t=2.25-0.35*u+0.16*(crank(u*2.3,6.)-0.5)+wob-x; c=max(c,crk(t+0.050,u,0.055,6.1));
-      q=line(p,vec2(2.7,1.30),0.70); if(abs(q.x)<0.13) c=max(c,crk(q.x+0.10*(crank(q.y*3.,16.)-0.5),q.y,0.041,16.1)*smoothstep(-0.5,0.,q.y)); q=line(p,vec2(3.35,1.0),1.05); if(abs(q.x)<0.13) c=max(c,crk(q.x+0.12*(crank(q.y*2.6,17.)-0.5),q.y,0.033,17.1)*smoothstep(-0.6,-0.2,q.y)*smoothstep(1.2,0.8,q.y)*step(0.,e+0.07)*step(t,0.) /* (only between the two wide ones: three blocks don't break in one line) */); c*=1.-w; }
-    if(x>4.2) c=max(c,crk(u-0.42+0.10*(crank(x*1.4,15.)-0.5)+wob*0.6,x,0.030,15.7)*smoothstep(4.2,4.5,x)); }
-  c.y*= eL>eR ? smoothstep(0.02,0.07,eL) : smoothstep(0.03,0.18,eR); return c; } // (beside the water the rock is worn smooth)
+  e+=0.014*(noise(vec2(v*17.,s+3.))-0.5)+0.007*(noise(vec2(v*43.,s+5.))-0.5)+0.004*(noise(vec2(v*97.,s+7.))-0.5); e=abs(e); return vec2(1.-0.45*smoothstep(g*0.3,g*0.8,e)-0.55*smoothstep(g*0.75,g,e),lp); }
+vec2 cracks(vec2 p, vec3 n){ float x=p.x, eL=edL(p), eR=edR(p); if(max(eL,eR)<=0.) return vec2(0.);
+  /* ((v140) one crack after the other through the same lines: eleven copies of them, twice, made half of this shader and took a PC's compiler as long as all the rest. b: metres from the crack's straight line, near: from there on it can't matter, y: metres
+     along it for its bends (A, B: how far, how many a metre, seed) and z for its width, wb: its share of the coarse wobble, o: moves its middle, w: half its width, sd: seed, m: how much of it there is, a: the way across it on the map. How wide a crack is, is measured on the rock (gr: how much it rises a metre): on the map 4 cm across a steep side are 12 cm of rock, and the crack beside the fall ended in a black triangle) */
+  bool lf=eL>eR; float u=lf ? eL : eR, v=p.y-2.9, e=0., t=0., fb=9.; vec2 c=vec2(0.), gr=n.xz/max(n.y,0.15);
+  for(int k=0;k<6;k++){ float b=9., near=0.31, y=x, z=x, wb=0.10, o=0., w=0.03, sd=1., m=1.; vec2 a=vec2(0.,1.); vec3 A=vec3(0.,1.,1.), B=vec3(0.,1.,1.);
+    if(lf){ if(k<3){ float j=1.+0.2*float(k); a=vec2(0.95,-0.3); y=p.y; z=v; A=vec3(0.09*j,2.3,2.); B=vec3(0.04*j,7.7,3.); wb=0.04*j;
+        if(k==0){ b=2.72+0.16*v-x; o=0.050; w=0.055; sd=5.3; m=smoothstep(0.02,0.25,u)*(1.-smoothstep(1.5,2.0,v)); } else if(k==1){ b=3.62+0.55*v-x; o=0.040; w=0.045; sd=3.1; m=smoothstep(0.35,0.65,v); } else { b=1.35+0.35*v-x; o=0.058; w=0.063; sd=7.9; m=smoothstep(0.02,0.35,u); } }
+      else if(k<5){ vec2 l=k==3 ? line(p,vec2(3.02,3.12),0.42) : line(p,vec2(2.95,3.75),0.70); wb=0.; a=k==3 ? vec2(0.408,-0.913) : vec2(0.644,-0.765); b=l.x; y=l.y; z=l.y; if(k==3){ near=0.16; A=vec3(0.13,2.7,9.); B=vec3(0.03,8.,10.); w=0.045; sd=9.1; m=smoothstep(-0.1,0.1,y)*(1.-smoothstep(1.2,1.5,y)); } else { near=0.14; A=vec3(0.12,3.1,11.); B=vec3(0.03,9.,12.); w=0.030; sd=12.1; m=smoothstep(-0.1,0.05,y)*(1.-smoothstep(1.5,2.0,y)); } } }
+    else if(k==5){ if(x>4.2){ b=u-0.42; near=0.28; A=vec3(0.10,1.4,15.); wb=0.06; sd=15.7; m=smoothstep(4.2,4.5,x); } }
+    else if(x<4.22+0.32*u){ if(k==0){ b=u-0.40-0.16*(x-3.); A=vec3(0.10,2.6,1.); o=0.062; w=0.068; sd=1.3; } else if(k==1){ b=u-0.86-0.30*(x-2.7); A=vec3(0.14,2.1,4.); o=0.070; w=0.075; sd=4.7; } else if(k==2){ a=vec2(1.,0.); b=2.25-0.35*u-x; y=u; z=u; A=vec3(0.16,2.3,6.); o=0.050; w=0.055; sd=6.1; }
+      else { vec2 q=k==3 ? line(p,vec2(2.7,1.30),0.70) : line(p,vec2(3.35,1.0),1.05); wb=0.; near=0.13; a=k==3 ? vec2(0.644,-0.765) : vec2(0.867,-0.498); b=q.x; y=q.y; z=q.y; if(k==3){ A=vec3(0.10,3.,16.); w=0.041; sd=16.1; m=smoothstep(-0.5,0.,y); } else { A=vec3(0.12,2.6,17.); w=0.033; sd=17.1; m=smoothstep(-0.6,-0.2,y)*(1.-smoothstep(0.8,1.2,y))*step(0.,e+0.07)*step(t,0.); /* (only between the two wide ones: three blocks don't break in one line) */ } } }
+    if(abs(b)<near && m>0.){ if(fb>1. && wb>0.) fb=fbm(p*1.3+2.,2)-0.5; b+=A.x*(crank(y*A.y,A.z)-0.5)+wb*(wb>0. ? fb : 0.); if(B.x>0.) b+=B.x*(crank(y*B.y,B.z)-0.5); float g=dot(gr,a); c=max(c,crk((b+o)*sqrt(1.+g*g),z,w*m,sd)*vec2(1.,m)); } /* (it ends by closing, not by fading) */
+    if(k==1) e=b; if(k==2) t=b; if(k==4 && !lf && max(c.x,c.y)>0.) c*=1.-smoothstep(-0.10,0.12,x-4.02-0.32*u+0.14*(crank(u*3.1,19.)-0.5)); }
+  c.y*= lf ? smoothstep(0.02,0.07,eL) : smoothstep(0.03,0.18,eR); return c; } // (beside the water the rock is worn smooth)
 vec2 gCk=vec2(-1.); // (what layerLook found, for crackN)
 ${E.GLSL_WHOLE}
 ${CK.PIECES_GLSL}
@@ -166,8 +168,10 @@ vec4 layerLook(vec3 q, vec3 n, float px, out vec3 dn){ float fb=clamp(2.-px*180.
   pa*=cut; gr.x-=0.55*cut*pl;
   dn=vec3(-0.649,0.719,-0.250)*gr.x+vec3(0.225,-0.132,-0.965)*gr.y+vec3(-0.727,-0.682,-0.076)*gr.z;
   // ((v139) the lip of a slab is broken off in pieces, each with a flat face of its own: as the bend of a smooth surface it looked like dough)
-  gCk=cracks(q.xz); float lp=gCk.y, bk=1.; if(lp>0.01){ float cp; vec4 K1=pieces(q,l.x,n,vec3(-0.649,0.719,-0.250),vec2(7.,15.),17.,0.004+px,cp); lp*=smoothstep(0.25,0.55,nI(vec2(lo*2.3,l.x*3.)+31.)); dn=mix(dn,dn*0.7+1.15*K1.xyz,lp); bk=(1.+0.5*lp*(K1.w-0.5))*(1.-0.7*lp*cp); }
+  gCk=cracks(q.xz,n); float lp=gCk.y, bk=1.; if(lp>0.01) lp*=smoothstep(0.25,0.55,nI(vec2(lo*2.3,l.x*3.)+31.)); if(lp>0.01){ float cp; vec4 K1=pieces(q,l.x,n,vec3(-0.649,0.719,-0.250),vec2(7.,15.),17.,0.004+px,cp); dn=mix(dn,dn*0.7+1.15*K1.xyz,lp); bk=(1.+0.5*lp*(K1.w-0.5))*(1.-0.7*lp*cp); }
   float tone=1.; if(st>0.) tone+=0.9*st*(0.6*nI3(q*2.1+3.)+0.4*nI3(q*5.3+vec3(0.,2.,0.))-0.5);
+  // ((v140) the near slab lies flat under the sky and full in the sun: rain, dust and lichen have greyed it, in soft streaks along its layers, with crystals of a few millimetres (128640: 168, 158, 144 with a spread from 82 to 199; clean like the rest it was one pale sheet)
+  float nr=smoothstep(4.2,4.9,q.x)*smoothstep(0.25,-0.10,q.z-(CZ-1.2+0.47*(q.x-4.15))); if(nr>0.){ vec3 w=vec3(l.x*5.,lo*1.2,3.); tone*=1.-nr*(0.22+0.40*smoothstep(0.30,0.85,0.5*nI3(w*1.4+7.)+0.3*nI3(w*4.3+2.)+0.2*nI3(w*13.+4.))+0.34*(1.-smoothstep(0.002,0.006,px))*(nI3(q*131.+5.)-0.5)); }
   return vec4(mix(vec3(1.33,1.27,1.19),vec3(0.28,0.250,0.215),d)*max(1.+(0.62-0.2*st)*big,0.3)*(1.-0.22*m)*max(1.+(0.46*(c.x-0.5)+0.42*(e.x-0.5)+0.24*(b.x-0.5))*(1.-0.35*st),0.3)*tone*bk*(1.-0.75*pa),1.-0.8*d); }
 // ((v139) and there the top ends in an edge: up to a broken line it looks up, past it it looks out. The grid of heights only knows a bend a hand wide)
 #define OWN_FACE
@@ -178,13 +182,15 @@ vec3 faceN(vec3 q, vec3 n){ float lp=max(gCk.y,0.); if(lp<0.01||n.y>0.97) return
 float slabTop(vec2 p){ float x=p.x, z=p.y, sl=mix(0.92,0.34,smoothstep(3.25,4.25,z))-0.10*smoothstep(4.2,5.,z), b=max(2.9-x,0.); return TOP+0.07+0.11*(z-3.)-sl*max(x-2.9,0.)+0.26*b+0.42*max(b-1.2,0.); }
 float slabFoot(float z){ return PLV+0.10+0.10*smoothstep(3.3,4.2,z); } // (its lip's height over the pool, at least)
 // a grid of heights can't hang over: what would be the hollow under the slab's lip is an upright face, and it is as dark as the hollow (128640: 4, 3, 2 as shown). 1: deep in it
-float hollow(vec3 q){ float e=edL(q.xz); if(e<-0.10||e>0.24||q.x<3.4) return 0.; vec2 l=q.xz+vec2(-0.06,0.10);
-  float lip=max(slabTop(l),slabFoot(l.y))-0.05-0.05*noise(vec2(q.x*2.3,7.))-0.03*noise(vec2(q.x*9.,3.)); return smoothstep(0.,0.13,lip-q.y)*smoothstep(3.55,4.05,q.x)*smoothstep(0.24,0.17,e); }
+float hollow(vec3 q){ float e=edL(q.xz); if(e<-0.10||e>0.34||q.x<3.4) return 0.; vec2 l=vec2(q.x-0.04,zL(q.x)+0.27);
+  /* ((v140) its lip is a broken edge with a gap under it here and there, and toward the fall it runs down to the water. As a soft shade, a hand high and faded out toward the fall, it looked like soot) */
+  float d=max(slabTop(l),slabFoot(l.y))-0.04-0.07*crank(q.x*2.3,7.)-0.03*crank(q.x*9.,3.)-0.010*noise(vec2(q.x*37.,5.))-0.60*(1.-smoothstep(3.50,4.05,q.x))-2.*max(3.55-q.x,0.)-q.y; if(d<0.) return 0.;
+  float gp=smoothstep(0.42,0.56,noise(vec2(q.x*3.1,15.)))*(1.-smoothstep(0.02,0.035,d)); return smoothstep(0.,0.006,d)*max(0.85*gp,0.35+0.65*smoothstep(0.,0.17,d)); }
 // the wide crack in the near slab, which lies right before the eye. It is black and nothing else: worked out dot by dot, neither painted into the map nor cut into the ground. As a groove its far side was an upright face one step of the
 // map wide, and a line that is straight on the map ran up and down it from step to step: a row of teeth. 1: in the crack (e, v and w as in bankH and gape)
 float crackB(vec3 q){ if(q.x<4.15) return 0.; float u=edR(q.xz); if(u<0.8||u>1.6) return 0.; float e=u-1.15+0.12*(crank(q.x*1.7,18.)-0.5)+0.10*(fbm(q.xz*1.3+2.,2)-0.5)+0.034; if(abs(e)>0.06) return 0.;
   e+=0.012*(noise(vec2(q.x*17.,21.3))-0.5)+0.005*(noise(vec2(q.x*43.,23.3))-0.5); float g=0.040*smoothstep(0.24,0.58,noise(vec2(q.x*1.9,18.3)))*smoothstep(4.2,4.5,q.x); return g<0.001 ? 0. : smoothstep(g,g*0.72,abs(e)); }
-float crackN(vec3 q){ if(gCk.x<0.) gCk=cracks(q.xz); return max(crackB(q),gCk.x); }
+float crackN(vec3 q){ return max(crackB(q),max(gCk.x,0.)); }
 // the banks. x: height over 0, y: how far a crack gapes there (0 to 1)
 vec2 bankH(vec2 p){
   float x=p.x, wob=0.10*(fbm(p*1.3+2.,2)-0.5), c=0., h, eL=edL(p), eR=edR(p);
@@ -307,7 +313,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
     // ((v125) falling water, as in every other scene with a fall. While all of it slid down one slope it could stay on the rock; now it spills through a notch and down a face of 70 degrees, and at twice the
     // normal flow the notch's fall was gone: water that should have left the edge ran down the rock inside the grid. window.SLIDE_FALLS = 0 before the page loads: none, as before)
     POURCFG = () => ({ impactV: [1.0, 2.8, 1.5], res: window.LOWRES ? [256, 256] : [384, 384], emitBox: [0.3, 0.4, 7.6, 4.6], defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.0 },
-      look: { fluidR: 0.009, dropA: 0.3, dropShutter: 1 / 120 } });
+      look: { fluidR: 0.009, dropA: 0.3 } });
     P = window.NOPART || window.SLIDE_FALLS === 0 ? null : Pour(L, POURCFG());
     window.LIVE_SCENE = { L, P };
     window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(1.0, 1 / 120); return 'ok'; };

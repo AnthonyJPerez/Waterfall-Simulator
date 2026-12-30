@@ -320,6 +320,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
   if(pb0<0.5) peb=mix(vec3(0.225,0.212,0.180),peb*(0.75+0.6*pu),0.4); else peb*=0.75+0.6*pu; // (the gravel's single stones come from a scan of river gravel, laid over this)
   peb*=(0.72+0.5*fbm(x*mix(23.,11.,pb0)+pi0*40.,4))*(0.92+0.16*noise(x*150.))*mix(1.,0.42,pe0*(pb0>0.5 ? 0.8 : 1.)); peb*=vec3(1.,0.99,0.93);
   float isPool=smoothstep(0.03,-0.05,p.y)*step(3.7,x.x)*(1.-onB)*smoothstep(0.07,0.03,p.y-pbH); // (what stands out of the gravel is rock: low blocks had cobbles painted on their tops)
+  slab*=mix(vec3(1.),vec3(0.40,0.38,0.29)*(0.75+0.5*noise(x*31.)),smoothstep(0.005,-0.035,p.y+0.02*(noise(x*17.+3.)-0.5))); // ((v140) rock that stands in a pool all year wears a brown skin of algae up to the waterline: a cream block's foot shone up through the dark water as a pale column)
   vec3 a=mix(slab,peb,isPool);
   // garden ground: mulch and ground cover, plus moss creeping on boulders
   vec3 ground=gardenGround(x);
@@ -368,7 +369,7 @@ void terrainMaterial(vec3 p, vec3 n, out vec3 alb, out float rough, out vec3 nd)
     L = Landscape({ fluxDamp: 0.996, domain: [9.5, 6], terrRes: window.LOWRES && !window.SHARP2K && !window.SHARP ? [1216, 768] : [2432, 1536], simRes: [608, 384], dt: 0.0033, glsl });
     L.simulate(window.WARM ?? 30, 0.0033);
     POURCFG = () => ({ impactV: [1.0, 2.8, 1.5], res: window.LOWRES ? [256, 256] : [384, 384], emitBox: [1.7, 1.8, 4.5, 4.4], defines: { TRIES: window.TRIES || 4, POUR_RATE: 2.0, SPRAY_BOOST: 1.5 },
-      look: { fluidR: 0.011, dropA: 0.35, dropShutter: 1 / 140 } });
+      look: { fluidR: 0.011, dropA: 0.35 } });
     P = window.NOPART ? null : Pour(L, POURCFG());
     window.LIVE_SCENE = { L, P };
     window.REPOUR = (ov) => { const cf = POURCFG(); ov = ov || {}; Object.assign(cf.look, ov.look || {}); Object.assign(cf.defines, ov.defines || {}); if (ov.res) cf.res = ov.res; P = Pour(L, cf); window.LIVE_SCENE.P = P; P.simulate(1.2, 1 / 120); return 'ok'; };
