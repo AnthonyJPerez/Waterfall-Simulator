@@ -834,7 +834,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
       E.pass(pFluxS, U, L.flux.b); L.flux.swap();
     } else { E.pass(pFlux, U, L.flux.b); L.flux.swap(); }
     U.uFlux = L.flux.a;
-    E.pass(pState, U, L.state.b); L.state.swap();
+    E.pass(pState, U, L.state.b); L.state.swap(); L.stDt = dt;
     L.time += dt;
   };
   // ---------- air carried by the flow ----------
@@ -951,7 +951,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   // through; there the cloud thins by exp(-t w / depth) and never quite ends.
   const AIR_BODY1 = TEAR_LAW + TK_E + `
   uniform sampler2D uTk; uniform vec4 uStir;
-  uniform sampler2D uAir, uSurfC; uniform float uLandA, uLandO, uLay, uEddy, uDeep, uFine, uSlo, uHide, uRise, uDrown, uToe, uSway; uniform vec3 uMrg; uniform float uKept; uniform vec4 uPourA; uniform float uPath, uEven, uSurge;
+  uniform sampler2D uAir, uSurfC, uState0; uniform float uLandA, uLandO, uLay, uEddy, uDeep, uFine, uSlo, uHide, uRise, uDrown, uToe, uSway; uniform vec3 uMrg; uniform float uKept; uniform vec4 uPourA; uniform float uPath, uEven, uSurge; uniform vec2 uFront;
   const float FULL=0.09;
   #define RISE uRise
   vec3 A3(ivec2 c){ vec4 a=texelFetch(uAir, clamp(c,ivec2(0),uN-1), 0); float m=abs(a.a); return vec3(m, m*a.b, a.a<0. ? 0. : a.g); } // (what lies on water that shoots down rock is not on its way into the pool)
@@ -1037,6 +1037,15 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
     // roller is steady and full of it. Every riffle of the gravel stream is a jump of F1 1.7 to 2.5, and three of them were white puffs a hand and more across; film 41695293 has none)
       C=-0.2*log(1.-min(f,0.95)); } // (water shooting down rock: the air that its foam stands for, chuteAir)
     if(C>0.02){ A=max(A,max(C-0.23,0.)/FULL*D); cl=D; }
+    // ((v140) the front of water that runs over dry ground, or over water much thinner and slower than itself. The rule for jumps leaves it out (nothing ahead to look back from, or the front itself too fast), and a wall of
+    // water came down a dry bed as smooth as glass. A real one is a rolling edge of froth: in surges down a rough flume 46% of the first 0.4 m is air, 35% of the next, 30% after that (Chanson 2004), and on film (Capitol
+    // Reef) a pale rim one or two hands wide, brown behind it. A front is where the water has nowhere it goes on to: less than a quarter of what runs here arrives within three depths ahead, though what is there neither
+    // stands as high nor drops away, and the water rises fast: by a tenth of its speed (uState0: the water one step earlier, uFront.y: one over that step). In a stream that runs steadily the first alone holds at 1 to 5% of
+    // the places, beside stones and at lips; the two together at one in a thousand or fewer of the fast ones (Garden falls: 10 of 2,000), and at two thirds of a flood's edge. uFront.x 0: none, as before)
+    float Fr=0.; if(uFront.x>0. && D>0.015 && V>0.5){ float up0=(d-texelFetch(uState0,c,0).x)*uFront.y/sp; if(up0>0.03){ vec2 u=s.yz/sp; float R=3.*max(d,0.05/UNIT), t=R; vec4 n=S(c+ivec2(floor(u*R/uDx+0.5)));
+      if(n.x<0.6*d && n.x*dot(n.yz,u)<0.25*d*sp) for(int j=1;j<7;j++){ t=R*float(j)/6.; ivec2 k=c+ivec2(floor(u*t/uDx+0.5)); n=S(k);
+        if(n.x<0.6*d && n.x*dot(n.yz,u)<0.25*d*sp){ float b=B(k)+n.x-B(c), e=t/(1.5*d+0.1/UNIT); if(b<0.5*(d+n.x) && b>-0.5*d-0.35*t) Fr=uFront.x*exp(-e*e)*sizeRough(sizeWe(sp,d))*smoothstep(0.03,0.15,up0); break; } }
+      if(Fr>0.02){ A=max(A,0.46*Fr/FULL*D); cl=D; } } }
     cl=min(max(cl,0.25*A),D); air= cl>1e-4 ? min(A/cl,4.)*smoothstep(0.004,0.008,d) : 0.;
     // The foam: what has come up lies on the water until it bursts, and the current at the surface carries it on (a.z). g = the share of the surface that it closes.
     // RISE FULL air metres of bubbles come up in a second, and 1.8 mm of them (3 mm wide, side by side) would close all of it: each lands on what is still open.
@@ -1056,7 +1065,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
     // next; in creek-through-ferns they are clear and dark again within a hand or two. uMrg.z: how much more they lose for each sqrt(k) / D^(1/3). 0: as before)
     float mt= uMrg.z>0. ? 1.+uMrg.z*sqrt(max(kE(texelFetch(uTk,c,0))*UNIT,0.))/pow(D,0.3333) : 1.;
     G*=pow(1.+uMrg.y*uMrg.x*mt*pow(G,uMrg.y)*dT,-1./uMrg.y)*exp(-dT/max(uLay,1e-3));
-    float g= uLay>0. ? 1.-exp(-G-up) : 0.; if(C>0.02) g=0.;
+    float g= uLay>0. ? 1.-exp(-G-up) : 0.; if(C>0.02) g=0.; g=max(g,min(Fr,1.));
     // (water shooting down rock: g = what r says. With 0 there, the strip between it and the pool, where the map is read halfway, had too little foam: a thin dark line)
     // ((v120) That r counted only the air that the chute itself had stirred in. What a fall had just driven into the same water was carried along in the map and drawn nowhere: on a stone under a
     // fall lay a smooth pale pane, cut off where the water runs fast enough to count as shooting. The larger of the two is what is seen. uKept 0: as before)
@@ -1082,7 +1091,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   L.rise = () => window.AIR_RISE0 ?? (L.airSmall ? 0.25 * Math.pow(L.bubW() / 3, 0.7) : 0.25); L.airSlo = window.AIR_MIN ?? (L.airSmall ? 0.05 : 0); // (the rise of the smallest bubbles, m/s; 0: no smallest. It sets where a cloud ends: with 0.09 Ledge falls' water was clear a hand past its white, with 0.045 a veil stayed on the far half of Rock slide's pool)
   L.airFine = window.AIR_FINE ?? 0.06; L.fallH = null; // (0: all bubbles are 3 mm wide, as up to v113. ((v117) By L.airM: 0.015 in Dribbly stream, 0.02 in Rock slide, 0.055 in Garden falls and Ledge falls. A tenth of the cloud at any density, tried first, let Ledge falls' milky water run on. Before it was 0.08 in every scene, as if all fresh clouds had a density of 1: a third of Rock slide's thin cloud counted as fine and lay as a grey veil on its pool, up to 2 m from the landing) The look hands over how high the falls are, metres, measured from the water that lands)
   L.airDeep = window.AIR_DEEP ?? 1; // (0: the cloud of bubbles drifts off as fast as the foam on top of it, as up to v114)
-  L.surge = window.SURGE ?? 1; /* ((v138) the front of a flood takes in air as a hydraulic jump does; 0: as before, only jumps that stand */ L.airDrown = window.AIR_DROWN ?? 1; // ((v117) a free jump takes its air in all along its roller, about six times as long as the water behind it is deep. Where the pool is deeper than that (dr times), it drowns the jump: the fast water dives, and takes air in only where it meets the surface. The same air over a stretch dr times shorter. Rock slide's pool took it in up to 1 m from the landing. 0: as before)
+  L.front = window.FRONT ?? 1; /* ((v140) froth at the front of water that runs over dry ground; 0: none, as before) */ L.surge = window.SURGE ?? 1; /* ((v138) the front of a flood takes in air as a hydraulic jump does; 0: as before, only jumps that stand */ L.airDrown = window.AIR_DROWN ?? 1; // ((v117) a free jump takes its air in all along its roller, about six times as long as the water behind it is deep. Where the pool is deeper than that (dr times), it drowns the jump: the fast water dives, and takes air in only where it meets the surface. The same air over a stretch dr times shorter. Rock slide's pool took it in up to 1 m from the landing. 0: as before)
   L.airSway = window.AIR_SWAY ?? 0.5; // ((v124) how far the edge of a jump sways, in depths of the water behind it; 0: it stands still, as before)
   L.airToe = window.AIR_TOE ?? 1.2; // ((v121) how far past the edge of a jump, in depths of the water behind it, the air goes in: 1/e of it at that distance. Air is taken in at the very edge, where the fast water meets the slow, and the current carries it on down the roller (Chanson 1995, 2010). It went in all along the roller, 4 depths, and the current of the map carried it on once more: Rock slide's foot was thin grey and its haze lay over the pool to 1 m, where film 128640 is closed white for 0.4 m and clear from 0.9 on. 4: as before)
   L.airEnd = window.AIR_END ?? 1; // (0: the bubbles up to v109)
@@ -1094,7 +1103,10 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   // dies away with TK_C k^1.5 / depth. Its surplus of momentum, u (sqrt(u^2 + 2k) - u), presses along the stream and nowhere else; it also mixes, with 0.09 / TK_C sqrt(k)
   // depth: the water beside a jet is dragged along. The solver does the pressing and the mixing (ncTurb). TK_C was fitted to measured jumps (Chanson: surface
   // (x / roller)^0.44, roller 160 tanh(Fr / 20) - 12 depths) at Froude numbers 2.5, 4, 6.2 and 8, off by 12% of the roller on average; there is no length in the
-  // rule, so it is the same at any size. After every 1/75 s of water or the group of steps that passes it (stepTk): the way of that
+  // rule, so it is the same at any size. ((v140) With the new way of spreading (uSpr) jumps came out at 0.6 of their length, so it is fitted again: TK_C 0.42 in place of 0.6, and the mixing, which is
+  // 0.09 / TK_C, with it. Rise from 10 to 75% over Chanson's at Froude 4, 6.2 and 8: 0.87, 0.94, 0.95 at 60 steps a second, 0.87, 1.03, 0.99 at 15; 1.2 to 1.4 at 2.5. Before: 0.94, 1.08, 1.21 at 60 and 0.82, 1.30, 1.17 at 30)
+  // The eddies that such water leaves behind still die away by 0.6 (the 0.3 below is half of it): their stretch was fitted to films by itself.
+  // After every 1/75 s of water or the group of steps that passes it (stepTk): the way of that
   // time is followed back up the jet. Once for a frame of 1/15 s the push came too late, and blobs of 25 cm stood in the pool at the highest flow.
   // (first, with nothing of it released, k pressed to all sides with 1.5 k and went along at the mean speed u: where a jet met a deep pool it lost its push within a few
   // centimetres and shoved the pool aside, a wide V at the chute's foot and a gap 7 cm deep in Forest creek. In a channel 35 cm deep the dip is now 7 cm, where Govinda Rao
@@ -1107,8 +1119,8 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   // ((v136) The shortcut for calm water looked only at the one cell its water comes from. Water that runs less than half a cell a step comes from its own cell, so eddies never got into water that had none: they
   // ended in a line wherever it ran slower than 0.7 m/s at 60 pictures a second in Ledge falls (cells of 2.3 cm), and 0.53 at 15, where the steps are longer. Eddies make foam collapse, so in the map foam lay thicker
   // there at 60 than at 15; on film no difference could be measured. Now a cell also counts as not calm when one of its four neighbours has eddies; those are read anyway. uTail 1: as before)
-  const TK_C = 0.6, TK_BODY = `
-  uniform sampler2D uTk; uniform float uTail; float eK(vec4 t){ return max(t.g-1.,-t.g); }
+  const TK_C = 0.42, TK_BODY = `
+  uniform sampler2D uTk; uniform float uTail, uSpr; float eK(vec4 t){ return max(t.g-1.,-t.g); }
   vec2 jet(vec2 u, float k){ return u*sqrt(1.+2.*k/max(dot(u,u),1e-6)); }
   void main(){
     ivec2 c=ivec2(gl_FragCoord.xy); vec4 s=S(c); o=vec4(0.); if(s.x<=1e-3) return;
@@ -1127,19 +1139,21 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
       if(g==0 && W>1e-3) v=J/W; }
     float k=0.; if(W>1e-3){ H/=W; K/=W; V/=W; float d=H-0.5*dot(s.yz,s.yz)-9.81*top;
       k=max(K+min(d,max(dot(V,V)-dot(s.yz,s.yz),0.)*0.5),0.); } // (no more than it lost by slowing down: what rubs off on the bed stays out)
-    float r=1.+0.5*uDt*C_*sqrt(k)/s.x, k0=k; k/=r*r; if(calm){ k=0.; k0=0.; }
-    T=W>1e-3 ? T/W : 0.; r=1.+0.5*uDt*C_*sqrt(T)/s.x; T=T/(r*r)+min(uTail,1.)*(k0-k); if(T<1e-2*s.x) T=0.;
-    // (it spreads: four places round where the water came from, as far off as it mixes in a frame)
-    float l=2.*sqrt(uDt*M_*sqrt(max(k,K))*s.x)/uDx; if(l>0.5){ float a=0., b=0.;
+    float Cj=mix(0.6,C_,uSpr), Mj=0.09/Cj, r=1.+0.5*uDt*Cj*sqrt(k)/s.x, k0=k; k/=r*r; if(calm){ k=0.; k0=0.; }
+    T=W>1e-3 ? T/W : 0.; r=1.+0.3*uDt*sqrt(T)/s.x; T=T/(r*r)+min(uTail,1.)*(k0-k); if(T<1e-2*s.x) T=0.;
+    // (it spreads: four places round where the water came from, as far off as it mixes in a frame. ((v140) half of it stays where it is and the four lie 1.41 times as far off, which spreads it
+    // just as wide. With all of it from the four, energy in stripes about one and a half of that way apart changed places at every step, crest for trough, and fed on it: deep fast water
+    // stood in a washboard, ridges 20 cm apart and 5 to 7 cm high on any grid. uSpr 0: as before)
+    float l=2.*sqrt((1.+uSpr)*uDt*Mj*sqrt(max(k,K))*s.x)/uDx; if(l>0.5){ float a=0., b=0.;
       for(int j=0;j<4;j++){ vec2 e=(j<2 ? vec2(0.8,0.6) : vec2(-0.6,0.8))*(j%2==0 ? l : -l); ivec2 n=clamp(ivec2(floor(p-v*uDt/uDx+e)),ivec2(0),uN-1); if(S(n).x>1e-3 && B(n)<top){ a+=texelFetch(uTk,n,0).a; b+=1.; } }
-      if(b>0.) k=max(k+(a/b-K)*0.25*b,0.); }
+      if(b>0.) k=max(k+(a/b-K)*0.25*b*(1.-0.5*uSpr),0.); }
     if(k<1e-2*s.x) k=0.;
-    float q=dot(s.yz,s.yz); o=vec4(sqrt(q)*(sqrt(q+2.*k)-sqrt(q)),max(k,m)>0. ? 1.+T : -T,M_*sqrt(k)*s.x,k); }`.replace(/C_/g, TK_C.toFixed(2)).replace(/M_/g, (0.09 / TK_C).toFixed(3));
+    float q=dot(s.yz,s.yz); o=vec4(sqrt(q)*(sqrt(q+2.*k)-sqrt(q)),max(k,m)>0. ? 1.+T : -T,Mj*sqrt(k)*s.x,k); }`.replace(/C_/g, TK_C.toFixed(2));
   L.steepLift = window.STEEP_LIFT ?? 1; // (window.STEEP_LIFT = 0: thin water stands still behind walls that aren't in the rock, as up to v115: ncFace)
   L.jumpA = window.JUMP_A ?? 1; const pTk = L.jumpA > 0 ? E.program(SIMHDR + TK_BODY) : null; let tkZ = null; L.tk = null; L.tkN = 0; // (window.JUMP_A = 0: jumps as steps, as up to v111)
   L.tkTex = () => L.tk ? L.tk.a : tkZ || (tkZ = E.tex(1, 1, { fmt: 'rgba16f', nearest: true }));
   const tkStep = dt => { if (!pTk) return; if (!L.tk) { const o = E.own; E.own = L.own || o; L.tk = E.pingpong(SW, SH, { fmt: 'rgba16f', nearest: true }); E.own = o; L.tk.a.lazy = L.tk.b.lazy = true; E.clear(L.tk.a); }
-    E.pass(pTk, { uTk: L.tk.a, uTail: window.TK_TAIL ?? 2, uState: L.state.a, uB: L.simB, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain }, L.tk.b); L.tk.swap(); L.tkN++; };
+    E.pass(pTk, { uTk: L.tk.a, uTail: window.TK_TAIL ?? 2, uSpr: window.TK_SPREAD ?? 1, uState: L.state.a, uB: L.simB, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uDx: dx, uN: [SW, SH], uDomain: cfg.domain }, L.tk.b); L.tk.swap(); L.tkN++; };
   const airOn = !/#define NO_AIR/.test(cfg.glsl);
   let pAir = airOn ? E.program(SIMHDR + AIR_BODY) : null;
   L.air = airOn ? E.pingpong(SW, SH, { fmt: 'rgba16f' }) : null;
@@ -1148,7 +1162,7 @@ float tearN(float D, float V, float k, float gn2, float gr){ float d=45.38*gn2, 
   const air1 = E.tex(1, 1, { fmt: 'rgba32f', nearest: true }); let still = null; L.surfCur = null; // (the look hands over the current at the surface)
   L.airStep = function (dt) {
     if (!pAir || !(dt > 0)) return;
-    E.pass(pAir, { uTk: L.tkTex(), uStir: [L.gn2, ...L.airStir, L.tearK], uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uSurge: L.surge, uToe: L.airToe, uSway: L.airSway, uMrg: [L.airMrg / L.bubW(), L.airTear, L.airMeet], uHide: 1500 / L.bubW(), uKept: window.AIR_KEPT ?? 1, uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uPath: window.AIR_PATH === 0 ? 1 : Math.max(1, Math.min(4, Math.round(60 * dt * Math.sqrt(cfg.unit || 1)))) /* ((v125) window.AIR_PATH = 0: as before) */, uEven: window.AIR_EVEN ?? 1, uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
+    E.pass(pAir, { uTk: L.tkTex(), uStir: [L.gn2, ...L.airStir, L.tearK], uFine: L.fineF(), uSlo: L.airSlo / L.rise(), uRise: L.rise(), uDrown: L.airDrown, uSurge: L.surge, uFront: [L.front, 1 / (L.stDt || 1 / 60)], uState0: L.state.b, uToe: L.airToe, uSway: L.airSway, uMrg: [L.airMrg / L.bubW(), L.airTear, L.airMeet], uHide: 1500 / L.bubW(), uKept: window.AIR_KEPT ?? 1, uEddy: L.surfCur ? L.airEddy : 0, uDeep: L.airDeep, uPourA: L.pourA, uState: L.state.a, uB: L.simB, uAir: L.air.a, uSurfC: L.surfCur ? L.surfCur() : still || (still = E.tex(1, 1, { fmt: 'rgba16f' })), uHitA: L.hitMap || air1, uHitOn: L.hitMap ? 1 : 0, uImpact: L.impact, uImpactK: L.impactK, uImpB: L.impB, uLandA: L.airNew ? L.falls.Q / (dx * dx) * (cfg.unit || 1) * (L.landK || 1) * L.airLand : 0, uLandO: L.impactK && !(L.falls && L.falls.on()) ? 1 : 0, uLay: L.airLay, uDt: Math.min(dt, 0.1 / Math.sqrt(cfg.unit || 1)), uPath: window.AIR_PATH === 0 ? 1 : Math.max(1, Math.min(4, Math.round(60 * dt * Math.sqrt(cfg.unit || 1)))) /* ((v125) window.AIR_PATH = 0: as before) */, uEven: window.AIR_EVEN ?? 1, uDx: dx, uN: [SW, SH], uDomain: cfg.domain, uTime: L.clock(), uFlow: L.flow,
       uAirBoil: window.AIR_BOIL !== undefined ? window.AIR_BOIL : cfg.airBoil !== undefined ? cfg.airBoil : 1 }, L.air.b); // ((v71) the boil: 0 for v70's air
     L.air.swap(); L.airNew = false;
   };
@@ -1749,7 +1763,7 @@ var<workgroup> wn: atomic<u32>;
     // (v66) the lip pass, every few steps
     const bT = NC1.on ? NC1.bT : null, sT = bT && !(L.pour[3] > 0) && (NC1.sn = (NC1.sn || 0) + 1) % 4 ? bT : null;
     E.draw({ p: pNcSrc, blkT: sT, blkR: NC1.bR, U: Object.assign({ uQ: L.q.a, uState: L.state.a, uClock: clk, uEps: NCC.eps, uImpact: L.impact, uImpactK: L.impactK, uPour: L.pour, uPourV: L.pourV, uFlow: L.flow, uRep: m, uChuM: L.chuteMix, uChuA: [L.chuteAir, L.chuteKeep, L.chuteLeap, L.chuteLoss], uEdL: window.EDL ?? (cfg.testbed ? 0 : 0.11), uEdC: Math.min(0.25, Math.max(0.2, 0.2 * rl)) }, UB, { uTime: L.time }), target: [L.state.b, L.q.b] });
-    L.state.swap(); L.q.swap();
+    L.state.swap(); L.q.swap(); L.stDt = dt;
     L.time += dt; st.steps += m; st.substeps += k; st.passes += 4 + (NC1.on ? 1 : 3) * S * k;
     // the fastest wave and the clock come back now and then (asynchronously): they set k for the steps after
     if (!ncReading && (++ncN % (k > 6 || rl > 1.2 ? 2 : m > 1 ? 3 : 8) === 0)) { ncReading = true; st.reads++;
