@@ -1180,3 +1180,9 @@ Every scene's first view was laid beside its film, and the worst parts were cure
 - **Cracks.** A crack or a hollow under a slab lost 94 to 96% of its light, twice or three times over where the marks overlapped, and stood as a black line with a hard edge. In films 2920545 and 3788550 the darkest hundredth of a cracked slab has 0.04 and 0.14
   of the light of the stone round it, the darkest three hundredths 0.11 and 0.23. Ours: 0.02 and 0.03 before, 0.06 and 0.09 now (`crk` 0.85, and the largest of the marks, not their product).
 - **Off:** `crk` 0.
+
+### Cracks as wide as they are on the rock (v140)
+
+- **A crack's width counts on the rock.** Rock slide's cracks were 1 to 3 cm wide on the map. Where the slab beside the fall turns down to the water, the same width on the map is a hand's breadth or more of rock, and the crack ended there in a soft black smudge. Now each crack is
+  measured across itself along the slope (its distance on the map times the root of 1 + slope²), and it ends by closing, not by fading out. In film 128640 the crack in the slab beside the fall is a thin broken line down to its end.
+- **An undercut has a broken lip.** The hollow under that slab began at a smooth line. Its upper edge now runs in short straight steps along the shore, with a gap here and there, and the dark grows over 17 cm.
