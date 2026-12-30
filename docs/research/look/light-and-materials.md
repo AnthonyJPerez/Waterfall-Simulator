@@ -1252,4 +1252,4 @@ Every scene's first view was laid beside its film, and the worst parts were cure
 
 - **What was wrong.** In Garden falls a pale column stood in the dark pool under the cream block. Drawn without its water surface the picture showed what it was: the block's own sunlit side, as clean and bright under water as above it.
 - **The rule.** Rock that is under water all year wears a brown-green skin of algae and silt up to the waterline, about 0.4 of the clean stone's light. The rust-red stones had it from their colour, the cream ones did not.
-- **A trap.** The first try changed nothing and was given up, since its rule left out everything upstream of 3.7 m, and the block's face stands at 3.6 m. When a change shows nothing, look at a picture that must show it.
+- **A trap.** The first try changed nothing and was given up, since its rule left out everything upstream of 3.7 m, and the block's face stands at 3.6 m. The second began 17 cm too low, below the part one sees best. When a change shows nothing, look at a picture that must show it.
