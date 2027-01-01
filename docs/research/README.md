@@ -62,6 +62,7 @@ page counts, and `CHANGELOG.md` and the code count above both.
 | [cost-of-our-own-engine.md](engines/cost-of-our-own-engine.md) | What owning the engine costs | record, 19 Dec 2026 |
 | [three-js-releases.md](engines/three-js-releases.md) | What each new three.js release has for us, and the verdicts | current, 27 Dec 2026 |
 | [three-js-effects.md](engines/three-js-effects.md) | Effects in three.js that we do not have: what to add, in which order, and what not | current, 29 Dec 2026 |
+| [symplect3d.md](engines/symplect3d.md) | A library with a soft-body demo of water, against ours: why water is not a soft body, and what to take (drips, falling leaves) | current, 1 Jan 2027 |
 | [library-releases.md](engines/library-releases.md) | The same for every other library and tool, with our versions | current, 27 Dec 2026 |
 | [three-js-practices.md](engines/three-js-practices.md), [three-js-move.md](engines/three-js-move.md) | What three.js does that we did not, and how the two share a device | record, 1 and 20 Dec 2026 |
 | [mobile-water-document.md](engines/mobile-water-document.md) | An outside design for water on phones, against ours | record, 27 Nov 2026 |

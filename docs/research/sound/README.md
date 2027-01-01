@@ -95,7 +95,7 @@ All of it against what comes straight from the sound a metre off, in dB, for a s
 
 ## How wet rock drips
 
-A film of water on a steep face thins as the root of (viscosity x height / (gravity x time)) (Jeffreys 1930, from memory), so a metre of edge lets go of 1.135e-4 (height / time)^1.5 m3 a second. A drop is 5 mm across, 0.065 ml (from memory too). Drops a second in the whole scene when all water is taken
+A film of water on a steep face thins as the root of (viscosity x height / (gravity x time)) (Jeffreys 1930), so a metre of edge lets go of 1.135e-4 (height / time)^1.5 m3 a second. A drop is 5 mm across, 0.065 ml: by Harkins and Brown's table one that hangs from a circle of 2 mm radius (4 to 6 mm for 1 to 4 mm, [symplect3d.md](../engines/symplect3d.md)). Drops a second in the whole scene when all water is taken
 away at once, worked out by the page:
 
 | Scene | metres of edge | 2 s after | 10 s | 60 s | 5 min | how far they fall |

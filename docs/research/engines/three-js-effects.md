@@ -32,6 +32,8 @@ Missing in our code at version 137, asked for by the owner on 29 December 2026. 
 | 4 | Clouds that pass before the sun | Nothing | The kept ground has the sun in it, so it would need the sun's share kept apart |
 | 5 | Leaves that fall, land and float off; pollen in the beams | Leaves afloat (`leafN`), beams (`bmS`) | Small |
 
+A method for 2 and for 5, with the sizes and speeds of real drops and leaves: [symplect3d.md](symplect3d.md).
+
 ## Measured
 
 **Bounced light** ([scripts/light/bounce.py](../scripts/light/bounce.py), 30 s): sun, sky and three bounces over Ledge falls' bare ground, stone of brightness 0.22, water kept from
