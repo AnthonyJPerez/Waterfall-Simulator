@@ -22,6 +22,7 @@ A path tracer (`webgpu_renderer_pathtracer`) is far too slow for play, but could
 
 ## Effects that no example shows
 
+(Shown elsewhere since: [island-webgpu.md](island-webgpu.md) has working code for 3 and 4.)
 Missing in our code at version 137, asked for by the owner on 29 December 2026. None is built or timed, so what they cost is a guess. In the order to take them:
 
 | | Effect | What is there already | Cost, as a guess |
